@@ -1,0 +1,220 @@
+{
+  "schema": "coprepan-operator-authorization/v1",
+  "authorization_id": "DOA-2026-11-28-1",
+  "kind": "DELEGATED_OPERATOR_AUTHORIZATION",
+  "issued_on": "2026-11-28",
+  "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+  "issued_to": "Claude Code agent (Claude Opus 5.5), agent session of 2026-11-28 in this repository",
+  "source": {
+    "form": "Written brief given by the operator in the agent session on 2026-11-28, titled 'CO.PRE.PAN_v3 – Unabhängige Extraktionsqualifikation und initiale Expertenprüfung', decision Q3 (authorised acquisition). The clauses are quoted, not paraphrased. This record is written by the commissioned agent from that brief: it is the agent's transcription of the operator's commission, not a document signed by the operator, and it grants nothing the brief does not. The outlets are exactly the 81 QUALIFIED and QUALIFIED_WITH_LIMITS outlets of the weekend matrix of 2026-11-15 (docs/intake/qualification/weekend_qualification_2026-11-15.json), split into four waves of at most 24 (CPD-0025). Its purpose is the document- and time-disjoint holdout of the independent extraction qualification (CPD-0044, CPD-0046): up to four suitable new documents per outlet. The limits are ceilings, not quotas.",
+    "authorising_clauses": [
+      "Zeitraum: 28.11.2026, ab Erteilung dieses Auftrags, bis einschließlich 29.11.2026, 23:59 Uhr Europe/Berlin.",
+      "Ausschließlich die 81 qualifizierten Outlets der Wochenend-Matrix vom 15.11.2026: QUALIFIED und QUALIFIED_WITH_LIMITS.",
+      "Höchstens sechs Item-Requests je Outlet. Höchstens 18 Transport-Requests je Outlet. Höchstens 1.500 Transport-Requests insgesamt. Höchstens ein gleichzeitiger Request.",
+      "Keine Umgehung von Zugangskontrollen. Keine automatische Budget- oder Zeitverlängerung.",
+      "Lokale Preservation gemäß bestehenden Regeln für die Wochenenderhebung: PRESERVATION_PENDING im vorgesehenen Runtime-/Spool-Bereich. Keine NEW_FS- oder D:-Schreibvorgänge im Rahmen dieser Wochenenderhebung. CO.RA.PAN hat Vorrang.",
+      "Geschützte Holdout-Rohdaten nicht löschen."
+    ]
+  },
+  "valid_until": "2026-11-29",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "actions_authorized": [
+    "turn external_acquisition on for exactly one canary per wave and off again",
+    "run the tests on the arming commit, build the canary baseline of that commit and freeze it by its digest under this record",
+    "make the requests the canary driver makes for a wave's outlets within the wave's limits: robots files, at most three registered channel documents per outlet and what they name, at most six item pages per outlet, at most 18 transport requests per outlet",
+    "keep every received answer sealed and PRESERVATION_PENDING in the runtime workspace (deferred preservation, CPD-0036); verify, measure, commit and push the evidence",
+    "list the runs in the holdout register (config/validation/holdout_runs.json); the register's protected_from already makes them holdout runs from their first request"
+  ],
+  "not_authorized": [
+    "any outlet outside the waves; any new outlet or registration; any outlet whose origin or channels are held",
+    "any request to an origin or a URL under a hold, and any way around a bot challenge, a captcha, a paywall, a login, a robots decision or a crawl delay",
+    "any request beyond the wave's limits; a second canary of a wave; more than 1500 transport requests under this record (the persistent counter of the run report); an automatic extension of budget or time",
+    "any publisher request after 2026-11-29 23:59 Europe/Berlin",
+    "any write to NEW_FS or D: for this acquisition; a backup, a cache seeding, a promotion or a share inventory under this record",
+    "deleting protected holdout raw data",
+    "a 24-hour intake, a scheduler, a repeated acquisition, production activation, a change of the acquisition policy other than the switch",
+    "any change to a frozen baseline, a receipt, an earlier authorisation record or a decision record of the past; any claim of a human confirmation"
+  ],
+  "holds_in_force": [
+    "every hold the driver derives from a preserved or pending answer of any run (access-hold-scope/1) at the time of the run, the 20 of 2026-11-14 named in DOA-2026-11-15-1 among them",
+    "the source-hold register config/monitoring/source_holds.json (empty on 2026-11-28)",
+    "the research-TDM override of CPD-0017 applies as it is in the policy in force; this record does not widen it"
+  ],
+  "technical_gates": [
+    "clean working tree and HEAD equal to origin/main before arming",
+    "this record tracked, touched by exactly one commit, unmodified and pushed",
+    "the holdout freeze record (docs/intake/validation/HOLDOUT_FREEZE_2026-11-28.json) and the register's protected_from on main before the first wave",
+    "every outlet of the wave registered",
+    "the full test suite passes on the arming commit",
+    "the baseline is READY_TO_FREEZE with nothing blocking, pins this record's id and digest, the wave and its deferred preservation, and is frozen once per wave",
+    "the canary's budget is capped by the wave's limits (CPD-0024, CPD-0036); a wave is at most 24 outlets (CPD-0025)",
+    "the policy's pace: at least ten seconds between requests to one origin, a stated crawl delay as the binding minimum, one attempt per request, one request at a time",
+    "preflight READY with O-3 passed by the local workspace report only (the target and the backup root not resolved)",
+    "verification after the run: local read-back and fixity, pending equals received, extraction reproducible without network, receipt re-derived, budget respected",
+    "disarming read back in the file, in HEAD and on origin/main"
+  ],
+  "stop_conditions": [
+    "any technical gate not met",
+    "the canary is not exactly the wave's outlets, or a limit of its budget exceeds the wave's",
+    "the policy version is not one this record names, or the record is out of date",
+    "the wave already has a frozen baseline",
+    "a measurable impairment of CO.RA.PAN's production (its observation of the share degraded or recovering, or the operator's PAUSE_IO): no further wave is started",
+    "the window ends: no wave is started that could not end before 2026-11-29 23:59 Europe/Berlin",
+    "a refusal by the agent environment's own permission layer: recorded, not worked around"
+  ],
+  "disarming": "After a wave's canary, whatever its outcome, external_acquisition is set to disabled, committed and pushed, and the state is read back from the file, HEAD and origin/main. A run that cannot show this ends as not disarmed, never as done.",
+  "decisions": [
+    "four waves hq-1 to hq-4 of the 81 outlets, every fourth outlet of the sorted list in one wave (20 or 21 outlets each)",
+    "per outlet: six item requests, twelve other requests (robots, channels, expansions), three channels: 18 transport requests; 81 x 18 = 1,458 of the 1,500 at most",
+    "run at below-normal process priority, CO.RA.PAN's advisory read before every wave"
+  ],
+  "waves": [
+    {
+      "label": "hq-1",
+      "outlets": [
+        "ar_clarin",
+        "ar_perfil",
+        "cl_cooperativa",
+        "co_diario_del_huila",
+        "co_elpais",
+        "cu_14ymedio",
+        "do_el_nacional",
+        "ec_el_mercurio",
+        "es_abc",
+        "es_la_vanguardia",
+        "gt_prensa_libre",
+        "hn_el_heraldo",
+        "ni_confidencial",
+        "pa_diaadia",
+        "pa_midiario",
+        "pe_diariocorreo",
+        "pr_el_nuevo_dia",
+        "py_la_nacion",
+        "sv_el_diario_de_hoy",
+        "uy_montevideo_portal",
+        "ve_ultimas_noticias"
+      ],
+      "registration": null,
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 126,
+        "item_requests_per_outlet": 6,
+        "other_requests_per_outlet": 12,
+        "total_requests_ceiling": 378,
+        "channels_per_outlet": 3
+      },
+      "note": "holdout acquisition wave 1 of 4 (CPD-0046): 21 qualified outlets, every fourth of the sorted list; new pages only (item-selection/1: pages never fetched before, newest first)"
+    },
+    {
+      "label": "hq-2",
+      "outlets": [
+        "ar_el_tribuno",
+        "ar_rio_negro",
+        "cl_la_discusion",
+        "co_el_espectador",
+        "co_semana",
+        "cu_havanatimes",
+        "do_hoy",
+        "ec_el_universo",
+        "es_el_correo",
+        "gt_elsiglo",
+        "gt_publinews",
+        "hn_hondudiario",
+        "ni_despacho_505",
+        "pa_el_siglo",
+        "pa_panama_america",
+        "pe_el_buho",
+        "pr_metro_puerto_rico",
+        "py_noticias_cde",
+        "uy_el_observador",
+        "ve_correo_del_caroni"
+      ],
+      "registration": null,
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 120,
+        "item_requests_per_outlet": 6,
+        "other_requests_per_outlet": 12,
+        "total_requests_ceiling": 360,
+        "channels_per_outlet": 3
+      },
+      "note": "holdout acquisition wave 2 of 4 (CPD-0046): 20 qualified outlets, every fourth of the sorted list; new pages only (item-selection/1: pages never fetched before, newest first)"
+    },
+    {
+      "label": "hq-3",
+      "outlets": [
+        "ar_infobae",
+        "bo_el_deber",
+        "cl_la_tercera",
+        "co_el_nuevo_siglo",
+        "cr_diario_extra",
+        "cu_trabajadores",
+        "do_listin_diario",
+        "ec_la_republica_ec",
+        "es_el_mundo",
+        "gt_emisoras_unidas",
+        "hn_contracorriente",
+        "hn_radio_progreso",
+        "ni_nicaragua_investiga",
+        "pa_la_prensa",
+        "pe_diario_los_andes",
+        "pe_elperuano",
+        "pr_noticel",
+        "py_ultima_hora",
+        "uy_el_pais",
+        "ve_el_nacional"
+      ],
+      "registration": null,
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 120,
+        "item_requests_per_outlet": 6,
+        "other_requests_per_outlet": 12,
+        "total_requests_ceiling": 360,
+        "channels_per_outlet": 3
+      },
+      "note": "holdout acquisition wave 3 of 4 (CPD-0046): 20 qualified outlets, every fourth of the sorted list; new pages only (item-selection/1: pages never fetched before, newest first)"
+    },
+    {
+      "label": "hq-4",
+      "outlets": [
+        "ar_la_nacion",
+        "bo_opinion",
+        "cl_the_clinic",
+        "co_elcolombiano",
+        "cr_la_nacion",
+        "do_diario_libre",
+        "ec_el_comercio",
+        "ec_primicias",
+        "es_eldiario_es",
+        "gt_lahora",
+        "hn_criterio",
+        "mx_el_universal",
+        "pa_critica",
+        "pa_metro_libre",
+        "pe_diario_uno",
+        "pe_la_republica",
+        "py_abc_color",
+        "sv_diario_co_latino",
+        "uy_ladiaria",
+        "ve_eldiario"
+      ],
+      "registration": null,
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 120,
+        "item_requests_per_outlet": 6,
+        "other_requests_per_outlet": 12,
+        "total_requests_ceiling": 360,
+        "channels_per_outlet": 3
+      },
+      "note": "holdout acquisition wave 4 of 4 (CPD-0046): 20 qualified outlets, every fourth of the sorted list; new pages only (item-selection/1: pages never fetched before, newest first)"
+    }
+  ]
+}
