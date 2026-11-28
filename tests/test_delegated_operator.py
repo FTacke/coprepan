@@ -54,13 +54,26 @@ def checked(record, label="wave-t", **changes):
 # --- the record ---------------------------------------------------------------------------------------------
 
 
+# Records whose waves ask more than a canary may and that were therefore never run. A record is written once, so it stays
+# tracked; it is listed here with the record that replaced it, and it must never have a frozen baseline (no wave used).
+NEVER_RUN = {"DOA-2026-11-28-1": "DOA-2026-11-28-2"}   # waves of 20-21 outlets asked 126 item requests (> 100); refused on the
+                                                       # arming commit of hq-1, disarmed before any baseline or request
+
+
 def test_a_valid_record_validates_and_the_tracked_one_is_valid():
     delegation.validate(a_record())
+    ids = set()
+    baselines = delegation.frozen_baselines(harness.REPO / "docs" / "canary")
     for path in sorted((harness.REPO / delegation.RECORDS).glob("*.json")):
         record = delegation.load(path)
+        ids.add(record["authorization_id"])
         assert record["kind"] == "DELEGATED_OPERATOR_AUTHORIZATION" and record["_sha256"] == sha256_bytes(path.read_bytes())
+        if record["authorization_id"] in NEVER_RUN:
+            assert delegation.waves_used(baselines, record["authorization_id"]) == []
+            continue
         for wave in record["waves"]:                         # what a wave may ask never exceeds the hard ceiling of a canary
             assert wave["limits"]["item_requests_total"] <= canary_driver.HARD_ITEM_REQUESTS
+    assert set(NEVER_RUN.values()) <= ids                    # a record that was never run names its tracked replacement
 
 
 @pytest.mark.parametrize("damage", [
