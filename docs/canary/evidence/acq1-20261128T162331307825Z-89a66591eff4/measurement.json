@@ -1,0 +1,83 @@
+{
+  "fetch_records": 126,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 13,
+  "pending_pack_and_index_bytes": 6863833,
+  "received_body_bytes": 6667929,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 29.85401,
+    "median": 9.813754,
+    "n": 126,
+    "p90": 10.832265
+  },
+  "requests": {
+    "by_outlet": {
+      "ar_perfil": {
+        "item": 6,
+        "other": 2
+      },
+      "cl_la_tercera": {
+        "item": 6,
+        "other": 5
+      },
+      "co_elpais": {
+        "item": 6,
+        "other": 6
+      },
+      "cu_trabajadores": {
+        "item": 6,
+        "other": 5
+      },
+      "ec_el_mercurio": {
+        "item": 6,
+        "other": 2
+      },
+      "es_el_mundo": {
+        "item": 6,
+        "other": 3
+      },
+      "gt_prensa_libre": {
+        "item": 6,
+        "other": 7
+      },
+      "hn_radio_progreso": {
+        "item": 6,
+        "other": 5
+      },
+      "pa_diaadia": {
+        "item": 6,
+        "other": 3
+      },
+      "pe_diario_los_andes": {
+        "item": 6,
+        "other": 2
+      },
+      "pr_el_nuevo_dia": {
+        "item": 6,
+        "other": 8
+      },
+      "py_ultima_hora": {
+        "item": 6,
+        "other": 8
+      },
+      "uy_montevideo_portal": {
+        "item": 6,
+        "other": 3
+      }
+    },
+    "item": 78,
+    "other": 59,
+    "total": 137
+  },
+  "response_classes": {
+    "200": 119,
+    "301": 1,
+    "308": 2,
+    "404": 2,
+    "failed:timeout": 2
+  },
+  "run_id": "acq1-20261128T162331307825Z-89a66591eff4",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
