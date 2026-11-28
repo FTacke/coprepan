@@ -18,7 +18,8 @@ equivalence test and the tense bridge.
 |---|---|
 | [`ANALYSIS_CONTRACT.md`](ANALYSIS_CONTRACT.md) | the contract: evidence from both repositories, O-6 proposals, tables, tokens and counting, value states, release semantics, compatibility view, NLP alignment, equivalence and bridge designs, comparability matrix, hypotheses, proposal to CO.RA.PAN |
 | [`../architecture/PHASE3_SCIENTIFIC_ARCHITECTURE.md`](../architecture/PHASE3_SCIENTIFIC_ARCHITECTURE.md) | COPREPAN's text layers from extraction to the contract export |
-| [`SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md`](SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add the written unit kind `subtitle` to `crosscorpus-release/v1` §8 (CPD-0039); proposed, not applied |
+| [`SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md`](SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add the written unit kind `subtitle` to `crosscorpus-release/v1` §8 (CPD-0039); proposed, not applied. *2026-11-28: answered by draft revision 3 (§8 there), taken here by CPD-0047* |
+| [`TEXT_TYPES_CHANGE_REQUEST_2026-11-28.md`](TEXT_TYPES_CHANGE_REQUEST_2026-11-28.md) | CO.PRE.PAN's request for typed written text in the joint contracts (CPD-0045). *2026-11-28: answered by draft revision 3 (§8.1 there; the `text-type` layer convention not taken, T25) and the analysis amendments A1–A6; taken here by CPD-0047* |
 | [`RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md`](RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add an optional, versioned match class (`exact` · `near_identical` · `contained`) to the relations of `crosscorpus-analysis/v1` §5.6 (CPD-0040); proposed, not applied |
 
 ### 1a. The joint release contract `crosscorpus-release/v1` (added 2026-10-08)
@@ -29,9 +30,9 @@ implementation of the checks.
 
 | Thing | Where | Status |
 |---|---|---|
-| The bundle: text, schemas, fixtures for both corpora, vectors | [`contracts/crosscorpus-release-v1/`](../../contracts/crosscorpus-release-v1/CONTRACT.md) | `DRAFT` in its canonical home; **adopted by CO.PRE.PAN** (CPD-0012); not adopted by CO.RA.PAN; not jointly frozen. *2026-11-14: the copy is draft revision 2, adopted locally by CPD-0034; still `DRAFT`, not jointly adopted* |
-| Pin | `config/crosscorpus/contract_pins.json` — bundle digest `4fb72acf27abf09b29dba9de22b241471d0eb5fde3c9e75cc638d646426dbbe0` (draft revision 1, CO.RA.PAN commit `0a5f41dec`) | equalled CO.RA.PAN's pin when read on 2026-10-08 (morning). **No longer equal (found 2026-10-22):** CO.RA.PAN pins draft revision 2 (`429f55eb1992be7adf230b501e9ecf80ba944478b3a91a31943f3cfef9442255`, its commit `374d2e44e` of 2026-10-08, "not yet taken by CO.PRE.PAN"); see below. *2026-11-14: the pin here names revision 2 (`429f55eb…2255`, `revision: 2`; revision 1 under `previous_revisions`), so both pins name the same digest again* |
-| CO.PRE.PAN's implementation and native export object | [`docs/release/INDEX.md`](../release/INDEX.md) | conformant with every digest and all 52 cases of revision 1; revision 2 (93 cases, 30 pattern vectors) not run here. *2026-11-14: conformant with every digest, all 93 cases and all 30 pattern vectors of revision 2 (CPD-0034)* |
+| The bundle: text, schemas, fixtures for both corpora, vectors | [`contracts/crosscorpus-release-v1/`](../../contracts/crosscorpus-release-v1/CONTRACT.md) | `DRAFT` in its canonical home; **adopted by CO.PRE.PAN** (CPD-0012); not adopted by CO.RA.PAN; not jointly frozen. *2026-11-14: the copy is draft revision 2, adopted locally by CPD-0034; still `DRAFT`, not jointly adopted*. *2026-11-28: the copy is draft revision 3 (typed written text, 80 files), taken locally by CPD-0047; still `DRAFT`, not jointly adopted* |
+| Pin | `config/crosscorpus/contract_pins.json` — bundle digest `4fb72acf27abf09b29dba9de22b241471d0eb5fde3c9e75cc638d646426dbbe0` (draft revision 1, CO.RA.PAN commit `0a5f41dec`) | equalled CO.RA.PAN's pin when read on 2026-10-08 (morning). **No longer equal (found 2026-10-22):** CO.RA.PAN pins draft revision 2 (`429f55eb1992be7adf230b501e9ecf80ba944478b3a91a31943f3cfef9442255`, its commit `374d2e44e` of 2026-10-08, "not yet taken by CO.PRE.PAN"); see below. *2026-11-14: the pin here names revision 2 (`429f55eb…2255`, `revision: 2`; revision 1 under `previous_revisions`), so both pins name the same digest again*. *2026-11-28: the pin here names revision 3 (`683f08f2…e667`, `revision: 3`, taken from CO.RA.PAN `ac46e2ff`; revisions 1 and 2 under `previous_revisions`); CO.RA.PAN's `main` still checks against revision 2 until its step 3* |
+| CO.PRE.PAN's implementation and native export object | [`docs/release/INDEX.md`](../release/INDEX.md) | conformant with every digest and all 52 cases of revision 1; revision 2 (93 cases, 30 pattern vectors) not run here. *2026-11-14: conformant with every digest, all 93 cases and all 30 pattern vectors of revision 2 (CPD-0034)*. *2026-11-28: conformant with every digest, all 127 cases, 23 typed-document vectors and 30 pattern vectors of revision 3 (CPD-0047)* |
 
 **The two revisions (dated note 2026-10-22, consistency audit).** Revision 2 keeps the fixtures and the 52 cases of revision 1
 and adds 41 cases, 30 pattern vectors and rules on points the two implementations read differently (among them a freeze
@@ -54,6 +55,26 @@ adoption record superseded in part). **The bundle remains `DRAFT` and is not joi
 §14.3 step 3 — both adoption records quoting this digest, both pins `ADOPTED`) is a separate joint act and needs CO.RA.PAN's
 adoption record, which does not exist. CO.RA.PAN's pin file still records this side as revision 1 (`other_side.pinned_revision: 1`,
 `local_adoption` CPD-0012; read at its commit `58307cb2a` on 2026-11-14); updating it is CO.RA.PAN's matter, not done from here.
+
+**Revision 3 taken over (dated note 2026-11-28; the current state — the notes above are history).** Draft revision 3 adds
+**typed written text** (§8.1 of the contract): the text types `title · subtitle · subheading · body · caption`, each fixed by
+its unit kinds and lying on one surface (`secondary` new, for subheadings and captions), `crosscorpus-token-denominator/v2`
+(written: body alone; typed written ⇒ v2, untyped written ⇒ v1, spoken either), text populations
+(`crosscorpus-text-population/v1`, `population_tokens`), unit order and sentence neighbours, the written kind `subtitle`, and
+the codes `TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`, `UNIT_ORDER_INVALID`. It is additive: every revision-2 fixture is
+byte-identical and the 93 cases are unchanged. The bundle (80 files) was copied verbatim from CO.RA.PAN commit `ac46e2ff` on its
+integration branch `contract/crosscorpus-text-types-r3-2026-11-28` (every file from its git blob, the blob id re-checked; CO.RA.PAN
+read only, none of its code read or run); its digest, recomputed with this repository's `bundle_digest`, is
+**`683f08f2e4894902e476f4bd7b79f6c721c7dc0e36aea2a0e60d14102d6ee667`**. The checker, changed independently to the revision's
+text, passes all **127 cases, 23 `typed_documents` vectors and 30 pattern vectors**; only then was the pin moved (`revision: 3`;
+revision 2 under `previous_revisions`). The analysis contract carries the amendments A1–A6 ([`ANALYSIS_CONTRACT.md`](ANALYSIS_CONTRACT.md)
+§5.3, §5.4, §6.2, §6.3, §10) and its validator their checks; the analysis export writes typed bundles. Local take-over and
+adoption record: [CPD-0047](../decisions/CPD-0047_crosscorpus-release-revision-3-local-take-over.md) (CPD-0034's adoption record
+superseded in part). **Still `DRAFT`, not jointly adopted, and no release may be built under revision 3 before the joint
+adoption** (the release builder refuses a typed release that is not a fixture). Next, in CO.RA.PAN (handoff §6 steps 3–4): observe
+this pin, merge its integration branch into its `main`, record its adoption quoting the same digest; then the joint adoption
+(`ADOPTED` in both pin files). A reading that differs from CO.RA.PAN's is reported back and settled in a revision 4, never by
+editing the copy; CPD-0047 lists five observations, none of which blocked.
 
 **The analysis contract and the radio side (dated note 2026-10-22).** CO.RA.PAN's D116 (2026-10-16) retired speech mode from
 its regular processing and made the communicative situation type (`PRESENTATIONAL` / `INTERACTIONAL` / `UNDETERMINED`, over
@@ -120,3 +141,6 @@ of the release contract in that form.
   Run report: [`docs/agent-runs/2026-10-08_crosscorpus-release-v1-coprepan-second-implementation.md`](../agent-runs/2026-10-08_crosscorpus-release-v1-coprepan-second-implementation.md).
 - 2026-11-14 — draft revision 2 of `crosscorpus-release/v1` taken over verbatim and pinned (`429f55eb…2255`); own checks
   conformant with all 93 cases and 30 pattern vectors; local adoption renewed (CPD-0034). Still `DRAFT`; not jointly adopted.
+- 2026-11-28 — draft revision 3 (typed written text) taken over verbatim and pinned (`683f08f2…e667`); own checks conformant
+  with all 127 cases, 23 typed-document vectors and 30 pattern vectors; analysis amendments A1–A6 applied; typed analysis export;
+  local adoption renewed (CPD-0047). Still `DRAFT`; not jointly adopted; no release under it before the joint adoption.

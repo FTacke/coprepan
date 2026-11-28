@@ -6,7 +6,9 @@ module is the **second, independent implementation** of its checks: it was writt
 bundle's text, schemas, fixtures and vectors, shares no code with CO.RA.PAN's, and is held to it
 only by ``conformance/VECTORS.json`` (contract §14.2). Decisions: CPD-0011, CPD-0012; since 2026-11-14 the pinned
 bundle is draft revision 2 and the checks follow its rules (CPD-0034: the portable pattern subset of §12, the order of
-§13.1, §7.2, §7.3, §9.1, §10.3, §11.3).
+§13.1, §7.2, §7.3, §9.1, §10.3, §11.3). Since 2026-11-28 it is draft revision 3, typed written text (CPD-0047): the
+written kind ``subtitle``, the text-type table of §8.1.2, the denominator matrix of §8.1.4, the text-type rules of the
+manifest, the documents and the study (§8.1.3, §8.1.5, §10.3), and the pure function of §8.1.6 (:func:`typed_document`).
 
 What is here: canonical values and the two digests (§4), contract paths and the tree digest
 (§4.4–§4.5), the schema subset (§12), and the three checks of §13 — release, study population,
@@ -49,6 +51,9 @@ _CHECKOUT = Path(__file__).resolve().parents[2]
 
 ANALYSIS_CONTRACT = "crosscorpus-analysis/v1"
 TOKEN_DENOMINATOR = "crosscorpus-token-denominator/v1"
+TOKEN_DENOMINATOR_V2 = "crosscorpus-token-denominator/v2"   # draft revision 3, §8.1.4
+TOKEN_DENOMINATORS = (TOKEN_DENOMINATOR, TOKEN_DENOMINATOR_V2)
+TEXT_POPULATION = "crosscorpus-text-population/v1"         # draft revision 3, §8.1.5
 FILTER_LANGUAGE = "crosscorpus-document-filter/v1"
 
 MANIFEST_SCHEMA = "crosscorpus-release-manifest/v1"
@@ -76,6 +81,8 @@ CODES = (
     "DOCUMENT_INCONSISTENT", "COVERAGE_MISMATCH", "TOTALS_MISMATCH", "EXPORT_MISSING", "PATH_INVALID",
     "EXPORT_TREE_MISMATCH", "FREEZE_MISMATCH", "RELEASE_PIN_MISMATCH", "POPULATION_NOT_RESTORABLE",
     "ANCHOR_KIND_INVALID", "POPULATION_SELECTION_MISMATCH", "PACKAGE_FORBIDDEN_CONTENT", "PACKAGE_INCOMPLETE",
+    # added by draft revision 3 (§8.1, §13.1)
+    "TEXT_TYPE_INCONSISTENT", "DENOMINATOR_INCONSISTENT", "UNIT_ORDER_INVALID",
 )
 
 KNOWN = "known"
@@ -88,9 +95,52 @@ ANCHORS = {
     "spoken": {"document_kind": "recording", "source_kind": "audio_master",
                "unit_kinds": ("turn", "contribution_unit"), "producer_kinds": ("speaker_occurrence", "station_speaker")},
     "written": {"document_kind": "document_version", "source_kind": "extracted_text",
-                "unit_kinds": ("title", "heading", "paragraph", "list_item", "quote_block", "caption", "unstructured_text"),
+                "unit_kinds": ("title", "subtitle", "heading", "paragraph", "list_item", "quote_block", "caption",
+                               "unstructured_text"),
                 "producer_kinds": ()},
 }
+
+# §8.1.2 (draft revision 3): the written text types in their canonical order, the unit kinds that
+# fix each and the surface it lies on. This table is read from the contract text; it is the only
+# place in this module that states it. `auxiliary` is no type: an auxiliary unit has none.
+TEXT_TYPES = ("title", "subtitle", "subheading", "body", "caption")
+TEXT_TYPE_KINDS = {
+    "title": ("title",),
+    "subtitle": ("subtitle",),
+    "subheading": ("heading",),
+    "body": ("paragraph", "list_item", "quote_block", "unstructured_text"),
+    "caption": ("caption",),
+}
+TEXT_TYPE_SURFACE = {"title": "title", "subtitle": "title", "subheading": "secondary", "body": "primary", "caption": "secondary"}
+TEXT_TYPE_OF_KIND = {kind: text_type for text_type, kinds in TEXT_TYPE_KINDS.items() for kind in kinds}
+DEFAULT_POPULATION = ("body",)
+AUXILIARY = "auxiliary"
+
+
+def in_canonical_order(text_types: Sequence[str]) -> bool:
+    """A non-empty list of text types, each once, in the canonical order of §8.1.2."""
+    positions = [TEXT_TYPES.index(name) if name in TEXT_TYPES else -1 for name in text_types]
+    return bool(positions) and -1 not in positions and positions == sorted(set(positions))
+
+
+def is_typed(manifest: Mapping[str, Any]) -> bool:
+    """A release is typed exactly when its anchors declare ``text_types`` (§8.1.3)."""
+    return "text_types" in manifest["anchors"]
+
+
+def denominator_problem(modality: str, typed: bool, denominator: str | None) -> str | None:
+    """The §8.1.4 matrix: which named denominator a release of this kind may name (``None``, a
+    release that cannot count yet, is always admissible). Returns why not, or ``None``.
+    """
+    if denominator is None:
+        return None
+    if modality == "spoken":
+        return None if denominator in TOKEN_DENOMINATORS else f"{denominator!r} is not a denominator of this contract"
+    if typed and denominator != TOKEN_DENOMINATOR_V2:
+        return f"a typed written release counts under {TOKEN_DENOMINATOR_V2}, not {denominator!r}"
+    if not typed and denominator != TOKEN_DENOMINATOR:
+        return f"an untyped written release counts under {TOKEN_DENOMINATOR}, not {denominator!r}"
+    return None
 # Suffixes a package of this contract version refuses (§11.3), compared after full case folding
 # (§4.4): source media, and — since draft revision 2 — containers of fetched pages. Both are the
 # source of a corpus and are refused by the same rule and the same code.
@@ -588,6 +638,13 @@ def read_pin(pins_file: Path) -> dict[str, Any]:
     return pin
 
 
+def jointly_adopted(pins_file: Path | None = None) -> bool:
+    """Whether this repository's pin records the joint adoption of the pinned bundle (§14.3: status
+    ``ADOPTED`` in both pin files). Until it does, no release may be built under what only the
+    current draft revision allows (CPD-0047: typed written releases)."""
+    return read_pin(pins_file or _CHECKOUT / PINS_PATH).get("status") == "ADOPTED"
+
+
 def bundle_problems(directory: Path, expected_sha256: str) -> list[str]:
     """Why the bundle at ``directory`` is not the pinned bundle of a supported contract. Empty: it
     is. Reads; changes nothing.
@@ -750,11 +807,39 @@ def sum_over_nothing(manifest: Mapping[str, Any] | None, name: str) -> tuple[int
     turns a count that does not exist into a zero.
     """
     if manifest is not None:
-        if name == "tokens_counted" and manifest["token_denominator_state"] != KNOWN:
+        # the counts by text type and the population denominators are counts under the same
+        # denominator (§7.3, §8.1.5): without a known one they do not exist either
+        if name in ("tokens_counted", "text_type_tokens", "population_tokens") and manifest["token_denominator_state"] != KNOWN:
             return None, manifest["token_denominator_state"]
         if name == "audio_ms" and manifest["modality"] == "written":
             return None, NOT_APPLICABLE
+        if name == "text_type_tokens":
+            return {text_type: 0 for text_type in manifest["anchors"]["text_types"]}, KNOWN
     return 0, KNOWN
+
+
+def text_type_sum(rows: Sequence[Mapping[str, Any]], manifest: Mapping[str, Any]) -> tuple[dict[str, int] | None, str]:
+    """The sum of ``text_type_tokens`` over documents of a typed release, type by type, under the
+    rules of :func:`stateful_sum` (§7.3, §8.1.5).
+    """
+    if not rows:
+        return sum_over_nothing(manifest, "text_type_tokens")  # type: ignore[return-value]
+    states = {row["text_type_tokens_state"] for row in rows}
+    if states <= {KNOWN}:
+        return {text_type: sum(row["text_type_tokens"][text_type] for row in rows) for text_type in manifest["anchors"]["text_types"]}, KNOWN
+    return None, states.pop() if len(states) == 1 else NOT_AVAILABLE
+
+
+def population_sum(rows: Sequence[Mapping[str, Any]], text_types: Sequence[str], manifest: Mapping[str, Any]) -> tuple[int | None, str]:
+    """The denominator of a text population over documents (§8.1.5): the sum over the documents and
+    over the population's types of ``text_type_tokens`` — known only when every document's is.
+    """
+    if not rows:
+        return sum_over_nothing(manifest, "population_tokens")
+    states = {row["text_type_tokens_state"] for row in rows}
+    if states <= {KNOWN}:
+        return sum(row["text_type_tokens"][text_type] for row in rows for text_type in text_types), KNOWN
+    return None, states.pop() if len(states) == 1 else NOT_AVAILABLE
 
 
 def derive_coverage(documents: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -803,10 +888,11 @@ def _manifest_rules(manifest: Mapping[str, Any]) -> list[Objection]:
     if kind == "release" and manifest["selection_policy"]["state"] != KNOWN:
         problems.append("$.selection_policy: a release pins its selection policy")
     denominator_known = manifest["token_denominator_state"] == KNOWN
-    if denominator_known and manifest["token_denominator"] != TOKEN_DENOMINATOR:
-        problems.append(f"$.token_denominator: a count is a count under {TOKEN_DENOMINATOR} and nothing else")
-    if manifest["totals"]["tokens_counted_state"] == KNOWN and not denominator_known:
-        problems.append("$.totals.tokens_counted: a token count names its denominator")
+    if denominator_known and manifest["token_denominator"] not in TOKEN_DENOMINATORS:
+        problems.append(f"$.token_denominator: a count is a count under {' or '.join(TOKEN_DENOMINATORS)} and nothing else")
+    for name in ("tokens_counted", "text_type_tokens"):
+        if manifest["totals"].get(f"{name}_state") == KNOWN and not denominator_known:
+            problems.append(f"$.totals.{name}: a token count names its denominator")
     allowed = ANCHORS[modality]
     for name in ("document_kind", "source_kind"):
         if anchors[name] != allowed[name]:
@@ -824,6 +910,7 @@ def _manifest_rules(manifest: Mapping[str, Any]) -> list[Objection]:
         if _duplicates(manifest["vocabularies"][name]):
             problems.append(f"$.vocabularies.{name}: a value is listed twice")
     objections += [Objection("SCHEMA_VIOLATION", where, problem) for problem in problems]
+    objections += _text_type_manifest_rules(manifest)
 
     release_id, prefix = manifest["release_id"], manifest["corpus_id"] + "-"
     trouble = []
@@ -835,6 +922,37 @@ def _manifest_rules(manifest: Mapping[str, Any]) -> list[Objection]:
     if previous is not None and (not previous.startswith(prefix) or previous == release_id):
         trouble.append("the predecessor is another release of the same corpus")
     return objections + [Objection("RELEASE_ID_INVALID", where, problem) for problem in trouble]
+
+
+def _text_type_manifest_rules(manifest: Mapping[str, Any]) -> list[Objection]:
+    """§5.2 rule 6, §8.1.3, §8.1.4 (draft revision 3): the text-type declaration of a release and the
+    denominator it needs. Only the schema-valid manifest of a known modality reaches here.
+    """
+    typed, modality, anchors, totals = is_typed(manifest), manifest["modality"], manifest["anchors"], manifest["totals"]
+    types: list[str] = []
+    if typed:
+        declared = anchors["text_types"]
+        if modality != "written":
+            types.append("$.anchors.text_types: a spoken release is never typed")
+        else:
+            if not in_canonical_order(declared):
+                types.append("$.anchors.text_types: a list of text types, each once, in canonical order")
+            if "body" not in declared:
+                types.append("$.anchors.text_types: a typed release contains body")
+            for text_type in declared:
+                if text_type in TEXT_TYPE_KINDS and not set(TEXT_TYPE_KINDS[text_type]) & set(anchors["unit_kinds"]):
+                    types.append(f"$.anchors.text_types: {text_type!r} has none of its unit kinds among anchors.unit_kinds")
+    counts_by_type = [name for name in ("text_type_tokens", "text_type_tokens_state") if name in totals]
+    if typed and len(counts_by_type) != 2:
+        types.append("$.totals: a typed release carries text_type_tokens and its state")
+    if not typed and counts_by_type:
+        types.append("$.totals: counts by text type exist in a typed release only")
+    objections = [Objection("TEXT_TYPE_INCONSISTENT", RELEASE_MANIFEST, problem) for problem in types]
+    if manifest["token_denominator_state"] == KNOWN:
+        problem = denominator_problem(modality, typed and modality == "written", manifest["token_denominator"])
+        if problem and manifest["token_denominator"] in TOKEN_DENOMINATORS:   # another name is a schema matter
+            objections.append(Objection("DENOMINATOR_INCONSISTENT", RELEASE_MANIFEST, f"$.token_denominator: {problem}"))
+    return objections
 
 
 def _membership(manifest: Mapping[str, Any], members: Sequence[Mapping[str, Any]], documents: Sequence[Mapping[str, Any]],
@@ -912,7 +1030,39 @@ def _document_rules(manifest: Mapping[str, Any], members: Sequence[Mapping[str, 
             problems.append(f"{name}: audio_ms is not_applicable for a written document, and only for one")
         if document["tokens_counted_state"] == KNOWN and manifest["token_denominator_state"] != KNOWN:
             problems.append(f"{name}: a token count names its denominator")
-    return [Objection("DOCUMENT_INCONSISTENT", DOCUMENTS, problem) for problem in problems]
+    return [Objection("DOCUMENT_INCONSISTENT", DOCUMENTS, problem) for problem in problems] + _text_type_document_rules(manifest, documents)
+
+
+def _text_type_document_rules(manifest: Mapping[str, Any], documents: Sequence[Mapping[str, Any]]) -> list[Objection]:
+    """§7.1, §8.1.3–§8.1.5 (draft revision 3): in a typed release every document carries its words by
+    type, for exactly the declared types, in the state of ``tokens_counted``, whose count is the
+    ``body`` count and nothing else; in any other release no document carries them.
+    """
+    typed = is_typed(manifest)
+    types, denominator = [], []
+    for document in documents:
+        name = document["document_id"]
+        present = [field_ for field_ in ("text_type_tokens", "text_type_tokens_state") if field_ in document]
+        if not typed:
+            if present:
+                types.append(f"{name}: counts by text type exist in a typed release only")
+            continue
+        if len(present) != 2:
+            types.append(f"{name}: a document of a typed release carries text_type_tokens and its state")
+            continue
+        if document["text_type_tokens_state"] != document["tokens_counted_state"]:
+            types.append(f"{name}: text_type_tokens has the state of tokens_counted")
+            continue
+        counts = document["text_type_tokens"]
+        if counts is None:
+            continue
+        if sorted(counts) != sorted(manifest["anchors"]["text_types"]):
+            types.append(f"{name}: text_type_tokens names exactly the release's text types, {manifest['anchors']['text_types']}")
+            continue
+        if counts["body"] != document["tokens_counted"]:
+            denominator.append(f"{name}: tokens_counted {document['tokens_counted']} is not the body count {counts['body']}")
+    return ([Objection("TEXT_TYPE_INCONSISTENT", DOCUMENTS, problem) for problem in types]
+            + [Objection("DENOMINATOR_INCONSISTENT", DOCUMENTS, problem) for problem in denominator])
 
 
 def _totals(manifest: Mapping[str, Any], members: Sequence[Any], documents: Sequence[Mapping[str, Any]]) -> list[Objection]:
@@ -920,6 +1070,8 @@ def _totals(manifest: Mapping[str, Any], members: Sequence[Any], documents: Sequ
     audio, audio_state = stateful_sum(documents, "audio_ms", manifest)
     derived = {"exports": len(members), "documents": len(documents), "tokens_counted": tokens,
                "tokens_counted_state": tokens_state, "audio_ms": audio, "audio_ms_state": audio_state}
+    if is_typed(manifest):
+        derived["text_type_tokens"], derived["text_type_tokens_state"] = text_type_sum(documents, manifest)
     if not _same(derived, manifest["totals"]):
         return [Objection("TOTALS_MISMATCH", RELEASE_MANIFEST, f"the records give {derived}")]
     return []
@@ -1062,6 +1214,10 @@ def _study_rules(study: Mapping[str, Any]) -> list[Objection]:
             problems.append(f"$.inputs: {entry['release_id']} is not a release of {entry['corpus_id']}")
         if entry["analysis_layer"]["state"] == KNOWN and entry["analysis_layer"]["contract"] != ANALYSIS_CONTRACT:
             problems.append(f"$.inputs: an analysis layer is known exactly when it names {ANALYSIS_CONTRACT} and a digest")
+        # §8.1.5 (revision 3): a population is a set of text types written in canonical order. Whether
+        # its types exist in the pinned release is checked against that release (phase 3).
+        if "text_population" in entry and not in_canonical_order(entry["text_population"]["text_types"]):
+            problems.append(f"$.inputs: the text population of {entry['corpus_id']} lists each type once, in canonical order")
     if sorted(entry["corpus_id"] for entry in study["totals"]) != sorted(corpora):
         problems.append("$.totals: one entry per corpus of the inputs")
     if _duplicates(study["exclusion_reasons"]):
@@ -1103,21 +1259,43 @@ def filter_documents(documents: Sequence[Mapping[str, Any]], clauses: Sequence[M
 
 
 def study_totals(corpus_id: str, selected: Sequence[Mapping[str, Any]], documents: Sequence[Mapping[str, Any]],
-                 manifest: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                 manifest: Mapping[str, Any] | None = None, text_population: Sequence[str] | None = None) -> dict[str, Any]:
     """The totals of one corpus in a study population, re-derived (§10.3). ``manifest`` is the
     pinned release's: a corpus from which nothing is selected has its sums over no documents (§7.3).
+    With a ``text_population`` (revision 3, §8.1.5) the totals also carry ``population_tokens``,
+    re-derived from ``text_type_tokens``; ``tokens_counted`` beside it stays the default denominator.
     """
     own = [record for record in selected if record["corpus_id"] == corpus_id]
     ids = {record["document_id"] for record in own}
+    population = population_state = None
     if all(record["level"] == "document" for record in own):
         rows = [document for document in documents if document["document_id"] in ids]
         tokens, tokens_state = stateful_sum(rows, "tokens_counted", manifest)
         audio, audio_state = stateful_sum(rows, "audio_ms", manifest)
+        if text_population is not None:
+            population, population_state = population_sum(rows, text_population, manifest)  # type: ignore[arg-type]
     else:  # below the document the document records cannot give a count
         tokens = audio = None
-        tokens_state = audio_state = NOT_AVAILABLE
-    return {"corpus_id": corpus_id, "selected_records": len(own), "documents": len(ids), "tokens_counted": tokens,
-            "tokens_counted_state": tokens_state, "audio_ms": audio, "audio_ms_state": audio_state}
+        tokens_state = audio_state = population_state = NOT_AVAILABLE
+    totals = {"corpus_id": corpus_id, "selected_records": len(own), "documents": len(ids), "tokens_counted": tokens,
+              "tokens_counted_state": tokens_state, "audio_ms": audio, "audio_ms_state": audio_state}
+    if text_population is not None:
+        totals.update(population_tokens=population, population_tokens_state=population_state)
+    return totals
+
+
+def _text_population_problem(entry: Mapping[str, Any], manifest: Mapping[str, Any]) -> str | None:
+    """§8.1.5, §10.1, §10.3 (revision 3): a typed input states its population, of declared types; an
+    untyped or spoken input states none."""
+    typed = is_typed(manifest) and manifest["modality"] == "written"
+    if "text_population" not in entry:
+        return "a typed input states its text population, even the default ['body']" if typed else None
+    if not typed:
+        return "a text population exists for a typed written input only"
+    undeclared = [text_type for text_type in entry["text_population"]["text_types"] if text_type not in manifest["anchors"]["text_types"]]
+    if undeclared:
+        return f"a population of a type the release does not declare does not exist: {undeclared}"
+    return None
 
 
 def verify_study(directory: Path, releases: Mapping[str, Path], *, contract: Contract | None = None) -> Verdict:
@@ -1151,6 +1329,13 @@ def verify_study(directory: Path, releases: Mapping[str, Path], *, contract: Con
     selected, excluded = sets["selected"], sets["excluded"]
 
     release_of = {entry["corpus_id"]: entry["release_id"] for entry in study["inputs"]}                   # phase 3
+    populations: dict[str, list[str]] = {}
+    for entry in study["inputs"]:
+        problem = _text_population_problem(entry, pinned[entry["corpus_id"]].manifest)
+        if problem:
+            objections.append(Objection("TEXT_TYPE_INCONSISTENT", f"inputs.{entry['corpus_id']}", problem))
+        elif "text_population" in entry:
+            populations[entry["corpus_id"]] = list(entry["text_population"]["text_types"])
     seen: set[tuple[str, str, str, str]] = set()
     for file_name, records in ((SELECTED, selected), (EXCLUDED, excluded)):
         for record in records:
@@ -1164,6 +1349,10 @@ def verify_study(directory: Path, releases: Mapping[str, Path], *, contract: Con
             if record["id_kind"] not in kinds[record["level"]]:
                 objections.append(Objection("ANCHOR_KIND_INVALID", where,
                                             f"{record['id_kind']!r} is not a {record['level']} anchor the pinned release declares"))
+            elif record["level"] == "unit" and record["corpus_id"] in populations and \
+                    TEXT_TYPE_OF_KIND.get(record["id_kind"]) not in populations[record["corpus_id"]]:
+                objections.append(Objection("TEXT_TYPE_INCONSISTENT", where,
+                                            f"a {record['id_kind']!r} unit is not of a type of the population {populations[record['corpus_id']]}"))
             if record["document_id"] not in {document["document_id"] for document in release.documents}:
                 objections.append(Objection("POPULATION_NOT_RESTORABLE", where, "its document is not in the pinned release"))
             elif record["level"] == "document" and record["id"] != record["document_id"]:
@@ -1189,10 +1378,117 @@ def verify_study(directory: Path, releases: Mapping[str, Path], *, contract: Con
                                             "the declared filter, re-run on the pinned documents, does not give the frozen ids"))
     for stated in study["totals"]:
         release = pinned[stated["corpus_id"]]
-        derived = study_totals(stated["corpus_id"], selected, release.documents, release.manifest)
+        derived = study_totals(stated["corpus_id"], selected, release.documents, release.manifest,
+                               populations.get(stated["corpus_id"]))
         if not _same(derived, stated):
             objections.append(Objection("TOTALS_MISMATCH", f"totals.{stated['corpus_id']}", f"the records give {derived}"))
     return verdict(objections)
+
+
+# --- typed document (§8.1.6, §13.1; draft revision 3) -----------------------------------------------
+
+
+SURFACES_WRITTEN_UNTYPED = ("primary", "title", AUXILIARY)
+
+
+@dataclass(frozen=True)
+class TypedDocument:
+    """What the units and sentences of one document imply (§8.1.6): the objections, or — when there
+    are none — the counts and the sentence neighbours (sentence id → ``[previous, next]``)."""
+
+    objections: tuple[Objection, ...]
+    result: Mapping[str, Any] | None
+
+    @property
+    def codes(self) -> list[str]:
+        return sorted({objection.code for objection in self.objections})
+
+
+def typed_document(modality: str, token_denominator: str | None, text_types: Sequence[str] | None,
+                   units: Sequence[Mapping[str, Any]], sentences: Sequence[Mapping[str, Any]]) -> TypedDocument:
+    """The pure function of §8.1.6. ``text_types`` is the release's declaration (``None``: untyped).
+    Every objection of the declaration, the units and the order is reported; only a document without
+    any has a result. A unit's fields: ``unit_id``, ``unit_kind``, ``surface``, ``text_type``,
+    ``scope_status``, ``order_index``, ``tokens_words``; a sentence's: ``sentence_id``, ``unit_id``,
+    ``order_index`` within its unit.
+    """
+    objections: list[Objection] = []
+
+    def object_(code: str, where: str, detail: str) -> None:
+        objections.append(Objection(code, where, detail))
+
+    typed = text_types is not None
+    written_typed = typed and modality == "written"
+    if typed and modality != "written":
+        object_("TEXT_TYPE_INCONSISTENT", "text_types", "a spoken document has no text types")
+    if written_typed and (not in_canonical_order(text_types) or "body" not in text_types):  # type: ignore[arg-type]
+        object_("TEXT_TYPE_INCONSISTENT", "text_types", "a list of text types in canonical order that contains body")
+    problem = denominator_problem(modality, written_typed, token_denominator)
+    if problem:
+        object_("DENOMINATOR_INCONSISTENT", "token_denominator", problem)
+
+    by_unit: dict[str, list[Mapping[str, Any]]] = {}
+    for sentence in sentences:
+        by_unit.setdefault(sentence["unit_id"], []).append(sentence)
+    kinds = ANCHORS[modality]["unit_kinds"] if modality in ANCHORS else ()
+    for unit in units:
+        where, kind, surface, text_type = unit["unit_id"], unit["unit_kind"], unit["surface"], unit.get("text_type")
+        if kind not in kinds:
+            object_("ANCHOR_KIND_INVALID", where, f"{kind!r} is not a unit kind of a {modality} document")
+            continue
+        if modality == "spoken":
+            if surface != "primary" or text_type is not None:
+                object_("TEXT_TYPE_INCONSISTENT", where, "a spoken unit lies on primary and has no text type")
+        elif not written_typed:
+            if surface not in SURFACES_WRITTEN_UNTYPED or text_type is not None:
+                object_("TEXT_TYPE_INCONSISTENT", where, "an untyped written unit lies on primary, title or auxiliary, without a type")
+        elif surface == AUXILIARY:
+            if text_type is not None or unit["scope_status"] == "in_scope" or unit["tokens_words"] != 0 or by_unit.get(where):
+                object_("TEXT_TYPE_INCONSISTENT", where, "an auxiliary unit has no type, is not in scope, has no words and no sentences")
+        else:
+            expected = TEXT_TYPE_OF_KIND[kind]
+            if text_type != expected or surface != TEXT_TYPE_SURFACE[expected]:
+                object_("TEXT_TYPE_INCONSISTENT", where,
+                        f"a {kind!r} unit is of type {expected!r} on {TEXT_TYPE_SURFACE[expected]!r}, or auxiliary")
+            elif expected not in text_types:  # type: ignore[operator]
+                object_("TEXT_TYPE_INCONSISTENT", where, f"{expected!r} is not a text type the release declares")
+
+    unit_ids = [unit["unit_id"] for unit in units]
+    if _duplicates(unit_ids) or sorted(unit["order_index"] for unit in units) != list(range(len(units))):
+        object_("UNIT_ORDER_INVALID", "units", "order_index is zero-based and dense over every unit, each unit once")
+    if _duplicates(sentence["sentence_id"] for sentence in sentences):
+        object_("UNIT_ORDER_INVALID", "sentences", "a sentence id is repeated")
+    for unit_id, own in by_unit.items():
+        if unit_id not in unit_ids:
+            object_("UNIT_ORDER_INVALID", "sentences", f"a sentence of a unit the document does not have: {unit_id!r}")
+        elif sorted(sentence["order_index"] for sentence in own) != list(range(len(own))):
+            object_("UNIT_ORDER_INVALID", unit_id, "the order of the sentences of a unit is zero-based and dense")
+    if objections:
+        return TypedDocument(tuple(objections), None)
+
+    counting = token_denominator is not None
+    in_scope = [unit for unit in units if unit["scope_status"] == "in_scope"]
+    counts = None
+    if written_typed and counting:
+        counts = {name: sum(unit["tokens_words"] for unit in in_scope if unit.get("text_type") == name) for name in text_types}  # type: ignore[union-attr]
+    neighbours: dict[str, list[str | None]] = {}
+    chains: dict[Any, list[str]] = {}
+    for unit in sorted(units, key=lambda item: item["order_index"]):
+        # §8.1.6: on primary one chain across units; on title and secondary of a typed document one
+        # chain per unit; an untyped written document keeps one chain per surface; speech is unchanged
+        key = (unit["surface"], unit["unit_id"]) if written_typed and unit["surface"] in ("title", "secondary") else unit["surface"]
+        for sentence in sorted(by_unit.get(unit["unit_id"], ()), key=lambda item: item["order_index"]):
+            chains.setdefault(key, []).append(sentence["sentence_id"])
+    for chain in chains.values():
+        for index, sentence_id in enumerate(chain):
+            neighbours[sentence_id] = [chain[index - 1] if index else None, chain[index + 1] if index + 1 < len(chain) else None]
+    result = {
+        "annotated_words": sum(unit["tokens_words"] for unit in units),
+        "tokens_counted": sum(unit["tokens_words"] for unit in in_scope if unit["surface"] == "primary") if counting else None,
+        "text_type_tokens": counts,
+        "neighbours": neighbours,
+    }
+    return TypedDocument((), result)
 
 
 # --- package (§11, §13.1) ---------------------------------------------------------------------------

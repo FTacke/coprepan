@@ -3581,6 +3581,1424 @@
       ],
       "note": "two versions of one article, in two exports: two documents, counted as two. The release counts document versions, not articles",
       "target": "coprepan/package"
+    },
+    {
+      "check": "release",
+      "expect": [],
+      "id": "coprepan-typed-release-conformant",
+      "mutations": [],
+      "note": "a typed written release: every text type counted, body alone the default",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "package",
+      "expect": [],
+      "id": "coprepan-typed-package-conformant",
+      "mutations": [],
+      "note": "the typed fixture as delivered",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-body-default",
+      "mutations": [],
+      "note": "the default population, body, written out: 93 words",
+      "target": "coprepan_typed/study"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-titles",
+      "mutations": [],
+      "note": "the population title over the same frozen ids, with its own denominator",
+      "target": "coprepan_typed/studies/titles"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-captions",
+      "mutations": [],
+      "note": "the population caption over the same frozen ids, with its own denominator",
+      "target": "coprepan_typed/studies/captions"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-body-and-subheadings",
+      "mutations": [],
+      "note": "the population subheading+body over the same frozen ids, with its own denominator",
+      "target": "coprepan_typed/studies/body_and_subheadings"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-titles-and-subtitles",
+      "mutations": [],
+      "note": "the population title+subtitle over the same frozen ids, with its own denominator",
+      "target": "coprepan_typed/studies/titles_and_subtitles"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "joint-typed-study-speech-and-captions",
+      "mutations": [],
+      "note": "speech beside captions: two populations, each corpus counted by its own rule, never one denominator",
+      "target": "coprepan_typed/studies/joint_speech_and_captions"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "DENOMINATOR_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-release-under-denominator-v1",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/token_denominator",
+          "value": "crosscorpus-token-denominator/v1"
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a typed release counting under v1 would count subheadings as running text",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "DENOMINATOR_INCONSISTENT"
+      ],
+      "id": "coprepan-untyped-release-under-denominator-v2",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/token_denominator",
+          "value": "crosscorpus-token-denominator/v2"
+        },
+        {
+          "manifest": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "v2 needs the text types; an untyped written release counts under v1",
+      "target": "coprepan/package"
+    },
+    {
+      "check": "release",
+      "expect": [],
+      "id": "corapan-release-under-denominator-v2",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "corapan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/token_denominator",
+          "value": "crosscorpus-token-denominator/v2"
+        },
+        {
+          "manifest": "corapan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "corapan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "for speech v2 is v1: the same count under either name; the spoken release is otherwise unchanged",
+      "target": "corapan/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "corapan-release-declares-text-types",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "corapan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/text_types",
+          "value": [
+            "body"
+          ]
+        },
+        {
+          "op": "set_json",
+          "path": "corapan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens",
+          "value": {
+            "body": 39
+          }
+        },
+        {
+          "op": "set_json",
+          "path": "corapan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens_state",
+          "value": "known"
+        },
+        {
+          "manifest": "corapan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "corapan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a spoken release declaring text types",
+      "target": "corapan/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "corapan-document-with-text-type-tokens",
+      "mutations": [
+        {
+          "manifest": "corapan/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "corapan/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": 600000,
+              "audio_ms_state": "known",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-04",
+              "date_basis": "BROADCAST_DATE",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "UY_RadioEjemplo_Informativo_2026-09-04_0800-0810_0a1b2c3d",
+              "export_id": "expr1-000000000000000000000000000000a1",
+              "outlet_id": "uy_radio_ejemplo",
+              "source_sha256": "f380fe10586dc76c9e4a2768996f6585a8587a90de8a1af7bbdff90c9d8d9ae2",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 12
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 12,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": 1800000,
+              "audio_ms_state": "known",
+              "cohort": "2026-Q4",
+              "cohort_state": "known",
+              "country_id": "ar",
+              "date": "2026-10-02",
+              "date_basis": "PUBLICATION_DATE",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "AR_RadioMuestra_Manana_2026-10-02_0700-0730_1b2c3d4e",
+              "export_id": "expr1-000000000000000000000000000000a1",
+              "outlet_id": "ar_radio_muestra",
+              "source_sha256": "b566938039b8d89216e53953cac725b418d7fd0c3115662d3cb8635ef060bfa5",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 20
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 20,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": 420000,
+              "audio_ms_state": "known",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "UY_RadioEjemplo_Tertulia_undated_2c3d4e5f",
+              "export_id": "expr1-000000000000000000000000000000b2",
+              "outlet_id": "uy_radio_ejemplo",
+              "source_sha256": "b935453c3b5d11d08f672df9aef76ae1b2369e0cb3f2314e0bb6bd84b431613e",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 7
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 7,
+              "tokens_counted_state": "known"
+            }
+          ]
+        },
+        {
+          "manifest": "corapan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "corapan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a spoken document carrying written text-type counts",
+      "target": "corapan/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "SCHEMA_VIOLATION"
+      ],
+      "id": "corapan-release-declares-subtitle",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "corapan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/unit_kinds",
+          "value": [
+            "turn",
+            "contribution_unit",
+            "subtitle"
+          ]
+        },
+        {
+          "manifest": "corapan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "corapan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "subtitle is a written unit kind",
+      "target": "corapan/package"
+    },
+    {
+      "check": "release",
+      "expect": [],
+      "id": "coprepan-untyped-release-declares-subtitle",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/unit_kinds",
+          "value": [
+            "title",
+            "subtitle",
+            "heading",
+            "paragraph",
+            "list_item",
+            "quote_block",
+            "caption",
+            "unstructured_text"
+          ]
+        },
+        {
+          "manifest": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "the request of 2026-11-15: a written release may declare subtitle, typed or not",
+      "target": "coprepan/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-untyped-release-with-text-type-totals",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens",
+          "value": {
+            "body": 21
+          }
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens_state",
+          "value": "known"
+        },
+        {
+          "manifest": "coprepan/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "text-type counts exist only in a typed release",
+      "target": "coprepan/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-text-types-out-of-order",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/text_types",
+          "value": [
+            "body",
+            "title",
+            "subtitle",
+            "subheading",
+            "caption"
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "text types are declared in the order of §8.1",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-text-types-without-body",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/text_types",
+          "value": [
+            "title",
+            "subtitle",
+            "subheading",
+            "caption"
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a typed release carries body, the default population",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-caption-without-caption-kind",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/anchors/unit_kinds",
+          "value": [
+            "title",
+            "subtitle",
+            "heading",
+            "paragraph",
+            "list_item",
+            "quote_block",
+            "unstructured_text"
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a declared text type needs one of its unit kinds",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "DENOMINATOR_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-default-denominator-with-subheadings",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-10",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "2834c8706fe9804689f70d91dc421ea015ec08c3c840c4e1ab3009541a1a1bdb",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 40,
+                "caption": 6,
+                "subheading": 3,
+                "subtitle": 9,
+                "title": 4
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 43,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date": "2026-09-12",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "es_otro_diario",
+              "source_sha256": "42d3fc01a8ead7a2a83f7720def88aaa0bbaf300b013816948a0cdd46f2530ad",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 22,
+                "caption": 0,
+                "subheading": 0,
+                "subtitle": 0,
+                "title": 5
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 22,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "export_id": "cpx-fixture-0102",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "7a5c9c5a2d7eb5cac507e69f6c3a3b0695bbcbf60760a728c2dca29ee064c390",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 31,
+                "caption": 0,
+                "subheading": 5,
+                "subtitle": 12,
+                "title": 6
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 31,
+              "tokens_counted_state": "known"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "tokens_counted mixes subheadings into the default denominator",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-document-without-text-type-tokens",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-10",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "2834c8706fe9804689f70d91dc421ea015ec08c3c840c4e1ab3009541a1a1bdb",
+              "source_sha256_state": "known",
+              "tokens_counted": 40,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date": "2026-09-12",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "es_otro_diario",
+              "source_sha256": "42d3fc01a8ead7a2a83f7720def88aaa0bbaf300b013816948a0cdd46f2530ad",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 22,
+                "caption": 0,
+                "subheading": 0,
+                "subtitle": 0,
+                "title": 5
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 22,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "export_id": "cpx-fixture-0102",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "7a5c9c5a2d7eb5cac507e69f6c3a3b0695bbcbf60760a728c2dca29ee064c390",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 31,
+                "caption": 0,
+                "subheading": 5,
+                "subtitle": 12,
+                "title": 6
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 31,
+              "tokens_counted_state": "known"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a document of a typed release without its counts by type",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-document-missing-a-type",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-10",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "2834c8706fe9804689f70d91dc421ea015ec08c3c840c4e1ab3009541a1a1bdb",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 40,
+                "subheading": 3,
+                "subtitle": 9,
+                "title": 4
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 40,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date": "2026-09-12",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "es_otro_diario",
+              "source_sha256": "42d3fc01a8ead7a2a83f7720def88aaa0bbaf300b013816948a0cdd46f2530ad",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 22,
+                "caption": 0,
+                "subheading": 0,
+                "subtitle": 0,
+                "title": 5
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 22,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "export_id": "cpx-fixture-0102",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "7a5c9c5a2d7eb5cac507e69f6c3a3b0695bbcbf60760a728c2dca29ee064c390",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 31,
+                "caption": 0,
+                "subheading": 5,
+                "subtitle": 12,
+                "title": 6
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 31,
+              "tokens_counted_state": "known"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a count is missing for a declared type: a missing count is not a zero",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-document-counts-of-two-states",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-10",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "2834c8706fe9804689f70d91dc421ea015ec08c3c840c4e1ab3009541a1a1bdb",
+              "source_sha256_state": "known",
+              "text_type_tokens": null,
+              "text_type_tokens_state": "not_available",
+              "tokens_counted": 40,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date": "2026-09-12",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "es_otro_diario",
+              "source_sha256": "42d3fc01a8ead7a2a83f7720def88aaa0bbaf300b013816948a0cdd46f2530ad",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 22,
+                "caption": 0,
+                "subheading": 0,
+                "subtitle": 0,
+                "title": 5
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 22,
+              "tokens_counted_state": "known"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "export_id": "cpx-fixture-0102",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "7a5c9c5a2d7eb5cac507e69f6c3a3b0695bbcbf60760a728c2dca29ee064c390",
+              "source_sha256_state": "known",
+              "text_type_tokens": {
+                "body": 31,
+                "caption": 0,
+                "subheading": 5,
+                "subtitle": 12,
+                "title": 6
+              },
+              "text_type_tokens_state": "known",
+              "tokens_counted": 31,
+              "tokens_counted_state": "known"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "the default count known, the counts by type not: one annotation, one state",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [
+        "TOTALS_MISMATCH"
+      ],
+      "id": "coprepan-typed-totals-wrong",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens",
+          "value": {
+            "body": 93,
+            "caption": 7,
+            "subheading": 8,
+            "subtitle": 21,
+            "title": 15
+          }
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "release totals by type are re-derived",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "release",
+      "expect": [],
+      "id": "coprepan-typed-frozen-without-token-counts",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/DOCUMENTS.jsonl",
+          "pointer": "/documents",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date": "2026-09-10",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "2834c8706fe9804689f70d91dc421ea015ec08c3c840c4e1ab3009541a1a1bdb",
+              "source_sha256_state": "known",
+              "text_type_tokens": null,
+              "text_type_tokens_state": "not_available",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date": "2026-09-12",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "date_state": "known",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "export_id": "cpx-fixture-0101",
+              "outlet_id": "es_otro_diario",
+              "source_sha256": "42d3fc01a8ead7a2a83f7720def88aaa0bbaf300b013816948a0cdd46f2530ad",
+              "source_sha256_state": "known",
+              "text_type_tokens": null,
+              "text_type_tokens_state": "not_available",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date": null,
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "date_state": "unknown",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "export_id": "cpx-fixture-0102",
+              "outlet_id": "uy_diario_ejemplo",
+              "source_sha256": "7a5c9c5a2d7eb5cac507e69f6c3a3b0695bbcbf60760a728c2dca29ee064c390",
+              "source_sha256_state": "known",
+              "text_type_tokens": null,
+              "text_type_tokens_state": "not_available",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/package/release/COVERAGE.jsonl",
+          "pointer": "/coverage",
+          "records": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "uy",
+              "date_basis": "json_ld",
+              "date_basis_state": "known",
+              "documents": 1,
+              "outlet_id": "uy_diario_ejemplo",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": "2026-Q3",
+              "cohort_state": "known",
+              "country_id": "es",
+              "date_basis": "open_graph",
+              "date_basis_state": "known",
+              "documents": 1,
+              "outlet_id": "es_otro_diario",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            },
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "cohort": null,
+              "cohort_state": "unknown",
+              "country_id": "uy",
+              "date_basis": null,
+              "date_basis_state": "unknown",
+              "documents": 1,
+              "outlet_id": "uy_diario_ejemplo",
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            }
+          ]
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/token_denominator",
+          "value": null
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/token_denominator_state",
+          "value": "not_available"
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/tokens_counted",
+          "value": null
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/tokens_counted_state",
+          "value": "not_available"
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens",
+          "value": null
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "pointer": "/totals/text_type_tokens_state",
+          "value": "not_available"
+        },
+        {
+          "manifest": "coprepan_typed/package/release/RELEASE_MANIFEST.json",
+          "op": "refreeze",
+          "path": "coprepan_typed/package/release/RELEASE_FREEZE.json"
+        }
+      ],
+      "note": "a typed release frozen before annotation: typed by its declaration, every count not_available (§9.5)",
+      "target": "coprepan_typed/package"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "TOTALS_MISMATCH"
+      ],
+      "id": "coprepan-typed-study-title-population-with-the-body-count",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/studies/titles/STUDY_POPULATION.json",
+          "pointer": "/totals",
+          "value": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "corpus_id": "coprepan",
+              "documents": 3,
+              "population_tokens": 93,
+              "population_tokens_state": "known",
+              "selected_records": 3,
+              "tokens_counted": 93,
+              "tokens_counted_state": "known"
+            }
+          ]
+        }
+      ],
+      "note": "a title study states the body denominator",
+      "target": "coprepan_typed/studies/titles"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-study-without-text-population",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/study/STUDY_POPULATION.json",
+          "pointer": "/inputs",
+          "value": [
+            {
+              "analysis_layer": {
+                "contract": null,
+                "manifest_sha256": null,
+                "state": "not_available"
+              },
+              "corpus_id": "coprepan",
+              "release_id": "coprepan-0000.2",
+              "release_manifest_sha256": "a1398902b73257877239c770ab1c314a7cdafbc1c43d71b29f980cb6e1927f22"
+            }
+          ]
+        }
+      ],
+      "note": "an input of a typed release states its population; the default is written out, never assumed",
+      "target": "coprepan_typed/study"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "SCHEMA_VIOLATION"
+      ],
+      "id": "coprepan-typed-study-population-out-of-order",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/study/STUDY_POPULATION.json",
+          "pointer": "/inputs",
+          "value": [
+            {
+              "analysis_layer": {
+                "contract": null,
+                "manifest_sha256": null,
+                "state": "not_available"
+              },
+              "corpus_id": "coprepan",
+              "release_id": "coprepan-0000.2",
+              "release_manifest_sha256": "a1398902b73257877239c770ab1c314a7cdafbc1c43d71b29f980cb6e1927f22",
+              "text_population": {
+                "rule": "crosscorpus-text-population/v1",
+                "text_types": [
+                  "body",
+                  "subheading"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "a population is a set of types in the order of §8.1",
+      "target": "coprepan_typed/study"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "SCHEMA_VIOLATION"
+      ],
+      "id": "coprepan-typed-study-population-type-twice",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/study/STUDY_POPULATION.json",
+          "pointer": "/inputs",
+          "value": [
+            {
+              "analysis_layer": {
+                "contract": null,
+                "manifest_sha256": null,
+                "state": "not_available"
+              },
+              "corpus_id": "coprepan",
+              "release_id": "coprepan-0000.2",
+              "release_manifest_sha256": "a1398902b73257877239c770ab1c314a7cdafbc1c43d71b29f980cb6e1927f22",
+              "text_population": {
+                "rule": "crosscorpus-text-population/v1",
+                "text_types": [
+                  "body",
+                  "body"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "a population is a set of types in the order of §8.1",
+      "target": "coprepan_typed/study"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-untyped-study-with-text-population",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "coprepan/study/STUDY_POPULATION.json",
+          "pointer": "/inputs",
+          "value": [
+            {
+              "analysis_layer": {
+                "contract": null,
+                "manifest_sha256": null,
+                "state": "not_available"
+              },
+              "corpus_id": "coprepan",
+              "release_id": "coprepan-0000.1",
+              "release_manifest_sha256": "b595003c05ca40e61cc01bc5969328ba03d6485677da641552a9228ec990677d",
+              "text_population": {
+                "rule": "crosscorpus-text-population/v1",
+                "text_types": [
+                  "body"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "a text population cannot be drawn from a release that declares no text types",
+      "target": "coprepan/study"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "corapan-study-with-text-population",
+      "mutations": [
+        {
+          "op": "set_json",
+          "path": "corapan/study/STUDY_POPULATION.json",
+          "pointer": "/inputs",
+          "value": [
+            {
+              "analysis_layer": {
+                "contract": null,
+                "manifest_sha256": null,
+                "state": "not_available"
+              },
+              "corpus_id": "corapan",
+              "release_id": "corapan-0000-01",
+              "release_manifest_sha256": "7b9bc9982c8fc83daee3a903ceaa6eafcb04bd7ff320eb7bf92d4812e40d5211",
+              "text_population": {
+                "rule": "crosscorpus-text-population/v1",
+                "text_types": [
+                  "body"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "no written text population in a spoken input",
+      "target": "corapan/study"
+    },
+    {
+      "check": "study",
+      "expect": [
+        "TEXT_TYPE_INCONSISTENT"
+      ],
+      "id": "coprepan-typed-study-caption-unit-in-body-population",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/study/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/study/SELECTED.jsonl",
+          "pointer": "/selected",
+          "records": [
+            {
+              "corpus_id": "coprepan",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182:UNIT:6",
+              "id_kind": "caption",
+              "level": "unit",
+              "reason": null,
+              "release_id": "coprepan-0000.2"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/study/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/study/EXCLUDED.jsonl",
+          "pointer": "/excluded",
+          "records": []
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/study/STUDY_POPULATION.json",
+          "pointer": "/selection",
+          "value": {
+            "description": "fixture: one unit, below the document",
+            "filter_language": null,
+            "filters": [],
+            "kind": "enumerated",
+            "tool": {
+              "id": "fixture-builder",
+              "version": "0"
+            }
+          }
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/study/STUDY_POPULATION.json",
+          "pointer": "/totals",
+          "value": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_available",
+              "corpus_id": "coprepan",
+              "documents": 1,
+              "population_tokens": null,
+              "population_tokens_state": "not_available",
+              "selected_records": 1,
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            }
+          ]
+        }
+      ],
+      "note": "a caption unit selected into the body population: no mixing below the document either",
+      "target": "coprepan_typed/study"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-subheading-unit-in-its-population",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/studies/body_and_subheadings/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/studies/body_and_subheadings/SELECTED.jsonl",
+          "pointer": "/selected",
+          "records": [
+            {
+              "corpus_id": "coprepan",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182:UNIT:4",
+              "id_kind": "heading",
+              "level": "unit",
+              "reason": null,
+              "release_id": "coprepan-0000.2"
+            }
+          ]
+        },
+        {
+          "manifest": "coprepan_typed/studies/body_and_subheadings/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/studies/body_and_subheadings/EXCLUDED.jsonl",
+          "pointer": "/excluded",
+          "records": []
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/studies/body_and_subheadings/STUDY_POPULATION.json",
+          "pointer": "/selection",
+          "value": {
+            "description": "fixture: one unit, below the document",
+            "filter_language": null,
+            "filters": [],
+            "kind": "enumerated",
+            "tool": {
+              "id": "fixture-builder",
+              "version": "0"
+            }
+          }
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/studies/body_and_subheadings/STUDY_POPULATION.json",
+          "pointer": "/totals",
+          "value": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_available",
+              "corpus_id": "coprepan",
+              "documents": 1,
+              "population_tokens": null,
+              "population_tokens_state": "not_available",
+              "selected_records": 1,
+              "tokens_counted": null,
+              "tokens_counted_state": "not_available"
+            }
+          ]
+        }
+      ],
+      "note": "a subheading unit in the population body+subheading; below the document no count follows from the index",
+      "target": "coprepan_typed/studies/body_and_subheadings"
+    },
+    {
+      "check": "study",
+      "expect": [],
+      "id": "coprepan-typed-study-nothing-selected",
+      "mutations": [
+        {
+          "manifest": "coprepan_typed/studies/captions/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/studies/captions/SELECTED.jsonl",
+          "pointer": "/selected",
+          "records": []
+        },
+        {
+          "manifest": "coprepan_typed/studies/captions/STUDY_POPULATION.json",
+          "op": "set_record_set",
+          "path": "coprepan_typed/studies/captions/EXCLUDED.jsonl",
+          "pointer": "/excluded",
+          "records": [
+            {
+              "corpus_id": "coprepan",
+              "document_id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "id": "es_otro_diario:doc:5d6e7f8091021324:v:4e5f60718293",
+              "id_kind": "document_version",
+              "level": "document",
+              "reason": "fixture_exclusion",
+              "release_id": "coprepan-0000.2"
+            },
+            {
+              "corpus_id": "coprepan",
+              "document_id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "id": "uy_diario_ejemplo:doc:4c5d6e7f80910213:v:3d4e5f607182",
+              "id_kind": "document_version",
+              "level": "document",
+              "reason": "fixture_exclusion",
+              "release_id": "coprepan-0000.2"
+            },
+            {
+              "corpus_id": "coprepan",
+              "document_id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "id": "uy_diario_ejemplo:doc:6e7f809102132435:v:5f60718293a4",
+              "id_kind": "document_version",
+              "level": "document",
+              "reason": "fixture_exclusion",
+              "release_id": "coprepan-0000.2"
+            }
+          ]
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/studies/captions/STUDY_POPULATION.json",
+          "pointer": "/exclusion_reasons",
+          "value": [
+            "fixture_exclusion"
+          ]
+        },
+        {
+          "op": "set_json",
+          "path": "coprepan_typed/studies/captions/STUDY_POPULATION.json",
+          "pointer": "/totals",
+          "value": [
+            {
+              "audio_ms": null,
+              "audio_ms_state": "not_applicable",
+              "corpus_id": "coprepan",
+              "documents": 0,
+              "population_tokens": 0,
+              "population_tokens_state": "known",
+              "selected_records": 0,
+              "tokens_counted": 0,
+              "tokens_counted_state": "known"
+            }
+          ]
+        }
+      ],
+      "note": "a caption population that selects nothing: a known zero, because the release carries captions",
+      "target": "coprepan_typed/studies/captions"
     }
   ],
   "contract": "crosscorpus-release/v1",
@@ -3599,6 +5017,43 @@
       "release_manifest_sha256": "b595003c05ca40e61cc01bc5969328ba03d6485677da641552a9228ec990677d",
       "study_population_sha256": "7582bc37b95ecbb332d0b9eb2d2c021b2ebd0991807d3e26b3793c9d5f7762b6",
       "study_selected_sha256": "c28d0ef5fec301afad7317e3aa140ac9636560417ebce3901563e87f321a69db"
+    },
+    "coprepan_typed": {
+      "coverage_sha256": "58bd7cca45e2e57e1366e7ac378b49cc404a4fcef535aa5d97c04c18a4b2e624",
+      "documents_sha256": "21996a078cb4566fdc876f265aa806434ae2ee1fa44ae0d0a06674f7405901ac",
+      "export_tree_sha256": {
+        "cpx-fixture-0101": "f17509e01091ed5206978542b0f6fbfc21e1248a716798f924d661e5f5f6344a",
+        "cpx-fixture-0102": "f7770bef9d7de95f9efc9aa6b245733df034397db3d6fd63882acd997bd06084"
+      },
+      "members_sha256": "402075fdd3e3c7bba94f6b23b54fdd0525e9422731215b2e6e2ad7ecc9235d4f",
+      "package_files_sha256": "dccec868b65837acce7ff525ad3e928fa4a870464fd06fd13ba1d8dc974c16c9",
+      "package_manifest_sha256": "263be67faba81269fdaffbea8cd82a124025b81d76882e93d0a144c25cbccc31",
+      "release_id": "coprepan-0000.2",
+      "release_manifest_sha256": "a1398902b73257877239c770ab1c314a7cdafbc1c43d71b29f980cb6e1927f22",
+      "studies": {
+        "body_and_subheadings": {
+          "study_population_sha256": "025944d826700cee70ddc3fc784896ce073630a8b0e04035985d4d2498e9f7e3",
+          "study_selected_sha256": "888e4dbe5440a26467319d79d577f5256e402f992493b769ddb05dfb29d77239"
+        },
+        "captions": {
+          "study_population_sha256": "c54d118e1cd6ed2559838d103d5e7f7dd0e78e172f2913f74a9ab0354446bf49",
+          "study_selected_sha256": "888e4dbe5440a26467319d79d577f5256e402f992493b769ddb05dfb29d77239"
+        },
+        "joint_speech_and_captions": {
+          "study_population_sha256": "b01d3d26961b89e15808ba75bfd119d675897388533b8c7990e6ba377c4a4b11",
+          "study_selected_sha256": "0dd6059f5f1639a4719497a9f87553f0e1591762e2a88d59c93f5fa65f31823f"
+        },
+        "titles": {
+          "study_population_sha256": "ed4c6178e30ea742e052b9aa86864d829a81874497e9f828cb6985b52d986c3f",
+          "study_selected_sha256": "888e4dbe5440a26467319d79d577f5256e402f992493b769ddb05dfb29d77239"
+        },
+        "titles_and_subtitles": {
+          "study_population_sha256": "12de9efb7f79b5cbfb2f61b316547cf9c417336bea0ba4a99da26fa5a1a78d2a",
+          "study_selected_sha256": "888e4dbe5440a26467319d79d577f5256e402f992493b769ddb05dfb29d77239"
+        }
+      },
+      "study_population_sha256": "aead8d36f5ac948dd2d09506194187ea2ce0aa7b0a65662212f74d808d9a0696",
+      "study_selected_sha256": "888e4dbe5440a26467319d79d577f5256e402f992493b769ddb05dfb29d77239"
     },
     "corapan": {
       "coverage_sha256": "fc719c5bee97f09a7d403be1809bca65f53600a4d36ee69eb6af5b012ad9ee4f",
@@ -3620,7 +5075,7 @@
       "study_selected_sha256": "352af91d0498a6358e87eb113e3941f44773b014953b27c45a95fd8b5a765822"
     }
   },
-  "note": "Every case runs on a copy of fixtures/ in a new directory; paths are relative to that copy. 'expect' is the exact set of codes. Operations: append_bytes, delete (file or tree), write_file, replace_bytes (exactly one occurrence), reverse_lines, compact_json, set_record_set (replace the record set and set records and sha256 at the JSON pointer of the named manifest; nothing else is changed), set_json (parse the document, set the value at the JSON pointer -- adding the last key when it is absent -- and write the document again; its stored form carries nothing), refreeze (set corpus_id, release_id and release_manifest_sha256 of the freeze record to those of the manifest named by 'manifest', as that manifest is at this point of the list). 'patterns' lists schema patterns with values and whether the value matches under CONTRACT section 12. The first 52 cases are those of the first draft revision, unchanged; the expected codes and pattern verdicts of the later ones are written by hand from the contract text; none is the output of an implementation.",
+  "note": "Every case runs on a copy of fixtures/ in a new directory; paths are relative to that copy. 'expect' is the exact set of codes. Operations: append_bytes, delete (file or tree), write_file, replace_bytes (exactly one occurrence), reverse_lines, compact_json, set_record_set (replace the record set and set records and sha256 at the JSON pointer of the named manifest; nothing else is changed), set_json (parse the document, set the value at the JSON pointer -- adding the last key when it is absent -- and write the document again; its stored form carries nothing), refreeze (set corpus_id, release_id and release_manifest_sha256 of the freeze record to those of the manifest named by 'manifest', as that manifest is at this point of the list). 'patterns' lists schema patterns with values and whether the value matches under CONTRACT section 12. The first 52 cases are those of the first draft revision, unchanged; the next 41 those of the second, unchanged; the expected codes and pattern verdicts of the later ones are written by hand from the contract text; none is the output of an implementation. 'typed_documents' (draft revision 3, CONTRACT section 8.1.6): the typed units and sentences of one document, and either the codes of the objection or the counts and neighbours they imply (neighbours: sentence id -> [previous, next], null at the end of a chain).",
   "patterns": [
     {
       "matches": true,
@@ -3807,6 +5262,2552 @@
   ],
   "releases": {
     "coprepan-0000.1": "coprepan/package/release",
+    "coprepan-0000.2": "coprepan_typed/package/release",
     "corapan-0000-01": "corapan/package/release"
-  }
+  },
+  "typed_documents": [
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 62,
+          "neighbours": {
+            "d1:S0": [
+              null,
+              null
+            ],
+            "d1:S1": [
+              null,
+              null
+            ],
+            "d1:S2": [
+              null,
+              "d1:S3"
+            ],
+            "d1:S3": [
+              "d1:S2",
+              "d1:S5"
+            ],
+            "d1:S4": [
+              null,
+              null
+            ],
+            "d1:S5": [
+              "d1:S3",
+              "d1:S7"
+            ],
+            "d1:S6": [
+              null,
+              null
+            ],
+            "d1:S7": [
+              "d1:S5",
+              null
+            ]
+          },
+          "text_type_tokens": {
+            "body": 40,
+            "caption": 6,
+            "subheading": 3,
+            "subtitle": 9,
+            "title": 4
+          },
+          "tokens_counted": 40
+        }
+      },
+      "id": "typed-every-text-type",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "all five types, two auxiliary blocks: counts by type, body alone is the default; no neighbour leaves a title, subtitle, subheading or caption unit, and the running text runs across the subheading and the caption"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 27,
+          "neighbours": {
+            "d2:S0": [
+              null,
+              null
+            ],
+            "d2:S1": [
+              null,
+              "d2:S2"
+            ],
+            "d2:S2": [
+              "d2:S1",
+              "d2:S3"
+            ],
+            "d2:S3": [
+              "d2:S2",
+              null
+            ]
+          },
+          "text_type_tokens": {
+            "body": 22,
+            "caption": 0,
+            "subheading": 0,
+            "subtitle": 0,
+            "title": 5
+          },
+          "tokens_counted": 22
+        }
+      },
+      "id": "typed-no-optional-type",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d2:S0",
+            "unit_id": "d2:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d2:S1",
+            "unit_id": "d2:U1"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d2:S2",
+            "unit_id": "d2:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d2:S3",
+            "unit_id": "d2:U2"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 5,
+            "unit_id": "d2:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 12,
+            "unit_id": "d2:U1",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 10,
+            "unit_id": "d2:U2",
+            "unit_kind": "paragraph"
+          }
+        ]
+      },
+      "note": "a document with a title and running text only: the optional types are zero, which is no defect"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 16,
+          "neighbours": {
+            "d4:S0": [
+              null,
+              null
+            ],
+            "d4:S1": [
+              null,
+              null
+            ],
+            "d4:S2": [
+              null,
+              "d4:S3"
+            ],
+            "d4:S3": [
+              "d4:S2",
+              null
+            ]
+          },
+          "text_type_tokens": {
+            "body": 7,
+            "caption": 9,
+            "subheading": 0,
+            "subtitle": 0,
+            "title": 0
+          },
+          "tokens_counted": 7
+        }
+      },
+      "id": "typed-two-captions-are-not-neighbours",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d4:S0",
+            "unit_id": "d4:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d4:S1",
+            "unit_id": "d4:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d4:S2",
+            "unit_id": "d4:U2"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d4:S3",
+            "unit_id": "d4:U2"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 7,
+            "unit_id": "d4:U0",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 5,
+            "unit_id": "d4:U1",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 4,
+            "unit_id": "d4:U2",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "two captions on secondary: each its own chain"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 62,
+          "neighbours": {
+            "d1:S0": [
+              null,
+              null
+            ],
+            "d1:S1": [
+              null,
+              null
+            ],
+            "d1:S2": [
+              null,
+              "d1:S3"
+            ],
+            "d1:S3": [
+              "d1:S2",
+              "d1:S5"
+            ],
+            "d1:S4": [
+              null,
+              null
+            ],
+            "d1:S5": [
+              "d1:S3",
+              "d1:S7"
+            ],
+            "d1:S6": [
+              null,
+              null
+            ],
+            "d1:S7": [
+              "d1:S5",
+              null
+            ]
+          },
+          "text_type_tokens": {
+            "body": 26,
+            "caption": 6,
+            "subheading": 3,
+            "subtitle": 9,
+            "title": 4
+          },
+          "tokens_counted": 26
+        }
+      },
+      "id": "typed-out-of-scope-body-is-annotated-and-counted-nowhere",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "out_of_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "a held paragraph keeps its type and its words; it is in no population and no denominator"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-heading-on-primary",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "under the typed model a heading is a subheading on secondary, never running text"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-heading-typed-as-body",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "the type follows from the unit kind; a heading is not body"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-subtitle-typed-as-title",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "title and subtitle share a surface and stay two types"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-caption-on-primary",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "a caption is secondary text"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-auxiliary-with-a-text-type",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": "caption",
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "an unattached caption left out by the conservative policy has no type"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-auxiliary-annotated",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 5,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "auxiliary material is never annotated: no words, no sentences"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-auxiliary-sentence",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S8",
+            "unit_id": "d1:U2"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "a sentence of an auxiliary unit"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-auxiliary-in-scope",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "in_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "auxiliary material is outside every scientific population"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "typed-type-the-release-does-not-declare",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "a caption in a release that carries no captions"
+    },
+    {
+      "expect": {
+        "codes": [
+          "UNIT_ORDER_INVALID"
+        ]
+      },
+      "id": "typed-unit-order-has-a-gap",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 9,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "the original order of the units is kept as a dense order over every unit, auxiliary ones included"
+    },
+    {
+      "expect": {
+        "codes": [
+          "DENOMINATOR_INCONSISTENT"
+        ]
+      },
+      "id": "typed-under-denominator-v1",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S0",
+            "unit_id": "d1:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S1",
+            "unit_id": "d1:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S2",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "d1:S3",
+            "unit_id": "d1:U3"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S4",
+            "unit_id": "d1:U4"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S5",
+            "unit_id": "d1:U5"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S6",
+            "unit_id": "d1:U6"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "d1:S7",
+            "unit_id": "d1:U7"
+          }
+        ],
+        "text_types": [
+          "title",
+          "subtitle",
+          "subheading",
+          "body",
+          "caption"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "title",
+            "tokens_words": 4,
+            "unit_id": "d1:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": "subtitle",
+            "tokens_words": 9,
+            "unit_id": "d1:U1",
+            "unit_kind": "subtitle"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U2",
+            "unit_kind": "unstructured_text"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 18,
+            "unit_id": "d1:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "subheading",
+            "tokens_words": 3,
+            "unit_id": "d1:U4",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 5,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 14,
+            "unit_id": "d1:U5",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 6,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": "caption",
+            "tokens_words": 6,
+            "unit_id": "d1:U6",
+            "unit_kind": "caption"
+          },
+          {
+            "order_index": 7,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": "body",
+            "tokens_words": 8,
+            "unit_id": "d1:U7",
+            "unit_kind": "list_item"
+          },
+          {
+            "order_index": 8,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "d1:U8",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "typed written text counts under crosscorpus-token-denominator/v2"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 39,
+          "neighbours": {
+            "u:S0": [
+              null,
+              null
+            ],
+            "u:S1": [
+              null,
+              "u:S2"
+            ],
+            "u:S2": [
+              "u:S1",
+              "u:S3"
+            ],
+            "u:S3": [
+              "u:S2",
+              null
+            ]
+          },
+          "text_type_tokens": null,
+          "tokens_counted": 35
+        }
+      },
+      "id": "untyped-written-v1-unchanged",
+      "input": {
+        "modality": "written",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "u:S0",
+            "unit_id": "u:U0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "u:S1",
+            "unit_id": "u:U1"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "u:S2",
+            "unit_id": "u:U2"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "u:S3",
+            "unit_id": "u:U3"
+          }
+        ],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "title",
+            "text_type": null,
+            "tokens_words": 4,
+            "unit_id": "u:U0",
+            "unit_kind": "title"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 18,
+            "unit_id": "u:U1",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 2,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 3,
+            "unit_id": "u:U2",
+            "unit_kind": "heading"
+          },
+          {
+            "order_index": 3,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 14,
+            "unit_id": "u:U3",
+            "unit_kind": "paragraph"
+          },
+          {
+            "order_index": 4,
+            "scope_status": "out_of_scope",
+            "surface": "auxiliary",
+            "text_type": null,
+            "tokens_words": 0,
+            "unit_id": "u:U4",
+            "unit_kind": "caption"
+          }
+        ]
+      },
+      "note": "a written document of an untyped release keeps the meaning it had: a heading is running text and counted, a chain per surface"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "untyped-written-secondary",
+      "input": {
+        "modality": "written",
+        "sentences": [],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": null,
+            "tokens_words": 3,
+            "unit_id": "u:U0",
+            "unit_kind": "heading"
+          }
+        ]
+      },
+      "note": "secondary exists only in a typed release"
+    },
+    {
+      "expect": {
+        "codes": [
+          "DENOMINATOR_INCONSISTENT"
+        ]
+      },
+      "id": "untyped-written-under-denominator-v2",
+      "input": {
+        "modality": "written",
+        "sentences": [],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 3,
+            "unit_id": "u:U0",
+            "unit_kind": "paragraph"
+          }
+        ]
+      },
+      "note": "v2 needs the text types"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 12,
+          "neighbours": {
+            "r:T0:S0": [
+              null,
+              "r:T1:S0"
+            ],
+            "r:T1:S0": [
+              "r:T0:S0",
+              "r:T1:S1"
+            ],
+            "r:T1:S1": [
+              "r:T1:S0",
+              null
+            ]
+          },
+          "text_type_tokens": null,
+          "tokens_counted": 12
+        }
+      },
+      "id": "spoken-v1-unchanged",
+      "input": {
+        "modality": "spoken",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "r:T0:S0",
+            "unit_id": "r:T0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "r:T1:S0",
+            "unit_id": "r:T1"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "r:T1:S1",
+            "unit_id": "r:T1"
+          }
+        ],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 7,
+            "unit_id": "r:T0",
+            "unit_kind": "turn"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 5,
+            "unit_id": "r:T1",
+            "unit_kind": "turn"
+          }
+        ]
+      },
+      "note": "turns on primary; the neighbours run across turns, as before"
+    },
+    {
+      "expect": {
+        "codes": [],
+        "result": {
+          "annotated_words": 12,
+          "neighbours": {
+            "r:T0:S0": [
+              null,
+              "r:T1:S0"
+            ],
+            "r:T1:S0": [
+              "r:T0:S0",
+              "r:T1:S1"
+            ],
+            "r:T1:S1": [
+              "r:T1:S0",
+              null
+            ]
+          },
+          "text_type_tokens": null,
+          "tokens_counted": 12
+        }
+      },
+      "id": "spoken-v2-same-count",
+      "input": {
+        "modality": "spoken",
+        "sentences": [
+          {
+            "order_index": 0,
+            "sentence_id": "r:T0:S0",
+            "unit_id": "r:T0"
+          },
+          {
+            "order_index": 0,
+            "sentence_id": "r:T1:S0",
+            "unit_id": "r:T1"
+          },
+          {
+            "order_index": 1,
+            "sentence_id": "r:T1:S1",
+            "unit_id": "r:T1"
+          }
+        ],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v2",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 7,
+            "unit_id": "r:T0",
+            "unit_kind": "turn"
+          },
+          {
+            "order_index": 1,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 5,
+            "unit_id": "r:T1",
+            "unit_kind": "turn"
+          }
+        ]
+      },
+      "note": "for speech v2 is v1: the same count, the same neighbours"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "spoken-unit-on-secondary",
+      "input": {
+        "modality": "spoken",
+        "sentences": [],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "secondary",
+            "text_type": null,
+            "tokens_words": 7,
+            "unit_id": "r:T0",
+            "unit_kind": "turn"
+          }
+        ]
+      },
+      "note": "no written secondary semantics in speech"
+    },
+    {
+      "expect": {
+        "codes": [
+          "TEXT_TYPE_INCONSISTENT"
+        ]
+      },
+      "id": "spoken-with-text-types",
+      "input": {
+        "modality": "spoken",
+        "sentences": [],
+        "text_types": [
+          "body"
+        ],
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 7,
+            "unit_id": "r:T0",
+            "unit_kind": "turn"
+          }
+        ]
+      },
+      "note": "a spoken document has no text types"
+    },
+    {
+      "expect": {
+        "codes": [
+          "ANCHOR_KIND_INVALID"
+        ]
+      },
+      "id": "spoken-subtitle-kind",
+      "input": {
+        "modality": "spoken",
+        "sentences": [],
+        "text_types": null,
+        "token_denominator": "crosscorpus-token-denominator/v1",
+        "units": [
+          {
+            "order_index": 0,
+            "scope_status": "in_scope",
+            "surface": "primary",
+            "text_type": null,
+            "tokens_words": 7,
+            "unit_id": "r:T0",
+            "unit_kind": "subtitle"
+          }
+        ]
+      },
+      "note": "subtitle is a written kind"
+    }
+  ]
 }

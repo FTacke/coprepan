@@ -43,7 +43,10 @@ it is in force here by CPD-0015 and CPD-0031 and is never edited here.
 [`contracts/crosscorpus-release-v1/`](../../contracts/crosscorpus-release-v1/CONTRACT.md)
 is a verbatim, digest-pinned copy of the joint release contract, whose canonical home is the
 CO.RA.PAN repository. It is normative here by CPD-0012 and is never edited here. *Since 2026-11-14 the
-copy is draft revision 2, locally adopted by CPD-0034 (still `DRAFT`, not jointly adopted).*
+copy is draft revision 2, locally adopted by CPD-0034 (still `DRAFT`, not jointly adopted).* *Since 2026-11-28 the copy is
+draft revision 3 (typed written text, §8.1; `683f08f2…e667`), taken locally by CPD-0047 — still `DRAFT`, not jointly adopted,
+and no release may be built under it before the joint adoption. Its §8.1 is the only normative source of the written text
+types for both cross-corpus contracts; the analysis contract refers to it (amendments A1–A6).*
 
 ## 1. Core — authoritative
 
@@ -96,7 +99,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0031](../decisions/CPD-0031_crosscorpus-storage-revision-2-legacy-archive-holding.md) | `crosscorpus-storage/v1` revision 2 taken over: the archive holding LEGACY | `ACTIVE`; decision 3 superseded by CPD-0032 |
 | [CPD-0032](../decisions/CPD-0032_legacy-holding-activated-legacy-system-and-frozen-press-corpus.md) | CO.PRE.PAN's LEGACY holding activated: the legacy system and its frozen press corpus archived as tree `coprepan` | `ACTIVE`; supersedes CPD-0031 decision 3 |
 | [CPD-0033](../decisions/CPD-0033_bounded-shared-io-corapan-priority-and-incremental-backup.md) | Bounded shared I/O with CO.RA.PAN's priority: resource policy, share gate, sibling advisory (caution only), `PAUSE_IO`, floors; manifest index of a promotion; verified local read after preservation; `intake-controller/2`; the incremental backup with stated evidence reuse and fixity rotation | `ACTIVE_WITH_VALIDATION_DEBT` |
-| [CPD-0034](../decisions/CPD-0034_local-adoption-of-crosscorpus-release-v1-revision-2.md) | `crosscorpus-release/v1` draft revision 2 taken over and the local adoption renewed against it (93 cases, 30 pattern vectors reproduced); not a joint adoption | `ACTIVE_WITH_VALIDATION_DEBT`; supersedes in part CPD-0012 (its adoption record) |
+| [CPD-0034](../decisions/CPD-0034_local-adoption-of-crosscorpus-release-v1-revision-2.md) | `crosscorpus-release/v1` draft revision 2 taken over and the local adoption renewed against it (93 cases, 30 pattern vectors reproduced); not a joint adoption | `PARTIALLY_SUPERSEDED` (2026-11-28: its adoption record, by CPD-0047); supersedes in part CPD-0012 (its adoption record) |
 | [CPD-0035](../decisions/CPD-0035_weekday-maintenance-calendar-transfer-priority-and-bounded-catch-up.md) | Weekday maintenance calendar enforced in code; backup outcomes and health by missed weekday slots; no automatic FULL run; CO.RA.PAN slow or recovering holds new transfers; bounded catch-up, drain and cache warm-up | `ACTIVE_WITH_VALIDATION_DEBT`; amends CPD-0033 |
 | [CPD-0036](../decisions/CPD-0036_deferred-local-preservation-for-qualification-waves.md) | A qualification wave may defer its preservation to the runtime workspace (no target contact, honest PRESERVATION_PENDING, local verification; later promotion behind every gate of shared storage); a wave may read up to four channels; channel-selection/2 | `ACTIVE_WITH_VALIDATION_DEBT`; amends CPD-0024 |
 | [CPD-0037](../decisions/CPD-0037_incremental-workspace-checks-and-interleaved-intake.md) | Workspace checks that scale with what is new (anchors, verified packs not re-hashed on the fast path, a rotating fixity audit, the full audit after any finding and weekly); canary-driver/8; intake-controller/3 interleaves outlets with allowances per outlet and a drain period | `ACTIVE_WITH_VALIDATION_DEBT` |
@@ -109,6 +112,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0044](../decisions/CPD-0044_independent-body-core-validation-design-and-gold-reviewer.md) | The independent BODY/CORE validation: development population recorded, the 120 package diagnostic only, plan and codebook (proposed), model-independent gold (`docview/1`, `gold_review`), design-based scoring, holdout separated from development; acquisition `BLOCKED` | `PARTIALLY_SUPERSEDED` (tooling; the reference procedure by CPD-0045) |
 | [CPD-0045](../decisions/CPD-0045_typed-text-stock-agent-references-baea-and-source-maintenance.md) | The typed editorial stock, agent references with adjudication and BAEA, the initial expert check, codebook v2, source profiles, drift and maintenance; [architecture](TEXT_TYPES_AND_SOURCE_MAINTENANCE.md) | `ACTIVE_WITH_VALIDATION_DEBT` (implemented; plan proposed) |
 | [CPD-0046](../decisions/CPD-0046_holdout-qualification-freeze-precisions-and-compact-agent-workflow.md) | The holdout qualification: decisions applied, codebook precisions, the compact agent workflow, the freeze and the acquisition | `ACTIVE_WITH_VALIDATION_DEBT` (frozen; result open) |
+| [CPD-0047](../decisions/CPD-0047_crosscorpus-release-revision-3-local-take-over.md) | `crosscorpus-release/v1` draft revision 3 (typed written text) taken over locally (127 cases, 23 typed-document vectors, 30 pattern vectors reproduced); analysis amendments A1–A6; typed export; no release under it before the joint adoption | `ACTIVE_WITH_VALIDATION_DEBT` (taken locally; joint adoption pending); supersedes in part CPD-0034 (its adoption record); amends CPD-0008 |
 
 ## 3. Component specifications — active
 

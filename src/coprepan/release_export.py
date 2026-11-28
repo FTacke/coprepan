@@ -345,16 +345,21 @@ def member_record(directory: Path) -> dict[str, Any]:
             "files": len(listing), "bytes": sum(entry["size"] for entry in listing), "documents": len(records)}
 
 
-def document_records(directory: Path) -> list[dict[str, Any]]:
+def document_records(directory: Path, *, typed: bool = False) -> list[dict[str, Any]]:
     """The release document records an export delivers (contract §7.1). The document is the
     document version; ``source_sha256`` is the digest of its extracted text; a token count does not
-    exist for a ``v1`` export; ``audio_ms`` does not apply to writing.
+    exist for a ``v1`` export; ``audio_ms`` does not apply to writing. In a typed release (contract
+    §8.1.3, revision 3) every document carries ``text_type_tokens`` in the state of ``tokens_counted``:
+    a ``v1`` export has no annotation, so neither count exists — ``not_available``, never a letter-word
+    count of ``text_types.words`` (which is no parser count and no count under the shared rule).
     """
     _, records = read_export(directory)
     out = []
     for record in records:
         dated = record["date_state"] == R.KNOWN
+        by_type = {"text_type_tokens": None, "text_type_tokens_state": R.NOT_AVAILABLE} if typed else {}
         out.append({
+            **by_type,
             "document_id": record["document_version_id"], "export_id": Path(directory).name, "outlet_id": record["outlet_id"],
             "country_id": naming.outlet_country(record["outlet_id"]),
             "date": record["date"], "date_state": record["date_state"],
@@ -387,6 +392,7 @@ def build_release(
     previous_directory: Path | None = None,
     replaced: Sequence[Mapping[str, str]] = (),
     removed: Sequence[Mapping[str, str]] = (),
+    text_types: Sequence[str] | None = None,
     contract: R.Contract | None = None,
 ) -> str:
     """Write the manifest and record sets of a release into a new directory and return the
@@ -395,6 +401,14 @@ def build_release(
 
     ``replaced`` (``old``, ``new``, ``reason``) and ``removed`` (``export_id``, ``reason``) account
     for the difference to the previous release; what is new and neither is ``added``.
+
+    ``text_types`` (contract §8.1.3, draft revision 3) makes the release *typed*: the anchors declare
+    the types, every document and the totals carry ``text_type_tokens``. A ``v1`` export has no
+    annotation, so every count stays ``not_available`` and the denominator ``null``; a typed release
+    with counts would name ``crosscorpus-token-denominator/v2``, an untyped one keeps v1 (§8.1.4).
+    **Fail closed:** only a fixture may be typed while the pinned bundle is not jointly adopted (no
+    release is built under revision 3 before both projects adopt it, §14.3; CPD-0047), and a type
+    whose unit kinds an ``extraction/1`` export cannot hold (``subtitle``) is refused.
     """
     contract = contract or R.load_contract()
     fixture = _FIXTURE_RELEASE.fullmatch(release_id) is not None
@@ -402,6 +416,17 @@ def build_release(
         raise ExportRefused(f"not a release id of native CO.PRE.PAN material: {release_id!r}")
     if release_kind not in ("release", "provisional_export", "fixture") or fixture != (release_kind == "fixture"):
         raise ExportRefused("a release id with year 0000 marks a fixture, and only a fixture")
+    unit_kinds = list(extraction.BLOCK_KINDS)
+    if text_types is not None:
+        text_types = list(text_types)
+        if not R.in_canonical_order(text_types) or "body" not in text_types:
+            raise ExportRefused(f"text types are listed once each, in canonical order {R.TEXT_TYPES}, and contain body")
+        missing = [name for name in text_types if not set(R.TEXT_TYPE_KINDS[name]) & set(unit_kinds)]
+        if missing:
+            raise ExportRefused(f"{missing}: no unit kind of an {extraction.EXTRACTION_SCHEMA} export is of this type")
+        if release_kind != "fixture" and not R.jointly_adopted():
+            raise ExportRefused("a typed release exists under crosscorpus-release/v1 draft revision 3 only, which is not jointly "
+                                "adopted: no release is built under it before the joint adoption (contract §14.3)")
     members, documents, manifests = [], [], []
     for identifier in export_ids:
         if not is_export_id(identifier):
@@ -411,7 +436,7 @@ def build_release(
             raise ExportRefused(f"{identifier}: a fixture export enters a fixture release, and nothing else does")
         manifests.append(manifest)
         members.append(member_record(Path(exports_root) / identifier))
-        documents += document_records(Path(exports_root) / identifier)
+        documents += document_records(Path(exports_root) / identifier, typed=text_types is not None)
     versions = [document["document_id"] for document in documents]
     if len(set(versions)) != len(versions):
         raise ExportRefused("a document version is delivered by exactly one member export of a release")
@@ -431,9 +456,19 @@ def build_release(
     now = {member["export_id"] for member in members}
     accounted = {item["new"] for item in replaced}
     # What a sum over no documents is depends on what the release can count (contract §7.3).
-    can_count = {"token_denominator_state": R.NOT_AVAILABLE, "modality": "written"}
+    can_count = {"token_denominator_state": R.NOT_AVAILABLE, "modality": "written",
+                 "anchors": {"text_types": text_types} if text_types is not None else {}}
     tokens, tokens_state = R.stateful_sum(documents, "tokens_counted", can_count)
     audio, audio_state = R.stateful_sum(documents, "audio_ms", can_count)
+    totals = {"exports": len(members), "documents": len(documents), "tokens_counted": tokens,
+              "tokens_counted_state": tokens_state, "audio_ms": audio, "audio_ms_state": audio_state}
+    anchors = {"document_kind": "document_version", "unit_kinds": unit_kinds, "producer_kinds": [],
+               "source_kind": "extracted_text", "source_included": False,
+               "offset_reference": OFFSET_REFERENCE, "offset_reference_state": R.KNOWN,
+               "time_reference": None, "time_reference_state": R.NOT_APPLICABLE}
+    if text_types is not None:
+        totals["text_type_tokens"], totals["text_type_tokens_state"] = R.text_type_sum(documents, can_count)
+        anchors["text_types"] = text_types
     manifest = {
         "schema": R.MANIFEST_SCHEMA, "contract": R.CONTRACT, "corpus_id": naming.CORPUS_ID, "release_id": release_id,
         "release_kind": release_kind, "fixture": fixture, "modality": "written", "created_at": _instant(created_at),
@@ -447,12 +482,8 @@ def build_release(
         "date_semantics": "crosscorpus-date-semantics/v1",
         # A v1 export carries no annotation: CO.PRE.PAN cannot count under the shared denominator yet.
         "token_denominator": None, "token_denominator_state": R.NOT_AVAILABLE,
-        "totals": {"exports": len(members), "documents": len(documents), "tokens_counted": tokens,
-                   "tokens_counted_state": tokens_state, "audio_ms": audio, "audio_ms_state": audio_state},
-        "anchors": {"document_kind": "document_version", "unit_kinds": list(extraction.BLOCK_KINDS), "producer_kinds": [],
-                    "source_kind": "extracted_text", "source_included": False,
-                    "offset_reference": OFFSET_REFERENCE, "offset_reference_state": R.KNOWN,
-                    "time_reference": None, "time_reference_state": R.NOT_APPLICABLE},
+        "totals": totals,
+        "anchors": anchors,
         "vocabularies": {"date_basis": list(extraction.DATE_BASES), "export_schema": [EXPORT_SCHEMA]},
         "analysis_layer": dict(analysis_layer or NO_ANALYSIS_LAYER),
         "provenance": {
@@ -592,10 +623,16 @@ def build_study_population(
     excluded: Sequence[Mapping[str, Any]] = (),
     analysis_layers: Mapping[str, Mapping[str, Any]] | None = None,
     analysis_code: Mapping[str, Any] | None = None,
+    text_populations: Mapping[str, Sequence[str]] | None = None,
     contract: R.Contract | None = None,
 ) -> str:
     """Freeze the population of one analysis over pinned releases and return the digest of its
     manifest. **The frozen ids are the identity of the population; the selection is its provenance.**
+
+    ``text_populations`` (contract §8.1.5, §10.1; draft revision 3) names, per typed input, the text
+    types the study reads; a typed input without one states the default ``["body"]``, written out.
+    An untyped or spoken input has none (refused, not ignored). The totals then carry
+    ``population_tokens``, re-derived from the documents' ``text_type_tokens``.
 
     ``releases`` maps a ``corpus_id`` to the release directory at hand. For a
     ``declarative_filter`` selection the selected documents are the filter's result minus
@@ -608,7 +645,10 @@ def build_study_population(
     (``analysis_layers``). Nothing else, and nothing less (CPD-0012, amending CPD-0008 §7).
     """
     contract = contract or R.load_contract()
-    inputs, documents_of, release_of = [], {}, {}
+    inputs, documents_of, release_of, manifest_of, population_of = [], {}, {}, {}, {}
+    unknown = sorted(set(text_populations or {}) - set(releases))
+    if unknown:
+        raise ExportRefused(f"a text population of a corpus that is no input: {unknown}")
     for corpus_id, place in sorted(releases.items()):
         verdict = R.verify_release(place, contract=contract)
         if not verdict.conformant:
@@ -616,11 +656,18 @@ def build_study_population(
         manifest = R.parse_strict((Path(place) / R.RELEASE_MANIFEST).read_bytes())
         if manifest["corpus_id"] != corpus_id:
             raise ExportRefused(f"{manifest['release_id']} is not a release of {corpus_id}")
-        release_of[corpus_id] = manifest["release_id"]
+        release_of[corpus_id], manifest_of[corpus_id] = manifest["release_id"], manifest
         documents_of[corpus_id] = R.parse_records((Path(place) / R.DOCUMENTS).read_bytes())
-        inputs.append({"corpus_id": corpus_id, "release_id": manifest["release_id"],
-                       "release_manifest_sha256": R.document_digest(manifest),
-                       "analysis_layer": dict((analysis_layers or {}).get(corpus_id, NO_ANALYSIS_LAYER))})
+        entry = {"corpus_id": corpus_id, "release_id": manifest["release_id"],
+                 "release_manifest_sha256": R.document_digest(manifest),
+                 "analysis_layer": dict((analysis_layers or {}).get(corpus_id, NO_ANALYSIS_LAYER))}
+        typed = R.is_typed(manifest) and manifest["modality"] == "written"
+        if typed:
+            population_of[corpus_id] = list((text_populations or {}).get(corpus_id, R.DEFAULT_POPULATION))
+            entry["text_population"] = {"rule": R.TEXT_POPULATION, "text_types": population_of[corpus_id]}
+        elif corpus_id in (text_populations or {}):
+            raise ExportRefused(f"{manifest['release_id']} is not a typed written release: it has no text population")
+        inputs.append(entry)
 
     def complete(record: Mapping[str, Any]) -> dict[str, Any]:
         corpus_id = next((name for name, rows in documents_of.items()
@@ -656,7 +703,8 @@ def build_study_population(
         "selected": {"schema": R.SELECTION_SCHEMA, "records": len(selected_records), "sha256": R.record_set_digest(selected_records)},
         "excluded": {"schema": R.SELECTION_SCHEMA, "records": len(excluded_records), "sha256": R.record_set_digest(excluded_records)},
         "exclusion_reasons": sorted({record["reason"] for record in excluded_records}),
-        "totals": [R.study_totals(corpus_id, selected_records, documents_of[corpus_id]) for corpus_id in sorted(releases)],
+        "totals": [R.study_totals(corpus_id, selected_records, documents_of[corpus_id], manifest_of[corpus_id], population_of.get(corpus_id))
+                   for corpus_id in sorted(releases)],
         "analysis_code": dict(analysis_code or {"repository": None, "repository_state": R.NOT_AVAILABLE,
                                                 "commit": None, "commit_state": R.NOT_AVAILABLE}),
     }

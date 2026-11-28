@@ -34,11 +34,19 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from . import naming
+from . import release_contract as _release
 from .canonical import canonical_json, is_sha256, line_json, record_json, sha256_bytes
 
 NAMESPACE = "crosscorpus"
 CONTRACT = naming.schema_id("analysis", 1, NAMESPACE)
 TOKEN_DENOMINATOR = naming.schema_id("token-denominator", 1, NAMESPACE)
+# Amendment A5/A6 (2026-11-28, CPD-0047): `/v2` is defined by `crosscorpus-release/v1` §8.1.4 — the
+# same rule over the surfaces of §8.1.2. A typed bundle names v2, an untyped written one v1; for
+# speech the two are the same count. The text types, their unit kinds and surfaces are read from the
+# release contract's implementation (`release_contract.TEXT_TYPE_*`), the one place that states them.
+TOKEN_DENOMINATOR_V2 = naming.schema_id("token-denominator", 2, NAMESPACE)
+TOKEN_DENOMINATORS = (TOKEN_DENOMINATOR, TOKEN_DENOMINATOR_V2)
+TEXT_TYPES = _release.TEXT_TYPES
 COMPATIBILITY_VIEW = naming.schema_id("legacy-studies-view", 1, NAMESPACE)
 
 # --- value states -------------------------------------------------------------------------------------
@@ -59,7 +67,8 @@ MODALITIES = ("spoken", "written")
 # unchanged; `written_edited` is the one press value. Nothing maps a spoken value onto a written one.
 PRODUCTION_MODES = {"unscripted": "spoken", "scripted": "spoken", "prerecorded": "spoken", "written_edited": "written"}
 RELEASE_KINDS = ("release", "provisional_export", "fixture")
-SURFACES = ("primary", "title", "auxiliary")
+# A6.1: `secondary` (subheadings, captions) exists in a typed written bundle only; speech is `primary`.
+SURFACES = ("primary", "title", "secondary", "auxiliary")
 # Every unit kind states what kind of boundary made it. None of them is an utterance.
 UNIT_KINDS = {
     "title": "editorial", "heading": "editorial", "paragraph": "editorial", "list_item": "editorial",
@@ -168,6 +177,19 @@ SCHEMA: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {
         {},
     ),
 }
+
+
+def _type_counts(value: Any) -> bool:
+    return isinstance(value, dict) and all(name in TEXT_TYPES and _integer(count) for name, count in value.items())
+
+
+# Amendment A1/A3 (2026-11-28): the fields typed written text adds. A typed bundle carries them on
+# every unit and document; an untyped or spoken bundle may carry the unit fields (then `text_type` is
+# `not_applicable`) and stays valid without them, as a bundle written before the amendment does.
+TYPED_FIELDS: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {
+    "units": ({"tokens_words": _integer}, {"text_type": _one_of(TEXT_TYPES)}),
+    "documents": ({}, {"text_type_tokens": _type_counts}),
+}
 LAYER_ROW = ({"target_id": _text}, {"value": lambda value: value is not None})
 COMPATIBILITY_ROW = {"view_id": _one_of((COMPATIBILITY_VIEW,)), "target_level": _one_of(("outlet", "document", "unit")),
                      "target_id": _text, "alias": _one_of(COMPATIBILITY_ALIASES), "value": _text}
@@ -177,6 +199,7 @@ STATES_ALLOWED = {
     ("sentences", "previous_sentence_id"): (KNOWN, NOT_APPLICABLE),  # the first of its document and surface
     ("sentences", "next_sentence_id"): (KNOWN, NOT_APPLICABLE),
     ("units", "parent_unit_id"): (KNOWN, NOT_APPLICABLE),
+    ("units", "text_type"): (KNOWN, NOT_APPLICABLE),                  # A1: fixed by the unit kind, or no type
 }
 
 
@@ -231,10 +254,14 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
     compatibility = list(bundle.get("compatibility", []))
     out += _check_release(release, tables, layers, compatibility)
     vocabularies = release.get("vocabularies") if isinstance(release.get("vocabularies"), dict) else {}
+    typed = is_typed(release)
 
     for name in TABLES:
-        plain, stateful = SCHEMA[name]
         for number, row in enumerate(tables[name]):
+            if name in TYPED_FIELDS and (typed or (isinstance(row, dict) and _carries_typed_fields(name, row))):
+                plain, stateful = {**SCHEMA[name][0], **TYPED_FIELDS[name][0]}, {**SCHEMA[name][1], **TYPED_FIELDS[name][1]}
+            else:
+                plain, stateful = SCHEMA[name]
             out += _check_row(f"{name}[{number}]", row, plain, stateful, vocabularies, name)
     if out:
         return out  # structural objections first: the relational checks below assume well-formed rows
@@ -262,6 +289,10 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
                 out.append(f"{where}: cohort does not contain its date")
         if (document["date_state"] == KNOWN) != (document["date_basis_state"] == KNOWN):
             out.append(f"{where}: a date and its basis are known together or not at all")
+        if "text_type_tokens_state" in document and (document["text_type_tokens_state"] == KNOWN) != typed:
+            out.append(f"{where}: text_type_tokens is known in a typed bundle, and not_applicable in any other")
+        if typed and document["text_type_tokens_state"] == KNOWN and sorted(document["text_type_tokens"]) != sorted(release["anchors"]["text_types"]):
+            out.append(f"{where}: text_type_tokens names exactly the declared text types")
 
     by_document = defaultdict(list)
     for unit in tables["units"]:
@@ -276,6 +307,8 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
         out += _check_mode(where, unit, document["modality"])
         if (unit["scope_status"] == "out_of_scope") != (unit["scope_reason_state"] == KNOWN):
             out.append(f"{where}: exactly an out-of-scope unit states its reason")
+        if "text_type_state" in unit and not typed and unit["text_type_state"] != NOT_APPLICABLE:
+            out.append(f"{where}: a unit of an untyped or spoken bundle has no text type (state not_applicable)")
         if unit["parent_unit_id_state"] == KNOWN:
             parent = units.get(unit["parent_unit_id"])
             if parent is None or parent["document_id"] != unit["document_id"] or parent is unit:
@@ -284,6 +317,9 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
         out += _check_order(f"units of {document_id}", rows)
 
     chains = defaultdict(list)
+    sentences_of = defaultdict(list)
+    for sentence in tables["sentences"]:
+        sentences_of[sentence["document_id"]].append(sentence)
     for sentence in tables["sentences"]:
         where = f"sentence {sentence['sentence_id']}"
         unit = units.get(sentence["unit_id"])
@@ -295,6 +331,12 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
     for (document_id, surface), rows in chains.items():
         rows.sort(key=lambda row: row["order_index"])
         out += _check_order(f"sentences of {document_id} ({surface})", rows)
+        if typed:
+            # A4: the sentences of a surface follow the order of the units; the neighbours are those
+            # of release §8.1.6, re-derived below from the units and sentences of the document
+            if rows != sorted(rows, key=lambda row: (units[row["unit_id"]]["order_index"], row["order_index"])):
+                out.append(f"sentences of {document_id} ({surface}): their order does not follow the order of their units")
+            continue
         for position, sentence in enumerate(rows):
             expected = (rows[position - 1]["sentence_id"] if position else None,
                         rows[position + 1]["sentence_id"] if position + 1 < len(rows) else None)
@@ -303,6 +345,7 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
 
     in_sentence = defaultdict(list)
     counted_by_unit: Counter[str] = Counter()
+    words_by_unit: Counter[str] = Counter()   # A1: `tokens_words`, parser tokens with token_kind word
     total_by_document: Counter[str] = Counter()
     inventory = frozenset(release["annotator_contract"]["morph_features"])
     for token in tables["tokens"]:
@@ -323,6 +366,7 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
         if token["counted"] != counts_in_denominator(token, unit):
             out.append(f"{where}: counted does not follow {TOKEN_DENOMINATOR}")
         counted_by_unit[token["unit_id"]] += token["counted"]
+        words_by_unit[token["unit_id"]] += token["token_kind"] == "word"
         for feature, value in token["morph"].items():
             if feature in PROJECT_MORPH_FEATURES:
                 out.append(f"{where}: {feature} is a project label and belongs in a layer, not in morph")
@@ -344,10 +388,14 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
     for unit in tables["units"]:
         if unit["tokens_counted"] != counted_by_unit[unit["unit_id"]]:
             out.append(f"unit {unit['unit_id']}: tokens_counted is {unit['tokens_counted']}, its tokens give {counted_by_unit[unit['unit_id']]}")
+        if "tokens_words" in unit and unit["tokens_words"] != words_by_unit[unit["unit_id"]]:
+            out.append(f"unit {unit['unit_id']}: tokens_words is {unit['tokens_words']}, its tokens give {words_by_unit[unit['unit_id']]}")
     for document in tables["documents"]:
         counted = sum(counted_by_unit[unit["unit_id"]] for unit in by_document[document["document_id"]])
         if (document["tokens_counted"], document["tokens_total"]) != (counted, total_by_document[document["document_id"]]):
             out.append(f"document {document['document_id']}: token counts do not equal the sums over its tokens")
+        out += _check_typed_document(release, document, by_document[document["document_id"]],
+                                     sentences_of[document["document_id"]], words_by_unit)
 
     seen = set()
     for relation in tables["relations"]:
@@ -387,6 +435,55 @@ def validate(bundle: Mapping[str, Any]) -> list[str]:
     return out
 
 
+def is_typed(release: Mapping[str, Any]) -> bool:
+    """A bundle is typed exactly when its release record's anchors declare ``text_types`` (release §8.1.3)."""
+    anchors = release.get("anchors")
+    return isinstance(anchors, dict) and "text_types" in anchors
+
+
+def _carries_typed_fields(table: str, row: Mapping[str, Any]) -> bool:
+    plain, stateful = TYPED_FIELDS[table]
+    return any(name in row for name in (*plain, *stateful, *(f"{name}_state" for name in stateful)))
+
+
+def _check_typed_document(release: Mapping[str, Any], document: Mapping[str, Any], units: Sequence[Mapping[str, Any]],
+                          sentences: Sequence[Mapping[str, Any]], words_by_unit: Mapping[str, int]) -> list[str]:
+    """A6.2–A6.5: the checks of release §8.1.6 on this bundle's own tables, by the release contract's
+    own function — the same verdicts, counts and neighbours as the bundle's ``typed_documents``
+    vectors. Every document is checked (a spoken unit lies on ``primary``; ``secondary`` and text
+    types exist in a typed written bundle only); the counts and neighbours are compared in a typed
+    bundle, where they are those of §8.1.6.
+    """
+    where = f"document {document['document_id']}"
+    typed = is_typed(release)
+    text_types = release["anchors"]["text_types"] if typed else None
+    rank: dict[str, int] = {}
+    per_unit: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for sentence in sentences:
+        per_unit[sentence["unit_id"]].append(sentence)
+    for own in per_unit.values():   # the position of a sentence within its unit (§8.1.6)
+        rank.update({sentence["sentence_id"]: position for position, sentence in enumerate(sorted(own, key=lambda row: row["order_index"]))})
+    given_units = [{"unit_id": unit["unit_id"], "unit_kind": unit["unit_kind"], "surface": unit["surface"],
+                    "text_type": unit.get("text_type"), "scope_status": unit["scope_status"], "order_index": unit["order_index"],
+                    "tokens_words": words_by_unit.get(unit["unit_id"], 0)} for unit in units]
+    given_sentences = [{"sentence_id": sentence["sentence_id"], "unit_id": sentence["unit_id"], "order_index": rank[sentence["sentence_id"]]}
+                       for sentence in sentences]
+    outcome = _release.typed_document(document["modality"], release["token_denominator"], text_types, given_units, given_sentences)
+    out = [f"{where}: {objection.code} at {objection.where}: {objection.detail}" for objection in outcome.objections]
+    if outcome.result is None or not typed:
+        return out
+    stored = document["text_type_tokens"] if document["text_type_tokens_state"] == KNOWN else None
+    if document["text_type_tokens_state"] != KNOWN or stored != outcome.result["text_type_tokens"]:
+        out.append(f"{where}: text_type_tokens is {stored}, its in-scope units give {outcome.result['text_type_tokens']}")
+    if document["tokens_counted"] != outcome.result["tokens_counted"]:
+        out.append(f"{where}: tokens_counted is not the body count of release §8.1.4")
+    for sentence in sentences:
+        if [sentence["previous_sentence_id"], sentence["next_sentence_id"]] != outcome.result["neighbours"][sentence["sentence_id"]]:
+            out.append(f"sentence {sentence['sentence_id']}: neighbours do not follow release §8.1.6 (on title and secondary "
+                       "they never leave their unit; on primary they run across units)")
+    return out
+
+
 def require_valid(bundle: Mapping[str, Any]) -> None:
     violations = validate(bundle)
     if violations:
@@ -401,8 +498,19 @@ def _check_release(release: Mapping[str, Any], tables, layers, compatibility) ->
     missing = [name for name in required if name not in release]
     if missing:
         return [f"release: missing {', '.join(missing)}"]
-    if release["contract"] != CONTRACT or release["token_denominator"] != TOKEN_DENOMINATOR:
-        out.append(f"release: contract is not {CONTRACT}, or the token denominator is not {TOKEN_DENOMINATOR}")
+    if release["contract"] != CONTRACT or release["token_denominator"] not in TOKEN_DENOMINATORS:
+        out.append(f"release: contract is not {CONTRACT}, or the token denominator is not one of {', '.join(TOKEN_DENOMINATORS)}")
+    else:
+        # A6.4: the denominator follows the typing (release §8.1.4); A6.1: only written text is typed
+        typed = is_typed(release)
+        if typed and release["modality"] != "written":
+            out.append("release: a spoken bundle declares no text types")
+        elif typed and not (isinstance(release["anchors"]["text_types"], list) and _release.in_canonical_order(release["anchors"]["text_types"])
+                            and "body" in release["anchors"]["text_types"]):
+            out.append("release: anchors.text_types is a list of text types in canonical order that contains body")
+        problem = _release.denominator_problem(release["modality"], typed and release["modality"] == "written", release["token_denominator"])
+        if problem:
+            out.append(f"release: {problem}")
     if release["corpus_id"] not in naming.CORPUS_IDS or not str(release["release_id"]).startswith(f"{release['corpus_id']}-"):
         out.append("release: unknown corpus_id, or a release_id that does not begin with it")
     if release["release_kind"] not in RELEASE_KINDS or release["modality"] not in MODALITIES:

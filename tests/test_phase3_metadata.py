@@ -450,7 +450,10 @@ def test_a_subtitle_is_a_unit_of_its_own_on_the_title_surface_and_the_body_count
 
 
 def test_the_joint_release_export_stays_on_extraction_1_until_the_joint_contract_names_the_subtitle():
-    assert "subtitle" not in release_export.R.ANCHORS["written"]["unit_kinds"]       # the pinned joint contract, unchanged
+    # 2026-11-28 (CPD-0047): the pinned joint contract, draft revision 3, names `subtitle` (§8). It is not jointly
+    # adopted, and moving the native export to extraction/2 is a decision of its own: the export stays on extraction/1.
+    assert "subtitle" in release_export.R.ANCHORS["written"]["unit_kinds"]
+    assert "subtitle" not in E.BLOCK_KINDS                                             # what an extraction/1 record can hold
     assert AC.UNIT_KINDS["subtitle"] == "editorial"                                    # this repository's analysis proposal
     record = run(page()).record
     item = {"extraction_payload": run(page()).payload, "source": {}, "admission_label": {}, "document_version_id": "v",

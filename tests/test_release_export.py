@@ -533,3 +533,79 @@ def test_a_population_names_only_what_its_releases_contain(tmp_path, pipeline):
             selection={"kind": "enumerated", "tool": {"id": "by-hand", "version": "0"}, "description": "d"},
             selected=[{"level": "document", "id_kind": "document_version", "id": "not-in-the-release", "document_id": "not-in-the-release"}])
     assert not (tmp_path / "study").exists()
+
+
+# --- typed written releases (crosscorpus-release/v1 draft revision 3, §8.1; CPD-0047) -------------------------------
+
+TYPES = ["title", "subheading", "body", "caption"]   # what an extraction/1 export can hold: no subtitle kind
+
+
+def test_a_typed_fixture_release_declares_its_types_and_cannot_count_yet(tmp_path, pipeline):
+    """A v1 export has no annotation: the typed release states its types, and every count by type is
+    `not_available` in the state of `tokens_counted` — never a letter-word count of `text_types.words`."""
+    contract = R.load_contract()
+    identifier, _ = pipeline.export()
+    directory, digest = release(pipeline, [identifier], text_types=TYPES)
+    verdict = R.verify_release(directory, exports_root=pipeline.exports, require_exports=True, contract=contract)
+    assert verdict.conformant, verdict.objections
+    manifest = R.parse_strict((directory / R.RELEASE_MANIFEST).read_bytes())
+    assert manifest["anchors"]["text_types"] == TYPES and "subtitle" not in manifest["anchors"]["unit_kinds"]
+    assert (manifest["token_denominator"], manifest["token_denominator_state"]) == (None, "not_available")
+    assert (manifest["totals"]["text_type_tokens"], manifest["totals"]["text_type_tokens_state"]) == (None, "not_available")
+    documents = records_of(directory / R.DOCUMENTS)
+    assert {(d["text_type_tokens"], d["text_type_tokens_state"], d["tokens_counted_state"]) for d in documents} == {
+        (None, "not_available", "not_available")}
+
+    # its study states the default population, written out, and a population of its own on request
+    study = tmp_path / "typed-study"
+    X.build_study_population(study, study_id="typed", population_id="body", created_at=CREATED, releases={"coprepan": directory},
+                             selection={"kind": "declarative_filter", "tool": {"id": X.BUILDER_TOOL, "version": X.BUILDER_VERSION},
+                                        "filters": [{"corpus_id": "coprepan", "all": []}], "description": "fixture: every document"})
+    population = R.parse_strict((study / R.STUDY_POPULATION).read_bytes())
+    assert population["inputs"][0]["text_population"] == {"rule": R.TEXT_POPULATION, "text_types": ["body"]}
+    assert (population["totals"][0]["population_tokens"], population["totals"][0]["population_tokens_state"]) == (None, "not_available")
+    captions = tmp_path / "typed-captions"
+    X.build_study_population(captions, study_id="typed", population_id="captions", created_at=CREATED, releases={"coprepan": directory},
+                             selection={"kind": "declarative_filter", "tool": {"id": X.BUILDER_TOOL, "version": X.BUILDER_VERSION},
+                                        "filters": [{"corpus_id": "coprepan", "all": []}], "description": "fixture: captions"},
+                             text_populations={"coprepan": ["caption"]})
+    assert R.verify_study(captions, {"coprepan-0000.1": directory}, contract=contract).conformant
+    with pytest.raises(X.ExportRefused, match="TEXT_TYPE_INCONSISTENT"):   # a population of a type the release does not declare
+        X.build_study_population(tmp_path / "subtitles", study_id="typed", population_id="subtitles", created_at=CREATED,
+                                 releases={"coprepan": directory},
+                                 selection={"kind": "declarative_filter", "tool": {"id": X.BUILDER_TOOL, "version": X.BUILDER_VERSION},
+                                            "filters": [{"corpus_id": "coprepan", "all": []}], "description": "fixture"},
+                                 text_populations={"coprepan": ["subtitle"]})
+
+
+def test_an_untyped_release_stays_untyped_and_has_no_text_population(tmp_path, pipeline):
+    identifier, _ = pipeline.export()
+    directory, _ = release(pipeline, [identifier])
+    manifest = R.parse_strict((directory / R.RELEASE_MANIFEST).read_bytes())
+    assert "text_types" not in manifest["anchors"] and "text_type_tokens" not in manifest["totals"]
+    assert all("text_type_tokens" not in document for document in records_of(directory / R.DOCUMENTS))
+    with pytest.raises(X.ExportRefused, match="not a typed written release"):
+        X.build_study_population(tmp_path / "s", study_id="s", population_id="p", created_at=CREATED, releases={"coprepan": directory},
+                                 selection={"kind": "declarative_filter", "tool": {"id": X.BUILDER_TOOL, "version": X.BUILDER_VERSION},
+                                            "filters": [{"corpus_id": "coprepan", "all": []}], "description": "fixture"},
+                                 text_populations={"coprepan": ["body"]})
+
+
+@pytest.mark.parametrize("types, match", [
+    (["body", "title"], "canonical order"), (["title"], "contain body"), (["body", "body"], "canonical order"),
+    (["subtitle", "body"], "no unit kind"),
+])
+def test_a_typed_release_is_refused_where_the_pinned_contract_or_the_export_does_not_allow_it(pipeline, types, match):
+    identifier, _ = pipeline.export()
+    with pytest.raises(X.ExportRefused, match=match):
+        release(pipeline, [identifier], text_types=types)
+
+
+def test_no_typed_release_is_built_before_the_joint_adoption(pipeline):
+    """CPD-0047: revision 3 is taken locally and not jointly adopted; only a fixture may be typed."""
+    assert R.read_pin(R._CHECKOUT / R.PINS_PATH)["status"] == "DRAFT" and not R.jointly_adopted()
+    identifier, _ = pipeline.export()
+    with pytest.raises(X.ExportRefused, match="joint adoption"):
+        X.build_release(pipeline.exports.parent / "releases" / "coprepan-2027.1", release_id="coprepan-2027.1",
+                        release_kind="provisional_export", exports_root=pipeline.exports, export_ids=[identifier],
+                        created_at=CREATED, code_commit=COMMIT, text_types=TYPES)

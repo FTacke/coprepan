@@ -3,7 +3,8 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-14 |
-| Status | `ACTIVE_WITH_VALIDATION_DEBT` |
+| Status | `PARTIALLY_SUPERSEDED` |
+| Superseded in part by (2026-11-28) | status until 2026-11-28: `ACTIVE_WITH_VALIDATION_DEBT`. [CPD-0047](CPD-0047_crosscorpus-release-revision-3-local-take-over.md): the **adoption record** below (draft revision 2, `429f55eb…2255`, 93 cases) is no longer the adoption in force — this repository pins draft revision 3 (`683f08f2…e667`, typed written text) and the local adoption is renewed there; revision 2 stays recorded under `previous_revisions` with this record. Everything else here stands |
 | Decided by | the commissioned agent of the run of 2026-11-14, under the operator's brief "CO.PRE.PAN_v3 – Umfassender Architektur-, Storage-, Contract- und Acquisition-Readiness-Run", which authorises the compatible local adoption of the current joint revision when it needs no new joint normative decision and only after an independent conformance check ("keine bloße Änderung eines Pins ohne erfolgreiche unabhängige Konformitätsprüfung"). The run set the conditions: revision 2 taken over verbatim from the canonical home, this repository's own checks made to conform to its text, the pin moved **only if every case and every pattern vector passes**, the local adoption renewed (CONTRACT §17). Implemented by a sub-run of that run; subject to the operator's review. **It binds CO.PRE.PAN only** |
 | Kind | architecture |
 | Scope | which draft revision of the joint release contract CO.PRE.PAN works against; the conformance of its own implementation of the checks with that revision |

@@ -7,6 +7,13 @@ synthetic fixtures that pass the same checks. Decision:
 [CPD-0008](../decisions/CPD-0008_cross-corpus-analysis-contract-and-phase3-layer-architecture.md).
 Entry point: [`INDEX.md`](INDEX.md). Current state: [`docs/STATUS.md`](../STATUS.md).
 
+*2026-11-28 — amendments A1–A6 applied (typed written text;
+[CPD-0047](../decisions/CPD-0047_crosscorpus-release-revision-3-local-take-over.md)), as proposed by CO.RA.PAN
+(`docs/crosscorpus/ANALYSIS_CONTRACT_AMENDMENT_TEXT_TYPES_2026-11-28.md` there, commit `ac46e2ff`).* The written text
+types, the surface each lies on, `crosscorpus-token-denominator/v2`, text populations, unit order and sentence neighbours
+are defined in `crosscorpus-release/v1` §8.1 (draft revision 3, bundle `683f08f2…e667`) and nowhere else; this text refers
+to it (§5.3, §5.4, §6.2, §6.3, §10). Like that revision, the amendments are taken locally and **not jointly adopted**.
+
 Evidence labels used below: **[corapan]** read in the CO.RA.PAN 3.0 repository on 2026-10-07 at
 commit `3a6972ff` (read-only; two untracked plan files present); **[studies]** read in the frozen
 studies repository at commit `679e14c1` (read-only; its working tree is not clean); **[copy]**
@@ -160,6 +167,11 @@ by its versions), `region`°, `production_mode`°, `date`°, `date_basis`°, `co
 
 A date and its basis are known together or not at all. A cohort must contain its date.
 
+*Amendment A3, 2026-11-28 ([CPD-0047](../decisions/CPD-0047_crosscorpus-release-revision-3-local-take-over.md); typed
+written text, `crosscorpus-release/v1` draft revision 3 §8.1):* `text_type_tokens`° — in a typed bundle exactly the release
+document record's field of the same name (release §7.1, §8.1.5), the sum of `tokens_words` over the document's `in_scope`
+units by type. `tokens_counted` is its `body`. An untyped or spoken bundle carries none.
+
 ### 5.4 `units`
 
 `unit_id`, `document_id`, `unit_kind`, `segmentation_nature`, `surface`, `order_index`,
@@ -173,8 +185,25 @@ A date and its basis are known together or not at all. A cohort must contain its
 
 **No unit kind is an utterance**, and the word `segment` is not a field. A technical boundary is
 never promoted to a linguistic one by renaming; if either corpus defines a linguistic
-segmentation, it is a new unit kind with its own contract. `surface` is `primary` (body text;
-speech), `title` or `auxiliary` (non-body blocks).
+segmentation, it is a new unit kind with its own contract. `surface` is `primary` (running text;
+speech), `title`, `secondary` or `auxiliary`, as `crosscorpus-release/v1` §8.1.2 assigns it. `secondary` and the text
+types exist in a **typed** bundle only (release §8.1.3); an untyped bundle keeps `primary` / `title` / `auxiliary` with a
+heading on `primary`, and a spoken bundle has `primary` only. *(Amendment A1, 2026-11-28, CPD-0047; the sentence it
+replaces read: "`surface` is `primary` (body text; speech), `title` or `auxiliary` (non-body blocks).")*
+
+*Amendment A1, 2026-11-28 — two unit fields.* The text types and their surfaces are defined in `crosscorpus-release/v1`
+§8.1 and nowhere in this text (release T23):
+
+| Field | Content |
+|---|---|
+| `text_type`° | `title` · `subtitle` · `subheading` · `body` · `caption` (release §8.1.2); the one its `unit_kind` gives. State `not_applicable` on an `auxiliary` unit, on every unit of an untyped bundle and on every spoken unit |
+| `tokens_words` | the number of word tokens of the unit (parser tokens with `token_kind = word`), on **every** annotated surface; `0` on `auxiliary` |
+
+`tokens_counted` of a unit stays what it is — the unit's contribution to the **default** denominator — and is `0` on
+`title`, `secondary` and `auxiliary` (release T27). A typed bundle carries both fields on every unit; an untyped or spoken
+bundle may carry them and stays valid without them, as a bundle written before this amendment does. `tokens_words` is a
+parser count: CO.PRE.PAN's `text_types.words` (letter words, the CORE gate's definition) is an internal measure and is
+never delivered as `tokens_words` or `text_type_tokens`.
 
 *Amendment of this proposal, 2026-11-15 (CO.PRE.PAN, [CPD-0039](../decisions/CPD-0039_text-surfaces-iptc-provenance-and-core-quality.md)):*
 the press unit kind **`subtitle`** (`editorial`) — a subtitle, bajada or standfirst the publisher
@@ -183,6 +212,8 @@ added and the denominator (§6.3) is unchanged: a subtitle is never `primary` an
 the title alone is `unit_kind = title`. The validator (`analysis_contract.py`) knows the kind.
 The pinned joint release contract does not list it among the written anchor kinds; adding it there
 is a joint change ([request](SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md)), not made here.
+*2026-11-28:* draft revision 3 of the release contract lists `subtitle` among the written kinds (§8 there), typed or not;
+taken locally by CPD-0047, not jointly adopted. The kind itself is unchanged here.
 
 ### 5.5 `sentences`
 
@@ -234,10 +265,17 @@ only.
 
 ### 6.2 Sentence neighbours
 
-`previous_sentence_id` / `next_sentence_id` follow the order of the sentences of **one document
-and one surface**. The title is its own surface: it is never "the sentence before" the first body
-sentence. Neighbours cross unit boundaries — a paragraph break, a change of turn — and the unit
-ids say when; whether a study follows a neighbour across a turn is the study's stated choice.
+`previous_sentence_id` / `next_sentence_id` follow the order of the units of one document (`order_index`, dense over
+every unit, release §8.1.6) and the boundaries of release §8.1.6: on `primary` across units; on `title` and `secondary`
+within one unit. The title is never "the sentence before" the first body sentence; neither is a subtitle, a subheading or
+a caption. Neighbours cross unit boundaries — a paragraph break, a change of turn — and the unit
+ids say when; whether a study follows a neighbour across a turn is the study's stated choice. This applies to an
+intervening subheading or caption on `primary` as well.
+
+*Amendment A4, 2026-11-28 (CPD-0047). The two sentences it replaces read: "`previous_sentence_id` / `next_sentence_id`
+follow the order of the sentences of **one document and one surface**. The title is its own surface: it is never 'the
+sentence before' the first body sentence." An untyped written bundle keeps that rule (one chain per surface; release
+§8.1.6); a sentence's `order_index` stays dense per document and surface.*
 
 ### 6.3 `crosscorpus-token-denominator/v1`
 
@@ -260,6 +298,22 @@ What the rule deliberately does and does not equalise:
 
 **It is one rule, not one population.** The denominator makes rates *formally* comparable. It
 does not make a spoken token and a written token the same kind of event (§13, §14 H1).
+
+*Amendment A5, 2026-11-28 (CPD-0047).* `crosscorpus-token-denominator/v1` above is kept word for word.
+`crosscorpus-token-denominator/v2` is defined by `crosscorpus-release/v1` §8.1.4: the same rule over the surfaces of
+§8.1.2. A typed bundle names v2; an untyped written bundle names v1; for speech the two give the same count. Population
+denominators (title studies, caption studies, body with subheadings, …) are `crosscorpus-text-population/v1` counts
+(release §8.1.5): sums of `tokens_words` over the in-scope units of the chosen types, named by the study.
+`counts_in_denominator(token, unit)` keeps its rule (`word` on `primary`, `in_scope`); the validator re-derives `counted`
+and `tokens_counted` as before, and additionally `tokens_words` and `text_type_tokens`.
+
+*Validator rules of the amendment (A6; `src/coprepan/analysis_contract.py`):* `SURFACES` = `primary`, `title`,
+`secondary`, `auxiliary`, with `secondary` only in a typed written bundle and speech on `primary`; a unit's `text_type`
+equals release §8.1.2's type of its `unit_kind` and its `surface` that type's surface, and an `auxiliary` unit has no type,
+is not `in_scope`, has `tokens_words = 0`, no sentence and no token; unit `order_index` is dense over all units of a
+document and the sentence chains are those of §6.2; the release record names the denominator consistently with its typing.
+These are the checks of `typed_documents` in the release bundle's `conformance/VECTORS.json`: the validator runs the
+release contract's own function (`release_contract.typed_document`) on its tables and compares counts and neighbours.
 
 ### 6.4 Anchors
 
@@ -348,7 +402,7 @@ through this view. The view exists so that new work can be compared with old lab
 | tokenizer | stock spaCy tokenizer on a rendered projection text; no customisation found | the same tokenizer on the normalised unit text | **same**; the input text differs in kind |
 | sentence segmentation | ASR / repair punctuation; terminals forced on the parser | authorial punctuation; parser within one block | **different by necessity**; each policy has its own id in the manifest |
 | lemma, POS, morphology, dependencies | `es_dep_news_trf` 3.8.0 under spaCy 3.8.15 | same pins | **same instrument**; a model trained on written news is applied to speech on one side — a known asymmetry of accuracy, not of schema |
-| masking before parsing | filled pauses, non-speech events; orality projection | non-body blocks excluded from the parsed view | **different by necessity**, declared |
+| masking before parsing | filled pauses, non-speech events; orality projection | auxiliary blocks excluded from the parsed view; every typed unit (title, subtitle, subheading, body, caption) is annotated, each within its own unit *(A2, 2026-11-28; until then: "non-body blocks excluded from the parsed view")* | **different by necessity**, declared |
 | numerals | split spoken numerals joined (`corapan-numeric-join/v1`) | none | **different**; not equalised |
 | token ids | none as strings | `{document_version_id}:TOKEN:{i:08d}` | contract needs an id on CO.RA.PAN's side (§15) |
 | sentence ids | `{turn_id}:S{n}` | `{document_version_id}:SENT:{i}` | compatible as opaque strings |

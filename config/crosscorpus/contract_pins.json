@@ -1,20 +1,21 @@
 {
   "schema": "coprepan-crosscorpus-contract-pins/v1",
-  "note": "Which cross-corpus contract bundles this repository works against. A bundle is a verbatim copy of its canonical home; bundle_sha256 is the tree digest of the copy (contract section 14). For crosscorpus-storage/v1 it equals the digest the other repository pins. For crosscorpus-release/v1 it did not from 2026-10-08 (the canonical home pinned draft revision 2, this pin revision 1; found 2026-10-22) until 2026-11-14, when this repository took revision 2 over (CPD-0034; docs/crosscorpus/INDEX.md section 1a): both now name draft revision 2, which stays DRAFT and is not jointly adopted. The copy is never edited here. Checked by tests/test_release_contract.py; read by coprepan.release_contract.load_contract, which refuses a copy that is not the pinned one.",
+  "note": "Which cross-corpus contract bundles this repository works against. A bundle is a verbatim copy of its canonical home; bundle_sha256 is the tree digest of the copy (contract section 14). For crosscorpus-storage/v1 it equals the digest the other repository pins. For crosscorpus-release/v1 it did not from 2026-10-08 (the canonical home pinned draft revision 2, this pin revision 1; found 2026-10-22) until 2026-11-14, when this repository took revision 2 over (CPD-0034; docs/crosscorpus/INDEX.md section 1a): both then named draft revision 2, which stays DRAFT and is not jointly adopted. On 2026-11-28 this repository took draft revision 3 over (typed written text; CPD-0047) from the CO.RA.PAN integration branch, before CO.RA.PAN's main and before its adoption record: revision 3 is taken locally, DRAFT, not jointly adopted, and no release may be built under it before the joint adoption (contract section 14.3). The copy is never edited here. Checked by tests/test_release_contract.py; read by coprepan.release_contract.load_contract, which refuses a copy that is not the pinned one.",
   "contracts": {
     "crosscorpus-release/v1": {
       "status": "DRAFT",
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-release-v1",
-      "bundle_sha256": "429f55eb1992be7adf230b501e9ecf80ba944478b3a91a31943f3cfef9442255",
-      "revision": 2,
-      "taken_from_commit": "374d2e44eaf78f51bbbd2261113bd03d8c1fcdd2",
+      "bundle_sha256": "683f08f2e4894902e476f4bd7b79f6c721c7dc0e36aea2a0e60d14102d6ee667",
+      "revision": 3,
+      "taken_from_commit": "ac46e2ff6a38a9da1ff08c454e7666533c4e6e02",
       "previous_revisions": [
-        {"revision": 1, "bundle_sha256": "4fb72acf27abf09b29dba9de22b241471d0eb5fde3c9e75cc638d646426dbbe0", "taken_from_commit": "0a5f41dec2399369488c29f7cef37b053de28bcd", "local_decision": "CPD-0012"}
+        {"revision": 1, "bundle_sha256": "4fb72acf27abf09b29dba9de22b241471d0eb5fde3c9e75cc638d646426dbbe0", "taken_from_commit": "0a5f41dec2399369488c29f7cef37b053de28bcd", "local_decision": "CPD-0012"},
+        {"revision": 2, "bundle_sha256": "429f55eb1992be7adf230b501e9ecf80ba944478b3a91a31943f3cfef9442255", "taken_from_commit": "374d2e44eaf78f51bbbd2261113bd03d8c1fcdd2", "local_decision": "CPD-0034"}
       ],
-      "files": 49,
+      "files": 80,
       "local_implementation": "src/coprepan/release_contract.py",
-      "local_adoption": "CPD-0034"
+      "local_adoption": "CPD-0047"
     },
     "crosscorpus-storage/v1": {
       "status": "IN_FORCE",

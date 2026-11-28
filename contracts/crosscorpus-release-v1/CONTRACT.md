@@ -1,10 +1,13 @@
 # Joint release contract `crosscorpus-release/v1`
 
-**Status: DRAFT, second revision (§17). Not jointly adopted. Nothing validated scientifically,
+**Status: DRAFT, third revision (§17). Not jointly adopted. Nothing validated scientifically,
 nothing activated.** No release of either corpus exists. What exists is this text, the schemas
 beside it, synthetic fixtures for both corpora, conformance vectors, and two implementations written
-separately (CO.RA.PAN's and CO.PRE.PAN's). The second revision settles the points on which those two
-differed or which the first text left open; it must be taken and checked again by CO.PRE.PAN. The
+separately (CO.RA.PAN's and CO.PRE.PAN's). The second revision settled the points on which those two
+differed or which the first text left open. The third adds **typed written text** (§8.1): the
+editorial text types of a press document, a denominator version that counts the running text alone,
+and text populations with their own denominators. It changes nothing for speech and nothing for a
+release of the second revision (§17). It must be taken and checked again by CO.PRE.PAN. The
 contract stays a draft until both implementations pass **this** bundle digest and both projects have
 recorded its adoption (§14.3).
 
@@ -35,7 +38,7 @@ pipeline, no storage location, no access policy and no scientific population.
 
 | Existing thing | Where | Relation |
 |---|---|---|
-| `crosscorpus-analysis/v1` — the analysis layer (tables, value states, `production_mode`, `crosscorpus-token-denominator/v1`) | CO.PRE.PAN, `docs/crosscorpus/ANALYSIS_CONTRACT.md`, CPD-0008; a technical proposal | **Extended, not replaced.** This contract takes from it, by reference: the namespace `crosscorpus-`, the five value states (§7 there), the `<field>` / `<field>_state` convention, `corpus_id`, `outlet_id`, `country_id`, `date` / `date_basis` / `cohort` (§5.3 there), the unit kinds (§5.4 there), the token denominator (§6.3 there), `release_kind` (§8 there) and the pin shape `{state, id, sha256}`. It fills two items that contract lists as open (§16 there): the coverage schema and the place of the selection policy; and it settles what §8 there left open: release identity, freeze and correction |
+| `crosscorpus-analysis/v1` — the analysis layer (tables, value states, `production_mode`, `crosscorpus-token-denominator/v1`) | CO.PRE.PAN, `docs/crosscorpus/ANALYSIS_CONTRACT.md`, CPD-0008; a technical proposal | **Extended, not replaced.** This contract takes from it, by reference: the namespace `crosscorpus-`, the five value states (§7 there), the `<field>` / `<field>_state` convention, `corpus_id`, `outlet_id`, `country_id`, `date` / `date_basis` / `cohort` (§5.3 there), the unit kinds (§5.4 there), the token denominator (§6.3 there), `release_kind` (§8 there) and the pin shape `{state, id, sha256}`. It fills two items that contract lists as open (§16 there): the coverage schema and the place of the selection policy; and it settles what §8 there left open: release identity, freeze and correction. **Exception (third revision):** the written text types, the surface each lies on, `crosscorpus-token-denominator/v2` and text populations are defined **here**, in §8.1, and nowhere else; the analysis contract refers to §8.1 for them (its amendment is CO.PRE.PAN's, in its canonical home) and keeps its tables, fields and `crosscorpus-token-denominator/v1` |
 | canonical JSON | CO.PRE.PAN CPD-0003 (`canonical.canonical_json`); CO.RA.PAN layer-store fingerprints (`reservoir.asr_ready.canonical_json`) | **The same bytes** (§4.1), restricted to values that have exactly one serialisation |
 | the release / archiving plan | CO.RA.PAN, `docs/plans/2026-10-07_corpus-storage-release-distribution-and-archiving-plan.md` (operator plan) | Its §2.4, §6, §7, §8, §9.5, §12 and gates G4, G5, G7, G8 are what this contract makes checkable. Where this contract differs from the plan's sketches, §15 says so and why |
 | native exports | CO.RA.PAN `corapan-export-ready/v1` bundles; CO.PRE.PAN: none yet | **Opaque members** (§6). Their inner format is each corpus's own |
@@ -169,9 +172,9 @@ Schema: [`schemas/release-manifest.schema.json`](schemas/release-manifest.schema
 | `changes` | `{added, replaced[{old, new, reason}], removed[{export_id, reason}]}` relative to `previous_release` (§9.3) |
 | `selection_policy` | `{state, id, sha256}`: the versioned rule that decided what is in the release, pinned by id and by the document digest of the policy document — or a state saying why not |
 | `date_semantics` | `crosscorpus-date-semantics/v1` (§7.2) |
-| `token_denominator`, `token_denominator_state` | `crosscorpus-token-denominator/v1`, or `null` with a state when the corpus cannot count under it yet |
-| `totals` | `exports`, `documents`, `tokens_counted`°, `audio_ms`° — sums over §6 and §7, re-derived by every check |
-| `anchors` | what the ids and positions of this corpus refer to: §8 |
+| `token_denominator`, `token_denominator_state` | `crosscorpus-token-denominator/v1` or `crosscorpus-token-denominator/v2` (§8.1.4), or `null` with a state when the corpus cannot count under it yet |
+| `totals` | `exports`, `documents`, `tokens_counted`°, `audio_ms`° — sums over §6 and §7, re-derived by every check; in a typed release (§8.1.3) also `text_type_tokens`°, and only there |
+| `anchors` | what the ids and positions of this corpus refer to: §8; in a typed written release also `text_types` (§8.1.3) |
 | `vocabularies` | the closed corpus-specific value sets of this release: `date_basis`, `export_schema` |
 | `analysis_layer` | `{state, contract, manifest_sha256}`: the `crosscorpus-analysis/v1` bundle projected from this release, by the digest of its release record — or a state |
 | `provenance` | §5.3 |
@@ -189,6 +192,8 @@ Schema: [`schemas/release-manifest.schema.json`](schemas/release-manifest.schema
 4. `anchors` name only kinds of the release's modality (§8); exactly a spoken release has a time
    reference.
 5. `analysis_layer` is `known` exactly when it names `crosscorpus-analysis/v1` and a digest.
+6. Text types, the denominator they need and the counts by type follow §8.1.3–§8.1.5
+   (`TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`).
 
 ### 5.3 Provenance
 
@@ -286,6 +291,7 @@ selection policy (§16 Q6), not here; a grouping key in the index is open (§16 
 | `tokens_counted`° | counted tokens under the release's denominator; `not_available` while a corpus cannot count under it |
 | `audio_ms`° | duration of the recording in milliseconds; `not_applicable` for a written document, and only for one |
 | `source_sha256`° | SHA-256 of the preserved source the document derives from (`anchors.source_kind`): the raw audio master; the extracted text of the document version. It binds the release to preserved material that the release does not contain |
+| `text_type_tokens`° | **typed written release only** (§8.1.5): `{<text type>: <words>}` for exactly the release's `text_types` — the words of the document's in-scope units of each type; same state as `tokens_counted`; its `body` equals `tokens_counted` |
 
 ### 7.2 `crosscorpus-date-semantics/v1`
 
@@ -307,10 +313,11 @@ selection policy (§16 Q6), not here; a grouping key in the index is open (§16 
 
 ### 7.3 Counting and coverage
 
-Token counts are counts under `crosscorpus-token-denominator/v1` (analysis contract §6.3) and
-nothing else: a release that cannot count under that rule says `not_available`; it does not
-deliver another count under the same field name. Rates are not stored; a study forms them from
-counts and names the denominator.
+Token counts are counts under the denominator the release names — `crosscorpus-token-denominator/v1`
+(analysis contract §6.3) or `/v2` (§8.1.4) — and nothing else: a release that cannot count under
+that rule says `not_available`; it does not deliver another count under the same field name. Rates
+are not stored; a study forms them from counts and names the denominator. The counts by text type
+of a typed release (`text_type_tokens`) are summed type by type under the same rules.
 
 The **sum of a stateful count** over a set of documents is: `known` with the sum, if every
 document's value is known; otherwise `null` with the documents' common state if they share one,
@@ -340,7 +347,8 @@ are — it does not translate one corpus's units into the other's.
 | `anchors` field | spoken (CO.RA.PAN) | written (CO.PRE.PAN) |
 |---|---|---|
 | `document_kind` | `recording` | `document_version` |
-| `unit_kinds` (subset of) | `turn`, `contribution_unit` | `title`, `heading`, `paragraph`, `list_item`, `quote_block`, `caption`, `unstructured_text` |
+| `unit_kinds` (subset of) | `turn`, `contribution_unit` | `title`, `subtitle`, `heading`, `paragraph`, `list_item`, `quote_block`, `caption`, `unstructured_text` |
+| `text_types` (optional) | — never | §8.1.3: present exactly in a *typed* release |
 | `producer_kinds` (subset of) | `speaker_occurrence`, `station_speaker` | — none defined in v1 (§16) |
 | `source_kind` | `audio_master` | `extracted_text` |
 | `source_included` | `false` | `false` |
@@ -359,6 +367,131 @@ Rules:
 - Ids below the document are stable **within a release** only (analysis contract §6.1).
 - Source audio and fetched pages are never part of a release (`source_included` is `false` in v1).
   A document is tied to its preserved source by `source_sha256`.
+
+### 8.1 Written text types — `crosscorpus-text-types/v1` (third revision)
+
+**This subsection is the only normative source of the text-type semantics of both contracts.** The
+analysis contract's units, sentences, tokens and their fields refer to it; nothing here restates
+those tables. It concerns written releases only and changes nothing for speech.
+
+#### 8.1.1 The scientific stock and the population a study reads are different things
+
+The scientific stock of a press document is **every editorial text part that can be identified
+reliably**, typed, in document order, and every part of it is linguistically annotated. That a
+part is annotated does **not** put it into every study: which parts a study reads is chosen at the
+analysis level, as a *text population* (§8.1.5), with its own denominator. Choosing another
+population never needs another annotation. The default population is the running text alone.
+
+Text type is one dimension. Document quality, CORE eligibility, genre and section, origin (agency,
+AI) and provenance are **other** dimensions; none is folded into a text type and none is implied by
+one. The absence of an optional type in a document is not a defect.
+
+#### 8.1.2 Text types, unit kinds and surfaces
+
+| `text_type` | Unit kinds | Surface | Annotated | Default denominator |
+|---|---|---|---|---|
+| `title` — the headline | `title` | `title` | yes | no |
+| `subtitle` — subtitle, *bajada*, dek, standfirst | `subtitle` | `title` | yes | no |
+| `subheading` — a heading inside the running text | `heading` | `secondary` | yes | no |
+| `body` — the running text: paragraphs, lists, quotations, loose text | `paragraph`, `list_item`, `quote_block`, `unstructured_text` | `primary` | yes | **yes** |
+| `caption` — a caption of this document's image or video, **only when reliably attached** | `caption` | `secondary` | yes | no |
+| — (no text type) | any written kind | `auxiliary` | **never** | no |
+
+- The order of the rows is the **canonical order** of text types; every list of text types in this
+  contract is written in it.
+- A unit has **exactly one** text type, the one its unit kind gives, and lies on that type's surface.
+  The types therefore partition the editorial units of a document.
+- `secondary` is a surface of written text only: annotated editorial text set apart from the running
+  text (subheadings, captions). It is never part of the default denominator.
+- `auxiliary` holds what is not part of the scientific text stock: non-editorial material
+  (navigation, advertising, recommendations of other articles, page controls, embedded posts of other
+  platforms) and an optional part that is **not reliably attached** (left out by a conservative
+  extraction, with its reason recorded by the corpus). An auxiliary unit has no text type, is never
+  `in_scope`, has no words and no sentences, and is in no population.
+- A **credit** (photographer, agency) is not text of the stock: it is metadata or provenance of the
+  corpus and is not a unit.
+- Speech has none of this: a spoken unit lies on `primary`, has no text type, and no spoken release
+  declares text types (§8.1.3).
+
+#### 8.1.3 Typed and untyped releases
+
+A written release is **typed** when its anchors declare `text_types`: a non-empty list in canonical
+order, containing `body`, each type with at least one of its unit kinds among `anchors.unit_kinds`.
+In a typed release every document carries `text_type_tokens`° (§7.1) and the totals carry their sums.
+A release without the declaration is **untyped**: its documents and totals carry no counts by type,
+and its units keep the meaning they had before this revision (a heading on `primary`, no
+`secondary`). A spoken release is never typed. Any other combination is `TEXT_TYPE_INCONSISTENT`.
+
+A typed release whose counts are not yet available is still typed: it says so by its declaration,
+with `token_denominator` `null` and every count `not_available` (§9.5).
+
+`subtitle` may be declared by a written release, typed or not (the subtitle request of
+2026-11-15): in both it lies on `title` and is never counted in the default denominator.
+
+#### 8.1.4 `crosscorpus-token-denominator/v2`
+
+> A token **counts** when it is a word — a parser token that is not punctuation — on the `primary`
+> surface of a unit whose `scope_status` is `in_scope`, **where the surface of a written unit is the
+> one §8.1.2 assigns**.
+
+It is the rule of `crosscorpus-token-denominator/v1` (analysis contract §6.3), word for word, over
+the surfaces of §8.1.2. For written text the difference is exactly the subheadings: under v1 a
+heading is running text and counted, under v2 it is `secondary` and not. For speech the two are the
+same count by construction — every spoken unit is `primary` — and a spoken release may name either.
+
+| Release | v1 | v2 | `null` (cannot count yet) |
+|---|---|---|---|
+| spoken | yes (as before) | yes, the same count | yes |
+| written, untyped | yes (as before) | **no** — `DENOMINATOR_INCONSISTENT` | yes |
+| written, typed | **no** — `DENOMINATOR_INCONSISTENT` | yes | yes |
+
+In a typed release `tokens_counted` of a document is its `body` count and nothing else; a count that
+includes any other type is `DENOMINATOR_INCONSISTENT`. A count under v1 stays a count under v1: no
+release is re-counted, and no v1 count is ever read as a v2 count.
+
+#### 8.1.5 Text populations — `crosscorpus-text-population/v1`
+
+A **text population** is a non-empty set of text types of a typed release, written in canonical
+order. Its **denominator** over a set of documents is the sum, over the documents and over the
+population's types, of `text_type_tokens`:
+
+- `text_type_tokens[t]` of a document is the number of **words** (the word rule of §8.1.4: parser
+  tokens that are not punctuation, the same tokenizer and the same rule for every type) in the
+  document's `in_scope` units of type `t`. Out-of-scope units are annotated and counted nowhere.
+- Because every in-scope editorial unit has exactly one type, **no word is counted twice**, whatever
+  the combination; the counts of the five types sum to every word of the in-scope stock.
+- `["body"]` is the **default population**; its denominator is `tokens_counted` under v2.
+- A population of a type the release does not declare does not exist — it is refused
+  (`TEXT_TYPE_INCONSISTENT`), never counted as zero. A declared type absent from a document is a
+  known zero.
+- The sum over documents follows §7.3 (a count is known only when every document's is; over no
+  documents a known zero, or the state by which the release cannot count).
+
+A study names its population per typed input (§10.1); the population, the release pin and the frozen
+ids together identify its denominator. Two populations are never pooled into one denominator by
+default; a combination is a population of its own (e.g. `["subheading", "body"]`).
+
+#### 8.1.6 Document order, structure and sentence neighbours
+
+The units of a document keep their **original order**: `order_index` is zero-based and dense over
+every unit of the document, whatever its surface, auxiliary units included. Sentence neighbours
+(analysis contract §6.2) follow that order with these boundaries:
+
+- on `primary` they run across units, as before: across a paragraph break, a change of turn, and
+  across an intervening subheading or caption, which is skipped (the unit order still shows it was
+  there; whether a study follows a neighbour across it is the study's stated choice);
+- on `title` and `secondary` of a typed release they **never leave their unit**: a title, a subtitle,
+  a subheading or a caption is never the neighbour of another unit's sentence, and never the
+  "sentence before" a paragraph;
+- an untyped written release keeps the rule it had (one chain per surface); speech is unchanged.
+
+What the typed units of one document imply — the words of every unit (`annotated_words`), the default
+count, the counts by type, the neighbours, or the objection (`TEXT_TYPE_INCONSISTENT`,
+`DENOMINATOR_INCONSISTENT`, `UNIT_ORDER_INVALID`, `ANCHOR_KIND_INVALID`) — is a pure function of the
+units (`unit_id`, `unit_kind`, `surface`, `text_type`, `scope_status`, `order_index`, `tokens_words`)
+and the sentences (`sentence_id`, `unit_id`, `order_index` within the unit), with the modality, the
+denominator and the release's text types. Its vectors are `typed_documents` in
+`conformance/VECTORS.json`; a corpus that writes `text_type_tokens` into a release derives them so.
 
 ## 9. Freeze, correction, versions
 
@@ -443,11 +576,11 @@ Schema: [`schemas/study-population.schema.json`](schemas/study-population.schema
 | Field | Content |
 |---|---|
 | `study_id`, `population_id` | lower snake case; a study may have several populations |
-| `inputs` | one entry per corpus: `corpus_id`, `release_id`, `release_manifest_sha256`, and `analysis_layer` `{state, contract, manifest_sha256}` — the analysis bundle actually read, if any |
+| `inputs` | one entry per corpus: `corpus_id`, `release_id`, `release_manifest_sha256`, and `analysis_layer` `{state, contract, manifest_sha256}` — the analysis bundle actually read, if any; for a typed release (§8.1.3), and only for one, `text_population` `{rule: crosscorpus-text-population/v1, text_types}` — stated even when it is the default `["body"]` |
 | `selection` | provenance of the choice: `kind`, `tool` (`id`, `version`), and for a declarative selection its `filters` |
 | `selected`, `excluded` | pinned record sets of the frozen ids |
 | `exclusion_reasons` | the closed vocabulary of this population's exclusion reasons |
-| `totals` | per corpus: `selected_records`, `documents`, `tokens_counted`°, `audio_ms`° |
+| `totals` | per corpus: `selected_records`, `documents`, `tokens_counted`°, `audio_ms`°; for an input with a text population also `population_tokens`°, its denominator (§8.1.5) |
 | `analysis_code` | `repository`°, `commit`° of the analysis code |
 
 A study population is cited by `study_id`, `population_id` and the document digest of its manifest.
@@ -507,7 +640,13 @@ otherwise). An input without a filter would have two defensible readings — eve
 `totals` are re-derived: the records and distinct documents always; `tokens_counted` and
 `audio_ms` when the corpus's selection is at document level — below the document they are
 `not_available`, because the document records cannot give them. A corpus from which no record is
-selected has the sums over no documents (§7.3).
+selected has the sums over no documents (§7.3). `population_tokens` is re-derived in the same way
+from `text_type_tokens` (§8.1.5); `tokens_counted` beside it stays the default denominator.
+
+In an input with a text population a unit-level record names a unit kind whose text type is in the
+population: a caption unit in a body population is `TEXT_TYPE_INCONSISTENT`. A text population on an
+untyped or spoken input, a typed input without one, and a population of an undeclared type are
+`TEXT_TYPE_INCONSISTENT`.
 
 ## 11. Distribution and archive packages
 
@@ -641,11 +780,12 @@ objection of that set; the other sets of the phase are still read.
 
 **Release** (`release directory`, optionally `exports root`, optionally the previous release):
 
-1. the manifest, read as a document;
+1. the manifest, read as a document; step (d) includes the text-type declaration and its
+   denominator (§8.1.3, §8.1.4: `TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`);
 2. the three pinned record sets (`MEMBERS`, `DOCUMENTS`, `COVERAGE`);
 3. (a) membership (§6.1, §9.3: `MEMBERSHIP_INCONSISTENT`, `PREVIOUS_RELEASE_MISMATCH`) and documents
-   (§7.1, §7.2: `DOCUMENT_INCONSISTENT`); (b) coverage (`COVERAGE_MISMATCH`) and totals
-   (`TOTALS_MISMATCH`);
+   (§7.1, §7.2: `DOCUMENT_INCONSISTENT`; §8.1.5: `TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`);
+   (b) coverage (`COVERAGE_MISMATCH`) and totals (`TOTALS_MISMATCH`);
 4. if exports are required or supplied: every member export is present (`EXPORT_MISSING`), is a
    tree of contract paths (`PATH_INVALID`) and has the named tree digest, file count and size
    (`EXPORT_TREE_MISMATCH`);
@@ -671,9 +811,10 @@ by `corpus_id`, `release_id` and `release_manifest_sha256` is checked in this or
 1. the manifest, read as a document;
 2. every input: its release is available (`REFERENCE_MISSING`) and is checked as a named release;
    and the two pinned record sets (`SELECTED`, `EXCLUDED`);
-3. every record (§10.2: `POPULATION_NOT_RESTORABLE`, `ANCHOR_KIND_INVALID`,
-   `POPULATION_SELECTION_MISMATCH`). A record that names no pinned release is reported once
-   (`POPULATION_NOT_RESTORABLE`) and not examined further;
+3. every input's text population against its release (§8.1.5, §10.3: `TEXT_TYPE_INCONSISTENT`) and
+   every record (§10.2: `POPULATION_NOT_RESTORABLE`, `ANCHOR_KIND_INVALID`,
+   `POPULATION_SELECTION_MISMATCH`, `TEXT_TYPE_INCONSISTENT`). A record that names no pinned release
+   is reported once (`POPULATION_NOT_RESTORABLE`) and not examined further;
 4. the declarative selection re-derived (`POPULATION_SELECTION_MISMATCH`) and the totals
    (`TOTALS_MISMATCH`).
 
@@ -687,13 +828,23 @@ by `corpus_id`, `release_id` and `release_manifest_sha256` is checked in this or
    listed: `PATH_INVALID`);
 5. the release inside it, as a named release.
 
-The codes above are the closed vocabulary of this contract version.
+**Typed document** (§8.1.6; a function, not a file check): the modality, denominator and text types
+(`TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`), every unit's kind (`ANCHOR_KIND_INVALID`),
+surface, type and scope (`TEXT_TYPE_INCONSISTENT`), the order of units and sentences
+(`UNIT_ORDER_INVALID`) — every objection of these is reported — and then the counts and neighbours.
+
+The codes above are the closed vocabulary of this contract version. The third revision added
+`TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT` and `UNIT_ORDER_INVALID`.
 
 ### 13.2 Reference fixtures and vectors
 
 `fixtures/` holds, for each corpus, a synthetic archive package (a frozen release with two exports
 and three documents, one of them undated) and a study population with one filter and one stated
 exclusion; `fixtures/joint/` holds one population over both corpora below the document level.
+`fixtures/coprepan_typed/` (third revision) holds a typed written release (three documents, one
+without any optional type, one undated), its default population (`study/`, body), four further
+populations over the same ids (`studies/`: titles, captions, body with subheadings, titles with
+subtitles) and one population of spoken documents beside written captions.
 **Everything in them is invented**; the stub files inside the exports are not instances of any
 native export format.
 
@@ -776,6 +927,14 @@ Each is a decision of this draft, open to review until adoption; none is a scien
 | T20 | Fetched-page containers are refused in packages like source media; letter case is full case folding (§4.4, §11.3) | fetched pages are the source of the press corpus as audio is of the radio corpus; `lower()` and `casefold()` are not the same function |
 | T21 | `documents` counts document versions; an article count is not derivable from the release index; no grouping key is added in this revision (§7.1, Q11) | the distinction is needed now; a grouping key needs CO.PRE.PAN's native identity model and is not invented from here |
 | T22 | A freeze is an identity statement; token counts may be `not_available` in a frozen release (§9.5) | both projects recorded this position; neither corpus can count under the shared denominator today |
+| T23 | The text-type semantics live in **one** place, §8.1 of this bundle; the analysis contract refers to it (an exception to T1, for this subject only) | the bundle is the only artefact both repositories pin by digest and check by shared vectors; the analysis contract is a single-repository proposal. Two texts defining the same types would be two normative sources |
+| T24 | A new surface `secondary` for annotated editorial text outside the running text; `auxiliary` keeps only what is not in the stock | the change request of 2026-11-28; `auxiliary` mixed editorial captions with navigation, and captions could not be studied |
+| T25 | The text type is stated on every unit **and** fixed by its unit kind (one table), not a derived layer | a study selects by type without a mapping of its own; a layer would be a second source of the same fact (the change request's `text-type` layer is not taken). The redundancy is checked, not trusted |
+| T26 | The default denominator is versioned (`/v2`) instead of re-reading `/v1`; v1 stays valid for untyped and spoken releases, and a typed release must not name it | the meaning of a written count changes (subheadings); an id that kept its name while changing its count would make every earlier count ambiguous. No release is re-counted |
+| T27 | A typed release states the words **by type** per document (`text_type_tokens`), and a study states its population and its own denominator (`population_tokens`) beside the unchanged default (`tokens_counted`) | the change request's `tokens_counted = 0` on secondary units is kept only as the *default* contribution (analysis level); the real counts of every type must exist, or a caption study has no denominator |
+| T28 | A population of an undeclared type is refused, not zero; a declared type missing from a document is a known zero | "this release carries no captions" and "this article has no caption" are different facts |
+| T29 | On `title` and `secondary` a sentence neighbour never leaves its unit; on `primary` it runs across an intervening subheading or caption, which the unit order still shows | the old studies read a title as the previous sentence of the body (analysis contract §3, row 17); the running text is still one text |
+| T30 | The revision is **additive**: every field it adds is optional, every case and fixture of revisions 1 and 2 is unchanged, and a revision-2 checker refuses a typed document by schema instead of reading it | releases frozen under revision 2 stay valid as they are; a document of the new model cannot be read under the old one by accident |
 
 ## 16. Open — not decided here
 
@@ -795,6 +954,9 @@ Nothing below is guessed in this draft. Each item names who decides.
 | Q10 | Whether the corpus ids of this contract ever grow beyond `corapan`, `coprepan` | joint |
 | Q11 | A grouping key in the document index for the versions of one work (press: the document a version belongs to), so that works can be counted at release level. Today the index counts versions only (§7.1). Needed before a press release holds several versions per document and a study counts articles from the index | CO.PRE.PAN proposes, joint |
 | Q12 | Whether a preserved copy of an export must be byte-identical to the export a release names, or whether a release may name the preserved form as its own object. Observed in CO.RA.PAN (2026-10-08): the preservation copy of every EXPORT_READY bundle differs from the workspace bundle in one file, so the two have different tree digests | CO.RA.PAN, technical |
+| Q13 | Counts by text type when only some types of a document are annotated (one state per document for all types in this revision); coverage cells by text type (derivable from the document index, not stored) | joint, technical |
+| Q14 | Which text populations a cross-corpus comparison may set beside a spoken population (e.g. body vs. professional speech): §8.1 makes every written population countable; it does not make a written and a spoken population the same kind of thing (analysis contract §13, §14 H1) | scientific, per study |
+| Q15 | Whether a pull-quote box repeating body text is `body` (`quote_block`) or auxiliary: a rule of CO.PRE.PAN's codebook, not of this contract | CO.PRE.PAN |
 
 ## 17. Draft revisions
 
@@ -805,6 +967,8 @@ files and the run reports record; this text cannot contain its own (§4.3).
 |---|---|---|---|
 | 1 | CO.RA.PAN `0a5f41dec2399369488c29f7cef37b053de28bcd` (2026-10-08) | `4fb72acf27abf09b29dba9de22b241471d0eb5fde3c9e75cc638d646426dbbe0` | first draft: text, ten schemas, fixtures, 52 cases. Reproduced by CO.PRE.PAN's independent implementation (52 of 52) and adopted **locally** there (CPD-0012). Reconstructable from that commit |
 | 2 | the commit that introduces this section; digest in `config/crosscorpus/contract_pins.json` and in the run report of 2026-10-08 (contract reconciliation) | recorded by the referrers | settles the four readings on which the implementations differed (T13–T16) and the points the first text left open (T17–T21); states Q1 (§9.5) and Q2 (§10.1); refuses fetched-page containers. **Schemas:** the `text` pattern is rewritten into the portable subset (same strings accepted, except those the two regex dialects disagreed on). **Fixtures: unchanged**, with unchanged digests. **Vectors:** the 52 cases unchanged, 41 cases and 30 pattern vectors added, two operations added (`set_json`, `refreeze`) |
+
+| 3 | the commit that introduces this row (2026-11-28, typed written text); digest in `config/crosscorpus/contract_pins.json` and in the run report of 2026-11-28 | recorded by the referrers | adds §8.1 (written text types, the surface `secondary`, `crosscorpus-token-denominator/v2`, text populations, document order and neighbours) and the written unit kind `subtitle` (§8; the request of 2026-11-15); T23–T30; Q13–Q15. **Schemas:** optional `anchors.text_types`, `totals.text_type_tokens`°, document `text_type_tokens`°, study `inputs[].text_population`, `totals[].population_tokens`°. **Codes:** `TEXT_TYPE_INCONSISTENT`, `DENOMINATOR_INCONSISTENT`, `UNIT_ORDER_INVALID`. **Fixtures:** those of revision 2 unchanged byte for byte; `coprepan_typed/` added. **Vectors:** the 93 cases unchanged, revision-3 cases and `typed_documents` added. Verdicts changed on documents of revision 2: a release naming `crosscorpus-token-denominator/v2` was refused there and is accepted here where §8.1.4 allows it (spoken; typed written); a written release declaring `subtitle` likewise. No document that was conformant under revision 2 is refused |
 
 A revision changes verdicts on documents that were conformant before only where §15 says so. A
 local adoption that quotes an earlier digest (CPD-0012 quotes revision 1) does not carry over: it is

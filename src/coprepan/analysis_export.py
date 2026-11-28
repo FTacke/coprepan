@@ -29,9 +29,15 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from . import analysis_contract as A
-from . import extraction, identity, naming, registry
+from . import extraction, identity, naming, registry, text_types
+from . import release_contract as R
 
+# An untyped bundle (crosscorpus-analysis/v1 as before amendment A1): the surface from the block role.
 SURFACE_OF_ROLE = {extraction.ROLE_BODY: "primary", extraction.ROLE_TITLE: "title", extraction.ROLE_NON_BODY: "auxiliary"}
+# A typed bundle (amendments A1–A6, release §8.1): the surface from CO.PRE.PAN's text type of the
+# block (`text_types.units`): title/subtitle -> title, subheading/caption -> secondary, body ->
+# primary; a block that is no typed unit is auxiliary. The table is the release contract's.
+TYPED_TEXT_TYPES = list(R.TEXT_TYPES)
 SCOPE_REASON_NON_BODY = "non_body_block"
 VOCABULARIES = {
     "outlet_kind": [value for value in registry.OUTLET_TYPES if value != registry.UNKNOWN],
@@ -71,8 +77,18 @@ def export_bundle(
     documents: Sequence[Mapping[str, Any]],
     relations: Sequence[Mapping[str, Any]] = (),
     layers: Mapping[str, Mapping[str, Any]] | None = None,
+    typed: bool = False,
 ) -> dict[str, Any]:
     """Build and seal a bundle; raise unless it conforms.
+
+    ``typed`` (amendments A1–A6, 2026-11-28; release §8.1): the units are the typed units of
+    ``text_types.units`` and lie on the surface of their text type; every typed unit is annotated
+    within its own unit (a caption without its credit: the unit's text is its ``span``); a block that
+    is no typed unit is ``auxiliary`` and is never annotated; the documents carry ``text_type_tokens``
+    and the bundle names ``crosscorpus-token-denominator/v2``. Untyped (the default) keeps the
+    surfaces from the block role and v1. In both, ``tokens_words`` is the unit's number of **parser**
+    word tokens (``token_kind = word``, the rule of the denominator) — never ``text_types.words``,
+    which counts letter words and stays an internal measure of this repository.
 
     Each of ``documents``: ``outlet_id``, ``document_id``, ``document_version_id``, ``record`` (an
     extraction record), ``annotation`` (``{block index: [sentence, …]}``, a sentence being a list
@@ -103,21 +119,32 @@ def export_bundle(
         date_state = A.KNOWN if dated else (A.NOT_AVAILABLE if page_date else A.UNKNOWN)
         declared = metadata["language"]["value"]
         units, sentences, tokens = [], [], []
-        chain: dict[str, list[dict[str, Any]]] = {}
+        chain: dict[Any, list[dict[str, Any]]] = {}       # neighbours (release §8.1.6)
+        on_surface: dict[str, int] = {}                     # sentence order_index: dense per document and surface
         token_index = 0
+        typed_units = _typed_units(version, record) if typed else {}
         for block in record["blocks"]:
-            surface = SURFACE_OF_ROLE[block["role"]]
+            unit_text, text_type = block["text"], None
+            if typed:
+                typed_unit = typed_units.get(block["index"])
+                text_type = typed_unit["text_type"] if typed_unit else None
+                surface = R.TEXT_TYPE_SURFACE[text_type] if text_type else "auxiliary"
+                if typed_unit:
+                    unit_text = text_types.unit_text(record, typed_unit)
+            else:
+                surface = SURFACE_OF_ROLE[block["role"]]
             unit_id = identity.unit_id(version, block["index"])
-            counted = 0
+            counted = words = 0
             for sentence in annotation.get(block["index"], ()):
                 if surface == "auxiliary":
-                    raise ExportRefused(f"{unit_id}: a non-body block is not annotated in this contract version")
+                    raise ExportRefused(f"{unit_id}: an auxiliary block is not annotated in this contract version")
                 sentence_id = identity.sentence_id(version, len(sentences))
                 ids = [identity.token_id(version, token_index + offset) for offset in range(len(sentence))]
                 for position, token in enumerate(sentence):
-                    if block["text"][token["char_start"]:token["char_end"]] != token["form"]:
+                    if unit_text[token["char_start"]:token["char_end"]] != token["form"]:
                         raise ExportRefused(f"{ids[position]}: the offsets do not point at {token['form']!r} in the unit's text")
                     kind = "punctuation" if token["upos"] == "PUNCT" else "word"
+                    words += kind == "word"   # A1: parser word tokens, the denominator's word rule
                     row = {"token_id": ids[position], "sentence_id": sentence_id, "unit_id": unit_id, "document_id": version,
                            "order_index": position, "form": token["form"], "lemma": token["lemma"], "upos": token["upos"],
                            "morph": dict(sorted(token["morph"].items())), "deprel": token["deprel"], "token_kind": kind,
@@ -131,16 +158,21 @@ def export_bundle(
                     tokens.append(row)
                 token_index += len(sentence)
                 row = {"sentence_id": sentence_id, "unit_id": unit_id, "document_id": version, "surface": surface,
-                       "order_index": len(chain.setdefault(surface, [])),
+                       "order_index": on_surface.get(surface, 0),
                        **_stateful("char_start", min(t["char_start"] for t in sentence), A.KNOWN),
                        **_stateful("char_end", max(t["char_end"] for t in sentence), A.KNOWN),
                        **_stateful("start_ms", None, A.NOT_APPLICABLE), **_stateful("end_ms", None, A.NOT_APPLICABLE)}
-                chain[surface].append(row)
+                on_surface[surface] = row["order_index"] + 1
+                # §8.1.6: on primary one chain across units; on title and secondary of a typed bundle
+                # the chain never leaves its unit; an untyped bundle keeps one chain per surface
+                chain.setdefault((surface, unit_id) if typed and surface in ("title", "secondary") else surface, []).append(row)
                 sentences.append(row)
             in_scope = surface != "auxiliary"
             units.append({"unit_id": unit_id, "document_id": version, "unit_kind": block["kind"], "segmentation_nature": "editorial",
                           "surface": surface, "order_index": block["index"], "scope_status": "in_scope" if in_scope else "out_of_scope",
-                          "tokens_counted": counted, **_stateful("parent_unit_id", None, A.NOT_APPLICABLE),
+                          "tokens_counted": counted, "tokens_words": words,
+                          **_stateful("text_type", text_type, A.KNOWN if text_type else A.NOT_APPLICABLE),
+                          **_stateful("parent_unit_id", None, A.NOT_APPLICABLE),
                           **_stateful("production_mode", "written_edited", A.KNOWN),
                           **_stateful("production_mode_share", None, A.NOT_APPLICABLE),
                           **_stateful("producer_id", None, A.NOT_AVAILABLE), **_stateful("producer_role", None, A.NOT_AVAILABLE),
@@ -154,7 +186,12 @@ def export_bundle(
                 row.update(_stateful("next_sentence_id", None if last else rows[position + 1]["sentence_id"],
                                      A.NOT_APPLICABLE if last else A.KNOWN))
         region, region_state = regions[document["outlet_id"]]
+        by_type = {}
+        if typed:   # A3, release §8.1.5: the words of the in-scope units of each type; `body` is tokens_counted
+            by_type = _stateful("text_type_tokens", {name: sum(unit["tokens_words"] for unit in units if unit["text_type"] == name
+                                                              and unit["scope_status"] == "in_scope") for name in TYPED_TEXT_TYPES}, A.KNOWN)
         tables["documents"].append({
+            **by_type,
             "document_id": version, "corpus_id": naming.CORPUS_ID, "release_id": release["release_id"],
             "outlet_id": document["outlet_id"], "country_id": countries[document["outlet_id"]], "modality": "written",
             "provenance_class": document.get("provenance_class", "native_v3"),
@@ -181,10 +218,15 @@ def export_bundle(
                                     "target_in_release": target is not None, "basis": relation["basis"]})
 
     layers = layers or {}
-    record = {"contract": A.CONTRACT, "corpus_id": naming.CORPUS_ID, "modality": "written", "token_denominator": A.TOKEN_DENOMINATOR,
+    anchors: dict[str, Any] = {"char_reference": "code-point offsets, half-open, into the text of the token's unit",
+                               "time_reference": "not_applicable"}
+    if typed:
+        anchors["text_types"] = list(TYPED_TEXT_TYPES)
+        anchors["text_type_rule"] = text_types.VERSION
+    record = {"contract": A.CONTRACT, "corpus_id": naming.CORPUS_ID, "modality": "written",
+              "token_denominator": A.TOKEN_DENOMINATOR_V2 if typed else A.TOKEN_DENOMINATOR,
               "vocabularies": VOCABULARIES,
-              "anchors": {"char_reference": "code-point offsets, half-open, into the text of the token's unit",
-                          "time_reference": "not_applicable"},
+              "anchors": anchors,
               "id_stability": "unit, sentence and token ids hang on the document version and the annotator contract; "
                               "they are stable within a release and not promised across releases",
               "layers": {layer_id: dict(layer["declaration"]) for layer_id, layer in layers.items()},
@@ -193,6 +235,26 @@ def export_bundle(
                      "compatibility": []})
     A.require_valid(bundle)
     return bundle
+
+
+def _typed_units(version: str, record: Mapping[str, Any]) -> dict[int, Mapping[str, Any]]:
+    """The typed units of a record by block index (``text_types.units``), each fitting the release
+    contract's table (§8.1.2): a unit's text type is the one its block kind gives. A unit whose block
+    kind gives another type — a BODY block of kind ``caption``, a caption typed from a block of
+    another kind (``module_caption``) — is refused: which unit kind it has is not decided, and the
+    contract does not let a kind carry a type that is not its own.
+    """
+    out = {}
+    for unit in text_types.units(record)["units"]:
+        if R.TEXT_TYPE_OF_KIND.get(unit["kind"]) != unit["text_type"]:
+            raise ExportRefused(f"{identity.unit_id(version, unit['block_index'])}: a {unit['kind']!r} block typed "
+                                f"{unit['text_type']!r} has no unit kind of that type in crosscorpus-release/v1 §8.1.2")
+        out[unit["block_index"]] = unit
+    for block in record["blocks"]:
+        if block["index"] not in out and block["role"] != extraction.ROLE_NON_BODY:
+            raise ExportRefused(f"{identity.unit_id(version, block['index'])}: a {block['role']} block that is no typed unit "
+                                "would be auxiliary without a stated reason")
+    return out
 
 
 def with_compatibility(bundle: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

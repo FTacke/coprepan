@@ -30,6 +30,18 @@ checked (§13.1), a freeze record beside a provisional export refused by its exi
 in both directions (§7.2), exactly one filter per input (§10.3), the sum over no documents (§7.3), and fetched-page containers
 refused by the check itself (§11.3). Where this index says "the contract" below it now means revision 2.
 
+*Note 2026-11-28 (release-contract revision 3 taken over; supersedes the note above for the current state):* the bundle here is
+**draft revision 3** — typed written text, §8.1 (`683f08f2e4894902e476f4bd7b79f6c721c7dc0e36aea2a0e60d14102d6ee667`, 80 files,
+verbatim from CO.RA.PAN commit `ac46e2ff` on its integration branch; recomputed here), and the pin names it. The own checks reproduce
+every digest, **all 127 cases, 23 `typed_documents` vectors and 30 pattern vectors** (CPD-0047). New in the checker: the written
+kind `subtitle`; text-type declaration, document and study rules (`TEXT_TYPE_INCONSISTENT`); the denominator matrix — spoken v1 or
+v2, untyped written v1, typed written v2 (`DENOMINATOR_INCONSISTENT`); `text_type_tokens` totals; text populations and
+`population_tokens`; `typed_document` (§8.1.6, `UNIT_ORDER_INVALID`). New in the builders: `build_release(text_types=…)` (a typed
+release states every count by type `not_available`, as a `v1` export has no annotation; `subtitle` refused, an `extraction/1` export
+has no such kind; **only a fixture may be typed until the joint adoption**) and `build_study_population(text_populations=…)` (the
+default `["body"]` written out). Still `DRAFT`, not jointly adopted; **no release is built under revision 3 before the joint
+adoption**. Where this index says "the contract" below it now means revision 3.
+
 ---
 
 ## 1. Words that are not the same thing
@@ -127,3 +139,7 @@ Mapping of fields: CPD-0011 §8. A date is never guessed; a retrieval date is ne
 - 2026-11-14 — draft revision 2 taken over verbatim and pinned (`429f55eb…2255`); own checks changed to the revision's rules
   and conformant with all 93 cases and 30 pattern vectors; local adoption renewed (CPD-0034; CPD-0012's adoption record
   superseded in part). Still `DRAFT`, not jointly adopted. Stage 11 stays `PARTIAL`. No release built.
+- 2026-11-28 — draft revision 3 (typed written text) taken over verbatim and pinned (`683f08f2…e667`); own checks conformant with
+  all 127 cases, 23 typed-document vectors and 30 pattern vectors; typed fixture releases and text populations in the builders,
+  fail-closed (CPD-0047; CPD-0034's adoption record superseded in part). Still `DRAFT`, not jointly adopted. Stage 11 stays
+  `PARTIAL`. No release built.

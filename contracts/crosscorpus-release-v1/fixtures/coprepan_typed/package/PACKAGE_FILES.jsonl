@@ -1,0 +1,11 @@
+{"path":"README.md","role":"documentation","sha256":"7279b38117d29ab59a7a132f440a088a1e3cb39174c2e9429cb9807ece2cbb36","size":241}
+{"path":"exports/cpx-fixture-0101/documents/es_otro_diario/5d6e7f8091021324.json","role":"export_payload","sha256":"dfce3630d6a94426e7fa36007765e621eb18113d415b98b5036b118ea5fdad93","size":47}
+{"path":"exports/cpx-fixture-0101/documents/uy_diario_ejemplo/4c5d6e7f80910213.json","role":"export_payload","sha256":"7f0e00c3e274d6a9ce693699f93a79ac475651a0d49d6a8382d0ab2b0830d84b","size":81}
+{"path":"exports/cpx-fixture-0101/export.json","role":"export_payload","sha256":"38efaf8d378cddc9a11094ecbc8e6870207962ad45c23f2308f9132d1ad07b3f","size":103}
+{"path":"exports/cpx-fixture-0102/documents/uy_diario_ejemplo/6e7f809102132435.json","role":"export_payload","sha256":"ef2a18cfa452a12be104b682d168862198dfe97e130008d9362c6d47ae2c8968","size":57}
+{"path":"exports/cpx-fixture-0102/export.json","role":"export_payload","sha256":"38efaf8d378cddc9a11094ecbc8e6870207962ad45c23f2308f9132d1ad07b3f","size":103}
+{"path":"release/COVERAGE.jsonl","role":"release_coverage","sha256":"58bd7cca45e2e57e1366e7ac378b49cc404a4fcef535aa5d97c04c18a4b2e624","size":771}
+{"path":"release/DOCUMENTS.jsonl","role":"release_documents","sha256":"21996a078cb4566fdc876f265aa806434ae2ee1fa44ae0d0a06674f7405901ac","size":1828}
+{"path":"release/MEMBERS.jsonl","role":"release_members","sha256":"402075fdd3e3c7bba94f6b23b54fdd0525e9422731215b2e6e2ad7ecc9235d4f","size":390}
+{"path":"release/RELEASE_FREEZE.json","role":"release_freeze","sha256":"51ffdf267a90a4a9fcbb62eb0e14ca78c4d79f524d6dbb5d338c3a2a6e105eb5","size":333}
+{"path":"release/RELEASE_MANIFEST.json","role":"release_manifest","sha256":"131bd549f0bd0c85b9b0fec1ab3b1e5c4cc200515cb246389bd058f05cc0981a","size":3226}

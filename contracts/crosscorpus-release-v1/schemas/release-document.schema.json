@@ -26,7 +26,19 @@
     "audio_ms": {"type": ["integer", "null"], "minimum": 0},
     "audio_ms_state": {"$ref": "#/$defs/state"},
     "source_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
-    "source_sha256_state": {"$ref": "#/$defs/state"}
+    "source_sha256_state": {"$ref": "#/$defs/state"},
+    "text_type_tokens": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "integer", "minimum": 0},
+        "subtitle": {"type": "integer", "minimum": 0},
+        "subheading": {"type": "integer", "minimum": 0},
+        "body": {"type": "integer", "minimum": 0},
+        "caption": {"type": "integer", "minimum": 0}
+      }
+    },
+    "text_type_tokens_state": {"$ref": "#/$defs/state"}
   },
   "$defs": {
     "state": {"enum": ["known", "unknown", "not_applicable", "undecided", "not_available"]}

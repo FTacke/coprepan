@@ -1,0 +1,84 @@
+{
+  "analysis_code": {
+    "commit": null,
+    "commit_state": "not_available",
+    "repository": null,
+    "repository_state": "not_available"
+  },
+  "contract": "crosscorpus-release/v1",
+  "created_at": "2026-10-08T00:00:00Z",
+  "excluded": {
+    "records": 0,
+    "schema": "crosscorpus-study-selection-record/v1",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "exclusion_reasons": [],
+  "inputs": [
+    {
+      "analysis_layer": {
+        "contract": null,
+        "manifest_sha256": null,
+        "state": "not_available"
+      },
+      "corpus_id": "corapan",
+      "release_id": "corapan-0000-01",
+      "release_manifest_sha256": "7b9bc9982c8fc83daee3a903ceaa6eafcb04bd7ff320eb7bf92d4812e40d5211"
+    },
+    {
+      "analysis_layer": {
+        "contract": null,
+        "manifest_sha256": null,
+        "state": "not_available"
+      },
+      "corpus_id": "coprepan",
+      "release_id": "coprepan-0000.2",
+      "release_manifest_sha256": "a1398902b73257877239c770ab1c314a7cdafbc1c43d71b29f980cb6e1927f22",
+      "text_population": {
+        "rule": "crosscorpus-text-population/v1",
+        "text_types": [
+          "caption"
+        ]
+      }
+    }
+  ],
+  "population_id": "speech_and_captions",
+  "schema": "crosscorpus-study-population/v1",
+  "selected": {
+    "records": 2,
+    "schema": "crosscorpus-study-selection-record/v1",
+    "sha256": "0dd6059f5f1639a4719497a9f87553f0e1591762e2a88d59c93f5fa65f31823f"
+  },
+  "selection": {
+    "description": "fixture: one recording beside the captions of one article; two populations, never one denominator",
+    "filter_language": null,
+    "filters": [],
+    "kind": "enumerated",
+    "tool": {
+      "id": "fixture-builder",
+      "version": "0"
+    }
+  },
+  "study_id": "fixture_study_joint_typed",
+  "totals": [
+    {
+      "audio_ms": 600000,
+      "audio_ms_state": "known",
+      "corpus_id": "corapan",
+      "documents": 1,
+      "selected_records": 1,
+      "tokens_counted": 12,
+      "tokens_counted_state": "known"
+    },
+    {
+      "audio_ms": null,
+      "audio_ms_state": "not_applicable",
+      "corpus_id": "coprepan",
+      "documents": 1,
+      "population_tokens": 6,
+      "population_tokens_state": "known",
+      "selected_records": 1,
+      "tokens_counted": 40,
+      "tokens_counted_state": "known"
+    }
+  ]
+}

@@ -34,6 +34,7 @@ test_research_tdm_policy.py  # robots evidence, research-TDM eligibility and the
 test_canary_evidence.py      # end-of-canary verification (read-back, fixity, replay without network, receipt from evidence) and the O-4 measurement (CPD-0016)
 # Cross-corpus analysis contract (CPD-0008)
 test_analysis_contract.py    # crosscorpus-analysis/v1: conformance of a press and a radio fixture, invalid bundles
+test_crosscorpus_text_types.py # typed written text: amendments A1–A6 and the typed export (release §8.1; CPD-0047)
 # Adversarial persistence, crash recovery and concurrency (CPD-0009)
 test_crash_recovery.py       # real process kills at 28 crashpoints; recovery by an independent process
 test_concurrency.py          # real concurrent processes: ledger, tables, layers, promotion, workspace lock

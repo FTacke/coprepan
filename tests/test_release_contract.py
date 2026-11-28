@@ -7,6 +7,10 @@ says nothing about any real export.
 
 Since 2026-11-14 the pinned bundle is draft revision 2 (CPD-0034): 93 cases (revision 1's 52
 unchanged, 41 added), 30 pattern vectors, and the operations ``set_json`` and ``refreeze``.
+
+Since 2026-11-28 the pinned bundle is draft revision 3 (CPD-0047, typed written text, §8.1): 127
+cases (the 93 of revisions 1–2 unchanged, 34 added), 23 ``typed_documents`` vectors, the 30 pattern
+vectors unchanged, the fixture tree ``coprepan_typed/`` added, every revision-2 fixture byte-identical.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ import pytest
 from coprepan import naming
 from coprepan import release_contract as R
 from coprepan.canonical import canonical_json, record_json, sha256_bytes
-from support_release import (BUNDLE, CASES, OPERATIONS, PATTERNS, PINS, REPO, VECTORS, change_document, change_release,
+from support_release import (BUNDLE, CASES, OPERATIONS, PATTERNS, PINS, REPO, TYPED, VECTORS, change_document, change_release,
                              fixtures_copy, mutate, records_of, refreeze, releases_of, run_case, set_records)
 
 
@@ -75,8 +79,15 @@ def test_the_pin_records_its_draft_revisions():
     assert pin["local_adoption"] not in {entry["local_decision"] for entry in earlier}
     for entry in earlier:
         assert list((REPO / "docs" / "decisions").glob(f"{entry['local_decision']}_*.md"))
+    # The §17 table names the digest of revision 1; from revision 2 on a row says its digest is
+    # "recorded by the referrers" (a text cannot contain its own digest, §4.3) — that is this pin.
     contract_text = (BUNDLE / "CONTRACT.md").read_text(encoding="utf-8")
-    assert all(entry["bundle_sha256"] in contract_text for entry in earlier)  # the §17 table names them
+    rows = {line.split("|")[1].strip(): line for line in contract_text.splitlines() if line.startswith("| ") and line.split("|")[1].strip().isdigit()}
+    assert sorted(map(int, rows)) == list(range(1, pin["revision"] + 1))
+    for entry in earlier:
+        assert entry["bundle_sha256"] in rows[str(entry["revision"])] or "recorded by the referrers" in rows[str(entry["revision"])]
+    assert earlier[0]["bundle_sha256"] in rows["1"]
+    assert "recorded by the referrers" in rows[str(pin["revision"])]
 
 
 @pytest.mark.parametrize("drift", ["byte_changed", "line_endings", "file_added", "file_deleted", "schema_missing"])
@@ -140,7 +151,7 @@ def test_record_set_vectors(vector):
     assert R.record_set_digest(list(reversed(vector["records"]))) == vector["sha256"]
 
 
-@pytest.mark.parametrize("corpus", ["corapan", "coprepan"])
+@pytest.mark.parametrize("corpus", ["corapan", "coprepan", "coprepan_typed"])
 def test_fixture_digests(corpus):
     expected, package = VECTORS["fixtures"][corpus], BUNDLE / "fixtures" / corpus / "package"
     release, study = package / "release", BUNDLE / "fixtures" / corpus / "study"
@@ -155,6 +166,33 @@ def test_fixture_digests(corpus):
     assert R.document_digest(R.parse_strict((package / R.PACKAGE_MANIFEST).read_bytes())) == expected["package_manifest_sha256"]
     assert R.document_digest(R.parse_strict((study / R.STUDY_POPULATION).read_bytes())) == expected["study_population_sha256"]
     assert R.record_set_digest(records_of(study / R.SELECTED)) == expected["study_selected_sha256"]
+    for name, digests in expected.get("studies", {}).items():   # revision 3: the further populations of the typed fixture
+        other = BUNDLE / "fixtures" / corpus / "studies" / name
+        assert R.document_digest(R.parse_strict((other / R.STUDY_POPULATION).read_bytes())) == digests["study_population_sha256"]
+        assert R.record_set_digest(records_of(other / R.SELECTED)) == digests["study_selected_sha256"]
+    if corpus == "coprepan_typed":
+        assert sorted(expected["studies"]) == sorted(path.name for path in (BUNDLE / "fixtures" / corpus / "studies").iterdir())
+
+
+# Revision 2 as this repository pinned it (bundle 429f55eb…2255; CPD-0034), computed from the copy at
+# commit 5aa7eee: the tree digests of its three fixture trees and the document digests of its 93
+# cases and 30 pattern vectors. Revision 3 is additive (§15 T30): all of them must still hold.
+REVISION_2 = {
+    "fixtures": {"coprepan": "dbd6e356826d2b159e0fbdb41ad5766a537329ebfd31011bbabf420af6cbc8b4",
+                 "corapan": "44942f3f53fe3a89e722e2fdca1de53e6b8798b0457e8a46f49b08de4833994f",
+                 "joint": "d51b96d87266b579bc571e02a7cca1918331da0cde051cf88df035bf2dc9b942"},
+    "cases": "0d068c653a89730a55cc98125476c58c500d7a6fc4d4cca6c0830db9c69a7e0d",
+    "patterns": "6446ba22ebe61d080ad647f9e416f675500f7b5cb8214689d34c60c4bdbbf3da",
+}
+
+
+def test_the_revision_2_fixtures_and_vectors_are_unchanged():
+    """Releases, studies and packages built under revision 2 stay verifiable as they are: their
+    fixtures are byte-identical, the 93 cases are the first 93 of revision 3, unchanged, and every one
+    of them is run again by :func:`test_conformance_case`."""
+    assert {name: R.tree_digest(BUNDLE / "fixtures" / name) for name in REVISION_2["fixtures"]} == REVISION_2["fixtures"]
+    assert R.document_digest(CASES[:93]) == REVISION_2["cases"]
+    assert R.document_digest(PATTERNS) == REVISION_2["patterns"]
 
 
 def test_joint_fixture_digests():
@@ -164,7 +202,7 @@ def test_joint_fixture_digests():
 
 
 def test_coverage_of_the_fixtures_is_what_the_documents_imply():
-    for corpus in ("corapan", "coprepan"):
+    for corpus in ("corapan", "coprepan", "coprepan_typed"):
         release = BUNDLE / "fixtures" / corpus / "package" / "release"
         assert R.record_set_digest(R.derive_coverage(records_of(release / R.DOCUMENTS))) == VECTORS["fixtures"][corpus]["coverage_sha256"]
 
@@ -174,17 +212,70 @@ def test_coverage_of_the_fixtures_is_what_the_documents_imply():
 
 def test_the_vectors_use_only_codes_of_the_contract():
     assert {code for case in CASES for code in case["expect"]} <= set(R.CODES)
+    assert {code for vector in TYPED for code in vector["expect"]["codes"]} <= set(R.CODES)
     assert len({case["id"] for case in CASES}) == len(CASES)
+    assert len({vector["id"] for vector in TYPED}) == len(TYPED)
 
 
-def test_the_vectors_are_those_of_draft_revision_2():
-    """Revision 2 (contract §17): 93 cases, 30 pattern vectors, and every operation a case declares
-    is one the vectors' note describes and this suite executes.
+def test_the_vectors_are_those_of_draft_revision_3():
+    """Revision 3 (contract §17): 127 cases, 23 typed-document vectors, 30 pattern vectors; no new
+    operation; every operation a case declares is one the vectors' note describes and this suite
+    executes; the three codes the revision adds are used by the vectors.
     """
-    assert (len(CASES), len(PATTERNS)) == (93, 30)
+    assert (len(CASES), len(TYPED), len(PATTERNS)) == (127, 23, 30)
     used = {mutation["op"] for case in CASES for mutation in case["mutations"]}
     assert used <= set(OPERATIONS) and {"set_json", "refreeze"} <= used
     assert all(operation in VECTORS["note"] for operation in OPERATIONS)
+    added = {"TEXT_TYPE_INCONSISTENT", "DENOMINATOR_INCONSISTENT", "UNIT_ORDER_INVALID"}
+    assert added <= set(R.CODES)
+    assert added <= {code for case in CASES for code in case["expect"]} | {code for vector in TYPED for code in vector["expect"]["codes"]}
+
+
+@pytest.mark.parametrize("vector", TYPED, ids=lambda vector: vector["id"])
+def test_typed_document_vector(vector):
+    """§8.1.6: the objections of one document's typed units and sentences, or the counts and
+    neighbours they imply — a pure function, checked against the bundle's vectors."""
+    given = vector["input"]
+    outcome = R.typed_document(given["modality"], given["token_denominator"], given["text_types"], given["units"], given["sentences"])
+    assert outcome.codes == sorted(vector["expect"]["codes"]), outcome.objections
+    if "result" in vector["expect"]:
+        assert outcome.result == vector["expect"]["result"]
+    else:
+        assert outcome.result is None
+
+
+def test_the_typed_fixture_counts_follow_from_the_table():
+    """The handoff's reference denominators of the typed fixture (three documents), re-derived from
+    the document records by this implementation's population sum, beside the unchanged default."""
+    release = BUNDLE / "fixtures" / "coprepan_typed" / "package" / "release"
+    manifest = R.parse_strict((release / R.RELEASE_MANIFEST).read_bytes())
+    documents = records_of(release / R.DOCUMENTS)
+    sums = {tuple(population): R.population_sum(documents, population, manifest)[0]
+            for population in (["body"], ["title"], ["caption"], ["subheading", "body"], ["title", "subtitle"])}
+    assert sums == {("body",): 93, ("title",): 15, ("caption",): 6, ("subheading", "body"): 101, ("title", "subtitle"): 36}
+    assert R.stateful_sum(documents, "tokens_counted", manifest) == (93, "known")
+    assert R.text_type_sum(documents, manifest) == (manifest["totals"]["text_type_tokens"], "known")
+    assert R.text_type_sum([], manifest) == ({name: 0 for name in R.TEXT_TYPES}, "known")
+    cannot = {**manifest, "token_denominator": None, "token_denominator_state": "not_available"}
+    assert R.text_type_sum([], cannot) == (None, "not_available") and R.population_sum([], ["title"], cannot) == (None, "not_available")
+
+
+def test_the_text_type_table_is_the_contracts():
+    """§8.1.2: five types in canonical order; every written unit kind has exactly one type; a spoken
+    kind has none; the surfaces are those of the table; the §8.1.4 matrix."""
+    assert R.TEXT_TYPES == ("title", "subtitle", "subheading", "body", "caption")
+    assert sorted(R.TEXT_TYPE_OF_KIND) == sorted(R.ANCHORS["written"]["unit_kinds"])
+    assert not set(R.TEXT_TYPE_OF_KIND) & set(R.ANCHORS["spoken"]["unit_kinds"])
+    assert {name: R.TEXT_TYPE_SURFACE[name] for name in R.TEXT_TYPES} == {
+        "title": "title", "subtitle": "title", "subheading": "secondary", "body": "primary", "caption": "secondary"}
+    v1, v2 = R.TOKEN_DENOMINATOR, R.TOKEN_DENOMINATOR_V2
+    matrix = {(modality, typed, name): R.denominator_problem(modality, typed, name) is None
+              for modality, typed in (("spoken", False), ("written", False), ("written", True)) for name in (v1, v2, None)}
+    assert matrix == {("spoken", False, v1): True, ("spoken", False, v2): True, ("spoken", False, None): True,
+                      ("written", False, v1): True, ("written", False, v2): False, ("written", False, None): True,
+                      ("written", True, v1): False, ("written", True, v2): True, ("written", True, None): True}
+    assert R.in_canonical_order(["subheading", "body"]) and not R.in_canonical_order(["body", "subheading"])
+    assert not R.in_canonical_order(["body", "body"]) and not R.in_canonical_order([]) and not R.in_canonical_order(["text"])
 
 
 def test_set_json_and_refreeze_as_the_vectors_describe_them(root):

@@ -72,7 +72,9 @@
         "tokens_counted": {"type": ["integer", "null"], "minimum": 0},
         "tokens_counted_state": {"$ref": "#/$defs/state"},
         "audio_ms": {"type": ["integer", "null"], "minimum": 0},
-        "audio_ms_state": {"$ref": "#/$defs/state"}
+        "audio_ms_state": {"$ref": "#/$defs/state"},
+        "text_type_tokens": {"$ref": "#/$defs/text_type_tokens"},
+        "text_type_tokens_state": {"$ref": "#/$defs/state"}
       }
     },
     "anchors": {
@@ -85,6 +87,7 @@
       "properties": {
         "document_kind": {"enum": ["recording", "document_version"]},
         "unit_kinds": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "text_types": {"type": "array", "minItems": 1, "items": {"enum": ["title", "subtitle", "subheading", "body", "caption"]}},
         "producer_kinds": {"type": "array", "items": {"$ref": "#/$defs/text"}},
         "source_kind": {"enum": ["audio_master", "extracted_text"]},
         "source_included": {"const": false},
@@ -174,6 +177,17 @@
     "release_id": {"type": "string", "pattern": "^(corapan|coprepan)-[a-z0-9]+([.-][a-z0-9]+)*$"},
     "schema_id": {"type": "string", "pattern": "^[a-z]+-[a-z0-9]+(-[a-z0-9]+)*/v[1-9][0-9]*$"},
     "state": {"enum": ["known", "unknown", "not_applicable", "undecided", "not_available"]},
+    "text_type_tokens": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "integer", "minimum": 0},
+        "subtitle": {"type": "integer", "minimum": 0},
+        "subheading": {"type": "integer", "minimum": 0},
+        "body": {"type": "integer", "minimum": 0},
+        "caption": {"type": "integer", "minimum": 0}
+      }
+    },
     "record_set": {
       "type": "object",
       "additionalProperties": false,

@@ -26,6 +26,15 @@
           "corpus_id": {"enum": ["corapan", "coprepan"]},
           "release_id": {"type": "string", "pattern": "^(corapan|coprepan)-[a-z0-9]+([.-][a-z0-9]+)*$"},
           "release_manifest_sha256": {"$ref": "#/$defs/sha256"},
+          "text_population": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "text_types"],
+            "properties": {
+              "rule": {"const": "crosscorpus-text-population/v1"},
+              "text_types": {"type": "array", "minItems": 1, "items": {"enum": ["title", "subtitle", "subheading", "body", "caption"]}}
+            }
+          },
           "analysis_layer": {
             "type": "object",
             "additionalProperties": false,
@@ -99,7 +108,9 @@
           "tokens_counted": {"type": ["integer", "null"], "minimum": 0},
           "tokens_counted_state": {"$ref": "#/$defs/state"},
           "audio_ms": {"type": ["integer", "null"], "minimum": 0},
-          "audio_ms_state": {"$ref": "#/$defs/state"}
+          "audio_ms_state": {"$ref": "#/$defs/state"},
+          "population_tokens": {"type": ["integer", "null"], "minimum": 0},
+          "population_tokens_state": {"$ref": "#/$defs/state"}
         }
       }
     },

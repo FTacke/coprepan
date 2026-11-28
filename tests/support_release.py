@@ -21,6 +21,7 @@ PINS = REPO / R.PINS_PATH
 VECTORS = json.loads((BUNDLE / "conformance" / "VECTORS.json").read_text(encoding="utf-8"))
 CASES = VECTORS["cases"]
 PATTERNS = VECTORS["patterns"]  # since draft revision 2: schema patterns with values and verdicts (contract §12)
+TYPED = VECTORS["typed_documents"]  # since draft revision 3: typed units and sentences of one document (§8.1.6)
 
 
 def fixtures_copy(tmp_path: Path) -> Path:
