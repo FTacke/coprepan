@@ -3,5 +3,84 @@
  "decision": "CPD-0044",
  "note": "Acquisition runs of the independent BODY/CORE validation. A run is listed before anything reads its pages and is never removed. Development studies leave these runs out (scripts/study_content_quality.pages); only the gold tooling reads them, after the gold of their package is frozen. protected_from (CPD-0046): every run that started at or after this instant is treated as a holdout run as well, listed or not -- set before the first request of the holdout acquisition commissioned on 2026-11-28, so that its runs are invisible to development from their first request.",
  "protected_from": "2026-11-28T11:00:00Z",
- "runs": []
+ "runs": [
+  {
+   "run_id": "acq1-20261128T125534790728Z-d4e49def685a",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-1",
+   "started_at": "2026-11-28T12:55:34.790728Z",
+   "finished_at": "2026-11-28T13:27:09.397604Z",
+   "outlets": 14,
+   "requests": 155,
+   "item_requests": 84,
+   "items_fetched": 83,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  },
+  {
+   "run_id": "acq1-20261128T135215470758Z-e783966dc211",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-2",
+   "started_at": "2026-11-28T13:52:15.470758Z",
+   "finished_at": "2026-11-28T14:18:20.044402Z",
+   "outlets": 14,
+   "requests": 157,
+   "item_requests": 84,
+   "items_fetched": 84,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  },
+  {
+   "run_id": "acq1-20261128T144320896125Z-3f1557ff65b9",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-3",
+   "started_at": "2026-11-28T14:43:20.896125Z",
+   "finished_at": "2026-11-28T15:10:57.461222Z",
+   "outlets": 14,
+   "requests": 139,
+   "item_requests": 84,
+   "items_fetched": 84,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  },
+  {
+   "run_id": "acq1-20261128T153515527962Z-1ad48db9ea9a",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-4",
+   "started_at": "2026-11-28T15:35:15.527962Z",
+   "finished_at": "2026-11-28T15:56:36.663723Z",
+   "outlets": 13,
+   "requests": 122,
+   "item_requests": 72,
+   "items_fetched": 69,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  },
+  {
+   "run_id": "acq1-20261128T162331307825Z-89a66591eff4",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-5",
+   "started_at": "2026-11-28T16:23:31.307825Z",
+   "finished_at": "2026-11-28T16:49:07.935335Z",
+   "outlets": 13,
+   "requests": 137,
+   "item_requests": 78,
+   "items_fetched": 73,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  },
+  {
+   "run_id": "acq1-20261128T171316359582Z-52bb5dcb0ce4",
+   "authorization_id": "DOA-2026-11-28-2",
+   "wave": "hr-6",
+   "started_at": "2026-11-28T17:13:16.359582Z",
+   "finished_at": "2026-11-28T17:40:05.207680Z",
+   "outlets": 13,
+   "requests": 131,
+   "item_requests": 73,
+   "items_fetched": 69,
+   "purpose": "holdout of the independent extraction qualification (CPD-0046); protected from development by protected_from since its first request",
+   "registered_on": "2026-11-28"
+  }
+ ]
 }
