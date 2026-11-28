@@ -1,0 +1,86 @@
+{
+  "fetch_records": 137,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 14,
+  "pending_pack_and_index_bytes": 5833876,
+  "received_body_bytes": 5835180,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 19.992853,
+    "median": 9.883826,
+    "n": 137,
+    "p90": 10.378565
+  },
+  "requests": {
+    "by_outlet": {
+      "ar_infobae": {
+        "item": 6,
+        "other": 2
+      },
+      "cl_cooperativa": {
+        "item": 6,
+        "other": 2
+      },
+      "co_el_nuevo_siglo": {
+        "item": 6,
+        "other": 2
+      },
+      "cu_14ymedio": {
+        "item": 6,
+        "other": 4
+      },
+      "do_listin_diario": {
+        "item": 6,
+        "other": 8
+      },
+      "es_abc": {
+        "item": 6,
+        "other": 2
+      },
+      "gt_emisoras_unidas": {
+        "item": 6,
+        "other": 2
+      },
+      "hn_el_heraldo": {
+        "item": 6,
+        "other": 7
+      },
+      "ni_nicaragua_investiga": {
+        "item": 6,
+        "other": 2
+      },
+      "pa_midiario": {
+        "item": 6,
+        "other": 3
+      },
+      "pe_elperuano": {
+        "item": 6,
+        "other": 4
+      },
+      "py_la_nacion": {
+        "item": 6,
+        "other": 2
+      },
+      "uy_el_pais": {
+        "item": 6,
+        "other": 8
+      },
+      "ve_ultimas_noticias": {
+        "item": 6,
+        "other": 7
+      }
+    },
+    "item": 84,
+    "other": 55,
+    "total": 139
+  },
+  "response_classes": {
+    "200": 128,
+    "404": 3,
+    "500": 3,
+    "failed:body_limit_exceeded": 3
+  },
+  "run_id": "acq1-20261128T144320896125Z-3f1557ff65b9",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
