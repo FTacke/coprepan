@@ -1,0 +1,84 @@
+{
+  "fetch_records": 154,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 14,
+  "pending_pack_and_index_bytes": 6403856,
+  "received_body_bytes": 5819603,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 29.543325,
+    "median": 9.764704,
+    "n": 154,
+    "p90": 10.220455
+  },
+  "requests": {
+    "by_outlet": {
+      "ar_el_tribuno": {
+        "item": 6,
+        "other": 3
+      },
+      "bo_opinion": {
+        "item": 6,
+        "other": 3
+      },
+      "co_el_espectador": {
+        "item": 6,
+        "other": 7
+      },
+      "cr_la_nacion": {
+        "item": 6,
+        "other": 5
+      },
+      "do_hoy": {
+        "item": 6,
+        "other": 2
+      },
+      "ec_primicias": {
+        "item": 6,
+        "other": 8
+      },
+      "gt_elsiglo": {
+        "item": 6,
+        "other": 5
+      },
+      "hn_criterio": {
+        "item": 6,
+        "other": 6
+      },
+      "ni_despacho_505": {
+        "item": 6,
+        "other": 2
+      },
+      "pa_metro_libre": {
+        "item": 6,
+        "other": 7
+      },
+      "pe_el_buho": {
+        "item": 6,
+        "other": 2
+      },
+      "py_abc_color": {
+        "item": 6,
+        "other": 8
+      },
+      "uy_el_observador": {
+        "item": 6,
+        "other": 8
+      },
+      "ve_eldiario": {
+        "item": 6,
+        "other": 7
+      }
+    },
+    "item": 84,
+    "other": 73,
+    "total": 157
+  },
+  "response_classes": {
+    "200": 153,
+    "404": 1
+  },
+  "run_id": "acq1-20261128T135215470758Z-e783966dc211",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
