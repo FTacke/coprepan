@@ -1,0 +1,124 @@
+{
+ "schema": "coprepan-holdout-acquisition/v1",
+ "decision": "CPD-0046",
+ "authorizations": {
+  "DOA-2026-11-28-1": "never run: its waves asked up to 126 item requests per canary (> 100); hq-1 armed and disarmed without a baseline or a request; 0 transport requests",
+  "DOA-2026-11-28-2": "six waves hr-1..hr-6, all run, verified, disarmed"
+ },
+ "ceilings": {
+  "transport_requests_total": 1500,
+  "per_outlet_transport": 18,
+  "per_outlet_item": 6,
+  "concurrent": 1
+ },
+ "realised": {
+  "transport_requests": 841,
+  "item_requests": 475,
+  "item_pages_fetched": 462,
+  "outlets": 81,
+  "refused_by_reason": {
+   "DENIED:canary_budget_exhausted": 19,
+   "DENIED:access_control_observed": 8,
+   "DEFERRED:robots_unreachable": 9
+  },
+  "pending_local": 795,
+  "preserved": 0
+ },
+ "window": "2026-11-28 12:55Z to 17:40Z (the commission allowed until 2026-11-29 23:59 Europe/Berlin; not used further: every outlet was asked once)",
+ "preservation": "every answer sealed in the runtime workspace on C: as PRESERVATION_PENDING (deferred, CPD-0036); no NEW_FS or D: write; single copy until promotion",
+ "runs": [
+  {
+   "wave": "hr-1",
+   "run_id": "acq1-20261128T125534790728Z-d4e49def685a",
+   "started_at": "2026-11-28T12:55:34.790728Z",
+   "finished_at": "2026-11-28T13:27:09.397604Z",
+   "outlets": 14,
+   "requests": 155,
+   "item_requests": 84,
+   "items_fetched": 83,
+   "refused": {
+    "DENIED:canary_budget_exhausted": 1
+   },
+   "pending": 148,
+   "preserved": 0
+  },
+  {
+   "wave": "hr-2",
+   "run_id": "acq1-20261128T135215470758Z-e783966dc211",
+   "started_at": "2026-11-28T13:52:15.470758Z",
+   "finished_at": "2026-11-28T14:18:20.044402Z",
+   "outlets": 14,
+   "requests": 157,
+   "item_requests": 84,
+   "items_fetched": 84,
+   "refused": {
+    "DENIED:canary_budget_exhausted": 3
+   },
+   "pending": 154,
+   "preserved": 0
+  },
+  {
+   "wave": "hr-3",
+   "run_id": "acq1-20261128T144320896125Z-3f1557ff65b9",
+   "started_at": "2026-11-28T14:43:20.896125Z",
+   "finished_at": "2026-11-28T15:10:57.461222Z",
+   "outlets": 14,
+   "requests": 139,
+   "item_requests": 84,
+   "items_fetched": 84,
+   "refused": {
+    "DENIED:access_control_observed": 1
+   },
+   "pending": 134,
+   "preserved": 0
+  },
+  {
+   "wave": "hr-4",
+   "run_id": "acq1-20261128T153515527962Z-1ad48db9ea9a",
+   "started_at": "2026-11-28T15:35:15.527962Z",
+   "finished_at": "2026-11-28T15:56:36.663723Z",
+   "outlets": 13,
+   "requests": 122,
+   "item_requests": 72,
+   "items_fetched": 69,
+   "refused": {
+    "DEFERRED:robots_unreachable": 9,
+    "DENIED:access_control_observed": 2,
+    "DENIED:canary_budget_exhausted": 3
+   },
+   "pending": 115,
+   "preserved": 0
+  },
+  {
+   "wave": "hr-5",
+   "run_id": "acq1-20261128T162331307825Z-89a66591eff4",
+   "started_at": "2026-11-28T16:23:31.307825Z",
+   "finished_at": "2026-11-28T16:49:07.935335Z",
+   "outlets": 13,
+   "requests": 137,
+   "item_requests": 78,
+   "items_fetched": 73,
+   "refused": {
+    "DENIED:canary_budget_exhausted": 8
+   },
+   "pending": 124,
+   "preserved": 0
+  },
+  {
+   "wave": "hr-6",
+   "run_id": "acq1-20261128T171316359582Z-52bb5dcb0ce4",
+   "started_at": "2026-11-28T17:13:16.359582Z",
+   "finished_at": "2026-11-28T17:40:05.207680Z",
+   "outlets": 13,
+   "requests": 131,
+   "item_requests": 73,
+   "items_fetched": 69,
+   "refused": {
+    "DENIED:access_control_observed": 5,
+    "DENIED:canary_budget_exhausted": 4
+   },
+   "pending": 120,
+   "preserved": 0
+  }
+ ]
+}

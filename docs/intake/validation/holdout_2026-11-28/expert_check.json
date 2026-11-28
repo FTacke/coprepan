@@ -1,0 +1,598 @@
+{
+ "schema": "coprepan-expert-check-draw/v1",
+ "decision": "CPD-0046",
+ "package_id": "59cb8fd7f67603cc5c72152e",
+ "reference_sha256": "b3bbd9bb5886b95ceb79af008b1254fb7627776a97f1c486c1db299de3e619d0",
+ "selection": {
+  "random_clear_cases": [
+   "H119",
+   "H029",
+   "H027",
+   "H006",
+   "H101",
+   "H099",
+   "H090",
+   "H138",
+   "H021",
+   "H056",
+   "H084",
+   "H153",
+   "H127",
+   "H048",
+   "H123",
+   "H067",
+   "H146",
+   "H019",
+   "H065",
+   "H142"
+  ],
+  "targeted": {
+   "live_or_updates": [
+    "H066",
+    "H133"
+   ],
+   "structured": [
+    "H091",
+    "H066"
+   ],
+   "interview": [
+    "H093",
+    "H104"
+   ],
+   "opinion": [
+    "H034",
+    "H028"
+   ],
+   "paywall_hidden_text": [
+    "H036",
+    "H093"
+   ],
+   "captions": [
+    "H068",
+    "H060"
+   ],
+   "subheadings": [
+    "H141",
+    "H011"
+   ],
+   "script_only_text": [
+    "H055",
+    "H150"
+   ]
+  },
+  "exclusion_audit": [
+   [
+    "H061",
+    110
+   ],
+   [
+    "H072",
+    102
+   ],
+   [
+    "H008",
+    141
+   ],
+   [
+    "H107",
+    45
+   ],
+   [
+    "H110",
+    37
+   ],
+   [
+    "H107",
+    34
+   ],
+   [
+    "H117",
+    29
+   ],
+   [
+    "H107",
+    76
+   ],
+   [
+    "H107",
+    70
+   ],
+   [
+    "H107",
+    40
+   ]
+  ],
+  "exclusion_audit_possible_body_loss": 3,
+  "exclusions_total": 112,
+  "possible_body_loss_total": 3,
+  "clear_cases_total": 81,
+  "seed": 20261128,
+  "strata_rule": "derived from the agent reference and the annotators' page types (no extractor)"
+ },
+ "items": [
+  {
+   "item_id": "H119-check",
+   "case_id": "H119",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    73,
+    94
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H029-check",
+   "case_id": "H029",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    70,
+    84
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H027-check",
+   "case_id": "H027",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    38,
+    57
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H006-check",
+   "case_id": "H006",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    88,
+    108
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H101-check",
+   "case_id": "H101",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    144,
+    162
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H099-check",
+   "case_id": "H099",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    13,
+    49
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H090-check",
+   "case_id": "H090",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    38,
+    53
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H138-check",
+   "case_id": "H138",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    37,
+    51
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H021-check",
+   "case_id": "H021",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    72,
+    116
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H056-check",
+   "case_id": "H056",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    0,
+    0
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H084-check",
+   "case_id": "H084",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    77,
+    96
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H153-check",
+   "case_id": "H153",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    0,
+    0
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H127-check",
+   "case_id": "H127",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    0,
+    0
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H048-check",
+   "case_id": "H048",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    13,
+    30
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H123-check",
+   "case_id": "H123",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    65,
+    65
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H067-check",
+   "case_id": "H067",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    84,
+    96
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H146-check",
+   "case_id": "H146",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    40,
+    78
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H019-check",
+   "case_id": "H019",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    101,
+    157
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H065-check",
+   "case_id": "H065",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    65,
+    81
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H142-check",
+   "case_id": "H142",
+   "kind": "case_check",
+   "part": "random_control",
+   "segments": [
+    111,
+    136
+   ],
+   "evidence": "random clear case"
+  },
+  {
+   "item_id": "H011-check",
+   "case_id": "H011",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    23,
+    68
+   ],
+   "evidence": "targeted: subheadings"
+  },
+  {
+   "item_id": "H028-check",
+   "case_id": "H028",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    37,
+    44
+   ],
+   "evidence": "targeted: opinion"
+  },
+  {
+   "item_id": "H034-check",
+   "case_id": "H034",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    111,
+    143
+   ],
+   "evidence": "targeted: opinion"
+  },
+  {
+   "item_id": "H036-check",
+   "case_id": "H036",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    22,
+    122
+   ],
+   "evidence": "targeted: paywall_hidden_text"
+  },
+  {
+   "item_id": "H055-check",
+   "case_id": "H055",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    171,
+    571
+   ],
+   "evidence": "targeted: script_only_text"
+  },
+  {
+   "item_id": "H060-check",
+   "case_id": "H060",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    50,
+    92
+   ],
+   "evidence": "targeted: captions"
+  },
+  {
+   "item_id": "H066-check",
+   "case_id": "H066",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    35,
+    62
+   ],
+   "evidence": "targeted: live_or_updates, structured"
+  },
+  {
+   "item_id": "H068-check",
+   "case_id": "H068",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    36,
+    52
+   ],
+   "evidence": "targeted: captions"
+  },
+  {
+   "item_id": "H091-check",
+   "case_id": "H091",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    153,
+    198
+   ],
+   "evidence": "targeted: structured"
+  },
+  {
+   "item_id": "H093-check",
+   "case_id": "H093",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    77,
+    99
+   ],
+   "evidence": "targeted: interview, paywall_hidden_text"
+  },
+  {
+   "item_id": "H104-check",
+   "case_id": "H104",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    22,
+    123
+   ],
+   "evidence": "targeted: interview"
+  },
+  {
+   "item_id": "H133-check",
+   "case_id": "H133",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    87,
+    177
+   ],
+   "evidence": "targeted: live_or_updates"
+  },
+  {
+   "item_id": "H141-check",
+   "case_id": "H141",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    129,
+    248
+   ],
+   "evidence": "targeted: subheadings"
+  },
+  {
+   "item_id": "H150-check",
+   "case_id": "H150",
+   "kind": "case_check",
+   "part": "targeted_audit",
+   "segments": [
+    59,
+    86
+   ],
+   "evidence": "targeted: script_only_text"
+  },
+  {
+   "item_id": "H061-x110",
+   "case_id": "H061",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    110,
+    110
+   ],
+   "evidence": "possible BODY loss"
+  },
+  {
+   "item_id": "H072-x102",
+   "case_id": "H072",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    102,
+    102
+   ],
+   "evidence": "possible BODY loss"
+  },
+  {
+   "item_id": "H008-x141",
+   "case_id": "H008",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    141,
+    141
+   ],
+   "evidence": "possible BODY loss"
+  },
+  {
+   "item_id": "H107-x045",
+   "case_id": "H107",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    45,
+    45
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H110-x037",
+   "case_id": "H110",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    37,
+    37
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H107-x034",
+   "case_id": "H107",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    34,
+    34
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H117-x029",
+   "case_id": "H117",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    29,
+    29
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H107-x076",
+   "case_id": "H107",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    76,
+    76
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H107-x070",
+   "case_id": "H107",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    70,
+    70
+   ],
+   "evidence": "conservative exclusion"
+  },
+  {
+   "item_id": "H107-x040",
+   "case_id": "H107",
+   "kind": "exclusion_audit",
+   "part": "exclusion_audit",
+   "segments": [
+    40,
+    40
+   ],
+   "evidence": "conservative exclusion"
+  }
+ ]
+}

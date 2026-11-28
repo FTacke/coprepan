@@ -1,5 +1,9 @@
 # The independent BODY/CORE validation (CPD-0044, CPD-0045) — operator guide
 
+> **2026-11-28 (CPD-0046):** the holdout is acquired and its agent reference built; the **initial expert check** is ready — start
+> command and guide in [§13 of the run report](../../agent-runs/2026-11-28_coprepan-holdout-qualification-and-expert-check.md#13-expert-check-guide-the-operators-next-step);
+> evidence in [`holdout_2026-11-28/`](holdout_2026-11-28/); the frozen design in [`HOLDOUT_FREEZE_2026-11-28.json`](HOLDOUT_FREEZE_2026-11-28.json).
+
 > **2026-11-28 (CPD-0045):** the reference is now built by agents — [qualification plan v2](QUALIFICATION_PLAN_v2_2026-11-28.md),
 > [codebook v2](GOLD_CODEBOOK_2.md), [annotator instructions](AGENT_ANNOTATOR_INSTRUCTIONS_1.md), the [development trial](agent_trial_2026-11-28/).
 > The operator's part is the initial expert check and BAEA (`python scripts/agent_reference.py serve-baea --package <package>
