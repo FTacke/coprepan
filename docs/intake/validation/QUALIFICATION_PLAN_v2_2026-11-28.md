@@ -1,6 +1,26 @@
 # Independent qualification with agent references — plan v2 (CPD-0045)
 
-**Status: `PROPOSED`.** Supersedes the reference procedure of [plan v1](BODY_CORE_VALIDATION_PLAN_2026-11-16.md) (CPD-0044): the
+**Status: `ACCEPTED` and `FROZEN` (2026-11-28, operator decision Q1; the freeze record
+[`HOLDOUT_FREEZE_2026-11-28.json`](HOLDOUT_FREEZE_2026-11-28.json) pins this file by digest, CPD-0046).** The operator's decisions
+of 2026-11-28, binding and applied here before any holdout page exists:
+
+- **Q1:** plan v2, codebook v2 and the instructions accepted with the precisions of codebook §4; the initial expert check stays
+  as §3 below. The control sample is a **pragmatic qualification of the procedure**, not a precise error-rate estimate: with 20
+  random clear cases and 0 material errors, the one-sided 95 % upper bound of a material error rate is about 14 % (rule of
+  three: 3/20 = 15 %); the check detects a procedure that errs in 10 % of clear cases with probability 88 %, not one that errs in
+  2 %. These limits are reported with every result.
+- **Q2:** the paywall rule (codebook §4.6) is applied directly by annotators and adjudicators; it is no BAEA question.
+- **Q5 / V1:** replicability on the qualified outlets, with document- and time-disjoint new articles. **V4:** the primary estimand
+  is **outlet-equal-weighted** (`weight_outlets`); document-weighted results (`weight_documents`) are reported beside it.
+  **V5:** an outlet-disjoint study is deferred; **no generalisability to arbitrary new newspapers is claimed.**
+- **Sample (§5 amended):** up to 4 documents per qualified outlet are acquired and drawn in replicates (seed `20261128`);
+  **replicates 1 and 2 are qualified**; replicates 3 and 4 are a **protected reserve** -- recorded by fetch id only, never
+  materialised, annotated or evaluated without a separate operator approval. Missing documents are reported, never replaced.
+- **Workflow (§2 amended):** the compact packet `agent-reference-packet/v2` in one input file with `agent-annotator/2`
+  (§2 steps 1--2 read accordingly); adjudication per case with every item in one bundle (`agent-reference-adjudication/v2`);
+  the reference counts `possible_body_loss` apart, and the exclusion audit draws up to half its items from it.
+
+Supersedes the reference procedure of [plan v1](BODY_CORE_VALIDATION_PLAN_2026-11-16.md) (CPD-0044): the
 operator no longer annotates 81–162 pages; independent Claude annotators build an **agent reference**, uncertainty is found by
 evidence and settled by adjudication, conservative exclusion or BAEA, and a compact **initial expert check** tests the procedure
 once. Frozen as the pre-registration on the operator's approval and before any holdout page is read; then never edited.

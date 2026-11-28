@@ -74,7 +74,7 @@ def check_answer(package: G.Package, items: Mapping[str, Mapping[str, Any]], ans
     if action not in ACTIONS:
         raise BaeaError(f"not an action: {action!r}")
     allowed = set(package.labels) | set(G.CORE_LABELS) | set(G.SOURCE_STATES)
-    if action == "correct" and item["kind"] == "decision" and answer.get("value") not in allowed:
+    if action == "correct" and item["kind"] in ("decision", "exclusion_audit") and answer.get("value") not in allowed:
         raise BaeaError("a correction names a codebook label, a CORE answer or a source state")
     corrections = answer.get("segments") or []
     segs = package.cases[item["case_id"]]["view"]["segments"]
@@ -82,12 +82,15 @@ def check_answer(package: G.Package, items: Mapping[str, Mapping[str, Any]], ans
         if not (isinstance(c, dict) and isinstance(c.get("i"), int) and item["context"][0] <= c["i"] <= item["context"][1]
                 and c.get("label") in package.labels and c.get("sha256") == segs[c["i"]]["sha256"]):
             raise BaeaError(f"not a segment correction inside the item: {c!r}")
+    if item["kind"] == "case_check" and action == "confirm" and answer.get("outside_checked") is not True:
+        raise BaeaError("a case check is confirmed only after the text outside the article region has been checked")
     note = str(answer.get("note") or "")
     if len(note) > 2000:
         raise BaeaError("a note is at most 2,000 characters")
     if action == "discuss" and not note.strip():
         raise BaeaError("a discussion needs a note")
-    return {"item_id": item["item_id"], "action": action, "value": answer.get("value"), "segments": corrections, "note": note.strip()}
+    return {"item_id": item["item_id"], "action": action, "value": answer.get("value"), "segments": corrections, "note": note.strip(),
+            "outside_checked": answer.get("outside_checked") is True}
 
 
 class Journal:
@@ -123,7 +126,7 @@ def make_server(package: G.Package, reference: Mapping[str, Any] | None, *, port
     items = load_items(package)
     journal = Journal(package, items)
     ref_cases = {c["case_id"]: c for c in (reference or {}).get("cases", [])}
-    assets = {n: (APP_DIRECTORY / n).read_bytes() for n in ("index.html", "app.js")}
+    assets = {n: (APP_DIRECTORY / n).read_bytes() for n in ("index.html", "app.js", "app.css")}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:
@@ -133,10 +136,10 @@ def make_server(package: G.Package, reference: Mapping[str, Any] | None, *, port
             p = self.server.server_address[1]
             return self.headers.get("Host") in {f"127.0.0.1:{p}", f"localhost:{p}"}
 
-        def _send(self, status, body, ctype):
+        def _send(self, status, body, ctype, csp=BR.APP_CSP):
             self.send_response(status)
             for k, v in (("Content-Type", ctype), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
-                         ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", BR.APP_CSP)):
+                         ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", csp)):
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -152,9 +155,19 @@ def make_server(package: G.Package, reference: Mapping[str, Any] | None, *, port
                 return self._send(200, assets["index.html"], "text/html; charset=utf-8")
             if path == "/app.js":
                 return self._send(200, assets["app.js"], "text/javascript; charset=utf-8")
+            if path == "/app.css":
+                return self._send(200, assets["app.css"], "text/css; charset=utf-8")
+            if path.startswith("/source/"):
+                # the inert original of an item's case (sanitised, no script, nothing loaded from outside)
+                cid = path.rsplit("/", 1)[-1]
+                if cid not in {i["case_id"] for i in items["items"]}:
+                    return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                return self._send(200, package.source(cid), "text/html; charset=utf-8", csp=BR.SOURCE_CSP)
             if path == "/api/items":
                 return self._json(200, {"package_id": package.package_id, "labels": package.labels,
-                                        "items": [{"item_id": i["item_id"], "kind": i["kind"], "case_id": i["case_id"]} for i in items["items"]],
+                                        "items": [{"item_id": i["item_id"], "kind": i["kind"], "case_id": i["case_id"],
+                                                   "part": i.get("part") or ("baea" if i["kind"] == "decision" else None)}
+                                                  for i in items["items"]],
                                         "state": journal.state()})
             if path.startswith("/api/item/"):
                 item = journal.items.get(path.rsplit("/", 1)[-1])

@@ -88,12 +88,20 @@ def stated(html: str) -> dict[str, Any]:
     import html as _h
 
     found: dict[str, list[str]] = {"headline": [], "description": [], "articleBody": []}
+    free: list[str] = []                       # isAccessibleForFree as the page states it (paywall rule Q2, 2026-11-28)
+    gated: list[str] = []                      # hasPart cssSelector of parts the page itself marks as not free
 
     def walk(node: Any) -> None:
         if isinstance(node, dict):
             for key in found:
                 if isinstance(node.get(key), str):
                     found[key].append(node[key])
+            if "isAccessibleForFree" in node and isinstance(node["isAccessibleForFree"], (str, bool)):
+                value = str(node["isAccessibleForFree"]).strip().lower()
+                if value in ("true", "false") and (not free or free[-1] != value):
+                    free.append(value)
+                if value == "false" and isinstance(node.get("cssSelector"), str):
+                    gated.append(node["cssSelector"][:80])
             for v in node.values():
                 walk(v)
         elif isinstance(node, list):
@@ -112,7 +120,8 @@ def stated(html: str) -> dict[str, Any]:
 
     return {"headline": text(found["headline"][0]) if found["headline"] else None,
             "description": text(found["description"][0]) if found["description"] else None,
-            "article_body": max((text(s) for s in found["articleBody"]), key=len, default=None)}
+            "article_body": max((text(s) for s in found["articleBody"]), key=len, default=None),
+            "is_accessible_for_free": sorted(set(free)), "not_free_parts": sorted(set(gated))[:5]}
 
 
 def case_material(case_id: str, page: Mapping[str, Any], html: str, *, country_id: str) -> tuple[dict[str, Any], str]:

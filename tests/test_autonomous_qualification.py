@@ -56,7 +56,7 @@ def test_typed_units_keep_order_types_and_a_conservative_caption_rule():
     assert "Las fechas" not in T.text_of(RECORD, typed["units"])                      # the default population holds no heading
     with pytest.raises(ValueError):
         T.select(typed["units"], ("navigation",))
-    assert T.DEFAULT_POPULATION == ("body",) and typed["version"] == "text-types/1"
+    assert T.DEFAULT_POPULATION == ("body",) and typed["version"] == "text-types/2"
 
 
 # --- packages under the reference codebook v2 ------------------------------------------------------------------------

@@ -1,0 +1,23 @@
+{
+ "schema": "agent-reference-token-trial/v1",
+ "decision": "CPD-0046",
+ "date": "2026-11-28",
+ "data": "development only: the DIAGNOSTIC package of the agent trial (package 622327d4abf7dd4ec67fba70), cases D05 (the largest packet, the paywall case) and D06 (a small one); no holdout page",
+ "workflow_v1": {"packet": "agent-reference-packet/v1 (JSON, the full stated articleBody inside)", "files_read": 3, "instructions": "agent-annotator/1",
+                 "measured": "twelve annotations of the six trial cases: 56,753-79,228 subagent tokens, 4-5 tool calls each; the two largest 78,568 and 79,228 (the largest packets)"},
+ "workflow_v2": {"packet": "agent-reference-packet/v2 (one line per segment; the stated articleBody replaced by per-segment +/- marks, its length, the words in no segment, the access statements)",
+                 "files_read": 1, "instructions": "agent-annotator/2 (frozen)",
+                 "measured": {"D05_A": {"model": "claude-opus-5-5", "tokens": 55747, "tool_calls": 3},
+                              "D05_B": {"model": "claude-sonnet-5-5", "tokens": 55758, "tool_calls": 3},
+                              "D06_A": {"model": "claude-opus-5-5", "tokens": 48285, "tool_calls": 2},
+                              "D06_B": {"model": "claude-sonnet-5-5", "tokens": 48139, "tool_calls": 2}}},
+ "input_bytes": {"D05": {"v1_packet": 57258, "v2_input_with_instructions_and_codebook": 35513},
+                 "D06": {"v1_packet": 23887, "v2_input_with_instructions_and_codebook": 22737}},
+ "quality": {"annotations_valid": "4 of 4",
+             "agreement_A_B_v2_words": {"D05": 1.0, "D06": 1.0},
+             "agreement_v1_v2_words": {"D05": 0.9887, "D06": 1.0},
+             "body_words_v1_v2": {"D05": [1235, 1235], "D06": [372, 372]},
+             "core": {"D05": "v1 yes/yes (then a BAEA item on paywall-hidden text); v2 no/unsure -- the paywall rule Q2 applied directly, as decided", "D06": "yes/yes in both"}},
+ "reading": "The same labels with about 16-30 % fewer tokens per annotation; most of what remains is the fixed cost of a fresh subagent context, which the double annotation keeps by design. Reachability, independence, blinding, type precision and traceability are unchanged: every segment is still in the packet, the stated body is replaced by deterministic evidence derived from it, and nothing of any extractor is added. A diagnostic of two cases, not a measurement of agreement.",
+ "not_changed": ["two annotators per case, Opus (A) and Sonnet (B), fresh contexts", "every segment of docview/1 in the packet", "no candidate-preselected BODY passage", "the triggers, routes and thresholds"]
+}

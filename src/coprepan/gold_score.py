@@ -177,10 +177,9 @@ def predict_page(page: Mapping[str, Any], body: bytes) -> dict[str, Any]:
             f = Q.features(x.record, http_status=page.get("status"), html=html)
             decision = Q.assess(f, url=page["url"], ruleset=system["quality"])
             typed = T.units(x.record)
-            by_index = {b["index"]: b["text"] for b in x.record["blocks"]}
             entry.update({"body_blocks": blocks, "body_text_sha256": x.body_text_sha256, "core": decision["decision"],
                           "core_reasons": decision["reasons"], "text_types": T.VERSION,
-                          "units": {t: [by_index[u["block_index"]] for u in typed["units"] if u["text_type"] == t] for t in T.TEXT_TYPES}})
+                          "units": {t: [T.unit_text(x.record, u) for u in typed["units"] if u["text_type"] == t] for t in T.TEXT_TYPES}})
             if system["status"]:
                 entry["body_quality"] = BQ.assess(x.record, html=html, version=system["status"])["state"]
         else:

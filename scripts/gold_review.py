@@ -124,20 +124,38 @@ def prepare_practice(arguments) -> int:
     return 0
 
 
+_DATE_PUBLISHED = __import__("re").compile(r'"datePublished"\s*:\s*"([^"]{10,40})"')
+
+
+def _published(html: str) -> str | None:
+    """The first ``datePublished`` the page states (JSON-LD), as text -- no extractor, no gate."""
+    m = _DATE_PUBLISHED.search(html or "")
+    return m.group(1) if m else None
+
+
 def prepare_holdout(arguments) -> int:
-    runs = holdout_runs()
-    if not runs:
+    """The ``HOLDOUT`` package. Only the runs **listed** in the register count (not those protected by start time alone). The
+    frame: their 2xx item pages minus every development document (fetch id, address) and every page whose stated publication
+    precedes the development population's last fetch (time-disjoint). ``--per-outlet`` documents are drawn per outlet; only
+    replicates ``1..--materialise`` become cases of the package -- the later replicates are a **protected reserve**, recorded by
+    fetch id in the sealed design only, never materialised, annotated or evaluated (CPD-0046). ``--outlets``: the commissioned
+    outlets, so that an outlet without a document is reported, never silently replaced."""
+    from datetime import datetime  # noqa: PLC0415
+
+    listed = frozenset(holdout_runs())                       # the listed runs, not the protection by start time
+    if not listed:
         raise G.GoldError("config/validation/holdout_runs.json lists no run: no holdout has been acquired")
     development = json.loads(arguments.development.read_text(encoding="utf-8"))
     dev_ids, dev_urls = set(development["fetch_ids"]), set(development["url_sha256_16"])
+    cutoff = datetime.fromisoformat(development["fetched_to"].replace("Z", "+00:00"))
     arguments.include_holdout = True
     frame, pages = [], {}
     import study_content_quality as S
 
     workspace = core_pipeline.Workspace(arguments.runtime)
-    excluded = {"development_fetch": 0, "development_address": 0}
+    excluded = {"development_fetch": 0, "development_address": 0, "published_before_development_cutoff": 0}
     for record, path, entry in S.pages(workspace, include_holdout=True):
-        if record["run_id"] not in runs:
+        if record["run_id"] not in listed:
             continue
         url = record["request"]["requested_url"]
         if record["fetch_id"] in dev_ids:
@@ -146,9 +164,30 @@ def prepare_holdout(arguments) -> int:
         if _url_key(url) in dev_urls:
             excluded["development_address"] += 1
             continue
+        stored = pack.read_fetch_record(path, entry)
+        page = {"args": core_pipeline._extraction_arguments(stored)}
+        published = _published(_decoded(page, pack.read_body(path, entry)))
+        try:
+            when = datetime.fromisoformat(published.replace("Z", "+00:00")) if published else None
+            if when is not None and when.tzinfo is None:
+                when = when.replace(tzinfo=cutoff.tzinfo)
+        except ValueError:
+            when = None
+        if when is not None and when <= cutoff:
+            excluded["published_before_development_cutoff"] += 1
+            continue
         frame.append({"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"]})
         pages[record["fetch_id"]] = (record, path, entry)
-    cases = G.draw_per_outlet(frame, per_outlet=arguments.per_outlet, seed=arguments.seed)
+    drawn = G.draw_per_outlet(frame, per_outlet=arguments.per_outlet, seed=arguments.seed)
+    keep = arguments.materialise or arguments.per_outlet
+    cases = [c for c in drawn if c["replicate"] <= keep]
+    reserve = [{"fetch_id": c["fetch_id"], "outlet_id": c["outlet_id"], "replicate": c["replicate"]} for c in drawn if c["replicate"] > keep]
+    commissioned = sorted(set(arguments.outlets.read_text(encoding="utf-8").split())) if arguments.outlets else None
+    in_frame = {r["outlet_id"] for r in frame}
+    realised = {}
+    for c in drawn:
+        realised.setdefault(c["outlet_id"], 0)
+        realised[c["outlet_id"]] += 1
     country = _country()
     materials = {}
     for c in cases:
@@ -160,13 +199,26 @@ def prepare_holdout(arguments) -> int:
         body = pack.read_body(path, entry)
         materials[c["fetch_id"]] = G.case_material(c["case_id"], page, _decoded(page, body), country_id=country.get(record["outlet_id"], "unknown"))
         c["cluster"] = c["case_id"]
+    frame_sizes = {}
+    for r in frame:
+        frame_sizes[r["outlet_id"]] = frame_sizes.get(r["outlet_id"], 0) + 1
     design = {"design": "every outlet of the frame a stratum taken with certainty; documents drawn at random without replacement "
-                        "within it", "seed": arguments.seed, "per_outlet": arguments.per_outlet, "runs": sorted(runs),
-              "frame": {"documents": len(frame), "outlets": len({r['outlet_id'] for r in frame}), "excluded": excluded},
+                        "within it", "seed": arguments.seed, "per_outlet": arguments.per_outlet, "materialised_replicates": keep,
+              "runs": sorted(listed),
+              "frame": {"documents": len(frame), "outlets": len(in_frame), "excluded": excluded,
+                        "time_disjoint_cutoff": development["fetched_to"], "by_outlet": dict(sorted(frame_sizes.items()))},
+              "realised": {"drawn_by_outlet": dict(sorted(realised.items())),
+                           "primary_cases": len(cases), "reserve_documents": len(reserve),
+                           "commissioned_outlets": len(commissioned) if commissioned is not None else None,
+                           "commissioned_without_document": sorted(set(commissioned) - in_frame) if commissioned is not None else None,
+                           "outside_commission": sorted(in_frame - set(commissioned)) if commissioned is not None else None},
+              "reserve": {"rule": "replicates after the materialised ones: a protected reserve -- never materialised, annotated or "
+                                  "evaluated without the operator's separate approval", "documents": reserve},
               "development_population_sha256": hashlib.sha256(arguments.development.read_bytes()).hexdigest()}
     manifest = G.write_package(arguments.out_dir, kind="HOLDOUT", cases=cases, materials=materials, design=design,
                                meta={"label": arguments.label}, repository=REPOSITORY)
-    print(json.dumps({"package_id": manifest["package_id"], "cases": len(cases), "frame": design["frame"], "out": str(arguments.out_dir)}))
+    print(json.dumps({"package_id": manifest["package_id"], "cases": len(cases), "reserve": len(reserve), "frame": design["frame"],
+                      "realised": design["realised"], "out": str(arguments.out_dir)}))
     return 0
 
 
@@ -322,6 +374,8 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--development", type=Path, required=True)
     p.add_argument("--per-outlet", type=int, default=2)
+    p.add_argument("--materialise", type=int, help="replicates 1..N become cases; the later ones a protected reserve (ids only)")
+    p.add_argument("--outlets", type=Path, help="the commissioned outlets (whitespace-separated ids)")
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--label", default="independent BODY/CORE validation holdout")
     p = sub.add_parser("development-population")

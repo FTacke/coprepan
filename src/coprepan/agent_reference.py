@@ -67,6 +67,112 @@ def _fold(text: str) -> str:
 # --- packets ----------------------------------------------------------------------------------------------------------------
 
 
+PACKET_SCHEMA_2 = "agent-reference-packet/v2"
+STATED_MIN_CHARS = 1000                  # a stated articleBody shorter than this tells nothing about the segments
+_STATED_MIN_WORDS = 3                    # a segment shorter than this is not marked against the stated body
+
+
+def stated_evidence(case: Mapping[str, Any]) -> dict[str, Any]:
+    """Deterministic, model-independent evidence from the page's own JSON-LD, in place of its full articleBody (which doubled
+    every packet): per segment ``+`` (its words are in the stated body), ``-`` (they are not) or ``""`` (no stated body, or
+    the segment too short to tell); the stated body's length and how many of its words lie in **no** segment of the view (text
+    the publisher states but the page does not show -- a paywall or a script-rendered body); the access statements."""
+    st = case.get("stated") or {}
+    body = st.get("article_body") or ""
+    segs = case["view"]["segments"]
+    marks = [""] * len(segs)
+    outside = None
+    if len(body) >= STATED_MIN_CHARS:
+        folded = _fold(body)
+        rest = folded
+        for k, s in enumerate(segs):
+            if _words(s["text"]) < _STATED_MIN_WORDS:
+                continue
+            f = _fold(s["text"])
+            marks[k] = "+" if f in folded else "-"
+            if f in rest:
+                rest = rest.replace(f, " ", 1)
+        outside = _words(rest)
+    return {"marks": marks, "article_body_words": _words(body) if body else 0, "words_in_no_segment": outside,
+            "is_accessible_for_free": list(st.get("is_accessible_for_free") or []), "not_free_parts": list(st.get("not_free_parts") or [])}
+
+
+def _line(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def packet_text(package: G.Package, case_id: str) -> str:
+    """The compact packet (``agent-reference-packet/v2``): one header, then one line per segment. Same content as v1 for a
+    reader -- the view, its markup facts, what the page states -- with the stated articleBody replaced by deterministic
+    per-segment evidence (:func:`stated_evidence`). Nothing of any extractor."""
+    case = package.cases[case_id]
+    ev = stated_evidence(case)
+    st = case.get("stated") or {}
+    if ev["words_in_no_segment"] is None:
+        body = f"{ev['article_body_words']} words (too short to mark the segments)" if ev["article_body_words"] else "none"
+    else:
+        body = f"{ev['article_body_words']} words, of which {ev['words_in_no_segment']} are in no segment of the view"
+    lines = [f"# packet {PACKET_SCHEMA_2}", f"case_id: {case_id}", f"view_sha256: {case['view']['sha256']}",
+             f"codebook: {package.codebook}", f"outlet_id: {case['outlet_id']}", f"url: {case['url']}",
+             f"stated.headline: {_line(st.get('headline') or '') or 'none'}",
+             f"stated.description: {_line(st.get('description') or '') or 'none'}",
+             f"stated.article_body: {body}",
+             f"stated.is_accessible_for_free: {', '.join(ev['is_accessible_for_free']) or 'not stated'}"
+             + (f" (parts marked not free: {', '.join(ev['not_free_parts'])})" if ev["not_free_parts"] else ""),
+             f"segments: {len(case['view']['segments'])}, one per line: i | tag | flags | link% | st | text",
+             "  st: + the segment's words are in the stated article_body; - they are not; empty: cannot tell", ""]
+    for s, mark in zip(case["view"]["segments"], ev["marks"]):
+        lines.append(f"{s['i']}|{s['tag']}|{','.join(s['flags'])}|{round(100 * (s['link_share'] or 0))}|{mark}|{_line(s['text'])}")
+    return "\n".join(lines) + "\n"
+
+
+def annotator_input(package: G.Package, case_id: str, *, instructions: str, codebook: str) -> str:
+    """The one file an annotator reads: the frozen instructions, the codebook and the compact packet."""
+    return (instructions.rstrip() + "\n\n---\n\n" + codebook.rstrip() + "\n\n---\n\n" + packet_text(package, case_id))
+
+
+def adjudication_text(package: G.Package, case_id: str, a: Mapping[str, Any], b: Mapping[str, Any],
+                      items: list[Mapping[str, Any]], *, context: int = 5) -> str:
+    """The compact adjudication bundle of one case: every item to decide with the two readings, and the view lines around the
+    items (``context`` segments either side; the whole view for a CORE item) with both annotators' text types per segment.
+    Every item of the case in one context: recurring questions are decided together."""
+    case = package.cases[case_id]
+    segs = case["view"]["segments"]
+    ta, tb = segment_types(case, a), segment_types(case, b)
+    ev = stated_evidence(case)
+    show: set[int] = {k for k, s in enumerate(segs) if s["tag"] == "h1"}
+    for item in items:
+        if item.get("segments") is None:
+            show |= set(range(len(segs)))
+        else:
+            show |= set(range(max(0, item["segments"][0] - context), min(len(segs), item["segments"][1] + context + 1)))
+    head = packet_text(package, case_id).split("\n")[:11]
+    lines = ["# adjudication agent-reference-adjudication/v2", *head[1:], "",
+             f"annotator A: source_state {a.get('source_state')}, core {json.dumps(a.get('core'), ensure_ascii=False)}, "
+             f"page_types {a.get('page_types')}, note {json.dumps(a.get('note') or '', ensure_ascii=False)}",
+             f"annotator B: source_state {b.get('source_state')}, core {json.dumps(b.get('core'), ensure_ascii=False)}, "
+             f"page_types {b.get('page_types')}, note {json.dumps(b.get('note') or '', ensure_ascii=False)}", "", "items:"]
+    for item in items:
+        lines.append("- " + json.dumps({k: item.get(k) for k in ("item_id", "kind", "segments", "a", "b", "words", "by", "question",
+                                                                 "options", "recommendation") if item.get(k) is not None},
+                                       ensure_ascii=False))
+    for who, d in (("A", a), ("B", b)):
+        for doubt in d.get("doubts") or []:
+            lines.append(f"  doubt of {who}: " + json.dumps(doubt, ensure_ascii=False))
+    lines += ["", "view lines (… marks segments left out): i | tag | flags | link% | st | A | B | text"]
+    gap = False
+    for k, s in enumerate(segs):
+        if k not in show:
+            if not gap:
+                lines.append("…")
+            gap = True
+            continue
+        gap = False
+        lines.append(f"{s['i']}|{s['tag']}|{','.join(s['flags'])}|{round(100 * (s['link_share'] or 0))}|{ev['marks'][k]}|{ta[k]}|{tb[k]}|"
+                     f"{_line(s['text'])}")
+    return "\n".join(lines) + "\n"
+
+
 def packet(package: G.Package, case_id: str) -> dict[str, Any]:
     case = package.cases[case_id]
     return {"schema": PACKET_SCHEMA, "package_id": package.package_id, "case_id": case_id, "codebook": package.codebook,
@@ -299,6 +405,9 @@ def resolve(case: Mapping[str, Any], a: Mapping[str, Any], b: Mapping[str, Any],
         if k == len(segs) or label[k] != label[start]:
             runs.append([start, k - 1, label[start]])
             start = k
+    # a possible BODY loss is counted apart (operator decision of 2026-11-28): segments one annotator read as running text that
+    # the reference left out by conservative exclusion -- audited by the expert check, never folded into a minor error
+    body_loss = [k for k in range(len(segs)) if basis[k] == "conservative_exclusion" and "body" in (ta[k], tb[k])]
     core_items = [i for i in items if i["kind"] == "core"]
     core = (a.get("core") or {}).get("value")
     if core_items:
@@ -306,7 +415,8 @@ def resolve(case: Mapping[str, Any], a: Mapping[str, Any], b: Mapping[str, Any],
         core = "unsure" if not d or d.get("decision") == "escalate" else d["label"]
     return {"resolved": {"segments": runs, "spans": []}, "basis": basis, "core": {"value": core},
             "source_state": a.get("source_state") if a.get("source_state") == b.get("source_state") else "not_assessable",
-            "baea_pending": pending}
+            "baea_pending": pending, "possible_body_loss": {"segments": body_loss,
+                                                            "words": sum(_words(segs[k]["text"]) for k in body_loss)}}
 
 
 def reference(package: G.Package, cases: Mapping[str, Mapping[str, Any]], *, provenance: Mapping[str, Any]) -> dict[str, Any]:
@@ -349,9 +459,14 @@ def expert_check(references: Mapping[str, Mapping[str, Any]], *, n_random: int, 
         pool = sorted(set(ids) - set(random_cases))
         targeted[name] = rng.sample(pool, min(per_stratum, len(pool)))
     excluded = sorted((c, k) for c, r in references.items() for k, b in enumerate(r.get("basis", [])) if b == "conservative_exclusion")
-    audit = rng.sample(excluded, min(exclusion_audit, len(excluded)))
+    # possible BODY losses first (half the audit at most), then the other exclusions: a loss of running text must be seen
+    loss = sorted((c, k) for c, r in references.items() for k in (r.get("possible_body_loss") or {}).get("segments", []))
+    first = rng.sample(loss, min(len(loss), exclusion_audit // 2 or exclusion_audit))
+    rest = sorted(set(excluded) - set(first))
+    audit = first + rng.sample(rest, min(exclusion_audit - len(first), len(rest)))
     return {"random_clear_cases": random_cases, "targeted": targeted, "exclusion_audit": [list(x) for x in audit],
-            "clear_cases_total": len(clear), "seed": seed}
+            "exclusion_audit_possible_body_loss": len(first), "exclusions_total": len(excluded),
+            "possible_body_loss_total": len(loss), "clear_cases_total": len(clear), "seed": seed}
 
 
 __all__ = ["packet", "check_annotation", "resolved", "segment_types", "triggers", "route", "resolve", "reference", "baea_item",

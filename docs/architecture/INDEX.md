@@ -108,6 +108,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0043](../decisions/CPD-0043_final-body-candidate-and-local-reviewer.md) | The final BODY/CORE pass: `article_html/0.4.2`, the end of development, the open questions measured; the local reviewer `body_review` and a prepared, unreviewed validation package | `PARTIALLY_SUPERSEDED` (components are candidates; §5 by CPD-0044) |
 | [CPD-0044](../decisions/CPD-0044_independent-body-core-validation-design-and-gold-reviewer.md) | The independent BODY/CORE validation: development population recorded, the 120 package diagnostic only, plan and codebook (proposed), model-independent gold (`docview/1`, `gold_review`), design-based scoring, holdout separated from development; acquisition `BLOCKED` | `PARTIALLY_SUPERSEDED` (tooling; the reference procedure by CPD-0045) |
 | [CPD-0045](../decisions/CPD-0045_typed-text-stock-agent-references-baea-and-source-maintenance.md) | The typed editorial stock, agent references with adjudication and BAEA, the initial expert check, codebook v2, source profiles, drift and maintenance; [architecture](TEXT_TYPES_AND_SOURCE_MAINTENANCE.md) | `ACTIVE_WITH_VALIDATION_DEBT` (implemented; plan proposed) |
+| [CPD-0046](../decisions/CPD-0046_holdout-qualification-freeze-precisions-and-compact-agent-workflow.md) | The holdout qualification: decisions applied, codebook precisions, the compact agent workflow, the freeze and the acquisition | `ACTIVE_WITH_VALIDATION_DEBT` (frozen; result open) |
 
 ## 3. Component specifications — active
 

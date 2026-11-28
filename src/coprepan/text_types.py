@@ -1,4 +1,9 @@
-"""``text-types/1``: the editorial text of an article as typed units (CPD-0045).
+"""``text-types/2``: the editorial text of an article as typed units (CPD-0045; credits split off by CPD-0046).
+
+``text-types/2`` against ``/1`` (operator decision of 2026-11-28): photographer, agency and other pure credits are metadata and
+provenance, not caption text. A credit line alone is never a unit (as before); a caption block that mixes a caption with a
+credit ("El alcalde en la sesión. Foto: EFE") becomes a caption unit over the caption part only (``span``), and every credit is
+recorded with its place under ``credits``. Everything else is unchanged.
 
 The scientific stock of a document is not only its BODY. Every editorial text part that can be identified reliably is kept as a
 **typed unit** in document order, with the block it comes from (and so its provenance, record and digests):
@@ -34,17 +39,42 @@ from typing import Any, Iterable, Mapping
 
 from . import extraction as E
 
-VERSION = "text-types/1"
+VERSION = "text-types/2"
 TEXT_TYPES = ("title", "subtitle", "subheading", "body", "caption")
 DEFAULT_POPULATION = ("body",)
 MIN_CAPTION_WORDS = 4
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
-_CREDIT = re.compile(r"^\s*[\(\[]?\s*(fotos?|foto de|imagen(es)?|cr[eé]ditos?|cortes[ií]a|ilustraci[oó]n|video|archivo|captura)\b"
-                     r"[^.!?]{0,60}$", re.I)
+_CREDIT_WORDS = (r"(?:fotos?|foto de|fotograf[ií]as?|imagen(?:es)?|cr[eé]ditos?|cortes[ií]a|ilustraci[oó]n|infograf[ií]a|video|"
+                 r"archivo|captura)")
+_CREDIT = re.compile(r"^\s*[\(\[]?\s*" + _CREDIT_WORDS + r"\b[^.!?]{0,60}$", re.I)
+# a credit at the end of a caption: "... del concejo. Foto: EFE", "... (Foto: EFE)", "... | Crédito: AP"
+_TRAILING_CREDIT = re.compile(r"[\s|/·–—-]*[\(\[]?\s*" + _CREDIT_WORDS + r"\s*[:|/–—-]\s*[^.!?()\[\]]{1,60}[\)\]]?\s*$", re.I)
+# a credit before a caption: "Foto: EFE | El alcalde ...", "(Foto: AP) El alcalde ..."
+_LEADING_CREDIT = re.compile(r"^\s*[\(\[]?\s*" + _CREDIT_WORDS + r"\s*[:/]\s*[^.!?|()\[\]]{1,40}?(?:[\)\]]\s*|\s+[|/–—-]\s+)", re.I)
 
 
 def _words(text: str) -> int:
     return len(_WORD.findall(text))
+
+
+def split_credit(text: str) -> tuple[tuple[int, int], list[tuple[int, int]]]:
+    """``(caption span, credit spans)`` of a caption block's text: photographer, agency and other credits are metadata and
+    provenance, not caption text (operator decision of 2026-11-28). Offsets are characters, end exclusive; a block with no
+    recognisable credit is one caption span. A credit is split off only where enough caption text remains."""
+    start, end, credits = 0, len(text), []
+    lead = _LEADING_CREDIT.match(text)
+    if lead and _words(text[lead.end():]) >= MIN_CAPTION_WORDS:
+        credits.append((0, lead.end()))
+        start = lead.end()
+    trail = _TRAILING_CREDIT.search(text, start)
+    if trail and _words(text[start:trail.start()]) >= MIN_CAPTION_WORDS:
+        credits.append((trail.start(), end))
+        end = trail.start()
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    return (start, end), credits
 
 
 def units(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -54,10 +84,10 @@ def units(record: Mapping[str, Any]) -> dict[str, Any]:
     title_idx = [b["index"] for b in blocks if b["kind"] == "title"]
     first = min(title_idx) if title_idx else (min(body_idx) if body_idx else None)
     last = max(body_idx) if body_idx else None
-    out, excluded, seen_captions = [], [], set()
+    out, excluded, credits, seen_captions = [], [], [], set()
     for b in blocks:
         kind, role, selection = b["kind"], b["role"], b.get("selection") or {}
-        text_type = None
+        text_type, span = None, None
         if kind == "title":
             text_type = "title"
         elif kind == E.KIND_SUBTITLE:
@@ -66,24 +96,42 @@ def units(record: Mapping[str, Any]) -> dict[str, Any]:
             text_type = "subheading" if kind == "heading" else "body"
         elif kind == "caption" or selection.get("reason") == "module_caption":
             reason = None
-            key = re.sub(r"\s+", " ", b["text"]).strip().lower()
+            whole_credit = bool(_CREDIT.match(b["text"]))
+            (s0, s1), found = ((0, len(b["text"])), []) if whole_credit else split_credit(b["text"])
+            caption = b["text"][s0:s1]
+            key = re.sub(r"\s+", " ", caption).strip().lower()
             if first is None or last is None or not first <= b["index"] <= last:
                 reason = "outside_the_article"
-            elif _words(b["text"]) < MIN_CAPTION_WORDS:
+            elif _words(caption) < MIN_CAPTION_WORDS:
                 reason = "too_short"
-            elif _CREDIT.match(b["text"]):
+            elif whole_credit:
                 reason = "credit_line"
             elif key in seen_captions:
                 reason = "repeated_caption"
+            if whole_credit and reason != "outside_the_article":
+                credits.append({"block_index": b["index"], "span": [0, len(b["text"])]})
             if reason is None:
-                text_type = "caption"
+                text_type, span = "caption", (s0, s1)
                 seen_captions.add(key)
+                credits.extend({"block_index": b["index"], "span": list(c)} for c in found)
             else:
                 excluded.append({"block_index": b["index"], "reason": reason})
         if text_type:
-            out.append({"text_type": text_type, "block_index": b["index"], "order": len(out), "kind": kind, "words": _words(b["text"]),
-                        "text_sha256": hashlib.sha256(b["text"].encode("utf-8")).hexdigest()})
-    return {"version": VERSION, "units": out, "excluded_captions": excluded}
+            text = b["text"] if span is None else b["text"][span[0]:span[1]]
+            unit = {"text_type": text_type, "block_index": b["index"], "order": len(out), "kind": kind, "words": _words(text),
+                    "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+            if span is not None and span != (0, len(b["text"])):
+                unit["span"] = list(span)
+            out.append(unit)
+    # credits (photographer, agency) are metadata and provenance: recorded with their place, never a text unit
+    return {"version": VERSION, "units": out, "excluded_captions": excluded, "credits": credits}
+
+
+def unit_text(record: Mapping[str, Any], unit: Mapping[str, Any]) -> str:
+    """The text of one unit: its block's text, or the part of it the unit's ``span`` names (a caption without its credit)."""
+    text = next(b["text"] for b in record["blocks"] if b["index"] == unit["block_index"])
+    span = unit.get("span")
+    return text if span is None else text[span[0]:span[1]]
 
 
 def select(typed: Iterable[Mapping[str, Any]], types: Iterable[str] = DEFAULT_POPULATION) -> list[Mapping[str, Any]]:
@@ -101,8 +149,7 @@ def words(typed: Iterable[Mapping[str, Any]], types: Iterable[str] = DEFAULT_POP
 
 def text_of(record: Mapping[str, Any], typed: Iterable[Mapping[str, Any]], types: Iterable[str] = DEFAULT_POPULATION) -> str:
     """The text of a population, units in document order, separated by blank lines (never re-joined across types)."""
-    by_index = {b["index"]: b["text"] for b in record["blocks"]}
-    return "\n\n".join(by_index[u["block_index"]] for u in select(typed, types))
+    return "\n\n".join(unit_text(record, u) for u in select(typed, types))
 
 
-__all__ = ["VERSION", "TEXT_TYPES", "DEFAULT_POPULATION", "units", "select", "words", "text_of"]
+__all__ = ["VERSION", "TEXT_TYPES", "DEFAULT_POPULATION", "units", "unit_text", "split_credit", "select", "words", "text_of"]

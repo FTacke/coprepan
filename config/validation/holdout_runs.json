@@ -1,6 +1,7 @@
 {
  "schema": "coprepan-holdout-runs/v1",
  "decision": "CPD-0044",
- "note": "Acquisition runs of the independent BODY/CORE validation. A run is listed before anything reads its pages and is never removed. Development studies leave these runs out (scripts/study_content_quality.pages); only the gold tooling reads them, after the gold of their package is frozen. Empty: no holdout has been acquired (the acquisition waits for the operator's commission).",
+ "note": "Acquisition runs of the independent BODY/CORE validation. A run is listed before anything reads its pages and is never removed. Development studies leave these runs out (scripts/study_content_quality.pages); only the gold tooling reads them, after the gold of their package is frozen. protected_from (CPD-0046): every run that started at or after this instant is treated as a holdout run as well, listed or not -- set before the first request of the holdout acquisition commissioned on 2026-11-28, so that its runs are invisible to development from their first request.",
+ "protected_from": "2026-11-28T11:00:00Z",
  "runs": []
 }

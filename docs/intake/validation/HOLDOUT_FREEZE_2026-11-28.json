@@ -1,0 +1,215 @@
+{
+ "schema": "coprepan-holdout-freeze/v1",
+ "decision": "CPD-0046",
+ "frozen_on": "2026-11-28",
+ "frozen_before": "the first publisher request of the holdout acquisition commissioned on 2026-11-28 and any read of a holdout page",
+ "by": "Claude Code agent (Claude Opus 5.5) under the operator's brief 'CO.PRE.PAN_v3 – Unabhängige Extraktionsqualifikation und initiale Expertenprüfung' of 2026-11-28",
+ "systems": {
+  "candidate": {
+   "extractor": "article_html/0.4.2",
+   "quality": "content-quality/4",
+   "status": "body-quality/2"
+  },
+  "baseline": {
+   "extractor": "article_html/0.3.0",
+   "quality": "content-quality/3",
+   "status": null
+  },
+  "predecessor": {
+   "extractor": "article_html/0.4.1",
+   "quality": "content-quality/4",
+   "status": null
+  }
+ },
+ "candidate_note": "candidate article_html/0.4.2 with body-templates/1, content-features/2 / content-quality/4, body-quality/2; baseline article_html/0.3.0 + content-quality/3 (the realistic baseline); predecessor article_html/0.4.1 + content-quality/4",
+ "versions": {
+  "text_view": "docview/1",
+  "text_types": "text-types/2",
+  "codebook": "gold-body-codebook/2",
+  "instructions": "agent-annotator/2",
+  "packet": "agent-reference-packet/v2",
+  "annotation": "agent-reference-annotation/v1",
+  "reference": "agent-reference-body/v1"
+ },
+ "documents_sha256": {
+  "docs/intake/validation/GOLD_CODEBOOK_2.md": "751e3e414ebb8f1d34a97f628db521b2a7d167857d41b2cccaafabbb3cff0e0d",
+  "docs/intake/validation/AGENT_ANNOTATOR_INSTRUCTIONS_2.md": "3f1cd0a0a0222c002d301b9b08bce865a1792fab9fba922c2b519f69d480fe1a",
+  "docs/intake/validation/QUALIFICATION_PLAN_v2_2026-11-28.md": "caec99d6ee25aa91f5fa1cb4d37761386a59c6b946d0af7882bad8ee2ef18bcc",
+  "docs/intake/validation/development_population_2026-11-16.json": "1c865a4d2bd78641fb7bcdd6df5347508e0979387bfff3ddf9839f7986e190d6"
+ },
+ "code_sha256": {
+  "src/coprepan/extraction_body.py": "e85999af1ac1836519ec14bcb8f5891917b6b96092eabfe9c98f9119e83d0877",
+  "src/coprepan/extraction.py": "eb728b721428f77c2d08af69910c1deb4ebc4a971e9e89ccc216f4f9163e92c5",
+  "src/coprepan/content_quality.py": "47401a54c29d842915cc51142bd740db4f968bf5e60b1127dc9dc586e196a9ed",
+  "src/coprepan/body_quality.py": "bbec425544c56e5ed282143fa252929e3f76851d493103826788df1d7bcf3969",
+  "src/coprepan/docview.py": "485a7710744e0a96ff94639b6786d6f7e26a549cebbb6a35b68cfb02a7648b9b",
+  "src/coprepan/text_types.py": "5be4bc762fab10781b7cb783e6d87aab8e404762650bbefdd6d611d773f4b69c",
+  "src/coprepan/gold_review.py": "ecdeff6fedfe5e8d934846a30b15c65310d201dacc0761674d46ca9d5f532014",
+  "src/coprepan/gold_score.py": "e61453f4d25559b480b2a82b61a8cbae6254ac87c3af35957ee0603dada147b0",
+  "src/coprepan/survey_stats.py": "b49c86189b3e2f1205c5fd01476a7c05474030a58a238ef0922c6367d21a8749",
+  "src/coprepan/agent_reference.py": "d07edc184ebd11198f83786be19ea6b7cce8081cb2a91baa5c62bcd6b5f42275",
+  "src/coprepan/validation_holdout.py": "69b4f6ca0e566ce38c2011f493e1ec7e7ce22d43e47bc4452c2a6cfa6f7fbefb",
+  "scripts/gold_review.py": "fd1e6c73df152bf9d9c23232103f1b9097fd025a7e3f24818ad8956c69c6b22e",
+  "scripts/agent_reference.py": "e68b6b653b1919ad5e387fa1988925067e9c937a4f1c219f57774c0adf1c6cc6"
+ },
+ "acquisition": {
+  "outlets": [
+   "ar_clarin",
+   "ar_el_tribuno",
+   "ar_infobae",
+   "ar_la_nacion",
+   "ar_perfil",
+   "ar_rio_negro",
+   "bo_el_deber",
+   "bo_opinion",
+   "cl_cooperativa",
+   "cl_la_discusion",
+   "cl_la_tercera",
+   "cl_the_clinic",
+   "co_diario_del_huila",
+   "co_el_espectador",
+   "co_el_nuevo_siglo",
+   "co_elcolombiano",
+   "co_elpais",
+   "co_semana",
+   "cr_diario_extra",
+   "cr_la_nacion",
+   "cu_14ymedio",
+   "cu_havanatimes",
+   "cu_trabajadores",
+   "do_diario_libre",
+   "do_el_nacional",
+   "do_hoy",
+   "do_listin_diario",
+   "ec_el_comercio",
+   "ec_el_mercurio",
+   "ec_el_universo",
+   "ec_la_republica_ec",
+   "ec_primicias",
+   "es_abc",
+   "es_el_correo",
+   "es_el_mundo",
+   "es_eldiario_es",
+   "es_la_vanguardia",
+   "gt_elsiglo",
+   "gt_emisoras_unidas",
+   "gt_lahora",
+   "gt_prensa_libre",
+   "gt_publinews",
+   "hn_contracorriente",
+   "hn_criterio",
+   "hn_el_heraldo",
+   "hn_hondudiario",
+   "hn_radio_progreso",
+   "mx_el_universal",
+   "ni_confidencial",
+   "ni_despacho_505",
+   "ni_nicaragua_investiga",
+   "pa_critica",
+   "pa_diaadia",
+   "pa_el_siglo",
+   "pa_la_prensa",
+   "pa_metro_libre",
+   "pa_midiario",
+   "pa_panama_america",
+   "pe_diario_los_andes",
+   "pe_diario_uno",
+   "pe_diariocorreo",
+   "pe_el_buho",
+   "pe_elperuano",
+   "pe_la_republica",
+   "pr_el_nuevo_dia",
+   "pr_metro_puerto_rico",
+   "pr_noticel",
+   "py_abc_color",
+   "py_la_nacion",
+   "py_noticias_cde",
+   "py_ultima_hora",
+   "sv_diario_co_latino",
+   "sv_el_diario_de_hoy",
+   "uy_el_observador",
+   "uy_el_pais",
+   "uy_ladiaria",
+   "uy_montevideo_portal",
+   "ve_correo_del_caroni",
+   "ve_el_nacional",
+   "ve_eldiario",
+   "ve_ultimas_noticias"
+  ],
+  "outlets_count": 81,
+  "source": "the QUALIFIED and QUALIFIED_WITH_LIMITS outlets of docs/intake/qualification/weekend_qualification_2026-11-15.json",
+  "window": "2026-11-28 (from the commission) to 2026-11-29 23:59 Europe/Berlin",
+  "limits": {
+   "item_requests_per_outlet": 6,
+   "transport_requests_per_outlet": 18,
+   "transport_requests_total": 1500,
+   "concurrent_requests": 1
+  },
+  "holdout_register_protected_from": "2026-11-28T11:00:00Z"
+ },
+ "sampling": {
+  "frame": "2xx item pages of the listed holdout runs, minus development documents (fetch id, URL digest) and pages whose stated datePublished precedes the development population's last fetch (2026-11-15)",
+  "design": "gold_review.draw_per_outlet: every outlet a certainty stratum; documents at random without replacement; replicates by draw order",
+  "seed": 20261128,
+  "per_outlet": 4,
+  "qualified_replicates": [
+   1,
+   2
+  ],
+  "reserve_replicates": [
+   3,
+   4
+  ],
+  "reserve_rule": "recorded by fetch id in the sealed design only; never materialised, annotated or evaluated without a separate operator approval",
+  "missing": "an outlet with fewer documents is reported with its count; nothing is replaced"
+ },
+ "reference_workflow": {
+  "annotators": {
+   "A": "claude-opus-5-5",
+   "B": "claude-sonnet-5-5",
+   "adjudicator": "claude-opus-5-5"
+  },
+  "contexts": "a fresh subagent context per annotation and per adjudication; it reads its one input file only",
+  "thresholds": {
+   "MIN_RELEVANT_WORDS": 8,
+   "MIN_EVIDENCE_WORDS": 12,
+   "MERGE_GAP": 3,
+   "STATED_MIN_CHARS": 1000
+  },
+  "routes": "BODY words >= 8 or CORE at stake -> adjudication; optional parts or fewer words -> conservative exclusion; source-state differences recorded",
+  "escalation": "an adjudicator escalates only a scientifically relevant question that changes BODY words or CORE and cannot be settled from the page; the paywall rule Q2 is applied, never escalated",
+  "refused_annotation": "returned once for correction; a second refusal is recorded and the case re-annotated in a new context"
+ },
+ "expert_check": {
+  "random_clear_cases": 20,
+  "targeted_per_stratum": 2,
+  "targeted_strata": [
+   "live_or_updates",
+   "structured (recipe, tables)",
+   "interview",
+   "opinion",
+   "paywall-hidden text",
+   "captions",
+   "subheadings",
+   "script-only text"
+  ],
+  "exclusion_audit": 10,
+  "exclusion_audit_possible_body_loss_share": "up to half",
+  "baea": "every escalated item",
+  "seed": 20261128,
+  "material_error": "a segment of >= 8 words typed body that is not running text, or not typed body that is; or a wrong CORE decision",
+  "gate": "0 material errors among the 20 random clear cases; on >= 1: cause, new versions, re-annotation of the affected class, a new independent random check of 20 (original evidence kept)",
+  "limits": "20 cases and 0 errors bound a material error rate at about 14 % (one-sided 95 %); a pragmatic qualification of the procedure"
+ },
+ "evaluation": {
+  "estimands": {
+   "primary": "outlets (each qualified outlet equal weight)",
+   "secondary": "documents"
+  },
+  "estimators": "survey_stats: weighted ratios and proportions, Taylor linearisation, outlets as strata, Wilson on n_eff",
+  "comparisons": "candidate against the baseline (and the predecessor), paired by case",
+  "populations": "body (default) and each optional text type with its own denominator",
+  "order": "reference sealed and the expert check passed before any prediction; no unblinding before; no criterion changed after results",
+  "claims": "replicability on the qualified outlets (V1); no generalisation to arbitrary new newspapers (V5 deferred)"
+ }
+}
