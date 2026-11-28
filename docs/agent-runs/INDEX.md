@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-11-28_coprepan-qualification-close-and-production-readiness.md](2026-11-28_coprepan-qualification-close-and-production-readiness.md) | 2026-11-28 — CO.PRE.PAN qualification close, contract take-over and production readiness | PARTIAL | `main` @ `6dee099f5` | 2026-11-28 20:23 |
 | [2026-11-28_coprepan-holdout-qualification-and-expert-check.md](2026-11-28_coprepan-holdout-qualification-and-expert-check.md) | 2026-11-28 — CO.PRE.PAN holdout qualification: decisions applied, freeze, acquisition, agent reference, expert check prepared | PARTIAL | `main` @ `9a83a8956` | 2026-11-28 19:24 |
 | [2026-11-28_coprepan-autonomous-qualification-architecture.md](2026-11-28_coprepan-autonomous-qualification-architecture.md) | 2026-11-28 — CO.PRE.PAN autonomous qualification: typed text stock, agent references, BAEA, source maintenance | PARTIAL | `main` @ `0f60246e5` | 2026-11-28 10:59 |
 | [2026-11-16_coprepan-independent-validation-design.md](2026-11-16_coprepan-independent-validation-design.md) | 2026-11-16 — CO.PRE.PAN independent BODY/CORE validation: design, model-independent gold reviewer, acquisition prepared | PARTIAL | `main` @ `5809dd480` | 2026-11-16 13:40 |
