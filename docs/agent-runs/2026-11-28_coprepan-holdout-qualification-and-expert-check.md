@@ -1,7 +1,8 @@
 # 2026-11-28 — CO.PRE.PAN holdout qualification: decisions applied, freeze, acquisition, agent reference, expert check prepared
 
-**Status:** `PARTIAL` — everything up to the operator's initial expert check is done; the run ends at that human decision (brief
-§10) · `EXTERNAL_API_USAGE = NONE` (Claude subagents of this session; no paid external model API)
+**Status:** `PARTIAL` — everything up to and including the operator's initial expert check is done (**gate passed: 0 material
+errors in 20 random clear cases**, §14); the candidate evaluation, any qualification and activation are not part of this run
+(brief §10) · `EXTERNAL_API_USAGE = NONE` (Claude subagents of this session; no paid external model API)
 
 | Field | Value |
 |---|---|
@@ -144,3 +145,22 @@ resumes where you stopped.
 
 "Original (inert) öffnen" shows the stored page without scripts. "Diskutieren" keeps an item open with a note. Estimated effort
 (scenario assumption, to be measured): about 2–3 min per case check and 1 min per audit item, **about 1.5–2 h** in all.
+
+## 14. The expert check's result (2026-11-28, evening)
+
+The operator answered all 44 items (46 answer events; the last answer per item counts), recorded in
+[`expert_check_result.json`](../intake/validation/holdout_2026-11-28/expert_check_result.json):
+
+| Part | Items | Confirmed | Corrected | Material errors |
+|---|---:|---:|---:|---:|
+| random control | 20 | 19 | 1 (H056: 2 words, `foreign` → `unsure`) | **0** |
+| targeted audit | 14 | 14 | 0 | 0 |
+| exclusion audit | 10 | 9 | 1 (H008: a 2-word excluded segment is `body`) | 0 |
+| BAEA | 0 | — | — | — |
+
+**Gate on the procedure: `PASSED`** (frozen: 0 material errors among the 20 random clear cases). H056 is a video index page; the
+operator's note "Hier fehlt richtiger Text" was confirmed by the operator to mean that the page has no article text, as the
+reference states. Limit: 0 of 20 bounds the material error rate of clear cases at about 14 % (one-sided 95 %). Observed: one small
+BODY loss by conservative exclusion (2 words, H008). Not measured: the operator's time per item (the client records answer times
+only). **Next, the operator's decision:** the candidate and baseline evaluation against the sealed agent reference (`gold_review
+predict`/`score` in the frozen design) — not part of this run.

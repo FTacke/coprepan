@@ -1,0 +1,60 @@
+{
+ "schema": "coprepan-expert-check-result/v1",
+ "decision": "CPD-0046",
+ "date": "2026-11-28",
+ "by": "the operator (Felix Tacke), in the BAEA client; evaluated by the agent against the frozen definition",
+ "package_id": "59cb8fd7f67603cc5c72152e",
+ "reference_sha256": "b3bbd9bb5886b95ceb79af008b1254fb7627776a97f1c486c1db299de3e619d0",
+ "answers": {
+  "events": 46,
+  "items": 44,
+  "events_sha256": "78d7d288700d135d68f0edc5626c177bb03ef1b2fc61b6984d08dd5ca7580cdb",
+  "where": "agent/baea_events.jsonl of the package (outside git)"
+ },
+ "by_part": {
+  "random_control": {
+   "confirm": 19,
+   "material_errors": 0,
+   "correct": 1
+  },
+  "targeted_audit": {
+   "confirm": 14,
+   "material_errors": 0
+  },
+  "exclusion_audit": {
+   "confirm": 9,
+   "material_errors": 0,
+   "alternative": 1
+  }
+ },
+ "material_error_definition": "a segment of >= 8 words typed body that is not running text, or not typed body that is; or a wrong CORE decision (frozen)",
+ "gate": {
+  "random_clear_cases": 20,
+  "material_errors": 0,
+  "result": "PASSED",
+  "limit": "0 of 20 bounds the material error rate of clear cases at about 14 % (one-sided 95 %); a pragmatic qualification of the procedure, not a precise rate"
+ },
+ "corrections": [
+  {
+   "item": "H056-check",
+   "part": "random_control",
+   "segments": 1,
+   "words": 2,
+   "reference": "foreign",
+   "operator": "unsure",
+   "material": false,
+   "note_reading": "the operator's note 'Hier fehlt richtiger Text' means the page (a video index) has no article text, as the reference states; confirmed by the operator on 2026-11-28"
+  },
+  {
+   "item": "H008-x141",
+   "part": "exclusion_audit",
+   "segments": 1,
+   "words": 2,
+   "reference": "foreign",
+   "operator": "body",
+   "material": false,
+   "note_reading": "a conservatively excluded 2-word segment is running text: a small BODY loss, recorded as an optional-part / small-loss observation"
+  }
+ ],
+ "not_done": "no candidate or baseline evaluated, nothing unblinded, qualified or activated (brief section 10)"
+}

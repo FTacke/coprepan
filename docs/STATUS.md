@@ -130,8 +130,10 @@ six waves, 841 of at most 1,500 transport requests, 462 item pages of 81 qualifi
 copy until promotion; the switch `disabled`). The holdout package holds **156 primary cases** (78 outlets × replicates 1–2; 3
 commissioned outlets without a suitable document; replicates 3–4 a protected reserve of 154 documents, ids only). The **agent
 reference** of all 156 cases is built and sealed (two annotators each, A–B agreement 99.7 % of the words, CORE 155/156; 50 cases
-adjudicated, 0 escalations). **Waiting for the operator's initial expert check** (44 items: 20 random clear cases, 14 targeted, 10
-exclusion audits). No candidate or baseline has been evaluated; nothing is qualified or activated. Report:
+adjudicated, 0 escalations). The operator's **initial expert check passed its gate** (44 items answered: 0 material errors among
+20 random clear cases, 0 in 14 targeted cases, 1 small BODY loss of 2 words in 10 exclusion audits). Next, the operator's decision:
+the candidate and baseline evaluation against the sealed reference. No candidate or baseline has been evaluated; nothing is
+qualified or activated. Report:
 [`2026-11-28 holdout qualification`](agent-runs/2026-11-28_coprepan-holdout-qualification-and-expert-check.md).
 
 **Since the autonomous-qualification run of 2026-11-28** (CPD-0045; offline, no publisher request, no paid API): the editorial
