@@ -1,0 +1,6 @@
+{
+ "schema": "coprepan-source-holds/v1",
+ "decision": "CPD-0045",
+ "note": "Sources whose documents of a period are held from a release while a diagnosis runs: {outlet_id, from, to (open while unset), reason, anomaly, opened_by, opened_at}. A label read at selection time, never a deletion; independent sources are not affected. Empty: nothing is held.",
+ "holds": []
+}

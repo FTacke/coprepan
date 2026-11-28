@@ -38,10 +38,16 @@ PACKAGE_SCHEMA = "gold-body-package/v1"
 CASE_SCHEMA = "gold-body-case/v1"
 EVENT_SCHEMA = "gold-body-event/v1"
 GOLD_SCHEMA = "gold-body/v1"
-CODEBOOK = "gold-body-codebook/1"
+CODEBOOK_1 = "gold-body-codebook/1"
+CODEBOOK = "gold-body-codebook/2"         # CPD-0045: subheading apart from body; the standfirst named subtitle as in extraction
 KINDS = ("HOLDOUT", "DIAGNOSTIC", "PRACTICE")
 
-LABELS = ("body", "title", "standfirst", "caption", "embed", "foreign", "unsure")
+CODEBOOKS = {CODEBOOK_1: ("body", "title", "standfirst", "caption", "embed", "foreign", "unsure"),
+             CODEBOOK: ("body", "subheading", "title", "subtitle", "caption", "embed", "foreign", "unsure")}
+LABELS = CODEBOOKS[CODEBOOK]
+# the text type each label stands for in the typed stock (text-types/1); embed, foreign, unsure, unlabelled: no text type
+LABEL_TEXT_TYPE = {"body": "body", "subheading": "subheading", "title": "title", "subtitle": "subtitle", "standfirst": "subtitle",
+                   "caption": "caption"}
 IMPLICIT = "foreign_implicit"                    # an unlabelled segment of a closed case: confirmed not article text
 SOURCE_STATES = ("complete", "truncated", "not_visible", "not_an_article_page", "not_assessable")
 OUTSIDE_PARTS = ("beginning", "middle", "end")
@@ -120,12 +126,15 @@ def case_material(case_id: str, page: Mapping[str, Any], html: str, *, country_i
 
 
 def write_package(out_dir: Path, *, kind: str, cases: list[dict[str, Any]], materials: Mapping[str, tuple[dict, str]],
-                  design: Mapping[str, Any], meta: Mapping[str, Any], repository: Path | None = None) -> dict[str, Any]:
+                  design: Mapping[str, Any], meta: Mapping[str, Any], repository: Path | None = None,
+                  codebook: str = CODEBOOK) -> dict[str, Any]:
     """Write a gold package once and freeze its files. ``cases``: ``{"case_id", "fetch_id", ...design fields}``;
     ``materials[fetch_id] = (case, inert html)``; ``design``: the sampling record, kept in ``sealed/design.json`` (never
     served). Refuses a directory inside the repository and one that is not empty."""
     if kind not in KINDS:
         raise GoldError(f"not a package kind: {kind!r}")
+    if codebook not in CODEBOOKS:
+        raise GoldError(f"not a codebook: {codebook!r}")
     out_dir = out_dir.resolve()
     if repository is not None:
         repo = repository.resolve()
@@ -149,10 +158,10 @@ def write_package(out_dir: Path, *, kind: str, cases: list[dict[str, Any]], mate
         put(f"cases/{c['case_id']}/source.html", source.encode("utf-8"))
         listing.append({"case_id": c["case_id"], "fetch_id": c["fetch_id"], "body_sha256": case["body_sha256"],
                         "view_sha256": case["view"]["sha256"], "segments": len(case["view"]["segments"])})
-    package_id = _sha(_canonical({"kind": kind, "cases": listing, "view": docview.VERSION, "codebook": CODEBOOK}))[:24]
+    package_id = _sha(_canonical({"kind": kind, "cases": listing, "view": docview.VERSION, "codebook": codebook}))[:24]
     put("sealed/design.json", (json.dumps({"package_id": package_id, **design, "cases": cases}, ensure_ascii=False, indent=1)
                                + "\n").encode("utf-8"))
-    manifest = {"schema": PACKAGE_SCHEMA, "package_id": package_id, "kind": kind, "codebook": CODEBOOK, "view": docview.VERSION,
+    manifest = {"schema": PACKAGE_SCHEMA, "package_id": package_id, "kind": kind, "codebook": codebook, "view": docview.VERSION,
                 "created_at": _now(), "predictions": "none -- no extractor, gate or status ran to build this package", **meta,
                 "cases": listing, "case_listing_sha256": _sha(_canonical(listing)), "files": dict(sorted(files.items()))}
     (out_dir / "manifest.json").write_bytes((json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
@@ -177,6 +186,10 @@ class Package:
                 raise GoldError(f"{relative}: does not match the frozen package (changed or missing) -- nothing is served")
         self.package_id = self.manifest["package_id"]
         self.kind = self.manifest["kind"]
+        self.codebook = self.manifest["codebook"]
+        if self.codebook not in CODEBOOKS:
+            raise GoldError(f"{path}: codebook {self.codebook!r} is not known to this tool")
+        self.labels = CODEBOOKS[self.codebook]
         self.case_ids = [c["case_id"] for c in self.manifest["cases"]]
         self.cases = {cid: json.loads((self.directory / "cases" / cid / "case.json").read_text(encoding="utf-8")) for cid in self.case_ids}
 
@@ -219,7 +232,7 @@ def check_event(package: Package, event: Mapping[str, Any]) -> dict[str, Any]:
             raise GoldError(f"{case_id}: not a segment range: {first!r}..{last!r}")
         if p.get("digest") != _range_digest(case, first, last):
             raise GoldError(f"{case_id}: the range digest does not match the case's segments")
-        if p.get("label") not in LABELS + (None,):
+        if p.get("label") not in package.labels + (None,):
             raise GoldError(f"not a label: {p.get('label')!r}")
         clean = {"from": first, "to": last, "digest": p["digest"], "label": p.get("label")}
     elif kind == "span_add":
@@ -230,7 +243,7 @@ def check_event(package: Package, event: Mapping[str, Any]) -> dict[str, Any]:
             raise GoldError(f"{case_id}: segment {i}: the digest does not match")
         if not (isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(segs[i]["text"])):
             raise GoldError(f"{case_id}: segment {i}: not a span {start!r}..{end!r}")
-        if p.get("label") not in LABELS:
+        if p.get("label") not in package.labels:
             raise GoldError(f"not a label: {p.get('label')!r}")
         clean = {"span_id": str(uuid.uuid4()), "segment": i, "sha256": segs[i]["sha256"], "start": start, "end": end, "label": p["label"]}
     elif kind == "span_remove":
@@ -371,7 +384,7 @@ class Journal:
                 raise GoldError(f"{checked['case_id']}: not complete: {', '.join(s['open_items'])}")
             case = self.package.cases[checked["case_id"]]
             event = {"schema": EVENT_SCHEMA, "event_id": str(uuid.uuid4()), "seq": len(self.events) + 1, "at": _now(),
-                     "package_id": self.package.package_id, "package_kind": self.package.kind, "codebook": CODEBOOK,
+                     "package_id": self.package.package_id, "package_kind": self.package.kind, "codebook": self.package.codebook,
                      "case_id": checked["case_id"], "fetch_id": case["fetch_id"], "body_sha256": case["body_sha256"],
                      "view_sha256": case["view"]["sha256"], "mode": "practice" if self.package.kind == "PRACTICE" else "blind",
                      "kind": checked["kind"], "payload": checked["payload"]}
@@ -442,7 +455,7 @@ def freeze(package: Package, journal: Journal, out: Path, *, by: str, case_ids: 
                       "resolved": resolve(case, s), "source_state": s["source_state"], "outside_view": s["outside_view"],
                       "core": s["core"], "page_types": s["page_types"], "comment": s["comment"], "reopened": s["reopened"],
                       "first_at": s["first_at"], "finalized_at": s["finalized_at"], "modes": s["modes"]})
-    gold = {"schema": GOLD_SCHEMA, "codebook": CODEBOOK, "view": docview.VERSION, "package_id": package.package_id,
+    gold = {"schema": GOLD_SCHEMA, "codebook": package.codebook, "view": docview.VERSION, "package_id": package.package_id,
             "package_kind": package.kind, "case_listing_sha256": package.manifest["case_listing_sha256"], "frozen_at": _now(),
             "frozen_by": by, "events": len(journal.events), "events_sha256": _sha(log), "torn_lines_left_out": journal.torn,
             "scope": {"label": scope, "cases": len(chosen), "of": len(package.case_ids)}, "cases": cases}
@@ -551,8 +564,8 @@ def make_server(package: Package, *, host: str = "127.0.0.1", port: int = 0) -> 
                 return self._send(200, assets[path[1:]], types[path[1:]])
             if path == "/api/package":
                 return self._json(200, {"package_id": package.package_id, "kind": package.kind, "cases": package.case_ids,
-                                        "codebook": CODEBOOK, "view": docview.VERSION, "frozen": bool(package.frozen),
-                                        "vocabulary": {"labels": LABELS, "source_states": SOURCE_STATES, "outside_parts": OUTSIDE_PARTS,
+                                        "codebook": package.codebook, "view": docview.VERSION, "frozen": bool(package.frozen),
+                                        "vocabulary": {"labels": package.labels, "source_states": SOURCE_STATES, "outside_parts": OUTSIDE_PARTS,
                                                        "core": CORE_LABELS, "core_reasons": CORE_REASONS, "page_types": PAGE_TYPES},
                                         "torn_lines_left_out": journal.torn})
             if path == "/api/state":
@@ -589,5 +602,5 @@ def make_server(package: Package, *, host: str = "127.0.0.1", port: int = 0) -> 
 
 
 __all__ = ["Package", "Journal", "GoldError", "case_material", "write_package", "check_event", "fold", "open_items", "resolve",
-           "char_labels", "freeze", "load_gold", "make_server", "stated", "draw_per_outlet", "LABELS", "IMPLICIT", "SOURCE_STATES", "OUTSIDE_PARTS",
+           "char_labels", "freeze", "load_gold", "make_server", "stated", "draw_per_outlet", "LABELS", "CODEBOOKS", "CODEBOOK_1", "LABEL_TEXT_TYPE", "IMPLICIT", "SOURCE_STATES", "OUTSIDE_PARTS",
            "CORE_LABELS", "CORE_REASONS", "PAGE_TYPES", "KINDS", "CODEBOOK", "PACKAGE_SCHEMA", "GOLD_SCHEMA", "EVENT_SCHEMA"]

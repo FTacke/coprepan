@@ -38,6 +38,7 @@ from . import extraction_article as A
 from . import extraction_body as B
 from . import gold_review as G
 from . import survey_stats as SS
+from . import text_types as T
 
 RESULT_SCHEMA = "gold-body-result/v1"
 PREDICTIONS_SCHEMA = "gold-body-predictions/v1"
@@ -107,27 +108,55 @@ def align(view: list[str], blocks: list[str]) -> tuple[list[bool], int]:
     return covered, unaligned
 
 
-def case_metrics(case: Mapping[str, Any], gold_case: Mapping[str, Any], blocks: list[str]) -> dict[str, Any]:
+FOREIGN_LABELS = ("foreign", "embed", G.IMPLICIT)
+
+
+def case_metrics(case: Mapping[str, Any], gold_case: Mapping[str, Any], blocks: list[str],
+                 target: tuple[str, ...] = ("body",)) -> dict[str, Any]:
+    """One machine text population (``blocks``) against the gold labels ``target`` (CPD-0045: per text type). Included words
+    of another text type are **mixing** (a subheading, title, subtitle or caption in the BODY); of a foreign label
+    **foreign material**; both together the contamination. Field names keep ``body`` for the target, whatever it is."""
     labels = G.char_labels(case, gold_case["resolved"])
     tokens, token_labels = view_tokens(case, labels)
     covered, unaligned = align(tokens, blocks)
-    gold_body = sum(1 for lab in token_labels if lab == "body")
-    tp = sum(1 for lab, c in zip(token_labels, covered) if lab == "body" and c)
+    wanted = set(target)
+    gold_body = sum(1 for lab in token_labels if lab in wanted)
+    tp = sum(1 for lab, c in zip(token_labels, covered) if lab in wanted and c)
     runs, run, missed_span_words = 0, 0, 0
     for lab, c in [*zip(token_labels, covered), ("end", True)]:
-        if lab == "body" and not c:                   # a maximal run of consecutive missed BODY tokens; any other token ends it
+        if lab in wanted and not c:                   # a maximal run of consecutive missed target tokens; any other token ends it
             run += 1
             continue
         if run >= MIN_MISSED_RUN:
             runs += 1
             missed_span_words += run
         run = 0
-    included = Counter(lab for lab, c in zip(token_labels, covered) if c and lab != "body")
-    contamination = sum(included[k] for k in CONTAMINATION)
+    included = Counter(lab for lab, c in zip(token_labels, covered) if c and lab not in wanted)
+    foreign = sum(included[k] for k in FOREIGN_LABELS)
+    mixing = sum(n for k, n in included.items() if k in G.LABEL_TEXT_TYPE and G.LABEL_TEXT_TYPE[k] not in
+                 {G.LABEL_TEXT_TYPE.get(t, t) for t in wanted})
     return {"gold_body_words": gold_body, "included_body_words": tp, "missed_body_words": gold_body - tp,
             "missed_spans": runs, "missed_span_words": missed_span_words, "included_by_label": dict(included),
-            "contamination_words": contamination, "unsure_included_words": included.get("unsure", 0),
+            "foreign_words": foreign, "mixing_words": mixing, "contamination_words": foreign + mixing,
+            "unsure_included_words": included.get("unsure", 0),
             "unaligned_machine_words": unaligned, "machine_words": sum(len(_TOKEN.findall(b)) for b in blocks)}
+
+
+def gold_labels_for(text_type: str, codebook: str) -> tuple[str, ...]:
+    """The gold labels that stand for a text type under a codebook (v1 has no subheading: its ``body`` holds them)."""
+    if codebook == G.CODEBOOK_1:
+        return {"body": ("body",), "subtitle": ("standfirst",)}.get(text_type, (text_type,))
+    return (text_type,)
+
+
+def machine_population(entry: Mapping[str, Any], text_type: str, codebook: str) -> list[str]:
+    """The machine texts compared with a text type's gold (under v1, BODY and subheadings together, as v1 gold has them)."""
+    units = entry.get("units") or {}
+    if codebook == G.CODEBOOK_1 and text_type == "body":
+        return list(entry.get("body_blocks", []))
+    if not units and text_type == "body":
+        return list(entry.get("body_blocks", []))
+    return list(units.get(text_type, []))
 
 
 # --- predictions (after the freeze) ----------------------------------------------------------------------------------------
@@ -147,8 +176,11 @@ def predict_page(page: Mapping[str, Any], body: bytes) -> dict[str, Any]:
             blocks = [b["text"] for b in x.record["blocks"] if b["role"] == E.ROLE_BODY]
             f = Q.features(x.record, http_status=page.get("status"), html=html)
             decision = Q.assess(f, url=page["url"], ruleset=system["quality"])
+            typed = T.units(x.record)
+            by_index = {b["index"]: b["text"] for b in x.record["blocks"]}
             entry.update({"body_blocks": blocks, "body_text_sha256": x.body_text_sha256, "core": decision["decision"],
-                          "core_reasons": decision["reasons"]})
+                          "core_reasons": decision["reasons"], "text_types": T.VERSION,
+                          "units": {t: [by_index[u["block_index"]] for u in typed["units"] if u["text_type"] == t] for t in T.TEXT_TYPES}})
             if system["status"]:
                 entry["body_quality"] = BQ.assess(x.record, html=html, version=system["status"])["state"]
         else:
@@ -160,10 +192,15 @@ def predict_page(page: Mapping[str, Any], body: bytes) -> dict[str, Any]:
 # --- scoring -------------------------------------------------------------------------------------------------------------
 
 
-def score(package: G.Package, gold: Mapping[str, Any], predictions: Mapping[str, Any]) -> dict[str, Any]:
-    """The result: per case and per system the metrics; for the probability component the design-based estimates."""
-    if predictions.get("gold_sha256") != package.frozen["gold_sha256"]:
-        raise G.GoldError("the predictions were not made against this frozen gold")
+def score(package: G.Package, gold: Mapping[str, Any], predictions: Mapping[str, Any], *,
+          reference_sha256: str | None = None) -> dict[str, Any]:
+    """The result: per case and per system the metrics (BODY first, every other text type beside it); for the probability
+    component the design-based estimates. ``gold`` is a frozen human gold (``gold-body/v1``) or a sealed agent reference
+    (``agent-reference-body/v1``, CPD-0045) -- the predictions must name the reference they were made against."""
+    expected = reference_sha256 or package.frozen["gold_sha256"]
+    if predictions.get("gold_sha256") != expected:
+        raise G.GoldError("the predictions were not made against this frozen reference")
+    codebook = gold.get("codebook", G.CODEBOOK_1)
     design = {c["case_id"]: c for c in package.design()["cases"]}
     rows = []
     for gc in gold["cases"]:
@@ -173,14 +210,17 @@ def score(package: G.Package, gold: Mapping[str, Any], predictions: Mapping[str,
         row = {"case_id": cid, "outlet_id": case["outlet_id"], "country_id": case["country_id"], "design": design[cid],
                "gold": {"core": gc["core"]["value"], "source_state": gc["source_state"]}, "systems": {}}
         for name in SYSTEMS:
-            m = case_metrics(case, gc, pred[name]["body_blocks"])
+            m = case_metrics(case, gc, machine_population(pred[name], "body", codebook), target=gold_labels_for("body", codebook))
+            m["types"] = {t: case_metrics(case, gc, machine_population(pred[name], t, codebook), target=gold_labels_for(t, codebook))
+                          for t in T.TEXT_TYPES if t != "body" and (codebook != G.CODEBOOK_1 or t != "subheading")}
             m["core"] = pred[name]["core"]
             m["core_reasons"] = pred[name]["core_reasons"]
             row["systems"][name] = m
         rows.append(row)
     probability = [r for r in rows if r["design"].get("component") == "probability"]
     _realised_design(probability)
-    out = {"schema": RESULT_SCHEMA, "package_id": package.package_id, "gold_sha256": package.frozen["gold_sha256"],
+    out = {"schema": RESULT_SCHEMA, "package_id": package.package_id, "gold_sha256": expected,
+           "reference_kind": gold.get("schema"), "codebook": codebook,
            "predictions_sha256": predictions.get("sha256"), "systems": {k: {"extractor": v["extractor"].stage_version,
                                                                             "quality": v["quality"], "status": v["status"]}
                                                                         for k, v in SYSTEMS.items()},
@@ -233,8 +273,11 @@ def _counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         for r in rows:
             m, g = r["systems"][name], r["gold"]["core"]
             for k in ("gold_body_words", "included_body_words", "missed_body_words", "missed_span_words", "contamination_words",
-                      "unsure_included_words", "unaligned_machine_words"):
+                      "foreign_words", "mixing_words", "unsure_included_words", "unaligned_machine_words"):
                 c[k] += m[k]
+            for t, tm in m.get("types", {}).items():
+                for k in ("gold_body_words", "included_body_words", "contamination_words"):
+                    c[f"{t}.{k.replace('body_', '')}"] += tm[k]
             c["cases_with_missed_span"] += int(m["missed_spans"] > 0)
             c["cases_with_contamination"] += int(m["contamination_words"] > 0)
             if g == "unsure":

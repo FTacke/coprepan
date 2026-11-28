@@ -59,6 +59,33 @@ def _url_key(url: str) -> str:
     return hashlib.sha256(url.strip().encode("utf-8")).hexdigest()[:16]
 
 
+def prepare_diagnostic(arguments) -> int:
+    """A ``DIAGNOSTIC`` package of named development pages (CPD-0045: the agent-reference trial, error diagnosis). Never a
+    holdout: every fetch id must belong to the development population."""
+    wanted = [line.strip() for line in arguments.fetch_ids.read_text(encoding="utf-8").splitlines() if line.strip()]
+    development = json.loads((REPOSITORY / "docs" / "intake" / "validation" / "development_population_2026-11-16.json").read_text(encoding="utf-8"))
+    outside = set(wanted) - set(development["fetch_ids"])
+    if outside:
+        raise G.GoldError(f"{len(outside)} fetch id(s) are not development pages -- a diagnostic package holds development pages only")
+    country = _country()
+    materials, cases = {}, []
+    order = {fid: k for k, fid in enumerate(wanted, 1)}
+    for page, body in S3.stored_pages(arguments):
+        k = order.get(page["fetch_id"])
+        if k is None:
+            continue
+        cid = f"D{k:02d}"
+        materials[page["fetch_id"]] = G.case_material(cid, page, _decoded(page, body), country_id=country.get(page["outlet_id"], "unknown"))
+        cases.append({"case_id": cid, "fetch_id": page["fetch_id"], "component": "diagnostic"})
+    if len(cases) != len(wanted):
+        raise G.GoldError(f"{len(wanted) - len(cases)} fetch id(s) not found among the stored pages")
+    manifest = G.write_package(arguments.out_dir, kind="DIAGNOSTIC", cases=cases, materials=materials,
+                               design={"design": "named development pages", "fetch_ids": wanted},
+                               meta={"label": arguments.label}, repository=REPOSITORY)
+    print(json.dumps({"package_id": manifest["package_id"], "kind": "DIAGNOSTIC", "cases": len(cases), "out": str(arguments.out_dir)}))
+    return 0
+
+
 def prepare_practice(arguments) -> int:
     used = set()
     for relative in CONTROL_MANIFESTS:
@@ -283,6 +310,13 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--n", type=int, default=5)
     p.add_argument("--seed", type=int, default=7)
+    p = sub.add_parser("prepare-diagnostic")
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--runtime", type=Path)
+    src.add_argument("--page-cache", type=Path)
+    p.add_argument("--fetch-ids", type=Path, required=True)
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--label", default="diagnostic package of development pages")
     p = sub.add_parser("prepare-holdout")
     p.add_argument("--runtime", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, required=True)
@@ -321,7 +355,7 @@ def main(argv=None) -> int:
     p.add_argument("--predictions", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args(argv)
-    commands = {"prepare-practice": prepare_practice, "prepare-holdout": prepare_holdout,
+    commands = {"prepare-practice": prepare_practice, "prepare-diagnostic": prepare_diagnostic, "prepare-holdout": prepare_holdout,
                 "development-population": development_population, "serve": serve, "status": status,
                 "snapshot": snapshot, "freeze": freeze, "predict": predict, "score": score}
     try:

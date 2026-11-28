@@ -1,14 +1,15 @@
-// CO.PRE.PAN gold review client (CPD-0044, codebook gold-body-codebook/1). The text view is docview/1 -- model-independent; no
-// machine output exists in a gold package. Every text is set with textContent. Every answer goes to the local server at once and
-// is stored there as an event; the client keeps no judgment of its own.
+// CO.PRE.PAN gold review client (CPD-0044/0045; the labels come from the package's codebook). The text view is docview/1 --
+// model-independent; no machine output exists in a gold package. Every text is set with textContent. Every answer goes to the
+// local server at once and is stored there as an event; the client keeps no judgment of its own.
 "use strict";
 
-const LABELS = [
-  ["body", "B", "Artikeltext"], ["title", "T", "Titel"], ["standfirst", "V", "Vorspann"], ["caption", "C", "Bildunterschrift"],
-  ["embed", "E", "Einbettung"], ["foreign", "F", "fremd"], ["unsure", "U", "unsicher"],
-];
-const KEY_LABEL = Object.fromEntries(LABELS.map(([v, k]) => [k.toLowerCase(), v]));
-const LABEL_NAME = Object.fromEntries(LABELS.map(([v, , n]) => [v, n]));
+const LABEL_INFO = {
+  body: ["B", "Artikeltext"], subheading: ["H", "Zwischenüberschrift"], title: ["T", "Titel"], subtitle: ["V", "Untertitel / Vorspann"],
+  standfirst: ["V", "Vorspann"], caption: ["C", "Bildunterschrift"], embed: ["E", "Einbettung"], foreign: ["F", "fremd"], unsure: ["U", "unsicher"],
+};
+let LABELS = [];          // [value, key, name] of the package's codebook, set at start
+let KEY_LABEL = {};
+let LABEL_NAME = {};
 const SOURCE = { complete: "vollständig sichtbar", truncated: "abgeschnitten (Paywall / Teaser)",
   not_visible: "nicht sichtbar (nur in Skripten oder Daten)", not_an_article_page: "keine Artikelseite", not_assessable: "nicht beurteilbar" };
 const OUTSIDE = { beginning: "Anfang", middle: "Mitte", end: "Ende" };
@@ -423,6 +424,9 @@ function onKey(ev) {
 
 async function start() {
   S.pkg = await api("/api/package");
+  LABELS = S.pkg.vocabulary.labels.map((v) => [v, (LABEL_INFO[v] || ["", v])[0], (LABEL_INFO[v] || ["", v])[1]]);
+  KEY_LABEL = Object.fromEntries(LABELS.filter(([, k]) => k).map(([v, k]) => [k.toLowerCase(), v]));
+  LABEL_NAME = Object.fromEntries(LABELS.map(([v, , n]) => [v, n]));
   S.state = await api("/api/state");
   $("kind").textContent = { HOLDOUT: "Validierung", PRACTICE: "ÜBUNG – kein Gold", DIAGNOSTIC: "Diagnose – nicht unabhängig" }[S.pkg.kind] || S.pkg.kind;
   $("kind").className = "kind " + S.pkg.kind;
