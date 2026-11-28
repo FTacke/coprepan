@@ -1,0 +1,80 @@
+{
+  "fetch_records": 116,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 13,
+  "pending_pack_and_index_bytes": 5580982,
+  "received_body_bytes": 5574012,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 20.093333,
+    "median": 9.865713,
+    "n": 116,
+    "p90": 10.032752
+  },
+  "requests": {
+    "by_outlet": {
+      "ar_la_nacion": {
+        "item": 6,
+        "other": 7
+      },
+      "cl_la_discusion": {
+        "item": 6,
+        "other": 2
+      },
+      "co_elcolombiano": {
+        "item": 6,
+        "other": 3
+      },
+      "cu_havanatimes": {
+        "item": 6,
+        "other": 7
+      },
+      "ec_el_comercio": {
+        "item": 0,
+        "other": 1
+      },
+      "es_el_correo": {
+        "item": 6,
+        "other": 3
+      },
+      "gt_lahora": {
+        "item": 6,
+        "other": 2
+      },
+      "hn_hondudiario": {
+        "item": 6,
+        "other": 7
+      },
+      "pa_critica": {
+        "item": 6,
+        "other": 4
+      },
+      "pa_panama_america": {
+        "item": 6,
+        "other": 2
+      },
+      "pe_la_republica": {
+        "item": 6,
+        "other": 3
+      },
+      "py_noticias_cde": {
+        "item": 6,
+        "other": 3
+      },
+      "uy_ladiaria": {
+        "item": 6,
+        "other": 6
+      }
+    },
+    "item": 72,
+    "other": 50,
+    "total": 122
+  },
+  "response_classes": {
+    "200": 115,
+    "failed:connection_error": 1
+  },
+  "run_id": "acq1-20261128T153515527962Z-1ad48db9ea9a",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
