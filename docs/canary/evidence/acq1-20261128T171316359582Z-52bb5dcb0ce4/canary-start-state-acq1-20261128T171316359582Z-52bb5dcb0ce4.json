@@ -1,0 +1,88 @@
+{
+  "approved_baseline_sha256": "0a1c9edcbd1bf86b592f5925de69014c72b72bfd50362faf23fb44c51a079d40",
+  "at": "2026-11-28T17:13:16.359582Z",
+  "budget": {
+    "channels_per_outlet": 3,
+    "discovery_max_bytes": 4194304,
+    "discovery_max_candidates": 200,
+    "discovery_max_depth": 2,
+    "discovery_max_documents": 4,
+    "expansion_requests_reserved_per_outlet": 3,
+    "item_requests_per_outlet": 6,
+    "item_requests_total": 78,
+    "other_requests_per_outlet": 8,
+    "outlets": 13
+  },
+  "crawler_identity": {
+    "operator": {
+      "contact_email": "felix.tacke@uni-marburg.de",
+      "contact_url": "https://coprepan.hispanistica.com/crawler/",
+      "crawler_name": "PanhispanicMediaResearchBot",
+      "organisation": "Marburg University"
+    },
+    "schema": "coprepan-crawler-identity/v1",
+    "scope": "external",
+    "software": {
+      "fetcher": "http-fetcher/1",
+      "name": "coprepan",
+      "version": "0.3.0"
+    },
+    "user_agent": "PanhispanicMediaResearchBot/0.3.0 (+https://coprepan.hispanistica.com/crawler/; felix.tacke@uni-marburg.de)"
+  },
+  "crawler_page": {
+    "crawler_page_sha256": "391d83160862efa92b492a4792ac76878333fe455ff56ad25fbc1e9554571dc7",
+    "public_check_utc": "2026-10-08T14:12:42Z",
+    "receipt": "DEPLOY_RECEIPT_2026-10-08b.json",
+    "receipt_sha256": "408e22626baeca3847628aa51de7b08fc63aff8d54a6268d0c979ccc267a8385",
+    "site_url": "https://coprepan.hispanistica.com/"
+  },
+  "driver": "canary-driver/8",
+  "hard_item_request_ceiling": 100,
+  "head": "afcfe2fef8cd386bb980dacb9866a2252244904f",
+  "operator_authorization": {
+    "authorization_id": "DOA-2026-11-28-2",
+    "authorization_sha256": "e8ed95c4f3881c88f07fc269c9c15457b2b3ef7fa11df544cb45a51c2c55b7d0",
+    "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+    "issued_to": "Claude Code agent (Claude Opus 5.5), agent session of 2026-11-28 in this repository",
+    "mode": "DELEGATED_OPERATOR_AUTHORIZATION",
+    "preservation": "deferred_local",
+    "record": "config/operator_authorizations/2026-11-28_holdout-acquisition-2.json",
+    "wave": "hr-6"
+  },
+  "origin_main_as_last_fetched": "afcfe2fef8cd386bb980dacb9866a2252244904f",
+  "outlets": [
+    "ar_rio_negro",
+    "cl_the_clinic",
+    "co_semana",
+    "do_diario_libre",
+    "ec_el_universo",
+    "es_eldiario_es",
+    "gt_publinews",
+    "mx_el_universal",
+    "pa_el_siglo",
+    "pe_diario_uno",
+    "pr_metro_puerto_rico",
+    "sv_diario_co_latino",
+    "ve_correo_del_caroni"
+  ],
+  "pinned_commit": "7a097ddfc4e9703a6e0e4099179349eb80a56e4e",
+  "policy_file_sha256": "dbf2555bbefbaf22cc2a5b6f8465f8a7e5cb05b992e5d691fba739f995a2ae76",
+  "policy_version": "canary/2026-10-10.1",
+  "preflight": "READY",
+  "preservation_target": {
+    "mode": "deferred_local",
+    "target_id": null
+  },
+  "research_tdm": {
+    "decided_in": "CPD-0017",
+    "research_tdm_policy_sha256": "df3d48c3a1587c4909835c818733275396389fe7fbc97c36d4775e6ecc7c63ae",
+    "research_tdm_policy_version": "SCIENTIFIC_TDM_POLICY_V1",
+    "robots_decision_semantics": "robots-decision/3",
+    "robots_mode": "research_tdm_override"
+  },
+  "run_id": "acq1-20261128T171316359582Z-52bb5dcb0ce4",
+  "schema": "coprepan-canary-start-state/v1",
+  "spool_pending_records": 0,
+  "tests_passed": 2225,
+  "working_tree_clean": true
+}

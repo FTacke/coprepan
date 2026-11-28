@@ -1,0 +1,81 @@
+{
+  "fetch_records": 122,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 13,
+  "pending_pack_and_index_bytes": 8483243,
+  "received_body_bytes": 10975075,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 40.258046,
+    "median": 9.827049,
+    "n": 122,
+    "p90": 19.911562
+  },
+  "requests": {
+    "by_outlet": {
+      "ar_rio_negro": {
+        "item": 6,
+        "other": 3
+      },
+      "cl_the_clinic": {
+        "item": 1,
+        "other": 2
+      },
+      "co_semana": {
+        "item": 6,
+        "other": 7
+      },
+      "do_diario_libre": {
+        "item": 6,
+        "other": 7
+      },
+      "ec_el_universo": {
+        "item": 6,
+        "other": 4
+      },
+      "es_eldiario_es": {
+        "item": 6,
+        "other": 2
+      },
+      "gt_publinews": {
+        "item": 6,
+        "other": 6
+      },
+      "mx_el_universal": {
+        "item": 6,
+        "other": 5
+      },
+      "pa_el_siglo": {
+        "item": 6,
+        "other": 7
+      },
+      "pe_diario_uno": {
+        "item": 6,
+        "other": 2
+      },
+      "pr_metro_puerto_rico": {
+        "item": 6,
+        "other": 7
+      },
+      "sv_diario_co_latino": {
+        "item": 6,
+        "other": 3
+      },
+      "ve_correo_del_caroni": {
+        "item": 6,
+        "other": 3
+      }
+    },
+    "item": 73,
+    "other": 58,
+    "total": 131
+  },
+  "response_classes": {
+    "200": 119,
+    "403": 1,
+    "failed:body_limit_exceeded": 2
+  },
+  "run_id": "acq1-20261128T171316359582Z-52bb5dcb0ce4",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
