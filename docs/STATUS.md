@@ -123,6 +123,17 @@ plan and the codebook are proposed; the **acquisition is `BLOCKED`** -- it needs
 A practice package (5 cases) is in the runtime workspace. Report:
 [`2026-11-16 independent validation`](agent-runs/2026-11-16_coprepan-independent-validation-design.md).
 
+**Since the qualification close of 2026-11-28 (evening)** (CPD-0046, CPD-0047): the reference gate passed and was accepted by
+the operator; the final reference (two expert corrections) was sealed before any prediction. **Independent extraction
+qualification (156 holdout cases, 78 outlets, outlet-equal):** candidate `article_html/0.4.2` + `content-quality/4` — BODY
+recall 97.2 % [94.7, 99.8], precision 97.0 % [95.8, 98.2]; baseline 94.8 % / 95.4 %; contamination share −1.6 points
+[−2.2, −1.0]; paired 60 better, 1 worse. Title/subtitle recall ~85 %; **subheading 32 %, caption 50 % (not qualified as
+populations)**; CORE false rejects 0 of 119, false accepts 8 of 127 (6.3 %, mostly paid teasers). **Qualified for BODY; nothing
+activated** (adoption is the operator's decision). Contract `crosscorpus-release/v1` draft **revision 3 taken over locally**
+(127 cases, 23 typed vectors, 30 patterns; pin `DRAFT`, joint adoption pending, CPD-0047). Backup of the primary **deferred
+since 16 November** (CO.RA.PAN advisory `SHARE_SLOW`); 190 packs `PRESERVATION_PENDING`, single copy. Report:
+[`2026-11-28 qualification close`](agent-runs/2026-11-28_coprepan-qualification-close-and-production-readiness.md).
+
 **Since the holdout-qualification run of 2026-11-28** (CPD-0046): plan v2 and codebook v2 are **accepted** (with the operator's
 precisions: credits are metadata, `text-types/2`; the paywall rule Q2) and **frozen** before any holdout request
 ([freeze record](intake/validation/HOLDOUT_FREEZE_2026-11-28.json)). The commissioned holdout acquisition ran (DOA-2026-11-28-2,
