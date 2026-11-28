@@ -1,0 +1,3087 @@
+{
+ "schema": "coprepan-holdout-qualification-breakdown/v1",
+ "decision": "CPD-0046",
+ "result_sha256": "cbfcda6f7d06c78de55ee0c410752d8709959074be763fe9e93447f5eeed29ff",
+ "note": "descriptive; the primary estimates are those of the score result. Recall = included / reference words of the type; precision = included / (included + words of other labels the machine put into the type)",
+ "text_types": {
+  "outlets": {
+   "title": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.862452,
+      "se": 0.011731,
+      "interval": [
+       0.8395,
+       0.8854
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.880729,
+      "se": 0.011131,
+      "interval": [
+       0.8589,
+       0.9025
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.862452,
+      "se": 0.011731,
+      "interval": [
+       0.8395,
+       0.8854
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.880729,
+      "se": 0.011131,
+      "interval": [
+       0.8589,
+       0.9025
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.862452,
+      "se": 0.011731,
+      "interval": [
+       0.8395,
+       0.8854
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.880729,
+      "se": 0.011131,
+      "interval": [
+       0.8589,
+       0.9025
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    }
+   },
+   "subtitle": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.841701,
+      "se": 0.014588,
+      "interval": [
+       0.8131,
+       0.8703
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.922861,
+      "se": 0.0197,
+      "interval": [
+       0.8842,
+       0.9615
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.841701,
+      "se": 0.014588,
+      "interval": [
+       0.8131,
+       0.8703
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.922861,
+      "se": 0.0197,
+      "interval": [
+       0.8842,
+       0.9615
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.841701,
+      "se": 0.014588,
+      "interval": [
+       0.8131,
+       0.8703
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.922861,
+      "se": 0.0197,
+      "interval": [
+       0.8842,
+       0.9615
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    }
+   },
+   "subheading": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.318641,
+      "se": 0.113258,
+      "interval": [
+       0.0816,
+       0.5557
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.797138,
+      "se": 0.058665,
+      "interval": [
+       0.6739,
+       0.9204
+      ],
+      "n": 62
+     },
+     "cases_with_reference_words": 73
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.318641,
+      "se": 0.113258,
+      "interval": [
+       0.0816,
+       0.5557
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.752782,
+      "se": 0.053763,
+      "interval": [
+       0.641,
+       0.8646
+      ],
+      "n": 68
+     },
+     "cases_with_reference_words": 73
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.318641,
+      "se": 0.113258,
+      "interval": [
+       0.0816,
+       0.5557
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.797138,
+      "se": 0.058665,
+      "interval": [
+       0.6739,
+       0.9204
+      ],
+      "n": 62
+     },
+     "cases_with_reference_words": 73
+    }
+   },
+   "caption": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.501677,
+      "se": 0.03824,
+      "interval": [
+       0.4267,
+       0.5766
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.799145,
+      "se": 0.035275,
+      "interval": [
+       0.7253,
+       0.873
+      ],
+      "n": 56
+     },
+     "cases_with_reference_words": 87
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.507378,
+      "se": 0.038329,
+      "interval": [
+       0.4323,
+       0.5825
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.81961,
+      "se": 0.032605,
+      "interval": [
+       0.7514,
+       0.8879
+      ],
+      "n": 54
+     },
+     "cases_with_reference_words": 87
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.501677,
+      "se": 0.03824,
+      "interval": [
+       0.4267,
+       0.5766
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.799145,
+      "se": 0.035275,
+      "interval": [
+       0.7253,
+       0.873
+      ],
+      "n": 56
+     },
+     "cases_with_reference_words": 87
+    }
+   }
+  },
+  "documents": {
+   "title": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.858362,
+      "se": 0.012023,
+      "interval": [
+       0.8348,
+       0.8819
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.877105,
+      "se": 0.011421,
+      "interval": [
+       0.8547,
+       0.8995
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.858362,
+      "se": 0.012023,
+      "interval": [
+       0.8348,
+       0.8819
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.877105,
+      "se": 0.011421,
+      "interval": [
+       0.8547,
+       0.8995
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.858362,
+      "se": 0.012023,
+      "interval": [
+       0.8348,
+       0.8819
+      ],
+      "n": 149
+     },
+     "precision": {
+      "estimate": 0.877105,
+      "se": 0.011421,
+      "interval": [
+       0.8547,
+       0.8995
+      ],
+      "n": 146
+     },
+     "cases_with_reference_words": 149
+    }
+   },
+   "subtitle": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.839272,
+      "se": 0.014549,
+      "interval": [
+       0.8108,
+       0.8678
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.920849,
+      "se": 0.020194,
+      "interval": [
+       0.8813,
+       0.9604
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.839272,
+      "se": 0.014549,
+      "interval": [
+       0.8108,
+       0.8678
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.920849,
+      "se": 0.020194,
+      "interval": [
+       0.8813,
+       0.9604
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.839272,
+      "se": 0.014549,
+      "interval": [
+       0.8108,
+       0.8678
+      ],
+      "n": 105
+     },
+     "precision": {
+      "estimate": 0.920849,
+      "se": 0.020194,
+      "interval": [
+       0.8813,
+       0.9604
+      ],
+      "n": 99
+     },
+     "cases_with_reference_words": 105
+    }
+   },
+   "subheading": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.324589,
+      "se": 0.117655,
+      "interval": [
+       0.0783,
+       0.5708
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.79671,
+      "se": 0.058771,
+      "interval": [
+       0.6732,
+       0.9202
+      ],
+      "n": 62
+     },
+     "cases_with_reference_words": 73
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.324589,
+      "se": 0.117655,
+      "interval": [
+       0.0783,
+       0.5708
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.75229,
+      "se": 0.053853,
+      "interval": [
+       0.6403,
+       0.8643
+      ],
+      "n": 68
+     },
+     "cases_with_reference_words": 73
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.324589,
+      "se": 0.117655,
+      "interval": [
+       0.0783,
+       0.5708
+      ],
+      "n": 73
+     },
+     "precision": {
+      "estimate": 0.79671,
+      "se": 0.058771,
+      "interval": [
+       0.6732,
+       0.9202
+      ],
+      "n": 62
+     },
+     "cases_with_reference_words": 73
+    }
+   },
+   "caption": {
+    "candidate": {
+     "recall": {
+      "estimate": 0.498647,
+      "se": 0.03928,
+      "interval": [
+       0.4217,
+       0.5756
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.798856,
+      "se": 0.033536,
+      "interval": [
+       0.7287,
+       0.869
+      ],
+      "n": 56
+     },
+     "cases_with_reference_words": 87
+    },
+    "baseline": {
+     "recall": {
+      "estimate": 0.500259,
+      "se": 0.039304,
+      "interval": [
+       0.4232,
+       0.5773
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.818816,
+      "se": 0.029822,
+      "interval": [
+       0.7564,
+       0.8812
+      ],
+      "n": 54
+     },
+     "cases_with_reference_words": 87
+    },
+    "predecessor": {
+     "recall": {
+      "estimate": 0.498647,
+      "se": 0.03928,
+      "interval": [
+       0.4217,
+       0.5756
+      ],
+      "n": 87
+     },
+     "precision": {
+      "estimate": 0.798856,
+      "se": 0.033536,
+      "interval": [
+       0.7287,
+       0.869
+      ],
+      "n": 56
+     },
+     "cases_with_reference_words": 87
+    }
+   }
+  }
+ },
+ "body_mixing_share": {
+  "outlets": {
+   "candidate": {
+    "estimate": 0.015443,
+    "se": 0.005297,
+    "interval": [
+     0.0051,
+     0.0258
+    ],
+    "n": 152
+   },
+   "baseline": {
+    "estimate": 0.015814,
+    "se": 0.00535,
+    "interval": [
+     0.0053,
+     0.0263
+    ],
+    "n": 153
+   },
+   "predecessor": {
+    "estimate": 0.015476,
+    "se": 0.005309,
+    "interval": [
+     0.0051,
+     0.0259
+    ],
+    "n": 152
+   }
+  },
+  "documents": {
+   "candidate": {
+    "estimate": 0.015075,
+    "se": 0.004925,
+    "interval": [
+     0.0054,
+     0.0247
+    ],
+    "n": 152
+   },
+   "baseline": {
+    "estimate": 0.01547,
+    "se": 0.004981,
+    "interval": [
+     0.0057,
+     0.0252
+    ],
+    "n": 153
+   },
+   "predecessor": {
+    "estimate": 0.015108,
+    "se": 0.004936,
+    "interval": [
+     0.0054,
+     0.0248
+    ],
+    "n": 152
+   }
+  }
+ },
+ "body_foreign_share": {
+  "outlets": {
+   "candidate": {
+    "estimate": 0.014695,
+    "se": 0.002981,
+    "interval": [
+     0.0089,
+     0.0205
+    ],
+    "n": 152
+   },
+   "baseline": {
+    "estimate": 0.030327,
+    "se": 0.004417,
+    "interval": [
+     0.0217,
+     0.039
+    ],
+    "n": 153
+   },
+   "predecessor": {
+    "estimate": 0.014726,
+    "se": 0.002987,
+    "interval": [
+     0.0089,
+     0.0206
+    ],
+    "n": 152
+   }
+  },
+  "documents": {
+   "candidate": {
+    "estimate": 0.015015,
+    "se": 0.003042,
+    "interval": [
+     0.0091,
+     0.021
+    ],
+    "n": 152
+   },
+   "baseline": {
+    "estimate": 0.030923,
+    "se": 0.004502,
+    "interval": [
+     0.0221,
+     0.0397
+    ],
+    "n": 153
+   },
+   "predecessor": {
+    "estimate": 0.015048,
+    "se": 0.003048,
+    "interval": [
+     0.0091,
+     0.021
+    ],
+    "n": 152
+   }
+  }
+ },
+ "outlets": {
+  "ar_clarin": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ar_el_tribuno": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9951,
+    "missed_words": 0,
+    "contamination_words": 7,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9951,
+    "missed_words": 0,
+    "contamination_words": 7,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9951,
+    "missed_words": 0,
+    "contamination_words": 7,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ar_infobae": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9626,
+    "missed_words": 0,
+    "contamination_words": 53,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ar_la_nacion": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9976,
+    "missed_words": 0,
+    "contamination_words": 3,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.0798,
+    "precision": 0.9515,
+    "missed_words": 1130,
+    "contamination_words": 5,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9976,
+    "missed_words": 0,
+    "contamination_words": 3,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ar_perfil": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 3,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 3,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 3,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "ar_rio_negro": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9976,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "bo_el_deber": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9844,
+    "missed_words": 0,
+    "contamination_words": 37,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9553,
+    "missed_words": 0,
+    "contamination_words": 109,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9844,
+    "missed_words": 0,
+    "contamination_words": 37,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "bo_opinion": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9781,
+    "missed_words": 0,
+    "contamination_words": 13,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9781,
+    "missed_words": 0,
+    "contamination_words": 13,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9781,
+    "missed_words": 0,
+    "contamination_words": 13,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cl_cooperativa": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cl_la_discusion": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cl_la_tercera": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.9415,
+    "precision": 1.0,
+    "missed_words": 62,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.9415,
+    "precision": 0.9451,
+    "missed_words": 62,
+    "contamination_words": 58,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.9415,
+    "precision": 1.0,
+    "missed_words": 62,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "co_diario_del_huila": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "co_el_espectador": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.961,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.8103,
+    "missed_words": 0,
+    "contamination_words": 196,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.961,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "co_el_nuevo_siglo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.6961,
+    "precision": 0.6353,
+    "missed_words": 162,
+    "contamination_words": 213,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.5741,
+    "precision": 0.5896,
+    "missed_words": 227,
+    "contamination_words": 213,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.6961,
+    "precision": 0.6353,
+    "missed_words": 162,
+    "contamination_words": 213,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "co_elcolombiano": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "co_elpais": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.924,
+    "missed_words": 0,
+    "contamination_words": 80,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "co_semana": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9655,
+    "missed_words": 0,
+    "contamination_words": 4,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cr_diario_extra": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9743,
+    "missed_words": 0,
+    "contamination_words": 16,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9743,
+    "missed_words": 0,
+    "contamination_words": 16,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9743,
+    "missed_words": 0,
+    "contamination_words": 16,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cr_la_nacion": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.9376,
+    "precision": 0.8418,
+    "missed_words": 51,
+    "contamination_words": 144,
+    "core_false_accepts": 2,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.9376,
+    "precision": 0.8418,
+    "missed_words": 51,
+    "contamination_words": 144,
+    "core_false_accepts": 2,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.9376,
+    "precision": 0.8418,
+    "missed_words": 51,
+    "contamination_words": 144,
+    "core_false_accepts": 2,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "cu_14ymedio": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.921,
+    "missed_words": 0,
+    "contamination_words": 92,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.921,
+    "missed_words": 0,
+    "contamination_words": 92,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.921,
+    "missed_words": 0,
+    "contamination_words": 92,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cu_havanatimes": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.976,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9711,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.976,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "cu_trabajadores": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.7526,
+    "precision": 0.9946,
+    "missed_words": 242,
+    "contamination_words": 4,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9939,
+    "missed_words": 0,
+    "contamination_words": 6,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.7526,
+    "precision": 0.9946,
+    "missed_words": 242,
+    "contamination_words": 4,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "do_diario_libre": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9663,
+    "missed_words": 0,
+    "contamination_words": 36,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "do_el_nacional": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9762,
+    "missed_words": 0,
+    "contamination_words": 16,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "do_hoy": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9842,
+    "missed_words": 0,
+    "contamination_words": 18,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9713,
+    "missed_words": 0,
+    "contamination_words": 33,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9842,
+    "missed_words": 0,
+    "contamination_words": 18,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "do_listin_diario": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ec_el_mercurio": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9977,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ec_el_universo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.988,
+    "missed_words": 0,
+    "contamination_words": 6,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ec_la_republica_ec": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9792,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9792,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9792,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ec_primicias": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.7966,
+    "missed_words": 0,
+    "contamination_words": 107,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.7966,
+    "missed_words": 0,
+    "contamination_words": 107,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.7966,
+    "missed_words": 0,
+    "contamination_words": 107,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "es_abc": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.8014,
+    "precision": 0.9918,
+    "missed_words": 570,
+    "contamination_words": 19,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.5331,
+    "precision": 0.9865,
+    "missed_words": 1340,
+    "contamination_words": 21,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.7394,
+    "precision": 0.9911,
+    "missed_words": 748,
+    "contamination_words": 19,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "es_el_correo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.3187,
+    "precision": 0.981,
+    "missed_words": 883,
+    "contamination_words": 8,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.3187,
+    "precision": 0.8498,
+    "missed_words": 883,
+    "contamination_words": 73,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.3187,
+    "precision": 0.981,
+    "missed_words": 883,
+    "contamination_words": 8,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "es_el_mundo": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": null,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": null,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": null,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "es_eldiario_es": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9529,
+    "missed_words": 0,
+    "contamination_words": 112,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9453,
+    "missed_words": 0,
+    "contamination_words": 131,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9529,
+    "missed_words": 0,
+    "contamination_words": 112,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "es_la_vanguardia": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9922,
+    "missed_words": 0,
+    "contamination_words": 17,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "gt_elsiglo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.974,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.974,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.974,
+    "missed_words": 0,
+    "contamination_words": 34,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "gt_emisoras_unidas": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "gt_lahora": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9948,
+    "missed_words": 0,
+    "contamination_words": 8,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "gt_prensa_libre": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9175,
+    "missed_words": 0,
+    "contamination_words": 144,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "gt_publinews": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "hn_contracorriente": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9093,
+    "missed_words": 0,
+    "contamination_words": 375,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9093,
+    "missed_words": 0,
+    "contamination_words": 375,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9093,
+    "missed_words": 0,
+    "contamination_words": 375,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "hn_criterio": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.9479,
+    "precision": 0.9773,
+    "missed_words": 166,
+    "contamination_words": 70,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.9479,
+    "precision": 0.9773,
+    "missed_words": 166,
+    "contamination_words": 70,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.9479,
+    "precision": 0.9773,
+    "missed_words": 166,
+    "contamination_words": 70,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "hn_el_heraldo": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 76,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 76,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 76,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "hn_hondudiario": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.948,
+    "missed_words": 0,
+    "contamination_words": 48,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.948,
+    "missed_words": 0,
+    "contamination_words": 48,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.948,
+    "missed_words": 0,
+    "contamination_words": 48,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "hn_radio_progreso": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.986,
+    "missed_words": 0,
+    "contamination_words": 6,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.986,
+    "missed_words": 0,
+    "contamination_words": 6,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.986,
+    "missed_words": 0,
+    "contamination_words": 6,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "mx_el_universal": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9506,
+    "missed_words": 0,
+    "contamination_words": 74,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9437,
+    "missed_words": 0,
+    "contamination_words": 85,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9506,
+    "missed_words": 0,
+    "contamination_words": 74,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ni_confidencial": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.8753,
+    "missed_words": 0,
+    "contamination_words": 99,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.8666,
+    "missed_words": 0,
+    "contamination_words": 107,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.8753,
+    "missed_words": 0,
+    "contamination_words": 99,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ni_despacho_505": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ni_nicaragua_investiga": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9399,
+    "missed_words": 0,
+    "contamination_words": 41,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pa_critica": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9772,
+    "missed_words": 0,
+    "contamination_words": 11,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.8566,
+    "missed_words": 0,
+    "contamination_words": 79,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9772,
+    "missed_words": 0,
+    "contamination_words": 11,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pa_diaadia": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.999,
+    "missed_words": 0,
+    "contamination_words": 1,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.999,
+    "missed_words": 0,
+    "contamination_words": 1,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.999,
+    "missed_words": 0,
+    "contamination_words": 1,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pa_el_siglo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pa_la_prensa": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9596,
+    "missed_words": 0,
+    "contamination_words": 70,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9213,
+    "missed_words": 0,
+    "contamination_words": 142,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9596,
+    "missed_words": 0,
+    "contamination_words": 70,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pa_metro_libre": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 36,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 36,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 36,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "pa_midiario": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9649,
+    "missed_words": 0,
+    "contamination_words": 27,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_diario_los_andes": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9839,
+    "missed_words": 0,
+    "contamination_words": 17,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9839,
+    "missed_words": 0,
+    "contamination_words": 17,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9839,
+    "missed_words": 0,
+    "contamination_words": 17,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_diario_uno": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.8863,
+    "missed_words": 0,
+    "contamination_words": 123,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.8863,
+    "missed_words": 0,
+    "contamination_words": 123,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.8863,
+    "missed_words": 0,
+    "contamination_words": 123,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_diariocorreo": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9044,
+    "missed_words": 0,
+    "contamination_words": 69,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_el_buho": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9944,
+    "missed_words": 0,
+    "contamination_words": 8,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9637,
+    "missed_words": 0,
+    "contamination_words": 54,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9944,
+    "missed_words": 0,
+    "contamination_words": 8,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_elperuano": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9869,
+    "missed_words": 0,
+    "contamination_words": 11,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.896,
+    "missed_words": 0,
+    "contamination_words": 96,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9869,
+    "missed_words": 0,
+    "contamination_words": 11,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pe_la_republica": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9806,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9752,
+    "missed_words": 0,
+    "contamination_words": 36,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9806,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pr_el_nuevo_dia": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9421,
+    "missed_words": 0,
+    "contamination_words": 60,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "pr_metro_puerto_rico": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 32,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 32,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0,
+    "missed_words": 0,
+    "contamination_words": 32,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": true
+  },
+  "pr_noticel": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9763,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9763,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9763,
+    "missed_words": 0,
+    "contamination_words": 12,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "py_abc_color": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "py_la_nacion": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "py_noticias_cde": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "py_ultima_hora": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "sv_diario_co_latino": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9841,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9764,
+    "missed_words": 0,
+    "contamination_words": 42,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9841,
+    "missed_words": 0,
+    "contamination_words": 28,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "sv_el_diario_de_hoy": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.8526,
+    "missed_words": 0,
+    "contamination_words": 60,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.8526,
+    "missed_words": 0,
+    "contamination_words": 60,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.8526,
+    "missed_words": 0,
+    "contamination_words": 60,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "uy_el_observador": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.9612,
+    "precision": 0.953,
+    "missed_words": 45,
+    "contamination_words": 55,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.7403,
+    "precision": 0.9398,
+    "missed_words": 301,
+    "contamination_words": 55,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.9612,
+    "precision": 0.953,
+    "missed_words": 45,
+    "contamination_words": 55,
+    "core_false_accepts": 1,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "uy_el_pais": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9988,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9988,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9988,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "uy_ladiaria": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.4229,
+    "precision": 1.0,
+    "missed_words": 101,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 0.4229,
+    "precision": 1.0,
+    "missed_words": 101,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 0.4229,
+    "precision": 1.0,
+    "missed_words": 101,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "uy_montevideo_portal": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9991,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9927,
+    "missed_words": 0,
+    "contamination_words": 16,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9991,
+    "missed_words": 0,
+    "contamination_words": 2,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ve_correo_del_caroni": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9861,
+    "missed_words": 0,
+    "contamination_words": 15,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9861,
+    "missed_words": 0,
+    "contamination_words": 15,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9861,
+    "missed_words": 0,
+    "contamination_words": 15,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ve_el_nacional": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ve_eldiario": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9997,
+    "missed_words": 0,
+    "contamination_words": 1,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_words": 0,
+    "contamination_words": 0,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  },
+  "ve_ultimas_noticias": {
+   "cases": 2,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.6955,
+    "missed_words": 0,
+    "contamination_words": 335,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.6955,
+    "missed_words": 0,
+    "contamination_words": 335,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.6955,
+    "missed_words": 0,
+    "contamination_words": 335,
+    "core_false_accepts": 0,
+    "core_false_rejects": 0
+   },
+   "soft_warning_both_cases_fail": false
+  }
+ },
+ "soft_warnings": [
+  "ar_perfil",
+  "co_el_nuevo_siglo",
+  "cr_la_nacion",
+  "hn_el_heraldo",
+  "pa_metro_libre",
+  "pr_metro_puerto_rico"
+ ],
+ "page_types": {
+  "agency_wire": {
+   "cases": 18,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.9668
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.9332
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.9668
+   }
+  },
+  "feature": {
+   "cases": 16,
+   "candidate": {
+    "recall": 0.9736,
+    "precision": 0.9396
+   },
+   "baseline": {
+    "recall": 0.9787,
+    "precision": 0.9309
+   },
+   "predecessor": {
+    "recall": 0.9736,
+    "precision": 0.9396
+   }
+  },
+  "gallery_or_video": {
+   "cases": 7,
+   "candidate": {
+    "recall": 1.0,
+    "precision": 0.7834
+   },
+   "baseline": {
+    "recall": 1.0,
+    "precision": 0.7075
+   },
+   "predecessor": {
+    "recall": 1.0,
+    "precision": 0.7834
+   }
+  },
+  "interview": {
+   "cases": 8,
+   "candidate": {
+    "recall": 0.9879,
+    "precision": 0.9854
+   },
+   "baseline": {
+    "recall": 0.9879,
+    "precision": 0.9793
+   },
+   "predecessor": {
+    "recall": 0.9879,
+    "precision": 0.9854
+   }
+  },
+  "list_or_ranking": {
+   "cases": 4,
+   "candidate": {
+    "recall": 0.9859,
+    "precision": 0.9829
+   },
+   "baseline": {
+    "recall": 0.9722,
+    "precision": 0.9719
+   },
+   "predecessor": {
+    "recall": 0.9859,
+    "precision": 0.9829
+   }
+  },
+  "live_ticker": {
+   "cases": 4,
+   "candidate": {
+    "recall": 0.5957,
+    "precision": 0.9748
+   },
+   "baseline": {
+    "recall": 0.0955,
+    "precision": 0.8613
+   },
+   "predecessor": {
+    "recall": 0.5476,
+    "precision": 0.9727
+   }
+  },
+  "news_report": {
+   "cases": 105,
+   "candidate": {
+    "recall": 0.9921,
+    "precision": 0.9843
+   },
+   "baseline": {
+    "recall": 0.9927,
+    "precision": 0.966
+   },
+   "predecessor": {
+    "recall": 0.9921,
+    "precision": 0.9843
+   }
+  },
+  "not_an_article": {
+   "cases": 2,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0
+   }
+  },
+  "opinion": {
+   "cases": 18,
+   "candidate": {
+    "recall": 0.9831,
+    "precision": 0.9603
+   },
+   "baseline": {
+    "recall": 0.9831,
+    "precision": 0.9563
+   },
+   "predecessor": {
+    "recall": 0.9831,
+    "precision": 0.9603
+   }
+  },
+  "paywall_or_teaser": {
+   "cases": 8,
+   "candidate": {
+    "recall": 0.7696,
+    "precision": 0.9673
+   },
+   "baseline": {
+    "recall": 0.6192,
+    "precision": 0.9354
+   },
+   "predecessor": {
+    "recall": 0.7424,
+    "precision": 0.9661
+   }
+  },
+  "preview_or_service": {
+   "cases": 6,
+   "candidate": {
+    "recall": 0.988,
+    "precision": 0.9838
+   },
+   "baseline": {
+    "recall": 0.9762,
+    "precision": 0.9739
+   },
+   "predecessor": {
+    "recall": 0.988,
+    "precision": 0.9838
+   }
+  },
+  "recipe_or_howto": {
+   "cases": 5,
+   "candidate": {
+    "recall": 0.9692,
+    "precision": 0.9253
+   },
+   "baseline": {
+    "recall": 0.9453,
+    "precision": 0.9164
+   },
+   "predecessor": {
+    "recall": 0.9692,
+    "precision": 0.9253
+   }
+  },
+  "section_or_index_page": {
+   "cases": 6,
+   "candidate": {
+    "recall": null,
+    "precision": 0.0
+   },
+   "baseline": {
+    "recall": null,
+    "precision": 0.0
+   },
+   "predecessor": {
+    "recall": null,
+    "precision": 0.0
+   }
+  },
+  "sponsored_or_press_release": {
+   "cases": 2,
+   "candidate": {
+    "recall": 0.8768,
+    "precision": 0.6593
+   },
+   "baseline": {
+    "recall": 0.7815,
+    "precision": 0.633
+   },
+   "predecessor": {
+    "recall": 0.8768,
+    "precision": 0.6593
+   }
+  },
+  "sports_with_tables": {
+   "cases": 1,
+   "candidate": {
+    "recall": 0.6028,
+    "precision": 0.9977
+   },
+   "baseline": {
+    "recall": 0.1296,
+    "precision": 0.9894
+   },
+   "predecessor": {
+    "recall": 0.4787,
+    "precision": 0.9971
+   }
+  }
+ },
+ "paired_cases": {
+  "rule": "net words = included reference BODY words minus contamination words; candidate against baseline",
+  "better": 60,
+  "worse": 1,
+  "same": 95,
+  "worse_cases": [
+   {
+    "case_id": "H149",
+    "outlet_id": "cu_trabajadores",
+    "recall_gain_words": -242,
+    "contamination_change_words": -1
+   }
+  ]
+ }
+}
