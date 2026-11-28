@@ -707,3 +707,21 @@ row restates its defining record; nothing is defined anew.*
 | **replicate** (term) | a document's place in its outlet's draw order; replicate 1 (one per outlet) is a probability sample on its own | `gold_review.draw_per_outlet` |
 | **missed span** (term) | a run of at least 3 consecutive gold BODY words the machine BODY does not cover | `gold_score.py` |
 | estimands | `outlets` (each outlet once) and `documents` (each fetched document once) | `gold_score.py` |
+
+## 32. Additions of 2026-11-28 (CPD-0045)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| layer / version | `text-types/1`: `title`, `subtitle`, `subheading`, `body`, `caption`; `DEFAULT_POPULATION` = `body` | `text_types.py` |
+| **text type** (term) | the editorial role of a unit in the typed stock; never document quality, CORE, genre, origin or provenance | same |
+| **subtitle** / **standfirst** | one thing (bajada, dek): `subtitle` in extraction, text types and codebook v2; *standfirst* in codebook v1 only | same |
+| codebook / instructions | `gold-body-codebook/2` (adds `subheading`, renames `standfirst` to `subtitle`); `agent-annotator/1` | docs/intake/validation |
+| **agent reference** (term) | a reference built by agent annotators, adjudication, conservative exclusion and BAEA; sealed; **never human gold** | `agent_reference.py` |
+| schema ids | `agent-reference-packet/v1`, `agent-reference-annotation/v1`, `agent-reference-body/v1`, `baea-item/v1`, `baea-items/v1`, `baea-event/v1`, `coprepan-source-holds/v1`, `coprepan-source-monitor-run/v1`, `agent-reference-trial/v1` | `agent_reference.py`, `baea.py`, `source_monitor.py` |
+| reference bases | `agreed`, `adjudicated`, `conservative_exclusion`, `baea_pending`, `adjudication_missing` | `agent_reference.py` |
+| trigger kinds | `disagreement`, `doubt`, `stated_body_left_out`, `body_not_stated`, `hidden_body`, `core`, `source_state` | same |
+| routes | `adjudicate`, `conservative_exclusion`, `record` | same |
+| **BAEA** (term) | Blinded AI-Assisted Expert Adjudication: the operator answers prepared items (`decision`, `case_check`), blind to every extractor | `baea.py` |
+| **mixing** (term) | words of another text type inside a population (e.g. a subheading in the BODY) | `gold_score.py` |
+| versions | `source-profile/1`, `drift-check/1`; drift states `OK`, `ANOMALY`, `INSUFFICIENT_DATA` | `source_monitor.py` |
+| **hold** (term) | a source's documents of a period held from a release while a diagnosis runs; a label, never a deletion | same |

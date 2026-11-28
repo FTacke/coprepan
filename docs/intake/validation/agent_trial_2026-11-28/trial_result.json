@@ -1,0 +1,116 @@
+{
+ "schema": "agent-reference-trial/v1",
+ "decision": "CPD-0045",
+ "population": "development pages: BODY-control random cases",
+ "reference_sha256": "41db7237f69bc31963248ae9358e2c0fac31e21c2a97ac06bf66445f40584896",
+ "totals": {
+  "blocks": 89,
+  "agree": 86,
+  "agent_article_gold_foreign": 3,
+  "agent_foreign_gold_article": 0,
+  "unsure": 0,
+  "open_left_out": 1,
+  "words_disagree": 18,
+  "core_agree": 6,
+  "core_cases": 6,
+  "annotator_words": 6671,
+  "annotator_words_agree": 6671
+ },
+ "annotator_word_agreement": 1.0,
+ "cases": [
+  {
+   "case_id": "D01",
+   "control_case": "B23",
+   "outlet_id": "cr_la_nacion",
+   "disagreements": [],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": []
+  },
+  {
+   "case_id": "D02",
+   "control_case": "B13",
+   "outlet_id": "do_el_nacional",
+   "disagreements": [],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": []
+  },
+  {
+   "case_id": "D03",
+   "control_case": "B17",
+   "outlet_id": "ve_correo_del_caroni",
+   "disagreements": [],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": []
+  },
+  {
+   "case_id": "D04",
+   "control_case": "B10",
+   "outlet_id": "ec_el_mercurio",
+   "disagreements": [],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": []
+  },
+  {
+   "case_id": "D05",
+   "control_case": "B03",
+   "outlet_id": "es_abc",
+   "disagreements": [
+    {
+     "block": 10,
+     "agent": "article",
+     "operator": "foreign",
+     "words": 3
+    },
+    {
+     "block": 15,
+     "agent": "article",
+     "operator": "foreign",
+     "words": 10
+    },
+    {
+     "block": 16,
+     "agent": "article",
+     "operator": "foreign",
+     "words": 5
+    }
+   ],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": [
+    "D05-01"
+   ]
+  },
+  {
+   "case_id": "D06",
+   "control_case": "B38",
+   "outlet_id": "ar_clarin",
+   "disagreements": [],
+   "core": {
+    "operator": "yes",
+    "agent": "yes",
+    "operator_basis": "OPERATOR_CONFIRMED"
+   },
+   "baea_pending": []
+  }
+ ],
+ "note": "diagnostic: 6 development cases; the operator's FOREIGN verdicts are gold for blocks of the 0.3.0/0.4.0 BODY only (text outside those blocks was not judged by the operator); no population rate follows"
+}

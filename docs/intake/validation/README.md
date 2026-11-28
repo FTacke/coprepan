@@ -1,4 +1,9 @@
-# The independent BODY/CORE validation (CPD-0044) — operator guide
+# The independent BODY/CORE validation (CPD-0044, CPD-0045) — operator guide
+
+> **2026-11-28 (CPD-0045):** the reference is now built by agents — [qualification plan v2](QUALIFICATION_PLAN_v2_2026-11-28.md),
+> [codebook v2](GOLD_CODEBOOK_2.md), [annotator instructions](AGENT_ANNOTATOR_INSTRUCTIONS_1.md), the [development trial](agent_trial_2026-11-28/).
+> The operator's part is the initial expert check and BAEA (`python scripts/agent_reference.py serve-baea --package <package>
+> --reference <reference.json>`), not the full annotation described in §2 below, which stays for human gold where wanted.
 
 | Document | What it is |
 |---|---|

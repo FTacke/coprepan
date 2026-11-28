@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-16 |
-| Status | `ACTIVE_WITH_VALIDATION_DEBT` |
+| Status | `PARTIALLY_SUPERSEDED` |
 | What is active | the gold tooling (`docview/1`, `gold-body-codebook/1` as proposed, `gold_review`, `gold_score`, `survey_stats`; schemas `gold-body-package/v1`, `gold-body-event/v1`, `gold-body/v1`, `gold-body-predictions/v1`, `gold-body-result/v1`); the holdout register `coprepan-holdout-runs/v1` and its exclusion from every development study; the classification of the 120-case package as `DEVELOPMENT_DIAGNOSTIC / NOT_INDEPENDENT_HOLDOUT`; the design-weighted scoring of `body_review` (`coprepan-body-review-result/v2`). **Proposed, the operator's:** the validation plan v1 and the codebook. **Blocked:** the holdout acquisition (no commission with limits) |
 | Decided by | the operator's brief of 2026-11-16 ("CO.PRE.PAN_v3 – Unabhängige BODY-/CORE-Validierung methodisch absichern und HTML-Reviewer qualifizieren": no further optimisation; a methodically independent validation; new data welcome within the acquisition rules; model-independent gold; correct statistics; no gold annotation, no acceptance, no activation by the agent); the tooling and the proposals are the commissioned agent's |
 | Kind | scientific method · validation · tooling |
@@ -12,6 +12,11 @@
 | Does not change | every extractor, gate, status and threshold (`article_html/0.4.2` and earlier, `content-quality/1`–`/4`, `body-quality/1`–`/2`, templates); the frozen controls and the 120-case package with its manifest (only a dated note beside it); the joint contracts; the acquisition rules |
 | Run report | [`2026-11-16 independent validation`](../agent-runs/2026-11-16_coprepan-independent-validation-design.md) |
 | Evidence | [validation guide](../intake/validation/README.md), [plan v1](../intake/validation/BODY_CORE_VALIDATION_PLAN_2026-11-16.md), [codebook](../intake/validation/GOLD_CODEBOOK_1.md), [acquisition preparation](../intake/validation/holdout_acquisition_PREPARATION_2026-11-16.md), [development population](../intake/validation/development_population_2026-11-16.json), [effort](../intake/validation/gold_effort_2026-11-16.json) |
+
+*Status line 2026-11-28:* **partially superseded by [CPD-0045](CPD-0045_typed-text-stock-agent-references-baea-and-source-maintenance.md)** (was `ACTIVE_WITH_VALIDATION_DEBT`): the
+reference is built by independent agent annotators with adjudication, conservative exclusion and BAEA instead of the operator's
+full annotation; new packages use `gold-body-codebook/2`; the sample recommendation is 4 per outlet. The holdout design, its
+separation, the sealed-reference rule, the estimators and the baseline stay in force. Nothing here is rewritten.
 
 ## Context
 

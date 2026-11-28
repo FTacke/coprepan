@@ -1,0 +1,7376 @@
+{
+ "schema": "coprepan-source-monitor-run/v1",
+ "decision": "CPD-0045",
+ "split": "2026-11-01",
+ "versions": {
+  "profile": "source-profile/1",
+  "drift": "drift-check/1",
+  "extractor": "article_html/0.4.2",
+  "quality": "content-quality/4",
+  "body_quality": "body-quality/2",
+  "text_types": "text-types/1"
+ },
+ "pages": 4759,
+ "sources_profiled": 221,
+ "sources_compared": 87,
+ "states": {
+  "INSUFFICIENT_DATA": 75,
+  "ANOMALY": 4,
+  "OK": 8
+ },
+ "anomalies_by_metric": {
+  "subtitle": 3,
+  "core_accept": 3,
+  "bq_residual_suspect": 2,
+  "title": 2,
+  "caption": 1,
+  "stated_shortfall": 1,
+  "body_words": 1
+ },
+ "text_type_presence": {
+  "title": 0.9458,
+  "subtitle": 0.635,
+  "subheading": 0.4387,
+  "caption": 0.3732
+ },
+ "drift": {
+  "ar_la_nacion": {
+   "version": "drift-check/1",
+   "state": "ANOMALY",
+   "pages": [
+    74,
+    12
+   ],
+   "anomalies": [
+    {
+     "metric": "subtitle",
+     "earlier": 0.9595,
+     "later": 0.5833,
+     "z": -4.16
+    },
+    {
+     "metric": "caption",
+     "earlier": 0.973,
+     "later": 0.6667,
+     "z": -3.86
+    },
+    {
+     "metric": "core_accept",
+     "earlier": 0.9459,
+     "later": 0.5,
+     "z": -4.47
+    },
+    {
+     "metric": "bq_residual_suspect",
+     "earlier": 0.027,
+     "later": 0.3333,
+     "z": 3.86
+    },
+    {
+     "metric": "stated_shortfall",
+     "earlier": 0.0,
+     "later": 0.1667,
+     "z": 3.55
+    }
+   ]
+  },
+  "hn_criterio": {
+   "version": "drift-check/1",
+   "state": "ANOMALY",
+   "pages": [
+    29,
+    12
+   ],
+   "anomalies": [
+    {
+     "metric": "subtitle",
+     "earlier": 1.0,
+     "later": 0.6667,
+     "z": -3.27
+    }
+   ]
+  },
+  "pa_el_siglo": {
+   "version": "drift-check/1",
+   "state": "ANOMALY",
+   "pages": [
+    28,
+    12
+   ],
+   "anomalies": [
+    {
+     "metric": "title",
+     "earlier": 0.0,
+     "later": 1.0,
+     "z": 6.32
+    },
+    {
+     "metric": "subtitle",
+     "earlier": 0.0,
+     "later": 0.4167,
+     "z": 3.65
+    },
+    {
+     "metric": "core_accept",
+     "earlier": 0.0,
+     "later": 0.8333,
+     "z": 5.58
+    },
+    {
+     "metric": "body_words",
+     "earlier": 18.5,
+     "later": 255.5,
+     "z": 21.31
+    }
+   ]
+  },
+  "pa_metro_libre": {
+   "version": "drift-check/1",
+   "state": "ANOMALY",
+   "pages": [
+    70,
+    12
+   ],
+   "anomalies": [
+    {
+     "metric": "title",
+     "earlier": 1.0,
+     "later": 0.5,
+     "z": -6.15
+    },
+    {
+     "metric": "core_accept",
+     "earlier": 0.8286,
+     "later": 0.4167,
+     "z": -3.12
+    },
+    {
+     "metric": "bq_residual_suspect",
+     "earlier": 0.0,
+     "later": 0.1667,
+     "z": 3.46
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "ar_clarin": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.6667,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 636.0,
+     "mad": 73.0,
+     "p25": 591,
+     "p75": 737
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 74,
+    "title": 1.0,
+    "subtitle": 0.7432,
+    "subheading": 0.4189,
+    "caption": 0.0,
+    "core_accept": 0.9054,
+    "bq_clean": 0.7838,
+    "bq_incomplete": 0.027,
+    "bq_not_article": 0.0405,
+    "bq_residual_suspect": 0.0811,
+    "stated_shortfall": 0.027,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 510.0,
+     "mad": 192.0,
+     "p25": 283,
+     "p75": 657
+    }
+   }
+  },
+  "ar_clarin/estados-unidos": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 1.0,
+    "subtitle": 0.6786,
+    "subheading": 0.3214,
+    "caption": 0.0,
+    "core_accept": 0.9643,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 487.0,
+     "mad": 139.5,
+     "p25": 303,
+     "p75": 569
+    }
+   }
+  },
+  "ar_el_tribuno": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 998.0,
+     "mad": 286.0,
+     "p25": 521,
+     "p75": 1093
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 77,
+    "title": 1.0,
+    "subtitle": 0.9481,
+    "subheading": 0.7013,
+    "caption": 0.0,
+    "core_accept": 0.9221,
+    "bq_clean": 0.9091,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.013,
+    "bq_residual_suspect": 0.0649,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.039,
+    "body_words": {
+     "median": 528,
+     "mad": 255,
+     "p25": 329,
+     "p75": 946
+    }
+   }
+  },
+  "ar_el_tribuno/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6364,
+    "caption": 0.0,
+    "core_accept": 0.6364,
+    "bq_clean": 0.6364,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0909,
+    "bq_residual_suspect": 0.2727,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.2727,
+    "body_words": {
+     "median": 396,
+     "mad": 178,
+     "p25": 288,
+     "p75": 718
+    }
+   }
+  },
+  "ar_el_tribuno/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 345.5,
+     "mad": 86.5,
+     "p25": 278,
+     "p75": 601
+    }
+   }
+  },
+  "ar_el_tribuno/salta": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 24,
+    "title": 1.0,
+    "subtitle": 0.875,
+    "subheading": 0.7083,
+    "caption": 0.0,
+    "core_accept": 0.9583,
+    "bq_clean": 0.875,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0833,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 510.0,
+     "mad": 230.5,
+     "p25": 356,
+     "p75": 963
+    }
+   }
+  },
+  "ar_infobae": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 729.5,
+     "mad": 114.0,
+     "p25": 514,
+     "p75": 742
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 45,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5556,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1111,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 628,
+     "mad": 98,
+     "p25": 521,
+     "p75": 712
+    }
+   }
+  },
+  "ar_infobae/america": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 45,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5556,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1111,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 628,
+     "mad": 98,
+     "p25": 521,
+     "p75": 712
+    }
+   }
+  },
+  "ar_la_nacion": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.5833,
+    "subheading": 0.4167,
+    "caption": 0.6667,
+    "core_accept": 0.5,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0833,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.1667,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 525.0,
+     "mad": 409.5,
+     "p25": 98,
+     "p75": 917
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 74,
+    "title": 1.0,
+    "subtitle": 0.9595,
+    "subheading": 0.5811,
+    "caption": 0.973,
+    "core_accept": 0.9459,
+    "bq_clean": 0.2297,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.027,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6081,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 558.0,
+     "mad": 144.0,
+     "p25": 478,
+     "p75": 946
+    }
+   }
+  },
+  "ar_la_nacion/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 20,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.45,
+    "caption": 1.0,
+    "core_accept": 0.8,
+    "bq_clean": 0.25,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.45,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 587.5,
+     "mad": 113.0,
+     "p25": 495,
+     "p75": 1018
+    }
+   }
+  },
+  "ar_la_nacion/estados-unidos": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9167,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0833,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0833,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 531.5,
+     "mad": 89.0,
+     "p25": 478,
+     "p75": 725
+    }
+   }
+  },
+  "ar_pagina12": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 9,
+    "title": 1.0,
+    "subtitle": 0.8889,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 1.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 0,
+     "mad": 0,
+     "p25": 0,
+     "p75": 0
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 27,
+    "title": 1.0,
+    "subtitle": 0.7407,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 1.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.4074,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 0,
+     "mad": 0,
+     "p25": 0,
+     "p75": 0
+    }
+   }
+  },
+  "ar_pagina12/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 27,
+    "title": 1.0,
+    "subtitle": 0.7407,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 1.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.4074,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 0,
+     "mad": 0,
+     "p25": 0,
+     "p75": 0
+    }
+   }
+  },
+  "ar_perfil": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 727.0,
+     "mad": 337.5,
+     "p25": 469,
+     "p75": 1279
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 67,
+    "title": 1.0,
+    "subtitle": 0.806,
+    "subheading": 0.5672,
+    "caption": 0.7463,
+    "core_accept": 0.9701,
+    "bq_clean": 0.209,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0896,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 575,
+     "mad": 193,
+     "p25": 399,
+     "p75": 876
+    }
+   }
+  },
+  "ar_perfil/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 67,
+    "title": 1.0,
+    "subtitle": 0.806,
+    "subheading": 0.5672,
+    "caption": 0.7463,
+    "core_accept": 0.9701,
+    "bq_clean": 0.209,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0896,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 575,
+     "mad": 193,
+     "p25": 399,
+     "p75": 876
+    }
+   }
+  },
+  "ar_rio_negro": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8333,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 562.0,
+     "mad": 121.0,
+     "p25": 454,
+     "p75": 696
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 76,
+    "title": 1.0,
+    "subtitle": 0.9605,
+    "subheading": 0.6842,
+    "caption": 0.2763,
+    "core_accept": 0.9474,
+    "bq_clean": 0.0132,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0395,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5132,
+    "time_led": 0.0132,
+    "body_words": {
+     "median": 471.5,
+     "mad": 173.5,
+     "p25": 320,
+     "p75": 680
+    }
+   }
+  },
+  "ar_rio_negro/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.4286,
+    "caption": 0.1429,
+    "core_accept": 1.0,
+    "bq_clean": 0.0714,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0714,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 325.0,
+     "mad": 60.5,
+     "p25": 290,
+     "p75": 399
+    }
+   }
+  },
+  "ar_rio_negro/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6923,
+    "caption": 0.4615,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6923,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 587,
+     "mad": 59,
+     "p25": 466,
+     "p75": 632
+    }
+   }
+  },
+  "bo_el_deber": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 4,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.75,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 313.5,
+     "mad": 92.5,
+     "p25": 228,
+     "p75": 413
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 68,
+    "title": 1.0,
+    "subtitle": 0.8235,
+    "subheading": 0.1765,
+    "caption": 0.0882,
+    "core_accept": 0.9559,
+    "bq_clean": 0.8529,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1176,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0882,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 371.0,
+     "mad": 106.0,
+     "p25": 270,
+     "p75": 533
+    }
+   }
+  },
+  "bo_el_deber/mundo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.7333,
+    "subheading": 0.0667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 341,
+     "mad": 75,
+     "p25": 266,
+     "p75": 444
+    }
+   }
+  },
+  "bo_el_deber/pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 16,
+    "title": 1.0,
+    "subtitle": 0.9375,
+    "subheading": 0.125,
+    "caption": 0.0,
+    "core_accept": 0.9375,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 370.5,
+     "mad": 97.5,
+     "p25": 284,
+     "p75": 569
+    }
+   }
+  },
+  "bo_el_deber/santa-cruz": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.9091,
+    "subheading": 0.1818,
+    "caption": 0.0,
+    "core_accept": 0.9091,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 270,
+     "mad": 94,
+     "p25": 179,
+     "p75": 386
+    }
+   }
+  },
+  "bo_opinion": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.8333,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 191.5,
+     "mad": 56.0,
+     "p25": 151,
+     "p75": 271
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 46,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.087,
+    "caption": 0.0217,
+    "core_accept": 0.9348,
+    "bq_clean": 0.9565,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0217,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 288.5,
+     "mad": 72.5,
+     "p25": 232,
+     "p75": 427
+    }
+   }
+  },
+  "bo_opinion/pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0385,
+    "caption": 0.0,
+    "core_accept": 0.9231,
+    "bq_clean": 0.9615,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0385,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 250.5,
+     "mad": 32.5,
+     "p25": 232,
+     "p75": 340
+    }
+   }
+  },
+  "cl_biobiochile": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 0.9167,
+    "subtitle": 0.0833,
+    "subheading": 0.6667,
+    "caption": 0.0,
+    "core_accept": 0.9167,
+    "bq_clean": 0.0833,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0833,
+    "template_hit": 0.9167,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 361.0,
+     "mad": 134.0,
+     "p25": 314,
+     "p75": 514
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 0.8571,
+    "subtitle": 0.0357,
+    "subheading": 0.7143,
+    "caption": 0.0357,
+    "core_accept": 1.0,
+    "bq_clean": 0.0714,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9286,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 316.0,
+     "mad": 84.0,
+     "p25": 270,
+     "p75": 515
+    }
+   }
+  },
+  "cl_biobiochile/noticias": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.1,
+    "subheading": 0.7,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.1,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 426.0,
+     "mad": 94.0,
+     "p25": 325,
+     "p75": 514
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 24,
+    "title": 1.0,
+    "subtitle": 0.0417,
+    "subheading": 0.75,
+    "caption": 0.0417,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 316.0,
+     "mad": 84.0,
+     "p25": 273,
+     "p75": 485
+    }
+   }
+  },
+  "cl_cooperativa": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 0.0,
+    "core_accept": 0.6667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 213.0,
+     "mad": 79.0,
+     "p25": 135,
+     "p75": 293
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 61,
+    "title": 1.0,
+    "subtitle": 0.6721,
+    "subheading": 0.3115,
+    "caption": 0.0,
+    "core_accept": 0.7049,
+    "bq_clean": 0.9836,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 227,
+     "mad": 102,
+     "p25": 125,
+     "p75": 314
+    }
+   }
+  },
+  "cl_cooperativa/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 61,
+    "title": 1.0,
+    "subtitle": 0.6721,
+    "subheading": 0.3115,
+    "caption": 0.0,
+    "core_accept": 0.7049,
+    "bq_clean": 0.9836,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 227,
+     "mad": 102,
+     "p25": 125,
+     "p75": 314
+    }
+   }
+  },
+  "cl_la_discusion": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 355.0,
+     "mad": 195.0,
+     "p25": 168,
+     "p75": 633
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 38,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8421,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0526,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1053,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 463.0,
+     "mad": 209.0,
+     "p25": 265,
+     "p75": 853
+    }
+   }
+  },
+  "cl_la_discusion/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 32,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.9375,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0625,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 496.5,
+     "mad": 235.0,
+     "p25": 353,
+     "p75": 915
+    }
+   }
+  },
+  "cl_la_tercera": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.3333,
+    "subheading": 0.1667,
+    "caption": 0.6667,
+    "core_accept": 0.8333,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 323.0,
+     "mad": 171.0,
+     "p25": 223,
+     "p75": 670
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 76,
+    "title": 1.0,
+    "subtitle": 0.8158,
+    "subheading": 0.4737,
+    "caption": 0.7237,
+    "core_accept": 0.8026,
+    "bq_clean": 0.7763,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0921,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 367.0,
+     "mad": 243.0,
+     "p25": 216,
+     "p75": 735
+    }
+   }
+  },
+  "cl_la_tercera/el-deportivo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.8,
+    "core_accept": 0.8,
+    "bq_clean": 0.7,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 459.0,
+     "mad": 252.0,
+     "p25": 393,
+     "p75": 735
+    }
+   }
+  },
+  "cl_la_tercera/nacional": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5385,
+    "caption": 0.9231,
+    "core_accept": 0.9231,
+    "bq_clean": 0.7692,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 292,
+     "mad": 133,
+     "p25": 168,
+     "p75": 498
+    }
+   }
+  },
+  "cl_the_clinic": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.1667,
+    "core_accept": 1.0,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 468.5,
+     "mad": 49.0,
+     "p25": 453,
+     "p75": 551
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 38,
+    "title": 1.0,
+    "subtitle": 0.6053,
+    "subheading": 0.6316,
+    "caption": 0.0789,
+    "core_accept": 0.9737,
+    "bq_clean": 0.5263,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 498.5,
+     "mad": 187.0,
+     "p25": 396,
+     "p75": 1034
+    }
+   }
+  },
+  "cl_the_clinic/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 38,
+    "title": 1.0,
+    "subtitle": 0.6053,
+    "subheading": 0.6316,
+    "caption": 0.0789,
+    "core_accept": 0.9737,
+    "bq_clean": 0.5263,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 498.5,
+     "mad": 187.0,
+     "p25": 396,
+     "p75": 1034
+    }
+   }
+  },
+  "co_diario_del_huila": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.3333,
+    "caption": 0.1667,
+    "core_accept": 0.8333,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 712.0,
+     "mad": 369.5,
+     "p25": 436,
+     "p75": 1175
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 1.0,
+    "caption": 0.0333,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 579.0,
+     "mad": 129.0,
+     "p25": 479,
+     "p75": 731
+    }
+   }
+  },
+  "co_diario_del_huila/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 1.0,
+    "caption": 0.0333,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 579.0,
+     "mad": 129.0,
+     "p25": 479,
+     "p75": 731
+    }
+   }
+  },
+  "co_el_espectador": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.3333,
+    "subheading": 0.3333,
+    "caption": 0.6667,
+    "core_accept": 0.6667,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1667,
+    "bq_residual_suspect": 0.5,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 307.0,
+     "mad": 213.5,
+     "p25": 49,
+     "p75": 476
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 69,
+    "title": 1.0,
+    "subtitle": 0.4058,
+    "subheading": 0.3333,
+    "caption": 0.5942,
+    "core_accept": 0.8406,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1014,
+    "bq_residual_suspect": 0.2174,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.913,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 603,
+     "mad": 162,
+     "p25": 445,
+     "p75": 765
+    }
+   }
+  },
+  "co_el_espectador/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 18,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 0.8889,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0556,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8889,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 633.5,
+     "mad": 54.0,
+     "p25": 572,
+     "p75": 687
+    }
+   }
+  },
+  "co_el_nuevo_siglo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 0.5,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 170.0,
+     "mad": 51.0,
+     "p25": 106,
+     "p75": 208
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 36,
+    "title": 1.0,
+    "subtitle": 0.8056,
+    "subheading": 0.2778,
+    "caption": 0.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.8056,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0278,
+    "bq_residual_suspect": 0.0833,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0278,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 351.0,
+     "mad": 181.5,
+     "p25": 187,
+     "p75": 682
+    }
+   }
+  },
+  "co_el_nuevo_siglo/nacion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.8571,
+    "subheading": 0.0714,
+    "caption": 0.0,
+    "core_accept": 0.7857,
+    "bq_clean": 0.7857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0714,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 280.5,
+     "mad": 126.5,
+     "p25": 169,
+     "p75": 513
+    }
+   }
+  },
+  "co_elcolombiano": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6667,
+    "caption": 0.8333,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 841.5,
+     "mad": 376.5,
+     "p25": 418,
+     "p75": 1171
+    }
+   }
+  },
+  "co_elpais": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 0.6667,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1667,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 314.0,
+     "mad": 107.5,
+     "p25": 149,
+     "p75": 397
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 66,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 1.0,
+    "core_accept": 0.8939,
+    "bq_clean": 0.6212,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0152,
+    "bq_residual_suspect": 0.0455,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 444.0,
+     "mad": 50.0,
+     "p25": 404,
+     "p75": 548
+    }
+   }
+  },
+  "co_elpais/cali": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5455,
+    "caption": 1.0,
+    "core_accept": 0.9091,
+    "bq_clean": 0.5455,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 434,
+     "mad": 32,
+     "p25": 400,
+     "p75": 466
+    }
+   }
+  },
+  "co_elpais/mundo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1,
+    "caption": 1.0,
+    "core_accept": 0.9,
+    "bq_clean": 0.8,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 426.0,
+     "mad": 39.0,
+     "p25": 412,
+     "p75": 520
+    }
+   }
+  },
+  "co_elpais/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 1.0,
+    "core_accept": 0.8182,
+    "bq_clean": 0.8182,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0909,
+    "bq_residual_suspect": 0.0909,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 571,
+     "mad": 58,
+     "p25": 384,
+     "p75": 629
+    }
+   }
+  },
+  "co_semana": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.8333,
+    "subtitle": 0.8333,
+    "subheading": 0.3333,
+    "caption": 0.0,
+    "core_accept": 0.6667,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8333,
+    "time_led": 0.1667,
+    "body_words": {
+     "median": 404.0,
+     "mad": 46.0,
+     "p25": 351,
+     "p75": 443
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 72,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5139,
+    "caption": 0.0,
+    "core_accept": 0.9306,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2639,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8611,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 386.0,
+     "mad": 82.5,
+     "p25": 272,
+     "p75": 451
+    }
+   }
+  },
+  "co_semana/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6364,
+    "caption": 0.0,
+    "core_accept": 0.9091,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.4545,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9091,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 407,
+     "mad": 44,
+     "p25": 329,
+     "p75": 422
+    }
+   }
+  },
+  "co_semana/nacion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 17,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5882,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1765,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 430,
+     "mad": 71,
+     "p25": 371,
+     "p75": 501
+    }
+   }
+  },
+  "co_semana/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3,
+    "caption": 0.0,
+    "core_accept": 0.9,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 345.0,
+     "mad": 93.0,
+     "p25": 258,
+     "p75": 444
+    }
+   }
+  },
+  "cr_diario_extra": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.3333,
+    "core_accept": 0.1667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 133.0,
+     "mad": 22.0,
+     "p25": 103,
+     "p75": 147
+    }
+   }
+  },
+  "cr_la_nacion": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1667,
+    "caption": 1.0,
+    "core_accept": 0.6667,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 228.5,
+     "mad": 83.5,
+     "p25": 141,
+     "p75": 308
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 77,
+    "title": 1.0,
+    "subtitle": 0.987,
+    "subheading": 0.4286,
+    "caption": 0.8442,
+    "core_accept": 0.974,
+    "bq_clean": 0.0519,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0649,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0779,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 412,
+     "mad": 181,
+     "p25": 273,
+     "p75": 654
+    }
+   }
+  },
+  "cr_la_nacion/puro-deporte": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 31,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1935,
+    "caption": 0.871,
+    "core_accept": 0.9677,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0968,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1935,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 327,
+     "mad": 120,
+     "p25": 230,
+     "p75": 484
+    }
+   }
+  },
+  "cu_14ymedio": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 649.5,
+     "mad": 76.0,
+     "p25": 362,
+     "p75": 691
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 46,
+    "title": 1.0,
+    "subtitle": 0.6087,
+    "subheading": 0.0652,
+    "caption": 1.0,
+    "core_accept": 0.9348,
+    "bq_clean": 0.9565,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0217,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0217,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 477.5,
+     "mad": 216.5,
+     "p25": 317,
+     "p75": 790
+    }
+   }
+  },
+  "cu_14ymedio/cartelera": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.0667,
+    "subheading": 0.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 300,
+     "mad": 58,
+     "p25": 258,
+     "p75": 383
+    }
+   }
+  },
+  "cu_14ymedio/cuba": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 713.0,
+     "mad": 219.0,
+     "p25": 637,
+     "p75": 1090
+    }
+   }
+  },
+  "cu_havanatimes": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.6667,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 903.0,
+     "mad": 568.0,
+     "p25": 352,
+     "p75": 1488
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 35,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0857,
+    "caption": 0.5429,
+    "core_accept": 0.7714,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0286,
+    "bq_residual_suspect": 0.1143,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 501,
+     "mad": 323,
+     "p25": 178,
+     "p75": 876
+    }
+   }
+  },
+  "cu_havanatimes/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.25,
+    "caption": 0.3333,
+    "core_accept": 0.5833,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 307.5,
+     "mad": 243.0,
+     "p25": 72,
+     "p75": 2282
+    }
+   }
+  },
+  "cu_juventud_rebelde": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 5,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 340,
+     "mad": 137,
+     "p25": 301,
+     "p75": 674
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.1538,
+    "caption": 0.0,
+    "core_accept": 0.8462,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0385,
+    "bq_residual_suspect": 0.0385,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 288.5,
+     "mad": 91.0,
+     "p25": 199,
+     "p75": 547
+    }
+   }
+  },
+  "cu_juventud_rebelde/cuba": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0714,
+    "caption": 0.0,
+    "core_accept": 0.7857,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 273.0,
+     "mad": 86.5,
+     "p25": 190,
+     "p75": 363
+    }
+   }
+  },
+  "cu_trabajadores": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 5,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.4,
+    "core_accept": 0.8,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 473,
+     "mad": 193,
+     "p25": 307,
+     "p75": 666
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.3182,
+    "caption": 0.2727,
+    "core_accept": 0.9545,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0455,
+    "bq_residual_suspect": 0.0909,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 402.0,
+     "mad": 148.5,
+     "p25": 267,
+     "p75": 574
+    }
+   }
+  },
+  "cu_trabajadores/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.3182,
+    "caption": 0.2727,
+    "core_accept": 0.9545,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0455,
+    "bq_residual_suspect": 0.0909,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 402.0,
+     "mad": 148.5,
+     "p25": 267,
+     "p75": 574
+    }
+   }
+  },
+  "do_diario_libre": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 1.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 428.0,
+     "mad": 127.0,
+     "p25": 341,
+     "p75": 595
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 88,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9545,
+    "caption": 0.8864,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0114,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.2614,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 459.0,
+     "mad": 156.5,
+     "p25": 320,
+     "p75": 625
+    }
+   }
+  },
+  "do_diario_libre/actualidad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 21,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9524,
+    "caption": 0.7619,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0476,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5238,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 411,
+     "mad": 140,
+     "p25": 273,
+     "p75": 685
+    }
+   }
+  },
+  "do_diario_libre/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9333,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 491,
+     "mad": 79,
+     "p25": 369,
+     "p75": 570
+    }
+   }
+  },
+  "do_diario_libre/mundo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.8462,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1538,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 462,
+     "mad": 154,
+     "p25": 353,
+     "p75": 621
+    }
+   }
+  },
+  "do_diario_libre/revista": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.9231,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.4615,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 480,
+     "mad": 141,
+     "p25": 282,
+     "p75": 560
+    }
+   }
+  },
+  "do_diario_libre/usa": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0909,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 395,
+     "mad": 125,
+     "p25": 320,
+     "p75": 626
+    }
+   }
+  },
+  "do_el_nacional": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 329.5,
+     "mad": 92.0,
+     "p25": 202,
+     "p75": 386
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 61,
+    "title": 1.0,
+    "subtitle": 0.9344,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.918,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1148,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.541,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 285,
+     "mad": 80,
+     "p25": 231,
+     "p75": 407
+    }
+   }
+  },
+  "do_el_nacional/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 16,
+    "title": 1.0,
+    "subtitle": 0.875,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0625,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.125,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 344.5,
+     "mad": 96.0,
+     "p25": 251,
+     "p75": 473
+    }
+   }
+  },
+  "do_el_nacional/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.8182,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1364,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.7727,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 271.0,
+     "mad": 71.5,
+     "p25": 194,
+     "p75": 337
+    }
+   }
+  },
+  "do_hoy": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 267.5,
+     "mad": 75.5,
+     "p25": 172,
+     "p75": 323
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 68,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0294,
+    "caption": 0.0,
+    "core_accept": 0.9559,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1471,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9559,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 399.5,
+     "mad": 146.5,
+     "p25": 267,
+     "p75": 620
+    }
+   }
+  },
+  "do_hoy/el-mundo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0833,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 341.5,
+     "mad": 69.5,
+     "p25": 307,
+     "p75": 897
+    }
+   }
+  },
+  "do_hoy/el-pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 23,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.087,
+    "caption": 0.0,
+    "core_accept": 0.8696,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1304,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 310,
+     "mad": 130,
+     "p25": 184,
+     "p75": 545
+    }
+   }
+  },
+  "do_hoy/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1429,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9286,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 563.0,
+     "mad": 126.5,
+     "p25": 440,
+     "p75": 736
+    }
+   }
+  },
+  "do_listin_diario": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.6667,
+    "subheading": 0.3333,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 303.5,
+     "mad": 116.0,
+     "p25": 172,
+     "p75": 404
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 68,
+    "title": 1.0,
+    "subtitle": 0.6324,
+    "subheading": 0.2794,
+    "caption": 0.5294,
+    "core_accept": 0.8529,
+    "bq_clean": 0.9706,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0147,
+    "bq_residual_suspect": 0.0147,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 410.0,
+     "mad": 174.5,
+     "p25": 236,
+     "p75": 604
+    }
+   }
+  },
+  "do_listin_diario/el-deporte": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.1333,
+    "subheading": 0.0667,
+    "caption": 0.1333,
+    "core_accept": 0.8667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 295,
+     "mad": 89,
+     "p25": 192,
+     "p75": 356
+    }
+   }
+  },
+  "do_listin_diario/entretenimiento": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.4,
+    "caption": 1.0,
+    "core_accept": 0.6,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 234.5,
+     "mad": 124.0,
+     "p25": 130,
+     "p75": 444
+    }
+   }
+  },
+  "do_listin_diario/la-republica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 18,
+    "title": 1.0,
+    "subtitle": 0.8889,
+    "subheading": 0.5,
+    "caption": 0.8333,
+    "core_accept": 0.8889,
+    "bq_clean": 0.9444,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0556,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 511.0,
+     "mad": 231.0,
+     "p25": 251,
+     "p75": 629
+    }
+   }
+  },
+  "do_listin_diario/las-mundiales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.25,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 432.0,
+     "mad": 109.5,
+     "p25": 319,
+     "p75": 538
+    }
+   }
+  },
+  "ec_el_comercio": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 455.5,
+     "mad": 111.5,
+     "p25": 378,
+     "p75": 850
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 51,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9412,
+    "caption": 0.0588,
+    "core_accept": 0.9804,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0588,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 376,
+     "mad": 89,
+     "p25": 303,
+     "p75": 528
+    }
+   }
+  },
+  "ec_el_comercio/actualidad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.1923,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1154,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 382.0,
+     "mad": 129.0,
+     "p25": 297,
+     "p75": 781
+    }
+   }
+  },
+  "ec_el_comercio/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 366.0,
+     "mad": 53.0,
+     "p25": 315,
+     "p75": 425
+    }
+   }
+  },
+  "ec_el_mercurio": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 327.0,
+     "mad": 43.0,
+     "p25": 285,
+     "p75": 371
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 34,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.4706,
+    "caption": 0.1176,
+    "core_accept": 0.7647,
+    "bq_clean": 0.4706,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0588,
+    "bq_residual_suspect": 0.1471,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3824,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 251.5,
+     "mad": 127.0,
+     "p25": 160,
+     "p75": 380
+    }
+   }
+  },
+  "ec_el_mercurio/cuenca": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.5714,
+    "caption": 0.2143,
+    "core_accept": 0.8571,
+    "bq_clean": 0.4286,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5714,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 279.0,
+     "mad": 104.5,
+     "p25": 168,
+     "p75": 377
+    }
+   }
+  },
+  "ec_el_universo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 3,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 0.6667,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 296,
+     "mad": 69,
+     "p25": 203,
+     "p75": 365
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 62,
+    "title": 1.0,
+    "subtitle": 0.9355,
+    "subheading": 0.371,
+    "caption": 0.871,
+    "core_accept": 0.7903,
+    "bq_clean": 0.0968,
+    "bq_incomplete": 0.0161,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0484,
+    "stated_shortfall": 0.0161,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 287.5,
+     "mad": 145.5,
+     "p25": 171,
+     "p75": 481
+    }
+   }
+  },
+  "ec_el_universo/comunidad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 0.7143,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 254.5,
+     "mad": 125.0,
+     "p25": 133,
+     "p75": 395
+    }
+   }
+  },
+  "ec_el_universo/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3846,
+    "caption": 0.9231,
+    "core_accept": 0.6923,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2308,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 188,
+     "mad": 39,
+     "p25": 149,
+     "p75": 215
+    }
+   }
+  },
+  "ec_el_universo/entretenimiento": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6364,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 410,
+     "mad": 236,
+     "p25": 214,
+     "p75": 755
+    }
+   }
+  },
+  "ec_expreso": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 743.5,
+     "mad": 501.5,
+     "p25": 288,
+     "p75": 1336
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 71,
+    "title": 1.0,
+    "subtitle": 0.9577,
+    "subheading": 0.9718,
+    "caption": 0.0,
+    "core_accept": 0.9155,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2535,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9859,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 334,
+     "mad": 78,
+     "p25": 281,
+     "p75": 503
+    }
+   }
+  },
+  "ec_expreso/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 17,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 0.7059,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2941,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 293,
+     "mad": 65,
+     "p25": 260,
+     "p75": 397
+    }
+   }
+  },
+  "ec_expreso/ecuador": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1333,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 368,
+     "mad": 62,
+     "p25": 281,
+     "p75": 408
+    }
+   }
+  },
+  "ec_la_republica_ec": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.5,
+    "caption": 0.6667,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 336.0,
+     "mad": 75.0,
+     "p25": 252,
+     "p75": 402
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.2667,
+    "caption": 0.8,
+    "core_accept": 0.9667,
+    "bq_clean": 0.8667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 383.5,
+     "mad": 153.5,
+     "p25": 250,
+     "p75": 567
+    }
+   }
+  },
+  "ec_la_republica_ec/blog": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.2667,
+    "caption": 0.8,
+    "core_accept": 0.9667,
+    "bq_clean": 0.8667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 383.5,
+     "mad": 153.5,
+     "p25": 250,
+     "p75": 567
+    }
+   }
+  },
+  "ec_primicias": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 0.3333,
+    "core_accept": 0.8333,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1667,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 312.0,
+     "mad": 72.5,
+     "p25": 246,
+     "p75": 399
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 72,
+    "title": 1.0,
+    "subtitle": 0.9306,
+    "subheading": 0.5,
+    "caption": 0.4167,
+    "core_accept": 0.8056,
+    "bq_clean": 0.625,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0694,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0139,
+    "body_words": {
+     "median": 308.5,
+     "mad": 132.0,
+     "p25": 212,
+     "p75": 521
+    }
+   }
+  },
+  "ec_primicias/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 21,
+    "title": 1.0,
+    "subtitle": 0.8571,
+    "subheading": 0.2857,
+    "caption": 0.2381,
+    "core_accept": 0.619,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1905,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0476,
+    "body_words": {
+     "median": 212,
+     "mad": 71,
+     "p25": 167,
+     "p75": 283
+    }
+   }
+  },
+  "es_abc": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.6667,
+    "caption": 0.6667,
+    "core_accept": 0.8333,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 957.0,
+     "mad": 540.0,
+     "p25": 790,
+     "p75": 1904
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 76,
+    "title": 1.0,
+    "subtitle": 0.9868,
+    "subheading": 0.6579,
+    "caption": 0.9079,
+    "core_accept": 0.9079,
+    "bq_clean": 0.0132,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0132,
+    "bq_residual_suspect": 0.2895,
+    "stated_shortfall": 0.0395,
+    "template_hit": 0.7368,
+    "time_led": 0.0132,
+    "body_words": {
+     "median": 799.5,
+     "mad": 294.5,
+     "p25": 524,
+     "p75": 1183
+    }
+   }
+  },
+  "es_abc/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 0.75,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.75,
+    "stated_shortfall": 0.1667,
+    "template_hit": 0.75,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 623.0,
+     "mad": 266.5,
+     "p25": 344,
+     "p75": 877
+    }
+   }
+  },
+  "es_abc/espana": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.7308,
+    "caption": 1.0,
+    "core_accept": 0.9615,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3077,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8462,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 904.5,
+     "mad": 380.5,
+     "p25": 564,
+     "p75": 1289
+    }
+   }
+  },
+  "es_el_correo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.6667,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 655.0,
+     "mad": 237.5,
+     "p25": 463,
+     "p75": 989
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 74,
+    "title": 1.0,
+    "subtitle": 0.973,
+    "subheading": 0.5541,
+    "caption": 0.7027,
+    "core_accept": 0.9595,
+    "bq_clean": 0.0135,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0135,
+    "bq_residual_suspect": 0.2027,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3108,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 663.0,
+     "mad": 241.0,
+     "p25": 437,
+     "p75": 917
+    }
+   }
+  },
+  "es_el_correo/athletic": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.9,
+    "subheading": 0.3,
+    "caption": 0.5,
+    "core_accept": 0.9,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 517.0,
+     "mad": 246.5,
+     "p25": 269,
+     "p75": 762
+    }
+   }
+  },
+  "es_el_correo/bizkaia": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.9286,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.2857,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 809.5,
+     "mad": 295.5,
+     "p25": 513,
+     "p75": 1067
+    }
+   }
+  },
+  "es_el_correo/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.9091,
+    "subheading": 0.5455,
+    "caption": 0.7273,
+    "core_accept": 0.9091,
+    "bq_clean": 0.0909,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3636,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3636,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 656,
+     "mad": 211,
+     "p25": 444,
+     "p75": 762
+    }
+   }
+  },
+  "es_el_correo/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 0.5714,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3571,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.2857,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 583.5,
+     "mad": 154.0,
+     "p25": 437,
+     "p75": 794
+    }
+   }
+  },
+  "es_el_mundo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.3333,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 893.0,
+     "mad": 451.0,
+     "p25": 671,
+     "p75": 2092
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 75,
+    "title": 1.0,
+    "subtitle": 0.9733,
+    "subheading": 0.3333,
+    "caption": 0.96,
+    "core_accept": 1.0,
+    "bq_clean": 0.9067,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0533,
+    "stated_shortfall": 0.0133,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 684,
+     "mad": 231,
+     "p25": 453,
+     "p75": 925
+    }
+   }
+  },
+  "es_el_mundo/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.2143,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.9286,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 503.0,
+     "mad": 139.0,
+     "p25": 373,
+     "p75": 744
+    }
+   }
+  },
+  "es_el_mundo/economia": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.9,
+    "subheading": 0.4,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 878.5,
+     "mad": 166.0,
+     "p25": 667,
+     "p75": 973
+    }
+   }
+  },
+  "es_el_mundo/internacional": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 16,
+    "title": 1.0,
+    "subtitle": 0.9375,
+    "subheading": 0.25,
+    "caption": 0.9375,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 561.0,
+     "mad": 291.0,
+     "p25": 347,
+     "p75": 925
+    }
+   }
+  },
+  "es_el_pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 5,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6,
+    "caption": 0.8,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 1055,
+     "mad": 340,
+     "p25": 715,
+     "p75": 1352
+    }
+   }
+  },
+  "es_eldiario_es": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.3333,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 606.0,
+     "mad": 375.0,
+     "p25": 284,
+     "p75": 1481
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 60,
+    "title": 1.0,
+    "subtitle": 0.7167,
+    "subheading": 0.6667,
+    "caption": 0.9833,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 671.0,
+     "mad": 190.5,
+     "p25": 550,
+     "p75": 971
+    }
+   }
+  },
+  "es_eldiario_es/spin": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.7143,
+    "subheading": 1.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 621.5,
+     "mad": 53.5,
+     "p25": 541,
+     "p75": 670
+    }
+   }
+  },
+  "es_la_vanguardia": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 1.0,
+    "caption": 0.5,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 407.5,
+     "mad": 33.0,
+     "p25": 376,
+     "p75": 704
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 74,
+    "title": 1.0,
+    "subtitle": 0.8108,
+    "subheading": 0.7027,
+    "caption": 0.3514,
+    "core_accept": 0.973,
+    "bq_clean": 0.2297,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0135,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0135,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 584.0,
+     "mad": 221.5,
+     "p25": 381,
+     "p75": 833
+    }
+   }
+  },
+  "es_la_vanguardia/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 0.9231,
+    "subheading": 0.6154,
+    "caption": 0.3077,
+    "core_accept": 0.9231,
+    "bq_clean": 0.2308,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0769,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 549,
+     "mad": 197,
+     "p25": 352,
+     "p75": 629
+    }
+   }
+  },
+  "es_la_vanguardia/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.9091,
+    "caption": 0.1818,
+    "core_accept": 1.0,
+    "bq_clean": 0.0909,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 436,
+     "mad": 55,
+     "p25": 382,
+     "p75": 712
+    }
+   }
+  },
+  "es_la_vanguardia/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.9167,
+    "subheading": 0.5833,
+    "caption": 0.0833,
+    "core_accept": 1.0,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 659.5,
+     "mad": 192.0,
+     "p25": 472,
+     "p75": 856
+    }
+   }
+  },
+  "gt_elsiglo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.8333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 878.5,
+     "mad": 144.5,
+     "p25": 686,
+     "p75": 975
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 1.0,
+    "subtitle": 0.0357,
+    "subheading": 0.8571,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.7857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2143,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 819.5,
+     "mad": 185.5,
+     "p25": 632,
+     "p75": 1003
+    }
+   }
+  },
+  "gt_elsiglo/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.0667,
+    "subheading": 0.7333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 835,
+     "mad": 186,
+     "p25": 643,
+     "p75": 1003
+    }
+   }
+  },
+  "gt_emisoras_unidas": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.1667,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 447.5,
+     "mad": 108.5,
+     "p25": 307,
+     "p75": 524
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 42,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 0.6905,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0238,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.2381,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 329.5,
+     "mad": 36.0,
+     "p25": 298,
+     "p75": 392
+    }
+   }
+  },
+  "gt_emisoras_unidas/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 42,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 0.6905,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0238,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.2381,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 329.5,
+     "mad": 36.0,
+     "p25": 298,
+     "p75": 392
+    }
+   }
+  },
+  "gt_lahora": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 364.5,
+     "mad": 98.5,
+     "p25": 206,
+     "p75": 440
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 63,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.6667,
+    "caption": 0.8889,
+    "core_accept": 0.9683,
+    "bq_clean": 0.0317,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0159,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.7937,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 386,
+     "mad": 115,
+     "p25": 277,
+     "p75": 538
+    }
+   }
+  },
+  "gt_lahora/internacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.7727,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9545,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 374.5,
+     "mad": 86.0,
+     "p25": 308,
+     "p75": 473
+    }
+   }
+  },
+  "gt_lahora/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 24,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.6667,
+    "caption": 1.0,
+    "core_accept": 0.9583,
+    "bq_clean": 0.0417,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0417,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 322.0,
+     "mad": 105.0,
+     "p25": 220,
+     "p75": 448
+    }
+   }
+  },
+  "gt_prensa_libre": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8333,
+    "caption": 0.5,
+    "core_accept": 0.8333,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 348.0,
+     "mad": 105.5,
+     "p25": 292,
+     "p75": 503
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 68,
+    "title": 1.0,
+    "subtitle": 0.8824,
+    "subheading": 0.8235,
+    "caption": 0.1912,
+    "core_accept": 0.8824,
+    "bq_clean": 0.2794,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1029,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5441,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 431.5,
+     "mad": 141.0,
+     "p25": 284,
+     "p75": 553
+    }
+   }
+  },
+  "gt_prensa_libre/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6154,
+    "caption": 0.0,
+    "core_accept": 0.6154,
+    "bq_clean": 0.3077,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6923,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 212,
+     "mad": 88,
+     "p25": 124,
+     "p75": 290
+    }
+   }
+  },
+  "gt_prensa_libre/guatemala": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.7857,
+    "caption": 0.2143,
+    "core_accept": 0.9286,
+    "bq_clean": 0.1429,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 406.0,
+     "mad": 138.5,
+     "p25": 292,
+     "p75": 591
+    }
+   }
+  },
+  "gt_prensa_libre/internacional": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 17,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9412,
+    "caption": 0.3529,
+    "core_accept": 1.0,
+    "bq_clean": 0.2941,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1765,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.7059,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 510,
+     "mad": 77,
+     "p25": 433,
+     "p75": 551
+    }
+   }
+  },
+  "gt_prensa_libre/vida": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 0.1818,
+    "core_accept": 1.0,
+    "bq_clean": 0.6364,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2727,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0909,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 364,
+     "mad": 115,
+     "p25": 249,
+     "p75": 518
+    }
+   }
+  },
+  "gt_publinews": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 1.0,
+    "core_accept": 0.6667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 318.5,
+     "mad": 122.0,
+     "p25": 134,
+     "p75": 399
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 47,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6383,
+    "caption": 0.9787,
+    "core_accept": 0.7021,
+    "bq_clean": 0.8511,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 194,
+     "mad": 60,
+     "p25": 134,
+     "p75": 258
+    }
+   }
+  },
+  "gt_publinews/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 29,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5517,
+    "caption": 0.9655,
+    "core_accept": 0.5862,
+    "bq_clean": 0.931,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 164,
+     "mad": 59,
+     "p25": 122,
+     "p75": 225
+    }
+   }
+  },
+  "hn_contracorriente": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.3333,
+    "caption": 0.5,
+    "core_accept": 1.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 2091.0,
+     "mad": 261.5,
+     "p25": 1863,
+     "p75": 2386
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.2667,
+    "caption": 0.4667,
+    "core_accept": 1.0,
+    "bq_clean": 0.7333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 1959,
+     "mad": 814,
+     "p25": 688,
+     "p75": 2636
+    }
+   }
+  },
+  "hn_contracorriente/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.2667,
+    "caption": 0.4667,
+    "core_accept": 1.0,
+    "bq_clean": 0.7333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 1959,
+     "mad": 814,
+     "p25": 688,
+     "p75": 2636
+    }
+   }
+  },
+  "hn_criterio": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.6667,
+    "subheading": 0.0,
+    "caption": 0.4167,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 975.5,
+     "mad": 193.0,
+     "p25": 867,
+     "p75": 1202
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 29,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.2069,
+    "caption": 0.5862,
+    "core_accept": 1.0,
+    "bq_clean": 0.8621,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1379,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 846,
+     "mad": 233,
+     "p25": 684,
+     "p75": 1079
+    }
+   }
+  },
+  "hn_criterio/_other": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.7273,
+    "subheading": 0.0,
+    "caption": 0.4545,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 959,
+     "mad": 228,
+     "p25": 731,
+     "p75": 1202
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.2143,
+    "caption": 0.6071,
+    "core_accept": 1.0,
+    "bq_clean": 0.8571,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1429,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 845.5,
+     "mad": 219.0,
+     "p25": 684,
+     "p75": 1079
+    }
+   }
+  },
+  "hn_el_heraldo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 0.7273,
+    "subtitle": 0.0,
+    "subheading": 0.0909,
+    "caption": 0.0,
+    "core_accept": 0.0909,
+    "bq_clean": 0.8182,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0909,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 6,
+     "mad": 3,
+     "p25": 6,
+     "p75": 66
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 0.7143,
+    "subtitle": 0.0,
+    "subheading": 0.1786,
+    "caption": 0.0,
+    "core_accept": 0.0357,
+    "bq_clean": 0.7857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0714,
+    "bq_residual_suspect": 0.1071,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 22.5,
+     "mad": 16.5,
+     "p25": 6,
+     "p75": 82
+    }
+   }
+  },
+  "hn_hondudiario": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 319.0,
+     "mad": 38.5,
+     "p25": 284,
+     "p75": 361
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 35,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0857,
+    "core_accept": 1.0,
+    "bq_clean": 0.8857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1143,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 367,
+     "mad": 61,
+     "p25": 317,
+     "p75": 507
+    }
+   }
+  },
+  "hn_hondudiario/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 35,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0857,
+    "core_accept": 1.0,
+    "bq_clean": 0.8857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1143,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 367,
+     "mad": 61,
+     "p25": 317,
+     "p75": 507
+    }
+   }
+  },
+  "hn_la_prensa": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 0.75,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.3333,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 6.0,
+     "mad": 4.0,
+     "p25": 2,
+     "p75": 28
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 0.8214,
+    "subtitle": 0.0,
+    "subheading": 0.1071,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.6786,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.2143,
+    "bq_residual_suspect": 0.1071,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 22.0,
+     "mad": 16.0,
+     "p25": 6,
+     "p75": 34
+    }
+   }
+  },
+  "hn_radio_progreso": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.3333,
+    "subtitle": 0.0,
+    "subheading": 0.8333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.6667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 404.0,
+     "mad": 41.0,
+     "p25": 375,
+     "p75": 457
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 0.5,
+    "subtitle": 0.0,
+    "subheading": 0.6,
+    "caption": 0.0,
+    "core_accept": 0.8,
+    "bq_clean": 0.6,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 404.0,
+     "mad": 118.0,
+     "p25": 363,
+     "p75": 888
+    }
+   }
+  },
+  "mx_el_universal": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.5833,
+    "subheading": 0.75,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9167,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 613.5,
+     "mad": 155.0,
+     "p25": 420,
+     "p75": 760
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 38,
+    "title": 1.0,
+    "subtitle": 0.3947,
+    "subheading": 0.9737,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3421,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8947,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 420.0,
+     "mad": 92.5,
+     "p25": 328,
+     "p75": 513
+    }
+   }
+  },
+  "mx_el_universal/de-ultima": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.1,
+    "subheading": 1.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.4,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 487.0,
+     "mad": 158.0,
+     "p25": 408,
+     "p75": 703
+    }
+   }
+  },
+  "mx_el_universal/tendencias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.9643,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3214,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 406.0,
+     "mad": 99.5,
+     "p25": 307,
+     "p75": 506
+    }
+   }
+  },
+  "ni_confidencial": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.3333,
+    "subheading": 0.6667,
+    "caption": 0.6667,
+    "core_accept": 0.8333,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.6667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 699.0,
+     "mad": 129.5,
+     "p25": 542,
+     "p75": 801
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 42,
+    "title": 0.9762,
+    "subtitle": 0.4762,
+    "subheading": 0.6667,
+    "caption": 0.0714,
+    "core_accept": 0.881,
+    "bq_clean": 0.8095,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.119,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 735.5,
+     "mad": 269.0,
+     "p25": 431,
+     "p75": 942
+    }
+   }
+  },
+  "ni_confidencial/mundo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.7,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 637.0,
+     "mad": 217.5,
+     "p25": 423,
+     "p75": 881
+    }
+   }
+  },
+  "ni_confidencial/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.8,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 936.0,
+     "mad": 235.5,
+     "p25": 830,
+     "p75": 1179
+    }
+   }
+  },
+  "ni_despacho_505": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.8333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 562.5,
+     "mad": 87.5,
+     "p25": 475,
+     "p75": 650
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 25,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.88,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.84,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.04,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 428,
+     "mad": 111,
+     "p25": 373,
+     "p75": 586
+    }
+   }
+  },
+  "ni_despacho_505/internacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.8571,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.7857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0714,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 511.5,
+     "mad": 137.5,
+     "p25": 373,
+     "p75": 640
+    }
+   }
+  },
+  "ni_nicaragua_investiga": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 374.0,
+     "mad": 84.5,
+     "p25": 231,
+     "p75": 400
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.7273,
+    "caption": 0.0,
+    "core_accept": 0.9545,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 351.5,
+     "mad": 89.0,
+     "p25": 279,
+     "p75": 471
+    }
+   }
+  },
+  "pa_critica": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 344.0,
+     "mad": 133.5,
+     "p25": 211,
+     "p75": 478
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 50,
+    "title": 1.0,
+    "subtitle": 0.96,
+    "subheading": 0.32,
+    "caption": 0.0,
+    "core_accept": 0.9,
+    "bq_clean": 0.02,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.04,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.02,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 267.0,
+     "mad": 88.0,
+     "p25": 195,
+     "p75": 375
+    }
+   }
+  },
+  "pa_critica/nacional": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 34,
+    "title": 1.0,
+    "subtitle": 0.9412,
+    "subheading": 0.3529,
+    "caption": 0.0,
+    "core_accept": 0.9706,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0588,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 293.0,
+     "mad": 95.5,
+     "p25": 212,
+     "p75": 434
+    }
+   }
+  },
+  "pa_diaadia": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.3333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 325.5,
+     "mad": 111.5,
+     "p25": 226,
+     "p75": 598
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 34,
+    "title": 1.0,
+    "subtitle": 0.9412,
+    "subheading": 0.0882,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.9706,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0294,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 340.0,
+     "mad": 120.0,
+     "p25": 207,
+     "p75": 444
+    }
+   }
+  },
+  "pa_diaadia/el-pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 24,
+    "title": 1.0,
+    "subtitle": 0.9583,
+    "subheading": 0.0417,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 320.0,
+     "mad": 114.5,
+     "p25": 220,
+     "p75": 444
+    }
+   }
+  },
+  "pa_el_siglo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.4167,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.8333,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 255.5,
+     "mad": 105.0,
+     "p25": 210,
+     "p75": 465
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.9643,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0357,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 18.5,
+     "mad": 7.5,
+     "p25": 10,
+     "p75": 25
+    }
+   }
+  },
+  "pa_la_prensa": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.1667,
+    "caption": 0.8333,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 599.5,
+     "mad": 146.0,
+     "p25": 531,
+     "p75": 1104
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 59,
+    "title": 1.0,
+    "subtitle": 0.2373,
+    "subheading": 0.339,
+    "caption": 0.8983,
+    "core_accept": 0.9153,
+    "bq_clean": 0.4576,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0508,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.339,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 418,
+     "mad": 236,
+     "p25": 222,
+     "p75": 770
+    }
+   }
+  },
+  "pa_la_prensa/sociedad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 19,
+    "title": 1.0,
+    "subtitle": 0.1053,
+    "subheading": 0.3158,
+    "caption": 1.0,
+    "core_accept": 0.7895,
+    "bq_clean": 0.4211,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3158,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 263,
+     "mad": 137,
+     "p25": 174,
+     "p75": 586
+    }
+   }
+  },
+  "pa_laestrelladepanama": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0833,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.9167,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 14.0,
+     "mad": 0.0,
+     "p25": 14,
+     "p75": 14
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.2143,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.7857,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 14.0,
+     "mad": 0.0,
+     "p25": 14,
+     "p75": 14
+    }
+   }
+  },
+  "pa_metro_libre": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 0.5,
+    "subtitle": 0.0833,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.4167,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 61.0,
+     "mad": 49.0,
+     "p25": 23,
+     "p75": 368
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 70,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.8286,
+    "bq_clean": 0.9857,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 254.0,
+     "mad": 95.5,
+     "p25": 173,
+     "p75": 391
+    }
+   }
+  },
+  "pa_metro_libre/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.9286,
+    "bq_clean": 0.9286,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 352.5,
+     "mad": 87.0,
+     "p25": 232,
+     "p75": 399
+    }
+   }
+  },
+  "pa_metro_libre/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 25,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.64,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 170,
+     "mad": 56,
+     "p25": 140,
+     "p75": 251
+    }
+   }
+  },
+  "pa_midiario": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.3333,
+    "caption": 0.1667,
+    "core_accept": 0.6667,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 300.0,
+     "mad": 164.0,
+     "p25": 136,
+     "p75": 464
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 47,
+    "title": 1.0,
+    "subtitle": 0.2553,
+    "subheading": 0.617,
+    "caption": 0.1915,
+    "core_accept": 0.9362,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 270,
+     "mad": 77,
+     "p25": 219,
+     "p75": 374
+    }
+   }
+  },
+  "pa_midiario/deportivas": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.0909,
+    "subheading": 0.6364,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 330,
+     "mad": 54,
+     "p25": 276,
+     "p75": 407
+    }
+   }
+  },
+  "pa_midiario/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 0.4,
+    "subheading": 0.6,
+    "caption": 0.4667,
+    "core_accept": 0.8,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 252,
+     "mad": 61,
+     "p25": 185,
+     "p75": 299
+    }
+   }
+  },
+  "pa_panama_america": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 3,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6667,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 552,
+     "mad": 34,
+     "p25": 362,
+     "p75": 586
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 44,
+    "title": 1.0,
+    "subtitle": 0.0227,
+    "subheading": 0.3409,
+    "caption": 0.0,
+    "core_accept": 0.9545,
+    "bq_clean": 0.1818,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0227,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 316.0,
+     "mad": 102.0,
+     "p25": 229,
+     "p75": 449
+    }
+   }
+  },
+  "pa_panama_america/sociedad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 1.0,
+    "subtitle": 0.0385,
+    "subheading": 0.3077,
+    "caption": 0.0,
+    "core_accept": 0.9231,
+    "bq_clean": 0.2308,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 277.0,
+     "mad": 98.0,
+     "p25": 171,
+     "p75": 368
+    }
+   }
+  },
+  "pe_diario_los_andes": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.6667,
+    "caption": 0.0,
+    "core_accept": 0.6667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 371.0,
+     "mad": 61.5,
+     "p25": 25,
+     "p75": 410
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 25.0,
+     "mad": 0.0,
+     "p25": 25,
+     "p75": 25
+    }
+   }
+  },
+  "pe_diario_los_andes/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 25.0,
+     "mad": 0.0,
+     "p25": 25,
+     "p75": 25
+    }
+   }
+  },
+  "pe_diario_uno": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.1667,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.5,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 492.0,
+     "mad": 106.5,
+     "p25": 354,
+     "p75": 567
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 43,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0233,
+    "caption": 0.0465,
+    "core_accept": 0.9535,
+    "bq_clean": 0.8605,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1395,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 343,
+     "mad": 80,
+     "p25": 269,
+     "p75": 440
+    }
+   }
+  },
+  "pe_diario_uno/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 43,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0233,
+    "caption": 0.0465,
+    "core_accept": 0.9535,
+    "bq_clean": 0.8605,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1395,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 343,
+     "mad": 80,
+     "p25": 269,
+     "p75": 440
+    }
+   }
+  },
+  "pe_diariocorreo": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.6667,
+    "subheading": 0.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.5,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 225.5,
+     "mad": 35.0,
+     "p25": 182,
+     "p75": 252
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 79,
+    "title": 1.0,
+    "subtitle": 0.9494,
+    "subheading": 0.4684,
+    "caption": 0.6835,
+    "core_accept": 0.8228,
+    "bq_clean": 0.3165,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0253,
+    "bq_residual_suspect": 0.0127,
+    "stated_shortfall": 0.0253,
+    "template_hit": 0.5316,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 270,
+     "mad": 80,
+     "p25": 190,
+     "p75": 357
+    }
+   }
+  },
+  "pe_diariocorreo/edicion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 53,
+    "title": 1.0,
+    "subtitle": 0.9811,
+    "subheading": 0.5094,
+    "caption": 0.5472,
+    "core_accept": 0.8113,
+    "bq_clean": 0.4151,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0189,
+    "bq_residual_suspect": 0.0189,
+    "stated_shortfall": 0.0377,
+    "template_hit": 0.3962,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 283,
+     "mad": 74,
+     "p25": 203,
+     "p75": 343
+    }
+   }
+  },
+  "pe_diariocorreo/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0833,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9167,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 286.0,
+     "mad": 73.0,
+     "p25": 244,
+     "p75": 372
+    }
+   }
+  },
+  "pe_el_buho": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.5,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.1667,
+    "template_hit": 1.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 678.0,
+     "mad": 199.5,
+     "p25": 465,
+     "p75": 864
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 34,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5588,
+    "caption": 0.0294,
+    "core_accept": 0.8529,
+    "bq_clean": 0.1176,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0588,
+    "bq_residual_suspect": 0.1176,
+    "stated_shortfall": 0.1176,
+    "template_hit": 0.8824,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 349.5,
+     "mad": 121.0,
+     "p25": 255,
+     "p75": 473
+    }
+   }
+  },
+  "pe_el_buho/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 34,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.5588,
+    "caption": 0.0294,
+    "core_accept": 0.8529,
+    "bq_clean": 0.1176,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0588,
+    "bq_residual_suspect": 0.1176,
+    "stated_shortfall": 0.1176,
+    "template_hit": 0.8824,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 349.5,
+     "mad": 121.0,
+     "p25": 255,
+     "p75": 473
+    }
+   }
+  },
+  "pe_elperuano": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 1.0,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 298.5,
+     "mad": 44.0,
+     "p25": 272,
+     "p75": 433
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 4,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.25,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.5,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.25,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 352.5,
+     "mad": 4.5,
+     "p25": 349,
+     "p75": 358
+    }
+   }
+  },
+  "pe_elperuano/noticia": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 1.0,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 298.5,
+     "mad": 44.0,
+     "p25": 272,
+     "p75": 433
+    }
+   }
+  },
+  "pe_la_republica": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8333,
+    "caption": 0.0,
+    "core_accept": 0.8333,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 534.5,
+     "mad": 147.5,
+     "p25": 417,
+     "p75": 712
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 19,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8421,
+    "caption": 0.0,
+    "core_accept": 0.7368,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1053,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 568,
+     "mad": 193,
+     "p25": 137,
+     "p75": 761
+    }
+   }
+  },
+  "pe_la_republica/economia": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 19,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8421,
+    "caption": 0.0,
+    "core_accept": 0.7368,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1053,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 568,
+     "mad": 193,
+     "p25": 137,
+     "p75": 761
+    }
+   }
+  },
+  "pr_el_nuevo_dia": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.1667,
+    "caption": 0.8333,
+    "core_accept": 0.1667,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1667,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 59.5,
+     "mad": 25.5,
+     "p25": 37,
+     "p75": 88
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 64,
+    "title": 1.0,
+    "subtitle": 0.9844,
+    "subheading": 0.2969,
+    "caption": 0.9219,
+    "core_accept": 0.6406,
+    "bq_clean": 0.1562,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0312,
+    "bq_residual_suspect": 0.0156,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1875,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 277.5,
+     "mad": 229.5,
+     "p25": 63,
+     "p75": 610
+    }
+   }
+  },
+  "pr_el_nuevo_dia/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.4333,
+    "caption": 0.9667,
+    "core_accept": 0.7333,
+    "bq_clean": 0.1,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 294.0,
+     "mad": 232.0,
+     "p25": 141,
+     "p75": 742
+    }
+   }
+  },
+  "pr_metro_puerto_rico": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.8333,
+    "subtitle": 0.1667,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.1667,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 16.0,
+     "mad": 0.0,
+     "p25": 16,
+     "p75": 16
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 60,
+    "title": 1.0,
+    "subtitle": 0.9667,
+    "subheading": 0.1333,
+    "caption": 0.6667,
+    "core_accept": 0.85,
+    "bq_clean": 0.1167,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0167,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.65,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 324.0,
+     "mad": 116.5,
+     "p25": 200,
+     "p75": 436
+    }
+   }
+  },
+  "pr_metro_puerto_rico/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.9,
+    "subheading": 0.0,
+    "caption": 0.7,
+    "core_accept": 0.8,
+    "bq_clean": 0.1,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 283.0,
+     "mad": 72.0,
+     "p25": 173,
+     "p75": 344
+    }
+   }
+  },
+  "pr_metro_puerto_rico/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 39,
+    "title": 1.0,
+    "subtitle": 0.9744,
+    "subheading": 0.0513,
+    "caption": 0.641,
+    "core_accept": 0.8462,
+    "bq_clean": 0.0769,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0256,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.7436,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 314,
+     "mad": 104,
+     "p25": 194,
+     "p75": 392
+    }
+   }
+  },
+  "pr_noticel": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 5,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 220,
+     "mad": 67,
+     "p25": 177,
+     "p75": 287
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 25,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.92,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.08,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 364,
+     "mad": 86,
+     "p25": 292,
+     "p75": 458
+    }
+   }
+  },
+  "pr_noticel/ultima-hora": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 25,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.92,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.08,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 364,
+     "mad": 86,
+     "p25": 292,
+     "p75": 458
+    }
+   }
+  },
+  "py_abc_color": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 410.0,
+     "mad": 56.0,
+     "p25": 344,
+     "p75": 456
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 69,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.913,
+    "caption": 0.971,
+    "core_accept": 0.942,
+    "bq_clean": 0.9275,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0145,
+    "bq_residual_suspect": 0.0435,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 435,
+     "mad": 148,
+     "p25": 305,
+     "p75": 615
+    }
+   }
+  },
+  "py_abc_color/clima": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9091,
+    "caption": 1.0,
+    "core_accept": 0.8182,
+    "bq_clean": 0.7273,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2727,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 326,
+     "mad": 149,
+     "p25": 177,
+     "p75": 578
+    }
+   }
+  },
+  "py_abc_color/nacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 15,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 477,
+     "mad": 117,
+     "p25": 360,
+     "p75": 615
+    }
+   }
+  },
+  "py_abc_color/policiales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 19,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8947,
+    "caption": 0.8947,
+    "core_accept": 0.8947,
+    "bq_clean": 0.8947,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0526,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 302,
+     "mad": 85,
+     "p25": 248,
+     "p75": 487
+    }
+   }
+  },
+  "py_abc_color/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 13,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9231,
+    "caption": 1.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 596,
+     "mad": 143,
+     "p25": 394,
+     "p75": 719
+    }
+   }
+  },
+  "py_la_nacion": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 1.0,
+    "caption": 0.5,
+    "core_accept": 1.0,
+    "bq_clean": 0.5,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.5,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 1291.5,
+     "mad": 463.5,
+     "p25": 770,
+     "p75": 1697
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 75,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.44,
+    "caption": 0.3467,
+    "core_accept": 0.9467,
+    "bq_clean": 0.7733,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.04,
+    "bq_residual_suspect": 0.1067,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.08,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 354,
+     "mad": 104,
+     "p25": 253,
+     "p75": 460
+    }
+   }
+  },
+  "py_la_nacion/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.6,
+    "caption": 0.2,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 376.5,
+     "mad": 176.0,
+     "p25": 216,
+     "p75": 578
+    }
+   }
+  },
+  "py_la_nacion/negocios": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 12,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.5,
+    "caption": 0.6667,
+    "core_accept": 1.0,
+    "bq_clean": 0.9167,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0833,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 334.0,
+     "mad": 46.5,
+     "p25": 285,
+     "p75": 378
+    }
+   }
+  },
+  "py_la_nacion/pais": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 20,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.5,
+    "caption": 0.4,
+    "core_accept": 1.0,
+    "bq_clean": 0.8,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 349.5,
+     "mad": 95.5,
+     "p25": 253,
+     "p75": 421
+    }
+   }
+  },
+  "py_la_nacion/politica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.5,
+    "caption": 0.5,
+    "core_accept": 0.9,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 459.0,
+     "mad": 109.0,
+     "p25": 346,
+     "p75": 543
+    }
+   }
+  },
+  "py_noticias_cde": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 408.5,
+     "mad": 51.5,
+     "p25": 369,
+     "p75": 472
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.1,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 383.5,
+     "mad": 59.5,
+     "p25": 336,
+     "p75": 472
+    }
+   }
+  },
+  "py_ultima_hora": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.1667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 617.5,
+     "mad": 102.0,
+     "p25": 540,
+     "p75": 744
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 28,
+    "title": 1.0,
+    "subtitle": 0.75,
+    "subheading": 0.5,
+    "caption": 0.0,
+    "core_accept": 0.8571,
+    "bq_clean": 0.8214,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1071,
+    "bq_residual_suspect": 0.0357,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 700.0,
+     "mad": 362.0,
+     "p25": 254,
+     "p75": 995
+    }
+   }
+  },
+  "py_ultima_hora/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 24,
+    "title": 1.0,
+    "subtitle": 0.8333,
+    "subheading": 0.5417,
+    "caption": 0.0,
+    "core_accept": 0.9583,
+    "bq_clean": 0.9167,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0417,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 736.0,
+     "mad": 316.5,
+     "p25": 351,
+     "p75": 1042
+    }
+   }
+  },
+  "sv_diario_co_latino": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 0.8333,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.8333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 902.5,
+     "mad": 208.5,
+     "p25": 529,
+     "p75": 966
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 26,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.9231,
+    "bq_clean": 0.0385,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9615,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 535.0,
+     "mad": 157.0,
+     "p25": 428,
+     "p75": 703
+    }
+   }
+  },
+  "sv_diario_co_latino/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 19,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.9474,
+    "bq_clean": 0.0526,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9474,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 535,
+     "mad": 107,
+     "p25": 428,
+     "p75": 703
+    }
+   }
+  },
+  "sv_el_diario_de_hoy": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8333,
+    "caption": 0.6667,
+    "core_accept": 0.8333,
+    "bq_clean": 0.5,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.3333,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 210.0,
+     "mad": 101.5,
+     "p25": 163,
+     "p75": 482
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 61,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9836,
+    "caption": 0.8197,
+    "core_accept": 0.9508,
+    "bq_clean": 0.7705,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0492,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1148,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 577,
+     "mad": 230,
+     "p25": 362,
+     "p75": 807
+    }
+   }
+  },
+  "sv_el_diario_de_hoy/dinero-y-negocios": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 1.0,
+    "caption": 1.0,
+    "core_accept": 0.9,
+    "bq_clean": 0.8,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.2,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 554.0,
+     "mad": 183.0,
+     "p25": 406,
+     "p75": 835
+    }
+   }
+  },
+  "sv_el_diario_de_hoy/noticias": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 29,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.9655,
+    "caption": 0.7931,
+    "core_accept": 1.0,
+    "bq_clean": 0.8276,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0345,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 469,
+     "mad": 240,
+     "p25": 298,
+     "p75": 754
+    }
+   }
+  },
+  "uy_el_observador": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.3333,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.1667,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.3333,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 367.0,
+     "mad": 45.5,
+     "p25": 337,
+     "p75": 428
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 57,
+    "title": 1.0,
+    "subtitle": 0.7719,
+    "subheading": 0.3333,
+    "caption": 0.0175,
+    "core_accept": 0.6491,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.1053,
+    "bq_residual_suspect": 0.1053,
+    "stated_shortfall": 0.0351,
+    "template_hit": 0.0526,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 297,
+     "mad": 209,
+     "p25": 77,
+     "p75": 456
+    }
+   }
+  },
+  "uy_el_observador/funebres": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 16,
+    "title": 1.0,
+    "subtitle": 0.1875,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.6875,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.3125,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 46.0,
+     "mad": 18.0,
+     "p25": 27,
+     "p75": 63
+    }
+   }
+  },
+  "uy_el_pais": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.5,
+    "subheading": 0.0,
+    "caption": 0.1667,
+    "core_accept": 0.3333,
+    "bq_clean": 0.3333,
+    "bq_incomplete": 0.6667,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.6667,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 91.0,
+     "mad": 0.0,
+     "p25": 91,
+     "p75": 569
+    }
+   }
+  },
+  "uy_ladiaria": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.6667,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 563.5,
+     "mad": 25.0,
+     "p25": 523,
+     "p75": 573
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 64,
+    "title": 1.0,
+    "subtitle": 0.8281,
+    "subheading": 0.5469,
+    "caption": 0.0,
+    "core_accept": 0.9375,
+    "bq_clean": 0.8281,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 865.5,
+     "mad": 476.0,
+     "p25": 540,
+     "p75": 1952
+    }
+   }
+  },
+  "uy_ladiaria/lento": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 16,
+    "title": 1.0,
+    "subtitle": 0.8125,
+    "subheading": 0.4375,
+    "caption": 0.0,
+    "core_accept": 0.875,
+    "bq_clean": 0.6875,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 2446.0,
+     "mad": 730.0,
+     "p25": 1764,
+     "p75": 3224
+    }
+   }
+  },
+  "uy_montevideo_portal": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 3,
+    "title": 1.0,
+    "subtitle": 0.6667,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.6667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 435,
+     "mad": 132,
+     "p25": 240,
+     "p75": 567
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 57,
+    "title": 1.0,
+    "subtitle": 0.9474,
+    "subheading": 0.193,
+    "caption": 0.0175,
+    "core_accept": 0.8772,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0175,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9298,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 279,
+     "mad": 82,
+     "p25": 208,
+     "p75": 390
+    }
+   }
+  },
+  "uy_montevideo_portal/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 57,
+    "title": 1.0,
+    "subtitle": 0.9474,
+    "subheading": 0.193,
+    "caption": 0.0175,
+    "core_accept": 0.8772,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0175,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.9298,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 279,
+     "mad": 82,
+     "p25": 208,
+     "p75": 390
+    }
+   }
+  },
+  "ve_analitica": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 22,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.1364,
+    "caption": 0.0,
+    "core_accept": 0.9545,
+    "bq_clean": 0.8182,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1818,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 651.5,
+     "mad": 215.0,
+     "p25": 425,
+     "p75": 864
+    }
+   }
+  },
+  "ve_analitica/opinion": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 11,
+    "title": 1.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 0.8182,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1818,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 836,
+     "mad": 126,
+     "p25": 710,
+     "p75": 1145
+    }
+   }
+  },
+  "ve_correo_del_caroni": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 507.5,
+     "mad": 126.5,
+     "p25": 385,
+     "p75": 761
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 37,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 458,
+     "mad": 114,
+     "p25": 344,
+     "p75": 572
+    }
+   }
+  },
+  "ve_correo_del_caroni/deportes": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 1.0,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 485.5,
+     "mad": 80.5,
+     "p25": 411,
+     "p75": 572
+    }
+   }
+  },
+  "ve_efecto_cocuyo": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 30,
+    "title": 1.0,
+    "subtitle": 0.8,
+    "subheading": 0.4,
+    "caption": 0.0667,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 363.5,
+     "mad": 139.0,
+     "p25": 282,
+     "p75": 596
+    }
+   }
+  },
+  "ve_efecto_cocuyo/internacionales": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 10,
+    "title": 1.0,
+    "subtitle": 0.7,
+    "subheading": 0.1,
+    "caption": 0.1,
+    "core_accept": 1.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 351.5,
+     "mad": 75.5,
+     "p25": 282,
+     "p75": 548
+    }
+   }
+  },
+  "ve_el_nacional": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.1667,
+    "subheading": 0.5,
+    "caption": 1.0,
+    "core_accept": 0.8333,
+    "bq_clean": 1.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 890.5,
+     "mad": 581.0,
+     "p25": 566,
+     "p75": 1956
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 66,
+    "title": 1.0,
+    "subtitle": 0.0606,
+    "subheading": 0.5909,
+    "caption": 0.9848,
+    "core_accept": 0.9848,
+    "bq_clean": 0.9545,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0303,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 369.0,
+     "mad": 86.5,
+     "p25": 290,
+     "p75": 472
+    }
+   }
+  },
+  "ve_el_nacional/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 65,
+    "title": 1.0,
+    "subtitle": 0.0615,
+    "subheading": 0.6,
+    "caption": 0.9846,
+    "core_accept": 1.0,
+    "bq_clean": 0.9538,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0308,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 370,
+     "mad": 87,
+     "p25": 298,
+     "p75": 472
+    }
+   }
+  },
+  "ve_eldiario": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 1.0,
+    "subheading": 0.8333,
+    "caption": 0.3333,
+    "core_accept": 1.0,
+    "bq_clean": 0.5,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.1667,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.5,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 452.5,
+     "mad": 82.0,
+     "p25": 384,
+     "p75": 691
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 41,
+    "title": 1.0,
+    "subtitle": 0.9512,
+    "subheading": 0.8049,
+    "caption": 0.3659,
+    "core_accept": 0.9512,
+    "bq_clean": 0.2683,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0488,
+    "bq_residual_suspect": 0.1463,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.561,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 454,
+     "mad": 107,
+     "p25": 380,
+     "p75": 634
+    }
+   }
+  },
+  "ve_eldiario/_other": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 41,
+    "title": 1.0,
+    "subtitle": 0.9512,
+    "subheading": 0.8049,
+    "caption": 0.3659,
+    "core_accept": 0.9512,
+    "bq_clean": 0.2683,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0488,
+    "bq_residual_suspect": 0.1463,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.561,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 454,
+     "mad": 107,
+     "p25": 380,
+     "p75": 634
+    }
+   }
+  },
+  "ve_eluniversal": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 1.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 0.0,
+     "mad": 0.0,
+     "p25": 0,
+     "p75": 0
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 17,
+    "title": 0.0,
+    "subtitle": 0.0,
+    "subheading": 0.0,
+    "caption": 0.0,
+    "core_accept": 0.0,
+    "bq_clean": 0.0,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 1.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 0,
+     "mad": 0,
+     "p25": 0,
+     "p75": 0
+    }
+   }
+  },
+  "ve_ultimas_noticias": {
+   "after": {
+    "version": "source-profile/1",
+    "pages": 6,
+    "title": 1.0,
+    "subtitle": 0.3333,
+    "subheading": 0.3333,
+    "caption": 0.1667,
+    "core_accept": 0.6667,
+    "bq_clean": 0.8333,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.1667,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 305.5,
+     "mad": 185.5,
+     "p25": 125,
+     "p75": 1011
+    }
+   },
+   "before": {
+    "version": "source-profile/1",
+    "pages": 58,
+    "title": 0.9655,
+    "subtitle": 0.5345,
+    "subheading": 0.3966,
+    "caption": 0.0172,
+    "core_accept": 0.931,
+    "bq_clean": 0.9483,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0172,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0172,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 273.5,
+     "mad": 71.0,
+     "p25": 205,
+     "p75": 354
+    }
+   }
+  },
+  "ve_ultimas_noticias/actualidad": {
+   "before": {
+    "version": "source-profile/1",
+    "pages": 14,
+    "title": 1.0,
+    "subtitle": 0.9286,
+    "subheading": 0.4286,
+    "caption": 0.0,
+    "core_accept": 0.9286,
+    "bq_clean": 0.9286,
+    "bq_incomplete": 0.0,
+    "bq_not_article": 0.0,
+    "bq_residual_suspect": 0.0,
+    "stated_shortfall": 0.0,
+    "template_hit": 0.0,
+    "time_led": 0.0,
+    "body_words": {
+     "median": 289.0,
+     "mad": 54.0,
+     "p25": 205,
+     "p75": 329
+    }
+   }
+  }
+ }
+}

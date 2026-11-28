@@ -123,6 +123,16 @@ plan and the codebook are proposed; the **acquisition is `BLOCKED`** -- it needs
 A practice package (5 cases) is in the runtime workspace. Report:
 [`2026-11-16 independent validation`](agent-runs/2026-11-16_coprepan-independent-validation-design.md).
 
+**Since the autonomous-qualification run of 2026-11-28** (CPD-0045; offline, no publisher request, no paid API): the editorial
+stock is typed (`text-types/1`: title, subtitle, subheading, body, caption; the running text without headings is the default
+population) -- implemented in CO.PRE.PAN, not yet in the joint export (a change request). The operator's full annotation is
+replaced by **agent references** (two independent Claude annotators, evidence-led triggers, adjudication, conservative
+exclusion, BAEA for the few scientific questions) and a compact **initial expert check**; plan v2 and codebook v2 are proposed.
+A development trial on six BODY-control cases: annotators agreed on 100 % of the words, 86 of 89 operator-judged blocks matched,
+CORE 6 of 6. Source profiles and drift detection exist (first run: 4 anomalies, the strongest a change of page composition, not
+of extraction). **Nothing qualified or activated;** the holdout acquisition stays `BLOCKED`. Report:
+[`2026-11-28 autonomous qualification`](agent-runs/2026-11-28_coprepan-autonomous-qualification-architecture.md).
+
 **State as of the consistency audit of 2026-10-22 (history since 2026-11-14; it only restates what §3, §5g and the dated updates below
 record):** the 24-hour intake `in1-20261010-24h` ran
 2026-10-10/11 (`COMPLETED`, verification `PASS`, §5g) and nothing has been requested from any publisher since; the PRESERVATION
