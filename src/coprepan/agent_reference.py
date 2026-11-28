@@ -429,6 +429,66 @@ def reference(package: G.Package, cases: Mapping[str, Mapping[str, Any]], *, pro
     return out
 
 
+FINAL_BASIS = "expert_corrected"
+
+
+def finalize(reference: Mapping[str, Any], items: Mapping[str, Any], events: list[Mapping[str, Any]], *,
+             gate: Mapping[str, Any]) -> dict[str, Any]:
+    """The final sealed reference after the initial expert check (CPD-0046): the operator's answers (``baea-event/v1``; the last
+    answer per item counts) are applied traceably -- a segment correction of a case check sets that segment's label, an
+    exclusion audit answered with the alternative or a correction sets the audited segment; each changed segment gets the
+    basis ``expert_corrected`` and a line in ``expert_check.corrections`` naming the item, the event, the old and the new label.
+    A decision item's answer (BAEA) sets its segments too. Nothing else changes. Refused unless every item has an answer and
+    the events belong to this reference."""
+    if reference.get("schema") != REFERENCE_SCHEMA:
+        raise ReferenceError("not an agent reference")
+    if items.get("reference_sha256") is None:
+        raise ReferenceError("the expert-check items name no reference")
+    by_item = {i["item_id"]: i for i in items["items"]}
+    last: dict[str, Mapping[str, Any]] = {}
+    for e in events:
+        if e.get("package_id") != reference["package_id"] or e.get("reference_sha256") != items["reference_sha256"]:
+            raise ReferenceError(f"event {e.get('event_id')}: not an answer about this reference")
+        last[e["item_id"]] = e
+    missing = sorted(set(by_item) - set(last))
+    open_items = sorted(i for i, e in last.items() if e["action"] == "discuss")
+    if missing or open_items:
+        raise ReferenceError(f"the expert check is not complete: unanswered {missing}, open {open_items}")
+    settable = set(G.LABEL_TEXT_TYPE) | {"foreign", "embed", "unsure"}
+    cases = {c["case_id"]: json.loads(json.dumps(c)) for c in reference["cases"]}
+    corrections = []
+    for iid, e in sorted(last.items()):
+        item = by_item[iid]
+        case = cases[item["case_id"]]
+        labels: list[str] = []
+        for a, b, lab in case["resolved"]["segments"]:
+            labels += [lab] * (b - a + 1)
+        changes = [(c["i"], c["label"]) for c in e.get("segments") or []]
+        if item["kind"] in ("exclusion_audit", "decision") and e["action"] in ("alternative", "correct") and e.get("value") in settable:
+            done = {k for k, _ in changes}
+            changes += [(k, e["value"]) for k in range(item["segments"][0], item["segments"][1] + 1) if k not in done]
+        for k, new in changes:
+            if labels[k] != new:
+                corrections.append({"case_id": item["case_id"], "segment": k, "from": labels[k], "to": new, "item_id": iid,
+                                    "part": item.get("part"), "event_id": e["event_id"], "action": e["action"]})
+                labels[k] = new
+                case["basis"][k] = FINAL_BASIS
+        runs, start = [], 0
+        for k in range(1, len(labels) + 1):
+            if k == len(labels) or labels[k] != labels[start]:
+                runs.append([start, k - 1, labels[start]])
+                start = k
+        case["resolved"]["segments"] = runs
+    out = {k: v for k, v in reference.items() if k != "cases"}
+    out["expert_check"] = {"items": len(by_item), "answers": len(events), "answered_items": len(last),
+                           "reference_checked_sha256": items["reference_sha256"],
+                           "events_sha256": hashlib.sha256("".join(json.dumps(e, sort_keys=True) for e in events).encode()).hexdigest(),
+                           "corrections": corrections, "gate": dict(gate),
+                           "rule": "the last answer per item counts; only answered segments change; basis expert_corrected"}
+    out["cases"] = [cases[c] for c in sorted(cases)]
+    return out
+
+
 # --- BAEA and the expert check -------------------------------------------------------------------------------------------
 
 
@@ -469,5 +529,5 @@ def expert_check(references: Mapping[str, Mapping[str, Any]], *, n_random: int, 
             "possible_body_loss_total": len(loss), "clear_cases_total": len(clear), "seed": seed}
 
 
-__all__ = ["packet", "check_annotation", "resolved", "segment_types", "triggers", "route", "resolve", "reference", "baea_item",
+__all__ = ["finalize", "FINAL_BASIS", "packet", "check_annotation", "resolved", "segment_types", "triggers", "route", "resolve", "reference", "baea_item",
            "expert_check", "ReferenceError", "PACKET_SCHEMA", "ANNOTATION_SCHEMA", "REFERENCE_SCHEMA", "BAEA_ITEM_SCHEMA"]

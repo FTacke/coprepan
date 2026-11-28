@@ -310,10 +310,30 @@ def _committed(path: Path) -> None:
         raise G.GoldError(f"{relative}: the gold must be committed and unchanged before any prediction is made")
 
 
+def _reference(package, path: Path) -> tuple[dict, str]:
+    """A sealed agent reference (CPD-0045/0046) as the reference of a package: this package's, covering every case, and --
+    before any prediction -- committed and unchanged in the repository."""
+    from coprepan import agent_reference as AR  # noqa: PLC0415
+
+    data = path.read_bytes()
+    ref = json.loads(data)
+    if ref.get("schema") != AR.REFERENCE_SCHEMA or ref.get("package_id") != package.package_id \
+            or ref.get("case_listing_sha256") != package.manifest["case_listing_sha256"]:
+        raise G.GoldError(f"{path}: not a sealed agent reference of this package")
+    if sorted(c["case_id"] for c in ref["cases"]) != sorted(package.case_ids):
+        raise G.GoldError(f"{path}: the reference does not cover exactly the package's cases")
+    return ref, hashlib.sha256(data).hexdigest()
+
+
 def predict(arguments) -> int:
     package = G.Package(arguments.package)
-    G.load_gold(package, arguments.gold)
-    _committed(arguments.gold)
+    if arguments.reference is not None:
+        _ref, reference_sha = _reference(package, arguments.reference)
+        _committed(arguments.reference)
+    else:
+        G.load_gold(package, arguments.gold)
+        _committed(arguments.gold)
+        reference_sha = package.frozen["gold_sha256"]
     wanted = {package.cases[c]["fetch_id"]: c for c in package.case_ids}
     arguments.include_holdout = True
     out = {}
@@ -327,11 +347,11 @@ def predict(arguments) -> int:
     missing = sorted(set(package.case_ids) - set(out))
     if missing:
         raise G.GoldError(f"no stored page for {len(missing)} case(s): {missing[:5]}")
-    doc = {"schema": GS.PREDICTIONS_SCHEMA, "package_id": package.package_id, "gold_sha256": package.frozen["gold_sha256"],
+    doc = {"schema": GS.PREDICTIONS_SCHEMA, "package_id": package.package_id, "gold_sha256": reference_sha,
            "systems": {k: {"extractor": v["extractor"].stage_version, "quality": v["quality"], "status": v["status"]}
                        for k, v in GS.SYSTEMS.items()}, "cases": out}
     data = (json.dumps(doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
-    target = package.directory / "predictions" / f"predictions_{package.frozen['gold_sha256'][:12]}.json"
+    target = package.directory / "predictions" / f"predictions_{reference_sha[:12]}.json"
     target.parent.mkdir(exist_ok=True)
     if target.exists():
         raise G.GoldError(f"{target}: exists -- predictions are written once")
@@ -342,11 +362,14 @@ def predict(arguments) -> int:
 
 def score(arguments) -> int:
     package = G.Package(arguments.package)
-    gold = G.load_gold(package, arguments.gold)
+    if arguments.reference is not None:
+        gold, reference_sha = _reference(package, arguments.reference)
+    else:
+        gold, reference_sha = G.load_gold(package, arguments.gold), None
     data = arguments.predictions.read_bytes()
     predictions = json.loads(data)
     predictions["sha256"] = hashlib.sha256(data).hexdigest()
-    result = GS.score(package, gold, predictions)
+    result = GS.score(package, gold, predictions, reference_sha256=reference_sha)
     arguments.out.write_bytes((json.dumps(result, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     print(json.dumps({k: result[k] for k in ("cases", "probability_cases", "counts")}, ensure_ascii=False)[:3000])
     return 0
@@ -399,13 +422,17 @@ def main(argv=None) -> int:
     p.add_argument("--replicate", type=int, help="freeze replicates 1..N only (decided on effort, before any prediction)")
     p = sub.add_parser("predict")
     p.add_argument("--package", type=Path, required=True)
-    p.add_argument("--gold", type=Path, required=True)
+    ref = p.add_mutually_exclusive_group(required=True)
+    ref.add_argument("--gold", type=Path)
+    ref.add_argument("--reference", type=Path, help="a sealed agent reference (agent-reference-body/v1), committed")
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument("--runtime", type=Path)
     src.add_argument("--page-cache", type=Path)
     p = sub.add_parser("score")
     p.add_argument("--package", type=Path, required=True)
-    p.add_argument("--gold", type=Path, required=True)
+    ref = p.add_mutually_exclusive_group(required=True)
+    ref.add_argument("--gold", type=Path)
+    ref.add_argument("--reference", type=Path)
     p.add_argument("--predictions", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args(argv)

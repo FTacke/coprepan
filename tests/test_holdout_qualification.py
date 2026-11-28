@@ -215,3 +215,33 @@ def test_a_case_check_is_confirmed_only_after_the_outside_was_checked_and_the_or
     finally:
         server.shutdown()
         server.server_close()
+
+
+# --- the final reference after the expert check ------------------------------------------------------------------------
+
+
+def test_finalize_applies_only_the_answered_corrections_and_records_each(tmp_path):
+    pkg = package(tmp_path)
+    case = pkg.cases["D01"]
+    n = len(case["view"]["segments"])
+    a = {"labels": [[1, n - 1, "body"]], "source_state": "complete", "core": {"value": "yes"}}
+    res = AR.resolve(case, a, a, [], {})
+    ref = AR.reference(pkg, {"D01": {**res, "items_routed": 0}}, provenance={})
+    items = {"reference_sha256": "r" * 64, "items": [
+        {"item_id": "D01-check", "case_id": "D01", "kind": "case_check", "part": "random_control", "segments": [1, n - 1], "context": [0, n - 1]},
+        {"item_id": "D01-x000", "case_id": "D01", "kind": "exclusion_audit", "part": "exclusion_audit", "segments": [0, 0], "context": [0, 2]}]}
+    ev = lambda iid, action, **kw: {"event_id": iid + action, "package_id": pkg.package_id, "reference_sha256": "r" * 64,
+                                    "item_id": iid, "action": action, "value": kw.get("value"), "segments": kw.get("segments", [])}
+    events = [ev("D01-check", "discuss"), ev("D01-check", "correct", value="unsure", segments=[{"i": 1, "label": "title"}]),
+              ev("D01-x000", "alternative", value="body")]
+    out = AR.finalize(ref, items, events, gate={"result": "PASSED"})
+    fixed = {c["segment"]: (c["from"], c["to"]) for c in out["expert_check"]["corrections"]}
+    assert fixed == {1: ("body", "title"), 0: ("foreign", "body")}
+    final = out["cases"][0]
+    assert final["basis"][0] == final["basis"][1] == AR.FINAL_BASIS and final["basis"][2] == "agreed"
+    assert final["resolved"]["segments"][0] == [0, 0, "body"] and final["resolved"]["segments"][1] == [1, 1, "title"]
+    assert ref["cases"][0]["basis"][0] == "agreed"                          # the checked reference itself is unchanged
+    with pytest.raises(AR.ReferenceError, match="not complete"):
+        AR.finalize(ref, items, events[:2], gate={"result": "PASSED"})
+    with pytest.raises(AR.ReferenceError, match="not an answer"):
+        AR.finalize(ref, items, [dict(events[1], reference_sha256="x" * 64), events[2]], gate={"result": "PASSED"})

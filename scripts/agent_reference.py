@@ -232,6 +232,29 @@ def _strata(package, refs) -> dict:
     return out
 
 
+def finalize(arguments) -> int:
+    """The final reference: the operator's expert-check answers applied (``AR.finalize``); written once (in the repository, so
+    that it is committed before any prediction)."""
+    package = G.Package(arguments.package)
+    data = arguments.reference.read_bytes()
+    reference = json.loads(data)
+    items = json.loads((package.directory / "agent" / "baea_items.json").read_text(encoding="utf-8"))
+    if items.get("reference_sha256") != hashlib.sha256(data).hexdigest():
+        raise AR.ReferenceError("the expert check was drawn on another reference")
+    events = [json.loads(line) for line in (package.directory / "agent" / "baea_events.jsonl").read_text(encoding="utf-8").splitlines()
+              if line.strip()]
+    gate = json.loads(arguments.gate.read_text(encoding="utf-8"))["gate"]
+    if gate.get("result") != "PASSED":
+        raise AR.ReferenceError("the reference gate did not pass: no final reference")
+    if arguments.out.exists():
+        raise AR.ReferenceError(f"{arguments.out}: a final reference is written once")
+    out = AR.finalize(reference, items, events, gate=gate)
+    sha = _write(arguments.out, out)
+    print(json.dumps({"final_reference": str(arguments.out), "sha256": sha, "corrections": out["expert_check"]["corrections"]},
+                     ensure_ascii=False))
+    return 0
+
+
 def serve_baea(arguments) -> int:
     from coprepan import baea  # noqa: PLC0415
     package = G.Package(arguments.package)
@@ -272,6 +295,11 @@ def main(argv=None) -> int:
     p.add_argument("--n-random", type=int, default=20)
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--strata", type=Path)
+    p = sub.add_parser("finalize")
+    p.add_argument("--package", type=Path, required=True)
+    p.add_argument("--reference", type=Path, required=True)
+    p.add_argument("--gate", type=Path, required=True, help="the expert-check result record (its gate must be PASSED)")
+    p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("serve-baea")
     p.add_argument("--package", type=Path, required=True)
     p.add_argument("--reference", type=Path, required=True)
@@ -279,7 +307,7 @@ def main(argv=None) -> int:
     arguments = parser.parse_args(argv)
     try:
         return {"packets": packets, "ingest": ingest, "triage": triage, "resolve": resolve, "expert-check": expert_check,
-                "serve-baea": serve_baea}[arguments.command](arguments)
+                "finalize": finalize, "serve-baea": serve_baea}[arguments.command](arguments)
     except (AR.ReferenceError, G.GoldError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2
