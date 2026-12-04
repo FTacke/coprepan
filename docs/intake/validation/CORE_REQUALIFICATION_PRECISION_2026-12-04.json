@@ -1,0 +1,45 @@
+{
+ "schema": "coprepan-core-requalification-precision/v1",
+ "decision": "CPD-0052",
+ "frozen_at": "2026-12-04T14:52:49Z",
+ "state": "FROZEN_BEFORE_OPENING",
+ "reserve": {
+  "package": "holdout_2026-11-28 (59cb8fd7f67603cc5c72152e), sealed/design.json",
+  "documents": 154,
+  "fetch_ids_sha256": "489ba645e333f49529b33f46b2454257bce3585331225c060664e1d08430dded",
+  "opened": false
+ },
+ "candidate_unchanged": {
+  "content_quality.py": "029e75553b077214c38f24f2d93ded222d19e2d5f30dc1fbcf9becdf580fd6ca",
+  "same_as_design_freeze": true
+ },
+ "annotators": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "adjudicator": "claude-opus-5-5",
+  "cases_per_context": 4
+ },
+ "expert_check": {
+  "random": 20,
+  "seed": 20261204,
+  "targeted": [
+   "adjudicated",
+   "declared_not_free"
+  ],
+  "gate": "0 material errors among the random 20"
+ },
+ "sha256": {
+  "docs/intake/validation/CORE_REQUALIFICATION_DESIGN_2026-12-04.md": "057ada2f382eec562997545bf55934a3c5d6a200ac9485ee9ae88ce9acbf99e8",
+  "docs/intake/validation/CORE_REQUALIFICATION_FREEZE_2026-12-04.json": "e2464a73981763e72bf9c4ecd359dc4ce3ad508c0fd076a715ad325638aa1168",
+  "docs/intake/validation/CORE_REQUALIFICATION_PRECISION_2026-12-04.md": "865d6035d886d09924a98870165ab76f0f6577e45ec8bceb876f7beffacf2084",
+  "docs/intake/validation/AGENT_ANNOTATOR_CORE_1.md": "0d1b436a5e1a516df3ed9e074a4ba91a8653c34aa0d4a6cbf8ee9c0f5948d6a2",
+  "docs/intake/validation/GOLD_CODEBOOK_2.md": "751e3e414ebb8f1d34a97f628db521b2a7d167857d41b2cccaafabbb3cff0e0d",
+  "docs/intake/validation/AGENT_ANNOTATOR_INSTRUCTIONS_2.md": "3f1cd0a0a0222c002d301b9b08bce865a1792fab9fba922c2b519f69d480fe1a",
+  "src/coprepan/content_quality.py": "029e75553b077214c38f24f2d93ded222d19e2d5f30dc1fbcf9becdf580fd6ca",
+  "src/coprepan/extraction_body.py": "e85999af1ac1836519ec14bcb8f5891917b6b96092eabfe9c98f9119e83d0877",
+  "src/coprepan/extraction.py": "eb728b721428f77c2d08af69910c1deb4ebc4a971e9e89ccc216f4f9163e92c5",
+  "src/coprepan/text_types.py": "5be4bc762fab10781b7cb783e6d87aab8e404762650bbefdd6d611d773f4b69c",
+  "src/coprepan/agent_reference.py": "b2aea9aa6917dcb9c3cc179cf4c8bd1d44baf7c79a911dc754e1b4316eebac9c",
+  "src/coprepan/gold_review.py": "ecdeff6fedfe5e8d934846a30b15c65310d201dacc0761674d46ca9d5f532014"
+ }
+}
