@@ -1,0 +1,53 @@
+{
+  "authorization_id": "DIA-2026-12-04-1",
+  "conditions": [
+    "one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off",
+    "a weekday (Friday 2026-12-04) inside the permitted operating window; the run ends before 2026-12-04 23:59 Europe/Berlin",
+    "at most 60 minutes of active acquisition (duration_seconds 3600); local finalisation, reconciliation and verification afterwards are permitted, no further publisher request",
+    "at most 20 outlets, 400 transport requests in total, 12 item requests per outlet (the brief allows 20), one request at a time; the brief's 30 transport requests per outlet are kept by construction: robots (at most 2), one poll per channel (at most 2 channels, poll interval 3600 s), at most 4 discovery documents, at most 12 items = at most 20; the realised count per outlet is checked in the evidence",
+    "no request to a held origin or URL; robots, crawl delays and access controls are kept; nothing is worked around",
+    "the preservation target is used through the share gate and the resource policy in force (2026-12-04.1, CPD-0051): direct promotion when permitted, otherwise the spool on D: or the workspace, PRESERVATION_PENDING",
+    "no start, or a stop, on a degraded or recovering share, on PAUSE_IO, or on a measurable impairment of CO.RA.PAN",
+    "the switch is disabled again when it ends, whatever its outcome"
+  ],
+  "intake": {
+    "ceilings": {
+      "duration_seconds": 3600,
+      "item_requests_per_origin": 12,
+      "item_requests_per_outlet": 12,
+      "item_requests_per_outlet_hour": 12,
+      "total_requests": 400
+    },
+    "excluded_outlets": [],
+    "intake_id": "in3-20261204-1h",
+    "plan": "config/intake/plans/in3-20261204-1h.json",
+    "plan_sha256": "61a543e041a4c6fe2db1445b3c5c4f79908c7a1a8b8182d13677cbc9e489120b"
+  },
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-04",
+  "issued_to": "Claude Code (commissioned agent, Session_D)",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "schema": "coprepan-intake-authorization/v1",
+  "source": {
+    "clauses": [
+      "Nach Herstellung eines sicheren, technisch nachgewiesenen Storage-Pfads ist ein einmaliger begrenzter operativer Intake autorisiert.",
+      "Gültigkeit: ab Erteilung dieses Auftrags bis einschließlich 04.12.2026, 23:59 Uhr Europe/Berlin.",
+      "Ausführung ausschließlich an einem Werktag innerhalb der geltenden zulässigen Betriebsfenster.",
+      "Ein zusammenhängender Intake mit höchstens 60 Minuten aktiver Acquisition.",
+      "Höchstens 20 bereits qualifizierte, aktuell zulässige Outlets.",
+      "Höchstens 400 Transport-Requests insgesamt.",
+      "Höchstens 30 Transport-Requests je Outlet.",
+      "Höchstens 20 Item-Requests je Outlet.",
+      "Höchstens ein gleichzeitiger Request.",
+      "Keine Umgehung von Robots-Regeln, Crawl-delay, Zugangskontrollen, Sperren oder Publisher-Vorgaben."
+    ],
+    "commission": "Session_D – CO.PRE.PAN_v3: Storage-Entkopplung, Preservation und autonomer Intake",
+    "received": "2026-12-04",
+    "what_this_record_is": "the agent's transcription of the operator's commission for the one-hour intake that qualifies intake-controller/3 and the real acquisition, spool and finalisation path: 20 QUALIFIED outlets of the weekend matrix of 2026-11-15 across 19 countries and every discovery constellation (rss, sitemap, sitemap index, section page, combinations). It adds no permission to the commission and is not the larger intake"
+  },
+  "valid_until": "2026-12-04"
+}
