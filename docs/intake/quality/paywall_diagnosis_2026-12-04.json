@@ -1,0 +1,397 @@
+{
+ "schema": "coprepan-paywall-diagnosis/v1",
+ "population": "development_population_2026-11-16",
+ "outlets": {
+  "ar_perfil": {
+   "pages": 73,
+   "declaration_varies_between_pages": false,
+   "declared": {
+    "not_free": 73
+   },
+   "selectors": {
+    ".supercontenedor": 67,
+    "#app-body": 6
+   },
+   "tech": {
+    "fusion paywall": 73
+   },
+   "groups": {
+    "not_free": {
+     "pages": 73,
+     "with_paywall_parts": 73,
+     "selector_in_page": 6,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": null,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": null,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 613,
+     "sections": {
+      "noticias": 73
+     }
+    }
+   }
+  },
+  "co_semana": {
+   "pages": 78,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "not_free": 69,
+    "free": 9
+   },
+   "selectors": {
+    ".paywall": 69
+   },
+   "tech": {
+    "arc subs": 78,
+    "fusion paywall": 78
+   },
+   "groups": {
+    "not_free": {
+     "pages": 69,
+     "with_paywall_parts": 69,
+     "selector_in_page": 69,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 2,
+     "median_body_vs_stated": 1.0325,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": 0.938,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 396,
+     "sections": {
+      "nacion": 18,
+      "deportes": 12,
+      "politica": 10,
+      "mundo": 8,
+      "loterias": 4,
+      "confidenciales": 4
+     }
+    },
+    "free": {
+     "pages": 9,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": 1.004,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": 0.953,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 241,
+     "sections": {
+      "semanaplay": 4,
+      "mujeres": 2,
+      "politica": 1,
+      "hablan-las-marcas": 1,
+      "cultura": 1
+     }
+    }
+   }
+  },
+  "cr_la_nacion": {
+   "pages": 83,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "not_free": 82,
+    "free": 1
+   },
+   "selectors": {
+    ".article-body-wrapper": 82
+   },
+   "tech": {
+    "arc subs": 83,
+    "fusion paywall": 83,
+    "piano/tinypass": 83
+   },
+   "groups": {
+    "not_free": {
+     "pages": 82,
+     "with_paywall_parts": 82,
+     "selector_in_page": 82,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": 13.157,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": 1.0,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 396.5,
+     "sections": {
+      "puro-deporte": 34,
+      "viva": 9,
+      "sucesos": 8,
+      "opinion": 8,
+      "el-pais": 7,
+      "politica": 5
+     }
+    },
+    "free": {
+     "pages": 1,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": null,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": null,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 983,
+     "sections": {
+      "blogs": 1
+     }
+    }
+   }
+  },
+  "es_abc": {
+   "pages": 82,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "not_free": 75,
+    "free": 7
+   },
+   "selectors": {
+    ".paywall": 75
+   },
+   "tech": {
+    "evolok": 82,
+    "fusion paywall": 82,
+    "premium class": 1
+   },
+   "groups": {
+    "not_free": {
+     "pages": 75,
+     "with_paywall_parts": 75,
+     "selector_in_page": 68,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 9,
+     "median_body_vs_stated": 1.003,
+     "pages_body_under_90pct_of_stated": 4,
+     "median_stated_visible_share": 0.104,
+     "pages_stated_mostly_invisible": 72,
+     "median_body_words": 844,
+     "sections": {
+      "espana": 29,
+      "deportes": 12,
+      "internacional": 8,
+      "cultura": 7,
+      "economia": 5,
+      "gente": 3
+     }
+    },
+    "free": {
+     "pages": 7,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": 1.011,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": 0.965,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 724,
+     "sections": {
+      "play": 4,
+      "opinion": 1,
+      "bienestar": 1,
+      "gente": 1
+     }
+    }
+   }
+  },
+  "es_el_correo": {
+   "pages": 80,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "free": 4,
+    "not_free": 76
+   },
+   "selectors": {
+    ".paywall": 76
+   },
+   "tech": {
+    "evolok": 80,
+    "fusion paywall": 80
+   },
+   "groups": {
+    "not_free": {
+     "pages": 76,
+     "with_paywall_parts": 76,
+     "selector_in_page": 74,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 2,
+     "median_body_vs_stated": 1.001,
+     "pages_body_under_90pct_of_stated": 1,
+     "median_stated_visible_share": 0.1265,
+     "pages_stated_mostly_invisible": 76,
+     "median_body_words": 675.5,
+     "sections": {
+      "politica": 15,
+      "bizkaia": 15,
+      "deportes": 12,
+      "athletic": 7,
+      "culturas": 6,
+      "sociedad": 5
+     }
+    },
+    "free": {
+     "pages": 4,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": 1.017,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": 1.0,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 285.0,
+     "sections": {
+      "athletic": 3,
+      "zurekin": 1
+     }
+    }
+   }
+  },
+  "es_el_mundo": {
+   "pages": 81,
+   "declaration_varies_between_pages": false,
+   "declared": {
+    "not_free": 81
+   },
+   "selectors": {},
+   "tech": {
+    "fusion paywall": 81,
+    "piano/tinypass": 81,
+    "premium class": 81
+   },
+   "groups": {
+    "not_free": {
+     "pages": 81,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 1,
+     "median_body_vs_stated": 1.0,
+     "pages_body_under_90pct_of_stated": 1,
+     "median_stated_visible_share": 1.0,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 696,
+     "sections": {
+      "internacional": 17,
+      "deportes": 14,
+      "elecciones": 12,
+      "economia": 11,
+      "espana": 6,
+      "yodona": 3
+     }
+    }
+   }
+  },
+  "uy_el_observador": {
+   "pages": 63,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "not_free": 43,
+    "free": 20
+   },
+   "selectors": {
+    ".article-body": 43
+   },
+   "tech": {
+    "fusion paywall": 63,
+    "subscriber class": 63
+   },
+   "groups": {
+    "not_free": {
+     "pages": 43,
+     "with_paywall_parts": 43,
+     "selector_in_page": 43,
+     "wall_prompt": 43,
+     "body_from_stated_markup": 30,
+     "median_body_vs_stated": 1.0,
+     "pages_body_under_90pct_of_stated": 3,
+     "median_stated_visible_share": 0.982,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 370,
+     "sections": {
+      "futbol": 12,
+      "futbol-internacional": 7,
+      "nacional": 7,
+      "agro": 3,
+      "mundo": 2,
+      "cafe-y-negocios": 2
+     }
+    },
+    "free": {
+     "pages": 20,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 4,
+     "body_from_stated_markup": 3,
+     "median_body_vs_stated": 1.0,
+     "pages_body_under_90pct_of_stated": 4,
+     "median_stated_visible_share": 1.0,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 52.0,
+     "sections": {
+      "funebres": 16,
+      "nacional": 1,
+      "remates-y-legales": 1,
+      "ciencia-y-tecnologia": 1,
+      "cultura-y-espectaculos": 1
+     }
+    }
+   }
+  },
+  "uy_ladiaria": {
+   "pages": 70,
+   "declaration_varies_between_pages": true,
+   "declared": {
+    "not_free": 68,
+    "free": 2
+   },
+   "selectors": {
+    ".paywalled-content": 68
+   },
+   "tech": {
+    "fusion paywall": 70
+   },
+   "groups": {
+    "not_free": {
+     "pages": 68,
+     "with_paywall_parts": 68,
+     "selector_in_page": 68,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": null,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": null,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 839.0,
+     "sections": {
+      "lento": 14,
+      "deporte": 11,
+      "cultura": 5,
+      "politica": 5,
+      "mundo": 4,
+      "justicia": 4
+     }
+    },
+    "free": {
+     "pages": 2,
+     "with_paywall_parts": 0,
+     "selector_in_page": 0,
+     "wall_prompt": 0,
+     "body_from_stated_markup": 0,
+     "median_body_vs_stated": null,
+     "pages_body_under_90pct_of_stated": 0,
+     "median_stated_visible_share": null,
+     "pages_stated_mostly_invisible": 0,
+     "median_body_words": 309.0,
+     "sections": {
+      "lento": 2
+     }
+    }
+   }
+  }
+ }
+}
