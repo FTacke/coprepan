@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-04_coprepan-storage-decoupling-and-intake.md](2026-12-04_coprepan-storage-decoupling-and-intake.md) | 2026-12-04 — CO.PRE.PAN storage decoupling, preservation backlog and the one-hour intake | PASS | `main` @ `8e5750376` | 2026-12-04 16:15 |
 | [2026-12-04_coprepan-scientific-pipeline-nlp.md](2026-12-04_coprepan-scientific-pipeline-nlp.md) | 2026-12-04 — CO.PRE.PAN scientific pipeline: BODY adoption, CORE access repair, normalisation and NLP with CO.RA.PAN's instrument | PARTIAL | `main` @ `048951a81` | 2026-12-04 14:02 |
 | [2026-12-04_coprepan-core-requalification-metadata.md](2026-12-04_coprepan-core-requalification-metadata.md) | 2026-12-04 — CO.PRE.PAN: CORE requalification on the reserve, metadata qualification and scientific production readiness | PARTIAL | `main` @ `76b0981d5` | 2026-12-04 16:11 |
 | [2026-11-28_coprepan-qualification-close-and-production-readiness.md](2026-11-28_coprepan-qualification-close-and-production-readiness.md) | 2026-11-28 — CO.PRE.PAN qualification close, contract take-over and production readiness | PARTIAL | `main` @ `6dee099f5` | 2026-11-28 20:23 |
