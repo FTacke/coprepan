@@ -363,7 +363,13 @@ def drain_spooled_packs(
     still unavailable. ``limit`` (CPD-0051, a throttled step): at most that many spooled objects,
     and only the packs they belong to are confirmed (not every pending pack of the workspace).
     """
-    drained = outage_spool.drain(spool_root, preservation_root=preservation_root, now=now, limit=limit)
+    index = None
+    if outage_spool.pending_records(spool_root):
+        try:
+            index = content_index(workspace, preservation_root())     # the target's manifest cache, as preserve_pack uses it
+        except StorageRefusal:
+            index = None                                           # the drain below meets the same refusal and stops
+    drained = outage_spool.drain(spool_root, preservation_root=preservation_root, now=now, limit=limit, content_index=index)
     report: dict[str, Any] = {"drained": [{"object_id": row.object_id, "action": row.action, "detail": row.detail} for row in drained],
                               "packs_preserved": [], "packs_pending": []}
     ledger = workspace.ledger()

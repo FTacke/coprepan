@@ -174,3 +174,22 @@ def test_the_throttled_drain_preserves_verifies_releases_and_confirms_the_ledger
     assert preservation.verify_master(c.root, C.AREA_PACKS, c.pack_id) and preservation.verify_master(c.root, C.AREA_INDEXES, c.pack_id)
     again = C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
     assert again["spooled"] is False                               # a preserved pack is not spooled again
+
+
+def test_the_drain_hands_the_manifest_cache_to_every_promotion(tmp_path, monkeypatch):
+    c = pending_canary(tmp_path)
+    spool = tmp_path / "spool"
+    spool.mkdir()
+    C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
+    marker = object()
+    seen = []
+    real = preservation.promote
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get("content_index"))
+        return real(*args, **{**kwargs, "content_index": None})
+
+    monkeypatch.setattr(preservation, "promote", spy)
+    monkeypatch.setattr(C, "content_index", lambda workspace, root: marker)
+    C.drain_spooled_packs(c.workspace, spool_root=spool, preservation_root=lambda: c.root, now=T0, limit=2)
+    assert seen == [marker, marker]                                # never a full scan of the share per object

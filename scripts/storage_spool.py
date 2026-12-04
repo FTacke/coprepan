@@ -131,6 +131,12 @@ def drain(arguments) -> int:
     gate = R.ShareGate(runtime, policy, env=env)
     root = gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=env), transfer=True)
     steps = []
+    held = R.transfer_held(root)
+    if not held and outage_spool.pending_records(spool):
+        # 2026-12-04: a promotion without the target's manifest cache reads every manifest of the area on the share per object.
+        # The drain runs only with the cache (filled from the verified backup: preservation_backup.py seed-cache).
+        if core_pipeline.content_index(workspace, root()) is None:
+            raise SystemExit("the target's manifest cache cannot be named (no identity marker): no drain")
     for step in range(arguments.steps):
         now = _now()
         hold = R.maintenance_hold(policy, runtime, now, env)

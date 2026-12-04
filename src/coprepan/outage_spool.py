@@ -248,10 +248,14 @@ def drain(
     preservation_root: Callable[[], Path],
     now: datetime | None = None,
     limit: int | None = None,
+    content_index: Any = None,
 ) -> list[DrainResult]:
     """Promote pending objects, oldest first. Stops at the first sign that the target is still
     unavailable. A content refusal is reported and the object stays in the spool for the operator.
     ``limit`` (CPD-0051): at most that many objects in this call -- a throttled step; the rest waits.
+    ``content_index`` (CPD-0051, found 2026-12-04): the workspace's manifest cache of the target. Without it every promotion
+    looks for a duplicate by reading every manifest of the area on the share (a full inventory per object); with it a
+    promotion reads a listing and the few new manifests, and a cold cache refuses (``CacheIncomplete``: the object waits).
     """
     results = []
     records = pending_records(spool_root)
@@ -263,7 +267,7 @@ def drain(
             preservation.promote(
                 spooled, root=root, area=record["area"], object_id=object_id,
                 relative_path=record["relative_path"], declared_sha256=record["sha256"],
-                details=record["details"], now=now,
+                details=record["details"], now=now, content_index=content_index,
             )
             verified = preservation.verify_master(root, record["area"], object_id)
         except preservation.ContentRefusal as error:
