@@ -20,6 +20,20 @@ outlets is prepared and waits for the operator's arming; an extended canary of t
 system's own records with passive research of 2026-10-09: 1 outlet is `ACQUISITION_VERIFIED`, 2 are `QUALIFIED`, none is
 operationally stable. **No request was made to any publisher on 2026-10-09.**
 
+**Current state of the scientific processing path (as of 2026-12-04, Session_E; CPD-0048 to CPD-0050).** The BODY extraction is
+**scientifically adopted** in its qualified scope (`article_html/0.4.2` + `body-templates/1`, `body-quality/2`, `text-types/2`,
+`content-quality/4`; recall 97.2 %, precision 97.0 % on the independent qualification; title and subtitle usable as populations with
+stated quality, subheading and caption not), with live tickers, `co_el_nuevo_siglo` and `cr_la_nacion` deferred as scientific holds
+(source-hold register; not acquisition holds) — CPD-0048. **Normalisation and NLP are implemented** (`text-normalization/1`; CO.RA.PAN's
+instrument `es_dep_news_trf` 3.8.0 on spaCy 3.8.15 with the `es_core_news_lg` NER sub-layer, reused read-only, nothing installed;
+`press-unit-free-segmentation/v1`) and technically shown on 182 development documents of 91 outlets: 0 failures, a valid typed
+bundle, deterministic, and 0 differences against CO.RA.PAN's own annotator on 35,407 tokens — CPD-0049. `content-quality/5` (the CORE
+access repair) is a **candidate** with an interim rule (no positive CORE where free access is not evident) and a frozen
+requalification design on the protected reserve, which stays closed — CPD-0050. **Nothing is activated**: the stage states below are
+implementation states; regular automated processing, a release under the joint contract (not jointly adopted: CO.RA.PAN has not
+merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser) although
+its BODY is adopted. Report: [`2026-12-04`](agent-runs/2026-12-04_coprepan-scientific-pipeline-nlp.md).
+
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake
 of 2026-10-10/11 (§5g); the switch is `disabled`; no stage is validated or activated; every gate of §5 is as it was. Since CPD-0033
@@ -300,8 +314,8 @@ visit, the outage path and a crash have never happened on real material.
 | 5 | document identity | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
 | 6 | extraction | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
 | 7 | admission labels | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
-| 8 | normalisation | `NOT_STARTED` | `NOT_VALIDATED` | `INACTIVE` |
-| 9 | NLP | `NOT_STARTED` | `NOT_VALIDATED` | `INACTIVE` |
+| 8 | normalisation | `IMPLEMENTED` | `NOT_VALIDATED` | `INACTIVE` |
+| 9 | NLP | `IMPLEMENTED` | `NOT_VALIDATED` | `INACTIVE` |
 | 10 | validated enrichment | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
 | 11 | release | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
 | 12 | cross-corpus contract | `PARTIAL` | `NOT_VALIDATED` | `INACTIVE` |
@@ -407,9 +421,13 @@ state of the table.
 
 ## 4. Production stack
 
-None. No model, provider, crawler, extractor or annotator is active. The NLP pins in
-`pyproject.toml` `[tool.coprepan.nlp]` are marked `PLANNED`: they are not installed and not used.
-The package has no runtime dependency. `baseline_html/0.1.0`, `pack-writer/1`, `http-fetcher/1`,
+None. No model, provider, crawler, extractor or annotator is active. *2026-12-04 (CPD-0049):* the NLP pins in
+`pyproject.toml` `[tool.coprepan.nlp]` are `IMPLEMENTED_NOT_ACTIVE`: the instrument (spaCy 3.8.15, `es_dep_news_trf` 3.8.0,
+`es_core_news_lg` 3.8.0 as NER sub-layer, the transformer runtime pins) is installed in the workstation's shared interpreter — by the
+CO.RA.PAN environment, not by this repository — and used read-only by `nlp_annotation.py`, which refuses any drift; the library
+pins are the package's runtime dependencies (`[project] dependencies`, exact). *(Until 2026-12-04: marked `PLANNED`, not installed
+and not used; the package had no runtime dependency.)*
+Its only runtime dependencies are the NLP instrument pins (since 2026-12-04). `baseline_html/0.1.0`, `pack-writer/1`, `http-fetcher/1`,
 `channel-parser/6`, `robots-parser/3`, `robots-decision/3`, `access-control/4`, `access-hold-scope/1`, `canary-driver/8` (2026-11-15, CPD-0037; the weekend waves ran under `/7`), `intake-controller/3` (2026-11-15, CPD-0037; a `/2` plan runs `/2`'s code; `/1` until 2026-11-14, CPD-0033), `incremental-check/1`, `article_html/0.1.0` (CANDIDATE) and `content-quality/2` (CANDIDATE, CPD-0038), `article_html/0.2.0`, `content-quality/3`, `section-map/1`, `editorial-metadata/1` and its six layers, `text-reuse/1` (CANDIDATE, CPD-0039), `article_html/0.3.0`, `editorial-metadata/2` with `agency-credit/2`, `text-reuse/2` (CANDIDATE, CPD-0040), `article_html/0.4.0` on `extraction/3` with `body-templates/1`, `body-quality/1`, `editorial-metadata/3` with `agency-credit/3` (CANDIDATE, CPD-0041), `expansion-order/2`, `candidate-budget-order/1`, `numbered-pagination/1`, `fetch-planner/1`, `candidate-filter-generic/3`,
 `admission-technical/1`, `channel-health/1`, `extraction-eval/1` and `legacy-freeze/1` are component versions recorded in artefacts; none is an
 adopted production component. (List brought to the versions in the code on 2026-10-22; it named `channel-parser/3`, `access-control/2`,
@@ -679,7 +697,7 @@ run report that carries the evidence.
 ```json
 {
   "schema": "coprepan-status-assertions/v1",
-  "as_of": "2026-11-15",
+  "as_of": "2026-12-04",
   "production_pipeline_exists": false,
   "external_api_in_production_path": false,
   "git_initialised_by_bootstrap": false,
@@ -691,8 +709,8 @@ run report that carries the evidence.
     "document_identity":     {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
     "extraction":            {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
     "admission_labels":      {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
-    "normalisation":         {"implementation": "NOT_STARTED", "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
-    "nlp":                   {"implementation": "NOT_STARTED", "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
+    "normalisation":         {"implementation": "IMPLEMENTED", "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
+    "nlp":                   {"implementation": "IMPLEMENTED", "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
     "enrichment":            {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
     "release":               {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"},
     "cross_corpus_contract": {"implementation": "PARTIAL",     "validation": "NOT_VALIDATED", "activation": "INACTIVE"}

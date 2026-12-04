@@ -1,0 +1,143 @@
+{
+ "documents": 182,
+ "title": {
+  "units": 166,
+  "sentences": 172,
+  "words": 2252,
+  "words_per_sentence": 13.1,
+  "sentences_per_unit": 1.04,
+  "share_sentences_without_verb": 0.174,
+  "share_one_word_sentences": 0.006,
+  "longest_sentence_words": 34,
+  "share_X": 0.0,
+  "share_entity_tokens": 0.186,
+  "upos_top": {
+   "NOUN": 476,
+   "ADP": 439,
+   "PROPN": 379,
+   "DET": 240,
+   "VERB": 218,
+   "ADJ": 144,
+   "PUNCT": 113,
+   "NUM": 68
+  },
+  "root_upos_top": {
+   "VERB": 108,
+   "NOUN": 32,
+   "PROPN": 27,
+   "ADJ": 4
+  }
+ },
+ "body": {
+  "units": 2458,
+  "sentences": 4337,
+  "words": 102058,
+  "words_per_sentence": 23.5,
+  "sentences_per_unit": 1.76,
+  "share_sentences_without_verb": 0.081,
+  "share_one_word_sentences": 0.017,
+  "longest_sentence_words": 123,
+  "share_X": 0.0,
+  "share_entity_tokens": 0.124,
+  "upos_top": {
+   "NOUN": 21839,
+   "ADP": 17603,
+   "DET": 15082,
+   "PUNCT": 12238,
+   "VERB": 10543,
+   "PROPN": 9021,
+   "ADJ": 7402,
+   "PRON": 5017
+  },
+  "root_upos_top": {
+   "VERB": 3268,
+   "NOUN": 431,
+   "ADJ": 190,
+   "AUX": 145
+  }
+ },
+ "subheading": {
+  "units": 204,
+  "sentences": 212,
+  "words": 1617,
+  "words_per_sentence": 7.6,
+  "sentences_per_unit": 1.04,
+  "share_sentences_without_verb": 0.566,
+  "share_one_word_sentences": 0.047,
+  "longest_sentence_words": 49,
+  "share_X": 0.0,
+  "share_entity_tokens": 0.137,
+  "upos_top": {
+   "NOUN": 429,
+   "ADP": 284,
+   "DET": 220,
+   "PROPN": 215,
+   "VERB": 126,
+   "PUNCT": 125,
+   "ADJ": 115,
+   "PRON": 48
+  },
+  "root_upos_top": {
+   "NOUN": 92,
+   "VERB": 75,
+   "PROPN": 39,
+   "ADJ": 3
+  }
+ },
+ "subtitle": {
+  "units": 105,
+  "sentences": 142,
+  "words": 3035,
+  "words_per_sentence": 21.4,
+  "sentences_per_unit": 1.35,
+  "share_sentences_without_verb": 0.028,
+  "share_one_word_sentences": 0.0,
+  "longest_sentence_words": 56,
+  "share_X": 0.0,
+  "share_entity_tokens": 0.121,
+  "upos_top": {
+   "NOUN": 727,
+   "ADP": 566,
+   "DET": 464,
+   "VERB": 284,
+   "PROPN": 281,
+   "PUNCT": 253,
+   "ADJ": 226,
+   "CCONJ": 105
+  },
+  "root_upos_top": {
+   "VERB": 124,
+   "NOUN": 8,
+   "AUX": 3,
+   "CCONJ": 2
+  }
+ },
+ "caption": {
+  "units": 98,
+  "sentences": 177,
+  "words": 2139,
+  "words_per_sentence": 12.1,
+  "sentences_per_unit": 1.81,
+  "share_sentences_without_verb": 0.542,
+  "share_one_word_sentences": 0.051,
+  "longest_sentence_words": 85,
+  "share_X": 0.0,
+  "share_entity_tokens": 0.245,
+  "upos_top": {
+   "PROPN": 496,
+   "NOUN": 444,
+   "ADP": 399,
+   "PUNCT": 330,
+   "DET": 307,
+   "VERB": 131,
+   "ADJ": 129,
+   "NUM": 46
+  },
+  "root_upos_top": {
+   "VERB": 65,
+   "PROPN": 52,
+   "NOUN": 48,
+   "PUNCT": 2
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "documents": 40,
+ "units": 716,
+ "tokens": 35407,
+ "units_differing": 0,
+ "tokens_differing": 0,
+ "seconds": 34.9,
+ "examples": [],
+ "corapan_code": "corapan_playground.nlp.annotate (SpacyAnnotator._parse with spacy-free-segmentation/v1, _entity_spans)",
+ "corapan_commit": "read from the checkout as is"
+}

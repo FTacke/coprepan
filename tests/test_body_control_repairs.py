@@ -170,7 +170,9 @@ def test_a_page_that_declares_itself_a_live_blog_is_live_coverage_under_4_only(j
 
 
 def test_4_reads_content_features_2_only_and_3_is_unchanged():
-    assert Q.PREFERRED == Q.RULESET_4 and Q.RULESETS == ("content-quality/2", "content-quality/3", "content-quality/4")
+    # /5 (CPD-0050, 2026-12-04) was added after them; /2../4 are unchanged and /4 stays the preferred rule set
+    assert Q.PREFERRED == Q.RULESET_4 and Q.RULESETS[:3] == ("content-quality/2", "content-quality/3", "content-quality/4")
+    assert Q.RULESETS[3:] == ("content-quality/5",)
     html = page()
     f = Q.features(checked(run(html, B.ARTICLE_4_1)).record, html=html)
     with pytest.raises(ValueError):

@@ -243,7 +243,9 @@ def test_profiles_and_drift_flag_shifts_and_respect_small_windows():
 
 
 def test_holds_are_a_label_read_at_selection_time():
-    assert M.holds() == []
+    # empty until CPD-0048 (2026-12-04) added its two scientific deferrals; no diagnostic hold is open
+    assert sorted((h["outlet_id"], h["kind"], h["decision"]) for h in M.holds()) == [
+        ("co_el_nuevo_siglo", "scientific_deferral", "CPD-0048"), ("cr_la_nacion", "scientific_deferral", "CPD-0048")]
     register = [{"outlet_id": "o", "from": "2026-11-01", "to": "2026-11-10", "reason": "template change"}]
     assert M.is_held("o", "2026-11-05T10:00", register) and not M.is_held("o", "2026-11-12", register)
     assert not M.is_held("p", "2026-11-05", register)

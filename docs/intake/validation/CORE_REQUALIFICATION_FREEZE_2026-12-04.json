@@ -1,0 +1,50 @@
+{
+ "schema": "coprepan-core-requalification-freeze/v1",
+ "decision": "CPD-0050",
+ "date": "2026-12-04",
+ "state": "FROZEN_NOT_RUN",
+ "reserve_opened": false,
+ "candidate": {
+  "ruleset": "content-quality/5",
+  "access_features": "access-features/1",
+  "features": "content-features/2",
+  "extractor": "article_html/0.4.2",
+  "comparator": "content-quality/4"
+ },
+ "population": {
+  "what": "the protected reserve of the 2026-11-28 holdout (replicates 3-4)",
+  "documents": 154,
+  "ids": "only in the holdout package's sealed design.json (outside git); not read by this run",
+  "independence": "never materialised, annotated or evaluated; content-quality/5 was written on the development population only"
+ },
+ "reference": {
+  "workflow": "agent-annotator/2 + agent-reference-packet/v2 + adjudication bundles (CPD-0046), unchanged",
+  "rule": "codebook v2 section 4.6 (Q2)",
+  "expert_check": "20 random clear CORE cases + every annotator disagreement on CORE + every page declaring its article not free",
+  "gate": "0 material errors among the 20 random cases (CPD-0046)"
+ },
+ "decision_rule": "corrections (reference no/unsure that /4 accepts and /5 does not) exceed harms (reference yes that /4 accepts and /5 rejects), and no new harm class; the withheld cost (reference yes made UNSURE) reported per outlet for the operator",
+ "estimands": [
+  "Q-1 remaining false accepts",
+  "Q-2 new false rejects",
+  "Q-3 loss to UNSURE",
+  "Q-4 paid articles not accepted",
+  "Q-5 contradictory markup",
+  "Q-6 BODY words kept in positive CORE"
+ ],
+ "sha256": {
+  "src/coprepan/content_quality.py": "029e75553b077214c38f24f2d93ded222d19e2d5f30dc1fbcf9becdf580fd6ca",
+  "src/coprepan/extraction_body.py": "e85999af1ac1836519ec14bcb8f5891917b6b96092eabfe9c98f9119e83d0877",
+  "src/coprepan/extraction.py": "eb728b721428f77c2d08af69910c1deb4ebc4a971e9e89ccc216f4f9163e92c5",
+  "src/coprepan/text_types.py": "5be4bc762fab10781b7cb783e6d87aab8e404762650bbefdd6d611d773f4b69c",
+  "src/coprepan/gold_score.py": "e61453f4d25559b480b2a82b61a8cbae6254ac87c3af35957ee0603dada147b0",
+  "src/coprepan/survey_stats.py": "b49c86189b3e2f1205c5fd01476a7c05474030a58a238ef0922c6367d21a8749",
+  "src/coprepan/agent_reference.py": "b2aea9aa6917dcb9c3cc179cf4c8bd1d44baf7c79a911dc754e1b4316eebac9c",
+  "docs/intake/validation/GOLD_CODEBOOK_2.md": "751e3e414ebb8f1d34a97f628db521b2a7d167857d41b2cccaafabbb3cff0e0d",
+  "docs/intake/validation/AGENT_ANNOTATOR_INSTRUCTIONS_2.md": "3f1cd0a0a0222c002d301b9b08bce865a1792fab9fba922c2b519f69d480fe1a",
+  "docs/intake/validation/CORE_REQUALIFICATION_DESIGN_2026-12-04.md": "057ada2f382eec562997545bf55934a3c5d6a200ac9485ee9ae88ce9acbf99e8",
+  "docs/intake/validation/holdout_2026-11-28/sample.json": "e6ee696c5382bf8e7d963f6796a2156dae1e05e8f75214c09b2c5b081ca0c348",
+  "config/extraction/body-templates_1.json": "826c23d3aad440fc669d98fb5df3611a34f5e715b386a2f2039bdb2a6633eed4"
+ },
+ "commit": "the commit that adds this file (branch phase4/scientific-pipeline-nlp)"
+}

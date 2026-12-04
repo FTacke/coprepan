@@ -246,6 +246,119 @@ def features(record: Mapping[str, Any], *, http_status: int | None = None, html:
     }
 
 
+def _types_of(node: Any) -> set[str]:
+    value = node.get("@type") if isinstance(node, dict) else None
+    return {value} if isinstance(value, str) else ({v for v in value if isinstance(v, str)} if isinstance(value, list) else set())
+
+
+def _not_free(value: Any) -> bool | None:
+    if isinstance(value, bool):
+        return not value
+    if isinstance(value, str) and value.strip().lower() in ("false", "true"):
+        return value.strip().lower() == "false"
+    return None
+
+
+def access_features(html: str, record: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """``access-features/1``: what the page itself says and shows about access to its article, and the page's declared kind.
+    Pure. Read by ``content-quality/5`` only; the BODY and the other features are unchanged.
+
+    * ``declared_not_free`` -- the article's own schema.org node (a top-level object, an ``@graph`` item or a ``mainEntity`` of an
+      article type) says ``isAccessibleForFree: false`` (``True``), ``true`` (``False``) or nothing (``None``). Publisher markup:
+      a statement, not a proof that a paywall is in force (codebook §4.6);
+    * ``paywalled_parts`` -- ``hasPart`` items of that node marked not free (the schema.org paywall markup);
+    * ``paywall_prompt_hits`` -- wall prompts in the page's visible text (scripts and styles removed): a wall that withholds the
+      rest of the article, not an advertisement for a subscription;
+    * ``stated_body_blocks`` -- BODY blocks the extractor took from the stated ``articleBody`` (not visible markup);
+    * ``page_types`` -- the top-level schema.org types; ``article_typed`` -- one of them is an article type.
+    """
+    declared: list[bool] = []
+    parts = 0
+    page_types: set[str] = set()
+    for data in _json_ld(html):
+        tops = data if isinstance(data, list) else [data]
+        for top in tops:
+            graph = top.get("@graph") if isinstance(top, dict) else None
+            nodes = [top, *(graph if isinstance(graph, list) else [])]
+            for node in list(nodes):
+                if isinstance(node, dict) and isinstance(node.get("mainEntity"), dict):
+                    nodes.append(node["mainEntity"])
+            for node in nodes:
+                if not isinstance(node, dict):
+                    continue
+                types = _types_of(node)
+                page_types |= types
+                if types & ARTICLE_TYPES:
+                    flag = _not_free(node.get("isAccessibleForFree"))
+                    if flag is not None:
+                        declared.append(flag)
+                    has = node.get("hasPart")
+                    for part in (has if isinstance(has, list) else [has] if isinstance(has, dict) else []):
+                        if isinstance(part, dict) and _not_free(part.get("isAccessibleForFree")):
+                            parts += 1
+    visible = _TAG.sub(" ", _VISIBLE_DROP.sub(" ", html))
+    import html as _html  # noqa: PLC0415
+
+    visible = re.sub(r"\s+", " ", _html.unescape(visible))
+    stated_blocks = 0
+    if record is not None:
+        stated_blocks = sum(1 for b in record["blocks"] if b["role"] == E.ROLE_BODY
+                            and (b.get("selection") or {}).get("reason") == "stated_article_body")
+    return {"version": ACCESS_FEATURES_VERSION,
+            "declared_not_free": (True if any(declared) else False) if declared else None,
+            "paywalled_parts": parts, "paywall_prompt_hits": len(PAYWALL_PROMPT.findall(visible)),
+            "stated_body_blocks": stated_blocks, "page_types": sorted(page_types),
+            "article_typed": bool(page_types & ARTICLE_CONTENT_TYPES)}
+
+
+def access_decision(f: Mapping[str, Any], access: Mapping[str, Any] | None, url: str | None,
+                    thresholds: Mapping[str, Any] = None) -> tuple[list[str], list[str]]:
+    """``content-quality/5``'s added rules: ``(rejections, unsure)``.
+
+    Codebook §4.6 (decision Q2): free and complete text can be CORE; a teaser or the beginning of a paid article cannot, even when
+    the full text sits in the stored HTML or JSON-LD; a subscription notice without a real restriction does not exclude; markup
+    alone proves no paywall; when access is unclear, no positive CORE. So:
+
+    * the page declares its article not free (``isAccessibleForFree: false``, or a ``hasPart`` marked so) **and** shows the wall
+      (:data:`PAYWALL_PROMPT` in its visible text) or its BODY is short of what it states (under 90 % of a stated body of at
+      least ``min_stated_body_characters``) -> ``paid_teaser`` (rejected);
+    * it declares the article not free and nothing shows a wall -> ``access_unclear`` (unsure): the declaration contradicts a text
+      that looks complete (also when the BODY came from the stated ``articleBody``, as a free JavaScript page gives it), and markup
+      alone decides nothing either way;
+    * no declaration, but a wall prompt in the visible page -> ``access_unclear`` (unsure);
+    * a gallery or an index page by its own declared type (and no article type), or a gallery address -> rejected.
+    """
+    t = thresholds or THRESHOLDS
+    rejections, unsure = [], []
+    if access is None:
+        return rejections, ["access_unknown"]
+    if access.get("version") != ACCESS_FEATURES_VERSION:
+        raise ValueError(f"{RULESET_5} reads {ACCESS_FEATURES_VERSION}, not {access.get('version')!r}")
+    stated = f.get("stated_body_text_characters") or 0
+    short = stated >= t["min_stated_body_characters"] and f.get("body_characters", 0) < 0.9 * stated
+    # a wall is what the reader is shown; ``hasPart`` paywall markup is part of the publisher's declaration, not a shown wall
+    # (several outlets mark every page so: measured on the development population, CPD-0050)
+    wall = access["paywall_prompt_hits"] > 0
+    if access["declared_not_free"] or access["paywalled_parts"] > 0:
+        # a visible wall, or less text than the page states: a teaser. A BODY taken from the stated articleBody is what a
+        # JavaScript-rendered free article gives as well -- contradictory evidence, so unsure, never a rejection by itself
+        if wall or short:
+            rejections.append("paid_teaser")
+        else:
+            unsure.append("access_unclear")
+    elif access["paywall_prompt_hits"] > 0:
+        unsure.append("access_unclear")
+    types = set(access["page_types"])
+    if not access["article_typed"]:
+        if types & GALLERY_TYPES:
+            rejections.append("gallery_page")
+        elif types & INDEX_TYPES:
+            rejections.append("index_page")
+    if url is not None and GALLERY_URL.search(url) and "gallery_page" not in rejections:
+        rejections.append("gallery_page")
+    return rejections, unsure
+
+
 # --- the gate ---------------------------------------------------------------------------------------------------------
 
 # /1 (commit 15fce0d): chosen on the calibration and hard-negative samples of one half of the stored pages; its blind control
@@ -266,11 +379,39 @@ RULESET_3 = "content-quality/3"
 # alone misses a live blog whose times are not in the BODY, and the stated-body inclusions of article_html/0.4.0 dilute it).
 # Every other rule and threshold is /3's; it reads content-features/2. /3 stays as it was.
 RULESET_4 = "content-quality/4"
-RULESETS = (RULESET, RULESET_3, RULESET_4)
-PREFERRED = RULESET_4                      # the candidate the operator is asked to adopt (CPD-0042; /3 was CPD-0039's); not binding
-WITHDRAWN = {RULESET_3: frozenset({"machine_text"}), RULESET_4: frozenset({"machine_text"})}
+# /5 (CPD-0050, 2026-12-04): /4 unchanged, plus the access rule Q2 of the codebook (§4.6) and two page classes, read from
+# ``access-features/1`` (:func:`access_features`) -- the repair of the CORE false accepts of the independent qualification
+# (paid teasers; galleries and index pages), developed on the development population only. A third outcome, ``UNSURE``: no
+# positive CORE where free access is not evident; an ``UNSURE`` page is not admitted and not rejected as bad material.
+RULESET_5 = "content-quality/5"
+RULESETS = (RULESET, RULESET_3, RULESET_4, RULESET_5)
+PREFERRED = RULESET_4                      # adopted in its qualified scope (CPD-0048); /5 is a candidate awaiting its requalification
+WITHDRAWN = {RULESET_3: frozenset({"machine_text"}), RULESET_4: frozenset({"machine_text"}), RULESET_5: frozenset({"machine_text"})}
 LIFECYCLE = E.LIFECYCLE_CANDIDATE          # not binding for admission or release until the operator decides (CPD-0038 §5)
-ACCEPT, REJECT = "ACCEPT", "REJECT"
+ACCEPT, REJECT, UNSURE = "ACCEPT", "REJECT", "UNSURE"
+ACCESS_FEATURES_VERSION = "access-features/1"
+#: schema.org types of the article a page is about (its own access statement counts); a part or another work's does not.
+ARTICLE_TYPES = frozenset({"Article", "NewsArticle", "ReportageNewsArticle", "OpinionNewsArticle", "AnalysisNewsArticle",
+                           "BackgroundNewsArticle", "ReviewNewsArticle", "AskPublicNewsArticle", "SatiricalArticle", "BlogPosting",
+                           "LiveBlogPosting", "Report", "ScholarlyArticle", "TechArticle", "SocialMediaPosting", "WebPage"})
+GALLERY_TYPES = frozenset({"ImageGallery", "MediaGallery", "VideoGallery"})
+INDEX_TYPES = frozenset({"CollectionPage", "ItemList", "SearchResultsPage"})
+ARTICLE_CONTENT_TYPES = ARTICLE_TYPES - {"WebPage"}
+# A wall that withholds this article's text: it names the content as reserved, or asks the reader to subscribe, sign in or
+# register in order to go on reading it. Not a section label or menu item ("Contenido Premium"), not a prompt about comments
+# ("suscríbete para leer los comentarios"), not a donation appeal or a newsletter advertisement, not a metered nudge that names
+# no restriction of this article -- these restrict nothing (codebook §4.6). Measured on the development population: the first,
+# wider pattern of this rule set matched site chrome on every page of several outlets (study of 2026-12-04, CPD-0050).
+PAYWALL_PROMPT = re.compile(
+    r"\b(est[ea] (?:contenido|art[ií]culo|nota|noticia) es (?:exclusiv[oa]|s[oó]lo|solo) para (?:l[oa]s )?(?:suscriptor[ae]s|"
+    r"soci[oa]s|abonad[oa]s|miembros|socias y (?:l[oa]s )?socios)|"
+    r"(?:lee|leer) este contenido exclusivo para suscriptores|"
+    r"(?:contenido|art[ií]culo|nota) (?:exclusiv[oa] )?(?:s[oó]lo |solo )?para suscriptores|"
+    r"para (?:seguir|continuar) leyendo,? (?:activa|suscr[ií]bete|inicia sesi[oó]n|ingresa|identif[ií]cate|hazte (?:suscriptor|socio))|"
+    r"suscr[ií]bete para (?:leer|continuar|seguir) (?:leyendo|este|esta|el art|la nota|la noticia)|"
+    r"inicia sesi[oó]n para (?:leer|continuar|seguir) (?:leyendo|este|esta|el art|la nota|la noticia))", re.IGNORECASE)
+GALLERY_URL = re.compile(r"/(?:fotogaler[ií]as?|galer[ií]as?(?:-de-fotos)?|fotogaleria|galeria-fotografica)(?:/|-|$)", re.IGNORECASE)
+_VISIBLE_DROP = re.compile(r"<(script|style|noscript|template)\b.*?</\1\s*>", re.S | re.I)
 THRESHOLDS = {
     "min_words": 150,                      # below: a brief, a fragment or a frame; above, the calibration found no frame text
     "min_function_word_share": 0.30,       # running Spanish prose is 0.37-0.50 (5th-95th pct.); lists, names, other languages lower
@@ -299,15 +440,36 @@ REASONS = {
     "repetitive": "the text repeats itself",
     "template_body": "the same body under several URLs of one outlet: a page template",
     "duplicate_of_earlier": "the same body as an earlier page of the same outlet",
+    # content-quality/5 (CPD-0050)
+    "paid_teaser": "the page declares its article not free and shows a wall, or its body is the stated text the page may not show: "
+                   "a teaser or the beginning of a paid article (codebook §4.6)",
+    "gallery_page": "a photo or media gallery, by the page's own declared type or its address",
+    "index_page": "an index, list or search page by the page's own declared type (no article type)",
+}
+#: content-quality/5: reasons that make a page UNSURE -- not admitted, not rejected as bad material.
+UNSURE_REASONS = {
+    "access_unclear": "free access is not evident: the page declares its article not free while nothing shows a wall, or shows a wall "
+                      "prompt without declaring anything (codebook §4.6: no positive CORE)",
+    "access_unknown": "the page's access statements could not be read",
 }
 
 
 def assess(f: Mapping[str, Any], *, extracted: bool = True, url: str | None = None,
-           thresholds: Mapping[str, Any] = THRESHOLDS, ruleset: str = RULESET) -> dict[str, Any]:
+           thresholds: Mapping[str, Any] = THRESHOLDS, ruleset: str = RULESET, access: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The decision for one page from its features and its address (the cross-document rules are :func:`assess_corpus`'s).
-    It reads no provenance, section, genre or other metadata layer: CORE quality is decided by the text alone."""
+    It reads no provenance, section, genre or other metadata layer: CORE quality is decided by the text alone -- and, from
+    ``content-quality/5`` on, by what the page states and shows about access to it (``access``, :func:`access_features`)."""
     if ruleset not in RULESETS:
         raise ValueError(f"not a content-quality rule set: {ruleset!r}")
+    if ruleset == RULESET_5:
+        decision = assess(f, extracted=extracted, url=url, thresholds=thresholds, ruleset=RULESET_4)
+        rejections, unsure = access_decision(f, access, url, thresholds)
+        decision["reasons"] += rejections
+        decision["unsure"] = unsure
+        decision["ruleset"] = RULESET_5
+        decision["decision"] = REJECT if decision["reasons"] else (UNSURE if unsure else ACCEPT)
+        decision["evidence"]["access"] = dict(access) if access is not None else None
+        return decision
     four = ruleset == RULESET_4
     if four and f.get("words") and f.get("version") != FEATURES_VERSION:
         raise ValueError(f"{RULESET_4} reads {FEATURES_VERSION}, not {f.get('version')!r}")
@@ -367,17 +529,19 @@ def assess_corpus(pages: list[Mapping[str, Any]], *, thresholds: Mapping[str, An
     out = {}
     for page in pages:
         f = page["features"] or {"words": 0}
-        decision = assess(f, extracted=page.get("extracted", True), url=page.get("url"), thresholds=thresholds, ruleset=ruleset)
+        decision = assess(f, extracted=page.get("extracted", True), url=page.get("url"), thresholds=thresholds, ruleset=ruleset,
+                          access=page.get("access"))
         group = by_body.get((page["outlet_id"], f.get("body_text_sha256")), [])
         if len({p["url"] for p in group}) >= thresholds["template_urls"]:
             decision["reasons"].append("template_body")
         elif len(group) > 1 and min(group, key=lambda p: (p["fetched_at"], p["fetch_id"]))["fetch_id"] != page["fetch_id"]:
             decision["reasons"].append("duplicate_of_earlier")
-        decision["decision"] = REJECT if decision["reasons"] else ACCEPT
+        decision["decision"] = REJECT if decision["reasons"] else (UNSURE if decision.get("unsure") else ACCEPT)
         out[page["fetch_id"]] = decision
     return out
 
 
 __all__ = ["features", "assess", "assess_corpus", "stated_body_characters", "stated_body_text_characters", "declares_live_blog",
-           "FEATURES_VERSION", "FEATURES_VERSION_1", "FUNCTION_WORDS", "RULESET", "RULESET_3", "RULESET_4", "RULESETS", "PREFERRED",
-           "WITHDRAWN", "THRESHOLDS", "REASONS", "ACCEPT", "REJECT", "LIFECYCLE"]
+           "access_features", "access_decision", "FEATURES_VERSION", "FEATURES_VERSION_1", "ACCESS_FEATURES_VERSION", "FUNCTION_WORDS",
+           "RULESET", "RULESET_3", "RULESET_4", "RULESET_5", "RULESETS", "PREFERRED", "WITHDRAWN", "THRESHOLDS", "REASONS",
+           "UNSURE_REASONS", "ACCEPT", "REJECT", "UNSURE", "LIFECYCLE"]

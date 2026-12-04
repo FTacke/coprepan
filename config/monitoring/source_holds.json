@@ -1,6 +1,33 @@
 {
  "schema": "coprepan-source-holds/v1",
  "decision": "CPD-0045",
- "note": "Sources whose documents of a period are held from a release while a diagnosis runs: {outlet_id, from, to (open while unset), reason, anomaly, opened_by, opened_at}. A label read at selection time, never a deletion; independent sources are not affected. Empty: nothing is held.",
- "holds": []
+ "note": "Sources whose documents of a period are held from a release while a diagnosis runs: {outlet_id, from, to (open while unset), reason, anomaly, opened_by, opened_at}. A label read at selection time, never a deletion; independent sources are not affected. Empty: nothing is held. Since CPD-0048 (2026-12-04) also the scientific deferrals of the BODY adoption: {hold_id, kind: scientific_deferral, decision, evidence}, 'from' the start of the corpus. A hold here is a scientific processing hold (not in a release, not in a study population): it is NOT an acquisition or access hold -- the outlet's admissible raw pages may still be acquired and preserved under the acquisition policy, and its stored pages stay unchanged.",
+ "holds": [
+  {
+   "hold_id": "SH-2026-12-04-1",
+   "kind": "scientific_deferral",
+   "outlet_id": "co_el_nuevo_siglo",
+   "from": "2000-01-01T00:00:00Z",
+   "to": null,
+   "reason": "BODY extraction not qualified for this outlet: in the independent qualification both cases fail (recall 69.6 %, precision 63.5 %; the baseline is worse). Deferred, not rejected: a repaired extractor version with its own regression and requalification lifts it (CPD-0048).",
+   "anomaly": null,
+   "decision": "CPD-0048",
+   "evidence": "docs/intake/validation/holdout_2026-11-28/qualification_breakdown_2026-11-28.json (by outlet, SOFT_WARNING)",
+   "opened_by": "Session_E (operator brief 2026-12-04, section 3)",
+   "opened_at": "2026-12-04T00:00:00Z"
+  },
+  {
+   "hold_id": "SH-2026-12-04-2",
+   "kind": "scientific_deferral",
+   "outlet_id": "cr_la_nacion",
+   "from": "2000-01-01T00:00:00Z",
+   "to": null,
+   "reason": "Paid-article teasers accepted as CORE (2 of the 8 CORE false accepts of the independent qualification) and BODY precision 84.2 % on its two cases. Deferred until the CORE access rule (content-quality/5) is independently requalified and the outlet's teasers are shown to be caught (CPD-0048).",
+   "anomaly": null,
+   "decision": "CPD-0048",
+   "evidence": "docs/intake/validation/holdout_2026-11-28/qualification_result_2026-11-28.json, qualification_breakdown_2026-11-28.json",
+   "opened_by": "Session_E (operator brief 2026-12-04, section 3)",
+   "opened_at": "2026-12-04T00:00:00Z"
+  }
+ ]
 }

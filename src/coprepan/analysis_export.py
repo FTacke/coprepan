@@ -29,7 +29,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from . import analysis_contract as A
-from . import extraction, identity, naming, registry, text_types
+from . import extraction, identity, naming, registry, text_normalization, text_types
 from . import release_contract as R
 
 # An untyped bundle (crosscorpus-analysis/v1 as before amendment A1): the surface from the block role.
@@ -131,6 +131,14 @@ def export_bundle(
                 surface = R.TEXT_TYPE_SURFACE[text_type] if text_type else "auxiliary"
                 if typed_unit:
                     unit_text = text_types.unit_text(record, typed_unit)
+                    if document.get("normalized"):
+                        # CPD-0049: the annotation's offsets are into the unit's text after text-normalization/1; the
+                        # normalised text is recomputed here from the extraction, never taken on trust
+                        unit_text = text_normalization.normalize(unit_text).text
+                        supplied = document.get("unit_texts", {}).get(block["index"])
+                        if supplied is not None and supplied != unit_text:
+                            raise ExportRefused(f"{identity.unit_id(version, block['index'])}: the supplied unit text is not "
+                                                f"{text_normalization.VERSION} of the extracted text")
             else:
                 surface = SURFACE_OF_ROLE[block["role"]]
             unit_id = identity.unit_id(version, block["index"])
@@ -223,6 +231,14 @@ def export_bundle(
     if typed:
         anchors["text_types"] = list(TYPED_TEXT_TYPES)
         anchors["text_type_rule"] = text_types.VERSION
+    normalized = {bool(document.get("normalized")) for document in documents}
+    if len(normalized) > 1:
+        raise ExportRefused(f"a bundle mixes documents with and without {text_normalization.VERSION}: one offset reference per bundle")
+    if normalized == {True}:
+        if not typed:
+            raise ExportRefused(f"{text_normalization.VERSION} is applied to typed units only")
+        anchors["char_reference"] = f"code-point offsets, half-open, into the text of the token's unit after {text_normalization.VERSION}"
+        anchors["normalization"] = text_normalization.VERSION
     record = {"contract": A.CONTRACT, "corpus_id": naming.CORPUS_ID, "modality": "written",
               "token_denominator": A.TOKEN_DENOMINATOR_V2 if typed else A.TOKEN_DENOMINATOR,
               "vocabularies": VOCABULARIES,

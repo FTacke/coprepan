@@ -1,9 +1,15 @@
 # NLP and Enrichment — component index
 
-**Status: NORMATIVE TARGET — NOT IMPLEMENTED.** No annotator is installed or run by this
-repository; no model has been loaded. Governing decision:
-[CPD-0001](../decisions/CPD-0001_strategy-c-greenfield-core-and-foundation-principles.md) §6, §7.
-Current state: [`docs/STATUS.md`](../STATUS.md).
+**Status: IMPLEMENTED, NOT ACTIVATED (since 2026-12-04, [CPD-0049](../decisions/CPD-0049_text-normalisation-and-nlp-with-the-corapan-instrument.md)).**
+`src/coprepan/text_normalization.py` (`text-normalization/1`, §13 below) and `src/coprepan/nlp_annotation.py` (stage
+`nlp_annotation`, `coprepan-nlp/1`, annotator `coprepan-spacy-annotator/v1`) annotate the typed text stock with CO.RA.PAN's
+canonical layer-3 instrument, pinned and drift-refused; technically shown on 182 development documents with 0 differences against
+CO.RA.PAN's own annotator on shared text ([evidence](evidence_2026-12-04/nlp_development_run.json)). The instrument is installed in
+the workstation's shared interpreter by the CO.RA.PAN environment and used read-only. Not activated for corpus material; no
+annotation property is scientifically qualified on press text. Governing decisions:
+[CPD-0001](../decisions/CPD-0001_strategy-c-greenfield-core-and-foundation-principles.md) §6, §7; CPD-0049.
+Current state: [`docs/STATUS.md`](../STATUS.md). *(Until 2026-12-04: "NORMATIVE TARGET — NOT IMPLEMENTED"; §2–§11 below were
+written then and are kept; where they differ from §12–§13, §12–§13 are current.)*
 
 ---
 
@@ -168,6 +174,40 @@ See [`docs/legacy/INDEX.md`](../legacy/INDEX.md).
 | Whether COPREPAN locks transitive dependencies (CO.RA.PAN does not) | technical, Phase 4; must not break pin identity |
 | NER use in studies | deferred: no gold in either corpus |
 
+## 12. Implemented (2026-12-04, CPD-0049)
+
+**Instrument** (re-read at CO.RA.PAN `origin/main` `245a40c39`: `nlp/annotate.py`, `nlp/canonical_stage.py`,
+`CURRENT_PRODUCTION_STACK.md` §6 `linguistic_chain`; unchanged against §2): `es_dep_news_trf` 3.8.0, whole pipeline, on spaCy
+3.8.15; `es_core_news_lg` 3.8.0 NER sub-layer only (`ent_type`, `ent_iob` by character offset, IOB re-derived); runtime pins as
+§2; CPU. `nlp_annotation.verify_instrument` refuses a drifted environment; the instrument identity enters every fingerprint.
+
+**Press policy decided** (§4, §10): `press-unit-free-segmentation/v1` — the parser segments each typed unit on its own (CO.RA.PAN's
+free segmentation per unit), so no sentence crosses a unit or text type; neighbours across units are the contract's (release
+§8.1.6). Annotated: every typed unit of `text-types/2` (title, subtitle, subheading, body, caption without credit); auxiliary never
+(this replaces §4's "non-body blocks are excluded from the parsed body view": captions and headings are annotated now, apart).
+
+**Counting:** parser word tokens (`upos != PUNCT`) per unit and text type, the denominator's rule; the letter-word count of
+`text-types/2` stays internal. **Store:** write-once per extraction record and instrument (`layer_store`, stage `nlp_annotation`),
+resumable. **Export:** `analysis_export.export_bundle(..., typed=True)` with `normalized` documents; offsets into the normalised unit
+text; the bundle never mixes normalised and unnormalised documents and recomputes the normalisation instead of trusting it.
+
+**Measured** (182 development documents, 91 outlets, 20 countries; [evidence](evidence_2026-12-04/nlp_development_run.json)): 0
+failures; 124,160 tokens; typed bundle valid, `tokens_counted` = body in every document; deterministic across processes and thread
+counts (12 of 12); **0 differences** against CO.RA.PAN's own annotator code on 716 unit texts / 35,407 tokens; 727 tokens/s on 6
+CPU threads (shared machine), 0.94 s per document, model load 11.5 s. Not measured: accuracy on press text (no press gold; none
+proposed without a shown need).
+
+**Not yet:** the verbal-complex layer on press text; the tense bridge (analysis contract §12); activation.
+
+## 13. Normalisation `text-normalization/1` (CPD-0049)
+
+Only what extraction leaves (extraction already decodes character references once and folds ASCII white space): a residual,
+well-formed reference to a defined character decoded once; soft hyphen, zero-width space, word joiner, BOM removed; control
+characters removed; every other white-space character to one space; runs collapsed and ends trimmed; Unicode NFC. Never: NFKC,
+case, spelling, accents, regional forms, punctuation, quotes, dashes, numbers, wording; U+FFFD is kept and counted. Every change
+is recorded (`edits`: normalised span ↔ source span) and every offset maps back. On the 182 development documents: 170 spaces
+mapped, 54 collapsed, 6 invisible characters removed, no entity residue, no replacement character.
+
 ## 11. Milestones
 
 - 2026-10-06 — instrument contract and LLM policy recorded (repository bootstrap). Nothing
@@ -182,3 +222,6 @@ See [`docs/legacy/INDEX.md`](../legacy/INDEX.md).
   **Correction to §8**: the legacy press labels are `tense-v3`, but the radio 1.0 labels the
   studies compared them with are `tense-v4-coprepan-compatible` — two rule versions whose
   equivalence was never tested. Still nothing installed, nothing annotated.
+- 2026-12-04 — normalisation and NLP implemented with CO.RA.PAN's instrument (CPD-0049); 182 development documents annotated,
+  0 differences against CO.RA.PAN's annotator on shared text (the annotation-equivalence gate of §9, technically, on press text);
+  not activated.

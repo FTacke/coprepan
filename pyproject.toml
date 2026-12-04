@@ -9,10 +9,18 @@ name = "coprepan"
 version = "0.3.0"
 description = "COPREPAN 3.0 -- preservation-first pipeline for the CO.PRE.PAN press corpus"
 requires-python = ">=3.11"
-# The foundation skeleton has no runtime dependency. Every dependency added later is an exact pin
-# (`==`): scientific artefacts are attributed to a component state, and a range specifier lets that
-# state move under a result (AGENTS.md, "Stack registry and pins").
-dependencies = []
+# The foundation skeleton had no runtime dependency. Every dependency is an exact pin (`==`): scientific
+# artefacts are attributed to a component state, and a range specifier lets that state move under a result
+# (AGENTS.md, "Stack registry and pins"). Since 2026-12-04 (CPD-0049) the NLP instrument shared with CO.RA.PAN 3.0
+# -- the same pins as CO.RA.PAN's `pyproject.toml`; the two spaCy models are not on PyPI and are installed with
+# `python -m spacy download es_dep_news_trf` / `es_core_news_lg` (3.8.0), as there. Only nlp_annotation.py imports them.
+dependencies = [
+    "spacy==3.8.15",
+    "spacy-curated-transformers==0.3.1",
+    "curated-transformers==0.1.1",
+    "curated-tokenizers==0.0.9",
+    "torch==2.13.0",
+]
 
 [project.optional-dependencies]
 # warcio is a test-only dependency: the independent WARC reader the pack writer is checked
@@ -26,14 +34,19 @@ dev = ["pytest==9.1.1", "warcio==1.7.5"]
 phase3 = ["trafilatura==2.3.1", "readability-lxml==0.9", "justext==3.0.2"]
 
 [tool.coprepan.nlp]
-# PLANNED, not installed and not active: the shared NLP instrument contract with CO.RA.PAN 3.0
-# (docs/nlp/INDEX.md §2). The values mirror `[tool.corapan.spacy]` in corapan_playground as read on
-# 2026-10-06; they become dependencies only by the Phase-4 implementation run, and a pin change is
-# a joint, forward-only change decision for both corpora.
-status = "PLANNED"
+# The shared NLP instrument contract with CO.RA.PAN 3.0 (docs/nlp/INDEX.md §2). IMPLEMENTED, NOT ACTIVE since
+# 2026-12-04 (CPD-0049): src/coprepan/nlp_annotation.py uses exactly these pins (RUNTIME_PINS) and refuses any drift.
+# The values are CO.RA.PAN's canonical layer 3 (re-read 2026-12-04 at its origin/main 245a40c39); the library pins
+# are runtime dependencies above. On this workstation they are installed in the shared interpreter (by the CO.RA.PAN
+# environment) and used read-only. A pin change is a joint, forward-only change decision for both corpora.
+status = "IMPLEMENTED_NOT_ACTIVE"
 spacy_version = "3.8.15"
 parser_model = "es_dep_news_trf"
 parser_model_version = "3.8.0"
+ner_model = "es_core_news_lg"            # NER sub-layer only (ent_type, ent_iob), as in CO.RA.PAN
+ner_model_version = "3.8.0"
+annotator = "coprepan-spacy-annotator/v1"
+sentence_boundary_policy = "press-unit-free-segmentation/v1"
 transformer_runtime = [
     "spacy-curated-transformers==0.3.1",
     "curated-transformers==0.1.1",

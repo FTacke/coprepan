@@ -1,0 +1,5810 @@
+{
+ "schema": "coprepan-scientific-pipeline-run/v1",
+ "sample": "docs/intake/validation/development_population_2026-11-16.json",
+ "sample_seed": 20261204,
+ "documents_in_sample": 182,
+ "documents_read": 182,
+ "instrument": {
+  "annotator_version": "coprepan-spacy-annotator/v1",
+  "sentence_boundary_policy": "press-unit-free-segmentation/v1",
+  "parser": {
+   "model": "es_dep_news_trf",
+   "model_version": "3.8.0",
+   "role": "LAYER3_PARSER"
+  },
+  "ner": {
+   "model": "es_core_news_lg",
+   "model_version": "3.8.0",
+   "role": "NER_SUBLAYER_ONLY",
+   "fields": [
+    "ent_type",
+    "ent_iob"
+   ]
+  },
+  "runtime_pins": {
+   "curated-tokenizers": "0.0.9",
+   "curated-transformers": "0.1.1",
+   "es_core_news_lg": "3.8.0",
+   "es_dep_news_trf": "3.8.0",
+   "spacy": "3.8.15",
+   "spacy-curated-transformers": "0.3.1",
+   "torch": "2.13.0"
+  },
+  "device": "cpu",
+  "text_types": "text-types/2",
+  "normalization": "text-normalization/1",
+  "corapan_reference": {
+   "annotator_version": "corapan-spacy-annotator/v2",
+   "layer3_model": "es_dep_news_trf",
+   "layer3_model_version": "3.8.0",
+   "ner_model": "es_core_news_lg",
+   "ner_role": "NER_SUBLAYER_ONLY",
+   "spacy_version": "3.8.15",
+   "read_at_commit": "245a40c3949a87d66df881acc6ff64ca7677e611"
+  }
+ },
+ "instrument_sha256": "a75a92e8bf2d5b8b6fb957dc94714a5bc72ee0978470ce2138d4fd5a3684943b",
+ "threads": 6,
+ "model_load_seconds": 11.5,
+ "wall_seconds": 188.9,
+ "annotated": 182,
+ "reused": 0,
+ "nlp_failures": [],
+ "tokens_annotated": 124160,
+ "annotation_seconds": 170.7,
+ "tokens_per_second": 727.3,
+ "seconds_per_document": 0.94,
+ "outcomes": {
+  "EXTRACTED": 182
+ },
+ "core_4": {
+  "ACCEPT": 155,
+  "REJECT": 27
+ },
+ "core_5": {
+  "ACCEPT": 132,
+  "REJECT": 32,
+  "UNSURE": 18
+ },
+ "parser_words_by_text_type": {
+  "title": 2252,
+  "subtitle": 3035,
+  "subheading": 1617,
+  "body": 102058,
+  "caption": 2139
+ },
+ "letter_words_by_text_type": {
+  "title": 2154,
+  "subtitle": 2946,
+  "subheading": 1561,
+  "body": 99394,
+  "caption": 2067
+ },
+ "normalization": {
+  "space_mapped": 170,
+  "whitespace_collapsed": 54,
+  "invisible_removed": 6
+ },
+ "replacement_characters": 0,
+ "bundle": {
+  "state": "VALID",
+  "problems": [],
+  "manifest_sha256": "f831d86fce8244029d76793713c1ec3803e069986cf8e17caa7a05f2206cc688",
+  "rows": {
+   "outlets": 91,
+   "documents": 182,
+   "units": 30659,
+   "sentences": 5040,
+   "tokens": 124160,
+   "relations": 0
+  },
+  "text_type_tokens": {
+   "title": 2252,
+   "subtitle": 3035,
+   "subheading": 1617,
+   "body": 102058,
+   "caption": 2139
+  },
+  "tokens_counted": 102058,
+  "default_equals_body": true,
+  "written": true
+ },
+ "documents": [
+  {
+   "fetch_id": "ft1:2522e6f13230508797e805d7adade602c92b2dfe23e135aa9c94d3b020c67367",
+   "outlet_id": "ar_clarin",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.038,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.546,
+   "fingerprint": "e78986d89d611c1a9109b45c469fa359c89e425f2c6b4cbfc3633b32372d4790",
+   "units": 8,
+   "sentences": 8,
+   "tokens": 359,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 307,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 303,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c1e325ed0b532bde777f6f79149ce4afa7fda9cb5ee82dc4251bf84f5ebb9c9b",
+   "outlet_id": "ar_clarin",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.023,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.741,
+   "fingerprint": "56350b120ac34ca3807b7f4ec1c17186e495464130aaf6662bd7779dd8d5eae7",
+   "units": 13,
+   "sentences": 19,
+   "tokens": 462,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 14,
+    "subheading": 5,
+    "body": 382,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 14,
+    "subheading": 5,
+    "body": 376,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d05f02fcf26038c8ee371995f5c0802de89bb2839c5c31e7c39cea73583ee278",
+   "outlet_id": "ar_el_tribuno",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.03,
+   "fingerprint": "936793866eb76afefd6bf69978e48b5a73bfcf2adad6d8c36824dc0f0c83b72a",
+   "units": 10,
+   "sentences": 16,
+   "tokens": 484,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 29,
+    "subheading": 0,
+    "body": 365,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 328,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:bfd2c356c98e379f98cf59fa8e714a6f6e07617c29cdfb1e49f336b0427d3f60",
+   "outlet_id": "ar_el_tribuno",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.019,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.784,
+   "fingerprint": "f9e41c1e17bff031f3ec353b7d0580c1f249e165353d41b479fae176bea07afc",
+   "units": 29,
+   "sentences": 40,
+   "tokens": 1211,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 33,
+    "subheading": 76,
+    "body": 963,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 33,
+    "subheading": 68,
+    "body": 963,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 7,
+    "whitespace_collapsed": 6
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:21f99b5af2deaa44115ec07fdb5528f6778746743d5f7a37888aa090564bfc2f",
+   "outlet_id": "ar_infobae",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.025,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.539,
+   "fingerprint": "21ffb4892f38e93288c738c1e40809980e91b646517cff371ef80603fcbad0e5",
+   "units": 18,
+   "sentences": 29,
+   "tokens": 792,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 567,
+    "caption": 98
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 31,
+    "subheading": 0,
+    "body": 561,
+    "caption": 100
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3d322ad70ffd3fd0ac1ea156a7d4a0f2ebf144e9063f4c7b1ea85b8db97bbc9e",
+   "outlet_id": "ar_infobae",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.027,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.678,
+   "fingerprint": "477ead0d7501593b6c7fe4c1363e324f919606fcff47a7647d5fb2b7c1123355",
+   "units": 28,
+   "sentences": 38,
+   "tokens": 912,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 29,
+    "subheading": 54,
+    "body": 688,
+    "caption": 50
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 29,
+    "subheading": 52,
+    "body": 670,
+    "caption": 49
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:4a307640ea3b43f1782b379b5c92c5253eeb37b27f8573aab2b499e78a60dd69",
+   "outlet_id": "ar_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.031,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.792,
+   "fingerprint": "6e4a9f3ef423a698828d1e52efa87d63081bfb234bd4c21379144356c6c3e542",
+   "units": 13,
+   "sentences": 23,
+   "tokens": 558,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 40,
+    "subheading": 0,
+    "body": 416,
+    "caption": 37
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 40,
+    "subheading": 0,
+    "body": 416,
+    "caption": 37
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:879a3599254e67b3117cf39afd4ebd638311658693b75558c5b9cf4830ec81aa",
+   "outlet_id": "ar_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.229,
+   "fingerprint": "b045fef17e1c3137c8f97a292959eec43aa19f56c70dc28a156038b9e41495fa",
+   "units": 16,
+   "sentences": 30,
+   "tokens": 606,
+   "parser_words": {
+    "title": 9,
+    "subtitle": 13,
+    "subheading": 0,
+    "body": 505,
+    "caption": 11
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 13,
+    "subheading": 0,
+    "body": 495,
+    "caption": 11
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:2acf1416a01eb13855e394156e2a064038bf9ea17590b96eb071d51d38ba41dc",
+   "outlet_id": "ar_pagina12",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.062,
+   "fingerprint": "603fb90bd8b4d9b7a183d9b81652a3c6ab5578badbb447cd7277afd79e757b51",
+   "units": 2,
+   "sentences": 2,
+   "tokens": 30,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 13,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 12,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5d735e6ce291693950d53ffc5635d15e676669885764d455cb2ddace3da6bbb3",
+   "outlet_id": "ar_pagina12",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.027,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.079,
+   "fingerprint": "850629574f7cc3572534ba39d5000033b57eb8b426b86fdbaeec7fe56cd909c3",
+   "units": 2,
+   "sentences": 3,
+   "tokens": 48,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:bb48d2f0641fac4e8f268b897083ab0a59c680257f107550f50f99f0e9a7415b",
+   "outlet_id": "ar_perfil",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.024,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.734,
+   "fingerprint": "7dfd1ace661156b7374aba6c6ab6b58428714e64dba264fe06367d501b2007a6",
+   "units": 16,
+   "sentences": 34,
+   "tokens": 846,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 49,
+    "subheading": 19,
+    "body": 675,
+    "caption": 5
+   },
+   "letter_words": {
+    "title": 19,
+    "subtitle": 46,
+    "subheading": 19,
+    "body": 645,
+    "caption": 4
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:963e4829a3eb8a629579da445859b2258af6c73b4689c0ca57a6bdd5e481dea7",
+   "outlet_id": "ar_perfil",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.018,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.762,
+   "fingerprint": "c314f931ba78516440b9a051355eb16acbaa7ff144572b3497509607f7ee3dde",
+   "units": 15,
+   "sentences": 43,
+   "tokens": 794,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 80,
+    "subheading": 0,
+    "body": 575,
+    "caption": 16
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 76,
+    "subheading": 0,
+    "body": 553,
+    "caption": 15
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d7de3417468edddfc27e8d99c5366a1f089b9713e5cf0711bb138a187366a66f",
+   "outlet_id": "ar_rio_negro",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.525,
+   "fingerprint": "4fe443588154177959142f943ab7ab4085078ebfa8f5a0d7eeeb758db7f95ae1",
+   "units": 9,
+   "sentences": 18,
+   "tokens": 400,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 46,
+    "subheading": 6,
+    "body": 298,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 44,
+    "subheading": 6,
+    "body": 290,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:4989f2a23c4192ab9dd532b51b28501235b6def14434b797bb05afed1b0b4d26",
+   "outlet_id": "ar_rio_negro",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.036,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.029,
+   "fingerprint": "4e96b6147ce8eb7897d53dba87eddac5b38af13df40b6b59470afe1c0e2c5369",
+   "units": 43,
+   "sentences": 54,
+   "tokens": 1069,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 34,
+    "subheading": 56,
+    "body": 848,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 32,
+    "subheading": 55,
+    "body": 792,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6f17fabf985ee6bfabf669715d9dc7f0f8a22fc7fa78812676b7392939696e40",
+   "outlet_id": "bo_el_deber",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.026,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.448,
+   "fingerprint": "fe956b9c86cbc5c52c1d2a04ee1119a9dd6a771f190dee21536438bd1c8a154c",
+   "units": 37,
+   "sentences": 69,
+   "tokens": 1635,
+   "parser_words": {
+    "title": 23,
+    "subtitle": 20,
+    "subheading": 0,
+    "body": 1395,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 20,
+    "subheading": 0,
+    "body": 1375,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 3
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6e35e188caed0a661fd55ebb1197663d26768ffd291ae5a05911356e3391ab36",
+   "outlet_id": "bo_el_deber",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.023,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.78,
+   "fingerprint": "c57faeb03d319bd94196fced49aa97049a270a5fd39075455fc6aa3bee2a54d3",
+   "units": 12,
+   "sentences": 19,
+   "tokens": 513,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 42,
+    "subheading": 0,
+    "body": 416,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 41,
+    "subheading": 0,
+    "body": 413,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c9be12323dacfa9afa8d7162a5b1ec372b0bfc6fe6875893f715e5875a592dfa",
+   "outlet_id": "bo_opinion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.181,
+   "fingerprint": "a66ccaea38ef832ef3d49ce1ed177863be64ff19d988cca0a5145bcbb148c69b",
+   "units": 4,
+   "sentences": 7,
+   "tokens": 167,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 154,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 149,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0dd5b1bf99fb46fcce84e063fa49c2860aebdaf0cae43aa7aae084602aefa2ab",
+   "outlet_id": "bo_opinion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.331,
+   "fingerprint": "6ec621f09dedd926df19ebb5ef47dad560fde401a8ebb8a27112f8b939fc08a3",
+   "units": 6,
+   "sentences": 7,
+   "tokens": 270,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 248,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 246,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:76391f7ac4e3d25838e8586e10d075a310d4750aa864025b9d284c7454bc43ee",
+   "outlet_id": "cl_biobiochile",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.055,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.394,
+   "fingerprint": "f62f71e6fb88f3017acbc839402a67f6529e5c49a8d809b4c3e3c4f800e25999",
+   "units": 10,
+   "sentences": 16,
+   "tokens": 331,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 286,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 277,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:bf80279ba4ee20e64965c352804761cfdafc0d2dddf8d39df0f0cd3bee37f335",
+   "outlet_id": "cl_biobiochile",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.071,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.051,
+   "fingerprint": "136e7e4498ddc28a8ea197dc3facd70af3e527a78553d76738d18135d779e429",
+   "units": 13,
+   "sentences": 20,
+   "tokens": 616,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 15,
+    "body": 486,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 14,
+    "body": 461,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f5924bb0ca7abdae40b8a23e4b5ab39b8aa6b61de8d538636185540657248e64",
+   "outlet_id": "cl_cooperativa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.893,
+   "fingerprint": "fe1d0a28363153f6de9fa5c73016553fa321a276380b5b969c7dab87e06d7b5e",
+   "units": 18,
+   "sentences": 20,
+   "tokens": 627,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 42,
+    "subheading": 15,
+    "body": 487,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 41,
+    "subheading": 15,
+    "body": 485,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c8e245af52c9f0adae18a527520117bb6068c34a9b5dcccc71468fa531e8c35e",
+   "outlet_id": "cl_cooperativa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.547,
+   "fingerprint": "765261b07f38ce62f631ef335b44c53d32bbc98ebffc9090a452a19f3092553f",
+   "units": 13,
+   "sentences": 14,
+   "tokens": 360,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 39,
+    "subheading": 8,
+    "body": 273,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 39,
+    "subheading": 8,
+    "body": 273,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:19f18bab530622d9895877ed8cad50e7a37ccd865eb205b989d690cc70d2be32",
+   "outlet_id": "cl_la_discusion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.454,
+   "fingerprint": "e235ac5f2053b637fa2cf3649524171f6c4756cab76d3b6bbb97d6d1609ced36",
+   "units": 10,
+   "sentences": 21,
+   "tokens": 310,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 271,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 266,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:514209c02f84b16a4f7da89eec377944d464162445af7bfada2c71b3b76246e3",
+   "outlet_id": "cl_la_discusion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.018,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.875,
+   "fingerprint": "2c588fdea1dcbb709afff2c6d123302433d54fd6d12a685fac84cf585053d9c9",
+   "units": 13,
+   "sentences": 18,
+   "tokens": 628,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 550,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 542,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:db0200e65f9bbecda5e96e3a2d43389090a7afb420833de5848be23d28dbc6e2",
+   "outlet_id": "cl_la_tercera",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.038,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.543,
+   "fingerprint": "66ddd384c4c579ea565b2dea65ffd6758750c5a161d4a737b24afaae76b37760",
+   "units": 12,
+   "sentences": 17,
+   "tokens": 290,
+   "parser_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 253,
+    "caption": 4
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 253,
+    "caption": 4
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3adf3a82262b66670447a8e8d41c9f346407d7776724d5d8033c325dc5d283f0",
+   "outlet_id": "cl_la_tercera",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.04,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 6.84,
+   "fingerprint": "3e7060238c189d169e2e8eaa5c2e669904c5d52a67a66f0f96d6ef7ee7124c46",
+   "units": 64,
+   "sentences": 149,
+   "tokens": 2849,
+   "parser_words": {
+    "title": 22,
+    "subtitle": 69,
+    "subheading": 15,
+    "body": 2374,
+    "caption": 25
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 68,
+    "subheading": 15,
+    "body": 2318,
+    "caption": 22
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c96ab50c13edd995312deddb27f23d6f147f2dc4606ad4c1b66a3d80b2ea3da3",
+   "outlet_id": "cl_the_clinic",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.411,
+   "fingerprint": "e9fd56bed8817e1ff5f7e14ad138e66e3c54962af22a7b7f4dbc1b94fe9f19b7",
+   "units": 11,
+   "sentences": 15,
+   "tokens": 290,
+   "parser_words": {
+    "title": 22,
+    "subtitle": 29,
+    "subheading": 3,
+    "body": 210,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 21,
+    "subtitle": 29,
+    "subheading": 3,
+    "body": 194,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1d64401e3edb92d837cb55a328e91c31ffe82b7723fdfcf105b7cf982a1b830a",
+   "outlet_id": "cl_the_clinic",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 4.74,
+   "fingerprint": "09f09f95c514329a411384f90a46444c1a0acb38851852767c535cd3276c91d8",
+   "units": 31,
+   "sentences": 123,
+   "tokens": 2760,
+   "parser_words": {
+    "title": 34,
+    "subtitle": 0,
+    "subheading": 7,
+    "body": 2360,
+    "caption": 22
+   },
+   "letter_words": {
+    "title": 32,
+    "subtitle": 0,
+    "subheading": 7,
+    "body": 2313,
+    "caption": 18
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d2ff4e260d406f26d6613637e5167ffaa9e03f9fdd14bed248f77914541ccaf2",
+   "outlet_id": "co_diario_del_huila",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.037,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.506,
+   "fingerprint": "e444195203f9bf2ce37ffc5696af20607d4f970be2880e2bcdb06083d7d9f757",
+   "units": 14,
+   "sentences": 14,
+   "tokens": 348,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 14,
+    "body": 295,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 14,
+    "body": 293,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f1aeeb52ea2f2d6f790fa70ee1ea8966e795e36cdea9266b327a531b8e69b51d",
+   "outlet_id": "co_diario_del_huila",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.037,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.148,
+   "fingerprint": "0085078b52d32b6aab882e6891ee15a29bf01bc3d92b542c81d7159cdcb4d08a",
+   "units": 34,
+   "sentences": 45,
+   "tokens": 679,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 39,
+    "body": 558,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 0,
+    "subheading": 34,
+    "body": 517,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:68823a6aee1b5815ba0effeb8d946e1a0ef91935d4f00466b5a0b0f6c6835a13",
+   "outlet_id": "co_el_espectador",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.045,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.633,
+   "fingerprint": "7115df2b7e3fb0614fe190608692c3f91f21e81c9db275c2f61ce38fe3e9f721",
+   "units": 13,
+   "sentences": 17,
+   "tokens": 475,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 12,
+    "body": 412,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 12,
+    "body": 404,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:a62fe158ff6312f129194301a55db2521ef2ab39d473e21c5a0f8a9c288a10cd",
+   "outlet_id": "co_el_espectador",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.084,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.386,
+   "fingerprint": "cd18d035e504e3434b54232e135b948d5afc3caafb9c25ee1a958a7d7747dd32",
+   "units": 11,
+   "sentences": 23,
+   "tokens": 808,
+   "parser_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 741,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 736,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:cecd07f3f5dda95332a465032064fb5fa198c88b601ec8e4884ccda1a962e429",
+   "outlet_id": "co_el_nuevo_siglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": "SH-2026-12-04-1",
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.601,
+   "fingerprint": "fe0820b118c056dce18aa60214151819d5ad537ced5b77d5b13a5da75325eb9e",
+   "units": 12,
+   "sentences": 13,
+   "tokens": 407,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 32,
+    "subheading": 17,
+    "body": 319,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 28,
+    "subheading": 17,
+    "body": 313,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:61e6cc6619179d8ad4d36ebe47c9637b95f3c95d23b90e3eaba98c0e326fd247",
+   "outlet_id": "co_el_nuevo_siglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": "SH-2026-12-04-1",
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.141,
+   "fingerprint": "b61b6892a2233600a494fa82c799a8596ae6942666040823a05ec7b5c6af807a",
+   "units": 5,
+   "sentences": 5,
+   "tokens": 168,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 35,
+    "subheading": 0,
+    "body": 105,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 33,
+    "subheading": 0,
+    "body": 103,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 3
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:070befdd8f462619ac06ab1248b0fa1d7950d3778e179fba89379a879f29b1ab",
+   "outlet_id": "co_elcolombiano",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.454,
+   "fingerprint": "b9b14588f8b06dbbebf5126fb59cd037def69ac01c527986614a6a1c76ac2b82",
+   "units": 14,
+   "sentences": 26,
+   "tokens": 541,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 15,
+    "subheading": 0,
+    "body": 428,
+    "caption": 30
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 15,
+    "subheading": 0,
+    "body": 418,
+    "caption": 30
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:8432947ac21a1cc863892368135465a3dc19d3a89cae536bb3a8dd98cea5882f",
+   "outlet_id": "co_elcolombiano",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.576,
+   "fingerprint": "c86f343f757818d10778d5d93f6eee293925e4bc5632429d2ca733875c46cb22",
+   "units": 40,
+   "sentences": 65,
+   "tokens": 1482,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 57,
+    "subheading": 28,
+    "body": 1232,
+    "caption": 11
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 57,
+    "subheading": 28,
+    "body": 1171,
+    "caption": 11
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3813422428dd3eaea3a5858adad4e5162198a5a513d23bc6921b0477e6f57c35",
+   "outlet_id": "co_elpais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.916,
+   "fingerprint": "854dd20e00c413dc70d4de3b222ea00491f5985f05c27c196da4a7e5e1f90baa",
+   "units": 19,
+   "sentences": 39,
+   "tokens": 778,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 14,
+    "subheading": 0,
+    "body": 488,
+    "caption": 163
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 14,
+    "subheading": 0,
+    "body": 475,
+    "caption": 160
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c6b33cdf8fea4a0f6ec58ee141fc53a73d32b95986ec918bfd2218b6fd353b9e",
+   "outlet_id": "co_elpais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.524,
+   "fingerprint": "2ca250e9b3d198d90dfb3268281ee9d63b104b3e0afd89354c2bcb6c8c9dd643",
+   "units": 14,
+   "sentences": 15,
+   "tokens": 531,
+   "parser_words": {
+    "title": 22,
+    "subtitle": 23,
+    "subheading": 0,
+    "body": 432,
+    "caption": 5
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 23,
+    "subheading": 0,
+    "body": 420,
+    "caption": 5
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f0eabbbdb351d164c846b650f8ed238bd6fe2d97666637ead90f574bf8f02425",
+   "outlet_id": "co_semana",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.575,
+   "fingerprint": "2d444b6a3dbd4e34c0fe76567b895fae19385754e2f2d84c3f34466966890d01",
+   "units": 11,
+   "sentences": 17,
+   "tokens": 449,
+   "parser_words": {
+    "title": 24,
+    "subtitle": 19,
+    "subheading": 0,
+    "body": 360,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 22,
+    "subtitle": 19,
+    "subheading": 0,
+    "body": 344,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ece9a4de62b41dd5d6d1f65bef6ba4cd63be681cfe489539e6f447904aeb43d2",
+   "outlet_id": "co_semana",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.626,
+   "fingerprint": "9ce57e4a3404f45de479ed9ceee8ad8ea0acafe30b3d0d488837bac33c8cb8ff",
+   "units": 19,
+   "sentences": 25,
+   "tokens": 531,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 20,
+    "subheading": 0,
+    "body": 447,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 20,
+    "subheading": 0,
+    "body": 435,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6287d536aec193cf13e536e86cc92e78c8f2506321564959252eb7f1f9673cb7",
+   "outlet_id": "cr_diario_extra",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.203,
+   "fingerprint": "4759283cc00b49af23c80a0a9efc8caf49a63ca12dbf489d586d7886bf5fd101",
+   "units": 7,
+   "sentences": 8,
+   "tokens": 150,
+   "parser_words": {
+    "title": 9,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 122,
+    "caption": 6
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 122,
+    "caption": 6
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:80ecdb082dfb5dbefacc2580c3b56d1f6755357319f92942b3d36a2485be050d",
+   "outlet_id": "cr_diario_extra",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.004,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.238,
+   "fingerprint": "4cf828eb7695f6945f17cad16aa30f56d3f5a9e0a6cc733ac7cece24fe14a3c0",
+   "units": 6,
+   "sentences": 9,
+   "tokens": 183,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 149,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 147,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:22b2052090f55feed945c28ac31a5a51de41d04948a6fb35ca2a972884e1020c",
+   "outlet_id": "cr_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": "SH-2026-12-04-2",
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.112,
+   "fingerprint": "c1424c38ea55a65504c7e2a0f15c4475cb6ce859e291be9c6149e8b94e2a22bf",
+   "units": 5,
+   "sentences": 6,
+   "tokens": 141,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 17,
+    "subheading": 0,
+    "body": 106,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 16,
+    "subheading": 0,
+    "body": 103,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:858ef7958f4fdd2782f9d103b387f32d7f918b817771c6e8d82afe9a19b6be3c",
+   "outlet_id": "cr_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": "SH-2026-12-04-2",
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.328,
+   "fingerprint": "b47955cd5979d51a0a925bceab9195d53c144bf9e3078d9381cd620a76588a46",
+   "units": 44,
+   "sentences": 69,
+   "tokens": 1764,
+   "parser_words": {
+    "title": 21,
+    "subtitle": 35,
+    "subheading": 19,
+    "body": 1385,
+    "caption": 115
+   },
+   "letter_words": {
+    "title": 21,
+    "subtitle": 35,
+    "subheading": 19,
+    "body": 1342,
+    "caption": 115
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:8b0d89f256c1dc0ffb18583b92cf4738a2bb8693d1f2676db69ae6a8f75f5ea0",
+   "outlet_id": "cu_14ymedio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.318,
+   "fingerprint": "b5f323031e41fc2b32e3e8de784d548d4babad4824e35cc4f9f71eb85cdc0f4f",
+   "units": 8,
+   "sentences": 18,
+   "tokens": 448,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 363,
+    "caption": 21
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 356,
+    "caption": 20
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0a59c27d8209b39d70ddd6892e45c74453899683220c0fcc154d605860649186",
+   "outlet_id": "cu_14ymedio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.74,
+   "fingerprint": "3f10b1492de9375a1fdd47867866216ad0e4a7b8e12c44ca97433db8766a27de",
+   "units": 18,
+   "sentences": 38,
+   "tokens": 859,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 18,
+    "subheading": 0,
+    "body": 682,
+    "caption": 72
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 16,
+    "subheading": 0,
+    "body": 677,
+    "caption": 67
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1dd9be5f7103ea6b20aba61b4499d9c60dc337554e1d61286e55c54ac08eec90",
+   "outlet_id": "cu_havanatimes",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.322,
+   "fingerprint": "a3c4227fe91b9166557f1d1d96c8f41bfe3f4514ff51d8414572e12a533be0ab",
+   "units": 9,
+   "sentences": 14,
+   "tokens": 328,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 267,
+    "caption": 10
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 256,
+    "caption": 10
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f398385058bec62ceee3cbaca43de025cb4a1bd08119ad9dca524831b0402f10",
+   "outlet_id": "cu_havanatimes",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.122,
+   "fingerprint": "a6749ec25e30d07850d5bd675e8621d8a4f68ca4f00b20a76fbf1e98896039a7",
+   "units": 3,
+   "sentences": 5,
+   "tokens": 137,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 116,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 112,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9f242635a911da6223e6cff1a91d2c75570a4827ffd9222f869c6e3afe3f1fd7",
+   "outlet_id": "cu_juventud_rebelde",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.173,
+   "fingerprint": "02a792247dac0e38900682b696c1c24d9d29bdf2c816b595e9b502085979919f",
+   "units": 4,
+   "sentences": 5,
+   "tokens": 218,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 190,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 190,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ee97ace693b850b2bb1d9d0b531e0f0b63570a4898b9cad6936990a7b5e2929c",
+   "outlet_id": "cu_juventud_rebelde",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.833,
+   "fingerprint": "8f65e63c68411ae16c9e443c973a035b320147fa196df6b90fb453168e740379",
+   "units": 9,
+   "sentences": 20,
+   "tokens": 823,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 724,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 711,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ddb9aa98422144d24b97ca2e90fce1bfdce9b0c71b622d9d899314bed70eb89c",
+   "outlet_id": "cu_trabajadores",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.993,
+   "fingerprint": "c758fe86b354bea6812f8aada4a3f8de2301d5f0604fac35f701a06b69420a10",
+   "units": 14,
+   "sentences": 20,
+   "tokens": 663,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 594,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 574,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:abac92813cdc3ba88dd6177ecf1aa820806035f98a424676e82736de3dfedd29",
+   "outlet_id": "cu_trabajadores",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.786,
+   "fingerprint": "b17fbfcd3aa5944fc19fac6fdbfcdb29f5873b6373548cd517121273963bffaf",
+   "units": 55,
+   "sentences": 60,
+   "tokens": 305,
+   "parser_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 269,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 267,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 37,
+    "whitespace_collapsed": 37
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3254349697a6ca217fd5a9753fd8d33d2a17c8233b88c8b9d430398c3338c037",
+   "outlet_id": "do_diario_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.018,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.341,
+   "fingerprint": "d08d282649c4f5a3ab0f233a85db3989f2ecced36b986c06b435209b2d179a74",
+   "units": 27,
+   "sentences": 49,
+   "tokens": 975,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 24,
+    "subheading": 1,
+    "body": 795,
+    "caption": 29
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 24,
+    "subheading": 1,
+    "body": 792,
+    "caption": 29
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c9c6c51da88b55b6fba9d8326016fe73f6484e7b99683dd47b775ad6e3d4ad4d",
+   "outlet_id": "do_diario_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.038,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.986,
+   "fingerprint": "2f3ec1c3bee8130f373685583fb6be4d81cb2e95a2dde7b5680e359daafe709e",
+   "units": 25,
+   "sentences": 28,
+   "tokens": 740,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 19,
+    "subheading": 5,
+    "body": 587,
+    "caption": 28
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 18,
+    "subheading": 5,
+    "body": 582,
+    "caption": 29
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ccabded2f01d402c73aa4f8ff6ea1837a72b88d27495db629e55f88db1e60872",
+   "outlet_id": "do_el_nacional",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.062,
+   "fingerprint": "1c3d025841431b0cd9049c8f3b0f449b8a84147df0769e306a71db4e3007a30d",
+   "units": 25,
+   "sentences": 32,
+   "tokens": 878,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 56,
+    "subheading": 0,
+    "body": 710,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 53,
+    "subheading": 0,
+    "body": 690,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:348447449af1d2dd88293e8eb6b724b8b13c88802bd878ad6197b0a613cb82a7",
+   "outlet_id": "do_el_nacional",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.492,
+   "fingerprint": "7ba1765e2168d7c87f6db1a2caddb26487011235271e5b93444c24f6cd8ab4e9",
+   "units": 13,
+   "sentences": 15,
+   "tokens": 433,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 26,
+    "subheading": 0,
+    "body": 354,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 24,
+    "subheading": 0,
+    "body": 335,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0a1b642308126ba10f0de1d2765284b48e934b1c90698263cc9ea64ef0e73f8a",
+   "outlet_id": "do_hoy",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.763,
+   "fingerprint": "ef1cef19007010ea5c55463d58781b514255436b72655d7e61ff250d67e84c4f",
+   "units": 17,
+   "sentences": 30,
+   "tokens": 765,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 47,
+    "subheading": 0,
+    "body": 602,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 47,
+    "subheading": 0,
+    "body": 584,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1333908ad031491c65fe439db30887c1d0ba01606a69a32e247cd6c0cd68d8a6",
+   "outlet_id": "do_hoy",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.359,
+   "fingerprint": "ade7c0ea2a404208a6c787659effcabf4a1dd1688ad46042f29f59198a600d47",
+   "units": 13,
+   "sentences": 18,
+   "tokens": 411,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 11,
+    "subheading": 0,
+    "body": 336,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 9,
+    "subheading": 0,
+    "body": 321,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:4f1d5c1270e0c01b8473820d1fd925eada1028f3cff11534d284a9819f965e83",
+   "outlet_id": "do_listin_diario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.748,
+   "fingerprint": "6d9249513c4520b719dcb25b42b936b51fe0a2a23a5b21bdc2b49826b57e51df",
+   "units": 22,
+   "sentences": 29,
+   "tokens": 824,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 12,
+    "body": 679,
+    "caption": 4
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 12,
+    "body": 629,
+    "caption": 4
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3ec83cca883784f21b65f1eefd9b6657cd4878c0c4ec2195ce48eb00be1bdd76",
+   "outlet_id": "do_listin_diario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.115,
+   "fingerprint": "b4f1cce941b6bc760c044bf670035ca8c94b885c8d8ee1a14e8484ddf9c69f80",
+   "units": 5,
+   "sentences": 6,
+   "tokens": 167,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 144,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 146,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6f7a8e562ae33de1728a4e676bdc6ca4170521c109029916ea04619c42517176",
+   "outlet_id": "ec_el_comercio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.004,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.511,
+   "fingerprint": "ec0d03395767592469f838ef7c10343413f64ed795cc57a5970a1b06e3a99ba4",
+   "units": 18,
+   "sentences": 29,
+   "tokens": 482,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 16,
+    "subheading": 10,
+    "body": 399,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 13,
+    "subheading": 10,
+    "body": 353,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:35521a9e0d8acc29c3223443d5aa26687373b99314ebf727ab58ac82d980b28f",
+   "outlet_id": "ec_el_comercio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.005,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.936,
+   "fingerprint": "1587ab96587e97296e48b0c250ca36ed18dff060eabd14080ad1fa3bb101accf",
+   "units": 12,
+   "sentences": 23,
+   "tokens": 628,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 48,
+    "subheading": 22,
+    "body": 497,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 48,
+    "subheading": 22,
+    "body": 497,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ed35e033d8805ebb80cfde1fa60b06b53ebeaf4db5c0288d90a3c09ab3759ea7",
+   "outlet_id": "ec_el_mercurio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.031,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.192,
+   "fingerprint": "fe63766c3c7dfb4f2994e7f635e665374798e4a7f4720e2d8cd718e44b5c9b88",
+   "units": 88,
+   "sentences": 89,
+   "tokens": 923,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 44,
+    "body": 754,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 42,
+    "body": 712,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:54909148e455ad60d34019a031a1905769c86c2c6c93b84c941029a69c3258bb",
+   "outlet_id": "ec_el_mercurio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.042,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.631,
+   "fingerprint": "ccba4aa5944a879eb4c8a20806d0bae4e061c51e7970539859d0dc5d23aec4cb",
+   "units": 15,
+   "sentences": 20,
+   "tokens": 326,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 5,
+    "body": 290,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 5,
+    "body": 285,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1d7c52e95e33d4ebc37590149a6538dd878ba960cd51fdaa917b3afc976c5c71",
+   "outlet_id": "ec_el_universo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.654,
+   "fingerprint": "bf0bd1f00d2dfe82e514e49f834b7c1485e2d43a24e05d05d6eb35b86f234a54",
+   "units": 8,
+   "sentences": 18,
+   "tokens": 343,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 11,
+    "subheading": 0,
+    "body": 284,
+    "caption": 5
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 11,
+    "subheading": 0,
+    "body": 287,
+    "caption": 5
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:8422c3a8520da9152754fa33d4d46839bd2e0444b23f6433e66c50a78fd4b296",
+   "outlet_id": "ec_el_universo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.642,
+   "fingerprint": "9bcb88a300e77c149632ffcf0a0d4b78f850a463438cd364fb09902aae7a5250",
+   "units": 15,
+   "sentences": 17,
+   "tokens": 416,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 12,
+    "subheading": 6,
+    "body": 331,
+    "caption": 19
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 10,
+    "subheading": 6,
+    "body": 326,
+    "caption": 18
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5a3ab16f0da0b25079fa2ea88dd5f2632cb56ba4bd6cccb597a25a078adaa004",
+   "outlet_id": "ec_expreso",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.491,
+   "fingerprint": "4724e9deeaf2ca0f71cc7f8f97e736fe4718a47ceed0af403e5959982e733897",
+   "units": 35,
+   "sentences": 53,
+   "tokens": 1106,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 21,
+    "subheading": 48,
+    "body": 909,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 20,
+    "subheading": 46,
+    "body": 866,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5ec430695f9e38804deafcb91ef2fa916df431d140102600ef0e9ca259f74ebe",
+   "outlet_id": "ec_expreso",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.427,
+   "fingerprint": "01f65a1f38639a9d75b7d2acbb35692a48da3ad4f65fdcb8a9d5222831d90d43",
+   "units": 24,
+   "sentences": 34,
+   "tokens": 913,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 24,
+    "subheading": 35,
+    "body": 754,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 24,
+    "subheading": 35,
+    "body": 737,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c4ba35c9879bc8584c30bce9bdc66657f6a14e2cf175d7fe49c2cd08cd060c71",
+   "outlet_id": "ec_la_republica_ec",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.99,
+   "fingerprint": "a02123d0e6f62f96d3c10b320e5c2b5d2a3de38a294f8617d155aa55ad076f22",
+   "units": 21,
+   "sentences": 24,
+   "tokens": 831,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 632,
+    "caption": 88
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 602,
+    "caption": 88
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:cd94969905094df5902a01c76d0189ecb4d5461738dffe7803086583a91716fe",
+   "outlet_id": "ec_la_republica_ec",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.652,
+   "fingerprint": "dc5513b44b3a3fa082271bae745531b70bfabe0a9fbd17336b00cd629cd3b455",
+   "units": 14,
+   "sentences": 31,
+   "tokens": 990,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 766,
+    "caption": 113
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 755,
+    "caption": 108
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6f098b6022fbd7ac71ab7172ad1447bee2ff8017b497089136fe5a0b1b031554",
+   "outlet_id": "ec_primicias",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.046,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.617,
+   "fingerprint": "f94440737d4d6755f92c9c081a00438f8d8276a2ca25adac91bcb1c38fc6c7da",
+   "units": 13,
+   "sentences": 14,
+   "tokens": 406,
+   "parser_words": {
+    "title": 20,
+    "subtitle": 38,
+    "subheading": 7,
+    "body": 286,
+    "caption": 21
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 37,
+    "subheading": 5,
+    "body": 276,
+    "caption": 18
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c5e979177737a7cedca0f5ec8e7159ba039ad9461ef10c0d0bbe8675464b9d75",
+   "outlet_id": "ec_primicias",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.039,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.508,
+   "fingerprint": "0f0744eb6085e7f43616dac1684fbbdd0b76e6e6582745d2d285bbba2e33fc68",
+   "units": 8,
+   "sentences": 13,
+   "tokens": 359,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 44,
+    "subheading": 3,
+    "body": 271,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 42,
+    "subheading": 3,
+    "body": 261,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:b40839fa0e86a69de7addc5028004f256cf99a712e2c14f184d5c7065d214d7a",
+   "outlet_id": "es_abc",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.039,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.52,
+   "fingerprint": "5e3a46ec248af667a5a81a892b621b2f80420818f76cc52c602151def03a03f9",
+   "units": 9,
+   "sentences": 12,
+   "tokens": 275,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 34,
+    "subheading": 0,
+    "body": 190,
+    "caption": 13
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 181,
+    "caption": 13
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1bae15915bc3f89a68943ebad5027f9481d29277252723bf3a888c36b9efc33d",
+   "outlet_id": "es_abc",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.051,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.327,
+   "fingerprint": "f6a71f25a9ae83cf3cefe2adbdb665748cf2f4ce3dfa532b7241b2deda075c9e",
+   "units": 21,
+   "sentences": 47,
+   "tokens": 1067,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 28,
+    "subheading": 0,
+    "body": 903,
+    "caption": 9
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 877,
+    "caption": 9
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:07764bf44704ef8541297d8d743af72abd9785996033ffe8519c74b516923d4f",
+   "outlet_id": "es_el_correo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.039,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.238,
+   "fingerprint": "d6d71ea9d851cf8300bcf40587946a5eb60d58b185629d256ad2ba66bca94205",
+   "units": 9,
+   "sentences": 26,
+   "tokens": 565,
+   "parser_words": {
+    "title": 9,
+    "subtitle": 28,
+    "subheading": 0,
+    "body": 449,
+    "caption": 20
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 28,
+    "subheading": 0,
+    "body": 445,
+    "caption": 20
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ecdd2626a2686c36e5ed32b2d22cd3ff378f265e49e11be305868157a12887fb",
+   "outlet_id": "es_el_correo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.041,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.534,
+   "fingerprint": "6392dd7978e3ad484ec208c1f8e748760c9b85b516a9abf2e74e0afe221af444",
+   "units": 8,
+   "sentences": 18,
+   "tokens": 314,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 16,
+    "subheading": 0,
+    "body": 250,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 16,
+    "subheading": 0,
+    "body": 245,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:14e38f088f19f39a9fa6707e5406475481c17417868c2566c451c03defbf9ca1",
+   "outlet_id": "es_el_mundo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.034,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.814,
+   "fingerprint": "9f8dad72f2e3efbedb1acb124ad1d5cea1660b502a3e050703723a386499c97e",
+   "units": 15,
+   "sentences": 51,
+   "tokens": 1064,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 909,
+    "caption": 13
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 892,
+    "caption": 13
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:50b4611fe650b966ca7d03e6c66aab3206d9254eb5cfbbaf000b903430e351f6",
+   "outlet_id": "es_el_mundo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.068,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 5.115,
+   "fingerprint": "c302b1db79fd2b2a8f2de32a3e9b51e137f0fffc9e9b0677665f4fe952d1e3ca",
+   "units": 59,
+   "sentences": 122,
+   "tokens": 2348,
+   "parser_words": {
+    "title": 26,
+    "subtitle": 49,
+    "subheading": 0,
+    "body": 1935,
+    "caption": 14
+   },
+   "letter_words": {
+    "title": 26,
+    "subtitle": 49,
+    "subheading": 0,
+    "body": 1933,
+    "caption": 14
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:aeb96ecc8e51096d12b597415386d8a78eb640139be6e3e1319adb8864d2f421",
+   "outlet_id": "es_el_pais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.03,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 6.174,
+   "fingerprint": "cb13ce6af4fc82330d6453d43b01ef8002cd6cbbacd75f71e8b09161000c171d",
+   "units": 49,
+   "sentences": 125,
+   "tokens": 4428,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 37,
+    "subheading": 14,
+    "body": 3983,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 38,
+    "subheading": 15,
+    "body": 3852,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d6e21e390ae9bf4b3d3176dd2521a22b10ebc8c53f5eec2cfd025ad22e2678c2",
+   "outlet_id": "es_el_pais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.026,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.863,
+   "fingerprint": "66d40d1e2986446943810d513f7f861d7d541e9e4b5d9ee124f40a5bf59f0165",
+   "units": 16,
+   "sentences": 44,
+   "tokens": 1357,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 26,
+    "subheading": 0,
+    "body": 1109,
+    "caption": 57
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 26,
+    "subheading": 0,
+    "body": 1055,
+    "caption": 56
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:338c30cf771973310aabedc0d8c2073ee87edb94bcfc4cff61c75c45c7ec0343",
+   "outlet_id": "es_eldiario_es",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.025,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.68,
+   "fingerprint": "fc00c85282957e514788f2fa4e8fd0a69c7113b8f07876685a189fdc4f0c77ad",
+   "units": 13,
+   "sentences": 25,
+   "tokens": 554,
+   "parser_words": {
+    "title": 20,
+    "subtitle": 0,
+    "subheading": 27,
+    "body": 443,
+    "caption": 12
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 0,
+    "subheading": 27,
+    "body": 436,
+    "caption": 12
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:e7a4d4ad77c5df5f42bca7a77bcd874e707fa3edb3f0581bc503a21d2c6cda2b",
+   "outlet_id": "es_eldiario_es",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.024,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.41,
+   "fingerprint": "286f2deeede4c28fe8e72d879e40734ce6834d74d7c7ca1fe04d10bbd7971473",
+   "units": 24,
+   "sentences": 36,
+   "tokens": 1009,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 31,
+    "subheading": 12,
+    "body": 817,
+    "caption": 27
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 30,
+    "subheading": 12,
+    "body": 803,
+    "caption": 25
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:4aa70ba2589b8b14332a6c09784c2c74ccd60e6219cb559359e75431d6ec7266",
+   "outlet_id": "es_la_vanguardia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.257,
+   "fingerprint": "c93ce06f98bd2cf59acc62c33a6e60ba3f37e5a25a34f9b0d27114c6ff1bd54c",
+   "units": 8,
+   "sentences": 13,
+   "tokens": 333,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 21,
+    "subheading": 13,
+    "body": 260,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 21,
+    "subheading": 13,
+    "body": 253,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:bad165603528f42598427e7fa10af4f6237020b7e71cd9544bfb1ba4d9e73c9c",
+   "outlet_id": "es_la_vanguardia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.934,
+   "fingerprint": "3202c9ec6f6dd6bf3495e18e721cb9a47fed871ecbee75395861cf53a089f51d",
+   "units": 10,
+   "sentences": 27,
+   "tokens": 857,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 17,
+    "body": 714,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 17,
+    "body": 704,
+    "caption": 0
+   },
+   "normalization": {
+    "invisible_removed": 3,
+    "space_mapped": 33
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:e9d2162e8b36274eec4d8b9e7f66fba075c58de3dae74bd82be4581d37b2a8ec",
+   "outlet_id": "gt_elsiglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.449,
+   "fingerprint": "85862bb9e5b830d016d88ac02067eb5819c6e01a2d29ce258f7371576d70ed52",
+   "units": 26,
+   "sentences": 52,
+   "tokens": 1205,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 36,
+    "body": 1045,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 36,
+    "body": 1038,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:b0511a196b6124370aececa1a9084807ecefc30b89de32bf412ced7bcd4015ef",
+   "outlet_id": "gt_elsiglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.606,
+   "fingerprint": "e1b94f1a42b5332b5ca90e3c8f637519bb361624cc79bf2f7947fccb80e0c04d",
+   "units": 13,
+   "sentences": 25,
+   "tokens": 668,
+   "parser_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 581,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 561,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d90e7ac30d2dbce989377b267856cd41e054471f15bb8f9f117b8e52b9a23c57",
+   "outlet_id": "gt_emisoras_unidas",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.378,
+   "fingerprint": "d489a4240908da2adf1d1ec18e693049e1bc137829adbe21d37c7f8d2d7b3c64",
+   "units": 8,
+   "sentences": 17,
+   "tokens": 391,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 25,
+    "subheading": 5,
+    "body": 319,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 25,
+    "subheading": 5,
+    "body": 317,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0bd9f37dea788cbe057388b3dd93c76e8fa818b6d31c0d69aecca54c2c59c5a4",
+   "outlet_id": "gt_emisoras_unidas",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.828,
+   "fingerprint": "eeb4ab69fecf7a76e4b4d5cc0341da7735a778d58097d9639d2d095cf60cf999",
+   "units": 17,
+   "sentences": 25,
+   "tokens": 666,
+   "parser_words": {
+    "title": 9,
+    "subtitle": 27,
+    "subheading": 13,
+    "body": 543,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 25,
+    "subheading": 11,
+    "body": 524,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:7878e7f58d998c691b23f96866b5da44c3ab62d3c20d3afec7951b34b9761aac",
+   "outlet_id": "gt_lahora",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.024,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.477,
+   "fingerprint": "9be961e139f51e338865a7f2b32f0dd4cb27fc692a5e7767e9cd9f101ee8d689",
+   "units": 15,
+   "sentences": 17,
+   "tokens": 460,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 378,
+    "caption": 20
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 363,
+    "caption": 21
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3fc2123dd112c6b705d9ea0e64ebcdac8bdf949b093f76cb3b733e263eec4537",
+   "outlet_id": "gt_lahora",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.024,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.231,
+   "fingerprint": "4352bd43a6d05810780d191ded22ef984fd7bc0a45734720327eb508ef11386f",
+   "units": 6,
+   "sentences": 7,
+   "tokens": 175,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 121,
+    "caption": 25
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 114,
+    "caption": 23
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:fe0d42e8d345cb84c332efbce64bf36e6d387c8c9efb0533c72a6d108267535b",
+   "outlet_id": "gt_prensa_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.048,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.721,
+   "fingerprint": "31ea52d35af1b9326ed4fcaeda879253591031cd959f423a1405819869a030a3",
+   "units": 68,
+   "sentences": 80,
+   "tokens": 2151,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 26,
+    "subheading": 13,
+    "body": 1816,
+    "caption": 109
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 25,
+    "subheading": 13,
+    "body": 1736,
+    "caption": 106
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:b63b514840d355cce77e4d0eddfda32c74ebe9d81388b89961b816cba60e1508",
+   "outlet_id": "gt_prensa_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.267,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.06,
+   "fingerprint": "cdb6463b8c0976f75664cab9210641f664f876dd491decc152c9914ffdc7b3f7",
+   "units": 20,
+   "sentences": 29,
+   "tokens": 655,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 29,
+    "subheading": 15,
+    "body": 513,
+    "caption": 17
+   },
+   "letter_words": {
+    "title": 19,
+    "subtitle": 29,
+    "subheading": 14,
+    "body": 503,
+    "caption": 17
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:2f6675ddb69eecc8ed205bb5c998eb70f5ce0b357dab8fa2dca3c474aa105849",
+   "outlet_id": "gt_publinews",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.395,
+   "fingerprint": "a670c334d4c3fabbc4d92514ee19e1b2ccb211fa3d0ffa52089da06cb98a9813",
+   "units": 12,
+   "sentences": 18,
+   "tokens": 343,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 8,
+    "subheading": 12,
+    "body": 272,
+    "caption": 4
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 8,
+    "subheading": 12,
+    "body": 268,
+    "caption": 4
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5c0bd0d405ac19e5945ba3ee4bfa4c34968c83047cbcbd1ca04a38e6f7baa9bd",
+   "outlet_id": "gt_publinews",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.555,
+   "fingerprint": "b867226d6e7c2ad3f724db60452ca2dde9429318e1c53dd5433d6ef2aafccc02",
+   "units": 20,
+   "sentences": 28,
+   "tokens": 557,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 6,
+    "subheading": 14,
+    "body": 469,
+    "caption": 6
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 6,
+    "subheading": 14,
+    "body": 463,
+    "caption": 6
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:60a220f0dc0b3cf3ce9a5861eb0dde59d36f48fa55048c5f3c6ed78fb8e1d558",
+   "outlet_id": "hn_contracorriente",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.027,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.83,
+   "fingerprint": "2eef491c879fcd5ba36ef4a8869913abe28f1272171dd3730b75277ebf3acf55",
+   "units": 27,
+   "sentences": 56,
+   "tokens": 1535,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 1300,
+    "caption": 53
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 1281,
+    "caption": 49
+   },
+   "normalization": {
+    "space_mapped": 4,
+    "whitespace_collapsed": 4
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c7420659c73bddbb0870d14a79992815aa3efd6160be1f5072d677a474c3dbaf",
+   "outlet_id": "hn_contracorriente",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.045,
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 3.082,
+   "fingerprint": "19f42e8623faf3268a65c4b0ea940e2c0f5bd50f81ded597f1c12b494237eedf",
+   "units": 37,
+   "sentences": 76,
+   "tokens": 2804,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 17,
+    "body": 2452,
+    "caption": 38
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 17,
+    "body": 2386,
+    "caption": 35
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:806d1bd512fca83626f1865ed08cf8934ad21fc25c4b1e920e0b70b02335ee11",
+   "outlet_id": "hn_criterio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.105,
+   "fingerprint": "5260210d3e2fedede97a4fbbf57117b9b8424cb8160f80db03720fbdb24ffece",
+   "units": 24,
+   "sentences": 41,
+   "tokens": 1481,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 107,
+    "subheading": 0,
+    "body": 1081,
+    "caption": 107
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 105,
+    "subheading": 0,
+    "body": 1050,
+    "caption": 107
+   },
+   "normalization": {
+    "space_mapped": 3
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c47aabe9e3444a18ab2cd53531747834c857d2841e155e408548d5b27bf54b2d",
+   "outlet_id": "hn_criterio",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.781,
+   "fingerprint": "068697287a1b2c78fc1a0b8a920c37075becf0be6f24d9ba96f26bfe0304d512",
+   "units": 10,
+   "sentences": 12,
+   "tokens": 603,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 31,
+    "subheading": 0,
+    "body": 471,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 31,
+    "subheading": 0,
+    "body": 472,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1a4fa5cc683842513cb70f651e43c845b72b0caaca4d3539f708cb0dd15aa7ca",
+   "outlet_id": "hn_el_heraldo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.05,
+   "fingerprint": "9eb4d3dfeced47f2fc35a512090af4773847a7804a28f95c995825ef6b38e02f",
+   "units": 2,
+   "sentences": 2,
+   "tokens": 37,
+   "parser_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 30,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 30,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:055448630bbfcd53a6252da8c9df36ae89f5e723eeef604893a2073d353fe99a",
+   "outlet_id": "hn_el_heraldo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.004,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.019,
+   "fingerprint": "8e8ec63726b43132c1910ab25bd584cf1996b7f024b3634b9a1711feef42e3d6",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 3,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 3,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 3,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0cabfd07c599a7874d7c55cb6176f50cc9a47566584c1d3458b832c0e4c7fb1d",
+   "outlet_id": "hn_hondudiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.77,
+   "fingerprint": "921a0181bbc1cd6c2c5bfb0dc13fa4dbedf7554b4c9ca6507a988260edf83eed",
+   "units": 26,
+   "sentences": 36,
+   "tokens": 948,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 845,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 821,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:25ca78d3896752b5ed64d649237a4164d6a2d1e11ce5ab1ba396aff1b5422aaf",
+   "outlet_id": "hn_hondudiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.57,
+   "fingerprint": "cb786784eeac0ed1987f6800e9329d8d1da491468e5ec3d47430524886988d92",
+   "units": 16,
+   "sentences": 25,
+   "tokens": 588,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 518,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 495,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:bf07f4c0733854978f02061e23c7eaf7fb57edf08e8833f54434727bc920bc5d",
+   "outlet_id": "hn_la_prensa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.02,
+   "fingerprint": "369a6e32fab74106781ddae59fb08cd2d520f8b16317432452ead2916ee54161",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 8,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 7,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 6,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:be1a17a957180208570409818c506fd641038f09a26eaf38c6b8e15299e76899",
+   "outlet_id": "hn_la_prensa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.022,
+   "fingerprint": "e69fd45fd27543c6d6fcac29bb00b4a5f5fde936a2fd22648950d9fa9ce94e7c",
+   "units": 2,
+   "sentences": 2,
+   "tokens": 7,
+   "parser_words": {
+    "title": 2,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 4,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 2,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 2,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:239d42c9da6ac6ca316e6abe382e560eb293eff593dfc3ead57a12a7b3e630e4",
+   "outlet_id": "hn_radio_progreso",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.446,
+   "fingerprint": "00a09156fb49aaaece12bfee4b840938006bb66cff40c2b22398b3c8714e586a",
+   "units": 8,
+   "sentences": 22,
+   "tokens": 533,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 4,
+    "body": 459,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 4,
+    "body": 457,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:2e225e447efa4380608dec820c9c88c62f49ac64a89d4754d24289af4ae6c89e",
+   "outlet_id": "hn_radio_progreso",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.471,
+   "fingerprint": "49c1f2a71a65c7b8e11125b0304c2e211c1d58a4c259f47e5fbb5648075754a3",
+   "units": 7,
+   "sentences": 16,
+   "tokens": 409,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 4,
+    "body": 366,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 4,
+    "body": 363,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 2
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:949e7104a3d1719ba1706a736ad804d73d7493e8ac52c9b910850e45981d0603",
+   "outlet_id": "mx_el_universal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.024,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.349,
+   "fingerprint": "561ed187655b0471bd4d5cbd76e891ca76cbab6421b6dfbf6bd64240c4d8315c",
+   "units": 12,
+   "sentences": 13,
+   "tokens": 367,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 14,
+    "subheading": 14,
+    "body": 289,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 14,
+    "subheading": 14,
+    "body": 274,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:b608aae3940320103d46583868c2ef0c9d911d3a11ba4ff47264ff707a902fe4",
+   "outlet_id": "mx_el_universal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.577,
+   "fingerprint": "ba2eca87acd8407717f234290719a8b5d09beb97c0a8ce25c56f4ba2e3b0182f",
+   "units": 19,
+   "sentences": 21,
+   "tokens": 607,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 21,
+    "subheading": 21,
+    "body": 489,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 20,
+    "subheading": 21,
+    "body": 485,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9ac210ea2435b9d82f28329201eaaf7df8e6885f10815df362dfb77792fb6325",
+   "outlet_id": "ni_confidencial",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.103,
+   "fingerprint": "0817e673178cbc02ea5c87e4ac585834152af114f0c622b01082e50860253856",
+   "units": 3,
+   "sentences": 5,
+   "tokens": 77,
+   "parser_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 3,
+    "body": 49,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 5,
+    "subtitle": 0,
+    "subheading": 2,
+    "body": 48,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1b6eb27749e436100a3ae1b398b0ce3842342f855cafbb3e074db31b032315f2",
+   "outlet_id": "ni_confidencial",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.209,
+   "fingerprint": "d0baa7432fc62750d94f2162c275712e1f65c03bca9cf43ff286e67862e61f78",
+   "units": 36,
+   "sentences": 50,
+   "tokens": 1254,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 17,
+    "subheading": 19,
+    "body": 1094,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 16,
+    "subheading": 18,
+    "body": 1040,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 3
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:cbcd0d153035346b640bd2b227ad40971813ba24db5cbb3b4b0a2f6139f5763d",
+   "outlet_id": "ni_despacho_505",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.572,
+   "fingerprint": "0c5d4b53aec36285da82122b4ce182b32efa1290f0d325491c62ae9872df5d78",
+   "units": 17,
+   "sentences": 17,
+   "tokens": 662,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 2,
+    "body": 584,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 2,
+    "body": 566,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:32fd347a5e67d5823d820cbc1d442907fa322f8ee8c43366c398db9a2dd7d1ff",
+   "outlet_id": "ni_despacho_505",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.903,
+   "fingerprint": "23a372036b0493b981151dc2139aa68c8579070985a85af360a04032dc5a84df",
+   "units": 15,
+   "sentences": 25,
+   "tokens": 901,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 0,
+    "subheading": 39,
+    "body": 756,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 20,
+    "subtitle": 0,
+    "subheading": 38,
+    "body": 723,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:25796b6ae7043781fa2a44f27bc8de33f6fa357950accc667b6c53534cb704cd",
+   "outlet_id": "ni_nicaragua_investiga",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.014,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.333,
+   "fingerprint": "2dfe9ecb50a85d5ffa53ae09a3d8a4660236f2fd11ac730296bef800579ab7e9",
+   "units": 9,
+   "sentences": 18,
+   "tokens": 433,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 24,
+    "subheading": 4,
+    "body": 350,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 22,
+    "subheading": 4,
+    "body": 335,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:20877e0a3743692cf9ddfab07b281185d31b2d48e22378ef5bb46d919ccc1ecd",
+   "outlet_id": "ni_nicaragua_investiga",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.014,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.276,
+   "fingerprint": "63589ea0660e76694441d0cdbc8132fac0beeb34f66448bea663bf74fd383177",
+   "units": 10,
+   "sentences": 14,
+   "tokens": 338,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 20,
+    "subheading": 3,
+    "body": 275,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 20,
+    "subheading": 3,
+    "body": 271,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:15175f8bd251fbdad0f8db867b8a27cb9d8134e4b5247a0a471a71acedf41746",
+   "outlet_id": "pa_critica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.208,
+   "fingerprint": "93f93397d06440ba77859db6949b2f7fc5bb3266c2339e3ad2a61197bd4ada41",
+   "units": 12,
+   "sentences": 13,
+   "tokens": 292,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 14,
+    "subheading": 0,
+    "body": 240,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 14,
+    "subheading": 0,
+    "body": 235,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:58b6e7f454601bacacf3a9d90a7883f36535734802140bc742e077485bd706a8",
+   "outlet_id": "pa_critica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.257,
+   "fingerprint": "13485727f35784375de7dc25fac97972f820c2fcacf3b45cb16fe670ce3c33d7",
+   "units": 15,
+   "sentences": 20,
+   "tokens": 388,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 32,
+    "subheading": 12,
+    "body": 300,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 32,
+    "subheading": 12,
+    "body": 294,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6c3b9fcea9c4299cce740e23828ae8b93726f27062b6c285318a493ce1a244e8",
+   "outlet_id": "pa_diaadia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.41,
+   "fingerprint": "41fdba8dae704c32af95162e34eb2d8df77abf0779c3c7c7c315c207d0c1532f",
+   "units": 3,
+   "sentences": 15,
+   "tokens": 605,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 42,
+    "subheading": 0,
+    "body": 464,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 39,
+    "subheading": 0,
+    "body": 444,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:4b076cc1ced38019256eaef10d07d20226313f36900e4eed05eaf3ab625b427b",
+   "outlet_id": "pa_diaadia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.224,
+   "fingerprint": "7e74bd78284ace3345416129b53fd2cafeb7687e6d5ec1b35dde40ac679191c5",
+   "units": 8,
+   "sentences": 8,
+   "tokens": 291,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 41,
+    "subheading": 2,
+    "body": 208,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 40,
+    "subheading": 2,
+    "body": 202,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:7668924d89e3b63840867b795e0b75301f0140d2c36b91dc6bc40795e7ceba73",
+   "outlet_id": "pa_el_siglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.015,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.027,
+   "fingerprint": "987c8e17df6906764adbfea400639fbacbe7eb72f6db9c8f5135282a337b29d2",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 26,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 25,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 25,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:11ee8a0de6cc4a30b83751ddd37ebf9e7aa8884b5b05eec9da2525d095a00583",
+   "outlet_id": "pa_el_siglo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.177,
+   "fingerprint": "493a8486597173225eb8abafcc3b9a3c854d1a6517855155d54d056e298a4d24",
+   "units": 9,
+   "sentences": 11,
+   "tokens": 282,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 29,
+    "subheading": 0,
+    "body": 211,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 29,
+    "subheading": 0,
+    "body": 210,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:2d8e6223e3ff2394d017ee89591b0d5af97e4b66ff2be18bf717d3a17eec7a63",
+   "outlet_id": "pa_la_prensa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.41,
+   "fingerprint": "97ab58759d31416e2006365fe1af6fd5c29a0724cf134dbcf89175ad4bd121dd",
+   "units": 107,
+   "sentences": 138,
+   "tokens": 2957,
+   "parser_words": {
+    "title": 26,
+    "subtitle": 0,
+    "subheading": 21,
+    "body": 2316,
+    "caption": 212
+   },
+   "letter_words": {
+    "title": 26,
+    "subtitle": 0,
+    "subheading": 21,
+    "body": 2292,
+    "caption": 196
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:b0863f5eb5b9463e4b19208493b5b95ac6a6073fefe76f13cd22020e041eba76",
+   "outlet_id": "pa_la_prensa",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.006,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.89,
+   "fingerprint": "fc5d81f1def9c61906d961d80d3cb89f888dc335663d4bb28bbbb74dae799c7a",
+   "units": 18,
+   "sentences": 42,
+   "tokens": 780,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 654,
+    "caption": 40
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 640,
+    "caption": 42
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:39ddec76bc4f33662a4154095218a4fc51cb69aece93c63f20305c676df24141",
+   "outlet_id": "pa_laestrelladepanama",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.029,
+   "fingerprint": "f6364732d2581df9272325bb785f31fabce2c3c82b385c102cdb412e849065da",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 14,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 14,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 14,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:26a1d34b923d0c6615ae72a2a1d5163563f82f1c202b3507049597fb4914f77d",
+   "outlet_id": "pa_laestrelladepanama",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.028,
+   "fingerprint": "a5552ae73a9742201b927ee8b7ae2d288950b40f439e3c7c08ab21c704b1b8c3",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 14,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 14,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 14,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:228770618462b523726536f1946d6d6d9071a69a12fa33db216f87826a0d6562",
+   "outlet_id": "pa_metro_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.588,
+   "fingerprint": "bb56f073b373341290db6a8de4b33e67dc9d6d021a2aceadecd8b0b5c4f7d85a",
+   "units": 24,
+   "sentences": 27,
+   "tokens": 726,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 631,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 622,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6650681ffda31c776eca6af7fcad14d859d853de87ee8384c431bc0cc8ad8c9d",
+   "outlet_id": "pa_metro_libre",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.024,
+   "fingerprint": "a749ba018b179a7025c79896d9377156eca741ee8d131226ef55dc0086c79a20",
+   "units": 1,
+   "sentences": 1,
+   "tokens": 13,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 12,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 12,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:8415f8d85d401d11e9ac80348d1389d2a918de8212a1211c1d75563bfc50d86e",
+   "outlet_id": "pa_midiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.005,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.294,
+   "fingerprint": "ad9adb4169b782f75489a6ffe73aad51fd092d5c3e5b26cc5172f53180d0d25f",
+   "units": 13,
+   "sentences": 14,
+   "tokens": 333,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 33,
+    "subheading": 0,
+    "body": 266,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 32,
+    "subheading": 0,
+    "body": 263,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:7aedb9535649ba77e832edb634706602664dc73d01ddafe57ba0064be4c770cf",
+   "outlet_id": "pa_midiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.005,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.311,
+   "fingerprint": "755da1ca1fc00e821a4e78e073b40314704d5324ec13625dd5d2f2d8de88038e",
+   "units": 12,
+   "sentences": 14,
+   "tokens": 282,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 33,
+    "subheading": 15,
+    "body": 195,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 33,
+    "subheading": 15,
+    "body": 193,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:308c3ebe893122e5b34b7374a9f12def849fab810cc66867dc19bc4f38d2ae9c",
+   "outlet_id": "pa_panama_america",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.627,
+   "fingerprint": "1dc55d35a55fe77a270d6ac4739f9ba173cd4d1525a3a2356160fb3c826e7317",
+   "units": 18,
+   "sentences": 30,
+   "tokens": 737,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 0,
+    "subheading": 23,
+    "body": 624,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 19,
+    "subtitle": 0,
+    "subheading": 23,
+    "body": 605,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 4
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0d30d8412df7652415a0a1f4f8dda1dcffceb934afec91f587e21f282963e62c",
+   "outlet_id": "pa_panama_america",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.585,
+   "fingerprint": "249ec4026d42536245c49ec8701978c727b6197d303ea5a0d582e6357e99b131",
+   "units": 13,
+   "sentences": 20,
+   "tokens": 617,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 541,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 539,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:82a73da498c693428d1737c69c8d1cae176a4939a97455cb746400a7c8b32fc2",
+   "outlet_id": "pe_diario_los_andes",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.049,
+   "fingerprint": "20f17c3a153cbe1b828f379a71a24dff0b7d9aef6cd9f9f4e31054f1381a59f5",
+   "units": 2,
+   "sentences": 2,
+   "tokens": 31,
+   "parser_words": {
+    "title": 4,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 25,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 25,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:e28af31d4057ac8031cf29a85a5bfc45ffb2e7fd8a3ff80bb05125e50e4c1262",
+   "outlet_id": "pe_diario_los_andes",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.019,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.387,
+   "fingerprint": "2942a43d4121716997500f077684cbfe3526e84599a21ddecb8cc637d05e42c1",
+   "units": 12,
+   "sentences": 23,
+   "tokens": 411,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 7,
+    "body": 353,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 0,
+    "subheading": 7,
+    "body": 346,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:c7e2bc725730a159a2cefc499748d2faa32be17f4ba243b9d31a8cc7fd00ebc3",
+   "outlet_id": "pe_diario_uno",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.444,
+   "fingerprint": "2c33b1b908935dea13ae3a366987e1e752e3032a596feb983057e12107352ad2",
+   "units": 10,
+   "sentences": 16,
+   "tokens": 511,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 446,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 423,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:a1bf1ad29225ed4556d3749d6cbd569d847c3331107372c024c2a04cbbdbd246",
+   "outlet_id": "pe_diario_uno",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.474,
+   "fingerprint": "0bc5e553c5f1d24541658ae4a64c459f4685234731b2ccb52bbd1e3391ef570f",
+   "units": 11,
+   "sentences": 14,
+   "tokens": 423,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 357,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 354,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9947cfd1e77ae342ee09db1417a477db7293bfbfc9798519266a55167aba5bf5",
+   "outlet_id": "pe_diariocorreo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.376,
+   "fingerprint": "7bf4feec31f6386800064a8a25cda9803cf609489e9e2933ad04cb37ca77612e",
+   "units": 10,
+   "sentences": 11,
+   "tokens": 358,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 11,
+    "subheading": 2,
+    "body": 300,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 11,
+    "subheading": 2,
+    "body": 289,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:dee2c73017b986a464e6b4469b95c707e423033b24eee5a25c339e608080602f",
+   "outlet_id": "pe_diariocorreo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.334,
+   "fingerprint": "e82c86506a661cd6b627af591c13c171e94a871f551cb42dc06abdd85e2d3af0",
+   "units": 8,
+   "sentences": 12,
+   "tokens": 374,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 29,
+    "subheading": 0,
+    "body": 299,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 293,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:d66642eeab5ed84a9bbf830bdf273caf4ee459365ffba22af475da9a2d71f633",
+   "outlet_id": "pe_el_buho",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.149,
+   "fingerprint": "c30409d149bbffbbdd92f4bc8054ba23d5872a947c61cb33c7ec1fdde08e13f6",
+   "units": 14,
+   "sentences": 23,
+   "tokens": 749,
+   "parser_words": {
+    "title": 21,
+    "subtitle": 24,
+    "subheading": 46,
+    "body": 510,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 19,
+    "subtitle": 21,
+    "subheading": 42,
+    "body": 489,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 62
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5af36c0b5a8ed617e3a841034e24255d229288cd98113c1114198d7bfff03704",
+   "outlet_id": "pe_el_buho",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.009,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.046,
+   "fingerprint": "d559d37e2e2ea43348559df3029ab8c53f5beefece05e34a3d8dd0a5e4643fac",
+   "units": 24,
+   "sentences": 45,
+   "tokens": 1091,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 33,
+    "subheading": 19,
+    "body": 907,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 33,
+    "subheading": 17,
+    "body": 864,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:92d60e2c7556ab29fee1eed711b14c18ce7fbbfc1a62ffddd0dc521327f8bf96",
+   "outlet_id": "pe_elperuano",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.437,
+   "fingerprint": "87804b41c12b67250461cd0da9cdd2ed4cfaeb4d2964f935945c890325b7f8a3",
+   "units": 16,
+   "sentences": 19,
+   "tokens": 409,
+   "parser_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 365,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 349,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9244bbeefe981c04828c0d3cefd65316a3ec41dee2e62ce489dfebc931a27b13",
+   "outlet_id": "pe_elperuano",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.008,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.256,
+   "fingerprint": "594bbaeb6e9fbd9770707c3cea288d4b80e561d885f9f3b9a1726b3dc5dd4c32",
+   "units": 9,
+   "sentences": 11,
+   "tokens": 245,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 213,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 197,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3e31efabad65a5b34a0996d77bc2965f1e2e7c6f8dff04b9378f4bf80b1a5dd5",
+   "outlet_id": "pe_la_republica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.516,
+   "fingerprint": "4146cbda881a6ae81d1ab70161d4cc9de8fe68c52a324695e6a4da7120b8bc3e",
+   "units": 19,
+   "sentences": 20,
+   "tokens": 167,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 30,
+    "subheading": 20,
+    "body": 77,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 29,
+    "subheading": 19,
+    "body": 75,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0f27fad5111a26b7baf2c2c8d12958adaec93a98f133825f0e96ca6cef0fec5d",
+   "outlet_id": "pe_la_republica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.019,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.497,
+   "fingerprint": "2019d4efb8c700790e760c9a9edb890bd4c9576239cc2b49f2c4543f506a78d3",
+   "units": 17,
+   "sentences": 26,
+   "tokens": 644,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 37,
+    "subheading": 13,
+    "body": 516,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 37,
+    "subheading": 13,
+    "body": 510,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3715f78e3848dc6c45251bd6c2f6b1becbcf4edc2d201ee0ca9f28aef33add11",
+   "outlet_id": "pr_el_nuevo_dia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.018,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.201,
+   "fingerprint": "b1cfbab1976f0151329be5e1988fe540b9daca27655c72c58ae9fb5d0459b146",
+   "units": 8,
+   "sentences": 11,
+   "tokens": 229,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 12,
+    "subheading": 0,
+    "body": 157,
+    "caption": 18
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 12,
+    "subheading": 0,
+    "body": 155,
+    "caption": 17
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:738f28058b26155fc937f227830e9dc395378883b685b91827bd85916b68141d",
+   "outlet_id": "pr_el_nuevo_dia",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.014,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.53,
+   "fingerprint": "9f07bb83094e3373f13cede59db569dec5aa74a1d26b45ab134ba0d62ce964f9",
+   "units": 11,
+   "sentences": 20,
+   "tokens": 690,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 616,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 612,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:e5994243581a086cb03f476575309802624394c3ef5916aaa7f09734b9dcb816",
+   "outlet_id": "pr_metro_puerto_rico",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.519,
+   "fingerprint": "76766ccc1a712ac7f36b2836d42d6a2dc44aada3ec7796b22a101375649f72a4",
+   "units": 15,
+   "sentences": 21,
+   "tokens": 787,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 32,
+    "subheading": 0,
+    "body": 617,
+    "caption": 41
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 32,
+    "subheading": 0,
+    "body": 595,
+    "caption": 41
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:18a00d80d7dc66bd9f55d618f05ed26a6f45def3133425a3ebeeb4c2d7a5e640",
+   "outlet_id": "pr_metro_puerto_rico",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.36,
+   "fingerprint": "b9406adf92f7a2b5ad075c76fb47ffa1b16ec5930eb6adfcc92cda6e25faf4f0",
+   "units": 10,
+   "sentences": 17,
+   "tokens": 430,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 17,
+    "subheading": 0,
+    "body": 360,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 12,
+    "subtitle": 15,
+    "subheading": 0,
+    "body": 348,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f6d71ef274117b0ed66630533becb19e96aca43bfd9fd4ae35886cca28c1839c",
+   "outlet_id": "pr_noticel",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.271,
+   "fingerprint": "0bac2d3421de14e6e9fd45aacd85553df194e044d2c870b92783229b8f099f11",
+   "units": 9,
+   "sentences": 14,
+   "tokens": 391,
+   "parser_words": {
+    "title": 13,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 344,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 13,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 339,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3d2173f3cd69d028efed442b7fcb1bb82cfec0c423e7179eda1f665109ace296",
+   "outlet_id": "pr_noticel",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.387,
+   "fingerprint": "80de69f929a16cec0c22e27142e14e12d8e98c4233971d02d10ad1941588ce85",
+   "units": 10,
+   "sentences": 13,
+   "tokens": 437,
+   "parser_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 394,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 6,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 382,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:dc3b54e9b77b2835ab4837d36de536f968830443c0b80226ad1ba2f9121e6a05",
+   "outlet_id": "py_abc_color",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.202,
+   "fingerprint": "de03a34d1f8a2522aa69f758fc23cb73f9e9a220dfaeee78909c8a87a1de1d17",
+   "units": 9,
+   "sentences": 11,
+   "tokens": 255,
+   "parser_words": {
+    "title": 9,
+    "subtitle": 23,
+    "subheading": 4,
+    "body": 151,
+    "caption": 38
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 22,
+    "subheading": 4,
+    "body": 148,
+    "caption": 36
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:11e8d02ff20cae194f2cbfa986a1fa59bb0a916a7cc92e7dc04e640619406a09",
+   "outlet_id": "py_abc_color",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.31,
+   "fingerprint": "60da2fa4a4514bb19d36c8a08d931b8994330e4549e218287b509d26f0dc26a5",
+   "units": 12,
+   "sentences": 16,
+   "tokens": 340,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 35,
+    "subheading": 2,
+    "body": 220,
+    "caption": 22
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 34,
+    "subheading": 2,
+    "body": 205,
+    "caption": 22
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:030a9221b655eb133b786500506233513ede8ea81f90155e6e7565446c4b697f",
+   "outlet_id": "py_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.005,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.712,
+   "fingerprint": "600c2bb7faa9ae10a2a609640bad4d014448edc069901438dd3a2f74cf0ebecc",
+   "units": 14,
+   "sentences": 24,
+   "tokens": 713,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 642,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 643,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:95cb7fb4fe3a8d31013d189dad1952948bac509cd1c646c26e1e032b599002b1",
+   "outlet_id": "py_la_nacion",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.007,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.415,
+   "fingerprint": "619113fd6cc1235d5c5cc13aaa671846527c75fb6f60124ed0b02b16adf76a8a",
+   "units": 38,
+   "sentences": 57,
+   "tokens": 1598,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 9,
+    "body": 1425,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 0,
+    "subheading": 9,
+    "body": 1376,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3e5f4d74bdb27ec87a9c24c7b640cecfe7a5fcf678f82d2562f709af63b314d9",
+   "outlet_id": "py_noticias_cde",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.012,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.452,
+   "fingerprint": "403b2a8fb82006a9592acfddd7ac2e8412331b1266b9cb1b1e80c114abac4233",
+   "units": 5,
+   "sentences": 13,
+   "tokens": 464,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 419,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 419,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:19404c90710a23958376c61b24103a1fd2ba39c84e85aeb1c64e30b24b7c49ea",
+   "outlet_id": "py_noticias_cde",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.374,
+   "fingerprint": "e667caa368480ff0a1e6327ff92fafb086f679288dad8e380844b6022dad2a5f",
+   "units": 5,
+   "sentences": 16,
+   "tokens": 377,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 336,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 7,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 336,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:24fddec4e23be5261b8802c7716c2d5fff19c6622ecd28e75f9cae5854c93fa5",
+   "outlet_id": "py_ultima_hora",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.056,
+   "fingerprint": "ae3eaea8b4524a4e9dc4bd474d1ae0e7b3b4a71a01c8574131345c6c6deaa478",
+   "units": 2,
+   "sentences": 3,
+   "tokens": 29,
+   "parser_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 23,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 3,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 23,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ffcf8999ff0abbc7a4b78b6b036bfdc652d61976894562e18cb1feec7efe6039",
+   "outlet_id": "py_ultima_hora",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.016,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.677,
+   "fingerprint": "47a853fd126ccabe07a10318cd32caebe13a2080f8db4e9eca63372dcd0f8d70",
+   "units": 22,
+   "sentences": 30,
+   "tokens": 792,
+   "parser_words": {
+    "title": 14,
+    "subtitle": 54,
+    "subheading": 0,
+    "body": 627,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 54,
+    "subheading": 0,
+    "body": 601,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:95d2878e91c7372de290312030900d4cd126f31e25175cebfdfc6652ffb36d37",
+   "outlet_id": "sv_diario_co_latino",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.496,
+   "fingerprint": "f5a5f1026ab9b7257337752a8639eb6b86cbdccbc6b0db1299c3a1d92b196e86",
+   "units": 16,
+   "sentences": 20,
+   "tokens": 692,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 640,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 7,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 634,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3332f828f9de66b82b3b1cb74405c473251677b67c905a3dbb3d5411c5da058e",
+   "outlet_id": "sv_diario_co_latino",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.011,
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.537,
+   "fingerprint": "dbed1cc05697b2ca9fc242e91f5ea97e68eafd4ecdc8423f2ae569e684aede0d",
+   "units": 13,
+   "sentences": 18,
+   "tokens": 614,
+   "parser_words": {
+    "title": 17,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 546,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 535,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:62bea7d159320c64777ffe0c1c49150f99df12cb07ac79a7e643f811ee30ad8f",
+   "outlet_id": "sv_el_diario_de_hoy",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.01,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.892,
+   "fingerprint": "53610716e100e73c0656400fdf8fc5c130414db1011200a453abc96b34d1e3d1",
+   "units": 43,
+   "sentences": 47,
+   "tokens": 1121,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 26,
+    "subheading": 37,
+    "body": 874,
+    "caption": 77
+   },
+   "letter_words": {
+    "title": 9,
+    "subtitle": 21,
+    "subheading": 31,
+    "body": 838,
+    "caption": 68
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9ef2b35bc307063a0cb4f10610a63977031e7600a6d643e352af0c7fb18b73f5",
+   "outlet_id": "sv_el_diario_de_hoy",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.013,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.504,
+   "fingerprint": "411d5b5cfab7bf8cee6d42b3d806540102823f3693f9b55fc75e4beda232ac92",
+   "units": 63,
+   "sentences": 78,
+   "tokens": 984,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 22,
+    "subheading": 36,
+    "body": 738,
+    "caption": 12
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 18,
+    "subheading": 32,
+    "body": 726,
+    "caption": 11
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:3deddf1b39ddc5464268d63670910db6ac71c8946a6dd20336998704fb51ea6f",
+   "outlet_id": "uy_el_observador",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.017,
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 6.008,
+   "fingerprint": "1d4db7bbe4f25d985096c03c7d1ccd60e075df79337ec37c118a87e5ae236894",
+   "units": 51,
+   "sentences": 187,
+   "tokens": 3328,
+   "parser_words": {
+    "title": 27,
+    "subtitle": 49,
+    "subheading": 2,
+    "body": 2805,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 27,
+    "subtitle": 49,
+    "subheading": 2,
+    "body": 2785,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f0cb6b1b4570603a1ad4a7bb8d8f1c844df3bc253bf460c0d68ad667d140312b",
+   "outlet_id": "uy_el_observador",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.856,
+   "fingerprint": "9453da18c86c7160a6a4c78576f91a03abc00214c0ded79cb8b4defd409b5c4a",
+   "units": 12,
+   "sentences": 19,
+   "tokens": 537,
+   "parser_words": {
+    "title": 23,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 444,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 23,
+    "subtitle": 30,
+    "subheading": 0,
+    "body": 439,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:7d716168291beaac511266f2305ac4d0b84371878cce4ea735eded5082b59b29",
+   "outlet_id": "uy_el_pais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.052,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.534,
+   "fingerprint": "c5ac7029032859edf1615c4cb267d865402d989ae6b82181e6b6026e3fb5c2bd",
+   "units": 8,
+   "sentences": 46,
+   "tokens": 824,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 57,
+    "subheading": 0,
+    "body": 629,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 7,
+    "subtitle": 57,
+    "subheading": 0,
+    "body": 625,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:82f117fbe49acc8aed8a6aa889bf800f1833b8dcee34e401f587d26dcfe56181",
+   "outlet_id": "uy_el_pais",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.051,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.161,
+   "fingerprint": "b61060e4cb0be55d52497eee4448592ce7cdecddf41b15c8d02999c73c34bbc6",
+   "units": 7,
+   "sentences": 8,
+   "tokens": 135,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 15,
+    "subheading": 0,
+    "body": 91,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 15,
+    "subheading": 0,
+    "body": 91,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:ab3573e7c9b308a02dcb3ca0752bf1e998fa3b5ae1cc1992eb40fdc6f2b93d49",
+   "outlet_id": "uy_ladiaria",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.03,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 5.401,
+   "fingerprint": "3df1092dbc7c82e1953427c9831ceec18eecc43376232bfe7d1c6ac0c4848fe1",
+   "units": 28,
+   "sentences": 118,
+   "tokens": 3132,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 20,
+    "subheading": 358,
+    "body": 2395,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 20,
+    "subheading": 349,
+    "body": 2362,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f1024621511107d526e3bb2acf574ed29bf0f40cfd6c869c5099fe9b211500dd",
+   "outlet_id": "uy_ladiaria",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.026,
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.441,
+   "fingerprint": "e7680760b56d205958c77f302be2014894dc1abf548e4a8e5776502d9d12fed4",
+   "units": 18,
+   "sentences": 34,
+   "tokens": 1268,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 26,
+    "subheading": 23,
+    "body": 1076,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 19,
+    "subtitle": 26,
+    "subheading": 21,
+    "body": 1026,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0e4821da8fbcdf7fa4194b732110f9814e86eb6be4559572bf2c0be4076bb942",
+   "outlet_id": "uy_montevideo_portal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.021,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.653,
+   "fingerprint": "c558ae737272df0162891732d624e9a3a9cc33c6b17ab5ab56ec0d1cb9f74ba6",
+   "units": 11,
+   "sentences": 20,
+   "tokens": 473,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 5,
+    "body": 402,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 5,
+    "body": 386,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:814bd5638a73582b8d2d0e5a556a937f0a9b832740cfc6a5e33ce80361f3728b",
+   "outlet_id": "uy_montevideo_portal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.02,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.634,
+   "fingerprint": "6f639c515391dcfad8b4099eb6097c2b15e916722cdf75ef65197db6916fe4b2",
+   "units": 11,
+   "sentences": 21,
+   "tokens": 474,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 405,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 390,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:7e956a0a02da6e1f62c06891b68375b6c88d0a50d09d95f003ddeff648edde89",
+   "outlet_id": "ve_analitica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.034,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.494,
+   "fingerprint": "fa5eccad9df6e9fd862a64b89d8624d2ba110e9bf3806a00a93c697f73908687",
+   "units": 9,
+   "sentences": 24,
+   "tokens": 755,
+   "parser_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 665,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 656,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:9d404dc9802811a5f4705343605928c41df6890d5b5301ad3bdf9bea2e3ddfc0",
+   "outlet_id": "ve_analitica",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.995,
+   "fingerprint": "d29cb5c8131cd3b005e730e1c36e079c9f38b1c521a70e6d7235036ef53a5a63",
+   "units": 14,
+   "sentences": 31,
+   "tokens": 1033,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 925,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 8,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 897,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:0e522681014d04b876e8a01dd0818d713b69aa3e00f5ff886d40edb5e774e65c",
+   "outlet_id": "ve_correo_del_caroni",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.067,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 2.001,
+   "fingerprint": "4f0a147fc699d9672675e134f1766b0504fbaa4032bf75e12f21ec73aad65439",
+   "units": 19,
+   "sentences": 35,
+   "tokens": 1153,
+   "parser_words": {
+    "title": 16,
+    "subtitle": 34,
+    "subheading": 0,
+    "body": 984,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 16,
+    "subtitle": 34,
+    "subheading": 0,
+    "body": 930,
+    "caption": 0
+   },
+   "normalization": {
+    "space_mapped": 1,
+    "whitespace_collapsed": 1
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:f3d62f2d5ac506ccb007147782ce757fc13a9e8cf717a7029ca6b7af9c8d75d5",
+   "outlet_id": "ve_correo_del_caroni",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.064,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.831,
+   "fingerprint": "81b3a2e3e9f2145b23ba55e6ccc25b9621a8efdd43117fde370bc515f3fa93b3",
+   "units": 14,
+   "sentences": 16,
+   "tokens": 488,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 397,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 14,
+    "subtitle": 27,
+    "subheading": 0,
+    "body": 386,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:49fd8e185b3c77083ac3421166e50918bcf5a164917979175c23fad3c8dc5b47",
+   "outlet_id": "ve_efecto_cocuyo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.022,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.633,
+   "fingerprint": "8c52ed1e1e46878bf46389dee3edf1eab60994bc9805c2da58bdf545b5a9d4ea",
+   "units": 12,
+   "sentences": 12,
+   "tokens": 436,
+   "parser_words": {
+    "title": 15,
+    "subtitle": 8,
+    "subheading": 0,
+    "body": 368,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 15,
+    "subtitle": 8,
+    "subheading": 0,
+    "body": 366,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:1b5c87aea8e9486353c645ff4388ea084c4419db85dcbea15f7faca01b957f40",
+   "outlet_id": "ve_efecto_cocuyo",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.03,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.844,
+   "fingerprint": "827cd104a8aed6c403e7f394ae43c9b5b040b44868227093b0d4dc370395828c",
+   "units": 13,
+   "sentences": 21,
+   "tokens": 501,
+   "parser_words": {
+    "title": 18,
+    "subtitle": 17,
+    "subheading": 4,
+    "body": 420,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 17,
+    "subtitle": 15,
+    "subheading": 4,
+    "body": 402,
+    "caption": 0
+   },
+   "normalization": {
+    "invisible_removed": 3
+   },
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:881cc26fe9fa275ba08deca57bf7b3fcc3e4c1834d0b2071063af4b1da165ee1",
+   "outlet_id": "ve_el_nacional",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.025,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.371,
+   "fingerprint": "e2a7b0faadc2dbf5b48fe415cf211a6884d13ec6b65a40e17b9302b6a7332e4e",
+   "units": 8,
+   "sentences": 11,
+   "tokens": 301,
+   "parser_words": {
+    "title": 19,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 235,
+    "caption": 25
+   },
+   "letter_words": {
+    "title": 18,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 232,
+    "caption": 24
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:fe9297e2e27c17f2380f65c5fb6bf6ca738f42f50c779f2576254314e97a9523",
+   "outlet_id": "ve_el_nacional",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.039,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.506,
+   "fingerprint": "3ef9fa509416004173ca315b8392da0c51eb32b0a0993398557381d976eda8bf",
+   "units": 10,
+   "sentences": 16,
+   "tokens": 382,
+   "parser_words": {
+    "title": 12,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 310,
+    "caption": 18
+   },
+   "letter_words": {
+    "title": 11,
+    "subtitle": 0,
+    "subheading": 10,
+    "body": 299,
+    "caption": 16
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:398391d40737b9a96bc588ba7f44d6be8b99c1e97b35da764f83eccce1a8176b",
+   "outlet_id": "ve_eldiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.053,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.843,
+   "fingerprint": "766d4d499bf8583d66db8cda895b0986ccc4e9264f30e991e15d4a3250f2094e",
+   "units": 27,
+   "sentences": 50,
+   "tokens": 1390,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 45,
+    "subheading": 0,
+    "body": 1133,
+    "caption": 79
+   },
+   "letter_words": {
+    "title": 4,
+    "subtitle": 43,
+    "subheading": 0,
+    "body": 1082,
+    "caption": 77
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:2de8f9bcf351e91740c129320028936d815e95a3d712b25dd98e126b5f0759b5",
+   "outlet_id": "ve_eldiario",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.054,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 1.492,
+   "fingerprint": "a0b2061e5c1882960f7163d008524cffb67820a8fe334bd44f7366056e9cf0db",
+   "units": 25,
+   "sentences": 34,
+   "tokens": 1034,
+   "parser_words": {
+    "title": 7,
+    "subtitle": 39,
+    "subheading": 0,
+    "body": 879,
+    "caption": 5
+   },
+   "letter_words": {
+    "title": 4,
+    "subtitle": 37,
+    "subheading": 0,
+    "body": 846,
+    "caption": 4
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:5db3d863e81103695547ad3bddef727b5808236512408ad07ab7521085c66452",
+   "outlet_id": "ve_eluniversal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.003,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.0,
+   "fingerprint": "29d6a168c212371db3277a2cfaff1b8c2776d3fad027d603713a48f83c1d3159",
+   "units": 0,
+   "sentences": 0,
+   "tokens": 0,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:8da4c07dee4f9472c570b607bd9f648dddbf7b7d7b787d0f62a7b3ea90e4cd0d",
+   "outlet_id": "ve_eluniversal",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.002,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.0,
+   "fingerprint": "11cf854e8a1d7305d0e299a0c97121a09b41b0ba214f81ff6a3f76fe0f56cebb",
+   "units": 0,
+   "sentences": 0,
+   "tokens": 0,
+   "parser_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 0,
+    "subtitle": 0,
+    "subheading": 0,
+    "body": 0,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6cc96669af6922e7d89d02eeac01deaf7124d23c34e1f16b433c229e671a6a65",
+   "outlet_id": "ve_ultimas_noticias",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.05,
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.354,
+   "fingerprint": "8cb2462f1065303c33ced97e757979e11bb95c225f05841dedf8bf6652f27157",
+   "units": 6,
+   "sentences": 8,
+   "tokens": 236,
+   "parser_words": {
+    "title": 10,
+    "subtitle": 19,
+    "subheading": 0,
+    "body": 194,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 10,
+    "subtitle": 18,
+    "subheading": 0,
+    "body": 186,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  },
+  {
+   "fetch_id": "ft1:6d9c99d7292bd3b08364525e2bec4fd76b604e46ada560cc3a7b7c2383eec1f1",
+   "outlet_id": "ve_ultimas_noticias",
+   "outcome": "EXTRACTED",
+   "extract_seconds": 0.056,
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "scientific_hold": null,
+   "nlp": "ANNOTATED",
+   "annotation_seconds": 0.279,
+   "fingerprint": "3ee70b016f34ae1636ea49b648fa56a5968de5858d18dea0a5a37fdc198841a2",
+   "units": 5,
+   "sentences": 5,
+   "tokens": 181,
+   "parser_words": {
+    "title": 8,
+    "subtitle": 25,
+    "subheading": 0,
+    "body": 132,
+    "caption": 0
+   },
+   "letter_words": {
+    "title": 7,
+    "subtitle": 23,
+    "subheading": 0,
+    "body": 125,
+    "caption": 0
+   },
+   "normalization": {},
+   "replacement_characters": 0
+  }
+ ],
+ "note": "core_5 recomputed with the committed content-quality/5 from the CORE study rows (the run itself scored the first draft). The run was made while the CORE study ran on the same machine; throughput is that of a shared CPU."
+}
