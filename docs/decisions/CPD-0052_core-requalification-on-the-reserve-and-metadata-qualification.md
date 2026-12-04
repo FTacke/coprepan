@@ -21,7 +21,7 @@ development data, and a compact human expert check that may not be skipped.
 
 ## Decision
 
-1. **Precision before opening (commit 6c7c7d4, pushed 15:53; reserve opened 15:54).** Every `/4` ACCEPT on the reserve is put in
+1. **Precision before opening (commit 6c7c7d4, pushed 15:53 and kept on the remote branch; on `main` as 049e74d, same content; reserve opened 15:54).** Every `/4` ACCEPT on the reserve is put in
    one of K1 corrected false accept rejected, K2 corrected false accept withheld (UNSURE), K3 reference unsure (neither correction
    nor harm), K4 new false reject, K5 correct accept withheld, K6 unchanged accept, K7 `/4` not accepting. The frozen rule of
    CPD-0050 is reported **as written** (it counted K3 among corrections); the **precised rule** counts K1+K2 as corrections, K4 as
