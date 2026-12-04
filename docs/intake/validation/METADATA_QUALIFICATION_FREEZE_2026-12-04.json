@@ -1,0 +1,64 @@
+{
+ "schema": "coprepan-metadata-qualification-freeze/v1",
+ "decision": "CPD-0052",
+ "frozen_at": "2026-12-04T14:52:49Z",
+ "state": "FROZEN_BEFORE_REFERENCES",
+ "layers": {
+  "editorial-metadata": "editorial-metadata/3",
+  "text-reuse": "text-reuse/2",
+  "section-map": "section-map/1"
+ },
+ "cases": {
+  "package": "holdout_2026-11-28 primary cases (replicates 1-2)",
+  "documents": 156,
+  "fetch_ids_sha256": "85bde0419d94076764d2b0fcdfbaccb04581bc110d991be7450abc49734b5607"
+ },
+ "annotators": {
+  "M1": {
+   "A": "claude-opus-5-5",
+   "B": "claude-sonnet-5-5"
+  },
+  "M2": {
+   "A": "claude-sonnet-5-5",
+   "B": "claude-haiku-5-5"
+  },
+  "M3": {
+   "A": "claude-sonnet-5-5",
+   "B": "claude-haiku-5-5"
+  },
+  "adjudicator": "claude-opus-5-5"
+ },
+ "reuse_strata": {
+  "S1_exact": 10,
+  "S2_near_identical": 10,
+  "S3_contained": 10,
+  "S4_high_overlap_below_threshold": 10,
+  "S5_same_outlet_day_no_overlap": 6,
+  "seed": 20261204
+ },
+ "expert_check": {
+  "M2_random": 20,
+  "M1_random_correct": 10,
+  "M3_random": 10,
+  "seed": 20261204
+ },
+ "independence": {
+  "last_change_of_every_metadata_file": "2026-11-15 (31bf09c, fde3e2f, 7640bcf)",
+  "holdout_acquired": "2026-11-28"
+ },
+ "sha256": {
+  "docs/intake/validation/METADATA_QUALIFICATION_DESIGN_2026-12-04.md": "5e3c1f0aade5244fc1db782f2a030c08f2da5b0b8322881ab6142f9bac556ec3",
+  "docs/intake/validation/AGENT_ANNOTATOR_METADATA_1.md": "9daf1b28b22078323d382ed80bc8846f04b9fc169a11965041c806e787917522",
+  "docs/intake/validation/AGENT_ANNOTATOR_REUSE_1.md": "70abb6dcbdf3bbd0b5f1e01bb97f27db1e4787e23ef00ee51ed6b1bac0f04912",
+  "docs/intake/validation/AGENT_REVIEWER_SECTION_MAP_1.md": "bcedb8c7baf279847eeed9038bb2cbb3642d6a1b176f9a2580286f15a0ab4554",
+  "src/coprepan/editorial_metadata.py": "eccc1affae086112dac01ee4c96c004e490e4c638a9adc654c3300c352627d6c",
+  "src/coprepan/enrichment.py": "06d71b53d5a8bc06d221296bbf2d9b06ee03ec884393bc4f85ce45ea3b1105a6",
+  "src/coprepan/provenance.py": "163e9809f021c3cfcba25ea8979de55d943ceba03e5b542b3a11843059578015",
+  "src/coprepan/publisher_metadata.py": "009e89483a00b1e7dd816c1572a297e795b73dfeda6cba86b5da6996ebf6fda7",
+  "src/coprepan/iptc.py": "2d3a5b4da0cc842423924f1fab8f726adbc663f204327ae7cba980136371ab82",
+  "src/coprepan/text_reuse.py": "99527ce8f35cf5178f797e4834b52a3e8a0c13f383acefb1c547c8785e1d47af",
+  "config/taxonomy/section-map_1.json": "d816260ffea27330411859af547ab7106fb31ada20b7807df511a0a6ff861665",
+  "config/taxonomy/iptc-mediatopic_2026-09-30.json": "a63216a5880e68e69aa2d8208c708b6ec5f5828f46b6f321c336ac662e789022",
+  "config/taxonomy/iptc-genre_2024-02-13.json": "3575154d006e25d05c0ebfbbd6ef94d017e00edabe0c5930585647d937b26d55"
+ }
+}
