@@ -203,6 +203,14 @@ def cmd_run(args) -> int:
         B.write_last_run(backup, {"at": started, "outcome": held[0], "reason": held[1], "mode": mode})
         print(f"{held[0]}: {held[1]}")
         return 0
+    throttle = R.maintenance_throttle(policy, _now(), env)
+    if throttle is not None:
+        # CPD-0051: a slow-but-usable share permits a shorter run only; the stop check still runs between objects
+        import dataclasses  # noqa: PLC0415
+
+        policy = dataclasses.replace(policy, backup={**policy.backup,
+                                                     "max_minutes": min(policy.backup["max_minutes"], throttle["backup_max_minutes"])})
+        print(f"TRICKLE: {throttle['basis']}; at most {policy.backup['max_minutes']} minutes")
     try:
         primary = _primary(env, args.holding)
     except storage_roots.StorageRootUnreachable as error:

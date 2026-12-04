@@ -1,0 +1,176 @@
+"""CPD-0051: a slow-but-usable share permits throttled maintenance only; the persistent spool on another device; the throttled,
+verified drain. Synthetic material only (the recorded canary of test_core_pipeline)."""
+
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from coprepan import core_pipeline as C, outage_spool, preservation, resource_policy as R
+from coprepan.storage_roots import StorageRootUnreachable
+from test_core_pipeline import T0, Canary
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+NOW = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)          # a Friday, 13:00 in Berlin: a maintenance day, no quiet window
+
+
+def policy(slow_share=True):
+    doc = json.loads((REPOSITORY / "config" / "resource_policy.json").read_text(encoding="utf-8"))
+    if not slow_share:
+        doc.pop("slow_share")
+    return R.parse_policy(doc)
+
+
+def advisory(tmp_path, **fields):
+    doc = {"schema": R.SIBLING_SCHEMA, "reachable": True, "mode": "NORMAL", "share_slow": True, "last_probe_s": 1.5,
+           "last_probe_utc": (NOW - timedelta(seconds=30)).isoformat(), "verdict": {"at": NOW.isoformat(), "decision": "CONTINUE"}}
+    doc.update(fields)
+    path = tmp_path / "preservation_mode_state.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return {R.SIBLING_SIGNAL_VARIABLE: str(path)}
+
+
+# --- the reading of SHARE_SLOW ------------------------------------------------------------------------------------------
+
+
+def test_the_policy_in_force_reads_slow_share_and_refuses_unknown_keys():
+    p = policy()
+    assert p.version == "2026-12-04.1" and p.slow_share["usable_max_probe_seconds"] == 5.0
+    doc = json.loads((REPOSITORY / "config" / "resource_policy.json").read_text(encoding="utf-8"))
+    doc["slow_share"]["extra"] = 1
+    with pytest.raises(R.ResourcePolicyError, match="slow_share"):
+        R.parse_policy(doc)
+    assert policy(slow_share=False).slow_share is None
+
+
+@pytest.mark.parametrize("fields, held", [
+    ({}, False),                                                    # slow by CO.RA.PAN's relative rule, but 1.5 s and NORMAL/CONTINUE
+    ({"last_probe_s": 6.0}, True),                                  # slower than the usable limit
+    ({"last_probe_s": None}, True),                                 # no measurement: held
+    ({"mode": "RECOVERING", "share_slow": False}, True),            # recovering: held as before
+    ({"verdict": {"at": NOW.isoformat(), "decision": "PAUSE"}}, True),   # CO.RA.PAN itself does not continue
+    ({"reachable": False}, True),                                   # degraded
+    ({"share_slow": False}, False),                                 # normal
+])
+def test_maintenance_is_held_only_when_the_share_is_not_usable(tmp_path, fields, held):
+    env = advisory(tmp_path, **fields)
+    hold = R.maintenance_hold(policy(), tmp_path, NOW, env)
+    assert (hold is not None) is held
+    throttle = R.maintenance_throttle(policy(), NOW, env)
+    if not held and fields == {}:
+        assert throttle["mode"] == "TRICKLE" and throttle["packs_per_step"] == 20 and throttle["backup_max_minutes"] == 30
+    if fields.get("share_slow") is False:
+        assert throttle is None
+
+
+def test_without_the_new_section_every_slow_observation_holds_as_before(tmp_path):
+    assert R.maintenance_hold(policy(slow_share=False), tmp_path, NOW, advisory(tmp_path))[0] == R.DEFERRED_RESOURCE_PRIORITY
+
+
+def test_pause_calendar_and_quiet_windows_still_hold_a_usable_slow_share(tmp_path):
+    env = advisory(tmp_path)
+    saturday = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
+    assert R.maintenance_hold(policy(), tmp_path, saturday.replace(), {**env, R.SIBLING_SIGNAL_VARIABLE: env[R.SIBLING_SIGNAL_VARIABLE]}) is not None
+    night = datetime(2026, 12, 4, 3, 0, tzinfo=timezone.utc)        # 04:00 Berlin: CO.RA.PAN's night window
+    assert R.maintenance_hold(policy(), tmp_path, night, env)[0] == R.DEFERRED_RESOURCE_PRIORITY
+    (tmp_path / R.STATE_DIRECTORY).mkdir()
+    R.pause_path(tmp_path).write_text("operator", encoding="utf-8")
+    assert R.maintenance_hold(policy(), tmp_path, NOW, env) is not None
+
+
+def test_the_share_gate_opens_transfers_for_a_usable_slow_share_only(tmp_path):
+    runtime = tmp_path / "rt"
+    runtime.mkdir()
+    gate = R.ShareGate(runtime, policy(), env=advisory(tmp_path), clock=lambda: NOW)
+    assert gate.closed_because(transfer=True) is None
+    gate = R.ShareGate(runtime, policy(), env=advisory(tmp_path, last_probe_s=9.0), clock=lambda: NOW)
+    assert "new preservation transfers wait" in gate.closed_because(transfer=True)
+    gate = R.ShareGate(runtime, policy(slow_share=False), env=advisory(tmp_path), clock=lambda: NOW)
+    assert gate.closed_because(transfer=True) is not None
+
+
+# --- the spool on another device and the throttled drain ------------------------------------------------------------------
+
+
+def pending_canary(tmp_path):
+    c = Canary(tmp_path)
+    c.acquire()
+
+    def refused():
+        raise StorageRootUnreachable("held by the resource policy")
+
+    result = C.preserve_pack(c.workspace, c.pack_id, preservation_root=refused, now=T0 + timedelta(hours=8))
+    assert result.state == preservation.STATE_PENDING and result.route == C.ROUTE_WORKSPACE
+    return c
+
+
+SPOOL = outage_spool.SpoolPolicy(min_free_bytes=0, max_spool_bytes=10 ** 9)
+
+
+def test_a_pending_pack_is_spooled_verified_without_contacting_the_primary_and_idempotently(tmp_path):
+    c = pending_canary(tmp_path)
+    spool = tmp_path / "spool"
+    spool.mkdir()
+    out = C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0 + timedelta(hours=9))
+    assert out["spooled"] is True
+    records = outage_spool.pending_records(spool)
+    assert {r["area"] for r in records} == {C.AREA_PACKS, C.AREA_INDEXES} and all(r["state"] == preservation.STATE_PENDING for r in records)
+    assert not any(c.root.rglob("*.warc.gz"))                       # the primary was not touched
+    assert set(c.workspace.ledger().states().values()) == {"PRESERVATION_PENDING", "FETCH_FAILED"}
+    before = sorted(p.read_bytes() for p in spool.rglob("*") if p.is_file())
+    C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0 + timedelta(hours=10))
+    assert sorted(p.read_bytes() for p in spool.rglob("*") if p.is_file()) == before
+    assert (c.workspace.packs / f"{c.pack_id}.warc.gz").is_file()  # the workspace copy stays
+
+
+def test_a_spool_without_room_refuses_and_marks_nothing(tmp_path):
+    c = pending_canary(tmp_path)
+    with pytest.raises(outage_spool.SpoolCapacityExceeded):
+        C.spool_pending_pack(c.workspace, c.pack_id, spool_root=tmp_path / "spool",
+                             spool_policy=outage_spool.SpoolPolicy(min_free_bytes=0, max_spool_bytes=10), reason="deferred", now=T0)
+    assert outage_spool.pending_records(tmp_path / "spool") == []
+    assert "PRESERVATION_PENDING" in set(c.workspace.ledger().states().values())
+
+
+def test_an_interrupted_spooling_is_completed_by_running_it_again(tmp_path, monkeypatch):
+    c = pending_canary(tmp_path)
+    spool = tmp_path / "spool"
+    spool.mkdir()
+    calls = {"n": 0}
+    real = outage_spool.write_bytes_atomic
+
+    def crash_on_second_record(path, data):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise OSError("power lost")
+        return real(path, data)
+
+    monkeypatch.setattr(outage_spool, "write_bytes_atomic", crash_on_second_record)
+    with pytest.raises(OSError):
+        C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
+    monkeypatch.setattr(outage_spool, "write_bytes_atomic", real)
+    assert len(outage_spool.pending_records(spool)) == 1
+    C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
+    assert len(outage_spool.pending_records(spool)) == 2
+
+
+def test_the_throttled_drain_preserves_verifies_releases_and_confirms_the_ledger(tmp_path):
+    c = pending_canary(tmp_path)
+    spool = tmp_path / "spool"
+    spool.mkdir()
+    C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
+
+    def away():
+        raise StorageRootUnreachable("still held")
+
+    held = C.drain_spooled_packs(c.workspace, spool_root=spool, preservation_root=away, now=T0, limit=2)
+    assert held["packs_preserved"] == [] and len(outage_spool.pending_records(spool)) == 2   # nothing released, nothing lost
+    first = C.drain_spooled_packs(c.workspace, spool_root=spool, preservation_root=lambda: c.root, now=T0, limit=1)
+    assert first["packs_preserved"] == [] and len(outage_spool.pending_records(spool)) == 1  # half a pack is not preserved
+    second = C.drain_spooled_packs(c.workspace, spool_root=spool, preservation_root=lambda: c.root, now=T0, limit=1)
+    assert second["packs_preserved"] == [c.pack_id] and outage_spool.pending_records(spool) == []
+    assert set(c.workspace.ledger().states().values()) == {"RAW_PRESERVED", "FETCH_FAILED"}
+    assert preservation.verify_master(c.root, C.AREA_PACKS, c.pack_id) and preservation.verify_master(c.root, C.AREA_INDEXES, c.pack_id)
+    again = C.spool_pending_pack(c.workspace, c.pack_id, spool_root=spool, spool_policy=SPOOL, reason="deferred", now=T0)
+    assert again["spooled"] is False                               # a preserved pack is not spooled again

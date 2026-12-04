@@ -181,6 +181,9 @@ class ResourcePolicy:
     catch_up_packs_per_hour: int = 0
     cache_warm_reads_per_hour: int = 0
     windows: tuple[QuietWindow, ...] = field(default_factory=tuple)
+    # CPD-0051: how a SHARE_SLOW observation is read. None (no ``slow_share`` section): every SHARE_SLOW holds maintenance,
+    # as before. Otherwise a slow-but-usable share (see :func:`slow_share_usable`) permits throttled maintenance only.
+    slow_share: Mapping[str, Any] | None = None
 
     def quiet_window(self, now: datetime) -> str | None:
         """Why no maintenance may run now (the first covering window), or ``None``. Windows are on the wall clock of the
@@ -246,6 +249,27 @@ def _clock(text: Any, what: str) -> dtime:
         raise ResourcePolicyError(f"{what} is HH:MM: {text!r}") from error
 
 
+_SLOW_SHARE_KEYS = ("usable_max_probe_seconds", "trickle_packs_per_step", "trickle_backup_max_minutes",
+                    "escalate_after_deferred_weekdays", "why")
+
+
+def _slow_share(section: Any) -> dict[str, Any] | None:
+    """The optional ``slow_share`` section (CPD-0051), exactly its keys, or ``None`` when it is absent."""
+    if section is None:
+        return None
+    if not isinstance(section, Mapping) or set(section) != set(_SLOW_SHARE_KEYS):
+        raise ResourcePolicyError(f"slow_share has exactly the keys {list(_SLOW_SHARE_KEYS)}")
+    limit = section["usable_max_probe_seconds"]
+    if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not 0 < float(limit) <= 30:
+        raise ResourcePolicyError("slow_share.usable_max_probe_seconds is a number of seconds in (0, 30]")
+    return {"usable_max_probe_seconds": float(limit),
+            "trickle_packs_per_step": _count(section["trickle_packs_per_step"], "slow_share.trickle_packs_per_step", minimum=1),
+            "trickle_backup_max_minutes": _count(section["trickle_backup_max_minutes"], "slow_share.trickle_backup_max_minutes", minimum=1),
+            "escalate_after_deferred_weekdays": _count(section["escalate_after_deferred_weekdays"],
+                                                       "slow_share.escalate_after_deferred_weekdays", minimum=1),
+            "why": str(section["why"])}
+
+
 def parse_policy(doc: Mapping[str, Any]) -> ResourcePolicy:
     """A policy document as this code reads it; anything else is refused, never defaulted."""
     if not isinstance(doc, Mapping) or doc.get("schema") != SCHEMA or doc.get("status") != "DECIDED":
@@ -279,7 +303,8 @@ def parse_policy(doc: Mapping[str, Any]) -> ResourcePolicy:
         cache_warm_reads_per_hour=_count(pending.get("cache_warm_reads_per_hour"), "pending.cache_warm_reads_per_hour", minimum=1),
         backup={key: _count(backup[key], f"backup.{key}", minimum=0 if key.startswith("fixity") else 1) for key in _BACKUP_KEYS},
         calendar=_calendar(doc.get("maintenance_calendar")),
-        windows=tuple(windows))
+        windows=tuple(windows),
+        slow_share=_slow_share(doc.get("slow_share")))
     if policy.backoff_max_seconds < policy.backoff_initial_seconds:
         raise ResourcePolicyError("the back-off maximum is at least its initial value")
     return policy
@@ -374,8 +399,12 @@ def sibling_advisory(env: Mapping[str, str], now: datetime, *, max_age_seconds: 
         return {"state": UNREADABLE, "detail": "the document carries no time of observation"}
     observed = max(seen)
     age = (now - observed).total_seconds()
+    probe = doc.get("last_probe_s")
     base = {"observed_at": observed.isoformat(timespec="seconds"), "age_seconds": int(age), "mode": doc.get("mode"),
-            "error_class": doc.get("last_error_class")}
+            "error_class": doc.get("last_error_class"),
+            # CPD-0051: the measurement behind a SHARE_SLOW and CO.RA.PAN's own decision, so that slowness can be weighed
+            "probe_s": float(probe) if isinstance(probe, (int, float)) and not isinstance(probe, bool) else None,
+            "decision": verdict.get("decision") or doc.get("decision"), "reachable": doc.get("reachable")}
     if age > max_age_seconds:
         return {"state": STALE, **base, "detail": f"observed {int(age)} s ago, more than {max_age_seconds} s"}
     if doc.get("reachable") is False or str(doc.get("mode") or "").startswith("DEGRADED"):
@@ -389,6 +418,32 @@ def sibling_advisory(env: Mapping[str, str], now: datetime, *, max_age_seconds: 
         return {"state": SHARE_RECOVERING, **base, "owed": owed,
                 "detail": f"CO.RA.PAN is catching up after an outage ({owed} owed); maintenance waits until it is done"}
     return {"state": SHARE_NORMAL, **base, "detail": "CO.RA.PAN observes the share as normal (this permits nothing by itself)"}
+
+
+def slow_share_usable(policy: "ResourcePolicy", advice: Mapping[str, Any]) -> bool:
+    """CPD-0051: a SHARE_SLOW observation that still permits **throttled** CO.PRE.PAN maintenance. All must hold: the policy has
+    a ``slow_share`` section; CO.RA.PAN itself is in mode ``NORMAL`` with decision ``CONTINUE`` and reports the share reachable
+    (its own reading of the slowness: it routes its verdict reads to its replica and goes on writing); and the probe behind the
+    flag is measured and at most ``usable_max_probe_seconds``. CO.RA.PAN's flag is relative (3x its best probe, 2 cycles in a
+    row): with a best of 0.375 s, a 1.2 s answer is "slow". Degraded, recovering, stale, unknown or a slower probe: held."""
+    rule = getattr(policy, "slow_share", None)
+    if not rule or advice.get("state") != SHARE_SLOW:
+        return False
+    probe = advice.get("probe_s")
+    return (advice.get("mode") == "NORMAL" and advice.get("decision") == "CONTINUE" and advice.get("reachable") is True
+            and isinstance(probe, (int, float)) and probe <= float(rule["usable_max_probe_seconds"]))
+
+
+def maintenance_throttle(policy: "ResourcePolicy", now: datetime, env: Mapping[str, str]) -> dict[str, Any] | None:
+    """The throttle that applies to maintenance permitted now under a slow-but-usable share (CPD-0051), or ``None`` (no
+    throttle beyond the policy's normal limits). Reads local files only."""
+    advice = sibling_advisory(env, now, max_age_seconds=policy.sibling_signal_max_age_seconds)
+    if not slow_share_usable(policy, advice):
+        return None
+    rule = policy.slow_share or {}
+    return {"mode": "TRICKLE", "packs_per_step": rule["trickle_packs_per_step"], "backup_max_minutes": rule["trickle_backup_max_minutes"],
+            "basis": f"SHARE_SLOW but usable: probe {advice.get('probe_s')} s <= {rule['usable_max_probe_seconds']} s, CO.RA.PAN "
+                     f"{advice.get('mode')}/{advice.get('decision')}"}
 
 
 # --- the share gate --------------------------------------------------------------------------------------------
@@ -444,7 +499,7 @@ class ShareGate:
             if hold is None or now < hold:
                 return f"sibling advisory: {advice['detail']}" + (f"; its next probe after {advice['hold_until']}" if hold else "")
         if transfer:
-            if advice["state"] in (SHARE_SLOW, SHARE_RECOVERING):
+            if advice["state"] == SHARE_RECOVERING or (advice["state"] == SHARE_SLOW and not slow_share_usable(self.policy, advice)):
                 return f"sibling advisory: {advice['detail']}; new preservation transfers wait (CO.RA.PAN has priority)"
             reason = paused(self.path.parent.parent)
             if reason:
@@ -540,8 +595,9 @@ def maintenance_hold(policy: ResourcePolicy, runtime: Path | None, now: datetime
     advice = sibling_advisory(env, now, max_age_seconds=policy.sibling_signal_max_age_seconds)
     if advice["state"] == SHARE_DEGRADED:
         return DEFERRED_SHARE_UNAVAILABLE, f"sibling advisory: {advice['detail']}"
-    if advice["state"] in CAUTION:
-        return DEFERRED_RESOURCE_PRIORITY, f"sibling advisory: {advice['detail']}"
+    if advice["state"] in CAUTION and not slow_share_usable(policy, advice):
+        return DEFERRED_RESOURCE_PRIORITY, f"sibling advisory: {advice['detail']}" + (
+            f" (probe {advice.get('probe_s')} s, mode {advice.get('mode')}, decision {advice.get('decision')})" if advice["state"] == SHARE_SLOW else "")
     return None
 
 
@@ -555,4 +611,5 @@ __all__ = ["BACKUP_VERIFIED", "CAUTION", "DEFERRALS", "DEFERRED_RESOURCE_PRIORIT
            "MaintenanceCalendar", "NEEDS_FULL_AUTHORIZATION", "PAUSE_FILE", "QuietWindow", "ResourcePolicy", "ResourcePolicyError", "SCHEDULED_PAUSE",
            "SCHEMA", "SHARE_DEGRADED", "SHARE_NORMAL", "SHARE_SLOW", "SIBLING_SIGNAL_VARIABLE", "STOPPED", "ShareBackingOff", "ShareGate", "TIMEZONE",
            "default_policy_path", "free_space_refusal", "from_local", "load_policy", "local_time", "maintenance_hold", "maintenance_refusal",
-           "parse_policy", "pause_path", "paused", "report_failure", "sibling_advisory", "transfer_held"]
+           "parse_policy", "pause_path", "paused", "report_failure", "sibling_advisory", "transfer_held", "slow_share_usable",
+           "maintenance_throttle"]

@@ -326,9 +326,33 @@ def preserve_pack(
                             pending_location=outcome["pending_location"], reason=reason)
 
 
+@writes_workspace("spool a pending pack")
+def spool_pending_pack(
+    workspace: Workspace, identifier: str, *, spool_root: Path, spool_policy: outage_spool.SpoolPolicy, reason: str, now: datetime
+) -> dict[str, Any]:
+    """CPD-0051: a verified copy of a sealed, ``PRESERVATION_PENDING`` pack (the pack and its index) in the SPOOL while the
+    primary is held -- **without contacting the primary**. The sealed pack is re-verified against its manifest first; the fetches
+    stay ``PRESERVATION_PENDING``; nothing is deleted; the workspace copy stays. :func:`drain_spooled_packs` later promotes the
+    spooled objects with the same promotion function, verifies them on the primary and only then releases the spool's copy
+    (contract P5-P8). Idempotent: an object already spooled with the same digest is left; another digest is an identity conflict."""
+    manifest = pack.verify_sealed(workspace.packs, identifier)
+    ledger = workspace.ledger()
+    index = pack.read_index(workspace.packs, identifier)
+    states = {ledger.state(entry.fetch_id) for entry in index if entry.body_sha256 is not None}
+    if states == {"RAW_PRESERVED"}:
+        return {"pack_id": identifier, "spooled": False, "why": "already RAW_PRESERVED"}
+    if "PRESERVATION_PENDING" not in states or states - {"PRESERVATION_PENDING", "RAW_PRESERVED"}:
+        raise preservation.PreservationError(f"{identifier}: fetches in states {sorted(map(str, states))}; only a sealed pending pack is spooled")
+    for item in _pack_objects(workspace, identifier, manifest):
+        outage_spool.spool_object(item["source"], spool_root=spool_root, policy=spool_policy, reason=reason, area=item["area"],
+                                  object_id=item["object_id"], relative_path=item["relative_path"],
+                                  declared_sha256=item["declared_sha256"], details=item["details"], now=now)
+    return {"pack_id": identifier, "spooled": True, "pack_sha256": manifest["pack_sha256"], "index_sha256": manifest["index_sha256"]}
+
+
 @writes_workspace("drain spooled packs")
 def drain_spooled_packs(
-    workspace: Workspace, *, spool_root: Path, preservation_root: Callable[[], Path], now: datetime
+    workspace: Workspace, *, spool_root: Path, preservation_root: Callable[[], Path], now: datetime, limit: int | None = None
 ) -> dict[str, Any]:
     """Replay what the spool holds, then complete the ledger for every pack that is now preserved.
 
@@ -336,14 +360,19 @@ def drain_spooled_packs(
     verifies the master on the target, and only then releases its copy (``outage_spool.drain``).
     A pack whose pack **and** index both verify on the target gets its fetches ``RAW_PRESERVED``;
     a pack of which only one object arrived stays pending. Repeatable; stops when the target is
-    still unavailable.
+    still unavailable. ``limit`` (CPD-0051, a throttled step): at most that many spooled objects,
+    and only the packs they belong to are confirmed (not every pending pack of the workspace).
     """
-    drained = outage_spool.drain(spool_root, preservation_root=preservation_root, now=now)
+    drained = outage_spool.drain(spool_root, preservation_root=preservation_root, now=now, limit=limit)
     report: dict[str, Any] = {"drained": [{"object_id": row.object_id, "action": row.action, "detail": row.detail} for row in drained],
                               "packs_preserved": [], "packs_pending": []}
     ledger = workspace.ledger()
     pending = sorted({record.details["pack_id"] for record in ledger.records()
                       if record.new_state == "PRESERVATION_PENDING" and ledger.state(record.subject) == "PRESERVATION_PENDING"})
+    if limit is not None:
+        touched = {row.object_id for row in drained if row.action == outage_spool.DRAIN_PRESERVED}
+        still = {r["object_id"] for r in outage_spool.pending_records(spool_root)}
+        pending = [p for p in pending if p in touched and p not in still]      # both objects of the pack are out of the spool
     if not pending:
         return report
     try:

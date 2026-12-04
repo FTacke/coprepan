@@ -113,6 +113,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0045](../decisions/CPD-0045_typed-text-stock-agent-references-baea-and-source-maintenance.md) | The typed editorial stock, agent references with adjudication and BAEA, the initial expert check, codebook v2, source profiles, drift and maintenance; [architecture](TEXT_TYPES_AND_SOURCE_MAINTENANCE.md) | `ACTIVE_WITH_VALIDATION_DEBT` (implemented; plan proposed) |
 | [CPD-0046](../decisions/CPD-0046_holdout-qualification-freeze-precisions-and-compact-agent-workflow.md) | The holdout qualification: decisions applied, codebook precisions, the compact agent workflow, the freeze and the acquisition | `ACTIVE_WITH_VALIDATION_DEBT` (frozen; result open) |
 | [CPD-0047](../decisions/CPD-0047_crosscorpus-release-revision-3-local-take-over.md) | `crosscorpus-release/v1` draft revision 3 (typed written text) taken over locally (127 cases, 23 typed-document vectors, 30 pattern vectors reproduced); analysis amendments A1–A6; typed export; no release under it before the joint adoption | `ACTIVE_WITH_VALIDATION_DEBT` (taken locally; joint adoption pending); supersedes in part CPD-0034 (its adoption record); amends CPD-0008 |
+| [CPD-0051](../decisions/CPD-0051_storage-decoupling-slow-share-and-spool-on-d.md) | Storage decoupling: slow-but-usable share, throttled maintenance, the spool on D: | `ACTIVE_WITH_VALIDATION_DEBT` |
 
 ## 3. Component specifications — active
 

@@ -786,3 +786,48 @@ Measured on 2026-11-14 (isolated benchmark, local NTFS, a synthetic tree of 8,81
 files of the primary, an `INCREMENTAL` run of the unchanged tree 300 (its fixity slice) and, with 10 new objects, 320. The times on local
 disk (14.2 s and 1.2 s) say nothing about the share. **Projection, not a measurement:** at the measured 78 min for 8,816 objects over the
 share (0.53 s per object), the regular run's reads cost about 3 minutes instead of 78, independent of the corpus's size.
+
+## 22. Storage decoupling: the spool on D:, a slow-but-usable share (CPD-0051, 2026-12-04)
+
+**Why.** From 2026-11-16 to 2026-12-04 every weekday backup was `DEFERRED_RESOURCE_PRIORITY` and no pending pack was promoted,
+because CO.RA.PAN's advisory said `SHARE_SLOW` all along.
+
+- **CO.RA.PAN's rule is relative** (`corapan_playground/storage/preservation_mode.py:320`, read only): a probe counts as slow above
+  max(3 × its best probe, best + 0.5 s), twice in a row. With a best of 0.375 s the threshold is 1.125 s; its probes of the day were
+  0.4–1.5 s.
+- **In CO.RA.PAN's own reading** the flag only routes its verdict reads to its replica (mode `NORMAL`, decision `CONTINUE`). Since
+  2026-11-30 it goes on writing to the share under the flag.
+- **CO.PRE.PAN read it as "hold all maintenance"** (§21.4) and so never caught up: 190 packs were left in one copy on `C:`.
+
+**What changes (CO.PRE.PAN only; the joint storage contract is unchanged).**
+
+- **Resource policy `2026-12-04.1`, section `slow_share`.**
+  - A `SHARE_SLOW` observation is *slow but usable* when all of these hold: CO.RA.PAN is in `NORMAL` with decision `CONTINUE`; the
+    share is reachable; the probe is at most 5 s.
+  - Under a slow-but-usable share, maintenance and new preservation transfers run **throttled**: 20 packs a step, backup runs of at
+    most 30 minutes, and the hold re-checked between objects.
+  - These hold exactly as before: degraded, recovering, stale, a slower or unmeasured probe, `PAUSE_IO`, the calendar and the quiet
+    windows.
+  - Three deferred backup attempts in a row are an escalation (`scripts/storage_spool.py status`).
+- **`SPOOL` on `D:`** (`D:\projects\panhispanic_media_corpora\coprepan\spool`, set in machine configuration `COPREPAN_SPOOL_ROOT`).
+  - It is a bounded write-ahead buffer on another physical device than the workspace (C: NVMe, D: USB).
+  - A pending pack gets a verified copy there **without contacting the primary** (`core_pipeline.spool_pending_pack`).
+  - `drain_spooled_packs(limit=…)` promotes it in throttled steps, verifies it on the primary, and only then releases the spool copy
+    (contract P5–P8).
+  - The spool is neither a backup nor preservation (P3).
+  - Its directory is a sibling of `backup`, never inside it (S1, S2); both count against D:'s free-space floor.
+- **Lifecycle, kept apart:**
+  - workspace copy (`RUNTIME`): kept;
+  - spool copy (`SPOOL`): released only after verification on the primary;
+  - master (`PRESERVATION`): the authority;
+  - backup copy (`BACKUP`): produced from the primary and verified.
+
+  A file on `D:` alone is never a second copy of the primary. The spool copy is the second copy of a *pending* object; the backup copy
+  is the second copy of a *preserved* one.
+
+### 22.1 Topology record (2026-12-04; supersedes the `SPOOL` row of §20.3)
+
+| Holding · role | Root | Existence · configuration | Role today · authority | Copies | Target role | Transition requires |
+|---|---|---|---|---|---|---|
+| PRODUCTION · `SPOOL` | `D:\projects\panhispanic_media_corpora\coprepan\spool` | PRESENT · AVAILABLE | SPOOL · NONE | the workspace's pending packs, verified | UNCHANGED | — |
+| PRODUCTION · former `SPOOL` | `C:\dev\panhispanic_media_corpora\coprepan_storage` | PRESENT, empty at the move (0 records) | NONE | — | — | retired by the move; nothing was in it |

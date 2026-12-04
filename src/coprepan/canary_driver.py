@@ -1017,6 +1017,10 @@ def preserve_deferred(stored: Mapping[str, Any], *, environment: Mapping[str, st
         out["still_pending"] = waiting
         return out
     budget = policy_.catch_up_packs_per_hour if max_packs is None else min(max_packs, policy_.catch_up_packs_per_hour)
+    throttle = R.maintenance_throttle(policy_, now, environment)
+    if throttle is not None:                        # CPD-0051: slow but usable -- a small step only
+        budget = min(budget, throttle["packs_per_step"])
+        out["throttle"] = throttle
     registered = registry_ or registry.load_registry(CHECKOUT / "config" / "outlet_registry.json")
     clock = lambda: datetime.now(timezone.utc)  # noqa: E731
     for identifier in sorted(waiting, key=lambda p: (p.rsplit("-", 2)[-2], p.rsplit("-", 2)[-1], p))[:budget]:

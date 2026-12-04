@@ -1,9 +1,16 @@
 {
   "schema": "coprepan-resource-policy/v1",
-  "version": "2026-11-14.3",
+  "version": "2026-12-04.1",
   "status": "DECIDED",
-  "decision": "CPD-0035",
-  "previous_version": "2026-11-14.2 (CPD-0035; .3 adds the calendar's effective_from: no slot before the calendar existed is counted as missed)",
+  "decision": "CPD-0051 (amends CPD-0035)",
+  "previous_version": "2026-11-14.3 (CPD-0035; .3 added the calendar's effective_from). 2026-12-04.1 adds slow_share: a SHARE_SLOW observation of CO.RA.PAN no longer holds every maintenance; a slow-but-usable share permits throttled maintenance only",
+  "slow_share": {
+    "usable_max_probe_seconds": 5.0,
+    "trickle_packs_per_step": 20,
+    "trickle_backup_max_minutes": 30,
+    "escalate_after_deferred_weekdays": 3,
+    "why": "Evidence of 2026-12-04: CO.RA.PAN flags SHARE_SLOW when its probe exceeds max(3 x its best probe, best + 0.5 s) twice in a row; with a best of 0.375 s that is 1.125 s, and its recent probes were 0.4-1.5 s. In its own reading the flag only routes its verdict reads to its replica (mode NORMAL, decision CONTINUE), and it goes on writing to the share. CO.PRE.PAN's reading (every SHARE_SLOW holds all maintenance) deferred every weekday backup from 2026-11-16 to 2026-12-04 and left 190 packs in a single copy. Now: slow but usable = CO.RA.PAN NORMAL/CONTINUE, reachable, probe <= 5 s -> throttled maintenance (20 packs a step, backup runs of 30 minutes, the hold re-checked between objects). Degraded, recovering, stale, a slower probe, PAUSE_IO, the calendar and the quiet windows hold as before."
+  },
   "note": "How much shared I/O CO.PRE.PAN may use and when it yields (src/coprepan/resource_policy.py). CO.RA.PAN has priority on the shared institutional share, on the shared D: device and on the C: umbrella. Every number here is a scenario assumption chosen on 2026-11-14 from the measurements named in `basis`; none is a measured optimum. A value is changed by a new version of this file, never by a run.",
   "basis": {
     "share_write_mib_s": "3.7-5.1 MiB/s from this workstation over the VPN, ~260 ms per small file (measured 2026-10-14, docs/storage/INDEX.md 20.5); CO.RA.PAN measured 3.7 MiB/s regardless of 1, 2 or 4 streams (its STORAGE_TARGETS_AND_PRESERVATION.md 19.6, read 2026-11-14)",

@@ -247,12 +247,15 @@ def drain(
     *,
     preservation_root: Callable[[], Path],
     now: datetime | None = None,
+    limit: int | None = None,
 ) -> list[DrainResult]:
     """Promote pending objects, oldest first. Stops at the first sign that the target is still
     unavailable. A content refusal is reported and the object stays in the spool for the operator.
+    ``limit`` (CPD-0051): at most that many objects in this call -- a throttled step; the rest waits.
     """
     results = []
-    for record in pending_records(spool_root):
+    records = pending_records(spool_root)
+    for record in records if limit is None else records[:limit]:
         object_id = record["object_id"]
         spooled = spool_root / record["spool_relative_path"]
         try:
