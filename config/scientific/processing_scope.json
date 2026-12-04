@@ -1,0 +1,32 @@
+{
+ "schema": "coprepan-scientific-processing-scope/v1",
+ "version": "scientific-processing/1",
+ "status": "INACTIVE",
+ "decision": "CPD-0053",
+ "note": "The versioned scope of regular scientific processing of new, safely stored intake. INACTIVE: the regular run refuses until the operator activates it (after a real canary, a confirmed safe storage operation and the joint operational release). A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
+ "pipeline": {
+  "extractor": "article_html/0.4.2",
+  "core_adopted": "content-quality/4",
+  "core_interim": "content-quality/5 (candidate): no positive CORE where it is not ACCEPT (CPD-0050 interim rule)",
+  "text_types": "text-types/2",
+  "normalization": "text-normalization/1",
+  "nlp": "coprepan-nlp/1",
+  "metadata": "editorial-metadata/3 -- PROVISIONAL enrichment until its qualification (CPD-0052) is sealed and scored"
+ },
+ "eligible": {
+  "fetch_kind": "item",
+  "http_status": "2xx",
+  "preservation_state": "RAW_PRESERVED",
+  "fetched_from": "2026-12-04T00:00:00Z",
+  "holdout": "never: a run the holdout register lists is refused; a run it protects only by start time is processed when the scope names it in allow_runs (its owner declared it no holdout)",
+  "allow_runs": []
+ },
+ "annotate": "documents with positive CORE under the interim rule and no scientific hold; every other document is recorded with its CORE state and not annotated",
+ "limits": {
+  "max_documents_per_run": 500,
+  "threads": 6,
+  "respect_pause_io": true,
+  "respect_quiet_windows": true,
+  "max_attempts_before_escalation": 3
+ }
+}

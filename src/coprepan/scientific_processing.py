@@ -1,0 +1,244 @@
+"""Regular scientific processing of new, safely stored intake (CPD-0053): which documents are due, processing them once, and the
+backlog -- under a versioned scope (``config/scientific/processing_scope.json``) that is ``INACTIVE`` until the operator activates it.
+
+Per document, in order: extraction (``article_html/0.4.2``) → CORE (``content-quality/4``, adopted; the interim rule of CPD-0050: no
+positive CORE where ``content-quality/5`` is not ACCEPT) → scientific holds (source-hold register) → for positive CORE only: the typed
+stock, ``text-normalization/1`` and the NLP annotation (write-once layer store) → the metadata envelope ``editorial-metadata/3``
+(stored, **provisional** enrichment). Every outcome is a row of an append-only processing ledger; a document with a terminal row under
+the scope version is never processed again (no double annotation); a failure is retried up to the scope's attempt limit, then
+``ESCALATED`` for a person.
+
+Eligible: item fetches with a 2xx answer whose fetch is ``RAW_PRESERVED`` in the preservation ledger, fetched at or after the scope's
+``fetched_from`` (new intake only -- no backfill), never in a run the holdout register lists, and in a run the register protects only by
+start time only when the scope names it in ``allow_runs``. CO.RA.PAN has priority: a run stops at ``PAUSE_IO`` and does not start in a
+quiet window of the resource policy.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+from . import content_quality as Q, core_pipeline, extraction as E, jsonl, layer_store, pack, source_monitor
+from .canonical import sha256_bytes
+
+SCOPE_PATH = "config/scientific/processing_scope.json"
+SCOPE_SCHEMA = "coprepan-scientific-processing-scope/v1"
+LEDGER_SCHEMA = "coprepan-scientific-processing/v1"
+DONE_ANNOTATED, DONE_NOT_CORE, HELD, FAILED, ESCALATED = "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD_SCIENTIFIC", "FAILED", "ESCALATED"
+TERMINAL = (DONE_ANNOTATED, DONE_NOT_CORE, HELD, ESCALATED)
+_REPOSITORY = Path(__file__).resolve().parents[2]
+
+
+class ScopeInactive(RuntimeError):
+    """A regular run under a scope that is not ACTIVE."""
+
+
+@dataclass(frozen=True)
+class Scope:
+    version: str
+    status: str
+    fetched_from: str
+    allow_runs: frozenset[str]
+    max_documents: int
+    threads: int
+    max_attempts: int
+    respect_pause: bool
+    respect_quiet: bool
+
+
+def load_scope(root: Path = _REPOSITORY) -> Scope:
+    doc = json.loads((root / SCOPE_PATH).read_text(encoding="utf-8"))
+    if doc.get("schema") != SCOPE_SCHEMA:
+        raise ValueError(f"{SCOPE_PATH}: not a {SCOPE_SCHEMA} document")
+    e, lim = doc["eligible"], doc["limits"]
+    return Scope(doc["version"], doc["status"], e["fetched_from"], frozenset(e.get("allow_runs") or ()), int(lim["max_documents_per_run"]),
+                 int(lim["threads"]), int(lim["max_attempts_before_escalation"]), bool(lim["respect_pause_io"]), bool(lim["respect_quiet_windows"]))
+
+
+def ledger_path(workspace: core_pipeline.Workspace) -> Path:
+    return workspace.root / "scientific" / "processing.jsonl"
+
+
+def ledger_rows(workspace: core_pipeline.Workspace) -> list[dict[str, Any]]:
+    path = ledger_path(workspace)
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def last_state(rows: Iterable[Mapping[str, Any]], scope_version: str) -> dict[str, dict[str, Any]]:
+    """Per fetch id: the last row under this scope version, and how many attempts failed."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if row["scope_version"] != scope_version:
+            continue
+        prior = out.get(row["fetch_id"], {"failures": 0})
+        out[row["fetch_id"]] = {**row, "failures": prior["failures"] + (row["state"] == FAILED)}
+    return out
+
+
+def eligible(records: Iterable[Mapping[str, Any]], preservation: Mapping[str, str], scope: Scope, holdout) -> list[dict[str, Any]]:
+    """The fetch records the scope covers: items, 2xx, RAW_PRESERVED, new intake, never a listed holdout run."""
+    out = []
+    for r in records:
+        if r.get("fetch_kind") != "item" or r.get("outcome") != "FETCHED" or not 200 <= int(r["response"]["status"]) < 300:
+            continue
+        if preservation.get(r["fetch_id"]) != "RAW_PRESERVED" or r["fetch_started_at"] < scope.fetched_from:
+            continue
+        if frozenset.__contains__(holdout, r["run_id"]):
+            continue
+        if r["run_id"] in holdout and r["run_id"] not in scope.allow_runs:
+            continue
+        out.append(dict(r))
+    return sorted(out, key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
+
+
+def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None) -> dict[str, Any]:
+    """What is due: eligible documents without a terminal row under the scope version (a failure below the limit is due again)."""
+    from .canary_driver import fetch_records  # noqa: PLC0415
+    from .validation_holdout import holdout_runs  # noqa: PLC0415
+
+    records = fetch_records(workspace) if records is None else records
+    preservation = workspace.ledger().states() if preservation is None else preservation
+    holdout = holdout_runs() if holdout is None else holdout
+    done = last_state(ledger_rows(workspace), scope.version)
+    candidates = eligible(records, preservation, scope, holdout)
+    due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
+    states: dict[str, int] = {}
+    for row in done.values():
+        states[row["state"]] = states.get(row["state"], 0) + 1
+    return {"scope_version": scope.version, "eligible": len(candidates), "due": due, "backlog": len(due), "states": states,
+            "escalated": sorted(f for f, row in done.items() if row["state"] == ESCALATED)}
+
+
+def blocked(workspace: core_pipeline.Workspace, scope: Scope, *, now: datetime | None = None) -> str | None:
+    """Why a run may not start now (CO.RA.PAN priority), or ``None``."""
+    from . import resource_policy as RP  # noqa: PLC0415
+
+    if scope.respect_pause:
+        reason = RP.paused(workspace.root)
+        if reason:
+            return reason
+    if scope.respect_quiet:
+        policy = RP.load_policy(RP.default_policy_path(_REPOSITORY))
+        return policy.quiet_window(now or datetime.now(timezone.utc))
+    return None
+
+
+def _record(workspace, ledger: Path, row: Mapping[str, Any]) -> None:
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    jsonl.append_row(ledger, LEDGER_SCHEMA, dict(row))
+
+
+def process_document(record: Mapping[str, Any], path: Path, entry, *, store: layer_store.LayerStore, annotator, holds,
+                     section_map, country_id: str) -> dict[str, Any]:
+    """One document through the scientific path. Returns the ledger row (without schema and time)."""
+    from . import enrichment, nlp_annotation as NLP  # noqa: PLC0415
+    from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
+
+    stored = pack.read_fetch_record(path, entry)
+    body = pack.read_body(path, entry)
+    extracted = ARTICLE_4_2.run(body, body_sha256=stored["body_sha256"], **core_pipeline._extraction_arguments(stored))
+    rec = extracted.record
+    row: dict[str, Any] = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
+                           "extractor": "article_html/0.4.2", "extraction_payload_sha256": sha256_bytes(extracted.payload)}
+    if rec["outcome"] != E.OUTCOME_EXTRACTED:
+        return {**row, "state": DONE_NOT_CORE, "core": {"content-quality/4": "REJECT", "reason": rec.get("reason")}}
+    try:
+        html, _ = E._decode(E.decode_content(body, stored["response"].get("content_encoding") or "identity"),
+                            E.declared_charset_of(stored["response"]["headers"]))
+    except E.ContentDecodingError:
+        html = None
+    f = Q.features(rec, http_status=record["response"]["status"], html=html)
+    url = record["request"]["requested_url"]
+    four = Q.assess(f, url=url, ruleset=Q.RULESET_4)
+    five = Q.assess(f, url=url, ruleset=Q.RULESET_5, access=Q.access_features(html, rec) if html is not None else None)
+    interim = "ACCEPT" if four["decision"] == "ACCEPT" and five["decision"] == "ACCEPT" else "NOT_POSITIVE"
+    row["core"] = {"content-quality/4": four["decision"], "content-quality/5": five["decision"], "interim": interim,
+                   "reasons_5": five["reasons"], "unsure_5": five.get("unsure", [])}
+    metadata, metadata_fp, _ = enrichment.derive_stored(store, body_sha256=stored["body_sha256"], extraction_payload=extracted.payload,
+                                                        html=html or "", url=url, outlet_id=record["outlet_id"], country_id=country_id,
+                                                        section_map=section_map, version=enrichment.VERSION_3,
+                                                        provenance_record={"tool": "scientific_processing"})
+    row["metadata"] = {"version": enrichment.VERSION_3, "fingerprint": metadata_fp, "status": "PROVISIONAL"}
+    held = source_monitor.is_held(record["outlet_id"], record["fetch_started_at"], holds)
+    if held:
+        return {**row, "state": HELD, "hold": held.get("hold_id") or held.get("reason")}
+    if interim != "ACCEPT":
+        return {**row, "state": DONE_NOT_CORE}
+    payload, fingerprint, reused, seconds = NLP.annotate_stored(store, extraction_payload=extracted.payload, annotator=annotator,
+                                                                provenance={"tool": "scientific_processing"})
+    return {**row, "state": DONE_ANNOTATED, "nlp": {"fingerprint": fingerprint, "reused": reused, "seconds": round(seconds, 3),
+                                                    "tokens": payload["tokens"], "parser_words_by_text_type": payload["parser_words_by_text_type"]}}
+
+
+def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, regular: bool, only: Iterable[str] | None = None,
+        limit: int | None = None, annotator=None, now: datetime | None = None) -> dict[str, Any]:
+    """Process what is due. ``regular`` runs refuse an inactive scope; a non-regular run (a canary or a dry run) must name its
+    documents (``only``) and is recorded as such."""
+    from . import editorial_metadata as M, nlp_annotation as NLP  # noqa: PLC0415
+
+    if regular and scope.status != "ACTIVE":
+        raise ScopeInactive(f"{scope.version} is {scope.status}: regular processing is not activated")
+    if not regular and not only:
+        raise ValueError("a run outside regular processing names its documents")
+    reason = blocked(workspace, scope, now=now)
+    if reason:
+        return {"started": False, "reason": reason}
+    planned = plan(workspace, scope)
+    due = planned["due"]
+    if only is not None:
+        wanted = set(only)
+        due = [r for r in due if r["fetch_id"] in wanted]
+    due = due[: min(limit or scope.max_documents, scope.max_documents)]
+    by_fetch = {r["fetch_id"]: r for r in due}
+    store_root.mkdir(parents=True, exist_ok=True)
+    store = layer_store.LayerStore(store_root)
+    annotator = annotator or NLP.Annotator(threads=scope.threads)
+    holds = source_monitor.holds(_REPOSITORY)
+    section_map = M.load_section_map()
+    country = {o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
+    ledger = ledger_path(workspace)
+    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace), scope.version).items()}
+    counts: dict[str, int] = {}
+    started = time.perf_counter()
+    from .canary_driver import pack_ids  # noqa: PLC0415
+
+    for identifier in pack_ids(workspace):
+        if not by_fetch:
+            break
+        sealed = workspace.packs / f"{identifier}.warc.gz"
+        if not sealed.exists():
+            continue                     # an open pack is still being written: its documents wait for the next run
+        for entry in pack.scan(sealed, identifier):
+            record = by_fetch.pop(entry.fetch_id, None)
+            if record is None:
+                continue
+            from . import resource_policy as RP  # noqa: PLC0415
+            if scope.respect_pause and RP.paused(workspace.root):
+                by_fetch = {}
+                break
+            base = {"scope_version": scope.version, "mode": "regular" if regular else "named", "processed_at":
+                    datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")}
+            try:
+                row = process_document(record, sealed, entry, store=store, annotator=annotator, holds=holds, section_map=section_map,
+                                       country_id=country.get(record["outlet_id"], "unknown"))
+            except Exception as error:  # noqa: BLE001 -- every failure is recorded, never swallowed
+                attempts = failures.get(record["fetch_id"], 0) + 1
+                row = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
+                       "state": ESCALATED if attempts >= scope.max_attempts else FAILED, "error": f"{type(error).__name__}: {error}"[:500],
+                       "attempt": attempts}
+            _record(workspace, ledger, {**base, **row})
+            counts[row["state"]] = counts.get(row["state"], 0) + 1
+    return {"started": True, "scope_version": scope.version, "processed": sum(counts.values()), "states": counts,
+            "not_found_in_sealed_packs": sorted(by_fetch), "seconds": round(time.perf_counter() - started, 1),
+            "backlog_before": planned["backlog"]}
+
+
+__all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
+           "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED", "TERMINAL"]
