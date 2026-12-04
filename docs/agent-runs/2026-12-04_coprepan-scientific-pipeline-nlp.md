@@ -201,4 +201,12 @@ interpreter (nothing installed). No network, no publisher request, no external A
 
 ## Closing states
 
-Filled at the end of the run (below).
+- **Integration:** Session_D pushed first (`f3f7f30` CPD-0051, `eddeedd` the one-hour intake authorisation); this branch was rebased
+  onto `origin/main` as agreed (conflicts only in the registry rows of `docs/decisions/README.md` and `docs/architecture/INDEX.md`:
+  both kept, numeric order). Full suite on the rebased state: **2,359 passed, 15 skipped, 0 failed**; no tracked file modified.
+- **Changes committed** on `phase4/scientific-pipeline-nlp` (`49726da` and the report commit after it).
+- **Merged into `main`** fast-forward, **`main` pushed**, report **published on `main`** with `publish_run_report.py`; the worktree is
+  closed with `worktree_closure.py remove` as the last act. Where a step is recorded differently at the end of this section, the
+  later line is the fact.
+- **Session_D's canary:** no handover had arrived when this run closed (§9 gives the invocation).
+- **Activation:** none. **Reserve:** not opened. **Publisher requests:** none.
