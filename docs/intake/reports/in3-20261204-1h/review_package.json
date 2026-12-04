@@ -1,0 +1,69 @@
+{
+  "flagger": "intake-anomaly-flags/1",
+  "intake_id": "in3-20261204-1h",
+  "pages": 3,
+  "per_outlet": 4,
+  "sample": [
+    {
+      "automated_flags": [],
+      "body_characters": 2737,
+      "channel_id": "cr_la_nacion:ch:sitemap_001",
+      "country_id": "cr",
+      "fetch_id": "ft1:c84527e6ef36358f30cbdc0c24911d634064b337980e9f9209351a94a93cc318",
+      "human_review": {
+        "is_article": null,
+        "note": null,
+        "published_in_window": null,
+        "reviewed_at": null,
+        "reviewer": null,
+        "text_complete": null
+      },
+      "novelty": "new_dated_in_window",
+      "outlet_id": "cr_la_nacion",
+      "url": "https://www.nacion.com/el-pais/tarifas-electricas-del-ice-y-cnfl-subirian-en-el/VFWIQHBD6VDOBPZ2YSRGVTCUBE/story/"
+    },
+    {
+      "automated_flags": [],
+      "body_characters": 1961,
+      "channel_id": "do_listin_diario:ch:sitemap_001",
+      "country_id": "do",
+      "fetch_id": "ft1:95a06d11c530e8a69bd362e075e55a7155feedefbbeb2245291da0decfdc8ee3",
+      "human_review": {
+        "is_article": null,
+        "note": null,
+        "published_in_window": null,
+        "reviewed_at": null,
+        "reviewer": null,
+        "text_complete": null
+      },
+      "novelty": "new_dated_in_window",
+      "outlet_id": "do_listin_diario",
+      "url": "https://listindiario.com/la-republica/20261204/incendio-consume-vivienda-ensanche-kennedy_932613.html"
+    },
+    {
+      "automated_flags": [],
+      "body_characters": 2292,
+      "channel_id": "ve_el_nacional:ch:sitemap_002",
+      "country_id": "ve",
+      "fetch_id": "ft1:e3d4965494ab43568517317753dc78823e8ae1d98bc532d28b42730672da1afb",
+      "human_review": {
+        "is_article": null,
+        "note": null,
+        "published_in_window": null,
+        "reviewed_at": null,
+        "reviewer": null,
+        "text_complete": null
+      },
+      "novelty": "new_dated_in_window",
+      "outlet_id": "ve_el_nacional",
+      "url": "https://www.elnacional.com/2026/12/rob-manfred-advierte-los-equipos-estan-preparados-para-aguantar-el-cierre-patronal/"
+    }
+  ],
+  "schema": "coprepan-intake-review-package/v1",
+  "status": "PREPARED — no page has been reviewed; every human_review field is empty and stays empty until a person fills it",
+  "strata": {
+    "cr": 1,
+    "do": 1,
+    "ve": 1
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "baseline": {
+    "authorization": {
+      "authorization_id": "DIA-2026-12-04-1",
+      "intake_id": "in3-20261204-1h",
+      "issued_by": "Felix Tacke (operator)",
+      "issued_to": "Claude Code (commissioned agent, Session_D)",
+      "mode": "DELEGATED_INTAKE_AUTHORIZATION",
+      "record": "config/intake/authorizations/2026-12-04_one-hour-intake.json",
+      "record_sha256": "23e288ea5f95aeeeb14d14d5a0944d47e523ba61486c7c5cfaa74b123bc5ec3a"
+    },
+    "file": "docs/intake/BASELINE_FROZEN_2026-12-04_in3-20261204-1h.json",
+    "manifest_sha256": "6a04e36dad3e4a54f32971bcc0693741873d702401ff117e2a435c588faaffec",
+    "pinned_commit": "80aee32e793fe28fcf35aac721e68f19549e0d3b",
+    "plan": "config/intake/plans/in3-20261204-1h.json",
+    "preflight": "READY",
+    "tests_passed": 2359
+  },
+  "controller": "intake-controller/3",
+  "cycles": 4,
+  "deadline_at_utc": "2026-12-04T15:48:51.563684Z",
+  "errors": 0,
+  "fetch_records": 71,
+  "finalized_at_utc": "2026-12-04T15:56:08.642948Z",
+  "holds_that_arose": {},
+  "intake_id": "in3-20261204-1h",
+  "item_pages_2xx": 3,
+  "outcome": "COMPLETED",
+  "outlets_with_item_pages": 3,
+  "plan_sha256": "61a543e041a4c6fe2db1445b3c5c4f79908c7a1a8b8182d13677cbc9e489120b",
+  "requests": {
+    "item": 3,
+    "other": 76,
+    "total": 79
+  },
+  "response_classes": {
+    "200": 71
+  },
+  "restarts": 0,
+  "runs": 4,
+  "schema": "coprepan-intake-receipt/v1",
+  "started_at_utc": "2026-12-04T14:48:51.563684Z",
+  "stopped_because": null,
+  "verification": {
+    "checks": [
+      {
+        "check": "nothing_left_open",
+        "detail": "0 open packs with content",
+        "status": "PASS"
+      },
+      {
+        "check": "every_answer_is_raw_preserved",
+        "detail": "71 RAW_PRESERVED of 71 answers with a body",
+        "status": "PASS"
+      },
+      {
+        "check": "preservation_readback_and_fixity",
+        "detail": "71 bodies read back from the preservation root; all verify",
+        "status": "PASS"
+      },
+      {
+        "check": "raw_preserved_matches_verified_bytes",
+        "detail": "71 of 71 RAW_PRESERVED answers have verified preserved bytes",
+        "status": "PASS"
+      },
+      {
+        "check": "recovery_diagnosis",
+        "detail": "CLEAN; masters of this intake re-hashed on the root: 20; identity tables: self-consistency (the rebuild against the root is the separate audit)",
+        "status": "PASS"
+      },
+      {
+        "check": "budget_respected",
+        "detail": "79 requests of 400; the most for one outlet 1 of 12",
+        "status": "PASS"
+      },
+      {
+        "check": "no_request_after_the_deadline",
+        "detail": "0 requests started at or after 2026-12-04T15:48:51.563684Z",
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  }
+}

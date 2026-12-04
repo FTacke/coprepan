@@ -193,3 +193,14 @@ def test_the_drain_hands_the_manifest_cache_to_every_promotion(tmp_path, monkeyp
     monkeypatch.setattr(C, "content_index", lambda workspace, root: marker)
     C.drain_spooled_packs(c.workspace, spool_root=spool, preservation_root=lambda: c.root, now=T0, limit=2)
     assert seen == [marker, marker]                                # never a full scan of the share per object
+
+
+def test_new_transfers_wait_in_the_quiet_windows_and_go_on_by_day(tmp_path):
+    runtime = tmp_path / "rt"
+    runtime.mkdir()
+    env = advisory(tmp_path, share_slow=False)
+    night = datetime(2026, 12, 4, 3, 0, tzinfo=timezone.utc)        # 04:00 Berlin
+    assert "quiet window" in R.ShareGate(runtime, policy(), env=env, clock=lambda: night).closed_because(transfer=True)
+    assert R.ShareGate(runtime, policy(), env=env, clock=lambda: night).closed_because() is None      # reads are not held
+    assert R.ShareGate(runtime, policy(), env=env, clock=lambda: NOW).closed_because(transfer=True) is None
+    assert R.ShareGate(runtime, policy(slow_share=False), env=env, clock=lambda: night).closed_because(transfer=True) is None

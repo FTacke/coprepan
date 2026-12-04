@@ -504,6 +504,12 @@ class ShareGate:
             reason = paused(self.path.parent.parent)
             if reason:
                 return reason
+            if self.policy.slow_share is not None:
+                # CPD-0051: a new transfer also waits in CO.RA.PAN's quiet windows (its night backup reconcile, its storage
+                # maintenance); the acquisition goes on, and the pack is spooled on D: (verified) until the window ends
+                window = self.policy.quiet_window(now)
+                if window:
+                    return f"{window}; new preservation transfers wait and the packs are spooled"
         return None
 
     def failed(self, reason: str) -> None:

@@ -1,0 +1,688 @@
+{
+  "budget": {
+    "backlog_items_per_outlet_cycle": 0,
+    "cycle_seconds": 900,
+    "discovery_max_bytes": 4194304,
+    "discovery_max_candidates": 200,
+    "discovery_max_depth": 2,
+    "discovery_max_documents": 4,
+    "duration_seconds": 3600,
+    "item_requests_per_origin": 12,
+    "item_requests_per_outlet": 12,
+    "item_requests_per_outlet_hour": 12,
+    "items_per_outlet_cycle": 3,
+    "total_requests": 400
+  },
+  "controller": "intake-controller/3",
+  "derived_from": {
+    "readiness_sha256": "fd1512a03e0a7542a034632509c038a74f3ac8f33c139940dfa28613184a787e",
+    "readiness_version": "2026-10-10.1",
+    "registry_sha256": "ca36ae7d2de44dc883f90872770e91fcdf42e02d830fadf18c37bcc12e192ea4"
+  },
+  "intake_id": "in3-20261204-1h",
+  "left_out": {},
+  "outlets": [
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ar_clarin:ch:sitemap_001",
+          "entries_last": 1630,
+          "kind": "sitemap",
+          "poll_class": "large_sitemap",
+          "poll_seconds": 21600,
+          "url": "https://www.clarin.com/sitemaps/sitemap_google_news.xml"
+        },
+        {
+          "channel_id": "ar_clarin:ch:rss_001",
+          "entries_last": 10,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.clarin.com/rss"
+        }
+      ],
+      "country_id": "ar",
+      "outlet_id": "ar_clarin",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.clarin.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ar_infobae:ch:rss_r001",
+          "entries_last": 100,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.infobae.com/arc/outboundfeeds/rss/category/america/mundo/"
+        }
+      ],
+      "country_id": "ar",
+      "outlet_id": "ar_infobae",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.infobae.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "bo_el_deber:ch:sitemap_main",
+          "entries_last": 55,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://eldeber.com.bo/sitemap.xml"
+        },
+        {
+          "channel_id": "bo_el_deber:ch:rss_main",
+          "entries_last": 25,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://eldeber.com.bo/feed"
+        }
+      ],
+      "country_id": "bo",
+      "outlet_id": "bo_el_deber",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://eldeber.com.bo"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "cl_la_tercera:ch:rss_001",
+          "entries_last": 100,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.latercera.com/rss"
+        }
+      ],
+      "country_id": "cl",
+      "outlet_id": "cl_la_tercera",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.latercera.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "co_semana:ch:rss_001",
+          "entries_last": 100,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.semana.com/arc/outboundfeeds/rss/?outputType=xml"
+        },
+        {
+          "channel_id": "co_semana:ch:sitemap_r001",
+          "entries_last": 100,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.semana.com/arc/outboundfeeds/news-sitemap/?outputType=xml"
+        }
+      ],
+      "country_id": "co",
+      "outlet_id": "co_semana",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.semana.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "cr_la_nacion:ch:sitemap_001",
+          "entries_last": 100,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.nacion.com/arc/outboundfeeds/news-sitemap/?outputType=xml"
+        },
+        {
+          "channel_id": "cr_la_nacion:ch:rss_001",
+          "entries_last": 100,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.nacion.com/rss"
+        }
+      ],
+      "country_id": "cr",
+      "outlet_id": "cr_la_nacion",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.nacion.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "cu_havanatimes:ch:rss_003",
+          "entries_last": 7,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://havanatimesenespanol.org/feed/"
+        },
+        {
+          "channel_id": "cu_havanatimes:ch:sitemap_index_001",
+          "entries_last": 3044,
+          "kind": "sitemap_index",
+          "poll_class": "sitemap_index",
+          "poll_seconds": 21600,
+          "url": "https://havanatimesenespanol.org/sitemap_index.xml"
+        }
+      ],
+      "country_id": "cu",
+      "outlet_id": "cu_havanatimes",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://havanatimesenespanol.org"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "do_listin_diario:ch:sitemap_001",
+          "entries_last": 306,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://listindiario.com/sitemap-google-news.xml"
+        }
+      ],
+      "country_id": "do",
+      "outlet_id": "do_listin_diario",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://listindiario.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ec_primicias:ch:sitemap_001",
+          "entries_last": 156,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.primicias.ec/sitemap-google-news.xml"
+        }
+      ],
+      "country_id": "ec",
+      "outlet_id": "ec_primicias",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.primicias.ec"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "es_el_mundo:ch:rss_r001",
+          "entries_last": 28,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"
+        }
+      ],
+      "country_id": "es",
+      "outlet_id": "es_el_mundo",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.elmundo.es"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "gt_prensa_libre:ch:sitemap_001",
+          "entries_last": 206,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.prensalibre.com/news-sitemap.xml"
+        },
+        {
+          "channel_id": "gt_prensa_libre:ch:rss_003",
+          "entries_last": 99,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.prensalibre.com/feed/"
+        }
+      ],
+      "country_id": "gt",
+      "outlet_id": "gt_prensa_libre",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.prensalibre.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": "hn_criterio-candidate-rules/v1",
+      "channels": [
+        {
+          "channel_id": "hn_criterio:ch:rss_r001",
+          "entries_last": 5,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://criterio.hn/feed/"
+        },
+        {
+          "channel_id": "hn_criterio:ch:section_page_r001",
+          "entries_last": 275,
+          "kind": "section_page",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://criterio.hn/category/actualidad/"
+        }
+      ],
+      "country_id": "hn",
+      "outlet_id": "hn_criterio",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://criterio.hn"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "mx_el_universal:ch:sitemap_001",
+          "entries_last": 31,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.eluniversal.com.mx/arc/outboundfeeds/sitemap/category/tendencias/?outputType=xml"
+        },
+        {
+          "channel_id": "mx_el_universal:ch:rss_004",
+          "entries_last": 10,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.eluniversal.com.mx/arc/outboundfeeds/news/deultima/"
+        }
+      ],
+      "country_id": "mx",
+      "outlet_id": "mx_el_universal",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.eluniversal.com.mx"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ni_confidencial:ch:rss_r001",
+          "entries_last": 60,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://confidencial.digital/feed/"
+        },
+        {
+          "channel_id": "ni_confidencial:ch:sitemap_001",
+          "entries_last": 13,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.confidencial.digital/news-sitemap.xml"
+        }
+      ],
+      "country_id": "ni",
+      "outlet_id": "ni_confidencial",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.confidencial.digital",
+        "https://confidencial.digital"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "pa_midiario:ch:sitemap_001",
+          "entries_last": 58,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml"
+        },
+        {
+          "channel_id": "pa_midiario:ch:sitemap_002",
+          "entries_last": 58,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.midiario.com/sitemap.xml"
+        }
+      ],
+      "country_id": "pa",
+      "outlet_id": "pa_midiario",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.midiario.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "pe_elperuano:ch:sitemap_002",
+          "entries_last": 11039,
+          "kind": "sitemap",
+          "poll_class": "bulk",
+          "poll_seconds": 43200,
+          "url": "https://elperuano.pe/sitemap-noticias.xml"
+        }
+      ],
+      "country_id": "pe",
+      "outlet_id": "pe_elperuano",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://elperuano.pe"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "py_ultima_hora:ch:sitemap_index_001",
+          "entries_last": 6520,
+          "kind": "sitemap_index",
+          "poll_class": "bulk",
+          "poll_seconds": 43200,
+          "url": "https://www.ultimahora.com/sitemap.xml"
+        }
+      ],
+      "country_id": "py",
+      "outlet_id": "py_ultima_hora",
+      "robots_crawl_delay_seconds_observed": 10.0,
+      "tier": "A",
+      "web_origins": [
+        "https://www.ultimahora.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "sv_el_diario_de_hoy:ch:rss_001",
+          "entries_last": 50,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.elsalvador.com/rss.xml"
+        },
+        {
+          "channel_id": "sv_el_diario_de_hoy:ch:sitemap_index_002",
+          "entries_last": 2093,
+          "kind": "sitemap_index",
+          "poll_class": "sitemap_index",
+          "poll_seconds": 21600,
+          "url": "https://www.elsalvador.com/sitemap_index.xml"
+        }
+      ],
+      "country_id": "sv",
+      "outlet_id": "sv_el_diario_de_hoy",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.elsalvador.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "uy_ladiaria:ch:rss_001",
+          "entries_last": 328,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://ladiaria.com.uy/feeds/articulos/"
+        },
+        {
+          "channel_id": "uy_ladiaria:ch:sitemap_index_001",
+          "entries_last": 2416,
+          "kind": "sitemap_index",
+          "poll_class": "sitemap_index",
+          "poll_seconds": 21600,
+          "url": "https://ladiaria.com.uy/sitemap.xml"
+        }
+      ],
+      "country_id": "uy",
+      "outlet_id": "uy_ladiaria",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://ladiaria.com.uy"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 12,
+        "item_requests_per_hour": 12,
+        "items_per_cycle": 3
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ve_el_nacional:ch:sitemap_002",
+          "entries_last": 157,
+          "kind": "sitemap",
+          "poll_class": "sitemap",
+          "poll_seconds": 3600,
+          "url": "https://www.elnacional.com/sitemap-news.xml"
+        },
+        {
+          "channel_id": "ve_el_nacional:ch:rss_003",
+          "entries_last": 100,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.elnacional.com/feed/"
+        }
+      ],
+      "country_id": "ve",
+      "outlet_id": "ve_el_nacional",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.elnacional.com"
+      ]
+    }
+  ],
+  "policy_version": "canary/2026-10-10.1",
+  "poll_seconds_by_class": {
+    "bulk": 43200,
+    "feed": 3600,
+    "large_sitemap": 21600,
+    "listing": 7200,
+    "sitemap": 3600,
+    "sitemap_index": 21600
+  },
+  "schema": "coprepan-intake-plan/v1",
+  "totals": {
+    "channels": 33,
+    "countries": [
+      "ar",
+      "bo",
+      "cl",
+      "co",
+      "cr",
+      "cu",
+      "do",
+      "ec",
+      "es",
+      "gt",
+      "hn",
+      "mx",
+      "ni",
+      "pa",
+      "pe",
+      "py",
+      "sv",
+      "uy",
+      "ve"
+    ],
+    "outlets": 20,
+    "tier_a": 20,
+    "tier_b": 0
+  }
+}
