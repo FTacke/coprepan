@@ -3,14 +3,21 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-04 |
-| Status | `ACTIVE_WITH_VALIDATION_DEBT` (references built; expert check pending; scoring blocked until sealed) |
-| What is active | the frozen precision of the CORE requalification and the CORE-only reference instructions; the **agent references** for CORE (154 reserve documents) and for metadata (M1 section-map table, M2 156 holdout cases, M3 16 text pairs) in state `AGENT_REFERENCE_NOT_YET_EXPERT_CHECKED`; the joint review package (87 items). **Not done:** the expert check, the seal, the scoring of `/4` against `/5`, any qualification verdict for metadata |
+| Status | `ACTIVE_WITH_VALIDATION_DEBT` |
+| What is active | (validation debt: expert check pending; scoring blocked until sealed) the frozen precision of the CORE requalification and the CORE-only reference instructions; the **agent references** for CORE (154 reserve documents) and for metadata (M1 section-map table, M2 156 holdout cases, M3 16 text pairs) in state `AGENT_REFERENCE_NOT_YET_EXPERT_CHECKED`; the joint review package (87 items). **Not done:** the expert check, the seal, the scoring of `/4` against `/5`, any qualification verdict for metadata |
 | Decided by | the operator's brief of 2026-12-04 (Session_E, "CORE-Nachqualifikation, Metadaten und wissenschaftlicher Produktionsabschluss", §3–§5, §9): the reserve opened **only** for this requalification; the human input control may not be skipped; method details are the commissioned agent's |
 | Kind | scientific method · validation |
 | Execution | `scripts/core_requalification.py`, `scripts/metadata_qualification.py`, `scripts/joint_review_package.py`, `scripts/study_paywall_diagnosis.py`; `tests/test_scientific_processing.py` (classes K1–K7, precised rule) |
 | Builds on / amends | builds on CPD-0045, CPD-0046 (compact agent workflow, expert gate), CPD-0050 (requalification design, `/5` candidate, interim rule); precises CPD-0050's decision rule (below) without changing the candidate |
 | Run report | [`2026-12-04 CORE requalification, metadata and production readiness`](../agent-runs/2026-12-04_coprepan-core-requalification-metadata.md) |
 | Evidence | [precision](../intake/validation/CORE_REQUALIFICATION_PRECISION_2026-12-04.md) ([json](../intake/validation/CORE_REQUALIFICATION_PRECISION_2026-12-04.json)); [CORE-only instructions](../intake/validation/AGENT_ANNOTATOR_CORE_1.md); [metadata design](../intake/validation/METADATA_QUALIFICATION_DESIGN_2026-12-04.md) ([freeze](../intake/validation/METADATA_QUALIFICATION_FREEZE_2026-12-04.json)); [paywall diagnosis](../intake/quality/paywall_diagnosis_2026-12-04.md) |
+
+## Context
+
+CPD-0050 left `/5` a candidate with a frozen requalification design and the reserve closed; the metadata layers were assessed but
+never qualified on independent cases. The operator's brief authorized the reserve for this requalification only, asked for a
+differentiated evaluation before opening, an agent-based metadata qualification with frozen components, a paywall diagnosis on
+development data, and a compact human expert check that may not be skipped.
 
 ## Decision
 

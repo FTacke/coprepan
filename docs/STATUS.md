@@ -33,6 +33,13 @@ requalification design on the protected reserve, which stays closed — CPD-0050
 implementation states; regular automated processing, a release under the joint contract (not jointly adopted: CO.RA.PAN has not
 merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser) although
 its BODY is adopted. Report: [`2026-12-04`](agent-runs/2026-12-04_coprepan-scientific-pipeline-nlp.md).
+**Since Session_E's second run of 2026-12-04 (CPD-0052, CPD-0053):** the reserve (154 documents) was opened on the operator's
+authorization after a pushed precision freeze, **only** for the CORE requalification: the CORE agent reference is built (yes 119, no
+28, unsure 7) and the metadata agent references (section-map table 313 entries, 156 holdout cases, 16 reuse pairs); the **expert
+check is prepared, not performed** (one review page, 87 items), so nothing is sealed or scored — `/5` stays a candidate under the
+interim rule and all metadata stays provisional enrichment. Paywall diagnosis on development pages: no new candidate; a 30-page real
+access check is proposed for authorization. Regular scientific processing is implemented with a versioned scope that is **INACTIVE**
+(the regular run refuses). Report: [`2026-12-04 requalification`](agent-runs/2026-12-04_coprepan-core-requalification-metadata.md).
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake
