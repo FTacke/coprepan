@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-04_coprepan-scientific-pipeline-nlp.md](2026-12-04_coprepan-scientific-pipeline-nlp.md) | 2026-12-04 — CO.PRE.PAN scientific pipeline: BODY adoption, CORE access repair, normalisation and NLP with CO.RA.PAN's instrument | PARTIAL | `main` @ `048951a81` | 2026-12-04 14:02 |
 | [2026-11-28_coprepan-qualification-close-and-production-readiness.md](2026-11-28_coprepan-qualification-close-and-production-readiness.md) | 2026-11-28 — CO.PRE.PAN qualification close, contract take-over and production readiness | PARTIAL | `main` @ `6dee099f5` | 2026-11-28 20:23 |
 | [2026-11-28_coprepan-holdout-qualification-and-expert-check.md](2026-11-28_coprepan-holdout-qualification-and-expert-check.md) | 2026-11-28 — CO.PRE.PAN holdout qualification: decisions applied, freeze, acquisition, agent reference, expert check prepared | PARTIAL | `main` @ `9a83a8956` | 2026-11-28 19:24 |
 | [2026-11-28_coprepan-autonomous-qualification-architecture.md](2026-11-28_coprepan-autonomous-qualification-architecture.md) | 2026-11-28 — CO.PRE.PAN autonomous qualification: typed text stock, agent references, BAEA, source maintenance | PARTIAL | `main` @ `0f60246e5` | 2026-11-28 10:59 |
