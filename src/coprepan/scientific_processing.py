@@ -33,6 +33,7 @@ from .canonical import sha256_bytes
 SCOPE_PATH = "config/scientific/processing_scope.json"
 SCOPE_SCHEMA = "coprepan-scientific-processing-scope/v1"
 LEDGER_SCHEMA = "coprepan-scientific-processing/v1"
+TICK_SCHEMA = "coprepan-scientific-processing-tick/v1"
 DONE_ANNOTATED, DONE_NOT_CORE, HELD, FAILED, ESCALATED = "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD_SCIENTIFIC", "FAILED", "ESCALATED"
 HELD_DATE = "HELD_PUBLICATION_DATE"          # outside the quarter of acquisition, unknown or contradictory: kept, not annotated
 TERMINAL = (DONE_ANNOTATED, DONE_NOT_CORE, HELD, HELD_DATE, ESCALATED)
@@ -207,10 +208,25 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
             "escalated": sorted(f for f, row in done.items() if row["state"] == ESCALATED)}
 
 
+def intake_running(runtime: Path) -> str | None:
+    """An intake of the workspace that is not disarmed yet (or whose state cannot be read), or ``None``: acquisition comes first."""
+    for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return f"intake state of {path.parent.name} cannot be read"
+        if not state.get("disarmed"):
+            return f"intake {path.parent.name} is not disarmed"
+    return None
+
+
 def blocked(workspace: core_pipeline.Workspace, scope: Scope, *, now: datetime | None = None) -> str | None:
-    """Why a run may not start now (CO.RA.PAN priority), or ``None``."""
+    """Why a run may not start now (an intake under way, or CO.RA.PAN priority), or ``None``."""
     from . import resource_policy as RP  # noqa: PLC0415
 
+    running = intake_running(workspace.root)
+    if running:
+        return running
     if scope.respect_pause:
         reason = RP.paused(workspace.root)
         if reason:
@@ -303,6 +319,9 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
         wanted = set(only)
         due = [r for r in due if r["fetch_id"] in wanted]
     due = due[: min(limit or scope.max_documents, scope.max_documents)]
+    if not due:                          # nothing to do: no model is loaded for it
+        return {"started": True, "scope_version": scope.version, "processed": 0, "states": {}, "not_found_in_sealed_packs": [],
+                "seconds": 0.0, "backlog_before": planned["backlog"]}
     by_fetch = {r["fetch_id"]: r for r in due}
     store_root.mkdir(parents=True, exist_ok=True)
     store = layer_store.LayerStore(store_root)
@@ -346,6 +365,41 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     return {"started": True, "scope_version": scope.version, "processed": sum(counts.values()), "states": counts,
             "not_found_in_sealed_packs": sorted(by_fetch), "seconds": round(time.perf_counter() - started, 1),
             "backlog_before": planned["backlog"]}
+
+
+def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, annotator=None,
+         now: datetime | None = None) -> dict[str, Any]:
+    """One turn of the operating schedule: at most one bounded regular run, its outcome appended to
+    ``<workspace>/scientific/ticks.jsonl``. ``ESCALATION.json`` beside it exists while a person is needed: a run that failed as a
+    whole, or a document that reached the attempt limit."""
+    directory = ledger_path(workspace).parent
+    outcome: dict[str, Any] = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                               "scope_version": scope.version}
+    try:
+        result = run(workspace, scope, store_root=store_root, regular=True, annotator=annotator, now=now)
+    except ScopeInactive:
+        outcome["state"] = "INACTIVE"
+    except exclusive.WorkspaceBusy:
+        outcome["state"] = "BUSY"
+    except Exception as error:  # noqa: BLE001 -- recorded and escalated, never swallowed
+        outcome.update({"state": "FAILED", "error": f"{type(error).__name__}: {error}"[:500]})
+    else:
+        if not result["started"]:
+            outcome.update({"state": "BLOCKED", "reason": result["reason"]})
+        else:
+            outcome.update({"state": "RAN", "processed": result["processed"], "states": result["states"],
+                            "backlog_before": result["backlog_before"], "seconds": result["seconds"]})
+    escalated = sorted(f for f, row in last_state(ledger_rows(workspace), scope.version).items() if row["state"] == ESCALATED)
+    outcome["escalated"] = len(escalated)
+    outcome["needs_a_person"] = outcome["state"] == "FAILED" or bool(escalated)
+    directory.mkdir(parents=True, exist_ok=True)
+    jsonl.append_row(directory / "ticks.jsonl", TICK_SCHEMA, outcome)
+    flag = directory / "ESCALATION.json"
+    if outcome["needs_a_person"]:
+        flag.write_text(json.dumps({**outcome, "escalated_fetch_ids": escalated}, indent=1) + "\n", encoding="utf-8")
+    elif outcome["state"] == "RAN":
+        flag.unlink(missing_ok=True)
+    return outcome
 
 
 def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held) -> tuple[list[dict[str, Any]], dict[str, int]]:
@@ -437,5 +491,5 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
 
 __all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
-           "exportable", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
+           "intake_running", "tick", "exportable", "export", "ledger_path","ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
            "TERMINAL"]

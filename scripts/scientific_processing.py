@@ -1,18 +1,24 @@
-"""Regular scientific processing of new, safely stored intake (CPD-0053; module ``coprepan.scientific_processing``).
+"""Regular scientific processing of new, safely stored intake (CPD-0053, CPD-0057; module ``coprepan.scientific_processing``).
 
     python scripts/scientific_processing.py status --runtime <workspace>
     python scripts/scientific_processing.py run    --runtime <workspace> --store <layer store> [--limit N]          (regular; refused while INACTIVE)
     python scripts/scientific_processing.py run    --runtime <workspace> --store <layer store> --only <fetch ids file>  (a named run: canary, test)
+    python scripts/scientific_processing.py tick   --runtime <workspace> --store <layer store>                      (one turn of the schedule)
     python scripts/scientific_processing.py export --runtime <workspace> --store <layer store> --out <bundle dir>
+    python scripts/scientific_processing.py schedule register|remove|status [--runtime <workspace> --store <layer store>]
 
-``status`` reads only. ``run`` writes the layer store it is given and the processing ledger ``<workspace>/scientific/processing.jsonl``.
-``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else.
+``status`` reads only. ``run`` and ``tick`` write the layer store they are given and the processing ledger
+``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl`` and keeps ``ESCALATION.json`` there while a
+person is needed. ``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else.
+``schedule register`` creates the hourly Windows task that runs ``tick``; it is refused while the scope is INACTIVE and from a
+linked worktree (the task would die with it).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +26,59 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
 from coprepan import core_pipeline, scientific_processing as SP  # noqa: E402
+
+TASK_NAME = "CoPrepan-ScientificProcessing"
+TICK_MINUTES = 60
+TASK_LIMIT_HOURS = 2
+
+
+def _powershell(command: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", command], capture_output=True, text=True,
+                          stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def schedule_command(runtime: Path, store: Path, *, repository: Path = REPOSITORY, interpreter: str | None = None) -> str:
+    """The PowerShell that registers the task. Pure: it registers nothing."""
+    if interpreter is None:
+        windowless = Path(sys.executable).with_name("pythonw.exe")
+        interpreter = str(windowless if windowless.exists() else sys.executable)
+    script = repository / "scripts" / "scientific_processing.py"
+    return (f"$a = New-ScheduledTaskAction -Execute '{interpreter}' -Argument '\"{script}\" tick --runtime \"{runtime}\" --store \"{store}\"' "
+            f"-WorkingDirectory '{repository}'; "
+            f"$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes {TICK_MINUTES}); "
+            "$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew "
+            f"-ExecutionTimeLimit (New-TimeSpan -Hours {TASK_LIMIT_HOURS}) -Priority 7; "
+            f"Register-ScheduledTask -TaskName '{TASK_NAME}' -Action $a -Trigger $t -Settings $s "
+            "-Description 'CO.PRE.PAN regular scientific processing: one bounded batch per hour (CPD-0057)' -Force | Out-Null")
+
+
+def schedule_refusal(scope: SP.Scope, repository: Path = REPOSITORY) -> str | None:
+    if scope.status != "ACTIVE":
+        return f"{scope.version} is {scope.status}: nothing is scheduled for an inactive scope"
+    if not (repository / ".git").is_dir():
+        return "register from the primary checkout, not from a linked worktree"
+    return None
+
+
+def _schedule(arguments, scope: SP.Scope) -> int:
+    if arguments.action == "status":
+        done = _powershell(f"Get-ScheduledTask -TaskName '{TASK_NAME}' -ErrorAction SilentlyContinue | "
+                           "Get-ScheduledTaskInfo | Select-Object LastRunTime,LastTaskResult,NextRunTime | ConvertTo-Json")
+        print(done.stdout.strip() or json.dumps({"task": "not registered"}))
+        return 0
+    if arguments.action == "remove":
+        done = _powershell(f"if (Get-ScheduledTask -TaskName '{TASK_NAME}' -ErrorAction SilentlyContinue) "
+                           f"{{ Unregister-ScheduledTask -TaskName '{TASK_NAME}' -Confirm:$false }}")
+    else:
+        refusal = schedule_refusal(scope)
+        if refusal or arguments.runtime is None or arguments.store is None:
+            print(json.dumps({"refused": refusal or "register needs --runtime and --store"}))
+            return 2
+        done = _powershell(schedule_command(arguments.runtime.resolve(), arguments.store.resolve()))
+    print(json.dumps({"task": TASK_NAME, "action": arguments.action, "ok": done.returncode == 0,
+                      "message": (done.stderr or done.stdout).strip()[:400]}))
+    return 0 if done.returncode == 0 else 1
 
 
 def main(argv=None) -> int:
@@ -33,13 +92,30 @@ def main(argv=None) -> int:
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--only", type=Path, default=None, help="a file of fetch ids, one per line: a named run outside regular processing")
     p.add_argument("--allow-run", action="append", default=[], help="a run protected by start time whose owner declared it no holdout")
+    p = sub.add_parser("tick")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
     p = sub.add_parser("export")
     p.add_argument("--runtime", type=Path, required=True)
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("schedule")
+    p.add_argument("action", choices=("register", "remove", "status"))
+    p.add_argument("--runtime", type=Path, default=None)
+    p.add_argument("--store", type=Path, default=None)
     arguments = parser.parse_args(argv)
-    workspace = core_pipeline.Workspace(arguments.runtime)
     scope = SP.load_scope()
+    if arguments.command == "schedule":
+        return _schedule(arguments, scope)
+    workspace = core_pipeline.Workspace(arguments.runtime)
+    if arguments.command == "tick":
+        if sys.stdout is None or sys.stderr is None:          # the windowless interpreter of the task: keep what libraries print
+            log = workspace.root / "scientific" / "tick.log"
+            log.parent.mkdir(parents=True, exist_ok=True)
+            sys.stdout = sys.stderr = log.open("a", encoding="utf-8")
+        outcome = SP.tick(workspace, scope, store_root=arguments.store)
+        print(json.dumps(outcome))
+        return 3 if outcome["needs_a_person"] else 0
     if arguments.command == "export":
         print(json.dumps(SP.export(workspace, scope, store_root=arguments.store, out_dir=arguments.out), indent=1))
         return 0
