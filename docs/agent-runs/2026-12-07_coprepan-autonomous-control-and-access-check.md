@@ -11,10 +11,12 @@ authorised access check.
 
 ```text
 run_started_at:      2026-12-07T14:57:01+01:00
-run_ended_at:        @@ENDED@@
+run_ended_at:        2026-12-07T15:55:27+01:00
 timezone:            Europe/Berlin
-wall_clock_seconds:  @@SECONDS@@
+wall_clock_seconds:  3506
 ```
+
+`run_ended_at` is the last clock reading before the report was closed; publication and clean-up followed.
 
 | Field | Value |
 |---|---|
@@ -181,7 +183,19 @@ release under revision 3. Nothing was changed in CO.RA.PAN or `panhispanic_studi
 
 ## 10. Tests and git
 
-@@TESTS@@
+- Full suite on the merged commit `a239415` (this branch with Session_D's wave plan, `origin/main` = `f23b28b`): **2419 passed, 15
+  skipped, 0 failed** (639 s). The skips are the uninstalled candidate extractors, a symbolic-link privilege and applied
+  registration proposals. Before that, on the arming commit: 2406 passed, 15 skipped, 0 failed.
+- New tests: `test_autonomous_control.py`, `test_access_check.py`, `test_content_quality_6.py`, three in
+  `test_scientific_processing.py`.
+- Not run: the legacy test suite (forbidden); no test reached the network.
+- Outside git, kept: the control inputs, answers and keys (`<runtime>/review/control_2026-12-07/`), the access check's page
+  copies, screenshots, URLs and request log (`<runtime>/work/session_e_access_check_2026-12-07/`), the processing test
+  (`<runtime>/work/session_e_processing_2026-12-07/`).
+- Closing states, in the order they are carried out after this line was written: changes committed on
+  `phase4/qualification-close`; `main` advanced to it by fast-forward and pushed; this report published on `main` with
+  `publish_run_report.py` and pushed; both worktrees closed with `worktree_closure.py remove` as the last act. The branch is
+  kept. Where a later line records a step differently, the later line is the fact.
 
 ## 11. Open for the operator
 
