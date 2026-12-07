@@ -1,0 +1,3271 @@
+{
+ "schema": "coprepan-core-requalification-result/v1",
+ "reference_state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+ "rows": [
+  {
+   "case_id": "R002",
+   "outlet_id": "ar_clarin",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 376,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R001",
+   "outlet_id": "ar_clarin",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 796,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R003",
+   "outlet_id": "ar_el_tribuno",
+   "country_id": "ar",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 441,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R004",
+   "outlet_id": "ar_el_tribuno",
+   "country_id": "ar",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1111,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "paywall_or_truncated",
+    "mostly_structured"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R005",
+   "outlet_id": "ar_infobae",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 422,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R006",
+   "outlet_id": "ar_infobae",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 638,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R007",
+   "outlet_id": "ar_la_nacion",
+   "country_id": "ar",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 382,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "mostly_structured"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R008",
+   "outlet_id": "ar_la_nacion",
+   "country_id": "ar",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "live_coverage",
+    "incomplete_against_stated_body",
+    "paid_teaser"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 784,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "list_or_service",
+    "live_or_updates",
+    "mostly_structured"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R009",
+   "outlet_id": "ar_perfil",
+   "country_id": "ar",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K3_unsure_stays_out",
+   "body_words": 581,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.0
+  },
+  {
+   "case_id": "R010",
+   "outlet_id": "ar_perfil",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 999,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.0
+  },
+  {
+   "case_id": "R012",
+   "outlet_id": "ar_rio_negro",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 293,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R011",
+   "outlet_id": "ar_rio_negro",
+   "country_id": "ar",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 364,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R013",
+   "outlet_id": "bo_el_deber",
+   "country_id": "bo",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 397,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R014",
+   "outlet_id": "bo_el_deber",
+   "country_id": "bo",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1216,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R016",
+   "outlet_id": "bo_opinion",
+   "country_id": "bo",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 360,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R015",
+   "outlet_id": "bo_opinion",
+   "country_id": "bo",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 555,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R017",
+   "outlet_id": "cl_cooperativa",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 323,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R018",
+   "outlet_id": "cl_cooperativa",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 302,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R020",
+   "outlet_id": "cl_la_discusion",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 541,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R019",
+   "outlet_id": "cl_la_discusion",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 204,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R022",
+   "outlet_id": "cl_la_tercera",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 676,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R021",
+   "outlet_id": "cl_la_tercera",
+   "country_id": "cl",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 301,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R023",
+   "outlet_id": "co_diario_del_huila",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 826,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R024",
+   "outlet_id": "co_diario_del_huila",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1323,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R025",
+   "outlet_id": "co_el_espectador",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 473,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R026",
+   "outlet_id": "co_el_espectador",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 382,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R028",
+   "outlet_id": "co_el_nuevo_siglo",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 317,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R027",
+   "outlet_id": "co_el_nuevo_siglo",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 338,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R029",
+   "outlet_id": "co_elcolombiano",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1169,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R030",
+   "outlet_id": "co_elcolombiano",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 933,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R031",
+   "outlet_id": "co_elpais",
+   "country_id": "co",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 117,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R032",
+   "outlet_id": "co_elpais",
+   "country_id": "co",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 398,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R034",
+   "outlet_id": "co_semana",
+   "country_id": "co",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K3_unsure_stays_out",
+   "body_words": 333,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R033",
+   "outlet_id": "co_semana",
+   "country_id": "co",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 192,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "list_or_service",
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R036",
+   "outlet_id": "cr_diario_extra",
+   "country_id": "cr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 328,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R035",
+   "outlet_id": "cr_diario_extra",
+   "country_id": "cr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 406,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R038",
+   "outlet_id": "cr_la_nacion",
+   "country_id": "cr",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 1239,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R037",
+   "outlet_id": "cr_la_nacion",
+   "country_id": "cr",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 289,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R039",
+   "outlet_id": "cu_14ymedio",
+   "country_id": "cu",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 571,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R040",
+   "outlet_id": "cu_14ymedio",
+   "country_id": "cu",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 300,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R042",
+   "outlet_id": "cu_havanatimes",
+   "country_id": "cu",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 2007,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R041",
+   "outlet_id": "cu_havanatimes",
+   "country_id": "cu",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 813,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R044",
+   "outlet_id": "cu_trabajadores",
+   "country_id": "cu",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 47,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "mostly_structured",
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.0
+  },
+  {
+   "case_id": "R043",
+   "outlet_id": "cu_trabajadores",
+   "country_id": "cu",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1040,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.0
+  },
+  {
+   "case_id": "R045",
+   "outlet_id": "do_diario_libre",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 442,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R046",
+   "outlet_id": "do_diario_libre",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 849,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R048",
+   "outlet_id": "do_el_nacional",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 188,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R047",
+   "outlet_id": "do_el_nacional",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 512,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R049",
+   "outlet_id": "do_hoy",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 341,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R050",
+   "outlet_id": "do_hoy",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 237,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R052",
+   "outlet_id": "do_listin_diario",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 174,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R051",
+   "outlet_id": "do_listin_diario",
+   "country_id": "do",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 849,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R054",
+   "outlet_id": "ec_el_mercurio",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 304,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R053",
+   "outlet_id": "ec_el_mercurio",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 232,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R055",
+   "outlet_id": "ec_el_universo",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "not_running_prose"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 274,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 1.0,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R057",
+   "outlet_id": "ec_la_republica_ec",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 350,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R056",
+   "outlet_id": "ec_la_republica_ec",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 286,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R058",
+   "outlet_id": "ec_primicias",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 255,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R059",
+   "outlet_id": "ec_primicias",
+   "country_id": "ec",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 362,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R060",
+   "outlet_id": "es_abc",
+   "country_id": "es",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 671,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R061",
+   "outlet_id": "es_abc",
+   "country_id": "es",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 410,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R063",
+   "outlet_id": "es_el_correo",
+   "country_id": "es",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 684,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R062",
+   "outlet_id": "es_el_correo",
+   "country_id": "es",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K2_corrected_withheld",
+   "body_words": 695,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R065",
+   "outlet_id": "es_el_mundo",
+   "country_id": "es",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K5_correct_accept_withheld",
+   "body_words": 547,
+   "declared_not_free": true,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R064",
+   "outlet_id": "es_el_mundo",
+   "country_id": "es",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K7_unchanged_reject",
+   "body_words": 131,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R067",
+   "outlet_id": "es_eldiario_es",
+   "country_id": "es",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K5_correct_accept_withheld",
+   "body_words": 710,
+   "declared_not_free": true,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R066",
+   "outlet_id": "es_eldiario_es",
+   "country_id": "es",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K5_correct_accept_withheld",
+   "body_words": 810,
+   "declared_not_free": true,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R069",
+   "outlet_id": "es_la_vanguardia",
+   "country_id": "es",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1021,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R068",
+   "outlet_id": "es_la_vanguardia",
+   "country_id": "es",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 297,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R071",
+   "outlet_id": "gt_elsiglo",
+   "country_id": "gt",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 445,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "not_editorial",
+    "sponsored"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R070",
+   "outlet_id": "gt_elsiglo",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 816,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R072",
+   "outlet_id": "gt_emisoras_unidas",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 579,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R073",
+   "outlet_id": "gt_emisoras_unidas",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 327,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R075",
+   "outlet_id": "gt_lahora",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 369,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R074",
+   "outlet_id": "gt_lahora",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 211,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R077",
+   "outlet_id": "gt_prensa_libre",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1397,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R076",
+   "outlet_id": "gt_prensa_libre",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 516,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R079",
+   "outlet_id": "gt_publinews",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 162,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R078",
+   "outlet_id": "gt_publinews",
+   "country_id": "gt",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 269,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R080",
+   "outlet_id": "hn_contracorriente",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1092,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R081",
+   "outlet_id": "hn_contracorriente",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 2764,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R083",
+   "outlet_id": "hn_criterio",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 532,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R082",
+   "outlet_id": "hn_criterio",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 2089,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R085",
+   "outlet_id": "hn_el_heraldo",
+   "country_id": "hn",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 6,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "not_an_article"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R084",
+   "outlet_id": "hn_el_heraldo",
+   "country_id": "hn",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 29,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "not_an_article"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R086",
+   "outlet_id": "hn_hondudiario",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 625,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R087",
+   "outlet_id": "hn_hondudiario",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 273,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R089",
+   "outlet_id": "hn_radio_progreso",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 844,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R088",
+   "outlet_id": "hn_radio_progreso",
+   "country_id": "hn",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 413,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R090",
+   "outlet_id": "mx_el_universal",
+   "country_id": "mx",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 571,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R091",
+   "outlet_id": "mx_el_universal",
+   "country_id": "mx",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 568,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R093",
+   "outlet_id": "ni_confidencial",
+   "country_id": "ni",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 73,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "not_an_article",
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R092",
+   "outlet_id": "ni_confidencial",
+   "country_id": "ni",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 522,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R095",
+   "outlet_id": "ni_despacho_505",
+   "country_id": "ni",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1008,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R094",
+   "outlet_id": "ni_despacho_505",
+   "country_id": "ni",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 374,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R096",
+   "outlet_id": "ni_nicaragua_investiga",
+   "country_id": "ni",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 642,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R097",
+   "outlet_id": "ni_nicaragua_investiga",
+   "country_id": "ni",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 291,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R098",
+   "outlet_id": "pa_critica",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 244,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R099",
+   "outlet_id": "pa_critica",
+   "country_id": "pa",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 101,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R101",
+   "outlet_id": "pa_diaadia",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 200,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R100",
+   "outlet_id": "pa_diaadia",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 290,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R102",
+   "outlet_id": "pa_el_siglo",
+   "country_id": "pa",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 109,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  },
+  {
+   "case_id": "R103",
+   "outlet_id": "pa_el_siglo",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 181,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  },
+  {
+   "case_id": "R105",
+   "outlet_id": "pa_la_prensa",
+   "country_id": "pa",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K3_unsure_stays_out",
+   "body_words": 907,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R104",
+   "outlet_id": "pa_la_prensa",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 610,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R106",
+   "outlet_id": "pa_metro_libre",
+   "country_id": "pa",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 12,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "not_an_article"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R107",
+   "outlet_id": "pa_metro_libre",
+   "country_id": "pa",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short",
+    "not_running_prose"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 2,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "not_an_article"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R108",
+   "outlet_id": "pa_midiario",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 174,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R109",
+   "outlet_id": "pa_midiario",
+   "country_id": "pa",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 209,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R110",
+   "outlet_id": "pe_diario_los_andes",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 457,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R111",
+   "outlet_id": "pe_diario_los_andes",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 572,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R113",
+   "outlet_id": "pe_diario_uno",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 443,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R112",
+   "outlet_id": "pe_diario_uno",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 286,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R115",
+   "outlet_id": "pe_diariocorreo",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 750,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R114",
+   "outlet_id": "pe_diariocorreo",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 775,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R116",
+   "outlet_id": "pe_el_buho",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1036,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R117",
+   "outlet_id": "pe_el_buho",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 290,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R118",
+   "outlet_id": "pe_elperuano",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 161,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R119",
+   "outlet_id": "pe_elperuano",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 607,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R120",
+   "outlet_id": "pe_la_republica",
+   "country_id": "pe",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 77,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "mostly_structured",
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R121",
+   "outlet_id": "pe_la_republica",
+   "country_id": "pe",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 424,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R123",
+   "outlet_id": "pr_el_nuevo_dia",
+   "country_id": "pr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 494,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R122",
+   "outlet_id": "pr_el_nuevo_dia",
+   "country_id": "pr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 347,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R124",
+   "outlet_id": "pr_metro_puerto_rico",
+   "country_id": "pr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 675,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R125",
+   "outlet_id": "pr_metro_puerto_rico",
+   "country_id": "pr",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short",
+    "index_page"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 16,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "list_or_service",
+    "not_an_article"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R126",
+   "outlet_id": "pr_noticel",
+   "country_id": "pr",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 127,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  },
+  {
+   "case_id": "R127",
+   "outlet_id": "pr_noticel",
+   "country_id": "pr",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 505,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  },
+  {
+   "case_id": "R128",
+   "outlet_id": "py_abc_color",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 257,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R129",
+   "outlet_id": "py_abc_color",
+   "country_id": "py",
+   "reference": "no",
+   "core_4": "REJECT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "too_short"
+   ],
+   "unsure_5": [],
+   "class": "K7_unchanged_reject",
+   "body_words": 60,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "too_short"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R131",
+   "outlet_id": "py_la_nacion",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 270,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R130",
+   "outlet_id": "py_la_nacion",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 300,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R133",
+   "outlet_id": "py_noticias_cde",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 353,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R132",
+   "outlet_id": "py_noticias_cde",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 323,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R134",
+   "outlet_id": "py_ultima_hora",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 783,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R135",
+   "outlet_id": "py_ultima_hora",
+   "country_id": "py",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 538,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R136",
+   "outlet_id": "sv_diario_co_latino",
+   "country_id": "sv",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 715,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R137",
+   "outlet_id": "sv_diario_co_latino",
+   "country_id": "sv",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 1074,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R138",
+   "outlet_id": "sv_el_diario_de_hoy",
+   "country_id": "sv",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 212,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R139",
+   "outlet_id": "sv_el_diario_de_hoy",
+   "country_id": "sv",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 725,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R140",
+   "outlet_id": "uy_el_observador",
+   "country_id": "uy",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "paid_teaser"
+   ],
+   "unsure_5": [],
+   "class": "K3_unsure_stays_out",
+   "body_words": 817,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R141",
+   "outlet_id": "uy_el_observador",
+   "country_id": "uy",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "REJECT",
+   "reasons_5": [
+    "paid_teaser"
+   ],
+   "unsure_5": [],
+   "class": "K3_unsure_stays_out",
+   "body_words": 394,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R142",
+   "outlet_id": "uy_el_pais",
+   "country_id": "uy",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 731,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R143",
+   "outlet_id": "uy_el_pais",
+   "country_id": "uy",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 710,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R145",
+   "outlet_id": "uy_ladiaria",
+   "country_id": "uy",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K3_unsure_stays_out",
+   "body_words": 2577,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R144",
+   "outlet_id": "uy_ladiaria",
+   "country_id": "uy",
+   "reference": "unsure",
+   "core_4": "ACCEPT",
+   "core_5": "UNSURE",
+   "reasons_5": [],
+   "unsure_5": [
+    "access_unclear"
+   ],
+   "class": "K3_unsure_stays_out",
+   "body_words": 1007,
+   "declared_not_free": true,
+   "reference_reasons": [
+    "other",
+    "paywall_or_truncated"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R146",
+   "outlet_id": "uy_montevideo_portal",
+   "country_id": "uy",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 465,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 1.0,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R148",
+   "outlet_id": "ve_correo_del_caroni",
+   "country_id": "ve",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 305,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "not_an_article",
+    "not_editorial",
+    "sponsored"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R147",
+   "outlet_id": "ve_correo_del_caroni",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 470,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R150",
+   "outlet_id": "ve_el_nacional",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 518,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R149",
+   "outlet_id": "ve_el_nacional",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 243,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R152",
+   "outlet_id": "ve_eldiario",
+   "country_id": "ve",
+   "reference": "no",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 419,
+   "declared_not_free": false,
+   "reference_reasons": [
+    "sponsored"
+   ],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R151",
+   "outlet_id": "ve_eldiario",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 456,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 3.0
+  },
+  {
+   "case_id": "R153",
+   "outlet_id": "ve_ultimas_noticias",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 507,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  },
+  {
+   "case_id": "R154",
+   "outlet_id": "ve_ultimas_noticias",
+   "country_id": "ve",
+   "reference": "yes",
+   "core_4": "ACCEPT",
+   "core_5": "ACCEPT",
+   "reasons_5": [],
+   "unsure_5": [],
+   "class": "K6_unchanged_accept",
+   "body_words": 276,
+   "declared_not_free": false,
+   "reference_reasons": [],
+   "weight_outlets": 0.5,
+   "weight_documents": 2.5
+  }
+ ],
+ "cases": 154,
+ "classes": {
+  "K2_corrected_withheld": 7,
+  "K3_unsure_stays_out": 7,
+  "K5_correct_accept_withheld": 3,
+  "K6_unchanged_accept": 121,
+  "K7_unchanged_reject": 16
+ },
+ "false_accept_share_among_accepted": {
+  "content-quality/4": 0.0797,
+  "content-quality/5": 0.0331
+ },
+ "frozen_rule": {
+  "corrections": 14,
+  "harms": 0,
+  "withheld": 3
+ },
+ "precised_rule": {
+  "corrections_K1_K2": 7,
+  "harms_K4": 0,
+  "cost_K5": 3,
+  "K3_not_counted": 7
+ },
+ "body_population": {
+  "reference_yes_body_words": 66337,
+  "in_positive_core_4": 66063,
+  "in_positive_core_5": 63996,
+  "share_kept_by_5": 0.9687
+ },
+ "outlets_losing_all_positive_core": [
+  "co_semana",
+  "cr_la_nacion",
+  "es_abc",
+  "es_el_correo",
+  "es_el_mundo",
+  "es_eldiario_es",
+  "uy_el_observador",
+  "uy_ladiaria"
+ ],
+ "countries_losing_all_positive_core": [],
+ "by_outlet": {
+  "ar_clarin": {
+   "K6_unchanged_accept": 2
+  },
+  "ar_el_tribuno": {
+   "K6_unchanged_accept": 2
+  },
+  "ar_infobae": {
+   "K6_unchanged_accept": 2
+  },
+  "ar_la_nacion": {
+   "K6_unchanged_accept": 1,
+   "K7_unchanged_reject": 1
+  },
+  "ar_perfil": {
+   "K3_unsure_stays_out": 1,
+   "K6_unchanged_accept": 1
+  },
+  "ar_rio_negro": {
+   "K6_unchanged_accept": 2
+  },
+  "bo_el_deber": {
+   "K6_unchanged_accept": 2
+  },
+  "bo_opinion": {
+   "K6_unchanged_accept": 2
+  },
+  "cl_cooperativa": {
+   "K6_unchanged_accept": 2
+  },
+  "cl_la_discusion": {
+   "K6_unchanged_accept": 2
+  },
+  "cl_la_tercera": {
+   "K6_unchanged_accept": 2
+  },
+  "co_diario_del_huila": {
+   "K6_unchanged_accept": 2
+  },
+  "co_el_espectador": {
+   "K6_unchanged_accept": 2
+  },
+  "co_el_nuevo_siglo": {
+   "K6_unchanged_accept": 2
+  },
+  "co_elcolombiano": {
+   "K6_unchanged_accept": 2
+  },
+  "co_elpais": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "co_semana": {
+   "K3_unsure_stays_out": 1,
+   "K2_corrected_withheld": 1
+  },
+  "cr_diario_extra": {
+   "K6_unchanged_accept": 2
+  },
+  "cr_la_nacion": {
+   "K2_corrected_withheld": 2
+  },
+  "cu_14ymedio": {
+   "K6_unchanged_accept": 2
+  },
+  "cu_havanatimes": {
+   "K6_unchanged_accept": 2
+  },
+  "cu_trabajadores": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "do_diario_libre": {
+   "K6_unchanged_accept": 2
+  },
+  "do_el_nacional": {
+   "K6_unchanged_accept": 2
+  },
+  "do_hoy": {
+   "K6_unchanged_accept": 2
+  },
+  "do_listin_diario": {
+   "K6_unchanged_accept": 2
+  },
+  "ec_el_mercurio": {
+   "K6_unchanged_accept": 2
+  },
+  "ec_el_universo": {
+   "K7_unchanged_reject": 1
+  },
+  "ec_la_republica_ec": {
+   "K6_unchanged_accept": 2
+  },
+  "ec_primicias": {
+   "K6_unchanged_accept": 2
+  },
+  "es_abc": {
+   "K2_corrected_withheld": 2
+  },
+  "es_el_correo": {
+   "K2_corrected_withheld": 2
+  },
+  "es_el_mundo": {
+   "K5_correct_accept_withheld": 1,
+   "K7_unchanged_reject": 1
+  },
+  "es_eldiario_es": {
+   "K5_correct_accept_withheld": 2
+  },
+  "es_la_vanguardia": {
+   "K6_unchanged_accept": 2
+  },
+  "gt_elsiglo": {
+   "K6_unchanged_accept": 2
+  },
+  "gt_emisoras_unidas": {
+   "K6_unchanged_accept": 2
+  },
+  "gt_lahora": {
+   "K6_unchanged_accept": 2
+  },
+  "gt_prensa_libre": {
+   "K6_unchanged_accept": 2
+  },
+  "gt_publinews": {
+   "K6_unchanged_accept": 2
+  },
+  "hn_contracorriente": {
+   "K6_unchanged_accept": 2
+  },
+  "hn_criterio": {
+   "K6_unchanged_accept": 2
+  },
+  "hn_el_heraldo": {
+   "K7_unchanged_reject": 2
+  },
+  "hn_hondudiario": {
+   "K6_unchanged_accept": 2
+  },
+  "hn_radio_progreso": {
+   "K6_unchanged_accept": 2
+  },
+  "mx_el_universal": {
+   "K6_unchanged_accept": 2
+  },
+  "ni_confidencial": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "ni_despacho_505": {
+   "K6_unchanged_accept": 2
+  },
+  "ni_nicaragua_investiga": {
+   "K6_unchanged_accept": 2
+  },
+  "pa_critica": {
+   "K6_unchanged_accept": 1,
+   "K7_unchanged_reject": 1
+  },
+  "pa_diaadia": {
+   "K6_unchanged_accept": 2
+  },
+  "pa_el_siglo": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "pa_la_prensa": {
+   "K3_unsure_stays_out": 1,
+   "K6_unchanged_accept": 1
+  },
+  "pa_metro_libre": {
+   "K7_unchanged_reject": 2
+  },
+  "pa_midiario": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_diario_los_andes": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_diario_uno": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_diariocorreo": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_el_buho": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_elperuano": {
+   "K6_unchanged_accept": 2
+  },
+  "pe_la_republica": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "pr_el_nuevo_dia": {
+   "K6_unchanged_accept": 2
+  },
+  "pr_metro_puerto_rico": {
+   "K6_unchanged_accept": 1,
+   "K7_unchanged_reject": 1
+  },
+  "pr_noticel": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 1
+  },
+  "py_abc_color": {
+   "K6_unchanged_accept": 1,
+   "K7_unchanged_reject": 1
+  },
+  "py_la_nacion": {
+   "K6_unchanged_accept": 2
+  },
+  "py_noticias_cde": {
+   "K6_unchanged_accept": 2
+  },
+  "py_ultima_hora": {
+   "K6_unchanged_accept": 2
+  },
+  "sv_diario_co_latino": {
+   "K6_unchanged_accept": 2
+  },
+  "sv_el_diario_de_hoy": {
+   "K6_unchanged_accept": 2
+  },
+  "uy_el_observador": {
+   "K3_unsure_stays_out": 2
+  },
+  "uy_el_pais": {
+   "K6_unchanged_accept": 2
+  },
+  "uy_ladiaria": {
+   "K3_unsure_stays_out": 2
+  },
+  "uy_montevideo_portal": {
+   "K6_unchanged_accept": 1
+  },
+  "ve_correo_del_caroni": {
+   "K6_unchanged_accept": 2
+  },
+  "ve_el_nacional": {
+   "K6_unchanged_accept": 2
+  },
+  "ve_eldiario": {
+   "K6_unchanged_accept": 2
+  },
+  "ve_ultimas_noticias": {
+   "K6_unchanged_accept": 2
+  }
+ },
+ "by_country": {
+  "ar": {
+   "K6_unchanged_accept": 10,
+   "K7_unchanged_reject": 1,
+   "K3_unsure_stays_out": 1
+  },
+  "bo": {
+   "K6_unchanged_accept": 4
+  },
+  "cl": {
+   "K6_unchanged_accept": 6
+  },
+  "co": {
+   "K6_unchanged_accept": 9,
+   "K7_unchanged_reject": 1,
+   "K3_unsure_stays_out": 1,
+   "K2_corrected_withheld": 1
+  },
+  "cr": {
+   "K6_unchanged_accept": 2,
+   "K2_corrected_withheld": 2
+  },
+  "cu": {
+   "K6_unchanged_accept": 5,
+   "K7_unchanged_reject": 1
+  },
+  "do": {
+   "K6_unchanged_accept": 8
+  },
+  "ec": {
+   "K6_unchanged_accept": 6,
+   "K7_unchanged_reject": 1
+  },
+  "es": {
+   "K2_corrected_withheld": 4,
+   "K5_correct_accept_withheld": 3,
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 2
+  },
+  "gt": {
+   "K6_unchanged_accept": 10
+  },
+  "hn": {
+   "K6_unchanged_accept": 8,
+   "K7_unchanged_reject": 2
+  },
+  "mx": {
+   "K6_unchanged_accept": 2
+  },
+  "ni": {
+   "K7_unchanged_reject": 1,
+   "K6_unchanged_accept": 5
+  },
+  "pa": {
+   "K6_unchanged_accept": 7,
+   "K7_unchanged_reject": 4,
+   "K3_unsure_stays_out": 1
+  },
+  "pe": {
+   "K6_unchanged_accept": 11,
+   "K7_unchanged_reject": 1
+  },
+  "pr": {
+   "K6_unchanged_accept": 4,
+   "K7_unchanged_reject": 2
+  },
+  "py": {
+   "K6_unchanged_accept": 7,
+   "K7_unchanged_reject": 1
+  },
+  "sv": {
+   "K6_unchanged_accept": 4
+  },
+  "uy": {
+   "K3_unsure_stays_out": 4,
+   "K6_unchanged_accept": 3
+  },
+  "ve": {
+   "K6_unchanged_accept": 8
+  }
+ },
+ "new_harm_reasons": [],
+ "systematic_harm_reasons": [],
+ "recommendation": "corrections exceed harms and no new harm class: /5 may be recommended -- the K5 cost is for the operator to weigh",
+ "estimates": {
+  "outlet_equal": {
+   "Q1_false_accept_share_4": {
+    "estimate": 0.079137,
+    "se": 0.015942,
+    "interval": [
+     0.0479,
+     0.1104
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q1_false_accept_share_5": {
+    "estimate": 0.032787,
+    "se": 0.016285,
+    "interval": [
+     0.0009,
+     0.0647
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q1_difference_5_minus_4": {
+    "estimate": -0.04635,
+    "first": 0.032787,
+    "second": 0.079137,
+    "se": 0.007599,
+    "interval": [
+     -0.0612,
+     -0.0315
+    ],
+    "df": 76,
+    "n": 154
+   },
+   "Q2_new_false_rejects_among_yes": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q3_yes_made_unsure": {
+    "estimate": 0.024793,
+    "se": 0.008096,
+    "interval": [
+     0.0089,
+     0.0407
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "yes_admitted_4": {
+    "estimate": 0.983471,
+    "se": 0.000529,
+    "interval": [
+     0.9824,
+     0.9845
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "yes_admitted_5": {
+    "estimate": 0.958678,
+    "se": 0.008025,
+    "interval": [
+     0.9429,
+     0.9744
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q6_body_words_of_yes_kept_by_5": {
+    "estimate": 0.96893,
+    "se": 0.008333,
+    "interval": [
+     0.9526,
+     0.9853
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   }
+  },
+  "document_weighted": {
+   "Q1_false_accept_share_4": {
+    "estimate": 0.080685,
+    "se": 0.016241,
+    "interval": [
+     0.0489,
+     0.1125
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q1_false_accept_share_5": {
+    "estimate": 0.033426,
+    "se": 0.016597,
+    "interval": [
+     0.0009,
+     0.066
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q1_difference_5_minus_4": {
+    "estimate": -0.047258,
+    "first": 0.033426,
+    "second": 0.080685,
+    "se": 0.007742,
+    "interval": [
+     -0.0624,
+     -0.0321
+    ],
+    "df": 76,
+    "n": 154
+   },
+   "Q2_new_false_rejects_among_yes": {
+    "estimate": 0.0,
+    "se": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q3_yes_made_unsure": {
+    "estimate": 0.025496,
+    "se": 0.008317,
+    "interval": [
+     0.0092,
+     0.0418
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "yes_admitted_4": {
+    "estimate": 0.991501,
+    "se": 0.000263,
+    "interval": [
+     0.991,
+     0.992
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "yes_admitted_5": {
+    "estimate": 0.966006,
+    "se": 0.008272,
+    "interval": [
+     0.9498,
+     0.9822
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   },
+   "Q6_body_words_of_yes_kept_by_5": {
+    "estimate": 0.968268,
+    "se": 0.008498,
+    "interval": [
+     0.9516,
+     0.9849
+    ],
+    "n": 154,
+    "clusters": 154,
+    "strata": 78,
+    "df": 76,
+    "singleton_strata": [
+     "ec_el_universo",
+     "uy_montevideo_portal"
+    ]
+   }
+  },
+  "Q4_reference_no_for_access": {
+   "cases": 6,
+   "accepted_4": 6,
+   "not_accepted_5": 6
+  },
+  "Q5_declared_not_free": {
+   "reference_no/5_REJECT": 2,
+   "reference_unsure/5_UNSURE": 5,
+   "reference_no/5_UNSURE": 7,
+   "reference_yes/5_UNSURE": 3,
+   "reference_unsure/5_REJECT": 2
+  }
+ }
+}
