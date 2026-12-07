@@ -1,0 +1,19 @@
+{
+ "schema": "coprepan-qualification-freeze/v1",
+ "of": "second control of the page-level declared metadata and the open text-reuse classes (CPD-0058)",
+ "frozen_on": "2026-12-07",
+ "before": "the first request of intake in3-20261208-24h",
+ "sha256_lf": {
+  "docs/intake/validation/METADATA2_AND_REUSE_DESIGN_2026-12-07.md": "6a58410822f832662781e09c41751e393c8cdea326d07e22abc0e1eb264586dc",
+  "docs/intake/validation/AGENT_ANNOTATOR_METADATA_2.md": "ba53a24713b1bd4101e5bf77232ac112fb54a1c3defa5d730bd599198a90fd2d",
+  "docs/intake/validation/AGENT_ANNOTATOR_REUSE_1.md": "70abb6dcbdf3bbd0b5f1e01bb97f27db1e4787e23ef00ee51ed6b1bac0f04912",
+  "docs/intake/validation/AUTONOMOUS_REFERENCE_CONTROL_1.md": "538589e0b9ec39039428a2bf5db8ed08dc1616c96e38418ae884441573eff2a4",
+  "scripts/m2_declared_check.py": "8d94b491709330633a40d2bd4e183b2cbfa732615154b412128ff2d4247f327d",
+  "src/coprepan/publisher_metadata.py": "009e89483a00b1e7dd816c1572a297e795b73dfeda6cba86b5da6996ebf6fda7",
+  "src/coprepan/provenance.py": "163e9809f021c3cfcba25ea8979de55d943ceba03e5b542b3a11843059578015",
+  "src/coprepan/editorial_metadata.py": "eccc1affae086112dac01ee4c96c004e490e4c638a9adc654c3300c352627d6c",
+  "src/coprepan/text_reuse.py": "99527ce8f35cf5178f797e4834b52a3e8a0c13f383acefb1c547c8785e1d47af",
+  "config/taxonomy/section-map_2.json": "95cdae5915c9eb71e3a8bafbd2df6013398cbb977ea84ddfa915ad768fdbe382",
+  "config/validation/document_reservations.json": "76e19c1349eaf11c76cd831c57eb45e35e90a26199f7c981b7dc72fc092d7cf9"
+ }
+}
