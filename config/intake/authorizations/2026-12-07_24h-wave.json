@@ -1,0 +1,55 @@
+{
+  "authorization_id": "DIA-2026-12-07-1",
+  "conditions": [
+    "one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off",
+    "the start on a weekday from 2026-12-08 to 2026-12-10, as a rule at 08:00 Europe/Berlin; one contiguous intake of at most 24 hours of active acquisition",
+    "at most the 77 outlets of the plan; cl_the_clinic excluded; no new outlet or registration; every access hold in force at the start and any arising during the run is kept",
+    "at most 8,000 transport requests in total; at most 900 requests per outlet and 1,000 per origin; at most 30 item requests per outlet and hour; one request at a time; at least 10 seconds per origin or a stricter crawl delay (plan: item ceilings 720 per outlet and 800 per origin, which with the polls and robots stay under the authorised request ceilings; checked in the evidence)",
+    "no way around an access control, robots rule, publisher requirement or hold",
+    "preservation as implemented (CPD-0051): direct while the share gate is open; during CO.RA.PAN's quiet windows or a held share the packs go to the verified spool on D: and are drained afterwards, throttled under a slow-but-usable share; PAUSE_IO, a degraded or recovering share and the capacity bounds hold",
+    "no further publisher request after the authorised acquisition ends; local finalisation, promotion, backup and verification afterwards are permitted",
+    "a hard blocker or a measurable impairment of CO.RA.PAN pauses or ends the intake safely",
+    "the switch is disabled again when it ends, whatever its outcome"
+  ],
+  "intake": {
+    "ceilings": {
+      "duration_seconds": 86400,
+      "item_requests_per_origin": 800,
+      "item_requests_per_outlet": 720,
+      "item_requests_per_outlet_hour": 30,
+      "total_requests": 8000
+    },
+    "excluded_outlets": [
+      "cl_the_clinic"
+    ],
+    "intake_id": "in3-20261208-24h",
+    "plan": "config/intake/plans/in3-20261208-24h.json",
+    "plan_sha256": "ed7f797ff43e44489d456e42686a927569f8276f77646068c50554a706c04b23"
+  },
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-07",
+  "issued_to": "Claude Code (commissioned agent, Session_D)",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "schema": "coprepan-intake-authorization/v1",
+  "source": {
+    "clauses": [
+      "Der Operator autorisiert eine einmalige 24-Stunden-Welle gemäß der vorbereiteten Planung.",
+      "Gültigkeit: 07.12.2026 bis einschließlich 11.12.2026, 23:59 Uhr Europe/Berlin.",
+      "Start an einem geeigneten Werktag zwischen dem 08.12. und 10.12., grundsätzlich um 08:00 Uhr.",
+      "Ein zusammenhängender Intake von höchstens 24 Stunden aktiver Acquisition.",
+      "Höchstens die 77 bereits vorgesehenen und aktuell zulässigen Outlets des vorbereiteten Plans.",
+      "cl_the_clinic bleibt ausgeschlossen. Neu hinzugekommene Holds sind verbindlich.",
+      "Höchstens 8.000 Transport-Requests insgesamt. Höchstens 900 Requests je Outlet und 1.000 je Origin. Höchstens 30 Item-Requests je Outlet und Stunde.",
+      "Ein Request gleichzeitig. Mindestens 10 Sekunden je Origin beziehungsweise strengere geltende Crawl-delays.",
+      "Keine neuen Outlets oder Registrierungen. Keine Umgehung von Zugangskontrollen, Robots-Regeln, Publisher-Vorgaben oder Sperren."
+    ],
+    "commission": "Session_D – CO.PRE.PAN_v3: 24-Stunden-Intake und operative Produktionsqualifikation",
+    "received": "2026-12-07",
+    "what_this_record_is": "the agent's transcription of the operator's commission for the one 24-hour wave of intake-controller/3 prepared on 2026-12-04 (docs/intake/wave/in3-24h-wave_PREPARATION_2026-12-04.md), with the plan rebuilt on 2026-12-07 against the holds in force (77 outlets, 109 channels, backlog 1 per outlet and cycle, hourly cycles, 30 minutes drain). It adds no permission to the commission and is not a permanent acquisition"
+  },
+  "valid_until": "2026-12-11"
+}
