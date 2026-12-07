@@ -10,9 +10,9 @@ page-level metadata, no release, no human reference.
 
 ```text
 run_started_at:      2026-12-07T19:53:51+01:00
-run_ended_at:        RUN_ENDED
+run_ended_at:        2026-12-07T20:41:56+01:00
 timezone:            Europe/Berlin
-wall_clock_seconds:  WALL_SECONDS
+wall_clock_seconds:  2885
 ```
 
 `run_ended_at` is the last clock reading before the report was closed; publication and clean-up followed.
@@ -126,7 +126,23 @@ builder accepts the date bases of `publication-date/1`.
 
 ## 12. Tests and git
 
-TESTS_AND_GIT
+- Full suite on the merged commit `6abc202` (this branch with `origin/main` = `035c19b`, Session_D's final state): **2480 passed,
+  15 skipped, 0 failed** (614 s). The skips are the uninstalled candidate extractors, a symbolic-link privilege, applied
+  registration proposals and inventories that are rebuilt only from their own inputs. After that commit only this report changed.
+- The suite on the branch before the merge had **2 failures**: the guard on file deletions (this run's escalation flag deleted a
+  file; the flag is now rewritten, never removed, and the guard is unchanged) and the dependency-pin test (`tzdata`, brought in with
+  Session_D's `quarter.py`; settled in Session_D's push).
+- Found at the merge and fixed with a test: the admission of intakes failed on the bare `disarmed: true` that the operator script
+  writes for a start without a request.
+- New tests: `test_reservations.py`, `test_publication_date.py`, `test_scientific_processing_2.py`,
+  `test_scientific_processing_schedule.py`, `test_section_map_2.py`, `test_m2_declared_check.py`, one in `test_release_export.py`.
+- Not run: the legacy test suite (forbidden). No test reached the network.
+- Outside git, new: the section-map review input and answer (`<runtime>/review/section_map_2_2026-12-07/`). The processing ledger,
+  packs and layer store were read at most.
+- Closing states, in the order they are carried out after this line was written: report committed on
+  `phase4/adoption-quarter-activation`; `main` advanced to it by fast-forward and pushed, before Session_D's start of 2026-12-08;
+  this report published on `main` with `publish_run_report.py` and pushed; the worktree closed with `worktree_closure.py remove`.
+  The branch is kept. No push follows until Session_D reports the intake disarmed.
 
 ## 13. Open
 
