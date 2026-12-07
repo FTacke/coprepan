@@ -204,3 +204,27 @@ def test_new_transfers_wait_in_the_quiet_windows_and_go_on_by_day(tmp_path):
     assert R.ShareGate(runtime, policy(), env=env, clock=lambda: night).closed_because() is None      # reads are not held
     assert R.ShareGate(runtime, policy(), env=env, clock=lambda: NOW).closed_because(transfer=True) is None
     assert R.ShareGate(runtime, policy(slow_share=False), env=env, clock=lambda: night).closed_because(transfer=True) is None
+
+
+def test_the_intake_catch_up_is_throttled_under_a_slow_but_usable_share(tmp_path, monkeypatch):
+    from coprepan import canary_driver, intake
+
+    c = pending_canary(tmp_path)
+    gate = R.ShareGate(c.workspace.root, policy(), env=advisory(tmp_path), clock=lambda: NOW)
+
+    class Env:
+        workspace = c.workspace
+        preservation_root = gate.guard(lambda: c.root, transfer=True)
+        spool_root = None
+        spool_policy = None
+        registry = None
+        resource_policy = policy()
+        clock = staticmethod(lambda: NOW)
+
+    monkeypatch.setattr(intake, "_warm_cache", lambda *a: None)
+    monkeypatch.setattr(intake, "_finish_open_packs", lambda env, ids: {})
+    monkeypatch.setattr(canary_driver, "_derive", lambda *a, **k: {})
+    state = {}
+    waiting = intake._catch_up(Env(), state, ["uy_diario_ejemplo"], NOW)
+    assert state["catch_up"]["throttle"] == "TRICKLE" and state["catch_up"]["preserved"] == 1 and not waiting
+    assert state["catch_up"]["budget_left_this_hour"] <= 20
