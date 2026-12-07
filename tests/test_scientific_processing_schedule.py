@@ -4,6 +4,7 @@ intake under way comes first, and that nothing is scheduled for an inactive scop
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -30,6 +31,17 @@ def test_an_intake_that_is_not_disarmed_comes_first(tmp_path):
     assert "not disarmed" in SP.blocked(workspace, ACTIVE)
     _intake(workspace, disarmed={"clean": True})
     assert SP.blocked(workspace, ACTIVE) is None
+
+
+def test_an_undisarmed_intake_that_stays_silent_asks_for_a_person(tmp_path):
+    workspace = _workspace(tmp_path)
+    _intake(workspace, status="RUNNING")
+    state = workspace.root / "intake" / "in-x" / "state.json"
+    assert not SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")["needs_a_person"]        # it may simply be running
+    old = state.stat().st_mtime - (SP.STALE_INTAKE_HOURS + 1) * 3600
+    os.utime(state, (old, old))
+    outcome = SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")
+    assert (outcome["state"], outcome["stale_intake"], outcome["needs_a_person"]) == ("BLOCKED", "in-x", True)
 
 
 def test_a_tick_records_its_outcome_and_an_inactive_scope_runs_nothing(tmp_path, monkeypatch):

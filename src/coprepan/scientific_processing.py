@@ -220,6 +220,23 @@ def intake_running(runtime: Path) -> str | None:
     return None
 
 
+STALE_INTAKE_HOURS = 12      # a running intake rewrites its state far more often than this
+
+
+def stale_intake(runtime: Path, *, now: float | None = None) -> str | None:
+    """An intake that is not disarmed and whose state has not changed for :data:`STALE_INTAKE_HOURS`: it will not end by itself,
+    and processing waits for it -- or ``None``."""
+    now = time.time() if now is None else now
+    for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        try:
+            running = not json.loads(path.read_text(encoding="utf-8")).get("disarmed")
+        except (OSError, ValueError):
+            running = True
+        if running and now - path.stat().st_mtime > STALE_INTAKE_HOURS * 3600:
+            return path.parent.name
+    return None
+
+
 def blocked(workspace: core_pipeline.Workspace, scope: Scope, *, now: datetime | None = None) -> str | None:
     """Why a run may not start now (an intake under way, or CO.RA.PAN priority), or ``None``."""
     from . import resource_policy as RP  # noqa: PLC0415
@@ -371,7 +388,7 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
          now: datetime | None = None) -> dict[str, Any]:
     """One turn of the operating schedule: at most one bounded regular run, its outcome appended to
     ``<workspace>/scientific/ticks.jsonl``. ``ESCALATION.json`` beside it exists while a person is needed: a run that failed as a
-    whole, or a document that reached the attempt limit."""
+    whole, a document that reached the attempt limit, or an intake that stays undisarmed and silent (:func:`stale_intake`)."""
     directory = ledger_path(workspace).parent
     outcome: dict[str, Any] = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                                "scope_version": scope.version}
@@ -391,7 +408,10 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
                             "backlog_before": result["backlog_before"], "seconds": result["seconds"]})
     escalated = sorted(f for f, row in last_state(ledger_rows(workspace), scope.version).items() if row["state"] == ESCALATED)
     outcome["escalated"] = len(escalated)
-    outcome["needs_a_person"] = outcome["state"] == "FAILED" or bool(escalated)
+    stale = stale_intake(workspace.root) if outcome["state"] == "BLOCKED" else None
+    if stale:
+        outcome["stale_intake"] = stale
+    outcome["needs_a_person"] = outcome["state"] == "FAILED" or bool(escalated) or bool(stale)
     directory.mkdir(parents=True, exist_ok=True)
     jsonl.append_row(directory / "ticks.jsonl", TICK_SCHEMA, outcome)
     flag = directory / "ESCALATION.json"

@@ -14,6 +14,16 @@
   "src/coprepan/editorial_metadata.py": "eccc1affae086112dac01ee4c96c004e490e4c638a9adc654c3300c352627d6c",
   "src/coprepan/text_reuse.py": "99527ce8f35cf5178f797e4834b52a3e8a0c13f383acefb1c547c8785e1d47af",
   "config/taxonomy/section-map_2.json": "95cdae5915c9eb71e3a8bafbd2df6013398cbb977ea84ddfa915ad768fdbe382",
-  "config/validation/document_reservations.json": "76e19c1349eaf11c76cd831c57eb45e35e90a26199f7c981b7dc72fc092d7cf9"
- }
+  "config/validation/document_reservations.json": "c1a3bfb6e102b06fba6715e153fa3c731f92d23e2f1a9977791c02df2d41243f"
+ },
+ "amendments": [
+  {
+   "on": "2026-12-07",
+   "before": "any request of intake in4-20261208-24h",
+   "what": "Session_D replaced the never-started intake in3-20261208-24h by in4-20261208-24h (intake-controller/4, DIA-2026-12-07-2). Every statement of the frozen documents about in3-20261208-24h applies to in4-20261208-24h. Changed: the intake id in the description text of the reservation register. Unchanged: window, salt, strata, shares, candidates, reference rules, acceptance criteria.",
+   "file": "config/validation/document_reservations.json",
+   "sha256_lf_before": "76e19c1349eaf11c76cd831c57eb45e35e90a26199f7c981b7dc72fc092d7cf9",
+   "sha256_lf_after": "c1a3bfb6e102b06fba6715e153fa3c731f92d23e2f1a9977791c02df2d41243f"
+  }
+ ]
 }

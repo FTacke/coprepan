@@ -78,14 +78,15 @@ def _intake(tmp_path, intake_id, *, verification="PASS", clean=True, runs=(RUN,)
 
 def test_only_the_runs_of_a_finished_verified_disarmed_and_authorised_intake_are_admitted(tmp_path):
     authorised = SP.intake_authorizations()
-    assert "in3-20261208-24h" in authorised
+    assert authorised
+    intake_id = sorted(authorised)[-1]
     runtime = tmp_path / "runtime"
-    _intake(tmp_path, "in3-20261208-24h")
+    _intake(tmp_path, intake_id)
     _intake(tmp_path, "in3-nobody-authorised", runs=("acq1-20261209T070000000000Z-bbbbbbbbbbbb",))
     assert list(SP.admitted_runs(runtime)) == [RUN]
     for change in ({"verification": "FAIL"}, {"clean": False}):
         other = tmp_path / str(sorted(change))
-        _intake(other, "in3-20261208-24h", **change)
+        _intake(other, intake_id, **change)
         assert SP.admitted_runs(other / "runtime") == {}
 
 

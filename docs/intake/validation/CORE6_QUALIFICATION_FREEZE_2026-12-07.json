@@ -9,12 +9,22 @@
   "src/coprepan/reservations.py": "aa7829a875f9fc98380c213f7c6c82e8ad614e43ac0a52d8c1487a5ab25745b4",
   "src/coprepan/publication_date.py": "17cec4d5e1e53264e17ad6d4720e106c99b8510d6327f2535e69c6dad6209b81",
   "src/coprepan/quarter.py": "b7451dc412d39810f7f3ba5c1c509f48b4c7f9d6d94b18299994a33b91cbf97e",
-  "config/validation/document_reservations.json": "76e19c1349eaf11c76cd831c57eb45e35e90a26199f7c981b7dc72fc092d7cf9",
+  "config/validation/document_reservations.json": "c1a3bfb6e102b06fba6715e153fa3c731f92d23e2f1a9977791c02df2d41243f",
   "docs/intake/validation/CORE6_QUALIFICATION_DESIGN_2026-12-07.md": "617f3535bb83dddf92fbc7d72f566449acdbbafd6e27481a2e8b0f78a69838bd",
   "docs/intake/validation/GOLD_CODEBOOK_3.md": "25b1757181bd15d36e3d78a60745b8ecf56e7496f47504fcbadb77c59d732cbf",
   "docs/intake/validation/AGENT_ANNOTATOR_CORE_1.md": "0d1b436a5e1a516df3ed9e074a4ba91a8653c34aa0d4a6cbf8ee9c0f5948d6a2",
   "docs/intake/validation/AUTONOMOUS_REFERENCE_CONTROL_1.md": "538589e0b9ec39039428a2bf5db8ed08dc1616c96e38418ae884441573eff2a4",
   "scripts/access_check.py": "61b6553d9ff4d5d68a0bff3bb2d6d3a1cb78a13ddca620b34f2ff1f7c64f1e7d",
   "config/access_checks/ac-2026-12-07_plan.json": "95beb319791421a5851cf3c90e682ea186fafd971a115185c4a8c3a9f9a5da12"
- }
+ },
+ "amendments": [
+  {
+   "on": "2026-12-07",
+   "before": "any request of intake in4-20261208-24h",
+   "what": "Session_D replaced the never-started intake in3-20261208-24h by in4-20261208-24h (intake-controller/4, DIA-2026-12-07-2). Every statement of the frozen documents about in3-20261208-24h applies to in4-20261208-24h. Changed: the intake id in the description text of the reservation register. Unchanged: window, salt, strata, shares, candidates, reference rules, acceptance criteria.",
+   "file": "config/validation/document_reservations.json",
+   "sha256_lf_before": "76e19c1349eaf11c76cd831c57eb45e35e90a26199f7c981b7dc72fc092d7cf9",
+   "sha256_lf_after": "c1a3bfb6e102b06fba6715e153fa3c731f92d23e2f1a9977791c02df2d41243f"
+  }
+ ]
 }
