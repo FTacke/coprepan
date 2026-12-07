@@ -1,0 +1,55 @@
+{
+  "authorization_id": "DIA-2026-12-07-2",
+  "conditions": [
+    "this record replaces DIA-2026-12-07-1 and its plan in3-20261208-24h, which were never started (no baseline, no intake state, no request) and are removed from the checkout; there is one authorised wave, not two",
+    "one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off",
+    "the start on a weekday from 2026-12-08 to 2026-12-10, as a rule at 08:00 Europe/Berlin; one contiguous intake of at most 24 hours of active acquisition",
+    "at most the 77 outlets of the plan; cl_the_clinic excluded; no new outlet or registration; every access hold in force at the start and any arising during the run is kept",
+    "the quarter scope quarter-scope/1: only articles of the current calendar quarter of each outlet (2026-Q4 at the start), by their original publication date in the outlet's local time; earlier, future and undated candidates are not requested; date clarification only where discovery evidence makes the quarter plausible, bounded per outlet and cycle; no back-collection of earlier quarters",
+    "at most 8,000 transport requests in total; at most 900 transport requests per outlet and 1,000 per origin (enforced by the fetcher); item requests at most 720 per outlet, 800 per origin and 30 per outlet and hour; one request at a time; at least 10 seconds per origin or a stricter crawl delay",
+    "no way around an access control, robots rule, publisher requirement or hold",
+    "preservation as implemented (CPD-0051): direct while the share gate is open; during CO.RA.PAN's quiet windows or a held share the packs go to the verified spool on D: and are drained afterwards, throttled under a slow-but-usable share; PAUSE_IO, a degraded or recovering share and the capacity bounds hold",
+    "no further publisher request after the authorised acquisition ends; local finalisation, promotion, backup and verification afterwards are permitted",
+    "a hard blocker or a measurable impairment of CO.RA.PAN pauses or ends the intake safely",
+    "the switch is disabled again when it ends, whatever its outcome"
+  ],
+  "intake": {
+    "ceilings": {
+      "duration_seconds": 86400,
+      "item_requests_per_origin": 800,
+      "item_requests_per_outlet": 720,
+      "item_requests_per_outlet_hour": 30,
+      "total_requests": 8000
+    },
+    "excluded_outlets": [
+      "cl_the_clinic"
+    ],
+    "intake_id": "in4-20261208-24h",
+    "plan": "config/intake/plans/in4-20261208-24h.json",
+    "plan_sha256": "e8df04701a8da6fad31c52f1d54595e69222aaf583c008bc8de569023d0ced44"
+  },
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-07",
+  "issued_to": "Claude Code (commissioned agent, Session_D)",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "schema": "coprepan-intake-authorization/v1",
+  "source": {
+    "clauses": [
+      "Der Operator autorisiert die Anpassung des bereits beauftragten einmaligen 24-Stunden-Intakes an diese neue Erhebungsstrategie.",
+      "CO.PRE.PAN erhebt grundsätzlich ausschließlich Artikel des jeweils laufenden Kalenderquartals, analog zur zeitlichen Erhebungslogik von CO.RA.PAN.",
+      "Die bisherige Sicherheitsobergrenze von 8.000 Transport-Requests bleibt bestehen.",
+      "Weiterhin verbindlich: höchstens 24 Stunden aktive Acquisition; bestehendes Panel von höchstens 77 zulässigen Outlets; maximal 900 Transport-Requests je Outlet; maximal 1.000 Transport-Requests je Origin; [...] die im aktuellen Plan geltenden Item-Ceilings von 720 je Outlet, 800 je Origin und 30 je Outlet und Stunde; ein gleichzeitiger Request; mindestens 10 Sekunden je Origin beziehungsweise strengere geltende Crawl-delays; alle geltenden Access-Holds.",
+      "Ersetze die bisherige Planversion und den zugehörigen Autorisierungsdatensatz gegebenenfalls regelkonform vor dem Arming. Keine additive zweite Intake-Autorisierung.",
+      "Geplanter Start ist der 08.12.2026 um 08:00 Uhr Europe/Berlin; zulässige Ausweichstarts und Gültigkeit richten sich nach dem bestehenden Operatorauftrag.",
+      "Gültigkeit: 07.12.2026 bis einschließlich 11.12.2026, 23:59 Uhr Europe/Berlin."
+    ],
+    "commission": "Session_D – CO.PRE.PAN_v3: Erhebungsmaximierung, Quartalslogik und 24-Stunden-Intake (updating 'Session_D – CO.PRE.PAN_v3: 24-Stunden-Intake und operative Produktionsqualifikation')",
+    "received": "2026-12-07",
+    "what_this_record_is": "the agent's transcription of the operator's two commissions of 2026-12-07 for the one 24-hour wave: the first authorised it, the second adapted it to the quarter scope and the dynamic collection strategy (intake-controller/4, CPD-0056). It adds no permission to the commissions and is not a permanent acquisition"
+  },
+  "valid_until": "2026-12-11"
+}

@@ -57,6 +57,10 @@ section-map/1 is not qualified, the `exact` text-reuse relation is qualified for
 qualified. **Publisher requests:** one bounded access check of five outlets (274 requests) was authorised, run and consumed; the
 switch is `disabled` again. `content-quality/6` is an untested candidate. Regular scientific processing now exports from its own
 ledger and stays **INACTIVE**. Report: [`2026-12-07`](agent-runs/2026-12-07_coprepan-autonomous-control-and-access-check.md).
+**Collection scope since 2026-12-07 (CPD-0056):** only articles of the current calendar quarter, by their original publication date
+(`quarter-scope/1`). The one authorised 24-hour wave is `in4-20261208-24h` under `intake-controller/4` (`DIA-2026-12-07-2`),
+planned for 2026-12-08; it is **not yet run**, the controller is qualified offline only, and no permanent acquisition is active.
+Report: [`2026-12-07 24-hour wave`](agent-runs/2026-12-07_coprepan-24h-intake-wave.md).
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake

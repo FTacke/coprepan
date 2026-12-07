@@ -88,6 +88,11 @@ def test_only_the_runs_of_a_finished_verified_disarmed_and_authorised_intake_are
         other = tmp_path / str(sorted(change))
         _intake(other, intake_id, **change)
         assert SP.admitted_runs(other / "runtime") == {}
+    blocked = tmp_path / "blocked" / "runtime" / "intake" / intake_id          # a start that made no request
+    blocked.mkdir(parents=True)
+    (blocked / "state.json").write_text(json.dumps({"intake_id": intake_id, "run_ids": [], "disarmed": True,
+                                                    "finalized": {"verification": "not applicable: no request was made"}}), encoding="utf-8")
+    assert SP.admitted_runs(tmp_path / "blocked" / "runtime") == {} and SP.intake_running(tmp_path / "blocked" / "runtime") is None
 
 
 def test_admission_opens_a_protected_run_but_never_a_listed_holdout_or_a_reserved_document():

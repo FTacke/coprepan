@@ -112,8 +112,9 @@ def admitted_runs(runtime: Path, root: Path = _REPOSITORY) -> dict[str, dict[str
         except ValueError:
             continue
         finished = state.get("finalized") or {}
+        disarmed = state.get("disarmed")          # a record; the bare ``True`` of a start that made no request admits nothing
         if (state.get("intake_id") not in authorised or finished.get("verification") != "PASS"
-                or (state.get("disarmed") or {}).get("clean") is not True):
+                or not (isinstance(disarmed, dict) and disarmed.get("clean") is True)):
             continue
         for run_id in state.get("run_ids") or []:
             out[run_id] = {"intake_id": state["intake_id"], "authorization_id": authorised[state["intake_id"]]}
