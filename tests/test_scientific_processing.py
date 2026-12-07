@@ -79,6 +79,17 @@ def test_a_second_processing_run_is_refused_and_regular_processing_keeps_its_own
     assert second.returncode == 3
 
 
+def test_a_run_does_not_start_while_the_pause_file_stands(tmp_path):
+    from coprepan import resource_policy as RP
+
+    pause = RP.pause_path(tmp_path)
+    pause.parent.mkdir(parents=True)
+    pause.write_text("CO.RA.PAN first", encoding="utf-8")
+    workspace = type("W", (), {"root": tmp_path})()
+    result = SP.run(workspace, _scope(respect_pause=True), store_root=tmp_path / "layers", regular=False, only=["ft1:x"])
+    assert result["started"] is False and "PAUSE_IO" in result["reason"] and not (tmp_path / "layers").exists()
+
+
 def test_a_terminal_row_makes_a_document_done_and_failures_escalate_after_the_limit():
     rows = [{"fetch_id": "a", "scope_version": "v1", "state": "DONE_ANNOTATED"},
             {"fetch_id": "b", "scope_version": "v1", "state": "FAILED"}, {"fetch_id": "b", "scope_version": "v1", "state": "FAILED"},

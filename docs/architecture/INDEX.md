@@ -119,6 +119,8 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0051](../decisions/CPD-0051_storage-decoupling-slow-share-and-spool-on-d.md) | Storage decoupling: slow-but-usable share, throttled maintenance, the spool on D: | `ACTIVE_WITH_VALIDATION_DEBT` |
 | [CPD-0052](../decisions/CPD-0052_core-requalification-on-the-reserve-and-metadata-qualification.md) | CORE requalification on the reserve (precision, CORE-only agent reference) and the metadata qualification (M1-M3 agent references); joint expert review package; paywall diagnosis | `ACTIVE_WITH_VALIDATION_DEBT` (expert check, seal and scoring open) |
 | [CPD-0053](../decisions/CPD-0053_regular-scientific-processing-scope-inactive.md) | Regular scientific processing: versioned scope, ledger, refusals; INACTIVE | `ACTIVE_WITH_VALIDATION_DEBT` (not activated) |
+| [CPD-0054](../decisions/CPD-0054_live-access-check-and-content-quality-6-candidate.md) | The authorised live access check of five outlets; `content-quality/6` development candidate | `ACTIVE_WITH_VALIDATION_DEBT` (candidate only) |
+| [CPD-0055](../decisions/CPD-0055_autonomous-reference-control-and-qualification-outcomes.md) | Autonomous reference control; what CORE and the metadata components are qualified for | `ACTIVE_WITH_VALIDATION_DEBT` (adoption of `content-quality/5` open) |
 
 ## 3. Component specifications — active
 

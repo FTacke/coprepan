@@ -40,6 +40,14 @@ check is prepared, not performed** (one review page, 87 items), so nothing is se
 interim rule and all metadata stays provisional enrichment. Paywall diagnosis on development pages: no new candidate; a 30-page real
 access check is proposed for authorization. Regular scientific processing is implemented with a versioned scope that is **INACTIVE**
 (the regular run refuses). Report: [`2026-12-04 requalification`](agent-runs/2026-12-04_coprepan-core-requalification-metadata.md).
+**Since Session_E's run of 2026-12-07 (CPD-0054, CPD-0055):** the expert check was replaced by an autonomous reference control
+(the human gate is `NOT_PERFORMED`; the references are agent references, never human gold). The CORE reference is sealed and scored:
+`content-quality/5` lowers false accepts among accepted pages from 7.9 % to 3.3 % but leaves eight outlets without positive CORE on
+the reserve, so **its adoption is the operator's and `/4` stays the adopted definition** under the interim rule. Metadata:
+section-map/1 is not qualified, the `exact` text-reuse relation is qualified for precision only, the other components are not
+qualified. **Publisher requests:** one bounded access check of five outlets (274 requests) was authorised, run and consumed; the
+switch is `disabled` again. `content-quality/6` is an untested candidate. Regular scientific processing now exports from its own
+ledger and stays **INACTIVE**. Report: [`2026-12-07`](agent-runs/2026-12-07_coprepan-autonomous-control-and-access-check.md).
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake
