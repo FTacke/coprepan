@@ -977,6 +977,11 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
     if backlog and held is None:
         _warm_cache(env, state, now)
         budget = _hourly(state, "catch_up_hour", now, env.resource_policy.catch_up_packs_per_hour)
+        throttle = getattr(env.preservation_root, "gate", None)
+        throttle = None if throttle is None else R.maintenance_throttle(throttle.policy, now, throttle.env)
+        if throttle is not None:                       # CPD-0051: slow but usable -- one small step per catch-up
+            budget = min(budget, throttle["packs_per_step"])
+            info["throttle"] = throttle["mode"]
         for identifier in sorted(backlog, key=lambda p: (p.rsplit("-", 2)[-2], p.rsplit("-", 2)[-1], p))[:budget]:
             preserved = canary_driver._preserve(env.workspace, [identifier], env.preservation_root, env.spool_root, env.spool_policy, env.clock)
             canary_driver._derive(env.workspace, env.registry, env.preservation_root, preserved, extraction.BASELINE, env.clock)
