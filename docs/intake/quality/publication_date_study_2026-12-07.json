@@ -1,0 +1,337 @@
+{
+ "schema": "coprepan-publication-date-study/v1",
+ "rule": "publication-date/1",
+ "population": "development_population_2026-11-16",
+ "pages": 4759,
+ "verdicts": {
+  "IN_QUARTER": 4321,
+  "OUTSIDE_QUARTER": 221,
+  "UNKNOWN": 215,
+  "CONTRADICTORY": 2
+ },
+ "reasons": {
+  "published_in_the_quarter": 4321,
+  "published_before_the_quarter": 221,
+  "no_statement": 215,
+  "earlier_quarter_claimed_by_url_path": 1,
+  "earlier_quarter_claimed_by_feed": 1
+ },
+ "basis_of_dated": {
+  "json_ld": 4342,
+  "html_time": 35,
+  "open_graph": 51,
+  "html_meta": 57,
+  "feed": 59
+ },
+ "deciding": {
+  "publication": 4450,
+  "declared": 94,
+  "None": 215
+ },
+ "pages_with_a_feed_statement": 4013,
+ "outlets_with_no_in_quarter_page": [
+  "cl_biobiochile",
+  "cu_juventud_rebelde",
+  "hn_el_heraldo",
+  "hn_la_prensa",
+  "pa_laestrelladepanama",
+  "py_ultima_hora",
+  "ve_eluniversal"
+ ],
+ "by_outlet": {
+  "ar_clarin": {
+   "IN_QUARTER": 80
+  },
+  "ar_el_tribuno": {
+   "IN_QUARTER": 83
+  },
+  "ar_infobae": {
+   "IN_QUARTER": 51
+  },
+  "ar_la_nacion": {
+   "IN_QUARTER": 85,
+   "OUTSIDE_QUARTER": 1
+  },
+  "ar_pagina12": {
+   "OUTSIDE_QUARTER": 30,
+   "IN_QUARTER": 6
+  },
+  "ar_perfil": {
+   "IN_QUARTER": 73
+  },
+  "ar_rio_negro": {
+   "IN_QUARTER": 82
+  },
+  "bo_el_deber": {
+   "IN_QUARTER": 72
+  },
+  "bo_opinion": {
+   "IN_QUARTER": 52
+  },
+  "cl_biobiochile": {
+   "OUTSIDE_QUARTER": 40
+  },
+  "cl_cooperativa": {
+   "IN_QUARTER": 67
+  },
+  "cl_la_discusion": {
+   "IN_QUARTER": 44
+  },
+  "cl_la_tercera": {
+   "IN_QUARTER": 82
+  },
+  "cl_the_clinic": {
+   "IN_QUARTER": 44
+  },
+  "co_diario_del_huila": {
+   "IN_QUARTER": 36
+  },
+  "co_el_espectador": {
+   "IN_QUARTER": 75
+  },
+  "co_el_nuevo_siglo": {
+   "IN_QUARTER": 42
+  },
+  "co_elcolombiano": {
+   "IN_QUARTER": 6
+  },
+  "co_elpais": {
+   "IN_QUARTER": 72
+  },
+  "co_semana": {
+   "IN_QUARTER": 78
+  },
+  "cr_diario_extra": {
+   "IN_QUARTER": 6
+  },
+  "cr_la_nacion": {
+   "IN_QUARTER": 83
+  },
+  "cu_14ymedio": {
+   "OUTSIDE_QUARTER": 4,
+   "IN_QUARTER": 48
+  },
+  "cu_havanatimes": {
+   "IN_QUARTER": 27,
+   "OUTSIDE_QUARTER": 14
+  },
+  "cu_juventud_rebelde": {
+   "UNKNOWN": 31
+  },
+  "cu_trabajadores": {
+   "IN_QUARTER": 27
+  },
+  "do_diario_libre": {
+   "IN_QUARTER": 94
+  },
+  "do_el_nacional": {
+   "IN_QUARTER": 67
+  },
+  "do_hoy": {
+   "IN_QUARTER": 74
+  },
+  "do_listin_diario": {
+   "IN_QUARTER": 74
+  },
+  "ec_el_comercio": {
+   "IN_QUARTER": 57
+  },
+  "ec_el_mercurio": {
+   "IN_QUARTER": 40
+  },
+  "ec_el_universo": {
+   "IN_QUARTER": 65
+  },
+  "ec_expreso": {
+   "OUTSIDE_QUARTER": 5,
+   "IN_QUARTER": 72
+  },
+  "ec_la_republica_ec": {
+   "IN_QUARTER": 36
+  },
+  "ec_primicias": {
+   "IN_QUARTER": 76,
+   "OUTSIDE_QUARTER": 2
+  },
+  "es_abc": {
+   "IN_QUARTER": 82
+  },
+  "es_el_correo": {
+   "IN_QUARTER": 80
+  },
+  "es_el_mundo": {
+   "IN_QUARTER": 81
+  },
+  "es_el_pais": {
+   "IN_QUARTER": 5
+  },
+  "es_eldiario_es": {
+   "IN_QUARTER": 66
+  },
+  "es_la_vanguardia": {
+   "IN_QUARTER": 79,
+   "CONTRADICTORY": 1
+  },
+  "gt_elsiglo": {
+   "IN_QUARTER": 25,
+   "OUTSIDE_QUARTER": 9
+  },
+  "gt_emisoras_unidas": {
+   "IN_QUARTER": 48
+  },
+  "gt_lahora": {
+   "IN_QUARTER": 69
+  },
+  "gt_prensa_libre": {
+   "IN_QUARTER": 74
+  },
+  "gt_publinews": {
+   "IN_QUARTER": 53
+  },
+  "hn_contracorriente": {
+   "IN_QUARTER": 6,
+   "OUTSIDE_QUARTER": 15
+  },
+  "hn_criterio": {
+   "IN_QUARTER": 19,
+   "OUTSIDE_QUARTER": 22
+  },
+  "hn_el_heraldo": {
+   "UNKNOWN": 39
+  },
+  "hn_hondudiario": {
+   "IN_QUARTER": 33,
+   "OUTSIDE_QUARTER": 8
+  },
+  "hn_la_prensa": {
+   "UNKNOWN": 40
+  },
+  "hn_radio_progreso": {
+   "IN_QUARTER": 16
+  },
+  "mx_el_universal": {
+   "IN_QUARTER": 50
+  },
+  "ni_confidencial": {
+   "IN_QUARTER": 48
+  },
+  "ni_despacho_505": {
+   "IN_QUARTER": 31
+  },
+  "ni_nicaragua_investiga": {
+   "IN_QUARTER": 28
+  },
+  "pa_critica": {
+   "IN_QUARTER": 55,
+   "OUTSIDE_QUARTER": 1
+  },
+  "pa_diaadia": {
+   "IN_QUARTER": 40
+  },
+  "pa_el_siglo": {
+   "UNKNOWN": 28,
+   "OUTSIDE_QUARTER": 6,
+   "IN_QUARTER": 6
+  },
+  "pa_la_prensa": {
+   "IN_QUARTER": 65
+  },
+  "pa_laestrelladepanama": {
+   "UNKNOWN": 40
+  },
+  "pa_metro_libre": {
+   "IN_QUARTER": 76,
+   "UNKNOWN": 6
+  },
+  "pa_midiario": {
+   "IN_QUARTER": 53
+  },
+  "pa_panama_america": {
+   "IN_QUARTER": 44,
+   "OUTSIDE_QUARTER": 3
+  },
+  "pe_diario_los_andes": {
+   "IN_QUARTER": 20
+  },
+  "pe_diario_uno": {
+   "IN_QUARTER": 49
+  },
+  "pe_diariocorreo": {
+   "IN_QUARTER": 85
+  },
+  "pe_el_buho": {
+   "IN_QUARTER": 40
+  },
+  "pe_elperuano": {
+   "IN_QUARTER": 16
+  },
+  "pe_la_republica": {
+   "IN_QUARTER": 25
+  },
+  "pr_el_nuevo_dia": {
+   "IN_QUARTER": 70
+  },
+  "pr_metro_puerto_rico": {
+   "IN_QUARTER": 61,
+   "UNKNOWN": 5
+  },
+  "pr_noticel": {
+   "IN_QUARTER": 30
+  },
+  "py_abc_color": {
+   "IN_QUARTER": 75
+  },
+  "py_la_nacion": {
+   "IN_QUARTER": 81
+  },
+  "py_noticias_cde": {
+   "IN_QUARTER": 16
+  },
+  "py_ultima_hora": {
+   "OUTSIDE_QUARTER": 31,
+   "UNKNOWN": 3
+  },
+  "sv_diario_co_latino": {
+   "IN_QUARTER": 32
+  },
+  "sv_el_diario_de_hoy": {
+   "IN_QUARTER": 66,
+   "OUTSIDE_QUARTER": 1
+  },
+  "uy_el_observador": {
+   "IN_QUARTER": 63
+  },
+  "uy_el_pais": {
+   "IN_QUARTER": 6
+  },
+  "uy_ladiaria": {
+   "OUTSIDE_QUARTER": 29,
+   "IN_QUARTER": 41
+  },
+  "uy_montevideo_portal": {
+   "CONTRADICTORY": 1,
+   "IN_QUARTER": 59
+  },
+  "ve_analitica": {
+   "IN_QUARTER": 22
+  },
+  "ve_correo_del_caroni": {
+   "IN_QUARTER": 43
+  },
+  "ve_efecto_cocuyo": {
+   "IN_QUARTER": 30
+  },
+  "ve_el_nacional": {
+   "IN_QUARTER": 72
+  },
+  "ve_eldiario": {
+   "IN_QUARTER": 47
+  },
+  "ve_eluniversal": {
+   "UNKNOWN": 23
+  },
+  "ve_ultimas_noticias": {
+   "IN_QUARTER": 64
+  }
+ }
+}

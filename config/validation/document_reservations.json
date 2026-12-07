@@ -1,0 +1,33 @@
+{
+ "schema": "coprepan-document-reservations/v1",
+ "note": "Documents held back for an independent qualification, chosen by a rule on the requested address that is fixed before they are fetched. A reserved document is not processed by the scientific path and not read by development while its reservation is OPEN; acquisition and preservation are not affected. A reservation is never removed: closing it sets status CLOSED with the evidence. Share: the document is reserved when sha256(salt + newline + requested address), read as a fraction of the digest space, is below the share of its outlet's stratum.",
+ "reservations": [
+  {
+   "reservation_id": "RSV-2026-12-07-1",
+   "decision": "CPD-0058",
+   "status": "OPEN",
+   "registered_on": "2026-12-07",
+   "purpose": "independent qualification of content-quality/6 (strata q6_candidate and q6_wall_control) and a new control of the declared-metadata components (stratum m2_metadata), from the 24-hour intake in3-20261208-24h",
+   "fetched_from": "2026-12-08T00:00:00Z",
+   "fetched_before": "2026-12-12T00:00:00Z",
+   "salt": "coprepan-reservation/2026-12-07-1",
+   "strata": [
+    {
+     "stratum": "q6_candidate",
+     "outlets": ["ar_perfil", "co_semana"],
+     "share": 0.35
+    },
+    {
+     "stratum": "q6_wall_control",
+     "outlets": ["es_abc", "es_el_correo"],
+     "share": 0.10
+    },
+    {
+     "stratum": "m2_metadata",
+     "outlets": "*",
+     "share": 0.05
+    }
+   ]
+  }
+ ]
+}

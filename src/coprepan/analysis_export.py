@@ -241,7 +241,9 @@ def export_bundle(
         anchors["normalization"] = text_normalization.VERSION
     record = {"contract": A.CONTRACT, "corpus_id": naming.CORPUS_ID, "modality": "written",
               "token_denominator": A.TOKEN_DENOMINATOR_V2 if typed else A.TOKEN_DENOMINATOR,
-              "vocabularies": VOCABULARIES,
+              # a date basis only a parsed publication date has (publication-date/1) is declared by the bundle that uses it
+              "vocabularies": {**VOCABULARIES, "date_basis": VOCABULARIES["date_basis"] + sorted(
+                  {d["publication_date"]["basis"] for d in documents if d.get("publication_date")} - set(VOCABULARIES["date_basis"]))},
               "anchors": anchors,
               "id_stability": "unit, sentence and token ids hang on the document version and the annotator contract; "
                               "they are stable within a release and not promised across releases",

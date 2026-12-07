@@ -95,3 +95,6 @@ test_scientific_processing.py # CPD-0052/0053: regular scientific processing (in
 test_autonomous_control.py    # CPD-0055: autonomous reference control (confirmed/upheld/corrected/unresolvable, material errors and gates per component, a missing adjudication stops the seal, the mechanical observations)
 test_access_check.py          # CPD-0054: the bounded access check (authorisation pins plan and limits, allowed hosts, request budget, page and outlet rules, consent is no wall)
 test_content_quality_6.py     # CPD-0054: content-quality/6 development candidate (/5 except a verified host's declaration; /5 byte-identical to its freeze; in no default)
+test_reservations.py          # CPD-0058: documents held back for an independent qualification (address rule, window, strata; a missing register refuses)
+test_publication_date.py      # CPD-0057: publication-date/1 (outlet-local quarter boundaries, conflicts, updated old articles, what never counts)
+test_scientific_processing_2.py # CPD-0057: scientific-processing/2 (date before CORE counts, adopted /5, run admission, reserved documents)

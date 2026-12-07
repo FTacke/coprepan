@@ -1,27 +1,28 @@
 {
  "schema": "coprepan-scientific-processing-scope/v1",
- "version": "scientific-processing/1",
+ "version": "scientific-processing/2",
  "status": "INACTIVE",
- "decision": "CPD-0053",
- "note": "The versioned scope of regular scientific processing of new, safely stored intake. INACTIVE: the regular run refuses until the operator activates it (after a real canary, a confirmed safe storage operation and the joint operational release). A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
+ "decision": "CPD-0057",
+ "note": "The versioned scope of regular scientific processing of new, safely stored intake. The operator authorised its activation on 2026-12-07 under conditions (CPD-0057, section 'Activation'); it stays INACTIVE until they are met and recorded here. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
  "pipeline": {
   "extractor": "article_html/0.4.2",
-  "core_adopted": "content-quality/4",
-  "core_interim": "content-quality/5 (candidate): no positive CORE where it is not ACCEPT (CPD-0050 interim rule)",
+  "publication_date": "publication-date/1 (quarter-scope/1): only a date in the quarter in force at the acquisition",
+  "core": "content-quality/5 (adopted, CPD-0057)",
   "text_types": "text-types/2",
   "normalization": "text-normalization/1",
   "nlp": "coprepan-nlp/1",
-  "metadata": "editorial-metadata/3 -- PROVISIONAL enrichment until its qualification (CPD-0052) is sealed and scored"
+  "metadata": "editorial-metadata/3 -- PROVISIONAL enrichment until its components are qualified"
  },
  "eligible": {
   "fetch_kind": "item",
   "http_status": "2xx",
   "preservation_state": "RAW_PRESERVED",
-  "fetched_from": "2026-12-04T00:00:00Z",
-  "holdout": "never: a run the holdout register lists is refused; a run it protects only by start time is processed when the scope names it in allow_runs (its owner declared it no holdout)",
+  "fetched_from": "2026-12-08T00:00:00Z",
+  "holdout": "never a run the holdout register lists; never a document of an open reservation (config/validation/document_reservations.json); a run protected only by start time when admitted",
+  "admit_completed_intakes": true,
   "allow_runs": []
  },
- "annotate": "documents with positive CORE under the interim rule and no scientific hold; every other document is recorded with its CORE state and not annotated",
+ "annotate": "documents whose publication date lies in the quarter of their acquisition, with positive CORE and no scientific hold; every other document is recorded with its state and not annotated",
  "limits": {
   "max_documents_per_run": 500,
   "threads": 6,
