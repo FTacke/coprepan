@@ -50,20 +50,26 @@ def test_a_tick_records_its_outcome_and_an_inactive_scope_runs_nothing(tmp_path,
     outcome = SP.tick(workspace, replace(ACTIVE, status="INACTIVE"), store_root=tmp_path / "layers")
     assert (outcome["state"], outcome["needs_a_person"]) == ("INACTIVE", False)
     rows = (workspace.root / "scientific" / "ticks.jsonl").read_text(encoding="utf-8").splitlines()
-    assert json.loads(rows[0])["state"] == "INACTIVE" and not (workspace.root / "scientific" / "ESCALATION.json").exists()
+    assert json.loads(rows[0])["state"] == "INACTIVE" and not (workspace.root / "scientific" / "attention.json").exists()
 
 
 def test_a_failed_run_or_an_escalated_document_asks_for_a_person_until_a_clean_run(tmp_path, monkeypatch):
     workspace = _workspace(tmp_path)
-    flag = workspace.root / "scientific" / "ESCALATION.json"
+    flag = workspace.root / "scientific" / "attention.json"
+
+    def asked() -> bool:
+        return json.loads(flag.read_text(encoding="utf-8"))["needs_a_person"]
 
     def broken(*a, **k):
         raise RuntimeError("model missing")
 
     monkeypatch.setattr(SP, "run", broken)
     assert SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")["needs_a_person"] and "model missing" in flag.read_text(encoding="utf-8")
+    monkeypatch.setattr(SP, "run", lambda *a, **k: {"started": False, "reason": "PAUSE_IO"})
+    SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")
+    assert asked()                                                                    # a blocked turn does not clear it
     monkeypatch.setattr(SP, "run", lambda *a, **k: {"started": True, "processed": 0, "states": {}, "backlog_before": 0, "seconds": 0.0})
-    assert not SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")["needs_a_person"] and not flag.exists()
+    assert not SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")["needs_a_person"] and not asked()
     SP._record(workspace, SP.ledger_path(workspace), {"scope_version": "t/1", "fetch_id": "ft1:a", "state": SP.ESCALATED})
     outcome = SP.tick(workspace, ACTIVE, store_root=tmp_path / "layers")
     assert outcome["escalated"] == 1 and outcome["needs_a_person"] and "ft1:a" in flag.read_text(encoding="utf-8")

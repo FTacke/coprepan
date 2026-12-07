@@ -93,7 +93,7 @@ holdout register is unchanged. How many documents each stratum gets is known onl
 - `scientific-processing/2`: extraction → date and quarter → CORE `/5` → metadata (provisional) → date and source holds → NLP;
   admission only of completed, verified, disarmed, authorised intakes; reserved and holdout documents excluded; 500 documents a run,
   6 threads, `PAUSE_IO` and quiet windows; **no run while an intake is not disarmed**; failed documents retried, then escalated.
-- `tick` (one bounded batch, recorded; `ESCALATION.json` while a person is needed) and `schedule register` (hourly Windows task),
+- `tick` (one bounded batch, recorded; `attention.json` says whether a person is needed) and `schedule register` (hourly Windows task),
   refused while `INACTIVE` and from a linked worktree. **No task is registered.**
 
 The conditions and their state are CPD-0057, section "Activation". Open: intake finished and disarmed; preservation and backup

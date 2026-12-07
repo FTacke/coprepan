@@ -80,7 +80,7 @@ threads, `PAUSE_IO` and quiet windows of CO.RA.PAN respected, 3 attempts then `E
 workspace is not disarmed.** The section table is `section-map/2` (CPD-0058). Documents processed under `/1` are not reprocessed.
 
 Schedule: `scripts/scientific_processing.py tick`, hourly by the Windows task `CoPrepan-ScientificProcessing`; every turn is
-recorded in `ticks.jsonl`; `ESCALATION.json` exists while a person is needed (a failed run, a document at the attempt limit, or
+recorded in `ticks.jsonl`; `attention.json` says whether a person is needed (a failed run, a document at the attempt limit, or
 an intake neither disarmed nor changed for 12 hours) and the task ends with code 3. Registration is refused while the scope is `INACTIVE`.
 
 ## Activation

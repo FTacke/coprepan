@@ -8,7 +8,7 @@
     python scripts/scientific_processing.py schedule register|remove|status [--runtime <workspace> --store <layer store>]
 
 ``status`` reads only. ``run`` and ``tick`` write the layer store they are given and the processing ledger
-``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl`` and keeps ``ESCALATION.json`` there while a
+``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl`` and says in ``attention.json`` there whether a
 person is needed. ``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else.
 ``schedule register`` creates the hourly Windows task that runs ``tick``; it is refused while the scope is INACTIVE and from a
 linked worktree (the task would die with it).

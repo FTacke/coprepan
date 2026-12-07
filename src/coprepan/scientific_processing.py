@@ -387,8 +387,9 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
 def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, annotator=None,
          now: datetime | None = None) -> dict[str, Any]:
     """One turn of the operating schedule: at most one bounded regular run, its outcome appended to
-    ``<workspace>/scientific/ticks.jsonl``. ``ESCALATION.json`` beside it exists while a person is needed: a run that failed as a
-    whole, a document that reached the attempt limit, or an intake that stays undisarmed and silent (:func:`stale_intake`)."""
+    ``<workspace>/scientific/ticks.jsonl``. ``attention.json`` beside it says whether a person is needed
+    (``needs_a_person``): after a run that failed as a whole, with a document at the attempt limit, or with an intake that stays
+    undisarmed and silent (:func:`stale_intake`). Only a completed clean run says no again."""
     directory = ledger_path(workspace).parent
     outcome: dict[str, Any] = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                                "scope_version": scope.version}
@@ -414,11 +415,9 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
     outcome["needs_a_person"] = outcome["state"] == "FAILED" or bool(escalated) or bool(stale)
     directory.mkdir(parents=True, exist_ok=True)
     jsonl.append_row(directory / "ticks.jsonl", TICK_SCHEMA, outcome)
-    flag = directory / "ESCALATION.json"
-    if outcome["needs_a_person"]:
-        flag.write_text(json.dumps({**outcome, "escalated_fetch_ids": escalated}, indent=1) + "\n", encoding="utf-8")
-    elif outcome["state"] == "RAN":
-        flag.unlink(missing_ok=True)
+    if outcome["needs_a_person"] or outcome["state"] == "RAN":          # rewritten, never removed
+        (directory / "attention.json").write_text(json.dumps({**outcome, "escalated_fetch_ids": escalated}, indent=1) + "\n",
+                                                  encoding="utf-8")
     return outcome
 
 
