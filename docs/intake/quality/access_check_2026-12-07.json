@@ -1,0 +1,668 @@
+{
+ "schema": "coprepan-access-check-result/v1",
+ "authorization_id": "DACA-2026-12-07-1",
+ "browser": "chromium 147.0.7727.15 (headless)",
+ "seconds": 334.5,
+ "requests_total": 274,
+ "requests_by_outlet": {
+  "es_el_mundo": 56,
+  "ar_perfil": 56,
+  "co_semana": 50,
+  "cr_la_nacion": 56,
+  "uy_ladiaria": 56
+ },
+ "stopped": {},
+ "robots": {
+  "https://www.elmundo.es": {
+   "state": "fetched",
+   "sha256": "e3ef49caa638122dd84d99b56608c6096080278342de84c0b550e441c0f639c4",
+   "detail": "http_200"
+  },
+  "https://www.perfil.com": {
+   "state": "fetched",
+   "sha256": "5d2361521bbe5dce804970baad9bac9d289898ac782ffba6bed8705f18a659da",
+   "detail": "http_200"
+  },
+  "https://www.semana.com": {
+   "state": "fetched",
+   "sha256": "ce0d87ffc5f643fb7bb422f4599cc79b0ee37b6ed67c6ca8ed65abdd6b8e33cd",
+   "detail": "http_200"
+  },
+  "https://www.nacion.com": {
+   "state": "fetched",
+   "sha256": "073eb7e8b8c205141e726c67465d336a7dc360c426f975c43f17faad235bf59f",
+   "detail": "http_200"
+  },
+  "https://ladiaria.com.uy": {
+   "state": "fetched",
+   "sha256": "9250a03628803920a630c9b897f6890e988bedbe37b216c79c7693b66eadf5c1",
+   "detail": "http_200"
+  }
+ },
+ "judging_rules": {
+  "coverage": "share of the 5-word sequences of the stored article body (article_html/0.4.2 on the development page) found in the live page: 'visible' in rendered, unclipped text after waiting and scrolling; 'delivered' in all DOM text",
+  "page": "not_loaded: no 2xx document, an access control, a refusal or no budget; walled: a covering subscription dialog without a close control, or a wall phrase and visible < 0.9, or visible < 0.5 while delivered >= 0.9; free_complete: visible >= 0.9 and none of the former (a subscription notice that restricts nothing does not count); unresolved: everything else",
+  "outlet": "over the loaded pages that declared themselves not free (at least 2): all free_complete -> declaration_not_a_restriction; all walled -> effective_paywall; first free and a later one walled -> metered_or_mixed; otherwise unresolved"
+ },
+ "outlets": {
+  "es_el_mundo": {
+   "verdict": "unresolved",
+   "classes": {
+    "free_complete": 1,
+    "not_loaded": 5
+   },
+   "navigations": 1,
+   "requests": 56,
+   "hosts_refused_by_rule": [
+    "c.amazon-adsystem.com",
+    "es-config.sensic.net",
+    "imasdk.googleapis.com",
+    "pagead2.googlesyndication.com",
+    "securepubads.g.doubleclick.net",
+    "www.marca.com",
+    "www.youtube.com"
+   ],
+   "refused_for_budget": 0
+  },
+  "ar_perfil": {
+   "verdict": "declaration_not_a_restriction",
+   "classes": {
+    "free_complete": 3,
+    "not_loaded": 3
+   },
+   "navigations": 4,
+   "requests": 56,
+   "hosts_refused_by_rule": [
+    "ads.us.e-planning.net",
+    "api.retargetly.com",
+    "apis.google.com",
+    "cdn.lavoz.com.ar",
+    "cdn.viafoura.net",
+    "events.newsroom.bi",
+    "i.e-planning.net",
+    "icu.newsroom.bi",
+    "jsc.mgid.com",
+    "region1.analytics.google.com",
+    "region1.google-analytics.com",
+    "sb.scorecardresearch.com",
+    "securepubads.g.doubleclick.net",
+    "static.hotjar.com",
+    "www.google-analytics.com"
+   ],
+   "refused_for_budget": 0
+  },
+  "co_semana": {
+   "verdict": "declaration_not_a_restriction",
+   "classes": {
+    "free_complete": 6
+   },
+   "navigations": 6,
+   "requests": 50,
+   "hosts_refused_by_rule": [
+    "ad.doubleclick.net",
+    "analytics.tiktok.com",
+    "cdn.adkaora.space",
+    "cdn.onesignal.com",
+    "cdn.taboola.com",
+    "connect.facebook.net",
+    "events.newsroom.bi",
+    "go.trvdp.com",
+    "googleads.g.doubleclick.net",
+    "icu.newsroom.bi",
+    "pagead2.googlesyndication.com",
+    "platform.instagram.com",
+    "platform.x.com",
+    "player.viads.com",
+    "region1.analytics.google.com",
+    "region1.google-analytics.com",
+    "s.go-mpulse.net",
+    "securepubads.g.doubleclick.net",
+    "static.tblcontent.com",
+    "www.google.com"
+   ],
+   "refused_for_budget": 0
+  },
+  "cr_la_nacion": {
+   "verdict": "metered_or_mixed",
+   "classes": {
+    "free_complete": 1,
+    "walled": 1,
+    "not_loaded": 4
+   },
+   "navigations": 2,
+   "requests": 56,
+   "hosts_refused_by_rule": [
+    "ad.doubleclick.net",
+    "cdn.ampproject.org",
+    "cdn.browsiprod.com",
+    "cdn.jwplayer.com",
+    "cdnjs.cloudflare.com",
+    "events.newsroom.bi",
+    "experiences.newsroom.bi",
+    "fast.arena.im",
+    "fonts.googleapis.com",
+    "get.s-onetag.com",
+    "icu.newsroom.bi",
+    "jsc.mgid.com",
+    "s.go-mpulse.net",
+    "securepubads.g.doubleclick.net",
+    "www.google.com",
+    "www.googleadservices.com",
+    "www.gstatic.com"
+   ],
+   "refused_for_budget": 0
+  },
+  "uy_ladiaria": {
+   "verdict": "unresolved",
+   "classes": {
+    "unresolved": 1,
+    "free_complete": 2,
+    "walled": 1,
+    "not_loaded": 2
+   },
+   "navigations": 4,
+   "requests": 56,
+   "hosts_refused_by_rule": [
+    "accounts.google.com",
+    "applets.ebxcdn.com",
+    "connect.facebook.net",
+    "events.newsroom.bi",
+    "icu.newsroom.bi",
+    "recommendations-gateway-495vejjy.uc.gateway.dev",
+    "region1.analytics.google.com",
+    "www.google-analytics.com",
+    "www.google.com",
+    "www.youtube.com"
+   ],
+   "refused_for_budget": 6
+  }
+ },
+ "pages": [
+  {
+   "fetch_id": "ft1:4ae6dc4aa2bdc425978ac0ed3dddd342e1948eab54d227fe67c2a26e8d6fa0e8",
+   "outlet_id": "es_el_mundo",
+   "position": 1,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 1.0,
+   "visible": 1.0,
+   "delivered": 1.0,
+   "visible_words": 1977,
+   "stored_body_words": 360,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 55,
+   "final_host": "www.elmundo.es",
+   "started_at": "2026-12-07T14:30:44.002185+00:00"
+  },
+  {
+   "fetch_id": "ft1:6ef38f3a03f32dd92d4b78c6505a101c09a033ad19c38c313241396685cae657",
+   "outlet_id": "ar_perfil",
+   "position": 1,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 1.0,
+   "visible": 1.0,
+   "delivered": 1.0,
+   "visible_words": 2484,
+   "stored_body_words": 2130,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 47,
+   "final_host": "www.perfil.com",
+   "started_at": "2026-12-07T14:31:04.572332+00:00"
+  },
+  {
+   "fetch_id": "ft1:5fceeafbf6666861bba32d5711b589932d49127bba5d21055fa97708e3adc56c",
+   "outlet_id": "co_semana",
+   "position": 1,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9566,
+   "visible": 0.9566,
+   "delivered": 0.9566,
+   "visible_words": 1324,
+   "stored_body_words": 353,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": "a.cmpboxbtnyes",
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 21,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:31:23.619656+00:00"
+  },
+  {
+   "fetch_id": "ft1:ca6705617f0a17a345ee86cbc499268e6ba365f1ff8c1fd8222fb0b761171000",
+   "outlet_id": "cr_la_nacion",
+   "position": 1,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9831,
+   "visible": 0.9831,
+   "delivered": 0.9831,
+   "visible_words": 793,
+   "stored_body_words": 240,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 33,
+   "final_host": "www.nacion.com",
+   "started_at": "2026-12-07T14:31:46.715356+00:00"
+  },
+  {
+   "fetch_id": "ft1:15e11426bd0a22ab0545b76fb02712f65ebcf8523f2df1faa688558349845e01",
+   "outlet_id": "uy_ladiaria",
+   "position": 1,
+   "declared": "not_free",
+   "status": 200,
+   "class": "unresolved",
+   "visible_t1": 0.0004,
+   "visible": 0.0004,
+   "delivered": 0.0004,
+   "visible_words": 233,
+   "stored_body_words": 2779,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 40,
+   "final_host": "ladiaria.com.uy",
+   "started_at": "2026-12-07T14:32:07.513508+00:00"
+  },
+  {
+   "fetch_id": "ft1:22ad360592d7d9e524ca13e917768c674517e95f48378a21de6e71c8d4f9dd15",
+   "outlet_id": "es_el_mundo",
+   "position": 2,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:6b807042b4f2b82fab5d0b83db4794712430f9b24416e7940f493976e8a96404",
+   "outlet_id": "ar_perfil",
+   "position": 2,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 1.0,
+   "visible": 1.0,
+   "delivered": 1.0,
+   "visible_words": 786,
+   "stored_body_words": 404,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 2,
+   "final_host": "www.perfil.com",
+   "started_at": "2026-12-07T14:32:26.894353+00:00"
+  },
+  {
+   "fetch_id": "ft1:a176bf47015f73db1bd41e79de678b7b9b2d97f8673f21e7a283232c1e719783",
+   "outlet_id": "co_semana",
+   "position": 2,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9757,
+   "visible": 0.9757,
+   "delivered": 0.9757,
+   "visible_words": 1442,
+   "stored_body_words": 517,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 6,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:32:46.113462+00:00"
+  },
+  {
+   "fetch_id": "ft1:a403119df463946fc09e428d12b2bc7e799801a563ae4c32c7f22f69f1e03445",
+   "outlet_id": "cr_la_nacion",
+   "position": 2,
+   "declared": "not_free",
+   "status": 200,
+   "class": "walled",
+   "visible_t1": 0.0276,
+   "visible": 0.0276,
+   "delivered": 1.0,
+   "visible_words": 518,
+   "stored_body_words": 222,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 22,
+   "final_host": "www.nacion.com",
+   "started_at": "2026-12-07T14:33:06.117231+00:00"
+  },
+  {
+   "fetch_id": "ft1:30967804ee4d7724e991cf6a4e2c33af18c584a648d0a7e1506122b0880f2f6d",
+   "outlet_id": "uy_ladiaria",
+   "position": 2,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.968,
+   "visible": 0.968,
+   "delivered": 0.968,
+   "visible_words": 888,
+   "stored_body_words": 569,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 5,
+   "final_host": "ladiaria.com.uy",
+   "started_at": "2026-12-07T14:33:25.646376+00:00"
+  },
+  {
+   "fetch_id": "ft1:819e5fcbcd8c74f634fffb2fffd530237af507e9bfb55ad37d84354d8cf8db47",
+   "outlet_id": "es_el_mundo",
+   "position": 3,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:a107d722d1c0c708feb453dc465eb11bc1358e557951f19afbf09829a3b3c3cd",
+   "outlet_id": "ar_perfil",
+   "position": 3,
+   "declared": "not_free",
+   "status": 404,
+   "class": "not_loaded",
+   "consent": null,
+   "requests_sent": 4,
+   "final_host": "www.perfil.com",
+   "started_at": "2026-12-07T14:33:44.717689+00:00"
+  },
+  {
+   "fetch_id": "ft1:3a8f68172c3377fb8fccbac8460259945a4b4551702746cecd2ac49fe2b16568",
+   "outlet_id": "co_semana",
+   "position": 3,
+   "declared": "free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9717,
+   "visible": 0.9717,
+   "delivered": 0.9717,
+   "visible_words": 2226,
+   "stored_body_words": 1556,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "true"
+   ],
+   "requests_sent": 4,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:33:53.229462+00:00"
+  },
+  {
+   "fetch_id": "ft1:50ed89755177d5bf537391276901cfdfb90edccb78ffdb1cab9383dfed57ef2f",
+   "outlet_id": "cr_la_nacion",
+   "position": 3,
+   "declared": "free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:c616d94a29a0b20cf89cb584bc3d03a5c36788e504eb9eb8de877d8ec60a9dd7",
+   "outlet_id": "uy_ladiaria",
+   "position": 3,
+   "declared": "free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 1.0,
+   "visible": 1.0,
+   "delivered": 1.0,
+   "visible_words": 772,
+   "stored_body_words": 596,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "true"
+   ],
+   "requests_sent": 7,
+   "final_host": "ladiaria.com.uy",
+   "started_at": "2026-12-07T14:34:14.160613+00:00"
+  },
+  {
+   "fetch_id": "ft1:81c3ab9117db9b569c56a8f10e03e2b3c587a543c25ec7ffc349035df8584739",
+   "outlet_id": "es_el_mundo",
+   "position": 4,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:cbdc39044a2cfd24fa27b15bfbb9c2d1067879bf86745d3861e2740cfa1c84c0",
+   "outlet_id": "ar_perfil",
+   "position": 4,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9937,
+   "visible": 0.9937,
+   "delivered": 0.9937,
+   "visible_words": 1684,
+   "stored_body_words": 1284,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 2,
+   "final_host": "www.perfil.com",
+   "started_at": "2026-12-07T14:34:33.451404+00:00"
+  },
+  {
+   "fetch_id": "ft1:b3fbf6b99d527a711f8fc4eaaf9488729eb83e42971704ac662c0c19ea9b7efe",
+   "outlet_id": "co_semana",
+   "position": 4,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9702,
+   "visible": 0.9464,
+   "delivered": 0.9464,
+   "visible_words": 1234,
+   "stored_body_words": 341,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 6,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:34:52.531123+00:00"
+  },
+  {
+   "fetch_id": "ft1:1d7cecbba4e2069d98e0369f777ddee9eaff72df263292011be01b66ee9be89a",
+   "outlet_id": "cr_la_nacion",
+   "position": 4,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:e140d698eab6a66bdecc7488d0d21c9c47d4a17ad7c09534f730ecac5ba57f31",
+   "outlet_id": "uy_ladiaria",
+   "position": 4,
+   "declared": "not_free",
+   "status": 200,
+   "class": "walled",
+   "visible_t1": 0.2609,
+   "visible": 0.2609,
+   "delivered": 0.2609,
+   "visible_words": 332,
+   "stored_body_words": 564,
+   "wall_phrases": [
+    "para continuar leyendo"
+   ],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 3,
+   "final_host": "ladiaria.com.uy",
+   "started_at": "2026-12-07T14:35:12.634333+00:00"
+  },
+  {
+   "fetch_id": "ft1:14e38f088f19f39a9fa6707e5406475481c17417868c2566c451c03defbf9ca1",
+   "outlet_id": "es_el_mundo",
+   "position": 5,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:305babf76a66473ee5a402315f1c0407a5dbc6ffdc7b2b354e0607b86f0a49de",
+   "outlet_id": "ar_perfil",
+   "position": 5,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:05f5e07d4c54eac158a1b2c6913887149b761565d2972969afe94ff31fa17071",
+   "outlet_id": "co_semana",
+   "position": 5,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9623,
+   "visible": 0.9623,
+   "delivered": 0.9623,
+   "visible_words": 1700,
+   "stored_body_words": 323,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 6,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:35:31.662763+00:00"
+  },
+  {
+   "fetch_id": "ft1:858ef7958f4fdd2782f9d103b387f32d7f918b817771c6e8d82afe9a19b6be3c",
+   "outlet_id": "cr_la_nacion",
+   "position": 5,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:2373ecfa47a9925c487ee3593c1502d088d53460b1fc3c6b431b50ae0ae02b65",
+   "outlet_id": "uy_ladiaria",
+   "position": 5,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:5211d10d35bb1042c50e824e3f658e95a1be51f3150b644c4454828d7943fe95",
+   "outlet_id": "es_el_mundo",
+   "position": 6,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:21ea2078b9308f352e8752c858d97de02d385332428f8af59217451d6e31f2f5",
+   "outlet_id": "ar_perfil",
+   "position": 6,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:ccdeae5c1d2d6e219dcd0be7bdb86e49f194ea9a7ef6f88c6aa3ee856e189af9",
+   "outlet_id": "co_semana",
+   "position": 6,
+   "declared": "not_free",
+   "status": 200,
+   "class": "free_complete",
+   "visible_t1": 0.9626,
+   "visible": 0.9626,
+   "delivered": 0.9626,
+   "visible_words": 1081,
+   "stored_body_words": 220,
+   "wall_phrases": [],
+   "covering_dialog": false,
+   "covering_consent_dialog": false,
+   "consent": null,
+   "live_is_accessible_for_free": [
+    "false"
+   ],
+   "requests_sent": 6,
+   "final_host": "www.semana.com",
+   "started_at": "2026-12-07T14:35:51.902398+00:00"
+  },
+  {
+   "fetch_id": "ft1:8556d5dbc295e06fa0f16a68f3ffca172abd7d7db46c3036cf550dcfdaed58f7",
+   "outlet_id": "cr_la_nacion",
+   "position": 6,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  },
+  {
+   "fetch_id": "ft1:d92974b54cfbbdf5b1d1933fd601188e98a8b5277332db80111b9058dc28bfcb",
+   "outlet_id": "uy_ladiaria",
+   "position": 6,
+   "declared": "not_free",
+   "class": "not_loaded",
+   "skipped": "request budget"
+  }
+ ]
+}

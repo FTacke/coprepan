@@ -93,3 +93,4 @@ test_scientific_pipeline.py   # CPD-0048..0050: text-normalization/1 (wording an
 test_scientific_processing.py # CPD-0052/0053: regular scientific processing (inactive scope refused, eligibility of new RAW_PRESERVED items outside the holdout, terminal rows, escalation) and the CORE requalification classes K1-K7
 test_autonomous_control.py    # CPD-0055: autonomous reference control (confirmed/upheld/corrected/unresolvable, material errors and gates per component, a missing adjudication stops the seal, the mechanical observations)
 test_access_check.py          # CPD-0054: the bounded access check (authorisation pins plan and limits, allowed hosts, request budget, page and outlet rules, consent is no wall)
+test_content_quality_6.py     # CPD-0054: content-quality/6 development candidate (/5 except a verified host's declaration; /5 byte-identical to its freeze; in no default)

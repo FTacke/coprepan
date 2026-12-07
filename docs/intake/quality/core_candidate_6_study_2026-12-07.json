@@ -1,0 +1,50 @@
+{
+ "schema": "coprepan-core-candidate-6-study/v1",
+ "population": "development_population_2026-11-16",
+ "verified_declarations": {
+  "www.semana.com": {
+   "outlet_id": "co_semana",
+   "observed_on": "2026-12-07",
+   "declared_not_free_pages_shown_complete": 5
+  },
+  "www.perfil.com": {
+   "outlet_id": "ar_perfil",
+   "observed_on": "2026-12-07",
+   "declared_not_free_pages_shown_complete": 3
+  }
+ },
+ "outlets": {
+  "ar_perfil": {
+   "pages": 73,
+   "content-quality/5": {
+    "UNSURE": 71,
+    "REJECT": 2
+   },
+   "content-quality/6": {
+    "ACCEPT": 71,
+    "REJECT": 2
+   },
+   "transitions": {
+    "UNSURE->ACCEPT": 71,
+    "REJECT->REJECT": 2
+   }
+  },
+  "co_semana": {
+   "pages": 78,
+   "content-quality/5": {
+    "UNSURE": 62,
+    "ACCEPT": 9,
+    "REJECT": 7
+   },
+   "content-quality/6": {
+    "ACCEPT": 71,
+    "REJECT": 7
+   },
+   "transitions": {
+    "UNSURE->ACCEPT": 62,
+    "ACCEPT->ACCEPT": 9,
+    "REJECT->REJECT": 7
+   }
+  }
+ }
+}

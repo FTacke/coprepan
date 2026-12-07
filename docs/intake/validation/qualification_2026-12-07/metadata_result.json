@@ -1,0 +1,175 @@
+{
+ "schema": "coprepan-metadata-qualification-result/v1",
+ "m2": {},
+ "m2_rows": {},
+ "m3": {
+  "pairs": {
+   "P001": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P002": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P003": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P004": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P005": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P006": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P007": {
+    "stratum": "S1_exact",
+    "machine": "exact",
+    "reference": "exact",
+    "same_text": "yes"
+   },
+   "P008": {
+    "stratum": "S4_high_overlap_below_threshold",
+    "machine": "below_threshold",
+    "reference": "near_identical",
+    "same_text": "yes"
+   },
+   "P009": {
+    "stratum": "S4_high_overlap_below_threshold",
+    "machine": "below_threshold",
+    "reference": "shared_source_partial",
+    "same_text": "no"
+   },
+   "P010": {
+    "stratum": "S4_high_overlap_below_threshold",
+    "machine": "below_threshold",
+    "reference": "near_identical",
+    "same_text": "yes"
+   },
+   "P011": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   },
+   "P012": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   },
+   "P013": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   },
+   "P014": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   },
+   "P015": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   },
+   "P016": {
+    "stratum": "S5_same_outlet_day_no_overlap",
+    "machine": "none",
+    "reference": "unrelated",
+    "same_text": "no"
+   }
+  },
+  "by_stratum": {
+   "S1_exact": {
+    "exact->exact": 7
+   },
+   "S4_high_overlap_below_threshold": {
+    "below_threshold->near_identical": 2,
+    "below_threshold->shared_source_partial": 1
+   },
+   "S5_same_outlet_day_no_overlap": {
+    "none->unrelated": 6
+   }
+  },
+  "precision_by_detected_class": {
+   "S1_exact": {
+    "pairs": 7,
+    "same_class": 7,
+    "same_text": 7
+   },
+   "S2_near_identical": {
+    "pairs": 0,
+    "same_class": 0,
+    "same_text": 0
+   },
+   "S3_contained": {
+    "pairs": 0,
+    "same_class": 0,
+    "same_text": 0
+   }
+  },
+  "reuse_below_threshold_or_unrelated": {
+   "S4_high_overlap_below_threshold": {
+    "pairs": 3,
+    "same_text": 2
+   },
+   "S5_same_outlet_day_no_overlap": {
+    "pairs": 6,
+    "same_text": 0
+   }
+  }
+ },
+ "m1": {
+  "counts": {
+   "correct": 282,
+   "defensible": 29,
+   "incorrect": 2
+  },
+  "incorrect": {
+   "genre::nuestra palabra": {
+    "class": "incorrect",
+    "correction": "editorial",
+    "why": "'Nuestra palabra' is the outlet's own institutional voice; the placement list separates editorial from opinion, so editorial is the specific and right placement (both reviewers agree on editorial).",
+    "basis": "adjudicated"
+   },
+   "topic::infraestructura": {
+    "class": "incorrect",
+    "correction": [
+     [
+      "medtop:04000000",
+      "broadMatch"
+     ]
+    ],
+    "basis": "agreed"
+   }
+  }
+ },
+ "gates": {
+  "M1": "PASSED",
+  "M2": "FAILED (1 material in the random control)",
+  "M3": "PASSED"
+ },
+ "reference_state": "SEALED_AFTER_AUTONOMOUS_CONTROL"
+}
