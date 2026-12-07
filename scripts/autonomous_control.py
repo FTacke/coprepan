@@ -337,6 +337,224 @@ def compare(arguments) -> int:
     return 0
 
 
+# --- the one repair (design §4): error class, affected cases, second random control -----------------------------------
+
+SEED_REPAIR = 20261208
+HOME_LEVELS = {"inicio", "home", "hogar", "portada", "principal", "pagina principal", "pagina de inicio", "portal"}
+TEMPLATE_LEVELS = {"articulo", "notas", "blog", "edicion", "noticia"}
+ERROR_CLASS = ("a section level that the page states in its breadcrumb is missing from the reference's Q-SEC; a breadcrumb level is the "
+               "home or outlet root, a generic template word, a date and the article's own headline excluded")
+
+
+def _walk(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from _walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk(value)
+
+
+def _packet_parts(packet: str) -> tuple[list, list[dict]]:
+    body = packet.split("# metadata packet", 1)[1]
+    ld = body.split("## JSON-LD (article bodies removed)", 1)[1].split("## meta statements", 1)[0].strip()
+    segments = []
+    for line in body.split("## text view", 1)[1].splitlines():
+        p = line.split("|", 4)
+        if len(p) == 5 and p[0].strip().isdigit():
+            segments.append({"tag": p[1], "link": int(p[3]), "text": p[4]})
+    return ([] if ld == "none" else json.loads(ld)), segments
+
+
+def breadcrumb_levels(packet: str, outlet_id: str) -> list[str]:
+    """The section levels the page's breadcrumb states (JSON-LD ``BreadcrumbList``, or a visible line or run starting at home)."""
+    ld, segments = _packet_parts(packet)
+    outlet = re.sub(r"[^a-z]", "", outlet_id.split("_", 1)[1])
+    names = [outlet] + [re.sub(r"[^a-z]", "", _fold(str(n.get("name", "")))) for n in _walk(ld)
+                        if str(n.get("@type", "")).endswith(("Organization", "WebSite"))]
+    headline = " ".join(_words(_fold(" ".join(s["text"] for s in segments if s["tag"] == "h1"))))
+    found: list[str] = []
+    for node in _walk(ld):
+        if node.get("@type") == "BreadcrumbList":
+            items = [x for x in node.get("itemListElement") or [] if isinstance(x, dict)]
+            found += [str(x.get("name") or (x["item"].get("name") if isinstance(x.get("item"), dict) else "") or "") for x in items]
+    first_h1 = next((k for k, s in enumerate(segments) if s["tag"] == "h1"), None)
+    for k, s in enumerate(segments):
+        parts = [p.strip() for p in re.split(r"\s*[|>»›/]\s*", s["text"]) if p.strip()]
+        if 2 <= len(parts) <= 6 and _fold(parts[0]) in HOME_LEVELS and all(len(p.split()) <= 6 for p in parts):
+            found += parts
+        elif _fold(s["text"]) in HOME_LEVELS and first_h1 is not None and 0 <= first_h1 - k <= 8:
+            found += [x["text"] for x in segments[k:first_h1] if x["link"] >= 50 and len(x["text"].split()) <= 4]
+    levels = []
+    for label in found:
+        name = _fold(label.strip(" >·»›|-"))
+        plain = re.sub(r"[^a-z]", "", name)
+        if not plain or name in HOME_LEVELS or name in TEMPLATE_LEVELS or len(name.split()) > 4:
+            continue
+        if any(other and (plain in other or other in plain) for other in names if len(other) >= 3):
+            continue
+        if len(name.split()) >= 3 and headline and " ".join(_words(name)) in headline:
+            continue
+        if headline and " ".join(_words(name)) == headline:
+            continue
+        levels.append(name)
+    return list(dict.fromkeys(levels))
+
+
+def affected_cases(paths: Paths) -> dict[str, list[str]]:
+    """``{case: breadcrumb levels the reference does not hold}`` over every M2 case."""
+    holdout = paths.meta.parent / "holdout_2026-11-28" / "cases"
+    out = {}
+    for cid, ref in sorted(_read(paths.meta / "metadata_reference.json")["m2"].items()):
+        outlet = _read(holdout / cid / "case.json")["outlet_id"]
+        levels = breadcrumb_levels(evidence_text(paths, "M2", cid), outlet)
+        held = {_fold(part) for label in ref["answers"]["Q-SEC"] for part in [label, *label.split(">")]}
+        missing = [name for name in levels if name not in held]
+        if missing:
+            out[cid] = missing
+    return out
+
+
+def repair_plan(arguments) -> int:
+    """Writes the repair record (repository) and the blind inputs of round 2 (control directory)."""
+    paths = Paths(arguments.runtime)
+    first = {i["key"] for i in paths.items() if i["component"] == "M2" and i["part"] == "random_control"}
+    affected = affected_cases(paths)
+    corrected_in_round_1 = {"H001"}
+    repair = sorted(set(affected) - corrected_in_round_1)
+    reference = _read(paths.meta / "metadata_reference.json")["m2"]
+    clear = sorted(c for c, v in reference.items() if all(b == "agreed" for b in v["basis"].values()) and c not in first)
+    second = sorted(random.Random(SEED_REPAIR).sample(clear, 20))
+    read_before = {p.stem.split("_")[1] for p in (paths.control / "answers").glob("M2_*.json")}
+    fresh = sorted((set(repair) - read_before) | set(second))
+    written = {}
+    for cid in fresh:
+        name = f"M2_{cid}.md"
+        _text(paths.control / "inputs2" / name, _section("Control reader") + "\n---\n\n" + evidence_text(paths, "M2", cid))
+        written[name] = _sha(paths.control / "inputs2" / name)
+    record = {"schema": "autonomous-control-repair/v1", "component": "M2", "error_class": ERROR_CLASS,
+              "found_in": "round 1, random control, case H001 (Q-SEC)", "affected_cases": len(affected), "repair_cases": repair,
+              "read_again": "the Q-SEC of every repair case: a blind reading (round 1's where the case was read there), then adjudication",
+              "second_control": {"seed": SEED_REPAIR, "pool": "cases agreed by the annotators, without the first random 20",
+                                 "cases": second, "gate": "0 material errors, against the repaired reference"},
+              "q_type_note": ("the adjudicators of round 1 read a WebPage node differently; the reference keeps their decisions, and "
+                              "Q-TYPE is also reported with WebPage set aside on both sides -- fixed before any layer is compared"),
+              "inputs_sha256": {k: written[k] for k in sorted(written)}, "code": _sha(Path(__file__))}
+    _write(Path(arguments.out), record)
+    print(json.dumps({"affected": len(affected), "repair": len(repair), "second_control": len(second), "fresh_readings": len(fresh),
+                      "fresh": fresh}))
+    return 0
+
+
+def _blind_bundle(paths: Paths, rng, name: str, cid: str, questions, reference, ref_note, checker, check_note, found, folder: str) -> dict:
+    sides = [(reference, ref_note, "reference"), (checker, check_note, "checker")]
+    if rng.random() < 0.5:
+        sides.reverse()
+    judgements = "".join(f"\n**{letter}:** " + json.dumps({"values": {q: side[0][q] for q in questions}, "note": side[1]}, ensure_ascii=False) + "\n"
+                         for letter, side in zip("XY", sides))
+    mechanical = "".join(f"- {o}\n" for o in found) or "none\n"
+    _text(paths.control / folder / f"{name}.md",
+          _section("Adjudicator") + "\n---\n\n" + evidence_text(paths, "M2", cid) + "\n---\n\n# The two judgements\n" + judgements
+          + "\n## Mechanical observation (it decides nothing by itself)\n\n" + mechanical + "\n"
+          + ANSWER_FORM.format(item=name, questions=", ".join(questions), form=FORMS["M2"]))
+    return {"X": sides[0][2], "Y": sides[1][2]}
+
+
+def _fresh_value(paths: Paths, cid: str) -> tuple[dict, str]:
+    fresh = paths.control / "answers2" / f"M2_{cid}.json"
+    data = _read(fresh if fresh.exists() else paths.control / "answers" / f"M2_{cid}.json")
+    if MQ.check_m2(data) or data.get("case_id") != cid:
+        raise SystemExit(f"M2 {cid}: invalid checker answer")
+    return MQ._m2_view(data), data.get("note", "")
+
+
+def repair_bundles(arguments) -> int:
+    """Round 2a: one bundle per repair case, Q-SEC, with the breadcrumb's levels as a neutral observation."""
+    paths = Paths(arguments.runtime)
+    record = _read(Path(arguments.record))
+    affected, rng = affected_cases(paths), random.Random(SEED_REPAIR)
+    holdout = paths.meta.parent / "holdout_2026-11-28" / "cases"
+    keys, rows = {}, []
+    for cid in record["repair_cases"]:
+        reference, ref_note = reference_value(paths, "M2", cid)
+        checker, check_note = _fresh_value(paths, cid)
+        levels = breadcrumb_levels(evidence_text(paths, "M2", cid), _read(holdout / cid / "case.json")["outlet_id"])
+        found = [f"the page's breadcrumb states these levels: {', '.join(levels)}"]
+        name = f"M2_{cid}"
+        keys[name] = _blind_bundle(paths, rng, name, cid, ["Q-SEC"], reference, ref_note, checker, check_note, found, "bundles2")
+        rows.append({"item": name, "component": "M2", "key": cid, "part": "repair", "differs": differing("M2", reference, checker),
+                     "observations": [f"breadcrumb levels not in the reference: {', '.join(affected[cid])}"], "adjudicate": ["Q-SEC"]})
+    _write(paths.control / "comparison_repair.json", rows)
+    _write(paths.control / "sealed" / "xy_key_repair.json", keys)
+    print(json.dumps({"bundles": len(rows), "reread_differs": sum("Q-SEC" in r["differs"] for r in rows)}))
+    return 0
+
+
+def _repaired(paths: Paths, core_ref: dict, meta_ref: dict) -> dict:
+    """Round 1's decisions, then the repair's, applied in order; returns both records."""
+    first = apply_decisions(_read(paths.control / "comparison.json"),
+                            {p.stem: _read(p) for p in sorted((paths.control / "decisions").glob("*.json"))}, core_ref, meta_ref)
+    rows = _read(paths.control / "comparison_repair.json")
+    decisions = {p.stem: _read(p) for p in sorted((paths.control / "decisions2").glob("*.json"))}
+    repair = apply_decisions(rows, decisions, core_ref, meta_ref)
+    return {"round_1": first, "repair": repair}
+
+
+def control_two(arguments) -> int:
+    """Round 2b: the fresh readings of the new random 20 against the repaired reference; bundles for what differs."""
+    paths = Paths(arguments.runtime)
+    record = _read(Path(arguments.record))
+    core_ref = _read(paths.core / "agent" / "core_reference.json")
+    meta_ref = _read(paths.meta / "metadata_reference.json")
+    _repaired(paths, core_ref, meta_ref)
+    rng = random.Random(SEED_REPAIR + 1)
+    rows, keys = [], {}
+    for cid in record["second_control"]["cases"]:
+        reference = meta_ref["m2"][cid]["answers"]
+        ref_note = _read(paths.meta / "answers" / f"{cid}_A.json").get("note", "")
+        checker, check_note = _fresh_value(paths, cid)
+        if not (paths.control / "answers2" / f"M2_{cid}.json").exists():
+            raise SystemExit(f"{cid}: the second control needs a fresh reading")
+        diff = differing("M2", reference, checker)
+        found = check_m2(evidence_text(paths, "M2", cid).split("\n---\n", 1)[-1], reference)
+        questions = sorted(set(diff) | {q for q in reference for o in found if o.startswith(q)})
+        name = f"C2_{cid}"
+        rows.append({"item": name, "component": "M2", "key": cid, "part": "random_control", "differs": diff, "observations": found,
+                     "adjudicate": questions})
+        if questions:
+            keys[name] = _blind_bundle(paths, rng, name, cid, questions, reference, ref_note, checker, check_note, found, "bundles2b")
+    _write(paths.control / "comparison_control2.json", rows)
+    _write(paths.control / "sealed" / "xy_key_control2.json", keys)
+    print(json.dumps({"items": len(rows), "to_adjudicate": len(keys), "bundles": sorted(keys)}))
+    return 0
+
+
+def seal_metadata(arguments) -> int:
+    """The metadata reference after the repair: sealed when the second control passes (and M1, M3 passed in round 1)."""
+    paths = Paths(arguments.runtime)
+    core_ref = _read(paths.core / "agent" / "core_reference.json")
+    meta_ref = _read(paths.meta / "metadata_reference.json")
+    records = _repaired(paths, core_ref, meta_ref)
+    decisions = {p.stem: _read(p) for p in sorted((paths.control / "decisions2b").glob("*.json"))}
+    second = apply_decisions(_read(paths.control / "comparison_control2.json"), decisions, core_ref, meta_ref)
+    gates = {"M1": records["round_1"]["gates"]["M1"], "M2": second["gates"]["M2"], "M3": records["round_1"]["gates"]["M3"]}
+    escalations = records["round_1"]["escalations"] + records["repair"]["escalations"] + second["escalations"]
+    passed = all(v == "PASSED" for v in gates.values()) and not escalations
+    meta_ref["state"] = "SEALED_AFTER_AUTONOMOUS_CONTROL" if passed else "CONTROL_GATE_FAILED"
+    meta_ref["human_gate"] = "NOT_PERFORMED"
+    meta_ref["autonomous_control"] = {"design_sha256": _sha(DESIGN), "gates": gates, "m2_first_control": records["round_1"]["gates"]["M2"],
+                                      "m2_repair": ERROR_CLASS}
+    meta_ref["counts"] = {"m1": dict(Counter(v["class"] for v in meta_ref["m1"].values())), "m2_cases": len(meta_ref["m2"]),
+                          "m3": dict(Counter(v["class"] for v in meta_ref["m3"].values()))}
+    out = Path(arguments.out_dir)
+    _write(out / "metadata_reference_sealed.json", meta_ref)
+    _write(out / "control_record_round2.json", {"schema": "autonomous-control-record/v1", "repair": records["repair"], "second_control": second})
+    print(json.dumps({"gates": gates, "state": meta_ref["state"], "escalations": len(escalations),
+                      "repair": records["repair"]["summary"], "second": second["summary"]}, indent=1))
+    return 0
+
+
 # --- applying the decisions and sealing -------------------------------------------------------------------------------
 
 
@@ -467,15 +685,19 @@ def seal(arguments) -> int:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("inputs", "freeze", "compare", "seal"):
+    commands = {"inputs": inputs, "freeze": freeze, "compare": compare, "seal": seal, "repair-plan": repair_plan,
+                "repair-bundles": repair_bundles, "control-two": control_two, "seal-metadata": seal_metadata}
+    for name in commands:
         p = sub.add_parser(name)
         p.add_argument("--runtime", type=Path, required=True)
-        if name == "freeze":
+        if name in ("freeze", "repair-plan"):
             p.add_argument("--out", type=Path, required=True)
-        if name == "seal":
+        if name in ("seal", "seal-metadata"):
             p.add_argument("--out-dir", type=Path, required=True)
+        if name in ("repair-bundles", "control-two"):
+            p.add_argument("--record", type=Path, required=True)
     arguments = parser.parse_args(argv)
-    return {"inputs": inputs, "freeze": freeze, "compare": compare, "seal": seal}[arguments.command](arguments)
+    return commands[arguments.command](arguments)
 
 
 if __name__ == "__main__":
