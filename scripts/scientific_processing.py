@@ -3,8 +3,10 @@
     python scripts/scientific_processing.py status --runtime <workspace>
     python scripts/scientific_processing.py run    --runtime <workspace> --store <layer store> [--limit N]          (regular; refused while INACTIVE)
     python scripts/scientific_processing.py run    --runtime <workspace> --store <layer store> --only <fetch ids file>  (a named run: canary, test)
+    python scripts/scientific_processing.py export --runtime <workspace> --store <layer store> --out <bundle dir>
 
 ``status`` reads only. ``run`` writes the layer store it is given and the processing ledger ``<workspace>/scientific/processing.jsonl``.
+``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else.
 """
 
 from __future__ import annotations
@@ -31,9 +33,16 @@ def main(argv=None) -> int:
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--only", type=Path, default=None, help="a file of fetch ids, one per line: a named run outside regular processing")
     p.add_argument("--allow-run", action="append", default=[], help="a run protected by start time whose owner declared it no holdout")
+    p = sub.add_parser("export")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args(argv)
     workspace = core_pipeline.Workspace(arguments.runtime)
     scope = SP.load_scope()
+    if arguments.command == "export":
+        print(json.dumps(SP.export(workspace, scope, store_root=arguments.store, out_dir=arguments.out), indent=1))
+        return 0
     if arguments.command == "status":
         planned = SP.plan(workspace, scope)
         print(json.dumps({"scope": scope.version, "status": scope.status, "eligible": planned["eligible"], "backlog": planned["backlog"],

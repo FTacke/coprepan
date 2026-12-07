@@ -3,6 +3,8 @@ escalation, and the precision's classes K1-K7. Synthetic records only; no worksp
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,6 +52,31 @@ def test_only_new_safely_stored_items_outside_the_holdout_are_eligible():
     assert SP.eligible(records, preserved, _scope(), _holdout()) == []                           # the canary run is protected by start time
     allowed = _scope(allow_runs=frozenset({"acq1-20261204T150000000000Z-aaaaaaaaaaaa", "acq1-20261128T171316359582Z-52bb5dcb0ce4"}))
     assert [r["fetch_id"] for r in SP.eligible(records, preserved, allowed, _holdout())] == [canary]   # a listed holdout run never
+
+
+def test_the_export_takes_annotated_rows_only_and_checks_the_holds_again():
+    rows = [{"fetch_id": fid, "outlet_id": outlet, "scope_version": "v1", "state": state}
+            for fid, outlet, state in (("a", "uy_x", "DONE_ANNOTATED"), ("b", "uy_x", "DONE_NOT_CORE"), ("c", "uy_held", "DONE_ANNOTATED"),
+                                       ("d", "uy_x", "HELD_SCIENTIFIC"), ("e", "uy_x", "FAILED"))]
+    rows.append({"fetch_id": "f", "outlet_id": "uy_x", "scope_version": "v0", "state": "DONE_ANNOTATED"})
+    chosen, left = SP.exportable(rows, "v1", lambda row: row["outlet_id"] == "uy_held")
+    assert [r["fetch_id"] for r in chosen] == ["a"]
+    assert left == {"DONE_NOT_CORE": 1, "HELD_SCIENTIFIC": 1, "FAILED": 1, "held_since_processing": 1}
+
+
+def test_a_second_processing_run_is_refused_and_regular_processing_keeps_its_own_ledger(tmp_path):
+    from coprepan import exclusive
+
+    with pytest.raises(ValueError):
+        SP.run(None, _scope(status="ACTIVE"), store_root=tmp_path, regular=True, ledger=tmp_path / "other.jsonl")
+    workspace = type("W", (), {"root": tmp_path})()
+    script = ("import pathlib, sys\nfrom coprepan import exclusive\n"
+              "try:\n    exclusive.exclusive(pathlib.Path(sys.argv[1]), 'second').__enter__()\n"
+              "except exclusive.WorkspaceBusy:\n    sys.exit(3)\n")
+    with exclusive.exclusive(tmp_path / "scientific", "first"):
+        second = subprocess.run([sys.executable, "-c", script, str(SP.ledger_path(workspace).parent)],
+                                env={**os.environ, "PYTHONPATH": str(Path(SP.__file__).resolve().parents[1])})
+    assert second.returncode == 3
 
 
 def test_a_terminal_row_makes_a_document_done_and_failures_escalate_after_the_limit():

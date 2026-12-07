@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from . import content_quality as Q, core_pipeline, extraction as E, jsonl, layer_store, pack, source_monitor
+from . import content_quality as Q, core_pipeline, exclusive, extraction as E, jsonl, layer_store, pack, source_monitor
 from .canonical import sha256_bytes
 
 SCOPE_PATH = "config/scientific/processing_scope.json"
@@ -64,8 +64,8 @@ def ledger_path(workspace: core_pipeline.Workspace) -> Path:
     return workspace.root / "scientific" / "processing.jsonl"
 
 
-def ledger_rows(workspace: core_pipeline.Workspace) -> list[dict[str, Any]]:
-    path = ledger_path(workspace)
+def ledger_rows(workspace: core_pipeline.Workspace, ledger: Path | None = None) -> list[dict[str, Any]]:
+    path = ledger or ledger_path(workspace)
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -98,7 +98,8 @@ def eligible(records: Iterable[Mapping[str, Any]], preservation: Mapping[str, st
     return sorted(out, key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
 
 
-def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None) -> dict[str, Any]:
+def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None,
+         ledger: Path | None = None) -> dict[str, Any]:
     """What is due: eligible documents without a terminal row under the scope version (a failure below the limit is due again)."""
     from .canary_driver import fetch_records  # noqa: PLC0415
     from .validation_holdout import holdout_runs  # noqa: PLC0415
@@ -106,7 +107,7 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
     records = fetch_records(workspace) if records is None else records
     preservation = workspace.ledger().states() if preservation is None else preservation
     holdout = holdout_runs() if holdout is None else holdout
-    done = last_state(ledger_rows(workspace), scope.version)
+    done = last_state(ledger_rows(workspace, ledger), scope.version)
     candidates = eligible(records, preservation, scope, holdout)
     due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
     states: dict[str, int] = {}
@@ -178,19 +179,30 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
 
 
 def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, regular: bool, only: Iterable[str] | None = None,
-        limit: int | None = None, annotator=None, now: datetime | None = None) -> dict[str, Any]:
+        limit: int | None = None, annotator=None, now: datetime | None = None, ledger: Path | None = None) -> dict[str, Any]:
     """Process what is due. ``regular`` runs refuse an inactive scope; a non-regular run (a canary or a dry run) must name its
-    documents (``only``) and is recorded as such."""
-    from . import editorial_metadata as M, nlp_annotation as NLP  # noqa: PLC0415
-
+    documents (``only``) and is recorded as such. Only such a named run may keep its rows in a ledger of its own (a test);
+    a regular run writes the processing ledger. One processing run at a time: a second one is refused, so that no document is
+    taken twice (the lock is the processing ledger's own -- it does not stop acquisition or preservation)."""
     if regular and scope.status != "ACTIVE":
         raise ScopeInactive(f"{scope.version} is {scope.status}: regular processing is not activated")
     if not regular and not only:
         raise ValueError("a run outside regular processing names its documents")
+    if regular and ledger is not None:
+        raise ValueError("regular processing writes the processing ledger, no other")
     reason = blocked(workspace, scope, now=now)
     if reason:
         return {"started": False, "reason": reason}
-    planned = plan(workspace, scope)
+    target = Path(ledger) if ledger is not None else ledger_path(workspace)
+    with exclusive.exclusive(target.parent, "scientific processing"):
+        return _run_locked(workspace, scope, store_root=store_root, regular=regular, only=only, limit=limit, annotator=annotator,
+                           ledger=target)
+
+
+def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, only, limit, annotator, ledger: Path) -> dict[str, Any]:
+    from . import editorial_metadata as M, nlp_annotation as NLP  # noqa: PLC0415
+
+    planned = plan(workspace, scope, ledger=ledger)
     due = planned["due"]
     if only is not None:
         wanted = set(only)
@@ -203,8 +215,7 @@ def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, r
     holds = source_monitor.holds(_REPOSITORY)
     section_map = M.load_section_map()
     country = {o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
-    ledger = ledger_path(workspace)
-    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace), scope.version).items()}
+    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace, ledger), scope.version).items()}
     counts: dict[str, int] = {}
     started = time.perf_counter()
     from .canary_driver import pack_ids  # noqa: PLC0415
@@ -240,5 +251,89 @@ def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, r
             "backlog_before": planned["backlog"]}
 
 
+def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """The ledger rows an analysis export may take -- the last row of a fetch under the scope version is ``DONE_ANNOTATED`` and no
+    scientific hold covers the document **now** -- and why the others are left out."""
+    chosen, left = [], {}
+    for fetch_id, row in sorted(last_state(rows, scope_version).items()):
+        if row["state"] != DONE_ANNOTATED:
+            left[row["state"]] = left.get(row["state"], 0) + 1
+        elif held(row):
+            left["held_since_processing"] = left.get("held_since_processing", 0) + 1
+        else:
+            chosen.append(dict(row))
+    return chosen, left
+
+
+def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, out_dir: Path, ledger: Path | None = None) -> dict[str, Any]:
+    """The typed, normalised ``crosscorpus-analysis/v1`` bundle of what the processing ledger holds as annotated. Extraction is
+    run again and must give the payload the row names; the annotation is read from the layer store, never made here. The bundle is
+    marked a fixture: the joint release contract is not adopted, so nothing here is a release."""
+    from . import analysis_contract as AC, analysis_export, identity, nlp_annotation as NLP, registry  # noqa: PLC0415
+    from .canary_driver import fetch_records, pack_ids  # noqa: PLC0415
+    from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
+
+    holds = source_monitor.holds(_REPOSITORY)
+    started_at = {r["fetch_id"]: r for r in fetch_records(workspace)}
+    chosen, left = exportable(ledger_rows(workspace, ledger), scope.version,
+                              lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds))
+    wanted = {row["fetch_id"]: row for row in chosen}
+    store = layer_store.LayerStore(store_root)
+    reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+    documents: dict[str, dict[str, Any]] = {}
+    morph: set[str] = set()
+    for identifier in pack_ids(workspace):
+        sealed = workspace.packs / f"{identifier}.warc.gz"
+        if not wanted or not sealed.exists():
+            continue
+        for entry in pack.scan(sealed, identifier):
+            row = wanted.pop(entry.fetch_id, None)
+            if row is None:
+                continue
+            record = started_at[entry.fetch_id]
+            stored = pack.read_fetch_record(sealed, entry)
+            extracted = ARTICLE_4_2.run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
+                                        **core_pipeline._extraction_arguments(stored))
+            if sha256_bytes(extracted.payload) != row["extraction_payload_sha256"]:
+                raise analysis_export.ExportRefused(f"{entry.fetch_id}: the extraction is not the one the ledger row names")
+            annotation = json.loads(store.read(NLP.STAGE, row["nlp"]["fingerprint"]).decode("utf-8"))
+            sentences, texts = NLP.export_annotation(annotation)
+            morph.update(m for unit in annotation["units"] for sentence in unit["sentences"] for token in sentence for m in token["morph"])
+            url = record["request"]["requested_url"]
+            key = identity.canonical_url_key(reg.url_rules(record["outlet_id"]), requested_url=url,
+                                             final_url=record["response"].get("final_url")).key
+            document = identity.document_id(record["outlet_id"], key)
+            candidate = {"outlet_id": record["outlet_id"], "document_id": document, "record": extracted.record,
+                         "document_version_id": identity.document_version_id(document, extracted.record["extracted_text_sha256"]),
+                         "annotation": sentences, "unit_texts": texts, "normalized": True, "fetched_at": record["fetch_started_at"]}
+            if document not in documents or documents[document]["fetched_at"] < candidate["fetched_at"]:
+                documents[document] = candidate           # one version per document: the newest fetch
+    if wanted:
+        raise analysis_export.ExportRefused(f"{len(wanted)} annotated document(s) are in no sealed pack")
+    if not documents:
+        return {"state": "NOTHING_TO_EXPORT", "left_out": left}
+    contract = {"annotator_id": NLP.ANNOTATOR_VERSION,
+                "pins": {"spacy": NLP.SPACY_VERSION, "model": NLP.PARSER_MODEL, "model_version": NLP.PARSER_MODEL_VERSION},
+                "chain_version": f"{NLP.VERSION}:{NLP.instrument_sha256()[:16]}",
+                "sentence_boundary_policy": NLP.SENTENCE_BOUNDARY_POLICY, "morph_features": sorted(morph), "masked_event_types": []}
+    not_pinned = {"state": AC.NOT_AVAILABLE, "id": None, "sha256": None}
+    newest = max(d["fetched_at"] for d in documents.values())
+    release = {"release_id": "coprepan-0000.9", "release_kind": "fixture", "fixture": True,
+               "created_at": newest if "." in newest else newest.replace("Z", ".000000Z"), "annotator_contract": contract,
+               "selection_policy": dict(not_pinned), "coverage_reference": dict(not_pinned)}
+    outlets = [reg.resolve(o) for o in sorted({d["outlet_id"] for d in documents.values()})]
+    bundle = analysis_export.export_bundle(release=release, outlets=outlets, typed=True,
+                                           documents=[{k: v for k, v in d.items() if k != "fetched_at"} for d in documents.values()])
+    problems = AC.validate(bundle)
+    if problems:
+        raise analysis_export.ExportRefused(f"the bundle does not validate: {problems[:5]}")
+    AC.write_bundle(bundle, Path(out_dir))
+    rows_ = bundle["tables"]["documents"]
+    return {"state": "VALID", "documents": len(rows_), "tokens_counted": sum(d["tokens_counted"] for d in rows_),
+            "default_equals_body": all(d["tokens_counted"] == d["text_type_tokens"]["body"] for d in rows_),
+            "manifest_sha256": bundle["release"]["manifest_sha256"], "left_out": left}
+
+
 __all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
-           "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED", "TERMINAL"]
+           "exportable", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
+           "TERMINAL"]
