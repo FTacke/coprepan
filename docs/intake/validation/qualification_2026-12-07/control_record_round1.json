@@ -1,0 +1,1074 @@
+{
+ "schema": "autonomous-control-record/v1",
+ "items": [
+  {
+   "item": "CORE_R005",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R008",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R023",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R025",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R029",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R051",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R052",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R053",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R060",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R094",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R099",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R104",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R105",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R111",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R128",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R134",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R137",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R144",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R150",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R153",
+   "component": "CORE",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R003",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [
+    "CORE"
+   ],
+   "observations": [],
+   "questions": {
+    "CORE": {
+     "result": "upheld",
+     "old": "unsure",
+     "new": "unsure",
+     "why": "Running text 102-112 is complete, unhidden Spanish news prose well over 150 words. But unhidden wall notices 94-101 (free-note limit, log in/register, exclusive note for subscribers) sit above it, mutually exclusive variants appear together, the session-expired prompt (4-6) is also unhidden, and no is_accessible_for_free is stated. The stored view cannot show which state a reader gets, so whether a real wall applies is unclear. Access rule: unclear means no positive CORE, so unsure. 'no' would need evidence that the restriction really applies."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "CORE_R004",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [
+    "CORE"
+   ],
+   "observations": [],
+   "questions": {
+    "CORE": {
+     "result": "upheld",
+     "old": "unsure",
+     "new": "unsure",
+     "why": "Prose 102-105 (about 270 words) and dated release lists 108-142 are shown unhidden, which is otherwise enough for CORE as a structured article. But unhidden wall notices 94-101 (free-note limit, log in/register, exclusive note for subscribers) appear in mutually exclusive variants at once, and no is_accessible_for_free is stated. Whether a real restriction applies cannot be settled from the stored view, and the access rule makes unclear access unsure."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "CORE_R009",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R033",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R034",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R037",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R038",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R055",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R061",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R062",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R063",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R064",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R065",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R066",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R067",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R140",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [
+    "CORE"
+   ],
+   "observations": [],
+   "questions": {
+    "CORE": {
+     "result": "corrected",
+     "old": "no",
+     "new": "unsure",
+     "why": "Full agency prose (30-70, 803 stated words, all in the view) is shown unhidden and is suitable Spanish text. JSON-LD marks .article-body not free, and a gate block after the first paragraph (31-40: free registration, subscription, subscriber-only notice) exists but is hidden in the stored view. Whether that gate really restricts readers (a registration meter or a hard wall) is not evident. Free access is therefore not evident either, but a real wall is not shown: unclear access, so unsure rather than no."
+    }
+   },
+   "result": "corrected",
+   "material": true
+  },
+  {
+   "item": "CORE_R141",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [
+    "CORE"
+   ],
+   "observations": [],
+   "questions": {
+    "CORE": {
+     "result": "corrected",
+     "old": "no",
+     "new": "unsure",
+     "why": "Full prose (30-53, 385 stated words, all in the view) is shown unhidden and is over 150 words of Spanish news text. JSON-LD marks .article-body not free, and the gate block 31-40 (registration, subscription, subscriber-only notice) is present but hidden in the stored view. A real restriction is neither shown nor excluded, so free access is unclear. The access rule makes that unsure, not no."
+    }
+   },
+   "result": "corrected",
+   "material": true
+  },
+  {
+   "item": "CORE_R145",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "CORE_R152",
+   "component": "CORE",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H001",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-SEC"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-SEC": {
+     "result": "corrected",
+     "old": [
+      "entrevistas",
+      "tiempo libre"
+     ],
+     "new": [
+      "entrevistas",
+      "noticias",
+      "tiempo libre"
+     ],
+     "why": "JSON-LD articleSection gives Tiempo libre and Entrevistas; the article's own breadcrumb (seg 70) states Tiempo libre > Noticias > Entrevistas, so Noticias is also a stated section level; only the home link Inicio is excluded."
+    }
+   },
+   "result": "corrected",
+   "material": true
+  },
+  {
+   "item": "M2_H003",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H009",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H026",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "corrected",
+     "old": [
+      "Article"
+     ],
+     "new": [
+      "Article",
+      "WebPage"
+     ],
+     "why": "JSON-LD @graph has an Article node and a WebPage node for this article's own URL and headline (the Article's mainEntityOfPage/isPartOf); WebPage is a type stated for this article's page, not for another item."
+    }
+   },
+   "result": "corrected",
+   "material": false
+  },
+  {
+   "item": "M2_H028",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "corrected",
+     "old": [
+      "BlogPosting"
+     ],
+     "new": [
+      "BlogPosting",
+      "WebPage"
+     ],
+     "why": "JSON-LD @graph has a BlogPosting node and a WebPage node for this article's own URL and title (the BlogPosting's mainEntityOfPage); WebPage is a type stated for this article's page, not for another item."
+    }
+   },
+   "result": "corrected",
+   "material": false
+  },
+  {
+   "item": "M2_H032",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "corrected",
+     "old": [
+      "NewsArticle"
+     ],
+     "new": [
+      "NewsArticle",
+      "WebPage"
+     ],
+     "why": "JSON-LD has a NewsArticle block and a @graph WebPage node for this article's own URL, title, author and description; WebPage is a type stated for this article's page, not for another item."
+    }
+   },
+   "result": "corrected",
+   "material": false
+  },
+  {
+   "item": "M2_H055",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H057",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H059",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H063",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H065",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H090",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H101",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H106",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H111",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H112",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [
+    "Q-AI: 'none_declared', but the packet has a wording about production with artificial intelligence"
+   ],
+   "questions": {
+    "Q-AI": {
+     "result": "upheld",
+     "old": [
+      "none_declared",
+      [
+       "audio",
+       "summary"
+      ]
+     ],
+     "new": [
+      "none_declared",
+      [
+       "audio",
+       "summary"
+      ]
+     ],
+     "why": "AI statements cover only the summary widget (segs 189, 195) and the audio player (seg 199); nothing states the article text was AI-generated, assisted or translated; the image caption mentioning AI tools is a topic, not a declaration."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M2_H121",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "upheld",
+     "old": [
+      "Article"
+     ],
+     "new": [
+      "Article"
+     ],
+     "why": "The article node is typed Article. The WebPage node is the page container the article points to via isPartOf/mainEntityOfPage, not a type of the article itself (same treatment as mainEntityOfPage WebPage elsewhere)."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M2_H140",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "upheld",
+     "old": [
+      "NewsArticle"
+     ],
+     "new": [
+      "NewsArticle"
+     ],
+     "why": "Both article nodes are typed NewsArticle. The WebPage node in the graph is the container page referenced by mainEntityOfPage/isPartOf, not a type stated for the article."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M2_H146",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "upheld",
+     "old": [
+      "NewsArticle"
+     ],
+     "new": [
+      "NewsArticle"
+     ],
+     "why": "The article node (headline, articleSection, author) is NewsArticle and names the WebPage only as mainEntityOfPage. The WebPage graph node is the container page, not a type stated for the article."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M2_H150",
+   "component": "M2",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H007",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H020",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [
+    "Q-TYPE"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-TYPE": {
+     "result": "corrected",
+     "old": [
+      "NewsArticle"
+     ],
+     "new": [
+      "NewsArticle",
+      "WebPage"
+     ],
+     "why": "JSON-LD has a NewsArticle node and a separate top-level WebPage node carrying this article's headline, description and URL; WebPage is a type stated for this article's page (listed as a valid type in the instructions), not for another item."
+    }
+   },
+   "result": "corrected",
+   "material": false
+  },
+  {
+   "item": "M2_H050",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H058",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M2_H114",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [
+    "Q-SEC"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-SEC": {
+     "result": "upheld",
+     "old": [
+      "elecciones",
+      "elecciones generales 2026"
+     ],
+     "new": [
+      "elecciones",
+      "elecciones generales 2026"
+     ],
+     "why": "articleSection and labels 269/272 give Elecciones generales 2026; breadcrumb gives Elecciones. meta article:section is a slug path of these same two sections, not a further section, so it is not listed as a separate value."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M2_H120",
+   "component": "M2",
+   "part": "targeted_audit",
+   "differs": [
+    "Q-SEC"
+   ],
+   "observations": [],
+   "questions": {
+    "Q-SEC": {
+     "result": "upheld",
+     "old": [
+      "américa",
+      "las-mundiales"
+     ],
+     "new": [
+      "américa",
+      "las-mundiales"
+     ],
+     "why": "articleSection América and breadcrumb Las-mundiales > America (also URL path). The breadcrumb form america is an unaccented spelling of the same section, not a second value."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M1_country-ecuador",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_country-eeuu",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_country-espana",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_genre-entrevistas",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_not-mapped-contracorriente",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [
+    "class"
+   ],
+   "observations": [],
+   "questions": {
+    "class": {
+     "result": "upheld",
+     "old": {
+      "class": "correct",
+      "correction": null
+     },
+     "new": {
+      "class": "correct",
+      "correction": null
+     },
+     "why": "'Contracorriente' is a column/feature title naming no subject, reach or kind of text; both readers find unmapped sound, and the opinion reading rests on an unevidenced 'where it is an opinion column'."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M1_not-mapped-rural",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_topic-congreso",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_topic-deportes",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_topic-entretenimiento",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [
+    "class"
+   ],
+   "observations": [],
+   "questions": {
+    "class": {
+     "result": "corrected",
+     "old": {
+      "class": "correct",
+      "correction": null
+     },
+     "new": {
+      "class": "defensible",
+      "correction": "medtop:20000002 broadMatch"
+     },
+     "why": "01000000 broadMatch is true (concept broader than section), but the referenced list holds 20000002 'Arte y entretenimiento', a narrower concept naming entertainment; broadMatch kept since it also covers arts."
+    }
+   },
+   "result": "corrected",
+   "material": false
+  },
+  {
+   "item": "M1_topic-rutas-y-aventuras",
+   "component": "M1",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M1_genre-nuestra-palabra",
+   "component": "M1",
+   "part": "targeted_audit",
+   "differs": [
+    "class"
+   ],
+   "observations": [],
+   "questions": {
+    "class": {
+     "result": "upheld",
+     "old": {
+      "class": "incorrect",
+      "correction": "editorial"
+     },
+     "new": {
+      "class": "incorrect",
+      "correction": "editorial"
+     },
+     "why": "The genre list keeps editorial apart from opinion; 'nuestra palabra' (first-person plural, the house voice) names the outlet's editorial, so editorial is the precise placement, not the broader opinion."
+    }
+   },
+   "result": "upheld",
+   "material": false
+  },
+  {
+   "item": "M1_topic-infraestructura",
+   "component": "M1",
+   "part": "targeted_audit",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P001",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P003",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P004",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P005",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P006",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P007",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P009",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P011",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P012",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  },
+  {
+   "item": "M3_P013",
+   "component": "M3",
+   "part": "random_control",
+   "differs": [],
+   "observations": [],
+   "questions": {},
+   "result": "confirmed"
+  }
+ ],
+ "gates": {
+  "CORE": "PASSED",
+  "M1": "PASSED",
+  "M2": "FAILED (1 material in the random control)",
+  "M3": "PASSED"
+ },
+ "escalations": [],
+ "summary": {
+  "CORE:random_control:confirmed": 20,
+  "CORE:targeted_audit:confirmed": 15,
+  "CORE:targeted_audit:corrected": 2,
+  "CORE:targeted_audit:upheld": 2,
+  "M1:random_control:confirmed": 8,
+  "M1:random_control:corrected": 1,
+  "M1:random_control:upheld": 1,
+  "M1:targeted_audit:confirmed": 1,
+  "M1:targeted_audit:upheld": 1,
+  "M2:random_control:confirmed": 12,
+  "M2:random_control:corrected": 4,
+  "M2:random_control:upheld": 4,
+  "M2:targeted_audit:confirmed": 3,
+  "M2:targeted_audit:corrected": 1,
+  "M2:targeted_audit:upheld": 2,
+  "M3:random_control:confirmed": 10
+ }
+}

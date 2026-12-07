@@ -1,0 +1,1527 @@
+{
+ "schema": "agent-reference-core-reference/v1",
+ "package_id": "b431f62eeb4fffcebbc11173",
+ "instructions_sha256": "0d1b436a5e1a516df3ed9e074a4ba91a8653c34aa0d4a6cbf8ee9c0f5948d6a2",
+ "state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+ "counts": {
+  "yes": 119,
+  "unsure": 9,
+  "no": 26
+ },
+ "bases": {
+  "agreed": 145,
+  "adjudicated": 9
+ },
+ "escalations": [],
+ "cases": {
+  "R001": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R002": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R003": {
+   "core": "unsure",
+   "basis": "adjudicated",
+   "access": [
+    "unclear"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ],
+   "annotators": [
+    "unsure",
+    "no"
+   ]
+  },
+  "R004": {
+   "core": "unsure",
+   "basis": "adjudicated",
+   "access": [
+    "unclear"
+   ],
+   "reasons": [
+    "paywall_or_truncated",
+    "mostly_structured"
+   ],
+   "annotators": [
+    "unsure",
+    "no"
+   ]
+  },
+  "R005": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R006": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R007": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "list_or_service",
+    "mostly_structured"
+   ]
+  },
+  "R008": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "list_or_service",
+    "live_or_updates",
+    "mostly_structured"
+   ]
+  },
+  "R009": {
+   "core": "unsure",
+   "basis": "adjudicated",
+   "access": [
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ],
+   "annotators": [
+    "yes",
+    "unsure"
+   ]
+  },
+  "R010": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R011": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R012": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R013": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R014": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R015": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R016": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R017": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R018": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R019": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R020": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R021": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R022": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R023": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R024": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R025": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R026": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R027": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R028": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R029": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R030": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R031": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R032": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R033": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "list_or_service",
+    "too_short"
+   ]
+  },
+  "R034": {
+   "core": "unsure",
+   "basis": "adjudicated",
+   "access": [
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ],
+   "annotators": [
+    "yes",
+    "unsure"
+   ]
+  },
+  "R035": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R036": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R037": {
+   "core": "no",
+   "basis": "adjudicated",
+   "access": [
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ],
+   "annotators": [
+    "no",
+    "unsure"
+   ]
+  },
+  "R038": {
+   "core": "no",
+   "basis": "adjudicated",
+   "access": [
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ],
+   "annotators": [
+    "no",
+    "unsure"
+   ]
+  },
+  "R039": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R040": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R041": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R042": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R043": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R044": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "list_or_service",
+    "mostly_structured",
+    "too_short"
+   ]
+  },
+  "R045": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R046": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R047": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R048": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R049": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R050": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R051": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R052": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R053": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R054": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R055": {
+   "core": "yes",
+   "basis": "adjudicated",
+   "access": [
+    "free_evident"
+   ],
+   "reasons": [],
+   "annotators": [
+    "no",
+    "yes"
+   ]
+  },
+  "R056": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R057": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R058": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R059": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R060": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R061": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R062": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R063": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R064": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R065": {
+   "core": "yes",
+   "basis": "adjudicated",
+   "access": [
+    "declared_not_free_only"
+   ],
+   "reasons": [],
+   "annotators": [
+    "unsure",
+    "yes"
+   ]
+  },
+  "R066": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": []
+  },
+  "R067": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": []
+  },
+  "R068": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R069": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R070": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R071": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "not_editorial",
+    "sponsored"
+   ]
+  },
+  "R072": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R073": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R074": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R075": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R076": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R077": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R078": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R079": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R080": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R081": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R082": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R083": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R084": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "list_or_service",
+    "not_an_article"
+   ]
+  },
+  "R085": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "list_or_service",
+    "not_an_article"
+   ]
+  },
+  "R086": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R087": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R088": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R089": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R090": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R091": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R092": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R093": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "not_an_article",
+    "too_short"
+   ]
+  },
+  "R094": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R095": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R096": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R097": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R098": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R099": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R100": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R101": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R102": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R103": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R104": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R105": {
+   "core": "unsure",
+   "basis": "agreed",
+   "access": [
+    "unclear",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R106": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "list_or_service",
+    "not_an_article"
+   ]
+  },
+  "R107": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "list_or_service",
+    "not_an_article"
+   ]
+  },
+  "R108": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R109": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R110": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R111": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R112": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R113": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R114": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R115": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R116": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R117": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R118": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R119": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R120": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "list_or_service",
+    "mostly_structured",
+    "too_short"
+   ]
+  },
+  "R121": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R122": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R123": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R124": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R125": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "list_or_service",
+    "not_an_article"
+   ]
+  },
+  "R126": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R127": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R128": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R129": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": [
+    "too_short"
+   ]
+  },
+  "R130": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R131": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R132": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R133": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R134": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R135": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R136": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R137": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R138": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R139": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R140": {
+   "core": "unsure",
+   "basis": "control_corrected",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R141": {
+   "core": "unsure",
+   "basis": "control_corrected",
+   "access": [
+    "wall_shown",
+    "wall_shown"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R142": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R143": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R144": {
+   "core": "unsure",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "other",
+    "paywall_or_truncated"
+   ]
+  },
+  "R145": {
+   "core": "unsure",
+   "basis": "agreed",
+   "access": [
+    "declared_not_free_only",
+    "declared_not_free_only"
+   ],
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  "R146": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R147": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R148": {
+   "core": "no",
+   "basis": "agreed",
+   "access": [
+    "not_applicable",
+    "not_applicable"
+   ],
+   "reasons": [
+    "not_an_article",
+    "not_editorial",
+    "sponsored"
+   ]
+  },
+  "R149": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R150": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R151": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R152": {
+   "core": "no",
+   "basis": "adjudicated",
+   "access": [
+    "free_evident"
+   ],
+   "reasons": [
+    "sponsored"
+   ],
+   "annotators": [
+    "no",
+    "unsure"
+   ]
+  },
+  "R153": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  },
+  "R154": {
+   "core": "yes",
+   "basis": "agreed",
+   "access": [
+    "free_evident",
+    "free_evident"
+   ],
+   "reasons": []
+  }
+ },
+ "human_gate": "NOT_PERFORMED",
+ "autonomous_control": {
+  "design_sha256": "538589e0b9ec39039428a2bf5db8ed08dc1616c96e38418ae884441573eff2a4",
+  "gates": {
+   "CORE": "PASSED"
+  }
+ }
+}
