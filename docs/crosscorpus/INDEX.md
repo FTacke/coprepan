@@ -21,6 +21,7 @@ equivalence test and the tense bridge.
 | [`SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md`](SUBTITLE_UNIT_KIND_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add the written unit kind `subtitle` to `crosscorpus-release/v1` §8 (CPD-0039); proposed, not applied. *2026-11-28: answered by draft revision 3 (§8 there), taken here by CPD-0047* |
 | [`TEXT_TYPES_CHANGE_REQUEST_2026-11-28.md`](TEXT_TYPES_CHANGE_REQUEST_2026-11-28.md) | CO.PRE.PAN's request for typed written text in the joint contracts (CPD-0045). *2026-11-28: answered by draft revision 3 (§8.1 there; the `text-type` layer convention not taken, T25) and the analysis amendments A1–A6; taken here by CPD-0047* |
 | [`RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md`](RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add an optional, versioned match class (`exact` · `near_identical` · `contained`) to the relations of `crosscorpus-analysis/v1` §5.6 (CPD-0040); proposed, not applied |
+| [`HANDOFF_CORAPAN_RELEASE_R3_ADOPTION_2026-12-07.md`](HANDOFF_CORAPAN_RELEASE_R3_ADOPTION_2026-12-07.md) | What CO.RA.PAN still has to do for the joint adoption of release contract draft revision 3 (its `main` pins revision 2) |
 
 ### 1a. The joint release contract `crosscorpus-release/v1` (added 2026-10-08)
 

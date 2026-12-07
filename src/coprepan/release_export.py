@@ -43,7 +43,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import __version__, admission, extraction, identity, layer_store, naming, pack
+from . import __version__, admission, extraction, identity, layer_store, naming, pack, publication_date
 from . import release_contract as R
 from .canonical import is_sha256, record_json, sha256_bytes, staging_path, write_bytes_exclusive
 
@@ -156,7 +156,7 @@ def _document_record(outlet_id: str, kind: str, item: Mapping[str, Any]) -> tupl
     dated = item.get("date")
     page_date = record["metadata"]["publication_date"]["value"] != extraction.UNKNOWN
     if dated is not None:
-        if dated["basis"] not in extraction.DATE_BASES:
+        if dated["basis"] not in publication_date.BASES:        # the extractor's bases and the two of publication-date/1
             raise ExportRefused(f"{version}: {dated['basis']!r} is not a basis a publication date can rest on")
         R.cohort_of(dated["date"])  # a calendar date, or ValueError
     state = R.KNOWN if dated is not None else (R.NOT_AVAILABLE if page_date else "unknown")
@@ -484,7 +484,8 @@ def build_release(
         "token_denominator": None, "token_denominator_state": R.NOT_AVAILABLE,
         "totals": totals,
         "anchors": anchors,
-        "vocabularies": {"date_basis": list(extraction.DATE_BASES), "export_schema": [EXPORT_SCHEMA]},
+        "vocabularies": {"date_basis": list(extraction.DATE_BASES) + sorted(             # extended only by what is used
+            {d["date_basis"] for d in documents if d["date_basis"]} - set(extraction.DATE_BASES)), "export_schema": [EXPORT_SCHEMA]},
         "analysis_layer": dict(analysis_layer or NO_ANALYSIS_LAYER),
         "provenance": {
             "builder": {"repository": REPOSITORY, "commit": _commit(code_commit), "tool": BUILDER_TOOL, "tool_version": BUILDER_VERSION},

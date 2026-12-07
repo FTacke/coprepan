@@ -240,6 +240,13 @@ def test_what_does_not_belong_together_is_refused(pipeline):
         pipeline.export(documents=documents, outlet_id="es_otro_diario")
 
 
+def test_the_bases_of_publication_date_1_are_bases_of_a_release_date_too(pipeline):
+    documents = pipeline.inputs()
+    dated = [{**documents[0], "date": {"date": "2026-10-02", "basis": "feed"}}, documents[1]]
+    export = pipeline.export(documents=dated, date_parser=PARSER)
+    assert export is not None
+
+
 def test_building_exports_changes_nothing_it_reads(pipeline):
     """Preserved bytes, ledger, evidence tables, identity tables and layers are read, never written."""
     workspace, preservation = tree_state(pipeline.canary.workspace.root), tree_state(pipeline.canary.root)

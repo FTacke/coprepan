@@ -9,6 +9,11 @@
 > The operator's part is the initial expert check and BAEA (`python scripts/agent_reference.py serve-baea --package <package>
 > --reference <reference.json>`), not the full annotation described in §2 below, which stays for human gold where wanted.
 
+> **2026-12-07 (CPD-0057, CPD-0058):** `content-quality/5` is adopted. New references use [codebook v3](GOLD_CODEBOOK_3.md). Fixed
+> before the next intake: the [`content-quality/6` test](CORE6_QUALIFICATION_DESIGN_2026-12-07.md), the
+> [publication-date check](DATE_VALIDATION_DESIGN_2026-12-07.md), the [second metadata control](METADATA2_AND_REUSE_DESIGN_2026-12-07.md);
+> done: the [`section-map/2` check](SECTION_MAP_2_CHECK_2026-12-07.md).
+
 | Document | What it is |
 |---|---|
 | [Plan v1](BODY_CORE_VALIDATION_PLAN_2026-11-16.md) | the pre-registration: population, design, sample size, measures, independence (`PROPOSED`) |
