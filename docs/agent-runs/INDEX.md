@@ -8,6 +8,7 @@ nothing about whether the run's code is merged (see the report itself).
 |---|---|---|---|---|
 <!-- runs:begin -->
 | [2026-12-07_coprepan-autonomous-control-and-access-check.md](2026-12-07_coprepan-autonomous-control-and-access-check.md) | 2026-12-07 — CO.PRE.PAN: autonomous reference control, scientific qualification and the paywall diagnosis | PARTIAL | `phase4/qualification-close` @ `3c4dc666d` | 2026-12-07 14:56 |
+| [2026-12-07_coprepan-adoption-quarter-and-activation.md](2026-12-07_coprepan-adoption-quarter-and-activation.md) | 2026-12-07 — CO.PRE.PAN: scientific adoption, quarter eligibility, CORE and metadata close, regular processing | PARTIAL | `main` @ `14de20edb` | 2026-12-07 19:42 |
 | [2026-12-04_coprepan-storage-decoupling-and-intake.md](2026-12-04_coprepan-storage-decoupling-and-intake.md) | 2026-12-04 — CO.PRE.PAN storage decoupling, preservation backlog and the one-hour intake | PASS | `main` @ `8e5750376` | 2026-12-04 16:15 |
 | [2026-12-04_coprepan-scientific-pipeline-nlp.md](2026-12-04_coprepan-scientific-pipeline-nlp.md) | 2026-12-04 — CO.PRE.PAN scientific pipeline: BODY adoption, CORE access repair, normalisation and NLP with CO.RA.PAN's instrument | PARTIAL | `main` @ `048951a81` | 2026-12-04 14:02 |
 | [2026-12-04_coprepan-core-requalification-metadata.md](2026-12-04_coprepan-core-requalification-metadata.md) | 2026-12-04 — CO.PRE.PAN: CORE requalification on the reserve, metadata qualification and scientific production readiness | PARTIAL | `main` @ `76b0981d5` | 2026-12-04 16:11 |
