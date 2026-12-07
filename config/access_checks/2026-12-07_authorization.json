@@ -1,0 +1,56 @@
+{
+ "schema": "coprepan-access-check-authorization/v1",
+ "authorization_id": "DACA-2026-12-07-1",
+ "kind": "DELEGATED_ACCESS_CHECK_AUTHORIZATION",
+ "issued_on": "2026-12-07",
+ "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+ "issued_to": "Claude Code agent (Claude Sonnet 5.5), agent session Session_E of 2026-12-07 in this repository",
+ "source": {
+  "form": "Written brief given by the operator in the agent session on 2026-12-07, titled 'Session_E – CO.PRE.PAN_v3: Autonome Referenzkontrolle, wissenschaftlicher Qualifikationsabschluss und Paywall-Diagnose', section 6. The clauses are quoted, not paraphrased. This record is written by the commissioned agent from that brief: it is the agent's transcription of the operator's commission, not a document signed by the operator, and it grants nothing the brief does not.",
+  "authorising_clauses": [
+   "Der Operator autorisiert zusätzlich die im vorherigen Run vorbereitete minimale reale Zugänglichkeitsprüfung.",
+   "Ausschließlich folgende fünf Outlets: es_el_mundo, ar_perfil, co_semana, cr_la_nacion, uy_ladiaria.",
+   "Je Outlet höchstens sechs bereits bekannte Artikel-URLs aus dem Entwicklungsbestand. Insgesamt höchstens 30 Artikel-Seitenaufrufe.",
+   "Gültigkeit: 07.12.2026 bis einschließlich 11.12.2026, 23:59 Uhr Europe/Berlin.",
+   "Eine zusammenhängende, auf höchstens 30 Minuten begrenzte Prüfung.",
+   "Keine Logins, Abonnements, Umgehung von Paywalls, Zugangskontrollen, Bot-Sperren oder Robots-Regeln.",
+   "Mindestens 20 Sekunden zwischen Artikelaufrufen desselben Outlets beziehungsweise strengere geltende Grenzen. Höchstens eine Seitennavigation gleichzeitig.",
+   "Höchstens 300 Transport-Requests insgesamt; strengere geltende Limits haben Vorrang.",
+   "Keine technische Manipulation, die das tatsächliche Paywall-Verhalten verfälscht."
+  ]
+ },
+ "valid_from": "2026-12-07T00:00:00",
+ "valid_until": "2026-12-11T23:59:00",
+ "plan": "config/access_checks/ac-2026-12-07_plan.json",
+ "plan_sha256": "95beb319791421a5851cf3c90e682ea186fafd971a115185c4a8c3a9f9a5da12",
+ "policy_versions": ["canary/2026-10-10.1"],
+ "limits": {"article_navigations_total": 30, "article_navigations_per_outlet": 6, "transport_requests_total": 300,
+            "block_minutes": 30, "blocks": 1, "concurrent_navigations": 1, "seconds_between_loads_of_one_outlet": 20},
+ "actions_authorized": [
+  "turn external_acquisition on for exactly this one check block and off again",
+  "load the planned development URLs in a new, anonymous headless browser profile per outlet and the robots file of each origin; accept a covering consent dialog once per outlet",
+  "send only requests to the hosts and resource types the plan allows, each counted against the limits",
+  "keep the observed pages, screenshots and the request log outside git in the runtime workspace as development evidence"
+ ],
+ "not_authorized": [
+  "any other outlet, URL, holdout or reserve page; any discovery, feed, sitemap or item acquisition into the corpus or preservation",
+  "any login, registration, subscription, trial; any way around a paywall, a bot challenge, a captcha, a block, a robots Disallow (the research override of CPD-0017 is not used here) or a crawl delay",
+  "any request beyond the limits; a second block; any request after 2026-12-11 23:59 Europe/Berlin; any request while Session_D's 24-hour wave runs (from 2026-12-08 07:00 until it reports disarmed)",
+  "any change of content-quality/5 or of its requalification from what is observed"
+ ],
+ "technical_gates": [
+  "this record tracked, written by exactly one commit, unchanged; HEAD equal to origin/main",
+  "the plan and the private URL file are the pinned ones",
+  "the acquisition switch armed, policy version named above",
+  "the full test suite passes on the arming commit",
+  "robots evidence per origin and the policy gate's ALLOW for every URL; known access holds respected",
+  "no earlier block has started"
+ ],
+ "stop_conditions": [
+  "any technical gate not met",
+  "an access control, a challenge or a login/paywall redirect on an outlet: no further request to it",
+  "the request budget, the navigation limit or the block time is reached",
+  "a refusal by the agent environment's own permission layer: recorded, not worked around"
+ ],
+ "disarming": "After the block, whatever its outcome, external_acquisition is set to disabled, committed, pushed, and read back from the file, HEAD and origin/main."
+}
