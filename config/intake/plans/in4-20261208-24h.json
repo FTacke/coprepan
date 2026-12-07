@@ -1,33 +1,37 @@
 {
   "budget": {
-    "backlog_items_per_outlet_cycle": 1,
+    "backlog_items_per_outlet_cycle": 30,
+    "clarification_items_per_outlet_cycle": 3,
     "cycle_seconds": 3600,
-    "discovery_max_bytes": 4194304,
-    "discovery_max_candidates": 200,
+    "discovery_max_bytes": 8388608,
+    "discovery_max_candidates": 1000,
     "discovery_max_depth": 2,
     "discovery_max_documents": 4,
     "drain_seconds": 1800,
     "duration_seconds": 86400,
+    "expected_new_items_per_cycle": 150,
     "item_requests_per_origin": 800,
     "item_requests_per_outlet": 720,
     "item_requests_per_outlet_hour": 30,
     "items_per_outlet_cycle": 30,
-    "total_requests": 8000
+    "total_requests": 8000,
+    "transport_requests_per_origin": 1000,
+    "transport_requests_per_outlet": 900
   },
-  "controller": "intake-controller/3",
+  "controller": "intake-controller/4",
   "derived_from": {
     "readiness_sha256": "fd1512a03e0a7542a034632509c038a74f3ac8f33c139940dfa28613184a787e",
     "readiness_version": "2026-10-10.1",
     "registry_sha256": "ca36ae7d2de44dc883f90872770e91fcdf42e02d830fadf18c37bcc12e192ea4"
   },
-  "intake_id": "in3-20261208-24h",
+  "intake_id": "in4-20261208-24h",
   "left_out": {},
   "outlets": [
     {
       "allowance": {
-        "item_requests": 687,
-        "item_requests_per_hour": 29,
-        "items_per_cycle": 29
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -59,9 +63,9 @@
     },
     {
       "allowance": {
-        "item_requests": 95,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -93,9 +97,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -119,9 +123,9 @@
     },
     {
       "allowance": {
-        "item_requests": 348,
-        "item_requests_per_hour": 15,
-        "items_per_cycle": 15
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -153,9 +157,9 @@
     },
     {
       "allowance": {
-        "item_requests": 150,
-        "item_requests_per_hour": 7,
-        "items_per_cycle": 7
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -179,9 +183,9 @@
     },
     {
       "allowance": {
-        "item_requests": 170,
-        "item_requests_per_hour": 8,
-        "items_per_cycle": 8
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -205,9 +209,9 @@
     },
     {
       "allowance": {
-        "item_requests": 102,
-        "item_requests_per_hour": 5,
-        "items_per_cycle": 5
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -239,9 +243,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -273,9 +277,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -299,9 +303,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -325,9 +329,9 @@
     },
     {
       "allowance": {
-        "item_requests": 230,
-        "item_requests_per_hour": 10,
-        "items_per_cycle": 10
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -351,9 +355,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -377,9 +381,9 @@
     },
     {
       "allowance": {
-        "item_requests": 162,
-        "item_requests_per_hour": 7,
-        "items_per_cycle": 7
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -411,9 +415,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -437,9 +441,9 @@
     },
     {
       "allowance": {
-        "item_requests": 83,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -471,9 +475,9 @@
     },
     {
       "allowance": {
-        "item_requests": 174,
-        "item_requests_per_hour": 8,
-        "items_per_cycle": 8
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -505,9 +509,9 @@
     },
     {
       "allowance": {
-        "item_requests": 120,
-        "item_requests_per_hour": 5,
-        "items_per_cycle": 5
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -539,9 +543,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -565,9 +569,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -599,9 +603,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -625,9 +629,9 @@
     },
     {
       "allowance": {
-        "item_requests": 81,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -659,9 +663,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -685,9 +689,9 @@
     },
     {
       "allowance": {
-        "item_requests": 96,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -711,9 +715,9 @@
     },
     {
       "allowance": {
-        "item_requests": 129,
-        "item_requests_per_hour": 6,
-        "items_per_cycle": 6
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -737,9 +741,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -771,9 +775,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -797,9 +801,9 @@
     },
     {
       "allowance": {
-        "item_requests": 158,
-        "item_requests_per_hour": 7,
-        "items_per_cycle": 7
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -824,9 +828,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -850,9 +854,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -876,9 +880,9 @@
     },
     {
       "allowance": {
-        "item_requests": 144,
-        "item_requests_per_hour": 6,
-        "items_per_cycle": 6
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -902,9 +906,9 @@
     },
     {
       "allowance": {
-        "item_requests": 134,
-        "item_requests_per_hour": 6,
-        "items_per_cycle": 6
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -928,9 +932,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -954,9 +958,9 @@
     },
     {
       "allowance": {
-        "item_requests": 120,
-        "item_requests_per_hour": 5,
-        "items_per_cycle": 5
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -980,9 +984,9 @@
     },
     {
       "allowance": {
-        "item_requests": 237,
-        "item_requests_per_hour": 10,
-        "items_per_cycle": 10
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1014,9 +1018,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1048,9 +1052,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1074,9 +1078,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1100,9 +1104,9 @@
     },
     {
       "allowance": {
-        "item_requests": 90,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1134,9 +1138,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1168,9 +1172,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1194,9 +1198,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": "hn_criterio-candidate-rules/v1",
@@ -1228,9 +1232,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1254,9 +1258,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1288,9 +1292,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1315,9 +1319,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1349,9 +1353,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1384,9 +1388,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1410,9 +1414,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1436,9 +1440,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1470,9 +1474,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1496,9 +1500,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1530,9 +1534,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1556,9 +1560,9 @@
     },
     {
       "allowance": {
-        "item_requests": 116,
-        "item_requests_per_hour": 5,
-        "items_per_cycle": 5
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1590,9 +1594,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1624,9 +1628,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1650,9 +1654,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1676,9 +1680,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1702,9 +1706,9 @@
     },
     {
       "allowance": {
-        "item_requests": 132,
-        "item_requests_per_hour": 6,
-        "items_per_cycle": 6
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1736,9 +1740,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1762,9 +1766,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1788,9 +1792,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1814,9 +1818,9 @@
     },
     {
       "allowance": {
-        "item_requests": 90,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1840,9 +1844,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1874,9 +1878,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": "pr_noticel-candidate-rules/v1",
@@ -1900,9 +1904,9 @@
     },
     {
       "allowance": {
-        "item_requests": 87,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1934,9 +1938,9 @@
     },
     {
       "allowance": {
-        "item_requests": 158,
-        "item_requests_per_hour": 7,
-        "items_per_cycle": 7
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1960,9 +1964,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -1986,9 +1990,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2012,9 +2016,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2038,9 +2042,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2072,9 +2076,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2132,9 +2136,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2166,9 +2170,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2192,9 +2196,9 @@
     },
     {
       "allowance": {
-        "item_requests": 84,
-        "item_requests_per_hour": 4,
-        "items_per_cycle": 4
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2226,9 +2230,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
@@ -2260,9 +2264,9 @@
     },
     {
       "allowance": {
-        "item_requests": 80,
-        "item_requests_per_hour": 3,
-        "items_per_cycle": 3
+        "item_requests": 720,
+        "item_requests_per_hour": 30,
+        "items_per_cycle": 30
       },
       "bulk_channels_not_polled": [],
       "candidate_rule": null,
