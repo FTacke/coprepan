@@ -14,3 +14,10 @@
 - **Scope of a pass:** the correctness of the mapping table (what a published label stands for), by agent review — 311 entries
   from the review of `/1`, 2 from this check. It does not qualify the section label a page publishes (M2), so the mapped layers
   stay provisional.
+
+## Result (recorded after the check; the criterion above is unchanged since commit `768e086`)
+
+`nuestra palabra`: `correct`. `infraestructura`: `defensible` (the reviewer would also accept `medtop:20001245`, infrastructure
+projects, as a closer reading). The six unchanged entries: `correct`. **Criterion met; no adjudication.** `section-map/2` is the
+mapping table of regular processing (`coprepan.adoption.SECTION_MAP_QUALIFIED`); `section-map/1` stays as it is. One reviewer,
+agent-based, no human reference.

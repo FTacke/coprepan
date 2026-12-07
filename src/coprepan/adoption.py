@@ -14,6 +14,8 @@ CORE_DECISION = "CPD-0057"
 CORE_QUALIFIED_ON = "docs/intake/validation/qualification_2026-12-07/core_result.json"
 TEXT_TYPES = "text-types/2"                          # CPD-0048
 CODEBOOK = "gold-body-codebook/3"                    # CPD-0057, for references made after 2026-12-07
-SECTION_MAP_QUALIFIED = None                         # no section map is qualified until its entry here (CPD-0058)
+# CPD-0058: the correctness of the mapping table only (agent review). The section label a page publishes is not qualified,
+# so every layer mapped with it stays provisional.
+SECTION_MAP_QUALIFIED = "config/taxonomy/section-map_2.json"
 
 __all__ = ["EXTRACTOR", "CORE", "CORE_DECISION", "CORE_QUALIFIED_ON", "TEXT_TYPES", "CODEBOOK", "SECTION_MAP_QUALIFIED"]

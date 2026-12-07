@@ -98,3 +98,4 @@ test_content_quality_6.py     # CPD-0054: content-quality/6 development candidat
 test_reservations.py          # CPD-0058: documents held back for an independent qualification (address rule, window, strata; a missing register refuses)
 test_publication_date.py      # CPD-0057: publication-date/1 (outlet-local quarter boundaries, conflicts, updated old articles, what never counts)
 test_scientific_processing_2.py # CPD-0057: scientific-processing/2 (date before CORE counts, adopted /5, run admission, reserved documents)
+test_section_map_2.py        # CPD-0058: section-map/2 differs from section-map/1 in the two corrected entries only

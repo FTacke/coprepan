@@ -258,7 +258,8 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
                                                         html=html or "", url=url, outlet_id=record["outlet_id"], country_id=country_id,
                                                         section_map=section_map, version=enrichment.VERSION_3,
                                                         provenance_record={"tool": "scientific_processing"})
-    row["metadata"] = {"version": enrichment.VERSION_3, "fingerprint": metadata_fp, "status": "PROVISIONAL"}
+    row["metadata"] = {"version": enrichment.VERSION_3, "fingerprint": metadata_fp, "status": "PROVISIONAL",
+                       "section_map_sha256": section_map.sha256}
     if dated["verdict"] != P.IN_QUARTER:
         return {**row, "state": HELD_DATE}
     held = source_monitor.is_held(record["outlet_id"], record["fetch_started_at"], holds)
@@ -307,8 +308,8 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     store = layer_store.LayerStore(store_root)
     annotator = annotator or NLP.Annotator(threads=scope.threads)
     holds = source_monitor.holds(_REPOSITORY)
-    section_map = M.load_section_map()
-    country = {o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
+    section_map = M.load_section_map(adoption.SECTION_MAP_QUALIFIED)
+    country ={o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
     failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace, ledger), scope.version).items()}
     zones, context = outlet_zones(), acquisition_context(workspace)
     counts: dict[str, int] = {}
