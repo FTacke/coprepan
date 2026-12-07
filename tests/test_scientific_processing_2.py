@@ -41,7 +41,8 @@ def process(tmp_path, monkeypatch):
                   "request": {"requested_url": "https://example.org/nota"}, "response": {"status": 200}}
         (tmp_path / "layers").mkdir(exist_ok=True)
         return SP.process_document(record, tmp_path / "pack", None, store=layer_store.LayerStore(tmp_path / "layers"), annotator=object(),
-                                   holds=[], section_map=M.load_section_map(), country_id="co", timezone_name="America/Bogota",
+                                   holds=[], section_map=M.load_section_map(adoption.SECTION_MAP_QUALIFIED), country_id="co",
+                                   timezone_name="America/Bogota",
                                    acquired=acquired or {"scope_at": None, "feed_published": []})
     return one
 
@@ -113,3 +114,25 @@ def test_the_scope_of_the_repository_names_the_adopted_rule_and_admits_completed
     scope = SP.load_scope()
     assert scope.version == "scientific-processing/2" and scope.admit_completed_intakes and scope.fetched_from >= "2026-12-08"
     assert (scope.max_documents, scope.threads, scope.respect_pause, scope.respect_quiet) == (500, 6, True, True)
+
+
+def test_the_study_tool_reads_no_reserved_document_either(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import scientific_pipeline as tool
+
+    held = {"fetch_id": "f1", "outlet_id": "co_semana", "run_id": "r", "fetch_started_at": "2026-12-08T10:00:00Z",
+            "request": {"requested_url": "https://example.org/a"}}
+    monkeypatch.setattr(tool.D, "fetch_records", lambda workspace: [held])
+    monkeypatch.setattr(tool, "holdout_runs", frozenset)
+    (tmp_path / "p.warc.gz").write_bytes(b"")
+    scanned = []
+    monkeypatch.setattr(tool.pack, "scan", lambda path, identifier: scanned.append(identifier) or
+                        [type("E", (), {"fetch_id": "f1", "body_sha256": "0" * 64})()])
+    workspace = type("W", (), {"packs": tmp_path})()
+    monkeypatch.setattr(tool.reservations, "reserved", lambda record, register: None)
+    assert len(list(tool.pages(workspace, {"f1"}, frozenset({"r"})))) == 1
+    monkeypatch.setattr(tool.reservations, "reserved", lambda record, register: ("RSV", "stratum"))
+    assert list(tool.pages(workspace, {"f1"}, frozenset({"r"}))) == [] and scanned

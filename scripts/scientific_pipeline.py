@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPOSITORY / "src"))
 
 from coprepan import analysis_contract as AC  # noqa: E402
 from coprepan import analysis_export, content_quality as Q, core_pipeline, extraction as E, identity, layer_store  # noqa: E402
-from coprepan import nlp_annotation as NLP, pack, registry, source_monitor, text_types  # noqa: E402
+from coprepan import nlp_annotation as NLP, pack, registry, reservations, source_monitor, text_types  # noqa: E402
 from coprepan import canary_driver as D  # noqa: E402
 from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 from coprepan.extraction_body import ARTICLE_4_2  # noqa: E402
@@ -57,10 +57,12 @@ def readable(run_id: str, excluded, allow_runs: frozenset[str] = frozenset()) ->
 
 
 def pages(workspace: core_pipeline.Workspace, wanted: set[str], allow_runs: frozenset[str] = frozenset()):
-    """``(fetch record, pack path, entry)`` of the wanted fetches -- never one of a holdout run."""
+    """``(fetch record, pack path, entry)`` of the wanted fetches -- never one of a holdout run, never a document an open
+    reservation holds (CPD-0058)."""
     excluded = holdout_runs()
+    register = reservations.load()
     records = {r["fetch_id"]: r for r in D.fetch_records(workspace)
-               if r["fetch_id"] in wanted and readable(r["run_id"], excluded, allow_runs)}
+               if r["fetch_id"] in wanted and readable(r["run_id"], excluded, allow_runs) and not reservations.reserved(r, register)}
     for path in sorted(workspace.packs.glob("*.warc.gz*")):
         if path.name.endswith((".pack.json", ".index.jsonl")) or ".torn-" in path.name:
             continue
