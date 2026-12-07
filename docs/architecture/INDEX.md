@@ -121,6 +121,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0053](../decisions/CPD-0053_regular-scientific-processing-scope-inactive.md) | Regular scientific processing: versioned scope, ledger, refusals; INACTIVE | `ACTIVE_WITH_VALIDATION_DEBT` (not activated) |
 | [CPD-0054](../decisions/CPD-0054_live-access-check-and-content-quality-6-candidate.md) | The authorised live access check of five outlets; `content-quality/6` development candidate | `ACTIVE_WITH_VALIDATION_DEBT` (candidate only) |
 | [CPD-0055](../decisions/CPD-0055_autonomous-reference-control-and-qualification-outcomes.md) | Autonomous reference control; what CORE and the metadata components are qualified for | `ACTIVE_WITH_VALIDATION_DEBT` (adoption of `content-quality/5` open) |
+| [CPD-0056](../decisions/CPD-0056_quarter-scoped-collection-and-dynamic-intake.md) | Collection of the current calendar quarter only; the dynamic intake `intake-controller/4` | `ACTIVE_WITH_VALIDATION_DEBT` (not yet run against publishers) |
 
 ## 3. Component specifications — active
 

@@ -44,10 +44,12 @@ def arguments(body: bytes, **changes):
 
 def test_the_pins_of_the_wrappers_are_the_pins_of_the_extra_and_nothing_is_a_runtime_dependency():
     project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    # no candidate is a runtime dependency; since CPD-0049 (2026-12-04) the only runtime dependencies are the NLP instrument's pins
+    # no candidate is a runtime dependency; the only runtime dependencies are the NLP instrument's pins (CPD-0049) and the IANA
+    # time-zone data the calendar quarter needs on Windows (CPD-0056)
     from coprepan import nlp_annotation
     nlp_pins = {f"{name}=={version}" for name, version in nlp_annotation.RUNTIME_PINS.items()}
-    assert set(project["dependencies"]) <= nlp_pins and not {dep.split("==")[0] for dep in project["dependencies"]} & set(EC.PINS)
+    allowed = nlp_pins | {"tzdata==2026.3"}
+    assert set(project["dependencies"]) <= allowed and not {dep.split("==")[0] for dep in project["dependencies"]} & set(EC.PINS)
     assert sorted(project["optional-dependencies"]["phase3"]) == sorted(f"{name}=={version}" for name, version in EC.PINS.items())
     assert set(EC.DISTRIBUTION_OF) == set(EC.CANDIDATES) and set(EC.DISTRIBUTION_OF.values()) == set(EC.PINS) == set(EC.MAPPING)
 

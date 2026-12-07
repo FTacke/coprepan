@@ -35,7 +35,8 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, canary_driver, core_pipeline, discovery, extraction, fetcher as F, http_acquisition,
-               incremental_check, naming, outage_spool, pack, policy as policy_module, preservation, recovery, schedule)
+               incremental_check, naming, outage_spool, pack, policy as policy_module, preservation, quarter, quarter_intake,
+               recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
@@ -51,7 +52,12 @@ from .identity import format_instant
 #: in2-20261114-canary is a /2 plan).
 CONTROLLER_VERSION = "intake-controller/3"
 CONTROLLER_2 = "intake-controller/2"
-CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION)
+#: /4 (CPD-0056, 2026-12-07): the calendar quarter of collection (quarter-scope/1); polls channel by channel round the outlets;
+#: items in three tiers (new, backlog, date clarification) with a budget that reserves the polls and new articles still to come,
+#: instead of static allowances; hard transport ceilings per outlet and origin; a candidate a limit would refuse is not handed
+#: out and stays due. /2 and /3 plans run their own code unchanged.
+CONTROLLER_4 = "intake-controller/4"
+CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4)
 ALLOWANCE_KEYS = ("items_per_cycle", "item_requests_per_hour", "item_requests")
 PLAN_SCHEMA = naming.schema_id("intake-plan", 1)
 STATE_SCHEMA = naming.schema_id("intake-state", 1)
@@ -89,6 +95,10 @@ class IntakeBudget:
     discovery_max_candidates: int = 200
     discovery_max_bytes: int = 4 * 1024 * 1024
     drain_seconds: int = 0                 # /3: the last seconds of an intake poll nothing; items listed before are requested
+    transport_requests_per_outlet: int = 0   # /4: hard ceiling of every transport call of one outlet (0: none, /2 and /3)
+    transport_requests_per_origin: int = 0   # /4: the same per origin
+    expected_new_items_per_cycle: int = 0    # /4: the prior of the new-article reserve until the intake has measured it
+    clarification_items_per_outlet_cycle: int = 0   # /4: date clarifications of one outlet in a cycle
 
     def __post_init__(self) -> None:
         for name in self.__dataclass_fields__:
@@ -104,7 +114,9 @@ class IntakeBudget:
 
     def as_record(self) -> dict[str, int]:
         # drain_seconds is written only when it is used: a /2 plan's budget stays the record it was
-        return {name: getattr(self, name) for name in self.__dataclass_fields__ if name != "drain_seconds" or self.drain_seconds}
+        optional = ("drain_seconds", "transport_requests_per_outlet", "transport_requests_per_origin", "expected_new_items_per_cycle",
+                    "clarification_items_per_outlet_cycle")
+        return {name: getattr(self, name) for name in self.__dataclass_fields__ if name not in optional or getattr(self, name)}
 
     @property
     def discovery(self) -> discovery.DiscoveryBudget:
@@ -195,6 +207,8 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
     if plan["controller"] == CONTROLLER_2 and budget.drain_seconds:
         raise IntakeStopped(f"{CONTROLLER_2} has no drain period")
     maxima = default_allowance(budget)
+    if plan["controller"] == CONTROLLER_4 and not (budget.transport_requests_per_outlet and budget.transport_requests_per_origin):
+        raise IntakeStopped(f"{CONTROLLER_4} needs its transport ceilings per outlet and per origin")
     for outlet in plan["outlets"]:
         allowance = outlet.get("allowance")
         if plan["controller"] == CONTROLLER_2:
@@ -304,8 +318,12 @@ def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[s
                    "budget": dict(plan["budget"]), "totals": dict(plan["totals"]), "poll_seconds_by_class": dict(POLL_SECONDS),
                    "pace_margin_seconds": PACE_MARGIN_SECONDS, "retries_of_a_failed_candidate": RETRIES_OF_A_FAILED_CANDIDATE,
                    "fetch_limits": {name: getattr(canary_driver.CANARY_LIMITS, name) for name in ("timeout_seconds", "total_seconds", "max_redirects", "max_body_bytes", "max_attempts")},
-                   "selection": "never a page fetched before; first what was first listed during the intake and is dated inside its window (newest first), "
-                                "then what a later poll listed first without a date, then at most backlog_items_per_outlet_cycle of the rest",
+                   "selection": ("never a page fetched before; quarter-scope/1 (only the current calendar quarter of the outlet; earlier, future "
+                                 "and undated candidates never); tiers new, then date clarification (bounded), then quarter backlog newest first, "
+                                 "round the outlets; the cycle's backlog budget reserves the polls and new articles still to come"
+                                 if plan["controller"] == CONTROLLER_4 else
+                                 "never a page fetched before; first what was first listed during the intake and is dated inside its window (newest first), "
+                                 "then what a later poll listed first without a date, then at most backlog_items_per_outlet_cycle of the rest"),
                    "extractor": extraction.BASELINE.stage_version,
                    **({"interleaving": "polls outlet after outlet; then one item per outlet and turn, round the outlets, until every "
                                        "outlet's allowance is spent, nothing is due or the cycle ends; what is still due stays due",
@@ -342,6 +360,8 @@ class IntakeFetcher(F.HttpFetcher):
         self.items_by_outlet: Counter[str] = Counter(used.get("items_by_outlet") or {})
         self.items_by_origin: Counter[str] = Counter(used.get("items_by_origin") or {})
         self.item_times: dict[str, list[datetime]] = {outlet: list(times) for outlet, times in (used.get("item_times") or {}).items()}
+        self.transport_by_outlet: Counter[str] = Counter(used.get("transport_by_outlet") or {})
+        self.transport_by_origin: Counter[str] = Counter(used.get("transport_by_origin") or {})
         self._context: tuple[str | None, str | None] = (None, None)
 
     def _in_the_last_hour(self, outlet_id: str) -> int:
@@ -357,6 +377,11 @@ class IntakeFetcher(F.HttpFetcher):
             return "intake_permission_withdrawn"                # the switch was turned off under a running intake: the next request is not made
         if self.total >= self.budget.total_requests:
             return "intake_budget_exhausted: total"
+        if (self.budget.transport_requests_per_outlet and outlet_id is not None
+                and self.transport_by_outlet[outlet_id] >= self.budget.transport_requests_per_outlet):
+            return "intake_budget_exhausted: outlet_transport"
+        if self.budget.transport_requests_per_origin and self.transport_by_origin[_origin(url)] >= self.budget.transport_requests_per_origin:
+            return "intake_budget_exhausted: origin_transport"
         if kind == acquisition.FETCH_KIND_ITEM and outlet_id is not None:
             own = self.allowances.get(outlet_id) or {}
             if self.items_by_outlet[outlet_id] >= own.get("item_requests", self.budget.item_requests_per_outlet):
@@ -403,6 +428,8 @@ class IntakeFetcher(F.HttpFetcher):
         if reason is not None or outlet_id is None:
             raise IntakeStopped(f"a transport call that must not be made: {reason or 'outside any intake context'}")
         self.total += 1
+        self.transport_by_outlet[outlet_id] += 1
+        self.transport_by_origin[_origin(url)] += 1
         if kind == acquisition.FETCH_KIND_ITEM:
             self.items_by_outlet[outlet_id] += 1
             self.items_by_origin[_origin(url)] += 1
@@ -423,14 +450,18 @@ def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str
     wanted, total = set(run_ids), 0
     by_outlet: Counter[str] = Counter()
     by_origin: Counter[str] = Counter()
+    transport_outlet: Counter[str] = Counter()
+    transport_origin: Counter[str] = Counter()
     times: dict[str, list[datetime]] = {}
     if not wanted:
-        return {"total": 0, "items_by_outlet": {}, "items_by_origin": {}, "item_times": {}}
+        return {"total": 0, "items_by_outlet": {}, "items_by_origin": {}, "item_times": {}, "transport_by_outlet": {}, "transport_by_origin": {}}
     for record in canary_driver.fetch_records(workspace):
         if record["run_id"] not in wanted:
             continue
         calls = canary_driver.transport_calls(record)
         total += calls
+        transport_outlet[record["outlet_id"]] += calls
+        transport_origin[_origin((record.get("response") or {}).get("final_url") or record["request"]["requested_url"])] += calls
         if record["fetch_kind"] == acquisition.FETCH_KIND_ITEM:
             by_outlet[record["outlet_id"]] += calls
             final = (record.get("response") or {}).get("final_url") or ""
@@ -438,7 +469,8 @@ def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str
             at = datetime.fromisoformat(record["fetch_started_at"].replace("Z", "+00:00"))
             if at > now - timedelta(hours=1):
                 times.setdefault(record["outlet_id"], []).extend([at] * calls)
-    return {"total": total, "items_by_outlet": dict(by_outlet), "items_by_origin": dict(by_origin), "item_times": times}
+    return {"total": total, "items_by_outlet": dict(by_outlet), "items_by_origin": dict(by_origin), "item_times": times,
+            "transport_by_outlet": dict(transport_outlet), "transport_by_origin": dict(transport_origin)}
 
 
 # --- what is requested --------------------------------------------------------------------------------
@@ -679,17 +711,20 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             outlets = [o for o in plan["outlets"]]
             shift = (state["cycle"] - 1) % len(outlets)
             outlets = outlets[shift:] + outlets[:shift]             # every outlet is first in turn: none is always served last
-            run_ = http_acquisition.http_fetch_run(cycle_started, [o["outlet_id"] for o in outlets],
-                                                   {"intake_id": plan["intake_id"], "cycle": state["cycle"], "controller": CONTROLLER_VERSION,
-                                                    "budget": budget.as_record(), "plan_sha256": state["plan_sha256"]}, env.identity)
+            configuration = {"intake_id": plan["intake_id"], "cycle": state["cycle"], "controller": plan["controller"],
+                             "budget": budget.as_record(), "plan_sha256": state["plan_sha256"]}
+            if plan["controller"] == CONTROLLER_4:                    # the quarter scope in force with this run (CPD-0056)
+                configuration["quarter_scope"] = {"rule": quarter.RULE, "at": format_instant(cycle_started)}
+            run_ = http_acquisition.http_fetch_run(cycle_started, [o["outlet_id"] for o in outlets], configuration, env.identity)
             state["run_ids"].append(run_.run_id)
             write_state(state_dir, state)                           # the run is the intake's before it is opened: a restart finds it
             acquisition.open_run(env.workspace.root, run_)
             counts: Counter[str] = Counter()
             blocked: str | None = None
             if interleaved:
-                blocked, stopped = _interleaved_cycle(env, plan, state, state_dir, budget, fetcher, run_, outlets, loaded, started_at,
-                                                      cycle_started, deadline, waiting, holds, counts)
+                one_cycle = _quarter_cycle if plan["controller"] == CONTROLLER_4 else _interleaved_cycle
+                blocked, stopped = one_cycle(env, plan, state, state_dir, budget, fetcher, run_, outlets, loaded, started_at,
+                                             cycle_started, deadline, waiting, holds, counts)
                 if stopped is not None:
                     return stopped
             for outlet in ([] if interleaved else outlets):
@@ -915,6 +950,259 @@ def _interleaved_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[
     return blocked, None
 
 
+SELECTION_FILE = "selection.jsonl"
+
+
+def _quarter_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[str, Any], state_dir: Path, budget: IntakeBudget,
+                   fetcher: IntakeFetcher, run_: Any, outlets: Sequence[Mapping[str, Any]], loaded: dict[str, Any], started_at: datetime,
+                   cycle_started: datetime, deadline: datetime, waiting: set[str], holds: Mapping[str, str],
+                   counts: Counter[str]) -> tuple[str | None, dict[str, Any] | None]:
+    """One cycle of intake-controller/4 (CPD-0056).
+
+    1. **Polls**, channel by channel round the outlets (consecutive requests go to different origins); a channel that listed
+       nothing new in its last two polls is polled half as often until it does.
+    2. **Items** in tiers (``quarter_intake``): new articles first, round the outlets; then date clarifications and the quarter
+       backlog within the cycle's budget, round the outlets. A candidate a limit would refuse is not handed out and stays due.
+    3. **Preservation**, outlet by outlet; the items stop early enough for it.
+    """
+    q = state.setdefault("quarter", {"rule": quarter.RULE, "cycles": [], "polls_estimate": None, "new_estimate": None,
+                                     "preservation_seconds": None, "quiet_polls": {}, "last_cycle_started": None})
+    cycle_end = min(cycle_started + timedelta(seconds=budget.cycle_seconds), fetcher.last_decision_at)
+    draining = bool(budget.drain_seconds) and cycle_started >= deadline - timedelta(seconds=budget.drain_seconds)
+    packs_of: dict[str, set[str]] = {o["outlet_id"]: set() for o in outlets}
+
+    def stop_requested() -> bool:
+        return env.clock() >= fetcher.last_decision_at or (state_dir / STOP_FILE).exists()
+
+    def acquire(outlet: Mapping[str, Any], channels: list[str], items: int, select: Any) -> dict[str, Any] | None:
+        try:
+            summary = http_acquisition.run_http_acquisition(
+                env.workspace, env.registry, run_, outlet["outlet_id"], fetcher=fetcher, channel_ids=channels, budget=budget.discovery,
+                max_item_fetches=items, schedule_policy=env.schedule_policy, clock=env.clock, candidate_rules=env.candidate_rules,
+                select_due=select, tables=loaded["tables"], request_log=loaded["log"], qualifications=loaded["qualifications"],
+                ledger=loaded["ledger"])
+        except _OUTLET_ERRORS as error:
+            state["errors"].append({"at": format_instant(env.clock()), "cycle": state["cycle"], "outlet_id": outlet["outlet_id"],
+                                    "error": f"{type(error).__name__}: {str(error)[:300]}"})
+            _log(state_dir, f"outlet error {outlet['outlet_id']}: {type(error).__name__}: {str(error)[:200]}")
+            loaded.update(_held_evidence(env, None))
+            return None
+        packs_of[outlet["outlet_id"]].update(summary["open_pack_ids"])
+        counts.update({f"requests_{key}": value for key, value in summary["requests"].items()})
+        counts["candidates_requested"] += summary["candidates_requested"]
+        return summary
+
+    def too_many_errors() -> bool:
+        return len([e for e in state["errors"] if e["cycle"] == state["cycle"]]) > max(5, len(outlets) // 3)
+
+    def systemic() -> tuple[None, dict[str, Any]]:
+        return None, _stop(state_dir, state, FAILED, "more than a third of the outlets failed in one cycle: a systemic fault, not an outlet's")
+
+    def withdrawn() -> str | None:
+        return env.still_permitted() if env.still_permitted is not None else None
+
+    # 1. polls, one channel per outlet and turn
+    reachable = []
+    for outlet in outlets:
+        if set(outlet["web_origins"]) & set(fetcher.access_holds):
+            state["holds"][outlet["outlet_id"]] = "an origin of the outlet is held"
+            continue
+        reachable.append(outlet)
+    due: dict[str, list[Mapping[str, Any]]] = {}
+    for outlet in reachable:
+        channels = []
+        for channel in ([] if draining else outlet["channels"]):
+            if channel["url"] in fetcher.access_holds:
+                continue
+            last = state["channel_last_poll"].get(channel["channel_id"])
+            interval = channel["poll_seconds"] * (2 if q["quiet_polls"].get(channel["channel_id"], 0) >= 2 else 1)
+            if last is None or env.clock() - datetime.fromisoformat(last.replace("Z", "+00:00")) >= timedelta(seconds=interval - 60):
+                channels.append(channel)
+        due[outlet["outlet_id"]] = channels
+    before = fetcher.total
+    turn = 0
+    while any(len(channels) > turn for channels in due.values()) and not stop_requested():
+        for outlet in reachable:
+            channels = due[outlet["outlet_id"]]
+            if turn >= len(channels) or stop_requested() or set(outlet["web_origins"]) & set(fetcher.access_holds):
+                continue
+            if withdrawn() is not None:
+                return None, _stop(state_dir, state, BLOCKED, withdrawn())
+            identifier = channels[turn]["channel_id"]
+            if fetcher.refusal(outlet["outlet_id"], acquisition.FETCH_KIND_CHANNEL_DOCUMENT, channels[turn]["url"]) is not None:
+                continue                                   # a ceiling would refuse it: not asked
+            summary = acquire(outlet, [identifier], 0, None)
+            if too_many_errors():
+                return systemic()
+            now = env.clock()
+            state["channel_last_poll"][identifier] = format_instant(cycle_started)
+            state["first_poll_done"].setdefault(identifier, format_instant(now))
+            if summary is not None:
+                fresh = sum(d["candidates_new"] for d in summary["discovery"] if d["channel_id"] == identifier)
+                q["quiet_polls"][identifier] = 0 if fresh else q["quiet_polls"].get(identifier, 0) + 1
+        turn += 1
+        state["requests_total"] = fetcher.total
+        state["last_checkpoint_at"] = format_instant(env.clock())
+        write_state(state_dir, state)
+    polls = fetcher.total - before
+
+    # 2. the queue of the cycle, read from the evidence
+    index = loaded.setdefault("dates", quarter_intake.DateIndex())
+    index.update(loaded["tables"])
+    histories = schedule.histories(loaded["log"].rows())
+    own: dict[str, dict[str, Any]] = {o["outlet_id"]: {} for o in reachable}
+    for identifier, row in loaded["tables"].candidates.items():
+        if row["outlet_id"] in own:
+            own[row["outlet_id"]][identifier] = row
+    queues: dict[str, dict[str, list]] = {}
+    classes: Counter[str] = Counter()
+    for outlet in reachable:
+        identifier = outlet["outlet_id"]
+        record = env.registry.resolve(identifier)
+        tiers, met = quarter_intake.outlet_queue(
+            own[identifier], histories, index, timezone_name=record.get("timezone"), now=env.clock(), started_at=started_at,
+            first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]})
+        queues[identifier] = tiers
+        classes.update(met)
+
+    def hour_left(identifier: str) -> int:
+        own_limit = (fetcher.allowances.get(identifier) or {}).get("item_requests_per_hour", budget.item_requests_per_outlet_hour)
+        return max(0, own_limit - fetcher._in_the_last_hour(identifier))
+
+    new_due = sum(min(len(queues[o["outlet_id"]]["new"]), hour_left(o["outlet_id"])) for o in reachable)
+    since_last = datetime.fromisoformat(q["last_cycle_started"].replace("Z", "+00:00")) if q["last_cycle_started"] else started_at
+    new_listed = sum(1 for tiers in queues.values() for chosen in tiers["new"]
+                     if datetime.fromisoformat(loaded["tables"].candidates[chosen.candidate_id]["first_listed_at"].replace("Z", "+00:00")) >= since_last)
+    cycles_left = max(1, -(-int((fetcher.last_decision_at - cycle_started).total_seconds()) // budget.cycle_seconds))
+    channel_count = sum(len(o["channels"]) for o in plan["outlets"])
+    backlog_budget = quarter_intake.cycle_budget(
+        total=budget.total_requests, used=fetcher.total, cycles_left=cycles_left,
+        polls_per_cycle=q["polls_estimate"] if q["polls_estimate"] is not None else channel_count * 1.3,
+        new_per_cycle=q["new_estimate"] if q["new_estimate"] is not None else budget.expected_new_items_per_cycle, new_due=new_due)
+    reserve_seconds = q["preservation_seconds"] if q["preservation_seconds"] is not None else 600.0
+    items_end = max(cycle_started + timedelta(seconds=budget.cycle_seconds / 2), cycle_end - timedelta(seconds=reserve_seconds))
+    items_end = min(items_end, cycle_end)
+
+    selection = state_dir / SELECTION_FILE
+    requested: Counter[str] = Counter()
+
+    clarify_limit = int(backlog_budget * quarter_intake.CLARIFY_SHARE)
+    clarify_per_outlet = budget.clarification_items_per_outlet_cycle or None
+    rotation = {tier: [o for o in reachable if queues[o["outlet_id"]][tier]] for tier in quarter_intake.TIERS}
+    taken: Counter[tuple[str, str]] = Counter()
+
+    def budget_left(tier: str) -> bool:
+        if tier == quarter_intake.NEW:
+            return True
+        if requested[quarter_intake.CLARIFY] + requested[quarter_intake.BACKLOG] >= backlog_budget:
+            return False
+        return tier != quarter_intake.CLARIFY or requested[quarter_intake.CLARIFY] < clarify_limit
+
+    def round_of(tier: str) -> bool:
+        """One item per outlet that has one of this tier and an hour's slot. ``True``: something was asked."""
+        progressed = False
+        for outlet in list(rotation[tier]):
+            identifier = outlet["outlet_id"]
+            if env.clock() >= items_end or stop_requested() or not budget_left(tier):
+                break
+            remaining = queues[identifier][tier]
+            if (not remaining or set(outlet["web_origins"]) & set(fetcher.access_holds)
+                    or (tier == quarter_intake.CLARIFY and clarify_per_outlet and taken[(tier, identifier)] >= clarify_per_outlet)):
+                rotation[tier] = [o for o in rotation[tier] if o is not outlet]
+                continue
+            if hour_left(identifier) <= 0:
+                continue              # the hour's window slides: it stays in the round and is asked when a slot frees
+            picked: list = []
+
+            def select(due_states: Sequence[schedule.CandidateState], tables: Any, remaining: list = remaining,
+                       identifier: str = identifier, picked: list = picked) -> list:
+                allowed = {s.candidate_id: s for s in due_states}
+                while remaining:
+                    chosen = remaining.pop(0)
+                    if chosen.candidate_id not in allowed:
+                        continue
+                    url = tables.candidates[chosen.candidate_id]["fetch_url"]
+                    if fetcher.refusal(identifier, acquisition.FETCH_KIND_ITEM, url) is not None:
+                        continue                  # a limit would refuse it: not asked, so it stays due
+                    picked.append(chosen)
+                    return [allowed[chosen.candidate_id]]
+                return []
+
+            summary = acquire(outlet, [], 1, select)
+            if summary is None or not picked:
+                rotation[tier] = [o for o in rotation[tier] if o is not outlet]
+                continue
+            progressed = True
+            requested[tier] += 1
+            taken[(tier, identifier)] += 1
+            chosen = picked[0]
+            with open(selection, "a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps({"at": format_instant(env.clock()), "cycle": state["cycle"], "run_id": run_.run_id,
+                                         "outlet_id": identifier, "candidate_id": chosen.candidate_id, "tier": tier,
+                                         "quarter_scope": chosen.classification.as_record()}, ensure_ascii=False) + "\n")
+        return progressed
+
+    # new articles first; the other tiers fill the turns in which no new article can be asked
+    while env.clock() < items_end and not stop_requested():
+        if withdrawn() is not None:
+            return None, _stop(state_dir, state, BLOCKED, withdrawn())
+        progressed = round_of(quarter_intake.NEW)
+        if not progressed:
+            clarified = round_of(quarter_intake.CLARIFY)
+            backlogged = round_of(quarter_intake.BACKLOG)
+            progressed = clarified or backlogged
+        if too_many_errors():
+            return systemic()
+        state["requests_total"], state["items_by_outlet"] = fetcher.total, dict(sorted(fetcher.items_by_outlet.items()))
+        state["last_checkpoint_at"] = format_instant(env.clock())
+        write_state(state_dir, state)
+        if not progressed:
+            waiting_for_hour = [o for tier in quarter_intake.TIERS if budget_left(tier) for o in rotation[tier]
+                                if queues[o["outlet_id"]][tier]]
+            if not waiting_for_hour:
+                break
+            env.sleep(min(30.0, max(1.0, (items_end - env.clock()).total_seconds())))
+    if too_many_errors():
+        return systemic()
+    left = {tier: sum(len(t[tier]) for t in queues.values()) for tier in quarter_intake.TIERS}
+
+    # 3. preservation, outlet by outlet
+    preserve_from = env.clock()
+    blocked: str | None = None
+    for outlet in reachable:
+        identifier = outlet["outlet_id"]
+        try:
+            preserved = canary_driver._preserve(env.workspace, sorted(packs_of[identifier]), env.preservation_root, env.spool_root, env.spool_policy, env.clock)
+            canary_driver._derive(env.workspace, env.registry, env.preservation_root, preserved, extraction.BASELINE, env.clock)
+            for pack_id, result in preserved.items():
+                (waiting.discard if result["state"] == preservation.STATE_PRESERVED else waiting.add)(pack_id)
+        except _OUTLET_ERRORS as error:
+            state["errors"].append({"at": format_instant(env.clock()), "cycle": state["cycle"], "outlet_id": identifier,
+                                    "error": f"{type(error).__name__}: {str(error)[:300]}"})
+            _log(state_dir, f"preservation error {identifier}: {type(error).__name__}: {str(error)[:200]}")
+        now = env.clock()
+        state["preservation"] = _pending_text(waiting)
+        state["outlets_done_in_cycle"].append(identifier)
+        state["holds"].update({key: value for key, value in fetcher.access_holds.items() if key not in holds})
+        state["last_checkpoint_at"] = format_instant(now)
+        blocked = pending_refusal(env, sorted(waiting), now) or io_refusal(env)
+        state["held_because"] = blocked
+        write_state(state_dir, state)
+    q["preservation_seconds"] = quarter_intake.blend(q["preservation_seconds"], (env.clock() - preserve_from).total_seconds())
+    if state["cycle"] >= 2:                       # the first cycle reads robots files and every channel's stock: no estimate
+        if not draining:
+            q["polls_estimate"] = quarter_intake.blend(q["polls_estimate"], polls)
+        q["new_estimate"] = quarter_intake.blend(q["new_estimate"], new_listed)
+    q["last_cycle_started"] = format_instant(cycle_started)
+    q["cycles"].append({"cycle": state["cycle"], "at": format_instant(cycle_started), "poll_requests": polls, "classes": dict(sorted(classes.items())),
+                        "new_due": new_due, "new_listed_since_last": new_listed, "backlog_budget": backlog_budget,
+                        "requested": dict(sorted(requested.items())), "left_unrequested": left, "requests_total": fetcher.total,
+                        "items_end": format_instant(items_end), "preservation_seconds": round((env.clock() - preserve_from).total_seconds(), 1)})
+    state["requests_total"], state["items_by_outlet"] = fetcher.total, dict(sorted(fetcher.items_by_outlet.items()))
+    write_state(state_dir, state)
+    return blocked, None
+
+
 def _hourly(state: dict[str, Any], key: str, now: datetime, limit: int) -> int:
     """What is left of an hourly budget kept in the state file (so a restart does not refill it)."""
     hour = now.strftime("%Y-%m-%dT%H")
@@ -1106,13 +1394,19 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         budget = IntakeBudget(**plan["budget"])
         within = (used["total"] <= budget.total_requests and all(v <= budget.item_requests_per_outlet for v in used["items_by_outlet"].values())
                   and all(v <= budget.item_requests_per_origin for v in used["items_by_origin"].values()))
-        check("budget_respected", within, f"{used['total']} requests of {budget.total_requests}; the most for one outlet {max(used['items_by_outlet'].values(), default=0)} of {budget.item_requests_per_outlet}")
+        detail = f"{used['total']} requests of {budget.total_requests}; the most for one outlet {max(used['items_by_outlet'].values(), default=0)} of {budget.item_requests_per_outlet}"
+        for scope, limit in (("outlet", budget.transport_requests_per_outlet), ("origin", budget.transport_requests_per_origin)):
+            if limit:                                           # /4: the hard transport ceilings
+                most = max(used[f"transport_by_{scope}"].values(), default=0)
+                within = within and most <= limit
+                detail += f"; the most transport calls of one {scope} {most} of {limit}"
+        check("budget_respected", within, detail)
         deadline = datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00"))
         late = [r["fetch_id"] for r in records if datetime.fromisoformat(r["fetch_started_at"].replace("Z", "+00:00")) >= deadline]
         check("no_request_after_the_deadline", not late, f"{len(late)} requests started at or after {state['deadline_at_utc']}")
         items = [r for r in records if r["fetch_kind"] == acquisition.FETCH_KIND_ITEM and r["outcome"] == acquisition.OUTCOME_FETCHED]
         receipt = {
-            "schema": RECEIPT_SCHEMA, "intake_id": plan["intake_id"], "controller": CONTROLLER_VERSION, "outcome": outcome,
+            "schema": RECEIPT_SCHEMA, "intake_id": plan["intake_id"], "controller": plan["controller"], "outcome": outcome,
             "started_at_utc": state["started_at_utc"], "deadline_at_utc": state["deadline_at_utc"], "finalized_at_utc": format_instant(env.clock()),
             "plan_sha256": state["plan_sha256"], "baseline": state["baseline"], "cycles": state["cycle"], "restarts": state["restarts"], "runs": len(state["run_ids"]),
             "requests": {"total": used["total"], "item": sum(used["items_by_outlet"].values()), "other": used["total"] - sum(used["items_by_outlet"].values())},
