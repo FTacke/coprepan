@@ -540,13 +540,18 @@ def seal_metadata(arguments) -> int:
     second = apply_decisions(_read(paths.control / "comparison_control2.json"), decisions, core_ref, meta_ref)
     gates = {"M1": records["round_1"]["gates"]["M1"], "M2": second["gates"]["M2"], "M3": records["round_1"]["gates"]["M3"]}
     escalations = records["round_1"]["escalations"] + records["repair"]["escalations"] + second["escalations"]
-    passed = all(v == "PASSED" for v in gates.values()) and not escalations
+    # design §4: a component whose gate fails the second time keeps its reference unsealed and stays unqualified; the others
+    # are sealed. An unsealed component is not in the sealed file, so nothing can be compared with it.
+    passed = gates["M1"] == "PASSED" and gates["M3"] == "PASSED" and not escalations
     meta_ref["state"] = "SEALED_AFTER_AUTONOMOUS_CONTROL" if passed else "CONTROL_GATE_FAILED"
     meta_ref["human_gate"] = "NOT_PERFORMED"
     meta_ref["autonomous_control"] = {"design_sha256": _sha(DESIGN), "gates": gates, "m2_first_control": records["round_1"]["gates"]["M2"],
-                                      "m2_repair": ERROR_CLASS}
-    meta_ref["counts"] = {"m1": dict(Counter(v["class"] for v in meta_ref["m1"].values())), "m2_cases": len(meta_ref["m2"]),
-                          "m3": dict(Counter(v["class"] for v in meta_ref["m3"].values()))}
+                                      "m2_repair": ERROR_CLASS, "unsealed": [c for c in ("M2",) if gates[c] != "PASSED"]}
+    m2_cases = len(meta_ref["m2"])
+    if gates["M2"] != "PASSED":
+        meta_ref["m2"] = {}
+    meta_ref["counts"] = {"m1": dict(Counter(v["class"] for v in meta_ref["m1"].values())), "m2_cases_sealed": len(meta_ref["m2"]),
+                          "m2_cases": m2_cases, "m3": dict(Counter(v["class"] for v in meta_ref["m3"].values()))}
     out = Path(arguments.out_dir)
     _write(out / "metadata_reference_sealed.json", meta_ref)
     _write(out / "control_record_round2.json", {"schema": "autonomous-control-record/v1", "repair": records["repair"], "second_control": second})

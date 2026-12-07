@@ -1,0 +1,1780 @@
+{
+ "schema": "metadata-reference/v1",
+ "state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+ "m1": {
+  "country::argentina": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::bolivia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::chile": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::china": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::colombia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::costa rica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::cuba": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::ecuador": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::ee uu": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::eeuu": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::el salvador": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::espana": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::estados unidos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::guatemala": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::honduras": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::mexico": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::nicaragua": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::panama": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::paraguay": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::peru": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::puerto rico": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::republica dominicana": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::uruguay": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::usa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "country::venezuela": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::analisis": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::caricaturas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::cartas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::cartas al director": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::columna": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::columnas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::columnas diarias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::columnista": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::columnistas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::cronica": {
+   "class": "defensible",
+   "correction": "reportage",
+   "basis": "agreed"
+  },
+  "genre::cronicas": {
+   "class": "defensible",
+   "correction": "reportage",
+   "basis": "agreed"
+  },
+  "genre::editorial": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::editoriales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::ensayo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::entrevista": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::entrevistas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::foros": {
+   "class": "defensible",
+   "correction": "letters",
+   "basis": "agreed"
+  },
+  "genre::funebres": {
+   "class": "defensible",
+   "correction": "obituary",
+   "basis": "agreed"
+  },
+  "genre::nuestra palabra": {
+   "class": "incorrect",
+   "correction": "editorial",
+   "why": "'Nuestra palabra' is the outlet's own institutional voice; the placement list separates editorial from opinion, so editorial is the specific and right placement (both reviewers agree on editorial).",
+   "basis": "adjudicated"
+  },
+  "genre::opinion": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::opiniones": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::reportaje": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::reportajes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "genre::tribuna": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::3000": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::a carrusel 1": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::a carrusel 2": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::a modulo 7 a": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::a modulo 7 b": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::actualidad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::alegria": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::astrologia": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:10000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::athletic": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20001065",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::campesinos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::cancion del dia": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000018",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::cnews": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::confidenciales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::contracorriente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::contratacion publica": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000593",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::culto": {
+   "class": "defensible",
+   "correction": "topic medtop:12000000 closeMatch",
+   "basis": "agreed"
+  },
+  "not_mapped::datos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::denuncias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::destacado": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::destacado 1": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::destacado 2": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::destacado 3": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::diario digital": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::e": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::edicion impresa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::editado para la historia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::el universal": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::espanol": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::especiales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::estructuras de poder": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::estudiantes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::fotogalerias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::general": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::gente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::home": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::informacion general": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::inicio": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::la calle": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::la humanidad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::la red": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::lecton": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::mujeres": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::mujeres de alto impacto": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::multimedia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::noticel": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::noticia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::noticias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::pantallazo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::perros": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:10000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::planeta": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::play": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::portada": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::programas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::pulso": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::revista": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::revista niu": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::rural": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::seguridad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::selecta": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::servicios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::sin categoria": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::sociedad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::solidarios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::spin": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::sucesos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::suplemento tres mil": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::tendencias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::titular principal": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::trending": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::ultima hora": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::uncategorized": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::vida y tendencia": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000565",
+     "closeMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "not_mapped::videos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::violencia y juventud": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::virales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::viva": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "not_mapped::vivir+": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ar_el_tribuno::salta": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ar_perfil::ciudad de buenos aires": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ar_perfil::cordoba": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ar_perfil::nea": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::bo_el_deber::santa cruz": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::bo_opinion::cochabamba": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_diario_del_huila::huila": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_el_espectador::bogota": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_el_espectador::cali": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_el_espectador::medellin": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_elcolombiano::medellin": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_elpais::cali": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_elpais::valle": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_semana::bogota": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::co_semana::medellin": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::do_listin_diario::la republica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_el_comercio::guayaquil": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_el_comercio::quito": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_el_mercurio::cuenca": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_expreso::guayaquil": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_expreso::quito": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_primicias::guayaquil": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::ec_primicias::quito": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_el_correo::bizkaia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_el_mundo::andalucia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_el_mundo::madrid": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::andalucia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::aragon": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::canarias ahora": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::comunidad valenciana": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::euskadi": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_eldiario_es::madrid": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::es_la_vanguardia::madrid": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::hn_contracorriente::tegucigalpa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::arequipa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::cusco": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::huancayo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::huanuco": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::ica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::la libertad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::lambayeque": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::lima": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_diariocorreo::piura": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::pe_el_buho::arequipa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::sv_el_diario_de_hoy::san salvador": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "outlet_scope::uy_ladiaria::paysandu": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::actualidad internacional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::africa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::america": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::america latina": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::asia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::bbc news mundo": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "scope::ciudad": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::ciudades": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::comunidad": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "scope::comunitario": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::el mundo": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "scope::el pais": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::europa": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::internacional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::internacionales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::las mundiales": {
+   "class": "correct",
+   "correction": null,
+   "why": "Feminine plural reads as '(noticias) mundiales' = world news, i.e. international; the World Cup would be 'el Mundial' (masculine singular), so the sports reading is unlikely.",
+   "basis": "adjudicated"
+  },
+  "scope::latinoamerica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::local": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::locales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::medio oriente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::mundo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::mundo bbc": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::municipios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::nacion": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "scope::nacional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::nacionales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::pais": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::provincias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::regional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "scope::regiones": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::actualidad economica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::ambiente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::ambiente y extractivismo": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:06000000",
+     "closeMatch"
+    ],
+    [
+     "medtop:20000316",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::arte y cultura": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::arte y espectaculos": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000002",
+     "closeMatch"
+    ]
+   ],
+   "why": "'Arte y espectaculos' covers about the same domain as arts and entertainment (medtop:20000002); the top concept 01000000 also covers culture and media, so it is only a broadMatch.",
+   "basis": "adjudicated"
+  },
+  "topic::asamblea": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::atletismo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::automovilismo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::baloncesto": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::basquetbol": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::beisbol": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::boxeo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::cartelera": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000002",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::ciclismo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::ciencia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::ciencia y tecnologia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::cine": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::clima": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:06000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::conciertos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::congreso": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::corrupcion y poder": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:11000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::cronica roja": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "topic::cultura": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::cultura y entretenimiento": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::cultura y espectaculos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::cultural": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::culturas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::deporte": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::deportes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::deportivas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::deportivo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::derechos humanos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::dinero": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::economia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::economia y negocios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::educacion": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::el deportivo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::el magazin cultural": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::elecciones": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::elecciones generales 2026": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::elecciones seccionales 2027": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::empleo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::empresas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::empresas y comercios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::energia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::entorno economico": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::entretenimiento": {
+   "class": "defensible",
+   "correction": "medtop:20000002 broadMatch",
+   "basis": "control_corrected"
+  },
+  "topic::escenario": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000002",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::espectaculos": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000002",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::espectaculos y tv": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::estilo de vida": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::familia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::farandula": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:08000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::finanzas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::fotografia": {
+   "class": "defensible",
+   "correction": "not_mapped",
+   "basis": "agreed"
+  },
+  "topic::futbol": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::futbol internacional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::futbol nacional": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::gastronomia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::gastronomia y recetas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::gobierno": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::golf": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::infraestructura": {
+   "class": "incorrect",
+   "correction": [
+    [
+     "medtop:04000000",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::inteligencia artificial": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::judicial": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::judiciales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::justicia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::laboral y economia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::legislatura": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::lh economia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::lifestyle": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::loterias": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::macroeconomia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::mas deportes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::medio ambiente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::medioambiente": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::migracion": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::mineria": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::moda": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::motor": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000991",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::motores": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000991",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::musica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::negocios": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::ocio": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::otros deportes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::pais politico": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::petroleo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::policia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::policiacas": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::policiales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::politica": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::pulso economico": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::puro deporte": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::religion": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::rugby": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::rutas y aventuras": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::salud": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::salud y familia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::sector salud": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::show": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::tecnologia": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::television": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::tenis": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::terremotos": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::tiempo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::tiempo libre": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::trabajo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::transporte publico": {
+   "class": "defensible",
+   "correction": [
+    [
+     "medtop:20000337",
+     "broadMatch"
+    ]
+   ],
+   "basis": "agreed"
+  },
+  "topic::tribunales": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::turismo": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  },
+  "topic::viajes": {
+   "class": "correct",
+   "correction": null,
+   "basis": "agreed"
+  }
+ },
+ "m2": {},
+ "m3": {
+  "P001": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P002": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P003": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P004": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P005": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P006": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P007": {
+   "class": "exact",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P008": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P009": {
+   "class": "shared_source_partial",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P010": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P011": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P012": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P013": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P014": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P015": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  },
+  "P016": {
+   "class": "unrelated",
+   "same_text": "no",
+   "basis": "agreed"
+  }
+ },
+ "counts": {
+  "m1": {
+   "correct": 282,
+   "defensible": 29,
+   "incorrect": 2
+  },
+  "m2_cases_sealed": 0,
+  "m2_cases": 156,
+  "m3": {
+   "exact": 7,
+   "near_identical": 2,
+   "shared_source_partial": 1,
+   "unrelated": 6
+  }
+ },
+ "human_gate": "NOT_PERFORMED",
+ "autonomous_control": {
+  "design_sha256": "538589e0b9ec39039428a2bf5db8ed08dc1616c96e38418ae884441573eff2a4",
+  "gates": {
+   "M1": "PASSED",
+   "M2": "FAILED (1 material in the random control)",
+   "M3": "PASSED"
+  },
+  "m2_first_control": "FAILED (1 material in the random control)",
+  "m2_repair": "a section level that the page states in its breadcrumb is missing from the reference's Q-SEC; a breadcrumb level is the home or outlet root, a generic template word, a date and the article's own headline excluded",
+  "unsealed": [
+   "M2"
+  ]
+ }
+}

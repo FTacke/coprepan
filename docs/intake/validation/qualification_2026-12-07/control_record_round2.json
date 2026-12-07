@@ -1,0 +1,477 @@
+{
+ "schema": "autonomous-control-record/v1",
+ "repair": {
+  "items": [
+   {
+    "item": "M2_H025",
+    "component": "M2",
+    "part": "repair",
+    "differs": [
+     "Q-SEC"
+    ],
+    "observations": [
+     "breadcrumb levels not in the reference: moda y belleza, deporte y salud, ocio y viajes, finanzas, comparativas"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "corrected",
+      "old": [
+       "black friday"
+      ],
+      "new": [
+       "black friday",
+       "el comprador"
+      ],
+      "why": "articleSection and article:section give Black Friday; the two-item footer trail (segs 247-248) places it under El Comprador > Black Friday, a breadcrumb rather than a full menu. The URL path itself says 'comprar', not the label. The mechanical levels are the El Comprador sub-menu (segs 95-102), not this article's section."
+     }
+    },
+    "result": "corrected",
+    "material": true
+   },
+   {
+    "item": "M2_H028",
+    "component": "M2",
+    "part": "repair",
+    "differs": [
+     "Q-TYPE"
+    ],
+    "observations": [
+     "breadcrumb levels not in the reference: prospera: ¿prosperidad para quien?"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "nuestra palabra"
+      ],
+      "new": [
+       "nuestra palabra"
+      ],
+      "why": "JSON-LD articleSection and BreadcrumbList position 2 both give Nuestra Palabra; URL /np/ matches. The last breadcrumb level is the headline, not a section."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "M2_H050",
+    "component": "M2",
+    "part": "repair",
+    "differs": [],
+    "observations": [
+     "breadcrumb levels not in the reference: lula"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "américa latina",
+       "mundo"
+      ],
+      "new": [
+       "américa latina",
+       "mundo"
+      ],
+      "why": "articleSection mundo,america-latina, the meta section/subsection, the URL and the breadcrumb (segs 147-148) all agree. 'Lula' (seg 149) is a topic tag, not a section."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "M2_H091",
+    "component": "M2",
+    "part": "repair",
+    "differs": [],
+    "observations": [
+     "breadcrumb levels not in the reference: compras navidenas"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "buena vida",
+       "revista"
+      ],
+      "new": [
+       "buena vida",
+       "revista"
+      ],
+      "why": "articleSection revista,buena-vida, the meta section/subsection, the URL and the breadcrumb (segs 147-148) all agree. 'Compras navideñas' (seg 149) is a topic tag, not a section."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "M2_H092",
+    "component": "M2",
+    "part": "repair",
+    "differs": [],
+    "observations": [
+     "breadcrumb levels not in the reference: el regalo del ninito"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "columnista"
+      ],
+      "new": [
+       "columnista"
+      ],
+      "why": "JSON-LD articleSection COLUMNISTA and the label above the headline (seg 43) agree, and the URL path columnistas names the same section. The breadcrumb holds only the home page and the headline."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "M2_H117",
+    "component": "M2",
+    "part": "repair",
+    "differs": [
+     "Q-SEC"
+    ],
+    "observations": [
+     "breadcrumb levels not in the reference: literatura"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "bbc",
+       "mundo",
+       "mundo bbc"
+      ],
+      "new": [
+       "bbc",
+       "mundo",
+       "mundo bbc"
+      ],
+      "why": "articleSection 'Mundo BBC,Mundo' and the JSON-LD breadcrumb Mundo BBC > BBC. 'Literatura' (seg 9) is the kicker: JSON-LD gives it as alternativeHeadline and it is also a tag (seg 111). It is not in the stated breadcrumb, so the mechanical observation is wrong to list it there."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "M2_H143",
+    "component": "M2",
+    "part": "repair",
+    "differs": [],
+    "observations": [
+     "breadcrumb levels not in the reference: ediles"
+    ],
+    "questions": {
+     "Q-SEC": {
+      "result": "upheld",
+      "old": [
+       "nacional"
+      ],
+      "new": [
+       "nacional"
+      ],
+      "why": "articleSection Nacional, breadcrumb position 2 and the trail in seg 33 agree. The breadcrumb level 'ediles' links to a /tag/ page and is a topic tag, and 'PEDIDO DE CONDENA' is a kicker."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   }
+  ],
+  "gates": {
+   "CORE": "PASSED",
+   "M1": "PASSED",
+   "M2": "PASSED",
+   "M3": "PASSED"
+  },
+  "escalations": [],
+  "summary": {
+   "M2:repair:corrected": 1,
+   "M2:repair:upheld": 6
+  }
+ },
+ "second_control": {
+  "items": [
+   {
+    "item": "C2_H011",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [
+     "Q-TYPE"
+    ],
+    "observations": [],
+    "questions": {
+     "Q-TYPE": {
+      "result": "corrected",
+      "old": [
+       "BlogPosting",
+       "NewsArticle"
+      ],
+      "new": [
+       "BlogPosting",
+       "NewsArticle",
+       "WebPage"
+      ],
+      "why": "JSON-LD states BlogPosting (graph article node), a separate NewsArticle block for the same URL, and the WebPage node of this article's page (with its author/creator); the instructions list WebPage as a declarable type and exclude only other items (publisher, breadcrumb, Person, WebSite, Organization)."
+     }
+    },
+    "result": "corrected",
+    "material": false
+   },
+   {
+    "item": "C2_H025",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H034",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [
+     "Q-TYPE"
+    ],
+    "observations": [],
+    "questions": {
+     "Q-TYPE": {
+      "result": "corrected",
+      "old": [
+       "Article"
+      ],
+      "new": [
+       "Article",
+       "WebPage"
+      ],
+      "why": "JSON-LD graph has the Article node and the WebPage node for this article's own URL (with author and description); the instructions list WebPage as a declarable type and exclude only other items (breadcrumb, WebSite, Person)."
+     }
+    },
+    "result": "corrected",
+    "material": false
+   },
+   {
+    "item": "C2_H043",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H048",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H062",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H072",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H083",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H092",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H093",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H094",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [
+     "Q-AI: 'none_declared', but the packet has a wording about production with artificial intelligence"
+    ],
+    "questions": {
+     "Q-AI": {
+      "result": "upheld",
+      "old": [
+       "none_declared",
+       [
+        "image"
+       ]
+      ],
+      "new": [
+       "none_declared",
+       [
+        "image"
+       ]
+      ],
+      "why": "Captions at seg 27 and seg 49 declare images AI-generated; no statement about AI use for the text. The AI wording elsewhere is the article's topic, which is not a declaration."
+     }
+    },
+    "result": "upheld",
+    "material": false
+   },
+   {
+    "item": "C2_H095",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H105",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H108",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H109",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H115",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H116",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   },
+   {
+    "item": "C2_H122",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [
+     "Q-AI"
+    ],
+    "observations": [],
+    "questions": {
+     "Q-AI": {
+      "result": "corrected",
+      "old": [
+       "none_declared",
+       [
+        "image"
+       ]
+      ],
+      "new": [
+       "unclear",
+       [
+        "image"
+       ]
+      ],
+      "why": "Caption seg 36 credits the photo to IA (image component). Meta keywords and article:tag carry an AI label for this crime article, which is not about AI; it is an AI statement whose meaning for the text cannot be told, so unclear rather than none_declared."
+     }
+    },
+    "result": "corrected",
+    "material": true
+   },
+   {
+    "item": "C2_H147",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [
+     "Q-TYPE"
+    ],
+    "observations": [],
+    "questions": {
+     "Q-TYPE": {
+      "result": "corrected",
+      "old": [
+       "Article"
+      ],
+      "new": [
+       "Article",
+       "WebPage"
+      ],
+      "why": "JSON-LD graph has the Article node and the WebPage node for this article's own URL; the instructions list WebPage as a declarable type and exclude only other items (breadcrumb, ImageObject, WebSite, Organization, Person)."
+     }
+    },
+    "result": "corrected",
+    "material": false
+   },
+   {
+    "item": "C2_H152",
+    "component": "M2",
+    "part": "random_control",
+    "differs": [],
+    "observations": [],
+    "questions": {},
+    "result": "confirmed"
+   }
+  ],
+  "gates": {
+   "CORE": "PASSED",
+   "M1": "PASSED",
+   "M2": "FAILED (1 material in the random control)",
+   "M3": "PASSED"
+  },
+  "escalations": [],
+  "summary": {
+   "M2:random_control:confirmed": 15,
+   "M2:random_control:corrected": 4,
+   "M2:random_control:upheld": 1
+  }
+ }
+}
