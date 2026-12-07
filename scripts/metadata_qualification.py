@@ -484,41 +484,112 @@ def _norm(label: str) -> str:
     return re.sub(r"[-_\s]+", " ", folded).strip()
 
 
-def compare_case(ref: dict, layers: dict, publisher: dict, smap) -> dict:
-    """One case: each question's agreement between the sealed reference and the layers (design §3-§4)."""
-    from coprepan import editorial_metadata as M  # noqa: PLC0415
+def _outcome(given: bool, correct: bool, ref_has: bool) -> str:
+    """One question of one case: what the layer gives against what the reference holds."""
+    if given:
+        return "agree" if correct else ("ref_none" if not ref_has else "disagree")
+    return "layer_none" if ref_has else "agree_none"
+
+
+def compare_case(ref: dict, layers: dict, publisher: dict, smap, *, outlet_id: str = "", country_id: str = "",
+                 wrong_entries: frozenset = frozenset()) -> dict:
+    """One case: each question's outcome, the layers against the sealed reference (design §3-§4).
+
+    A question's value is ``{"status", "given", "correct", "ref_has"}``: *given* the layer states a value (a known value, whose
+    correctness is the precision-type figure), *ref_has* the reference holds one (coverage). ``wrong_entries`` are the entries of
+    section-map/1 the table review judged incorrect."""
+    from coprepan import editorial_metadata as M, provenance as P  # noqa: PLC0415
 
     answers = ref["answers"]
-    ref_secs = {_norm(s) for s in answers["Q-SEC"]}
-    harvested = [s["value"] for s in publisher.get("sections") or []]
+
+    def row(given, correct, ref_has, status=None):
+        return {"status": status or _outcome(given, correct, ref_has), "given": bool(given), "correct": bool(given and correct),
+                "ref_has": bool(ref_has)}
+
     out = {}
-    out["Q-SEC"] = ("agree_none" if not harvested and not ref_secs else "layer_none" if not harvested else "ref_none" if not ref_secs
-                    else "agree" if {_norm(h) for h in harvested} & ref_secs else "disagree")
-    types = set(publisher.get("article_types") or [])
-    out["Q-TYPE"] = "agree" if types == set(answers["Q-TYPE"]) else "subset" if types and types <= set(answers["Q-TYPE"]) else "disagree"
+    # Q-SEC: the label the layer uses is the first source in its order of precedence (JSON-LD, meta, breadcrumb, address)
+    known = set(smap.topics) | set(smap.scope_of) | set(smap.placement_of) | set(smap.country_of) | set(smap.outlet_scopes.get(outlet_id, {}))
+    sources = M._sources(publisher, known)
+    labels = {_norm(part) for s in answers["Q-SEC"] for part in [s, *s.split(">")] if _norm(part)}
+    primary = {_norm(part) for part in [sources[0][1], *sources[0][1].split(">")] if _norm(part)} if sources else set()
+    out["Q-SEC"] = row(sources, primary & labels, labels)
+    # Q-TYPE
+    types, stated = set(publisher.get("article_types") or []), set(answers["Q-TYPE"])
+    status = None if not types else "agree" if types == stated else "subset" if types <= stated else "disagree"
+    out["Q-TYPE"] = row(types, types <= stated, stated, status)
+    # Q-GENRE: a genre the layer reads from a schema.org subtype must rest on a type the page states; one read from a genre
+    # property must be the stated genre
     genre = layers.get("genre-declared/1", {})
-    g_layer = None if genre.get("value_state") != "known" else str(genre.get("value"))
-    out["Q-GENRE"] = "agree" if (g_layer is None) == (answers["Q-GENRE"] in ("none", "")) else "disagree"
+    given = genre.get("value_state") == "known"
+    stated_genre = "" if answers["Q-GENRE"] in ("none", "") else _norm(answers["Q-GENRE"])
+    basis = genre.get("basis") or []
+    supported = all((b["value"] in stated) if b["basis"] == "json_ld_type" else (_norm(b["value"]) in stated_genre) for b in basis)
+    by_type_only = given and all(b["basis"] == "json_ld_type" for b in basis)
+    status = "agree" if given and supported else "disagree" if given else None
+    out["Q-GENRE"] = row(given, supported, stated_genre or by_type_only, status)
+    # Q-AI: the value for the text and the declared components; unknown is none_declared, never "human"
     ai = layers.get("ai-disclosure/1", {})
-    ai_value = ai.get("value") if ai.get("value_state") == "known" else "none_declared"
-    out["Q-AI"] = "agree" if (ai_value if isinstance(ai_value, str) else (ai_value or ["none_declared"])[0]) == answers["Q-AI"][0] else "disagree"
+    value = ai.get("value") if ai.get("value_state") == "known" else "none_declared"
+    components = sorted((ai.get("attributes") or {}).get("components") or [])
+    want, want_components = answers["Q-AI"][0], sorted(answers["Q-AI"][1])
+    out["Q-AI"] = row(value != "none_declared" or components, value == want and components == want_components,
+                      want != "none_declared" or want_components)
+    # Q-AGENCY: which agencies are credited (a quoted source is no credit), then each one's role and declared use
     agency = layers.get("agency-credit/3", {})
-    layer_agencies = set(agency.get("value") or []) if agency.get("value_state") == "known" else set()
-    ref_agencies = {a[0] for a in answers["Q-AGENCY"] if a[1] != "quoted_only"}
-    out["Q-AGENCY"] = "agree" if layer_agencies == ref_agencies else "disagree"
-    roles = (agency.get("attributes") or {}).get("agency_roles") or {}
-    out["Q-AGENCY-role"] = ("agree" if all(roles.get(a[0]) in (None, a[1]) or a[1] in (roles.get(a[0]) or []) for a in answers["Q-AGENCY"]
-                                           if a[1] != "quoted_only") else "disagree") if layer_agencies == ref_agencies else "n/a"
-    # the mapped layers as a chain: the reference's labels through section-map/1 against the layer
-    # the reference labels enter as stated sections (the first basis of the harvest's order), so the table alone decides
-    expected = M.classify({"sections": [{"value": s, "basis": "json_ld_articleSection"} for s in answers["Q-SEC"]], "breadcrumb": [], "article_types": [],
-                           "genre": [], "authors": [], "organisations": [], "credit_text": [], "dateline": None, "og_type": None,
-                           "url_path": ""}, outlet_id=ref.get("outlet_id", ""), country_id="", section_map=smap) if answers["Q-SEC"] else None
-    for layer in ("section-iptc/1", "editorial-scope/1", "genre-placement/1"):
-        got = layers.get(layer, {}).get("value")
-        want = expected[layer].get("value") if expected else None
-        out[layer] = "agree" if got == want else "disagree"
+    given_agencies = set(agency.get("value") or []) if agency.get("value_state") == "known" else set()
+    stated_agencies = {("unspecified" if a[0] in ("agencias", "agencies") else a[0]): (a[1], a[2])
+                       for a in answers["Q-AGENCY"] if a[1] != "quoted_only"}
+    out["Q-AGENCY"] = row(given_agencies, given_agencies == set(stated_agencies), stated_agencies)
+    evidence = (agency.get("attributes") or {}).get("evidence") or []
+    both = sorted(given_agencies & set(stated_agencies))
+    roles = {a: {e["role"] for e in evidence if a in e["agencies"]} for a in both}
+    uses = {a: min((e["use_declared"] for e in evidence if a in e["agencies"]), key=P.AGENCY_USE_DECLARED.index, default="not_stated")
+            for a in both}
+    for name, correct in (("Q-AGENCY-role", all(stated_agencies[a][0] in roles[a] for a in both)),
+                          ("Q-AGENCY-use", all(stated_agencies[a][1] == uses[a] for a in both))):
+        out[name] = row(both, correct, both, None if both else "n/a")
+    # the mapped layers as a chain: each reference label through section-map/1 alone; the layer's value must be among them
+    expected = {"section-iptc/1": set(), "editorial-scope/1": set(), "genre-placement/1": set()}
+    for label in answers["Q-SEC"]:
+        classified = M.classify({"sections": [{"value": label, "basis": "json_ld_articleSection"}]}, outlet_id=outlet_id,
+                                country_id=country_id, section_map=smap)
+        for layer_id, found in expected.items():
+            value = classified[layer_id].get("value")
+            found.update(value if isinstance(value, list) else [value] if value else [])
+    for layer_id, found in expected.items():
+        item = layers.get(layer_id, {})
+        got = item.get("value") if item.get("value_state") == "known" else None
+        got = set(got if isinstance(got, list) else [got] if got else [])
+        used = [c["label"] for c in (item.get("attributes") or {}).get("concepts") or []] + [b.get("label") or b.get("value")
+                                                                                            for b in item.get("basis") or []]
+        entries = {f"{kind}::{M.fold(str(u))}" for u in used if u for kind in ("topic", "scope", "country", "genre")}
+        entries |= {f"outlet_scope::{outlet_id}::{M.fold(str(u))}" for u in used if u}
+        status = "table_error" if got and entries & wrong_entries else None
+        out[layer_id] = row(got, got <= found and status is None, found, status)
     return out
+
+
+def _wilson(k: int, n: int):
+    from coprepan.survey_stats import _wilson as interval  # noqa: PLC0415
+
+    return interval(k / n, n) if n else None
+
+
+def summarise_metadata(rows: dict) -> dict:
+    """Per question: the outcomes, the precision of the known values and the coverage of the reference's values, apart."""
+    summary = {}
+    for q in sorted({q for r in rows.values() for q in r}):
+        values = [(c, r[q]) for c, r in rows.items() if r[q]["status"] != "n/a"]
+        given = [v for _, v in values if v["given"]]
+        held = [v for _, v in values if v["ref_has"]]
+        k, covered = sum(v["correct"] for v in given), sum(v["correct"] for v in held)
+        summary[q] = {"cases": len(values), "outcomes": dict(Counter(v["status"] for _, v in values)),
+                      "known_values": {"given": len(given), "correct": k, "share": round(k / len(given), 4) if given else None,
+                                       "wilson95": _wilson(k, len(given))},
+                      "coverage": {"reference_has": len(held), "given_and_correct": covered,
+                                   "share": round(covered / len(held), 4) if held else None, "wilson95": _wilson(covered, len(held))},
+                      "errors": sorted(c for c, v in values if v["status"] in ("disagree", "ref_none", "table_error", "layer_none"))}
+    return summary
 
 
 def score(arguments) -> int:
@@ -528,8 +599,8 @@ def score(arguments) -> int:
 
     sealed_path = Path(arguments.sealed)
     sealed = json.loads(sealed_path.read_text(encoding="utf-8"))
-    if sealed.get("state") != "SEALED_AFTER_EXPERT_CHECK":
-        raise SystemExit("the metadata reference is not sealed after its expert check")
+    if sealed.get("state") not in ("SEALED_AFTER_EXPERT_CHECK", "SEALED_AFTER_AUTONOMOUS_CONTROL"):
+        raise SystemExit("the metadata reference is not sealed after its control")
     if not _tracked_and_clean(sealed_path):
         raise SystemExit("the sealed reference must be committed before any comparison")
     out_dir = Path(arguments.out_dir)
@@ -560,7 +631,8 @@ def score(arguments) -> int:
                 html = ""
             mine[fid] = (record, rec, html)
     site = P.site_wide_statements(statements)
-    rows = {}
+    wrong = frozenset(e for e, v in sealed["m1"].items() if v["class"] == "incorrect")
+    rows, details = {}, {}
     for fid, (record, rec, html) in mine.items():
         cid = cases[fid]["case_id"]
         ref = sealed["m2"].get(cid)
@@ -569,23 +641,15 @@ def score(arguments) -> int:
         md = enrichment.derive(html=html, url=record["request"]["requested_url"], record=rec, outlet_id=record["outlet_id"],
                                country_id=cases[fid]["country_id"], section_map=smap, site_wide=frozenset(site.get(record["outlet_id"], set())),
                                version=enrichment.VERSION_3)
-        rows[cid] = compare_case({**ref, "outlet_id": record["outlet_id"]}, md["layers"], md["publisher"], smap)
-    from statistics import NormalDist  # noqa: PLC0415
-
-    def wilson(k, n):
-        if not n:
-            return None
-        z, p = NormalDist().inv_cdf(0.975), k / n
-        c, h = (p + z * z / (2 * n)) / (1 + z * z / n), z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5 / (1 + z * z / n)
-        return [round(c - h, 4), round(c + h, 4)]
-
-    summary = {}
-    for q in sorted({q for r in rows.values() for q in r}):
-        counts = Counter(r[q] for r in rows.values() if r[q] != "n/a")
-        n = sum(counts.values())
-        k = counts["agree"] + counts["agree_none"] + counts["subset"]
-        summary[q] = {"counts": dict(counts), "agreement": round(k / n, 4) if n else None, "wilson95": wilson(k, n),
-                      "disagreeing_cases": sorted(c for c, r in rows.items() if r[q] in ("disagree", "layer_none", "ref_none"))}
+        rows[cid] = compare_case(ref, md["layers"], md["publisher"], smap, outlet_id=record["outlet_id"],
+                                 country_id=cases[fid]["country_id"], wrong_entries=wrong)
+        for question in ref.get("unresolved") or []:
+            rows[cid][question] = {"status": "n/a", "given": False, "correct": False, "ref_has": False}
+        details[cid] = {"outlet_id": record["outlet_id"], "publisher": md["publisher"],
+                        "layers": {name: {k: v.get(k) for k in ("value", "value_state", "basis", "reason", "attributes")}
+                                   for name, v in md["layers"].items()}}
+    summary = summarise_metadata(rows)
+    _write(out_dir / "scored_details.json", details)      # outside git: what each layer said, for the cause of each error
     key = json.loads((out_dir / "sealed" / "reuse_key.json").read_text(encoding="utf-8"))
     m3 = {"pairs": {pid: {"stratum": key[pid]["stratum"], "machine": key[pid]["machine"], "reference": v["class"], "same_text": v["same_text"]}
                     for pid, v in sealed["m3"].items()}}
@@ -593,11 +657,18 @@ def score(arguments) -> int:
     for p in m3["pairs"].values():
         by[p["stratum"]][f"{p['machine']}->{p['reference']}"] += 1
     m3["by_stratum"] = {k: dict(v) for k, v in by.items()}
+    detected = {name: [p for p in m3["pairs"].values() if p["stratum"] == name] for name in ("S1_exact", "S2_near_identical", "S3_contained")}
+    m3["precision_by_detected_class"] = {name: {"pairs": len(v), "same_class": sum(p["machine"] == p["reference"] for p in v),
+                                               "same_text": sum(p["same_text"] == "yes" for p in v)} for name, v in detected.items()}
+    m3["reuse_below_threshold_or_unrelated"] = {name: {"pairs": sum(p["stratum"] == name for p in m3["pairs"].values()),
+                                                      "same_text": sum(p["stratum"] == name and p["same_text"] == "yes" for p in m3["pairs"].values())}
+                                               for name in ("S4_high_overlap_below_threshold", "S5_same_outlet_day_no_overlap")}
     m1 = {"counts": dict(Counter(v["class"] for v in sealed["m1"].values())),
           "incorrect": {e: v for e, v in sealed["m1"].items() if v["class"] in ("incorrect", "unsure")}}
+    control = sealed.get("autonomous_control") or sealed.get("expert_check")
     _write(Path(arguments.out), {"schema": "coprepan-metadata-qualification-result/v1", "m2": summary, "m2_rows": rows, "m3": m3, "m1": m1,
-                                 "gates": sealed["expert_check"]["gates"]})
-    print(json.dumps({q: {k: v for k, v in s.items() if k != "disagreeing_cases"} for q, s in summary.items()}, indent=1))
+                                 "gates": control["gates"], "reference_state": sealed["state"]})
+    print(json.dumps({q: {k: v for k, v in s.items() if k != "errors"} for q, s in summary.items()}, indent=1))
     return 0
 
 

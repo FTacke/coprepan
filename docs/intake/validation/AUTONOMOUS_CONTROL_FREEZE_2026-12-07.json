@@ -1,0 +1,51 @@
+{
+ "schema": "autonomous-control-freeze/v1",
+ "control": "autonomous-reference-control/1",
+ "seed": 20261207,
+ "human_gate": "NOT_PERFORMED",
+ "references_before_control": {
+  "core_reference.json": "ba82b2ba95a97a8e48c4344163d6b50325d369f73739c103d5dde4dcd35354c8",
+  "metadata_reference.json": "b9f852b6f0c7cfa0c08e7381fe03ab52fcd79b1e341c72ea4ece629bdb1da2d1"
+ },
+ "item_files": {
+  "core_expert_items.json": "ff2ac604fc43f6156b3eca9ad7cb49995313d7d3c11229fd6ba70d08f32b05df",
+  "metadata_expert_items.json": "527db60791cf9b66cdeeef133e1065214d471985153adefe1600d34e54fa04ae"
+ },
+ "items": {
+  "CORE:random_control": 20,
+  "CORE:targeted_audit": 19,
+  "M1:random_control": 10,
+  "M1:targeted_audit": 2,
+  "M2:random_control": 20,
+  "M2:targeted_audit": 6,
+  "M3:random_control": 10
+ },
+ "inputs_sha256": "8fb8a0d5e6ff66b77bc3531a841446aed3993895ea58f98e257da269b2d21707",
+ "documents": {
+  "AUTONOMOUS_REFERENCE_CONTROL_1.md": "538589e0b9ec39039428a2bf5db8ed08dc1616c96e38418ae884441573eff2a4",
+  "AGENT_CONTROL_READER_1.md": "fb66679fdcfe05bb29a295d2835debb1745bf7f4afa990680ef78f9556def974",
+  "CORE_REQUALIFICATION_DESIGN_2026-12-04.md": "057ada2f382eec562997545bf55934a3c5d6a200ac9485ee9ae88ce9acbf99e8",
+  "CORE_REQUALIFICATION_PRECISION_2026-12-04.md": "865d6035d886d09924a98870165ab76f0f6577e45ec8bceb876f7beffacf2084",
+  "METADATA_QUALIFICATION_DESIGN_2026-12-04.md": "5e3c1f0aade5244fc1db782f2a030c08f2da5b0b8322881ab6142f9bac556ec3",
+  "AGENT_ANNOTATOR_CORE_1.md": "0d1b436a5e1a516df3ed9e074a4ba91a8653c34aa0d4a6cbf8ee9c0f5948d6a2",
+  "GOLD_CODEBOOK_2.md": "751e3e414ebb8f1d34a97f628db521b2a7d167857d41b2cccaafabbb3cff0e0d",
+  "AGENT_ANNOTATOR_METADATA_1.md": "9daf1b28b22078323d382ed80bc8846f04b9fc169a11965041c806e787917522",
+  "AGENT_ANNOTATOR_REUSE_1.md": "70abb6dcbdf3bbd0b5f1e01bb97f27db1e4787e23ef00ee51ed6b1bac0f04912",
+  "AGENT_REVIEWER_SECTION_MAP_1.md": "bcedb8c7baf279847eeed9038bb2cbb3642d6a1b176f9a2580286f15a0ab4554"
+ },
+ "code": {
+  "scripts/autonomous_control.py": "613b328ff7dd6b156c2b354b668b07902f1712f7b87855c3c0f8985b7b84e0c7",
+  "scripts/core_requalification.py": "a813193745b8ee78adaefeab055494774a7c7e34f4b6e0226f37d0cc9771ebd1",
+  "scripts/metadata_qualification.py": "653fdd7b9d2d63af97b4bc640d5198421e78ed5a231d2b0cecc7b3a6f4fa8231",
+  "src/coprepan/content_quality.py": "029e75553b077214c38f24f2d93ded222d19e2d5f30dc1fbcf9becdf580fd6ca",
+  "src/coprepan/enrichment.py": "06d71b53d5a8bc06d221296bbf2d9b06ee03ec884393bc4f85ce45ea3b1105a6",
+  "src/coprepan/editorial_metadata.py": "eccc1affae086112dac01ee4c96c004e490e4c638a9adc654c3300c352627d6c",
+  "src/coprepan/provenance.py": "163e9809f021c3cfcba25ea8979de55d943ceba03e5b542b3a11843059578015",
+  "src/coprepan/publisher_metadata.py": "009e89483a00b1e7dd816c1572a297e795b73dfeda6cba86b5da6996ebf6fda7",
+  "src/coprepan/text_reuse.py": "99527ce8f35cf5178f797e4834b52a3e8a0c13f383acefb1c547c8785e1d47af",
+  "src/coprepan/survey_stats.py": "b49c86189b3e2f1205c5fd01476a7c05474030a58a238ef0922c6367d21a8749",
+  "src/coprepan/extraction_body.py": "e85999af1ac1836519ec14bcb8f5891917b6b96092eabfe9c98f9119e83d0877",
+  "config/taxonomy/section-map_1.json": "d816260ffea27330411859af547ab7106fb31ada20b7807df511a0a6ff861665",
+  "config/taxonomy/iptc-mediatopic_2026-09-30.json": "a63216a5880e68e69aa2d8208c708b6ec5f5828f46b6f321c336ac662e789022"
+ }
+}

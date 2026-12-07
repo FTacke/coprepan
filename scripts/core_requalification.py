@@ -299,12 +299,13 @@ def score(arguments) -> int:
 
     sealed_path = Path(arguments.sealed)
     sealed = json.loads(sealed_path.read_text(encoding="utf-8"))
-    if sealed.get("state") != "SEALED_AFTER_EXPERT_CHECK":
-        raise SystemExit("the reference is not sealed after a passed expert check")
+    if sealed.get("state") not in ("SEALED_AFTER_EXPERT_CHECK", "SEALED_AFTER_AUTONOMOUS_CONTROL"):
+        raise SystemExit("the reference is not sealed after a passed control")
     if not _tracked_and_clean(sealed_path):
         raise SystemExit("the sealed reference must be committed before any prediction")
     package = G.Package(Path(arguments.package))
     by_fetch = {package.cases[cid]["fetch_id"]: cid for cid in package.cases}
+    design = {c["case_id"]: c for c in package.design()["cases"]}
     pages_in = []
     for record, path, entry in S.pages(core_pipeline.Workspace(arguments.runtime), include_holdout=True):
         if record["fetch_id"] not in by_fetch:
@@ -333,11 +334,52 @@ def score(arguments) -> int:
                      "core_4": d4[p["fetch_id"]]["decision"], "core_5": d5[p["fetch_id"]]["decision"],
                      "reasons_5": d5[p["fetch_id"]]["reasons"], "unsure_5": d5[p["fetch_id"]].get("unsure", []),
                      "class": classify(ref_value, d4[p["fetch_id"]]["decision"], d5[p["fetch_id"]]["decision"]),
-                     "body_words": p["body_words"], "declared_not_free": declared_not_free(package, cid)})
+                     "body_words": p["body_words"], "declared_not_free": declared_not_free(package, cid),
+                     "reference_reasons": sealed["cases"][cid].get("reasons", []),
+                     "weight_outlets": design[cid]["weight_outlets"], "weight_documents": design[cid]["weight_documents"]})
     result = summarize(rows)
-    _write(Path(arguments.out), {"schema": "coprepan-core-requalification-result/v1", "rows": rows, **result})
+    result["estimates"] = estimates(rows)
+    _write(Path(arguments.out), {"schema": "coprepan-core-requalification-result/v1", "reference_state": sealed["state"], "rows": rows, **result})
     print(json.dumps({k: result[k] for k in ("classes", "frozen_rule", "precised_rule", "recommendation")}, indent=1))
     return 0
+
+
+def estimates(rows: list[dict]) -> dict:
+    """The design's questions Q-1 to Q-6 (CPD-0050 design §1): design-based, one stratum per outlet, outlet-equal weights as the
+    estimand and document weights beside them; paired differences /5 minus /4 on the same cases."""
+    from coprepan import survey_stats as SS  # noqa: PLC0415
+
+    decided = [r for r in rows if r["reference"] in CORE_VALUES]
+    out = {}
+    for label, weight in (("outlet_equal", "weight_outlets"), ("document_weighted", "weight_documents")):
+        def ratio(y, x, subset=decided):
+            return SS.ratio([float(y(r)) for r in subset], [float(x(r)) for r in subset], weights=[r[weight] for r in subset],
+                            strata=[r["outlet_id"] for r in subset])
+
+        def paired(y4, x4, y5, x5):
+            return SS.ratio_difference([float(y5(r)) for r in decided], [float(x5(r)) for r in decided], [float(y4(r)) for r in decided],
+                                       [float(x4(r)) for r in decided], weights=[r[weight] for r in decided],
+                                       strata=[r["outlet_id"] for r in decided])
+
+        acc4, acc5 = (lambda r: r["core_4"] == "ACCEPT"), (lambda r: r["core_5"] == "ACCEPT")
+        fa4 = lambda r: acc4(r) and r["reference"] == "no"  # noqa: E731
+        fa5 = lambda r: acc5(r) and r["reference"] == "no"  # noqa: E731
+        yes = lambda r: r["reference"] == "yes"  # noqa: E731
+        block = {
+            "Q1_false_accept_share_4": ratio(fa4, acc4), "Q1_false_accept_share_5": ratio(fa5, acc5),
+            "Q1_difference_5_minus_4": paired(fa4, acc4, fa5, acc5),
+            "Q2_new_false_rejects_among_yes": ratio(lambda r: yes(r) and acc4(r) and r["core_5"] == "REJECT", yes),
+            "Q3_yes_made_unsure": ratio(lambda r: yes(r) and acc4(r) and r["core_5"] == "UNSURE", yes),
+            "yes_admitted_4": ratio(lambda r: yes(r) and acc4(r), yes), "yes_admitted_5": ratio(lambda r: yes(r) and acc5(r), yes),
+            "Q6_body_words_of_yes_kept_by_5": ratio(lambda r: r["body_words"] if yes(r) and acc5(r) else 0,
+                                                   lambda r: r["body_words"] if yes(r) and acc4(r) else 0),
+        }
+        out[label] = block
+    paid = [r for r in decided if r["reference"] == "no" and "paywall_or_truncated" in r["reference_reasons"]]
+    out["Q4_reference_no_for_access"] = {"cases": len(paid), "accepted_4": sum(r["core_4"] == "ACCEPT" for r in paid),
+                                         "not_accepted_5": sum(r["core_5"] != "ACCEPT" for r in paid)}
+    out["Q5_declared_not_free"] = dict(Counter(f"reference_{r['reference']}/5_{r['core_5']}" for r in decided if r["declared_not_free"]))
+    return out
 
 
 def _share(numerator, denominator):
@@ -363,8 +405,10 @@ def summarize(rows: list[dict]) -> dict:
     country5 = Counter(r["country_id"] for r in rows if r["core_5"] == "ACCEPT")
     accepted_4 = [r for r in rows if r["core_4"] == "ACCEPT"]
     accepted_5 = [r for r in rows if r["core_5"] == "ACCEPT"]
-    new_harm_classes = sorted({reason for r in rows if r["class"] == "K4_new_false_reject" for reason in r["reasons_5"]})
-    recommend = corrections > harms and not (harms >= 3 and len(new_harm_classes) == 1)
+    harm_reasons = Counter(reason for r in rows if r["class"] == "K4_new_false_reject" for reason in r["reasons_5"])
+    new_harm_classes = sorted(harm_reasons)
+    systematic = sorted(reason for reason, n in harm_reasons.items() if n >= 3)    # one cause behind three or more harms
+    recommend = corrections > harms and not systematic
     return {"cases": len(rows), "classes": dict(sorted(classes.items())),
             "false_accept_share_among_accepted": {"content-quality/4": _share(sum(r["reference"] == "no" for r in accepted_4), len(accepted_4)),
                                                   "content-quality/5": _share(sum(r["reference"] == "no" for r in accepted_5), len(accepted_5))},
@@ -374,7 +418,7 @@ def summarize(rows: list[dict]) -> dict:
             "outlets_losing_all_positive_core": sorted(o for o in accepted4 if accepted5[o] == 0),
             "countries_losing_all_positive_core": sorted(c for c in country4 if country5[c] == 0),
             "by_outlet": {k: dict(v) for k, v in sorted(by_outlet.items())}, "by_country": {k: dict(v) for k, v in sorted(by_country.items())},
-            "new_harm_reasons": new_harm_classes,
+            "new_harm_reasons": new_harm_classes, "systematic_harm_reasons": systematic,
             "recommendation": ("corrections exceed harms and no new harm class: /5 may be recommended -- the K5 cost is for the operator to weigh"
                                if recommend else "not recommended on this evidence")}
 
