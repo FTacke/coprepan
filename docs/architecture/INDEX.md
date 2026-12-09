@@ -122,7 +122,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0054](../decisions/CPD-0054_live-access-check-and-content-quality-6-candidate.md) | The authorised live access check of five outlets; `content-quality/6` development candidate | `ACTIVE_WITH_VALIDATION_DEBT` (candidate only) |
 | [CPD-0055](../decisions/CPD-0055_autonomous-reference-control-and-qualification-outcomes.md) | Autonomous reference control; what CORE and the metadata components are qualified for | `ACTIVE_WITH_VALIDATION_DEBT` (adoption of `content-quality/5` open) |
 | [CPD-0056](../decisions/CPD-0056_quarter-scoped-collection-and-dynamic-intake.md) | Collection of the current calendar quarter only; the dynamic intake `intake-controller/4` | `ACTIVE_WITH_VALIDATION_DEBT` (not yet run against publishers) |
-| [CPD-0057](../decisions/CPD-0057_adoption-of-content-quality-5-free-reading-quotas-publication-date-and-processing-2.md) | `content-quality/5` adopted; free reading quotas; publication date and quarter; `scientific-processing/2` | `ACTIVE_WITH_VALIDATION_DEBT` (processing inactive) |
+| [CPD-0057](../decisions/CPD-0057_adoption-of-content-quality-5-free-reading-quotas-publication-date-and-processing-2.md) | `content-quality/5` adopted; free reading quotas; publication date and quarter; `scientific-processing/2` | `ACTIVE_WITH_VALIDATION_DEBT` (processing `ACTIVE` since 2026-12-09) |
 | [CPD-0058](../decisions/CPD-0058_reservation-content-quality-6-test-and-metadata-repairs.md) | Reserved documents; the `/6` test; `section-map/2`; second metadata control | `ACTIVE_WITH_VALIDATION_DEBT` |
 
 ## 3. Component specifications — active

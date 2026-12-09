@@ -20,14 +20,18 @@ outlets is prepared and waits for the operator's arming; an extended canary of t
 system's own records with passive research of 2026-10-09: 1 outlet is `ACQUISITION_VERIFIED`, 2 are `QUALIFIED`, none is
 operationally stable. **No request was made to any publisher on 2026-10-09.**
 
-**Current state of scientific processing (2026-12-07, Session_E; CPD-0057, CPD-0058). This paragraph is the current one; the next
+**Current state of scientific processing (2026-12-09, Session_E; CPD-0057, CPD-0058). This paragraph is the current one; the next
 ones are history.** The operator **adopted `content-quality/5`** as the CORE definition (BODY stays `article_html/0.4.2`).
 Processing admits only articles whose original publication date lies in the quarter of their acquisition (`publication-date/1`;
-its independent check is still to run). `scientific-processing/2` and its hourly schedule are implemented and **INACTIVE** until
-intake `in4-20261208-24h` is finished, preserved and proven by a real run. Documents of that intake are **reserved** for the test
-of `content-quality/6` (not qualified, not adopted; its live access observation is not authorised) and for a second metadata
-control. `section-map/2` is checked; page-level metadata stay provisional. No release: contract revision 3 is not jointly
-adopted. Report: [`2026-12-07 adoption`](agent-runs/2026-12-07_coprepan-adoption-quarter-and-activation.md).
+independently checked on 70 documents of the wave: 0 of 60 `IN_QUARTER` outside the quarter, 0 date differences; one day of
+acquisition, no quarter boundary met). `scientific-processing/2` is **`ACTIVE` since 2026-12-09** and runs hourly for new, completed
+and disarmed intake only (500 documents per run, 6 threads, CO.RA.PAN first; backlog 5,448 documents of `in4-20261208-24h`, no
+backfill). It rests on a real processing proof of 280 documents (0 failures, idempotent, valid typed export). `content-quality/5`
+leaves about one document in seven `UNSURE` (not annotated). Documents of the wave are still **reserved** (`RSV-2026-12-07-1`, open)
+for the test of `content-quality/6` (not qualified, not adopted; its live access observation is not authorised) and for a second
+metadata control. `section-map/2` is checked; page-level metadata stay provisional. No release: contract revision 3 is not jointly
+adopted. Reports: [`2026-12-07 adoption`](agent-runs/2026-12-07_coprepan-adoption-quarter-and-activation.md),
+[`2026-12-09 proof and activation`](agent-runs/2026-12-09_coprepan-wave-processing-proof-and-activation.md).
 
 **State of the scientific processing path (as of 2026-12-04, Session_E; CPD-0048 to CPD-0050).** The BODY extraction is
 **scientifically adopted** in its qualified scope (`article_html/0.4.2` + `body-templates/1`, `body-quality/2`, `text-types/2`,

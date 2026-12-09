@@ -3,6 +3,7 @@ escalation, and the precision's classes K1-K7. Synthetic records only; no worksp
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import subprocess
 import sys
@@ -34,11 +35,12 @@ def _holdout():
     return register
 
 
-def test_the_scope_in_the_repository_is_inactive_and_regular_processing_refuses():
+def test_the_scope_in_the_repository_is_active_from_2026_12_09_and_an_inactive_scope_refuses_regular_processing():
     scope = SP.load_scope()
-    assert scope.status == "INACTIVE" and scope.fetched_from >= "2026-12-04"
+    assert scope.status == "ACTIVE" and scope.version == "scientific-processing/2" and scope.fetched_from >= "2026-12-08"
+    inactive = dataclasses.replace(scope, status="INACTIVE")
     with pytest.raises(SP.ScopeInactive):
-        SP.run(None, scope, store_root=Path("unused"), regular=True)
+        SP.run(None, inactive, store_root=Path("unused"), regular=True)
     with pytest.raises(ValueError):
         SP.run(None, scope, store_root=Path("unused"), regular=False, only=None)
 

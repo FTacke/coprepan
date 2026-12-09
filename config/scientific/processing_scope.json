@@ -1,9 +1,9 @@
 {
  "schema": "coprepan-scientific-processing-scope/v1",
  "version": "scientific-processing/2",
- "status": "INACTIVE",
+ "status": "ACTIVE",
  "decision": "CPD-0057",
- "note": "The versioned scope of regular scientific processing of new, safely stored intake. The operator authorised its activation on 2026-12-07 under conditions (CPD-0057, section 'Activation'); it stays INACTIVE until they are met and recorded here. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
+ "note": "The versioned scope of regular scientific processing of new, safely stored intake. The operator authorised its activation on 2026-12-07 under conditions (CPD-0057, section 'Activation'); they were met and recorded on 2026-12-09 (CPD-0057, 'Real processing proof and date check'), so the scope is ACTIVE. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
  "pipeline": {
   "extractor": "article_html/0.4.2",
   "publication_date": "publication-date/1 (quarter-scope/1): only a date in the quarter in force at the acquisition",
