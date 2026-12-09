@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-07 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| What is active | `quarter-scope/1` and `intake-controller/4`, used by the one authorised 24-hour wave `in4-20261208-24h` (`DIA-2026-12-07-2`). **Debt / not done:** the controller is tested offline and simulated on the stored discovery evidence, not yet run against publishers; its yield and bottlenecks are open until the wave's report. No permanent acquisition is activated. |
+| What is active | `quarter-scope/1` and `intake-controller/4`, used by the one authorised 24-hour wave `in4-20261208-24h` (`DIA-2026-12-07-2`). The wave ran on 2026-12-08/09 (report: yield, bottlenecks). **Debt / not done:** four defects found in the run are unfixed (new-article reserve, rate estimator, `state.json` replace retry, a count that understates what stayed due); the backlog and the date clarification tiers were not exercised. No permanent acquisition is activated. |
 | Decided by | the operator's brief of 2026-12-07 ("Session_D – Erhebungsmaximierung, Quartalslogik und 24-Stunden-Intake"): the quarter rule, the priorities, the limits kept. Date classes, tiers, the budget arithmetic and the fallbacks are the commissioned agent's |
 | Kind | acquisition method · operations |
 | Execution | `src/coprepan/quarter.py`, `src/coprepan/quarter_intake.py`, `src/coprepan/intake.py` (`_quarter_cycle`); `tests/test_quarter.py`, `tests/test_quarter_intake.py` |
