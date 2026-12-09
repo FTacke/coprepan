@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-09_coprepan-wave-processing-proof-and-activation.md](2026-12-09_coprepan-wave-processing-proof-and-activation.md) | 2026-12-09 — CO.PRE.PAN: real processing proof on the wave, independent date check, activation of regular scientific processing | PARTIAL | `phase4/wave-processing` @ `8eae8341a` | 2026-12-09 09:33 |
 | [2026-12-07_coprepan-autonomous-control-and-access-check.md](2026-12-07_coprepan-autonomous-control-and-access-check.md) | 2026-12-07 — CO.PRE.PAN: autonomous reference control, scientific qualification and the paywall diagnosis | PARTIAL | `phase4/qualification-close` @ `3c4dc666d` | 2026-12-07 14:56 |
 | [2026-12-07_coprepan-adoption-quarter-and-activation.md](2026-12-07_coprepan-adoption-quarter-and-activation.md) | 2026-12-07 — CO.PRE.PAN: scientific adoption, quarter eligibility, CORE and metadata close, regular processing | PARTIAL | `main` @ `14de20edb` | 2026-12-07 19:42 |
 | [2026-12-07_coprepan-24h-intake-wave.md](2026-12-07_coprepan-24h-intake-wave.md) | 2026-12-07 — CO.PRE.PAN 24-hour intake wave `in4-20261208-24h` | PARTIAL | `main` @ `e75543a13` | 2026-12-09 08:36 |
