@@ -59,7 +59,9 @@ switch is `disabled` again. `content-quality/6` is an untested candidate. Regula
 ledger and stays **INACTIVE**. Report: [`2026-12-07`](agent-runs/2026-12-07_coprepan-autonomous-control-and-access-check.md).
 **Collection scope since 2026-12-07 (CPD-0056):** only articles of the current calendar quarter, by their original publication date
 (`quarter-scope/1`). The one authorised 24-hour wave is `in4-20261208-24h` under `intake-controller/4` (`DIA-2026-12-07-2`),
-planned for 2026-12-08; it is **not yet run**, the controller is qualified offline only, and no permanent acquisition is active.
+**ran 2026-12-08/09**: 8,000 requests, 5,850 article pages (all of the current quarter, mostly new), all preserved, backed up and
+verified, disarmed cleanly; the total budget ended the collection about 8 hours early and no backlog was reached (defects and
+recommendation in the report). **No intake is armed and no permanent acquisition is active.**
 Report: [`2026-12-07 24-hour wave`](agent-runs/2026-12-07_coprepan-24h-intake-wave.md).
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
