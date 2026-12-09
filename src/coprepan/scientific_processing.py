@@ -468,15 +468,21 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
                                         **core_pipeline._extraction_arguments(stored))
             if sha256_bytes(extracted.payload) != row["extraction_payload_sha256"]:
                 raise analysis_export.ExportRefused(f"{entry.fetch_id}: the extraction is not the one the ledger row names")
-            annotation = json.loads(store.read(NLP.STAGE, row["nlp"]["fingerprint"]).decode("utf-8"))
-            sentences, texts = NLP.export_annotation(annotation)
-            morph.update(m for unit in annotation["units"] for sentence in unit["sentences"] for token in sentence for m in token["morph"])
             url = record["request"]["requested_url"]
             key = identity.canonical_url_key(reg.url_rules(record["outlet_id"]), requested_url=url,
                                              final_url=record["response"].get("final_url")).key
             document = identity.document_id(record["outlet_id"], key)
+            version = identity.document_version_id(document, extracted.record["extracted_text_sha256"])
+            if analysis_export.typed_refusal(version, extracted.record):
+                # the contract gives a caption the unit kind `caption` only; a caption typed from a block of another kind has no
+                # decided kind (analysis_export._typed_units). Annotated and kept in the ledger, left out of the bundle and counted.
+                left["not_in_bundle_caption_unit_kind"] = left.get("not_in_bundle_caption_unit_kind", 0) + 1
+                continue
+            annotation = json.loads(store.read(NLP.STAGE, row["nlp"]["fingerprint"]).decode("utf-8"))
+            sentences, texts = NLP.export_annotation(annotation)
+            morph.update(m for unit in annotation["units"] for sentence in unit["sentences"] for token in sentence for m in token["morph"])
             candidate = {"outlet_id": record["outlet_id"], "document_id": document, "record": extracted.record,
-                         "document_version_id": identity.document_version_id(document, extracted.record["extracted_text_sha256"]),
+                         "document_version_id": version,
                          "annotation": sentences, "unit_texts": texts, "normalized": True, "fetched_at": record["fetch_started_at"]}
             stated = row["publication_date"]
             candidate["publication_date"] = {"date": stated["date"], "basis": stated["basis"],
@@ -511,5 +517,5 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
 
 __all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
-           "intake_running", "tick", "exportable", "export", "ledger_path","ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
+           "intake_running", "tick", "exportable", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
            "TERMINAL"]

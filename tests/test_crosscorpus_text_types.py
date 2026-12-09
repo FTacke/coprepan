@@ -130,6 +130,16 @@ def test_a_caption_typed_from_a_block_of_another_kind_is_refused():
         X.export_bundle(**given, typed=True)
 
 
+def test_a_caller_can_ask_why_a_record_is_refused_and_leave_it_out_instead():
+    given = inputs()
+    record = copy.deepcopy(given["documents"][0]["record"])
+    version = given["documents"][0]["document_version_id"]
+    assert X.typed_refusal(version, record) is None
+    caption = next(block for block in record["blocks"] if block["kind"] == "caption")
+    caption.update(kind="paragraph", selection={"reason": "module_caption"})
+    assert "has no unit kind of that type" in X.typed_refusal(version, record)
+
+
 def _unit(bundle, text_type):
     return next(u for u in bundle["tables"]["units"] if u["text_type"] == text_type)
 

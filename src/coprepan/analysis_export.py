@@ -275,6 +275,16 @@ def _typed_units(version: str, record: Mapping[str, Any]) -> dict[int, Mapping[s
     return out
 
 
+def typed_refusal(version: str, record: Mapping[str, Any]) -> str | None:
+    """Why a typed bundle cannot take this record (:func:`_typed_units` refuses it), or ``None``. For a caller that leaves such
+    a document out of a bundle, with the reason counted, instead of failing the whole bundle."""
+    try:
+        _typed_units(version, record)
+    except ExportRefused as error:
+        return str(error)
+    return None
+
+
 def with_compatibility(bundle: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """The same bundle with a compatibility view attached, resealed and revalidated."""
     out = A.seal({**bundle, "compatibility": list(rows)})
