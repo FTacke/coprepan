@@ -257,6 +257,75 @@ def inputs(arguments) -> int:
     return 0
 
 
+def _reference(pkg_dir: Path) -> dict[str, dict]:
+    """The sealed content reference: the adjudicated value where the annotators differed, else the agreed one, then the control."""
+    agent = pkg_dir / "agent"
+    design = json.loads((pkg_dir / "sealed" / "design.json").read_text(encoding="utf-8"))
+    out = {}
+    for case in design["cases"]:
+        cid = case["case_id"]
+        a = json.loads((agent / "answers_core" / "A" / f"{cid}.json").read_text(encoding="utf-8"))
+        b = json.loads((agent / "answers_core" / "B" / f"{cid}.json").read_text(encoding="utf-8"))
+        decision = agent / "decisions_core" / f"{cid}.json"
+        differ = a["core"]["value"] != b["core"]["value"] or content_value(a) != content_value(b)
+        if differ and not decision.exists():
+            raise SystemExit(f"{cid}: the annotators differ and no adjudication exists")
+        chosen = json.loads(decision.read_text(encoding="utf-8")) if differ else a
+        value = content_value(chosen)
+        check = content_value(json.loads((agent / "control_core" / f"{cid}.json").read_text(encoding="utf-8")))
+        control = "confirmed"
+        if check != value:
+            ruled = json.loads((agent / "control_decisions" / f"{cid}.json").read_text(encoding="utf-8"))
+            if ruled["verdict"] == "unresolvable":
+                control, value = "unresolvable", "unsure"
+            else:
+                corrected = content_value(ruled)
+                control, value = ("upheld", value) if corrected == value else ("corrected", corrected)
+        out[cid] = {**case, "content": value, "basis": "adjudicated" if differ else "agreed", "control": control,
+                    "reasons": (chosen.get("core") or {}).get("reasons", [])}
+    return out
+
+
+def score(arguments) -> int:
+    """A1-A5 per host, unchanged. Without an access observation a host can pass nothing; a criterion the content reference alone
+    already fails is reported as failed."""
+    plan_document = json.loads(Path(arguments.plan).read_text(encoding="utf-8"))
+    reference = _reference(Path(arguments.package))
+    observed = Path(arguments.work) / "observations.json"
+    access = json.loads(observed.read_text(encoding="utf-8")) if observed.exists() else None
+    hosts = {}
+    for outlet in CANDIDATES:
+        own = [r for r in reference.values() if r["outlet_id"] == outlet and r["role"] == "sample"]
+        content = Counter(r["content"] for r in own)
+        criteria = {
+            "A1_30_with_both_references": {"needed": SAMPLE, "content_references": len(own), "access_observations": 0 if access is None else None,
+                                           "holds": False if access is None or len(own) < SAMPLE else None},
+            "A3_at_most_1_no": {"no_from_content_alone": content["no"], "holds": False if content["no"] > 1 else None},
+            "A4_at_most_3_unsure": {"unsure_from_content_alone": content["unsure"], "holds": False if content["unsure"] > 3 else None},
+        }
+        failed = [k for k, v in criteria.items() if v["holds"] is False]
+        hosts[outlet] = {"frame": plan_document["frames"][outlet]["frame"], "sampled": len(own), "content": dict(content),
+                         "criteria": criteria,
+                         "outcome": ("INCOMPLETE" if len(own) < SAMPLE else "FAILED" if any(k != "A1_30_with_both_references" for k in failed)
+                                     else "NOT_OBSERVED" if access is None else "SCORED"),
+                         "no_cases": [{"case_id": r["case_id"], "reasons": r["reasons"]} for r in own if r["content"] == "no"],
+                         "frame_body_words_in_reserved_share": plan_document["frames"][outlet]["frame_body_words"]}
+    controls = Counter(r["control"] for r in reference.values())
+    result = {"schema": "coprepan-core6-qualification-result/v1", "design": plan_document["design"], "plan_sha256": _sha(Path(arguments.plan).read_bytes()),
+              "content_reference": {"cases": len(reference), "values": dict(Counter(r["content"] for r in reference.values())),
+                                    "adjudicated": sum(r["basis"] == "adjudicated" for r in reference.values()),
+                                    "control": dict(controls), "material_errors": controls["corrected"] + controls["unresolvable"],
+                                    "state": "SEALED_AFTER_AUTONOMOUS_CONTROL" if controls["corrected"] + controls["unresolvable"] == 0 else "NOT_SEALED",
+                                    "annotators": "A claude-sonnet-5-5, B claude-opus-5-5; adjudicator and control adjudicator claude-opus-5-5; "
+                                                  "checker claude-sonnet-5-5 (every case controlled)"},
+              "access_observation": None if access is None else "present", "hosts": hosts,
+              "qualified_hosts": [o for o, h in hosts.items() if h["outcome"] == "SCORED" and all(v["holds"] is not False for v in h["criteria"].values())],
+              "cases": [{k: r[k] for k in ("case_id", "fetch_id", "outlet_id", "content", "basis", "control", "reasons")} for r in reference.values()]}
+    _write(Path(arguments.out), result)
+    print(json.dumps({k: v for k, v in result.items() if k != "cases"}, indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -270,8 +339,13 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path, required=True)
     p = sub.add_parser("inputs")
     p.add_argument("--package", type=Path, required=True)
+    p = sub.add_parser("score")
+    p.add_argument("--package", type=Path, required=True)
+    p.add_argument("--work", type=Path, required=True)
+    p.add_argument("--plan", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args(argv)
-    return {"frame": frame, "package": package, "inputs": inputs}[arguments.command](arguments)
+    return {"frame": frame, "package": package, "inputs": inputs, "score": score}[arguments.command](arguments)
 
 
 if __name__ == "__main__":

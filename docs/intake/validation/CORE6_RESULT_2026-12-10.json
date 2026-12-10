@@ -1,0 +1,667 @@
+{
+ "schema": "coprepan-core6-qualification-result/v1",
+ "design": "docs/intake/validation/CORE6_QUALIFICATION_DESIGN_2026-12-07.md",
+ "plan_sha256": "c6f8ebc81f20d754e76e9ad83c0fd4d8f0fd582f577ed06a22cdc466c19dc7a0",
+ "content_reference": {
+  "cases": 51,
+  "values": {
+   "yes": 47,
+   "no": 4
+  },
+  "adjudicated": 6,
+  "control": {
+   "confirmed": 49,
+   "upheld": 2
+  },
+  "material_errors": 0,
+  "state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+  "annotators": "A claude-sonnet-5-5, B claude-opus-5-5; adjudicator and control adjudicator claude-opus-5-5; checker claude-sonnet-5-5 (every case controlled)"
+ },
+ "access_observation": null,
+ "hosts": {
+  "co_semana": {
+   "frame": 56,
+   "sampled": 30,
+   "content": {
+    "yes": 26,
+    "no": 4
+   },
+   "criteria": {
+    "A1_30_with_both_references": {
+     "needed": 30,
+     "content_references": 30,
+     "access_observations": 0,
+     "holds": false
+    },
+    "A3_at_most_1_no": {
+     "no_from_content_alone": 4,
+     "holds": false
+    },
+    "A4_at_most_3_unsure": {
+     "unsure_from_content_alone": 0,
+     "holds": null
+    }
+   },
+   "outcome": "FAILED",
+   "no_cases": [
+    {
+     "case_id": "C014",
+     "reasons": [
+      "list_or_service"
+     ]
+    },
+    {
+     "case_id": "C034",
+     "reasons": [
+      "too_short",
+      "list_or_service"
+     ]
+    },
+    {
+     "case_id": "C039",
+     "reasons": [
+      "list_or_service"
+     ]
+    },
+    {
+     "case_id": "C045",
+     "reasons": [
+      "list_or_service",
+      "live_or_updates"
+     ]
+    }
+   ],
+   "frame_body_words_in_reserved_share": 25610
+  },
+  "ar_perfil": {
+   "frame": 21,
+   "sampled": 21,
+   "content": {
+    "yes": 21
+   },
+   "criteria": {
+    "A1_30_with_both_references": {
+     "needed": 30,
+     "content_references": 21,
+     "access_observations": 0,
+     "holds": false
+    },
+    "A3_at_most_1_no": {
+     "no_from_content_alone": 0,
+     "holds": null
+    },
+    "A4_at_most_3_unsure": {
+     "unsure_from_content_alone": 0,
+     "holds": null
+    }
+   },
+   "outcome": "INCOMPLETE",
+   "no_cases": [],
+   "frame_body_words_in_reserved_share": 14575
+  }
+ },
+ "qualified_hosts": [],
+ "cases": [
+  {
+   "case_id": "C001",
+   "fetch_id": "ft1:aa2e2a9d5f3355423e714034c7c26ed18cbe6371231f56fed6b4c6812d739ef5",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C002",
+   "fetch_id": "ft1:145c188b8f84efe195a8338d22a6d7b0fcd7e57042fe7870e8300b77ef6688d5",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C003",
+   "fetch_id": "ft1:354fa72c5231bc71a496436a48fb65efb19b8433deb7fc31d7493cb1308361f9",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "adjudicated",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C004",
+   "fetch_id": "ft1:54462dd548f75c1c6bab67aa43c6a6bb536303e51c488b5fc0b76b6f36091543",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C005",
+   "fetch_id": "ft1:3306f53fed4179c1823bfa25d736226f8e874c784b9f6ba0e76d42df5a9ba78f",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C006",
+   "fetch_id": "ft1:3f710ba4eb1ed58d04c51aaf2d65c166a5d8aca586e99d6d9fdfa99013a67872",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C007",
+   "fetch_id": "ft1:a08a6ca548e22ccef58dc9e83d472e18fe7323994389077b183bc21cb31b873a",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C008",
+   "fetch_id": "ft1:a37c91575096b3b9c29d718a57263f14a534279844b039c12ac53659b913fc48",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C009",
+   "fetch_id": "ft1:75207cb44854d865c86c856be3fd2674eeac438ad3c3b77e7f8cd504ef8203af",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C010",
+   "fetch_id": "ft1:ce3f1544d9ee98f0f23d853cc5f262142e6ea7979f396c9636b71f40ce4b407a",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C011",
+   "fetch_id": "ft1:4e62b2dcc36dd804bb88c9eff9ac909622d4a3abdec4d0bfc6244bba9e675ef4",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "adjudicated",
+   "control": "upheld",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C012",
+   "fetch_id": "ft1:058d1110ea4deddcee8302d39d489ae46c8a289d64c446521206d8e05361a868",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C013",
+   "fetch_id": "ft1:9f88ad971c3b22e00df31ec3cb05e63a43439b9987818270f3f499eb135d5009",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C014",
+   "fetch_id": "ft1:61ef383b0ebd557cf827d9aba94b93c76dfad3c54c5899948379e1bf620d0444",
+   "outlet_id": "co_semana",
+   "content": "no",
+   "basis": "adjudicated",
+   "control": "upheld",
+   "reasons": [
+    "list_or_service"
+   ]
+  },
+  {
+   "case_id": "C015",
+   "fetch_id": "ft1:6463432f5ee2298fe8246beb329389e21221626d979b899cefb456c711138806",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C016",
+   "fetch_id": "ft1:83f304d4a16c10a3feb489122fc53cab89e36d97bf3eeebfb7f980535dc4dfca",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C017",
+   "fetch_id": "ft1:5308c14769a354dffdaa1fbc2e30f2d9a3679eda155294d12d98a27a178ed29a",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C018",
+   "fetch_id": "ft1:36aec74b03d164715410f24071b2e943ebcf0a98b980fed1e92b932146ae32fe",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C019",
+   "fetch_id": "ft1:2208da223b80d5f644e9c6b66519a025453bbbc5c1550789a0fca0ea1bc37662",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C020",
+   "fetch_id": "ft1:bcbf1b9a2d3465e796b1f2d052d0f36466aa66e2c426c715aba344132c827c39",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C021",
+   "fetch_id": "ft1:3ca82b38f0300134cba525a4aa3b7b50044d68177a22ed49a6638453a7d6b276",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C022",
+   "fetch_id": "ft1:e4609e804806b5731aae49610a93a929c0fae9d6caeb96b562bb2e49405f6a0e",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C023",
+   "fetch_id": "ft1:0c858a4adc012084c74d1acb292f8590098422b10b587fc6faa0adf464765bc2",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C024",
+   "fetch_id": "ft1:226c628e144ac36f3d184523c91951b631d3ac8a4f41382902fe08db7b73f1c3",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C025",
+   "fetch_id": "ft1:da29c881c4a265cda6f1868a6e1aa99c792aa197336ff0c455f94b9763bd99f5",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C026",
+   "fetch_id": "ft1:35dff9c727b3d822021b6e1b5fcd61b6d0cfc4ea198a1053f04835e85049f60b",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C027",
+   "fetch_id": "ft1:11880510f7508581c0ae931bd780ddc33093cc608f912b74a61c2c467e7c54d4",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C028",
+   "fetch_id": "ft1:30e3fcc2613262e01ad690f49d55eecb20d40669f1ed214d0c991a86d49d22c3",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C029",
+   "fetch_id": "ft1:516056406df8100d8cf5f327fdca62a85daf0c4811db6c19ebdf65a26724eae0",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "adjudicated",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C030",
+   "fetch_id": "ft1:8072b84fe4d47b1cf467fb1afc32107a04177a0f40793b21366fc8892debe996",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "adjudicated",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C031",
+   "fetch_id": "ft1:477c177b4276b9bef2c0d311fc6b708bddd70b6a3dad0aa11cc04688ca9fdfe1",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C032",
+   "fetch_id": "ft1:b030b6937af576cd4cfbc5b03c9b9fcfd15a1d418b1ad63fb6504691a36e48d9",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C033",
+   "fetch_id": "ft1:93d53a32afcc29bdfb5e27b2872b985ebbdfa21839db74d7c60685a2910a0559",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C034",
+   "fetch_id": "ft1:54854d6d42fcc7c87c5ec42e59e4b9a1cca89d880ad35adae4e0bd75b10a3199",
+   "outlet_id": "co_semana",
+   "content": "no",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "too_short",
+    "list_or_service"
+   ]
+  },
+  {
+   "case_id": "C035",
+   "fetch_id": "ft1:bb392bb80a7c29a2d679ac80edddccaa649c70f008c8ad6ad6b3d672da9985fe",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C036",
+   "fetch_id": "ft1:0d1b1a015cec3101fd5cc5991c49be07991cac625a53b70094663237fe1375a6",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C037",
+   "fetch_id": "ft1:6c53df673c3d288d498e7026c48f80fc8a43097a0d27e47b8a848dc33c243f9c",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": []
+  },
+  {
+   "case_id": "C038",
+   "fetch_id": "ft1:461fd89643f39a7f442687d162a1f361b739a6378478fb0df5a9157993264c42",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C039",
+   "fetch_id": "ft1:0406ee98274e7b65f74ee26cbe82f46e9390f51b348bfb113a1639f0e1d581d2",
+   "outlet_id": "co_semana",
+   "content": "no",
+   "basis": "adjudicated",
+   "control": "confirmed",
+   "reasons": [
+    "list_or_service"
+   ]
+  },
+  {
+   "case_id": "C040",
+   "fetch_id": "ft1:2d7adc31d41d138c27810e0a518eecbc166f3cf026eb5f0a53b12be0bb068254",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C041",
+   "fetch_id": "ft1:b5eced651433375eef5404e2de3c7c7f33d6ccbdd4402064d4c3bdee046c56a0",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C042",
+   "fetch_id": "ft1:2383c931e15beb740035fbd405131b3db21cdf8ab1a16e5d896f59b51a1348bb",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C043",
+   "fetch_id": "ft1:d7e4e944d676a8fcff013cf806301a52d87831c18a167eaf42c3bf107d8bf6dd",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C044",
+   "fetch_id": "ft1:efadbdfe457cca46c481c0673ef0ae5fcb404da9eb55d9451fe5bf718ed578ca",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C045",
+   "fetch_id": "ft1:968a41742d2c2466b2ae1a93653b2e7f5aa50269acab4aff927b51cd336ae13b",
+   "outlet_id": "co_semana",
+   "content": "no",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "list_or_service",
+    "live_or_updates"
+   ]
+  },
+  {
+   "case_id": "C046",
+   "fetch_id": "ft1:56e63c2b49368ce53161fd2309ff68b534006a440ee89c690ed5a2a61cace42c",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C047",
+   "fetch_id": "ft1:9adbe9b89d08984b110337964044c916bb201e5ae39848e53fbf1cb666cf61f8",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C048",
+   "fetch_id": "ft1:5830098daa81382eb5a0f92546f0c795be6f998250daed0107040c0a655178f8",
+   "outlet_id": "ar_perfil",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C049",
+   "fetch_id": "ft1:988e49c77489f06b142b982855f77ad30cb499f7113c35b077375f09eebef17c",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C050",
+   "fetch_id": "ft1:089245c76aead4d30fbdae3b4209ae0dd3136230384298f6cf6590295b34784a",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  },
+  {
+   "case_id": "C051",
+   "fetch_id": "ft1:0729fe21720006cf3f15633b968058d5bd822024055ee3389df0683b4f56cf6c",
+   "outlet_id": "co_semana",
+   "content": "yes",
+   "basis": "agreed",
+   "control": "confirmed",
+   "reasons": [
+    "paywall_or_truncated"
+   ]
+  }
+ ]
+}
