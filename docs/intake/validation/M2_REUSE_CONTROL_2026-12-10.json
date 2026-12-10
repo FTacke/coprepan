@@ -1,0 +1,30 @@
+{
+ "schema": "coprepan-m2-reuse-control/v1",
+ "procedure": "autonomous-reference-control/1 (CPD-0055), applied to the M2 and reuse references of CPD-0058 (design METADATA2_AND_REUSE_DESIGN_2026-12-07.md)",
+ "models": {"annotator_A": "claude-sonnet-5-5", "annotator_B": "claude-haiku-5-5", "adjudicator": "claude-opus-5-5", "checker": "claude-sonnet-5-5", "control_adjudicator": "claude-opus-5-5 (X/Y blind)"},
+ "M2": {
+  "state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+  "gates": {
+   "annotators_differing_cases": 21,
+   "round1": {"draw": "the 20 first agreed cases by sha256('coprepan-m2-control/2026-12-10' LF case_id)", "random_items": 20, "confirmed": 15, "upheld": 3,
+              "corrected": 2, "material_errors": 2, "gate": "FAILED",
+              "error_class": "an AI-made audio component declared on the page ('Audio generado con IA') not recorded in Q-AI components; the AI value none_declared is unchanged"},
+   "repair": {"affected_cases": 7, "rule": "every case whose packet has an AI wording, read again blind (Q-AI) and adjudicated", "confirmed": 6, "upheld": 1, "corrected": 0},
+   "round2": {"draw": "the 20 first agreed cases outside round 1 by sha256('20261208' LF case_id)", "random_items": 20, "confirmed": 20, "material_errors": 0, "gate": "PASSED"}
+  },
+  "corrections": {
+   "M012": {"Q-AI": {"value": "none_declared", "components": ["audio"]}},
+   "M053": {"Q-AI": {"value": "none_declared", "components": ["audio"]}}
+  },
+  "unresolved": {},
+  "limitation": "the frozen instructions agent-annotator-metadata/2 define the Q-AGENCY roles by reference to agent-annotator-metadata/1 question 5, which is not in the packet: every reader judged the roles from their names alone"
+ },
+ "M3": {
+  "state": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+  "gates": {"annotators_differing_pairs": 3, "rule": "the design fixes no control size for the reuse pairs: every pair was controlled", "items": 30, "confirmed": 27,
+            "upheld": 2, "corrected": 1, "material_errors": 0, "gate": "PASSED",
+            "note": "the one correction (P020, contained -> near_identical) keeps same_text yes: no material error"},
+  "corrections": {"P020": {"class": "near_identical"}},
+  "unresolved": []
+ }
+}

@@ -1,0 +1,2969 @@
+{
+ "schema": "m2-reuse-reference/v1",
+ "m2": {
+  "M001": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M002": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M003": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M004": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M005": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M006": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M007": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M008": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "co_credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M009": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M010": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M011": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M012": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": [
+      "colombia"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "audio"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "corrected",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M013": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M014": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "image"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M015": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "section",
+      "C5": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M016": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M017": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M018": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M019": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M020": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M021": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M022": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "audio"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M023": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "ap",
+      "quoted_only",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M024": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M025": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M026": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M027": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M028": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M029": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M030": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M031": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M032": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M033": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M034": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "audio"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M035": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M036": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M037": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M038": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "section",
+      "C4": "not_a_section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M039": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M040": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M041": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "audio"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M042": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M043": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "acan-efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M044": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "afp",
+      "co_credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M045": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M046": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M047": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M048": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M049": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M050": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M051": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M052": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M053": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "audio"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "corrected",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M054": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {},
+     "missing": [
+      "airbag",
+      "sobre ruedas"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M055": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": [
+      "opinion"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M056": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M057": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M058": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "section"
+     },
+     "missing": [
+      "tribunales"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M059": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M060": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M061": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M062": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M063": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M064": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M065": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M066": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M067": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M068": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M069": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M070": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M071": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M072": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M073": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     [
+      "image"
+     ]
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M074": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "ap",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M075": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M076": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "section",
+      "C5": "not_a_section",
+      "C6": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "afp",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M077": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": [
+      "el pais denuncia"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M078": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "section"
+     },
+     "missing": [
+      "baloncesto"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M079": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M080": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M081": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {},
+     "missing": [
+      "deportes",
+      "seleccion"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M082": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {},
+     "missing": [
+      "politica"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M083": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "afp",
+      "material_source",
+      "material_used_declared"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M084": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M085": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M086": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M087": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "section",
+      "C5": "not_a_section",
+      "C6": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M088": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M089": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "ap",
+      "quoted_only",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M090": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M091": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M092": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M093": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {},
+     "missing": [
+      "opinion",
+      "reflexiones"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M094": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M095": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M096": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "section",
+      "C4": "not_a_section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M097": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": [
+      "de mis notas"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M098": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M099": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M100": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M101": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M102": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": [
+      "parlamento"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M103": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M104": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M105": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": [
+      "astronomia"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M106": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section"
+     },
+     "missing": [
+      "pais"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M107": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "associated press",
+      "quoted_only",
+      "not_stated"
+     ],
+     [
+      "efe",
+      "quoted_only",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M108": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "translated",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "associated press",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "adjudicated"
+   }
+  },
+  "M109": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M110": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M111": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M112": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M113": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {},
+     "missing": [
+      "pais"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "material_source",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M114": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section",
+      "C3": "not_a_section"
+     },
+     "missing": [
+      "economia"
+     ]
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": [
+     [
+      "efe",
+      "credited",
+      "not_stated"
+     ]
+    ]
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M115": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M116": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M117": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M118": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "not_a_section",
+      "C2": "not_a_section",
+      "C3": "not_a_section",
+      "C4": "section",
+      "C5": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "adjudicated",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M119": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section",
+      "C2": "section",
+      "C3": "not_a_section",
+      "C4": "not_a_section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  },
+  "M120": {
+   "answers": {
+    "Q-SEC": {
+     "sections": {
+      "C1": "section"
+     },
+     "missing": []
+    },
+    "Q-AI": [
+     "none_declared",
+     []
+    ],
+    "Q-AGENCY": []
+   },
+   "basis": {
+    "Q-SEC": "agreed",
+    "Q-AI": "agreed",
+    "Q-AGENCY": "agreed"
+   }
+  }
+ },
+ "m3": {
+  "P001": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P002": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P003": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P004": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P005": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P006": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P007": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "adjudicated"
+  },
+  "P008": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P009": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P010": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P011": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P012": {
+   "class": "contained",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P013": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P014": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P015": {
+   "class": "contained",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P016": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P017": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P018": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P019": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "adjudicated"
+  },
+  "P020": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "corrected"
+  },
+  "P021": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "adjudicated"
+  },
+  "P022": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P023": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P024": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P025": {
+   "class": "contained",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P026": {
+   "class": "contained",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P027": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P028": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P029": {
+   "class": "near_identical",
+   "same_text": "yes",
+   "basis": "agreed"
+  },
+  "P030": {
+   "class": "contained",
+   "same_text": "yes",
+   "basis": "agreed"
+  }
+ },
+ "states": {
+  "M2": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+  "M3": "SEALED_AFTER_AUTONOMOUS_CONTROL"
+ },
+ "gates": {
+  "M2": {
+   "annotators_differing_cases": 21,
+   "round1": {
+    "draw": "the 20 first agreed cases by sha256('coprepan-m2-control/2026-12-10' LF case_id)",
+    "random_items": 20,
+    "confirmed": 15,
+    "upheld": 3,
+    "corrected": 2,
+    "material_errors": 2,
+    "gate": "FAILED",
+    "error_class": "an AI-made audio component declared on the page ('Audio generado con IA') not recorded in Q-AI components; the AI value none_declared is unchanged"
+   },
+   "repair": {
+    "affected_cases": 7,
+    "rule": "every case whose packet has an AI wording, read again blind (Q-AI) and adjudicated",
+    "confirmed": 6,
+    "upheld": 1,
+    "corrected": 0
+   },
+   "round2": {
+    "draw": "the 20 first agreed cases outside round 1 by sha256('20261208' LF case_id)",
+    "random_items": 20,
+    "confirmed": 20,
+    "material_errors": 0,
+    "gate": "PASSED"
+   }
+  },
+  "M3": {
+   "annotators_differing_pairs": 3,
+   "rule": "the design fixes no control size for the reuse pairs: every pair was controlled",
+   "items": 30,
+   "confirmed": 27,
+   "upheld": 2,
+   "corrected": 1,
+   "material_errors": 0,
+   "gate": "PASSED",
+   "note": "the one correction (P020, contained -> near_identical) keeps same_text yes: no material error"
+  }
+ }
+}
