@@ -54,6 +54,10 @@ beside it.
 11. **Channels.** The wave's plan is `in4`'s panel (77 newspapers, 20 countries) plus seven channels already registered for
     those newspapers, with publication dates, that `in4`'s readiness file did not contain (among them El Universal's news
     sitemap). No source is registered.
+12. **The workspace check covers the acquisition's record only.** Processing's tables (`scientific/`), the working files of
+    sessions (`work/`) and review packages (`review/`) are neither checked nor repaired by it: processing appends while the
+    intake runs, and a repair would cut a row of another writer. Found before the start: one working file with Windows line
+    endings made the whole workspace `DAMAGED`, which would have refused the start.
 
 ## Alternatives considered
 
