@@ -67,6 +67,10 @@ ledger and stays **INACTIVE**. Report: [`2026-12-07`](agent-runs/2026-12-07_copr
 verified, disarmed cleanly; the total budget ended the collection about 8 hours early and no backlog was reached (defects and
 recommendation in the report). **No intake is armed and no permanent acquisition is active.**
 Report: [`2026-12-07 24-hour wave`](agent-runs/2026-12-07_coprepan-24h-intake-wave.md).
+**Since 2026-12-10 (CPD-0059), prepared and not yet run:** `intake-controller/5` steers collection by the qualified BODY words of
+the quarter (target 2,000,000 per country), with limits over any 24 hours, and delivers each cycle as a closed unit that
+processing reads while the intake goes on. One 72-hour wave is authorised (`in5-20261214-72h`); until it is armed, no intake is
+armed. Tested offline and in an offline comparison only.
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake
