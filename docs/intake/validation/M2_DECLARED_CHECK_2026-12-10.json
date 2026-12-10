@@ -1,0 +1,83 @@
+{
+ "schema": "m2-declared-check-summary/v1",
+ "design": "METADATA2_AND_REUSE_DESIGN_2026-12-07.md §2",
+ "intake": "in4-20261208-24h",
+ "second_reading": "scripts/m2_declared_check.py (frozen, sha256 in METADATA2_FREEZE_2026-12-07.json)",
+ "layer": "publisher-metadata/1",
+ "population": "the M2 sample (m2_sample) and every extracted page of the wave that no open reservation holds (wave_unreserved)",
+ "unit": "one value that only one reading has (per page, field and side)",
+ "pages_checked": 5568,
+ "pages_with_difference": 198,
+ "differences": 226,
+ "by_cause": {
+  "second_parser": 211,
+  "page": 13,
+  "layer": 2
+ },
+ "by_population": {
+  "m2_sample": {
+   "pages_checked": 120,
+   "pages_with_difference": 3,
+   "differences": 3,
+   "by_field": {
+    "sections:only_layer": 3
+   },
+   "by_cause": {
+    "second_parser": 3
+   },
+   "by_cause_detail": {
+    "second_parser: meta 'section' property not read by the second reading": 3
+   },
+   "outlets_with_difference": {
+    "py_abc_color": 3
+   }
+  },
+  "wave_unreserved": {
+   "pages_checked": 5448,
+   "pages_with_difference": 195,
+   "differences": 223,
+   "by_field": {
+    "breadcrumb:only_layer": 27,
+    "breadcrumb:only_second_reading": 27,
+    "types:only_second_reading": 13,
+    "sections:only_layer": 155,
+    "sections:only_second_reading": 1
+   },
+   "by_cause": {
+    "second_parser": 208,
+    "page": 13,
+    "layer": 2
+   },
+   "by_cause_detail": {
+    "second_parser: HTML character reference kept undecoded by the second reading": 54,
+    "page: invalid JSON-LD (control character in a string) that only the non-strict second reading accepts": 13,
+    "layer: value cut at publisher-metadata/1's 300-character limit": 2,
+    "second_parser: meta 'section' property not read by the second reading": 154
+   },
+   "outlets_with_difference": {
+    "bo_el_deber": 8,
+    "co_el_espectador": 2,
+    "co_elpais": 1,
+    "co_semana": 1,
+    "cu_havanatimes": 2,
+    "ec_el_mercurio": 1,
+    "ec_la_republica_ec": 2,
+    "gt_prensa_libre": 6,
+    "hn_contracorriente": 1,
+    "hn_hondudiario": 3,
+    "pe_diariocorreo": 4,
+    "pe_elperuano": 7,
+    "py_abc_color": 154,
+    "ve_ultimas_noticias": 3
+   }
+  }
+ },
+ "to_examine": [],
+ "causes": {
+  "layer": "publisher-metadata/1 reads the page differently from what it states",
+  "second_parser": "the second reading misses or keeps verbatim what the page states",
+  "page": "the page's own markup is defective or ambiguous",
+  "to_examine": "no mechanical explanation; to be examined"
+ },
+ "values_outside_git": "declared/differences.jsonl in the package directory"
+}

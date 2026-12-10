@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from coprepan import canary_driver as D, exchange, intake as I, intake_adaptive as IA
+from coprepan import canary_driver as D, editorial_metadata, exchange, intake as I, intake_adaptive as IA, scientific_processing as SP
 from coprepan.canonical import record_json
 from coprepan.identity import format_instant
 from coprepan.storage_roots import StorageRefusal
@@ -81,6 +81,36 @@ def test_what_is_published_after_the_start_comes_first_and_every_run_is_delivere
     assert receipt["verification"]["status"] == "PASS", checks
     assert "in any 24 h" in checks["budget_respected"]["detail"] and checks["every_run_is_delivered"]["status"] == "PASS"
     assert units(b) == published                              # the finalizer rewrote nothing
+
+
+def test_processing_takes_every_item_of_a_unit_from_its_sealed_pack_while_the_intake_is_unfinished(tmp_path, sites, monkeypatch):
+    """The handover with CPD-0060: the units this controller writes are admitted as they are, and nothing else is needed."""
+    first, second = sites
+    serve(first, WWW, "a", [("/a1", BEFORE), ("/a2", NEW)])
+    serve(second, OTHER_WWW, "b", [("/b1", NEW)])
+    b = bench(tmp_path, first, second)
+    put_stock(b, {})
+    state = b.run()
+    authorised = {u["intake_id"]: u["authorization_id"] for u in units(b)}
+    monkeypatch.setattr(SP, "intake_authorizations", lambda root=None: authorised)
+    monkeypatch.setattr(SP.source_monitor, "holds", lambda root=None: [])
+    monkeypatch.setattr(editorial_metadata, "load_section_map", lambda *a: None)
+    monkeypatch.setattr(SP, "acquisition_context", lambda w: (_ for _ in ()).throw(AssertionError("request log read")))
+    seen = []
+
+    def process(record, path, entry, **kw):
+        seen.append((record["fetch_id"], kw["acquired"]))
+        return {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"], "state": "DONE_NOT_CORE"}
+    monkeypatch.setattr(SP, "process_document", process)
+    scope = SP.Scope(version="scientific-processing/3", status="ACTIVE", fetched_from="2026-01-01T00:00:00Z", allow_runs=frozenset(),
+                     max_documents=500, threads=1, max_attempts=3, respect_pause=True, respect_quiet=False,
+                     admit_completed_intakes=True, admit_units=True, carries=frozenset())
+    result = SP.run(b.workspace, scope, store_root=tmp_path / "layers", regular=True, annotator=object())
+    assert result["started"] and result["processed"] == 3 and result["not_found_in_sealed_packs"] == []
+    assert result["units"] == {"admitted": len(state["run_ids"]), "refused": [], "unchecked": 0}
+    assert sorted(fetch for fetch, _ in seen) == sorted(i["fetch_id"] for u in units(b) for i in u["items"])
+    assert all(acquired["scope_at"] and acquired["feed_published"] for _, acquired in seen)
+    assert I.finalize(b.plan, b.state_dir, b.environment)["verification"]["status"] == "PASS"
 
 
 def test_the_backlog_goes_to_the_country_that_is_behind(tmp_path, sites):
