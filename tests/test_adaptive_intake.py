@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from coprepan import canary_driver as D, editorial_metadata, exchange, intake as I, intake_adaptive as IA, scientific_processing as SP
+from coprepan import canary_driver as D, editorial_metadata, exchange, incremental_check, intake as I, intake_adaptive as IA, recovery
+from coprepan import scientific_processing as SP
 from coprepan.canonical import record_json
 from coprepan.identity import format_instant
 from coprepan.storage_roots import StorageRefusal
@@ -111,6 +112,32 @@ def test_processing_takes_every_item_of_a_unit_from_its_sealed_pack_while_the_in
     assert sorted(fetch for fetch, _ in seen) == sorted(i["fetch_id"] for u in units(b) for i in u["items"])
     assert all(acquired["scope_at"] and acquired["feed_published"] for _, acquired in seen)
     assert I.finalize(b.plan, b.state_dir, b.environment)["verification"]["status"] == "PASS"
+
+
+def test_a_line_processing_is_writing_neither_stops_the_intake_nor_is_it_repaired(tmp_path, sites):
+    """The workspace check covers the acquisition's record. A half-written row of processing, or a working file with Windows
+    line endings, is not damage of it; and a repair must never cut another writer's row."""
+    first, second = sites
+    serve(first, WWW, "a", [("/a1", NEW)])
+    serve(second, OTHER_WWW, "b", [("/b1", NEW)])
+    b = bench(tmp_path, first, second)
+    put_stock(b, {})
+    root = b.workspace.root
+    others = {root / "scientific" / "processing.jsonl": b'{"fetch_id": "x"}\n{"fetch_id": "half',
+              root / "work" / "session" / "census.jsonl": b'{"a": 1}\r\n',
+              root / "review" / "package" / "cases.jsonl": b"not a record\n"}
+    for path, data in others.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    b.run()
+    assert I.finalize(b.plan, b.state_dir, b.environment)["verification"]["status"] == "PASS"
+    assert recovery.diagnose(root)["classification"] == recovery.CLEAN
+    diagnosis, held = incremental_check.checkpoint(root, None, now=T0 + timedelta(hours=2))
+    assert diagnosis["classification"] == recovery.CLEAN
+    diagnosis, _ = incremental_check.checkpoint(root, held, now=T0 + timedelta(hours=3))
+    assert diagnosis["classification"] == recovery.CLEAN and diagnosis["check"]["mode"] != "full"
+    assert recovery.repair(root)["moved_aside"] == []
+    assert {path: path.read_bytes() for path in others} == others
 
 
 def test_the_backlog_goes_to_the_country_that_is_behind(tmp_path, sites):

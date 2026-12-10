@@ -32,10 +32,17 @@ CLEAN, RESUMABLE, NEEDS_REPAIR, DAMAGED = "CLEAN", "INCOMPLETE_RESUMABLE", "NEED
 _HELD = ("FETCHED", "RAW_VERIFIED", "PRESERVATION_PENDING", "RAW_PRESERVED")
 
 
+#: Directories of a workspace that are not the acquisition's record: scientific processing's own tables (it appends to them
+#: while an intake runs, CPD-0060), the working files of sessions and review packages. The acquisition neither checks them --
+#: a line caught half-written would stop it -- nor repairs them, which would cut another writer's row.
+NOT_THE_ACQUISITIONS = ("scientific", "work", "review")
+
+
 def _tables(root: Path) -> list[Path]:
-    """Every append-only line file of a workspace (pack indexes are written whole, not appended)."""
+    """Every append-only line file of the acquisition's record (pack indexes are written whole, not appended)."""
     return sorted(path for path in root.rglob("*.jsonl")
                   if not {"packs", "layers"} & set(path.relative_to(root).parts) and ".torn-" not in path.name
+                  and path.relative_to(root).parts[0] not in NOT_THE_ACQUISITIONS
                   and not any(".rebuild-" in part or ".replaced-" in part for part in path.relative_to(root).parts))
 
 
@@ -332,8 +339,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             try:   # every stored answer is re-read and hashed, whether or not anything points at it
                 if store.get(slot.parent.parent.name, slot.name) is not None:
                     store.read(slot.parent.parent.name, slot.name)
-                elif any(slot.iterdir()):
-                    unverifiable.append(slot.name[:16])   # a directory in the slot that is not an answer
+                elif any(slot.iterdir()) and store.get(slot.parent.parent.name, slot.name) is None:   # looked twice: an
+                    unverifiable.append(slot.name[:16])   # answer is renamed in whole, perhaps between the two; else not an answer
             except (layer_store.LayerStoreError, ValueError):
                 unverifiable.append(slot.name[:16])
     if conflicts:

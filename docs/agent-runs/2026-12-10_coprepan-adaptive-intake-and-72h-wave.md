@@ -72,21 +72,40 @@ the thin countries (El Salvador, Nicaragua, Cuba, Mexico, Bolivia) is what their
 
 No test made a publisher request.
 
+### Found by running the start gates ahead of time
+
+After the push, the read-only gates of the start were run against the real workspace. All passed but one: the workspace was
+`DAMAGED`. The only reason was a working file of Session_E with Windows line endings
+(`work/session_e_wave_proof_2026-12-09/date_census.jsonl`, written after `in4` had ended); packs, ledger, chains, layers and
+identity tables were sound.
+
+The same check runs between the cycles of an intake and in its finalisation, and it read **every** line file of the
+workspace. With processing appending to `scientific/` at the same time, a line caught half-written would have been classed as
+needing repair: the repair cuts it off, in a file the acquisition does not own, or the wave stops.
+
+Fixed: the check and the repair cover the acquisition's record only, not `scientific/`, `work/` or `review/`; and a layer
+answer renamed into place between two looks is no longer read as invalid. A test reproduces the case. No file of Session_E
+was changed.
+
+With the correction: full suite 2,546 passed, 15 skipped, 0 failed; the real workspace is `CLEAN`. The other read-only gates
+passed before it: no earlier start of this intake, no unfinished intake, spool empty, 25 access holds in force, the plan
+runnable under them, a `FRESH` stock.
+
 ## 4. Activation state
 
 | | State |
 |---|---|
 | `intake-controller/5`, `adaptive-allocation/1`, `exchange/v1` | in the repository; not yet run against a publisher |
-| Wave `in5-20261214-72h` | authorised, not started; start planned for Monday 2026-12-14 10:00 local, after the daily backup |
+| `scientific-processing/3` and the stock (Session_E) | active every 15 minutes since 2026-12-10; the stock was `FRESH` with 2,023,473 BODY words of 2026-Q4 (Mexico 9,008) |
+| Wave `in5-20261214-72h` | authorised, not started |
+| Start | Windows task `CoPrepan-StartWave-in5`, once, Monday 2026-12-14 10:00 local, after the daily backup |
 | External acquisition | `disabled` |
 | Permanent acquisition | not activated, not authorised |
 
-## 5. Open before the start
+## 5. Until and during the wave
 
-1. Session_E registers its 15-minute processing schedule from the primary checkout and writes the first stock file.
-2. A one-shot Windows task runs the start (all gates of `scripts/intake_operator.py start`); the machine must stay on until the
-   finalisation, about Thursday 2026-12-17 midday.
-3. From the arming commit to the disarm nothing is pushed to `main` and only `docs/` may change in the primary checkout.
+1. The machine must be on and the user logged in from the start until the finalisation, about Thursday 2026-12-17 midday.
+2. From the arming commit to the disarm nothing is pushed to `main` and only `docs/` may change in the primary checkout.
 
 ## 6. Git
 
