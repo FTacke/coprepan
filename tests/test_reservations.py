@@ -16,14 +16,14 @@ def share(register, outlet, n=4000):
 
 
 def test_the_registered_reservation_draws_its_stated_shares():
-    register = R.load()
-    assert [e["status"] for e in register] == [R.OPEN]
+    register = [dict(e, status=R.OPEN) for e in R.load()]       # closed on 2026-12-10 (CPD-0060); the rule itself stays
+    assert [e["status"] for e in R.load()] == [R.CLOSED] and R.load()[0]["closure"]["decision"] == "CPD-0060"
     assert abs(share(register, "ar_perfil") - 0.35) < 0.03 and abs(share(register, "co_semana") - 0.35) < 0.03
     assert abs(share(register, "es_abc") - 0.10) < 0.02 and abs(share(register, "uy_x") - 0.05) < 0.015
 
 
 def test_the_draw_depends_on_the_address_only_and_stays_inside_its_window():
-    register = R.load()
+    register = [dict(e, status=R.OPEN) for e in R.load()]
     url = next(f"https://www.perfil.com/{i}" for i in range(100) if R.reserved(record("ar_perfil", f"https://www.perfil.com/{i}"), register))
     assert R.reserved(record("ar_perfil", url, "2026-12-11T23:59:59.000000Z"), register) == ("RSV-2026-12-07-1", "q6_candidate")
     assert R.reserved(record("ar_perfil", url, "2026-12-07T23:59:59.000000Z"), register) is None
