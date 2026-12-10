@@ -1,0 +1,96 @@
+# 2026-12-10 — CO.PRE.PAN: adaptive quarterly intake and the 72-hour wave `in5-20261214-72h`
+
+**Status:** `IN_PROGRESS` — the controller is built, integrated with Session_E's processing and tested offline; the wave has not
+started. This report is completed after the wave.
+
+`EXTERNAL_API_USAGE = NONE` (no paid external model API). **Publisher requests so far: 0.** Nothing in CO.RA.PAN or
+panhispanic_studies was changed.
+
+```text
+run_started_at:      2026-12-10T08:57:05+01:00
+run_ended_at:        (open)
+timezone:            Europe/Berlin
+```
+
+`run_started_at` is the creation time of this run's worktree.
+
+| Field | Value |
+|---|---|
+| Kind | diagnosis + implementation + technical validation + production activation of one wave (conditional on the gates) + production proof (the wave) |
+| Brief | "Session_D – CO.PRE.PAN_v3: Adaptive Quartalserhebung und 72-Stunden-Produktionsqualifikation" (2026-12-10) |
+| Start | `main` = `e8cbf63`, clean; own worktree `worktrees/coprepan/adaptive-intake`, branch `ops/adaptive-intake` |
+| Decision | [CPD-0059](../decisions/CPD-0059_adaptive-quarterly-intake-and-parallel-processing.md); processing side: [CPD-0060](../decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md) (Session_E) |
+| Plan and authorisation | `config/intake/plans/in5-20261214-72h.json` (sha256 `b71fd6bf…6498`); `config/intake/authorizations/2026-12-10_72h-adaptive-wave.json` (`DIA-2026-12-10-1`, valid 2026-12-10 to 2026-12-17) |
+
+## 1. Why `in4` gave what it gave (offline, from its evidence)
+
+| Finding | Consequence |
+|---|---|
+| The backlog budget was 0 in every cycle: the 8,000 requests went to what was listed at the start, counted as new | no backlog was collected, and the total ran out in cycle 16 of 24 |
+| Mexico: one newspaper was planned (El Universal), on two lifestyle channels; its news sitemap was not polled. La Jornada is held (bot challenge), Milenio and El Siglo de Torreón are refused by access control, Animal Político is not ready | 16 items; the news sitemap listed 255 current-quarter articles never requested |
+| Three newspapers without an item (hn_el_heraldo, pa_el_siglo, py_ultima_hora) have registered sitemaps with dates that were not polled | now in the plan |
+| ec_el_comercio: `robots.txt` unreachable (16 of 16) | stays unrequested while that holds |
+| py_noticias_cde: the feed had nothing newer than 2026-12-02. pa_panama_america: the feed is stuck in July and states dates in a format that is not parsed | low or no yield is expected again |
+| Large undated stocks: pe_elperuano 2,597, uy_ladiaria 2,210, sv_el_diario_de_hoy 2,029 | stay unrequested except for the bounded date clarification |
+
+Candidate date rules found worth testing and **not built**: month-only URL paths; the non-standard feed date format of
+pa_panama_america; binding the `datePublished` of pe_el_comercio's listing; filtering home and section addresses. An undated
+article is never taken to be of the current quarter.
+
+## 2. What was changed
+
+| Requirement of the brief | Done |
+|---|---|
+| The start backlog must not consume what later publications need | "new" is what was published since the intake started; the backlog is paced to the daily rate; each outlet keeps a reserve of its daily item limit for new articles; polls and new articles are never held back |
+| The estimate of new articles must not be distorted by old stock listed first | no such estimate is used any more |
+| Windows `PermissionError` on state files | bounded retry (about 6 s) of the atomic rename |
+| Unprocessed candidates complete in the account | a candidate that is refused stays in the queue and in the counts |
+| Finalisation must not compete with the backup | the finalisation waits while the backup holds its lock, and reads bodies from copies whose digests match the masters |
+| Steering by BODY words per country, newspaper and month | `adaptive-allocation/1` (CPD-0059) |
+| No hourly quota without a protective function | the 30 per outlet and hour is lifted (no 429 in the evidence, one 503); the interval of 10 s per origin and all daily ceilings stay |
+| Limits per 24 hours that no restart or midnight refills | rolling windows rebuilt from every fetch record of the workspace; 60,000 for the wave |
+| Parallel processing | `exchange/v1`: a write-once unit per closed, preserved run; a write-once stock file read by the controller; a start requires a fresh stock |
+
+Channels: the panel of `in4` (77 newspapers, 20 countries) plus seven channels already registered for them. No source was
+registered.
+
+## 3. Validation
+
+| Check | Result |
+|---|---|
+| Full suite, this run's branch before integration | 2,517 passed, 15 skipped, 0 failed |
+| Full suite, merged state with Session_E's `93b9d35` | 2,545 passed, 15 skipped, 0 failed |
+| Handover, offline | processing admits every unit the controller writes and finds every item in its sealed pack while the intake is unfinished |
+| Cases covered by tests | priority of new publications; balance between countries and months; target reached and surplus; missing and old stock; limits across restarts and earlier runs; a unit waits for preservation; finalisation waits for the backup; quarter scope (unchanged tests of `/4`) |
+| Old against new allocation, offline simulation | [numbers](../intake/wave/in5_ALLOCATION_SIMULATION_2026-12-10.json): after 5,000 backlog documents the Gini coefficient between countries is 0.132 (adaptive) against 0.341 (round of the newspapers), the weakest country 104,120 against 39,520 expected words; after all 24,247 it is 0.418 both |
+
+The simulation allots only the backlog, with expected words, and does not simulate new publications, pacing or robots rules.
+
+**What the numbers already say about the target:** about 24,300 current-quarter articles were open on 2026-12-10. Allotted
+completely, no country reaches 2,000,000 words from them (the largest, Argentina, about 1.98 million expected). The limit for
+the thin countries (El Salvador, Nicaragua, Cuba, Mexico, Bolivia) is what their newspapers list, not the request budget.
+
+No test made a publisher request.
+
+## 4. Activation state
+
+| | State |
+|---|---|
+| `intake-controller/5`, `adaptive-allocation/1`, `exchange/v1` | in the repository; not yet run against a publisher |
+| Wave `in5-20261214-72h` | authorised, not started; start planned for Monday 2026-12-14 10:00 local, after the daily backup |
+| External acquisition | `disabled` |
+| Permanent acquisition | not activated, not authorised |
+
+## 5. Open before the start
+
+1. Session_E registers its 15-minute processing schedule from the primary checkout and writes the first stock file.
+2. A one-shot Windows task runs the start (all gates of `scripts/intake_operator.py start`); the machine must stay on until the
+   finalisation, about Thursday 2026-12-17 midday.
+3. From the arming commit to the disarm nothing is pushed to `main` and only `docs/` may change in the primary checkout.
+
+## 6. Git
+
+Commits on `ops/adaptive-intake`: `ef1e3f7` (exchange), `68a4089` (controller and repairs), `4aee651` (CPD-0059 and
+documents), `e525a51` (merge of Session_E's `3227a2c`, with the joint handover test), `3cdc2e9` (merge of Session_E's
+`93b9d35`: M2/reuse qualification and the closed reservation `RSV-2026-12-07-1`, which makes 402 formerly reserved documents of
+`in4` due for processing), then plan, authorisation and this report. Merged to `main` and pushed once before the start.
