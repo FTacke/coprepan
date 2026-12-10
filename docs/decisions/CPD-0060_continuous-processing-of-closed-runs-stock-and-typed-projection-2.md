@@ -4,14 +4,14 @@
 |---|---|
 | Date | 2026-12-10 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| What is active | `scientific-processing/3` (`ACTIVE`, on the conditions in "Activation"); the stock producer `scientific-stock/1`; ticks every 15 minutes; `typed-projection/2` in the analysis export. **Debt / not done:** `content-quality/6` is **not qualified** (no host met the frozen criteria) and not adopted; the production proof under `/3` is the coming wave's |
+| What is active | `scientific-processing/3` (`ACTIVE`, on the conditions in "Activation"); the stock producer `scientific-stock/1`; ticks every 15 minutes; `typed-projection/2` in the analysis export. `text-reuse/2` `near_identical` and `contained` qualified for precision; `RSV-2026-12-07-1` `CLOSED`. **Debt / not done:** `content-quality/6` is **not qualified** (no host met the frozen criteria) and not adopted; the section-label and agency-credit layers are **not usable** (systematic layer errors; not repaired here); the production proof under `/3` is the coming wave's |
 | Decided by | the operator's brief of 2026-12-10 (Session_E, "Kontinuierliche wissenschaftliche Verarbeitung, Bestandsrückkopplung und Qualifikationsabschluss", §3–§6, §11) |
 | Kind | architecture · change decision (scope version) · validation outcome |
-| Execution | `coprepan.scientific_processing`, `coprepan.scientific_stock`, `coprepan.analysis_export`, `scripts/scientific_processing.py`, `config/scientific/processing_scope.json`, `scripts/core6_qualification.py` |
+| Execution | `coprepan.scientific_processing`, `coprepan.scientific_stock`, `coprepan.analysis_export`, `scripts/scientific_processing.py`, `config/scientific/processing_scope.json`, `scripts/core6_qualification.py`, `scripts/m2_reuse_qualification.py`, `config/validation/document_reservations.json` |
 | Builds on / amends | CPD-0059 (Session_D: `exchange/v1` units and stock, `intake-controller/5`); supersedes the scope of CPD-0057 (`scientific-processing/2`, whose terminal rows stand); CPD-0058 (`/6` test) |
 | Does not change | extraction, publication date, CORE (`content-quality/5`), text types (`text-types/2`), normalisation, NLP and its CO.RA.PAN equivalence, the holdout register, the reservation `RSV-2026-12-07-1`, the resource policy and CO.RA.PAN priority, the release contract |
 | Run report | [`2026-12-10 continuous processing, stock and qualification close`](../agent-runs/2026-12-10_coprepan-continuous-processing-stock-and-qualification.md) |
-| Evidence | [`/6` result](../intake/validation/CORE6_RESULT_2026-12-10.json); tests `tests/test_scientific_processing_3.py`, `tests/test_crosscorpus_text_types.py`, `tests/test_exchange.py` |
+| Evidence | [`/6` result](../intake/validation/CORE6_RESULT_2026-12-10.json); [M2/reuse result](../intake/validation/M2_REUSE_RESULT_2026-12-10.json) ([reference](../intake/validation/M2_REUSE_REFERENCE_2026-12-10.json), [control](../intake/validation/M2_REUSE_CONTROL_2026-12-10.json), [causes](../intake/validation/M2_ERROR_CAUSES_2026-12-10.json), [declared check](../intake/validation/M2_DECLARED_CHECK_2026-12-10.json)); tests `tests/test_scientific_processing_3.py`, `tests/test_crosscorpus_text_types.py`, `tests/test_exchange.py` |
 
 ## Context
 
@@ -60,6 +60,39 @@ target is 2,000,000 qualified BODY words per country and calendar quarter. Sessi
    three lottery pages, against at most 1); `ar_perfil` has 21 frame documents, short of 30: incomplete. No host qualifies, so
    the authorised live access check would decide nothing and was not run: 0 publisher requests. Finding for a later CORE version
    (not authorised here): `/5` accepts free service pages (lottery results, horoscopes).
+
+8. **Second metadata control (M2) and reuse classes**, as frozen in CPD-0058. References: Sonnet (A) and Haiku (B) over 120 cases
+   and 30 pairs, Opus adjudication of 21 differing cases and 3 differing pairs, then `autonomous-reference-control/1`.
+   - **M2 control.** The first random control (20 agreed cases) failed with 2 material errors: a declared AI-made audio component
+     not recorded. One repair re-read the 7 cases with AI wording blind (0 corrections). The second, disjoint random control
+     confirmed 20 of 20.
+   - **Reuse control.** Every pair was controlled: 1 correction, no material error.
+   - Both references are `SEALED_AFTER_AUTONOMOUS_CONTROL` and were committed before any comparison
+     ([reference](../intake/validation/M2_REUSE_REFERENCE_2026-12-10.json),
+     [control](../intake/validation/M2_REUSE_CONTROL_2026-12-10.json)). Error causes were given by Opus after scoring
+     ([causes](../intake/validation/M2_ERROR_CAUSES_2026-12-10.json); names of one mechanism merged, which is the stricter
+     reading). Result: [result](../intake/validation/M2_REUSE_RESULT_2026-12-10.json).
+
+   | Component | Verdict | Known values | Systematic causes (≥ 3 errors) |
+   |---|---|---|---|
+   | section labels (`publisher-metadata/1`) | **not usable** | 88/110 | generic label as section (8), visible section label not read (7), joined tag value (3), two-level breadcrumb skipped (3) |
+   | AI declaration (`ai-disclosure/1`) | usable as a selection basis | 6/6 (coverage 6/8) | none; 2 missed AI image credits |
+   | agency credit (`agency-credit/3`) | **not usable** | 8/11 | agency credit line not read (4) |
+   | URL path (inferred, not a component) | usable as an inferred value | 61/64 | none |
+   | `text-reuse/2` `near_identical` / `contained` | **qualified for precision** | 10/10 / 10/10 same text | — |
+
+   - **Below the threshold:** all 10 pairs drawn there are the same text by the reference. This is a recall gap of the rule,
+     stated as cases; no recall is claimed.
+   - **The declared check found no layer error:** every one of the 226 differences was put down to a cause; 2 come from the
+     layer's documented 300-character cut.
+   - **Q-AGENCY limit:** the frozen instructions define the agency roles by reference to `agent-annotator-metadata/1` question 5,
+     which is not in the packet; every reader judged the roles from their names alone.
+   - **No layer is repaired here.** Repairing a proven defect needs a new layer version and a test on documents that are not
+     spent. Page-level metadata stay `PROVISIONAL` and never block NLP. `section-map/2` mappings stay provisional.
+9. **`RSV-2026-12-07-1` is `CLOSED`**, since every qualification it held documents for is done or clearly decided. Its 402
+   documents of `in4-20261208-24h` are processed like the rest of their intake (no historical backfill: they lie in the active
+   scope and were only held back). The documents spent as test cases stay out of the development and any further qualification
+   of the components they tested; the evidence is kept.
 
 ## Activation
 

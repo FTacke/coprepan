@@ -1,0 +1,4223 @@
+{
+ "schema": "m2-reuse-qualification-result/v1",
+ "design": "METADATA2_AND_REUSE_DESIGN_2026-12-07.md §3-§5",
+ "cases": 120,
+ "pairs": 30,
+ "answers_missing": [],
+ "answers_invalid": {},
+ "reference": {
+  "path": "docs\\intake\\validation\\M2_REUSE_REFERENCE_2026-12-10.json",
+  "states": {
+   "M2": "SEALED_AFTER_AUTONOMOUS_CONTROL",
+   "M3": "SEALED_AFTER_AUTONOMOUS_CONTROL"
+  },
+  "committed_unchanged": true,
+  "missing_adjudication": [],
+  "basis": {
+   "M2": {
+    "agreed": 336,
+    "adjudicated": 22,
+    "corrected": 2
+   },
+   "M3": {
+    "agreed": 26,
+    "adjudicated": 3,
+    "corrected": 1
+   }
+  }
+ },
+ "m2": {
+  "Q-SEC": {
+   "cases": 120,
+   "outcomes": {
+    "agree": 88,
+    "disagree": 22,
+    "layer_none": 10
+   },
+   "known_values": {
+    "n": 110,
+    "k": 88,
+    "share": 0.8,
+    "wilson95": [
+     0.7157,
+     0.864
+    ]
+   },
+   "coverage": {
+    "n": 116,
+    "k": 88,
+    "share": 0.7586,
+    "wilson95": [
+     0.6733,
+     0.8274
+    ]
+   },
+   "errors": [
+    "M002",
+    "M007",
+    "M010",
+    "M012",
+    "M014",
+    "M018",
+    "M019",
+    "M022",
+    "M028",
+    "M052",
+    "M054",
+    "M059",
+    "M063",
+    "M066",
+    "M067",
+    "M070",
+    "M072",
+    "M074",
+    "M075",
+    "M076",
+    "M081",
+    "M082",
+    "M087",
+    "M090",
+    "M093",
+    "M099",
+    "M102",
+    "M105",
+    "M106",
+    "M108",
+    "M113",
+    "M118"
+   ],
+   "errors_by_cause": {
+    "ambiguous_page: generic_label_as_section": 2,
+    "layer: breadcrumb_date_level": 1,
+    "layer: breadcrumb_first_level_assumed_home": 2,
+    "layer: breadcrumb_generic_level_as_section": 2,
+    "layer: breadcrumb_parent_level": 2,
+    "layer: breadcrumb_parent_section_dropped": 2,
+    "layer: breadcrumb_two_level_trail_skipped": 3,
+    "layer: generic_label_as_section": 8,
+    "layer: joined_tags_value": 3,
+    "layer: visible_section_label_not_read": 7
+   },
+   "errors_reference_caused": [],
+   "errors_without_cause": [],
+   "causes_with_three_or_more": [
+    "layer: breadcrumb_two_level_trail_skipped",
+    "layer: generic_label_as_section",
+    "layer: joined_tags_value",
+    "layer: visible_section_label_not_read"
+   ],
+   "verdict": "NOT_USABLE_SYSTEMATIC_ERROR"
+  },
+  "Q-AI": {
+   "cases": 120,
+   "outcomes": {
+    "agree_none": 112,
+    "agree": 6,
+    "layer_none": 2
+   },
+   "known_values": {
+    "n": 6,
+    "k": 6,
+    "share": 1.0,
+    "wilson95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "coverage": {
+    "n": 8,
+    "k": 6,
+    "share": 0.75,
+    "wilson95": [
+     0.4093,
+     0.9285
+    ]
+   },
+   "errors": [
+    "M014",
+    "M073"
+   ],
+   "errors_by_cause": {
+    "layer: ai_image_credit_missed": 2
+   },
+   "errors_reference_caused": [],
+   "errors_without_cause": [],
+   "causes_with_three_or_more": [],
+   "verdict": "USABLE_AS_SELECTION_BASIS"
+  },
+  "Q-AGENCY": {
+   "cases": 120,
+   "outcomes": {
+    "agree_none": 104,
+    "agree": 8,
+    "layer_none": 5,
+    "disagree": 2,
+    "ref_none": 1
+   },
+   "known_values": {
+    "n": 11,
+    "k": 8,
+    "share": 0.7273,
+    "wilson95": [
+     0.4344,
+     0.9025
+    ]
+   },
+   "coverage": {
+    "n": 15,
+    "k": 8,
+    "share": 0.5333,
+    "wilson95": [
+     0.3012,
+     0.7519
+    ]
+   },
+   "errors": [
+    "M038",
+    "M043",
+    "M044",
+    "M046",
+    "M053",
+    "M083",
+    "M108",
+    "M113"
+   ],
+   "errors_by_cause": {
+    "ambiguous_page: in_text_agency_interview_mention": 1,
+    "layer: agency_credit_line_missed": 4,
+    "layer: compound_agency_split": 1,
+    "layer: generic_agencias_as_agency": 1
+   },
+   "errors_reference_caused": [
+    "M108"
+   ],
+   "errors_without_cause": [],
+   "causes_with_three_or_more": [
+    "layer: agency_credit_line_missed"
+   ],
+   "verdict": "NOT_USABLE_SYSTEMATIC_ERROR"
+  },
+  "Q-SEC-address": {
+   "cases": 64,
+   "outcomes": {
+    "agree": 61,
+    "disagree": 3
+   },
+   "known_values": {
+    "n": 64,
+    "k": 61,
+    "share": 0.9531,
+    "wilson95": [
+     0.871,
+     0.9839
+    ]
+   },
+   "coverage": {
+    "n": 64,
+    "k": 61,
+    "share": 0.9531,
+    "wilson95": [
+     0.871,
+     0.9839
+    ]
+   },
+   "errors": [
+    "M039",
+    "M051",
+    "M083"
+   ],
+   "errors_by_cause": {
+    "ambiguous_page: joined_section_value": 1,
+    "layer: url_path_not_section": 2
+   },
+   "errors_reference_caused": [],
+   "errors_without_cause": [],
+   "causes_with_three_or_more": [],
+   "verdict": "USABLE_AS_SELECTION_BASIS",
+   "reading": "the URL path is an address, evaluated apart as inferred (design §1); not a component"
+  }
+ },
+ "m2_rows": {
+  "M001": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M002": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": false,
+    "labels_given": 1,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 0,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M003": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M004": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M005": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M006": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M007": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M008": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M009": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M010": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M011": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M012": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M013": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M014": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M015": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 3,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 4,
+    "reference_sections_given": 3
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M016": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M017": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M018": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M019": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M020": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M021": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M022": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M023": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M024": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M025": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M026": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M027": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M028": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M029": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M030": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M031": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M032": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M033": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M034": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M035": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M036": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M037": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M038": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 3,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 3
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M039": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M040": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M041": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M042": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M043": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M044": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M045": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M046": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M047": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M048": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M049": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M050": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M051": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M052": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M053": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "ref_none",
+    "given": true,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M054": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M055": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M056": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M057": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M058": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M059": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M060": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M061": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M062": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M063": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": false,
+    "labels_given": 1,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 0,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M064": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M065": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M066": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M067": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M068": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M069": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M070": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M071": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M072": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M073": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M074": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M075": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M076": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M077": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M078": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 4,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M079": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M080": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M081": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M082": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M083": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M084": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M085": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M086": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M087": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M088": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M089": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M090": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": false,
+    "labels_given": 1,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 0,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M091": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M092": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M093": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M094": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M095": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M096": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 3,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 3
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M097": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M098": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M099": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": false,
+    "labels_given": 1,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 0,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M100": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M101": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M102": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M103": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M104": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M105": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M106": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M107": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M108": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AGENCY": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M109": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 3,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M110": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M111": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M112": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M113": {
+   "Q-SEC": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 0,
+    "labels_correct": 0,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 0
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "layer_none",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   }
+  },
+  "M114": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   }
+  },
+  "M115": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M116": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M117": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M118": {
+   "Q-SEC": {
+    "status": "disagree",
+    "given": true,
+    "correct": false,
+    "ref_has": true,
+    "labels_given": 3,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M119": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 2,
+    "labels_correct": 2,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 2,
+    "reference_sections_given": 2
+   },
+   "Q-SEC-address": {
+    "status": "n/a",
+    "given": false,
+    "correct": false,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  },
+  "M120": {
+   "Q-SEC": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true,
+    "labels_given": 1,
+    "labels_correct": 1,
+    "labels_not_a_candidate": 0,
+    "reference_sections": 1,
+    "reference_sections_given": 1
+   },
+   "Q-SEC-address": {
+    "status": "agree",
+    "given": true,
+    "correct": true,
+    "ref_has": true
+   },
+   "Q-AI": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   },
+   "Q-AGENCY": {
+    "status": "agree_none",
+    "given": false,
+    "correct": false,
+    "ref_has": false
+   }
+  }
+ },
+ "mapped_layers_section_map_2": "stay provisional (Q-SEC: NOT_USABLE_SYSTEMATIC_ERROR)",
+ "m3": {
+  "pairs": {
+   "P001": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P002": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P003": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P004": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P005": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P006": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P007": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P008": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P009": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P010": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P011": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P012": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "contained",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P013": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P014": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P015": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "contained",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P016": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P017": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P018": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P019": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P020": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P021": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P022": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P023": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P024": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P025": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "contained",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P026": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "contained",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P027": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P028": {
+    "class_drawn": "near_identical",
+    "machine": "near_identical",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P029": {
+    "class_drawn": "below_threshold",
+    "machine": "none",
+    "reference": "near_identical",
+    "same_text": "yes",
+    "unresolved": false
+   },
+   "P030": {
+    "class_drawn": "contained",
+    "machine": "contained",
+    "reference": "contained",
+    "same_text": "yes",
+    "unresolved": false
+   }
+  },
+  "by_class": {
+   "near_identical": {
+    "pairs": 10,
+    "same_text": 10,
+    "reference_classes": {
+     "near_identical": 10
+    },
+    "left_out_unresolved": 0,
+    "verdict": "QUALIFIED_FOR_PRECISION",
+    "not_same_text": []
+   },
+   "contained": {
+    "pairs": 10,
+    "same_text": 10,
+    "reference_classes": {
+     "near_identical": 6,
+     "contained": 4
+    },
+    "left_out_unresolved": 0,
+    "verdict": "QUALIFIED_FOR_PRECISION",
+    "not_same_text": []
+   },
+   "below_threshold": {
+    "pairs": 10,
+    "same_text": 10,
+    "reference_classes": {
+     "near_identical": 9,
+     "contained": 1
+    },
+    "left_out_unresolved": 0,
+    "reading": "real reuse the rule does not relate, near its threshold (cases; no recall is claimed)"
+   }
+  },
+  "recall": "not claimed (design §5)"
+ },
+ "declared_check": {
+  "summary": "docs\\intake\\validation\\M2_DECLARED_CHECK_2026-12-10.json",
+  "differences": 226,
+  "by_cause": {
+   "second_parser": 211,
+   "page": 13,
+   "layer": 2
+  },
+  "to_examine": 0,
+  "verdict": "every difference put down to a cause"
+ },
+ "state": "SCORED"
+}
