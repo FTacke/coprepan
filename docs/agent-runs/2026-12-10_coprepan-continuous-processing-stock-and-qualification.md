@@ -28,4 +28,19 @@ timezone:            Europe/Berlin
   preservation ledger not read.
 - Identity of the 5,448 `/2` rows recovered once from their sealed packs (`identity.jsonl`): 0 extraction mismatches.
 - `content-quality/6`: not qualified; 0 publisher requests ([result](../intake/validation/CORE6_RESULT_2026-12-10.json)).
-- M2 and reuse: inputs drawn ([declared check](../intake/validation/M2_DECLARED_CHECK_2026-12-10.json)); annotation pending.
+- `typed-projection/2` re-export: `VALID`, 3,895 documents (before: 3,874), 1,906,874 tokens counted = the stock's BODY words;
+  30 caption units left out alone.
+- M2 and reuse: references sealed after the autonomous control (first M2 control failed, one repair, second control 20/20),
+  scored: section labels and agency credit **not usable**, AI declaration usable, reuse `near_identical`/`contained` qualified for
+  precision ([result](../intake/validation/M2_REUSE_RESULT_2026-12-10.json)). `RSV-2026-12-07-1` closed.
+- Integration: Session_D merged `3227a2c` and `93b9d35` with its `intake-controller/5`; full suite on the merged state 2,545
+  passed, 15 skipped, 0 failed (Session_D's run); `main` = `9685db7`.
+- Activation: the task `CoPrepan-ScientificProcessing` was re-registered from the primary checkout (every 15 minutes,
+  `IgnoreNew`). The first `/3` tick (2026-12-10 10:04 local) processed the 402 formerly reserved documents in 276 s with 0
+  failures. The stock `20261210T090923Z.json` reads `FRESH` through `exchange.read_latest_stock`: 2,023,473 BODY words in
+  2026-Q4 over 19 countries and 71 outlets.
+
+## 2. Open (after this point)
+
+The 72-hour wave of `in5-20261214-72h` (Session_D, planned start 2026-12-14 10:00 local) and its production proof; final
+processing after the disarm; the closing of this report, its publication on `main` after the disarm, and the worktree closure.
