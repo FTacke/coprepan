@@ -119,25 +119,45 @@ def test_parser_word_tokens_are_not_letter_words_and_are_never_taken_from_text_t
     assert X.export_bundle(**inputs(), typed=True) == typed               # the export never calls it
 
 
-def test_a_caption_typed_from_a_block_of_another_kind_is_refused():
-    """§8.1.2 fixes the type by the unit kind; which kind a `module_caption` paragraph has is not decided here."""
-    given = inputs()
+def _module_caption_paragraph(given):
     record = copy.deepcopy(given["documents"][0]["record"])
     caption = next(block for block in record["blocks"] if block["kind"] == "caption")
-    caption.update(kind="paragraph", selection={"reason": "module_caption"})
+    assert caption["role"] == "non_body"
+    caption.update(kind="paragraph", selection={"rule": "body-select/1", "decision": "excluded", "reason": "module_caption"})
     given["documents"][0]["record"] = record
-    with pytest.raises(X.ExportRefused, match="has no unit kind of that type"):
-        X.export_bundle(**given, typed=True)
+    return caption["index"]
 
 
-def test_a_caller_can_ask_why_a_record_is_refused_and_leave_it_out_instead():
+def test_a_module_caption_of_another_kind_is_left_out_of_the_typed_bundle_and_the_document_stays(typed):
+    """typed-projection/2 (CPD-0060): §8.1.2 fixes the type by the unit kind; a `module_caption` paragraph has no caption kind, so
+    it is not a caption unit -- it stays what it is, a non-body block on the auxiliary surface, its annotation unused. The
+    document and its BODY are exported unchanged."""
+    given = inputs()
+    index = _module_caption_paragraph(given)
+    version = given["documents"][0]["document_version_id"]
+    units, left_out = X.typed_projection(version, given["documents"][0]["record"])
+    assert left_out == {index: "module_caption_of_another_kind"} and index not in units
+    bundle = X.export_bundle(**given, typed=True)
+    assert A.validate(bundle) == []
+    unit = next(u for u in rows(bundle, "units") if u["order_index"] == index)
+    assert (unit["unit_kind"], unit["surface"], unit["text_type"], unit["tokens_words"]) == ("paragraph", "auxiliary", None, 0)
+    assert not [s for s in rows(bundle, "sentences") if s["unit_id"] == unit["unit_id"]]
+    document, before = rows(bundle, "documents")[0], rows(typed, "documents")[0]
+    assert document["text_type_tokens"] == {**before["text_type_tokens"], "caption": 0}
+    assert document["tokens_counted"] == before["tokens_counted"] == 15
+
+
+def test_a_body_block_of_kind_caption_is_still_refused_and_a_caller_can_ask_why():
     given = inputs()
     record = copy.deepcopy(given["documents"][0]["record"])
     version = given["documents"][0]["document_version_id"]
     assert X.typed_refusal(version, record) is None
-    caption = next(block for block in record["blocks"] if block["kind"] == "caption")
-    caption.update(kind="paragraph", selection={"reason": "module_caption"})
+    body = next(block for block in record["blocks"] if block["role"] == "body" and block["kind"] == "paragraph")
+    body["kind"] = "caption"
     assert "has no unit kind of that type" in X.typed_refusal(version, record)
+    given["documents"][0]["record"] = record
+    with pytest.raises(X.ExportRefused, match="has no unit kind of that type"):
+        X.export_bundle(**given, typed=True)
 
 
 def _unit(bundle, text_type):

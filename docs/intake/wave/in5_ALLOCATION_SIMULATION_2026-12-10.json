@@ -1,0 +1,136 @@
+{
+  "method": "Offline, 2026-12-10, no request. Supply: the current-quarter candidates of the 77 planned newspapers never requested (discovery evidence of the workspace), as of 2026-12-14. Start: the documents in4-20261208-24h fetched per newspaper times 380 expected words (not the qualified stock). Only the backlog is allotted; new publications, pacing and robots rules are not simulated. 'round_the_newspapers' is one document per newspaper and turn (intake-controller/4); 'adaptive' is adaptive-allocation/1. Words are expected words, not qualified words.",
+  "open_candidates": 24328,
+  "start": {
+    "documents": 0,
+    "words_total": 2223000,
+    "min_country": 6080,
+    "median_country": 101840,
+    "max_country": 403180,
+    "gini_between_countries": 0.41,
+    "countries_at_target": 0,
+    "backlog_words_by_month": {}
+  },
+  "at": {
+    "5000": {
+      "round_the_newspapers": {
+        "documents": 5000,
+        "words_total": 4123000,
+        "min_country": 39520,
+        "median_country": 194180,
+        "max_country": 606100,
+        "gini_between_countries": 0.341,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 101080,
+          "2026-11": 1081860,
+          "2026-12": 717060
+        }
+      },
+      "adaptive": {
+        "documents": 5000,
+        "words_total": 4123000,
+        "min_country": 104120,
+        "median_country": 216600,
+        "max_country": 403180,
+        "gini_between_countries": 0.132,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 569240,
+          "2026-11": 1046140,
+          "2026-12": 284620
+        }
+      }
+    },
+    "10000": {
+      "round_the_newspapers": {
+        "documents": 10000,
+        "words_total": 6023000,
+        "min_country": 84360,
+        "median_country": 244340,
+        "max_country": 806740,
+        "gini_between_countries": 0.323,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 440040,
+          "2026-11": 2235160,
+          "2026-12": 1124800
+        }
+      },
+      "adaptive": {
+        "documents": 10000,
+        "words_total": 6023000,
+        "min_country": 104120,
+        "median_country": 371260,
+        "max_country": 403180,
+        "gini_between_countries": 0.172,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 1232340,
+          "2026-11": 1993480,
+          "2026-12": 574180
+        }
+      }
+    },
+    "20000": {
+      "round_the_newspapers": {
+        "documents": 20000,
+        "words_total": 9823000,
+        "min_country": 104120,
+        "median_country": 468160,
+        "max_country": 1365340,
+        "gini_between_countries": 0.361,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 1721780,
+          "2026-11": 4512500,
+          "2026-12": 1365720
+        }
+      },
+      "adaptive": {
+        "documents": 20000,
+        "words_total": 9823000,
+        "min_country": 104120,
+        "median_country": 491910,
+        "max_country": 937460,
+        "gini_between_countries": 0.338,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 2506860,
+          "2026-11": 4014320,
+          "2026-12": 1078820
+        }
+      }
+    },
+    "40000": {
+      "round_the_newspapers": {
+        "documents": 24247,
+        "words_total": 11436860,
+        "min_country": 104120,
+        "median_country": 491910,
+        "max_country": 1976000,
+        "gini_between_countries": 0.418,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 3011500,
+          "2026-11": 4836640,
+          "2026-12": 1365720
+        }
+      },
+      "adaptive": {
+        "documents": 24247,
+        "words_total": 11436860,
+        "min_country": 104120,
+        "median_country": 491910,
+        "max_country": 1976000,
+        "gini_between_countries": 0.418,
+        "countries_at_target": 0,
+        "backlog_words_by_month": {
+          "2026-10": 3042280,
+          "2026-11": 4805860,
+          "2026-12": 1365720
+        }
+      }
+    }
+  }
+}

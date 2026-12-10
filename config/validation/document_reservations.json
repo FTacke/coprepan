@@ -5,7 +5,7 @@
   {
    "reservation_id": "RSV-2026-12-07-1",
    "decision": "CPD-0058",
-   "status": "OPEN",
+   "status": "CLOSED",
    "registered_on": "2026-12-07",
    "purpose": "independent qualification of content-quality/6 (strata q6_candidate and q6_wall_control) and a new control of the declared-metadata components (stratum m2_metadata), from the 24-hour intake in4-20261208-24h",
    "fetched_from": "2026-12-08T00:00:00Z",
@@ -14,20 +14,39 @@
    "strata": [
     {
      "stratum": "q6_candidate",
-     "outlets": ["ar_perfil", "co_semana"],
+     "outlets": [
+      "ar_perfil",
+      "co_semana"
+     ],
      "share": 0.35
     },
     {
      "stratum": "q6_wall_control",
-     "outlets": ["es_abc", "es_el_correo"],
-     "share": 0.10
+     "outlets": [
+      "es_abc",
+      "es_el_correo"
+     ],
+     "share": 0.1
     },
     {
      "stratum": "m2_metadata",
      "outlets": "*",
      "share": 0.05
     }
-   ]
+   ],
+   "closed_on": "2026-12-10",
+   "closure": {
+    "decision": "CPD-0060",
+    "why": "every qualification it held documents for is done or clearly decided: content-quality/6 not qualified (docs/intake/validation/CORE6_RESULT_2026-12-10.json); the second metadata control and the reuse classes scored on sealed references (docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json)",
+    "evidence": [
+     "docs/intake/validation/CORE6_RESULT_2026-12-10.json",
+     "docs/intake/validation/M2_REUSE_REFERENCE_2026-12-10.json",
+     "docs/intake/validation/M2_REUSE_CONTROL_2026-12-10.json",
+     "docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json",
+     "docs/intake/validation/M2_ERROR_CAUSES_2026-12-10.json"
+    ],
+    "after_closing": "the documents are processed like every other document of their intake (scientific-processing/3). Those used as test cases (the content-quality/6 frame and controls, the 120 M2 cases) stay out of the development and of any further qualification of the components they tested: they are spent test sets, kept as evidence."
+   }
   }
  ]
 }

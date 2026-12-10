@@ -5,13 +5,18 @@
     python scripts/scientific_processing.py run    --runtime <workspace> --store <layer store> --only <fetch ids file>  (a named run: canary, test)
     python scripts/scientific_processing.py tick   --runtime <workspace> --store <layer store>                      (one turn of the schedule)
     python scripts/scientific_processing.py export --runtime <workspace> --store <layer store> --out <bundle dir>
+    python scripts/scientific_processing.py stock  --runtime <workspace> [--force]                                  (write the stock now)
+    python scripts/scientific_processing.py identity --runtime <workspace> [--limit N]                              (once: identity of /2 rows)
     python scripts/scientific_processing.py schedule register|remove|status [--runtime <workspace> --store <layer store>]
 
-``status`` reads only. ``run`` and ``tick`` write the layer store they are given and the processing ledger
-``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl`` and says in ``attention.json`` there whether a
-person is needed. ``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else.
-``schedule register`` creates the hourly Windows task that runs ``tick``; it is refused while the scope is INACTIVE and from a
-linked worktree (the task would die with it).
+``status`` reads only (it checks no new unit). ``run`` and ``tick`` write the layer store they are given and the processing ledger
+``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl``, says in ``attention.json`` there whether a
+person is needed and, after a run under a scope that admits units, writes the stock (``scientific/stock/history/``, CPD-0060).
+``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else. ``identity`` appends to
+``scientific/identity.jsonl`` the document identity and BODY digest of rows written before ``scientific-processing/3`` (no
+document is processed again). ``schedule register`` creates the Windows task that runs ``tick`` every quarter of an hour
+(``MultipleInstances IgnoreNew``: batches never overlap); it is refused while the scope is INACTIVE and from a linked worktree (the
+task would die with it).
 """
 
 from __future__ import annotations
@@ -28,7 +33,7 @@ sys.path.insert(0, str(REPOSITORY / "src"))
 from coprepan import core_pipeline, scientific_processing as SP  # noqa: E402
 
 TASK_NAME = "CoPrepan-ScientificProcessing"
-TICK_MINUTES = 60
+TICK_MINUTES = 15            # CPD-0060: closed runs arrive about hourly during a wave; a batch stays at 500 documents and 6 threads
 TASK_LIMIT_HOURS = 2
 
 
@@ -50,7 +55,8 @@ def schedule_command(runtime: Path, store: Path, *, repository: Path = REPOSITOR
             "$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew "
             f"-ExecutionTimeLimit (New-TimeSpan -Hours {TASK_LIMIT_HOURS}) -Priority 7; "
             f"Register-ScheduledTask -TaskName '{TASK_NAME}' -Action $a -Trigger $t -Settings $s "
-            "-Description 'CO.PRE.PAN regular scientific processing: one bounded batch per hour (CPD-0057)' -Force | Out-Null")
+            f"-Description 'CO.PRE.PAN regular scientific processing: at most one bounded batch every {TICK_MINUTES} minutes, never two at once "
+            "(CPD-0057, CPD-0060)' -Force | Out-Null")
 
 
 def schedule_refusal(scope: SP.Scope, repository: Path = REPOSITORY) -> str | None:
@@ -99,6 +105,12 @@ def main(argv=None) -> int:
     p.add_argument("--runtime", type=Path, required=True)
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("stock")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--force", action="store_true")
+    p = sub.add_parser("identity")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--limit", type=int, default=None)
     p = sub.add_parser("schedule")
     p.add_argument("action", choices=("register", "remove", "status"))
     p.add_argument("--runtime", type=Path, default=None)
@@ -120,9 +132,23 @@ def main(argv=None) -> int:
         print(json.dumps(SP.export(workspace, scope, store_root=arguments.store, out_dir=arguments.out), indent=1))
         return 0
     if arguments.command == "status":
-        planned = SP.plan(workspace, scope)
+        planned = SP.plan(workspace, scope, check_units=False)
         print(json.dumps({"scope": scope.version, "status": scope.status, "eligible": planned["eligible"], "backlog": planned["backlog"],
-                          "states": planned["states"], "escalated": planned["escalated"], "blocked_now": SP.blocked(workspace, scope)}, indent=1))
+                          "states": planned["states"], "escalated": planned["escalated"], "units": planned["units"],
+                          "blocked_now": SP.blocked(workspace, scope)}, indent=1))
+        return 0
+    if arguments.command in ("stock", "identity"):
+        from coprepan import exclusive, scientific_stock  # noqa: PLC0415
+        try:
+            with exclusive.exclusive(SP.ledger_path(workspace).parent, f"scientific {arguments.command}"):
+                if arguments.command == "stock":
+                    result = scientific_stock.write(workspace, scope, force=arguments.force)
+                else:
+                    result = scientific_stock.backfill_identity(workspace, scope, limit=arguments.limit)
+        except exclusive.WorkspaceBusy as error:
+            print(json.dumps({"busy": str(error)}))
+            return 4
+        print(json.dumps(result, indent=1, default=str))
         return 0
     if arguments.allow_run:
         scope = SP.Scope(**{**scope.__dict__, "allow_runs": scope.allow_runs | frozenset(arguments.allow_run)})

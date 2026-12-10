@@ -1,0 +1,325 @@
+{
+ "schema": "coprepan-m2-error-causes/v1",
+ "by": "claude-opus-5-5 after scoring (design METADATA2_AND_REUSE §4)",
+ "harmonised_names": {
+  "byline_adjacent_agency_line_missed": "agency_credit_line_missed",
+  "closing_material_credit_missed": "agency_credit_line_missed",
+  "trailing_agency_signoff_missed": "agency_credit_line_missed",
+  "visible_section_label_missed": "visible_section_label_not_read",
+  "visible_only_section_not_read": "visible_section_label_not_read"
+ },
+ "M002": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "The layer's only section is JSON-LD articleSection 'noticias'. The frozen instructions name 'Noticias' as a generic template word that is not a section, so the reference's not_a_section is right. The page's real rubric (Tópicos: País | Judicial) is not among the candidates."
+  }
+ },
+ "M007": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "The layer gives all three articleSection values. 'ÚLTIMAS NOTICIAS' is a catch-all label, and 'TEMAS' is a generic grouping that is not in the outlet's section menu. Only TENDENCIAS names a rubric, as the reference says. The layer does not filter out generic labels."
+  }
+ },
+ "M010": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "joined_tags_value",
+   "why": "JSON-LD articleSection holds one comma-joined string: the section plus the tag list (Ada-Bolívar, CIVG, FEVEDA...), the same tags shown at segment 263. The layer emits the whole string as a section. The reference correctly keeps only breadcrumb 'Deportes'."
+  }
+ },
+ "M012": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_generic_level_as_section",
+   "why": "The layer reads the JSON-LD breadcrumb Home>Notas>Cali, whose generic level 'Notas' is not a section. The visible breadcrumb above the h1 is Home>Colombia>Cali, so the reference rightly adds 'Colombia' as missing. The layer gives Notas and misses Colombia."
+  }
+ },
+ "M014": {
+  "Q-AI": {
+   "cause": "layer",
+   "error_class": "ai_image_credit_missed",
+   "why": "The article's image caption, visible to the reader and in JSON-LD image description, credits 'Foto: Gemini IA' (seg 15, 28): a publisher statement that the image is AI-made. The layer only looks for text disclosures and misses the image component."
+  },
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_two_level_trail_skipped",
+   "why": "The breadcrumb is El Universal > Tendencias, with no headline level, and the meta tags confirm the section is Tendencias. The layer gives no section; it seems to drop the last level as if it were the headline. The reference is right that Tendencias is the section."
+  }
+ },
+ "M018": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_two_level_trail_skipped",
+   "why": "The breadcrumb is País > headline, with no home level, and the visible label 'País' sits just above the h1 (segment 38). The layer gives no section; it seems to drop level 1 as if it were home. The reference is right that País is the section."
+  }
+ },
+ "M019": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_two_level_trail_skipped",
+   "why": "The breadcrumb is El Universal > Tendencias, with no headline level, and the meta tags confirm the section is Tendencias. The layer gives no section; it seems to drop the last level as if it were the headline. The reference is right that Tendencias is the section."
+  }
+ },
+ "M022": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_generic_level_as_section",
+   "why": "The scored output has two labels, one correct. The extra label is most likely the generic 'Notas' level of the JSON-LD breadcrumb Home>Notas>Gastronomía y recetas, which is not a section. The visible breadcrumb is Home>Gastronomía y recetas, as the reference has it."
+  }
+ },
+ "M028": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "DEPORTES and DEPORTIVO CUENCA are both rubrics in the outlet's section menu, so the reference marks them as sections. 'ÚLTIMAS NOTICIAS' is a catch-all latest-news label, but the layer passes it through from articleSection as a section."
+  }
+ },
+ "M038": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "agency_credit_line_missed",
+   "why": "The article body ends with the sign-off 'EFE' (seg 68), crediting the agency; there is no structured credit (author 'rhondudiario'), and the layer does not detect an agency name appended at the end of the last paragraph.",
+   "error_class_as_named": "trailing_agency_signoff_missed"
+  }
+ },
+ "M039": {
+  "Q-SEC-address": {
+   "cause": "ambiguous_page",
+   "error_class": "joined_section_value",
+   "why": "The page's only section statement is the comma-joined articleSection 'mundo,estados-unidos', a section and a subsection in one value. The reference labelled it as one section; the layer's address splits it into URL segments. The instructions do not say whether a joined value counts as one section or two."
+  }
+ },
+ "M043": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "compound_agency_split",
+   "why": "The page credits one author entity 'ACAN-EFE' (JSON-LD author with one author page, byline, 'Lee mas articulos de ACAN-EFE'), EFE's Central American service; the layer splits the hyphenated name into two agencies acan + efe."
+  }
+ },
+ "M044": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "agency_credit_line_missed",
+   "why": "Segment 24 'AFP' stands as its own line directly under the byline 'Por: Redacción', so AFP is credited together with the newsroom. The layer reported no agency credit and missed that standalone agency line. The 'Foto: AFP' caption is a separate photo credit.",
+   "error_class_as_named": "byline_adjacent_agency_line_missed"
+  }
+ },
+ "M046": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "agency_credit_line_missed",
+   "why": "Segment 19 'EFE' is a standalone line in the byline block, under 'Por: Redacción' and before the timestamp, which credits EFE for the article. The layer reported no agency credit and missed it. 'Foto: AFP' is only a photo credit.",
+   "error_class_as_named": "byline_adjacent_agency_line_missed"
+  }
+ },
+ "M051": {
+  "Q-SEC-address": {
+   "cause": "layer",
+   "error_class": "url_path_not_section",
+   "why": "The page states the section as 'Vida Empresarial' (articleSection, breadcrumb level 2). The layer used the URL path economia/vida-empresarial/slug, which adds a parent level the page does not state for this article. The instructions say a URL path is an address, not a statement."
+  }
+ },
+ "M052": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "joined_tags_value",
+   "why": "JSON-LD articleSection 'Escena, Colombia, Conciertos, Estadio Cuscatlán' joins the section Escena with the topic tags (TAGS: Colombia | Conciertos | Estadio Cuscatlán). The layer kept the joined string as a section instead of splitting off Escena."
+  }
+ },
+ "M053": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "generic_agencias_as_agency",
+   "why": "The byline and the JSON-LD author give only the generic word 'Agencias' and name no agency. The instructions ask for each news agency named, so the reference is right to give none. The layer turned the generic plural into an 'unspecified' credited agency."
+  }
+ },
+ "M054": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "No JSON-LD, meta section or breadcrumb list, but the visible breadcrumb 'Inicio | Airbag | Airbag' and the kicker 'Sobre ruedas' above the headline name the article's section. The layer reads only machine-readable sources and returned nothing.",
+   "error_class_as_named": "visible_only_section_not_read"
+  }
+ },
+ "M059": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "meta article:section and breadcrumb level 2 say 'Noticias', which the frozen instructions name as a generic template word. The real section is Locales (articleSection, breadcrumb level 3, label above the headline). The layer also returned Noticias."
+  }
+ },
+ "M063": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "The only stated value is 'Noticias' (articleSection, meta, one-level breadcrumb, label above the headline). The instructions explicitly list Noticias as a generic template word, so not_a_section. The layer returned it as a section."
+  }
+ },
+ "M066": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_parent_level",
+   "why": "The breadcrumb is Correo > Edicion > Huancayo. Huancayo is the regional edition (meta article:section). 'Edicion' is only the template parent that groups all editions. The layer counted the breadcrumb parent level Edicion as a section."
+  }
+ },
+ "M067": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "articleSection lists Nacionales and Portada. Portada, the front-page label and breadcrumb home level, is a generic template word under the instructions. The layer returned Portada alone and in the joined 'Nacionales,Portada' value as sections. Only Nacionales is the section."
+  }
+ },
+ "M070": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_first_level_assumed_home",
+   "why": "There is no articleSection. The two-level breadcrumb starts with the section 'Política - Edición Impresa', also shown above the headline, not with a home item. The layer read the breadcrumb but dropped level 1 as if it were home, so it gave no section."
+  }
+ },
+ "M072": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_first_level_assumed_home",
+   "why": "There is no articleSection. The two-level breadcrumb starts with the section 'País', also shown above the headline, not with a home item. The layer read the breadcrumb but dropped level 1 as if it were home, so it gave no section."
+  }
+ },
+ "M073": {
+  "Q-AI": {
+   "cause": "layer",
+   "error_class": "ai_image_credit_missed",
+   "why": "Both figure captions of the article end in the credit 'IA' (seg 40, 65), stating the images are AI-made; the layer does not read figure credits and reports no disclosure, missing the image component."
+  }
+ },
+ "M074": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_date_level",
+   "why": "The breadcrumb Inicio > El-deporte > Tenis > 20261208 > slug is built from the URL path. El-deporte and Tenis are sections. '20261208' is a date or archive level, which the instructions exclude, but the layer counted that breadcrumb level as a section."
+  }
+ },
+ "M075": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_parent_level",
+   "why": "Page states Tumbes (regional edition) in article:section and breadcrumb leaf; Correo is the outlet name and Edicion a generic grouping level, both not_a_section by the instructions. Score shows the layer labels one extra candidate beyond Tumbes, from the breadcrumb parent levels."
+  }
+ },
+ "M076": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_parent_section_dropped",
+   "why": "Breadcrumb level 2 El-deporte links /el-deporte, which the page's own section navigation names Deportes: the parent section the article is published under. Reference marks it section; the layer keeps only articleSection Futbol and drops the parent."
+  }
+ },
+ "M081": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "No JSON-LD, section meta or breadcrumb markup, but the page shows a visible breadcrumb 'Inicio | Deportes | Seleccion' above the headline. Reference records Deportes and Seleccion as missing; the layer reads only machine-readable sources and outputs nothing."
+  }
+ },
+ "M082": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "No articleSection, section meta or breadcrumb, but a linked 'Politica' kicker sits directly above the headline (byline 'Redaccion Politica', URL /politica agree). Reference records it as missing; the layer reads only machine-readable sources and outputs nothing."
+  }
+ },
+ "M083": {
+  "Q-AGENCY": {
+   "cause": "layer",
+   "error_class": "agency_credit_line_missed",
+   "why": "The closing line '(Con información de AFP)' (segment 41) declares AFP as a material source with material used. The layer reported no agency credit. The Reuters and Europa Press mentions are photo credits and are correctly ignored.",
+   "error_class_as_named": "closing_material_credit_missed"
+  },
+  "Q-SEC-address": {
+   "cause": "layer",
+   "error_class": "url_path_not_section",
+   "why": "The page states the section as 'Mundo' (articleSection, article:section, breadcrumb). The layer used the URL path america/mundo/date/slug, whose 'america' edition prefix and date levels are not section statements. The instructions say a URL path is an address, not a statement."
+  }
+ },
+ "M087": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "breadcrumb_parent_section_dropped",
+   "why": "Breadcrumb level 2 La-vida links /la-vida, which the page's section navigation names Estilo de Vida, the parent section of Horoscopo. Reference marks it section; the layer keeps only articleSection Horoscopo and drops the parent."
+  }
+ },
+ "M090": {
+  "Q-SEC": {
+   "cause": "ambiguous_page",
+   "error_class": "generic_label_as_section",
+   "why": "Instructions list Noticias as a generic word that groups everything, but on this outlet Noticias is one top-level section (Guatemala, Mundo) beside Entretenimiento and Deportes, shown above the headline. The instructions do not settle this outlet-specific use."
+  }
+ },
+ "M093": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "No articleSection, section meta or breadcrumb, but headings 'Opinion' and 'Reflexiones' (a column series) sit directly above the headline. Reference records both as missing; the layer reads only machine-readable sources and outputs nothing."
+  }
+ },
+ "M099": {
+  "Q-SEC": {
+   "cause": "ambiguous_page",
+   "error_class": "generic_label_as_section",
+   "why": "Instructions list Noticias as a generic word that groups everything, but on this outlet Noticias is one top-level section (Guatemala, Mundo) beside Entretenimiento and Deportes, shown above the headline. The instructions do not settle this outlet-specific use."
+  }
+ },
+ "M102": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "Both agree on Nacional. Above the headline the page shows '/ Nacional / Member / PARLAMENTO', a rubric label not among the candidates; reference records Parlamento as missing. The layer reads only articleSection and markup and misses the visible label."
+  }
+ },
+ "M105": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "Ciencia y Tecnologia is right, but the page shows '/ Ciencia y Tecnologia / ASTRONOMIA' directly above the headline (seg 33), a sub-rubric for this article that is not in the structured data; the layer reads only JSON-LD/meta and misses it.",
+   "error_class_as_named": "visible_section_label_missed"
+  }
+ },
+ "M106": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "JSON-LD articleSection 'noticias' is the site-wide template word (also the URL root), not_a_section by the instructions; the page labels the article 'Topicos: Pais' just above the headline (seg 34), which the layer misses."
+  }
+ },
+ "M108": {
+  "Q-AGENCY": {
+   "cause": "reference",
+   "error_class": "agency_name_not_normalized",
+   "why": "Both sides credit The Associated Press (JSON-LD author and 'Por The Associated Press'), role credited, use not_stated. The reference wrote the full name 'associated press' instead of the short agency code that the instructions' example uses ('efe'). The layer's 'ap' is the same agency."
+  },
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "generic_label_as_section",
+   "why": "Mundo is correct, but the layer also gives meta article:section 'Noticias', the generic parent level grouping all news (breadcrumb level 2); the instructions list Noticias explicitly as not_a_section."
+  }
+ },
+ "M113": {
+  "Q-AGENCY": {
+   "cause": "ambiguous_page",
+   "error_class": "in_text_agency_interview_mention",
+   "why": "The page has no agency credit. EFE appears only in the body text ('cuenta en una entrevista con EFE'). That suggests EFE material, but the page never states it, and the instructions do not settle whether such a mention means material_source, quoted_only or no credit at all."
+  },
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "visible_section_label_not_read",
+   "why": "No structured section exists, but the page shows an h4 'Pais' immediately above the h1 headline (seg 83), the article's section label; the layer gives nothing because it reads only JSON-LD/meta/breadcrumb.",
+   "error_class_as_named": "visible_section_label_missed"
+  }
+ },
+ "M118": {
+  "Q-SEC": {
+   "cause": "layer",
+   "error_class": "joined_tags_value",
+   "why": "Layer takes the joined articleSection string 'Nacional, Amnistia fiscal, ...' (section plus topic tags in one value) and the generic 'Noticias' as sections; the page states Nacional as section (breadcrumb, 'CATEGORIA: Noticias | Nacional')."
+  }
+ }
+}

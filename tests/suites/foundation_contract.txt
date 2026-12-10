@@ -90,6 +90,9 @@ test_holdout_qualification.py  # CPD-0046: the holdout register's protection by 
 test_storage_decoupling.py    # CPD-0051: a slow-but-usable share permits throttled maintenance only; pending packs spooled on another device without contacting the primary; the throttled, verified drain
 test_quarter.py              # CPD-0056: quarter-scope/1 -- outlet-local publication date, classes, URL fallback, quarter turn
 test_quarter_intake.py       # CPD-0056: intake-controller/4 -- only the current quarter, new first, backlog from the rest, ceilings, deferred candidates stay due
+test_exchange.py             # CPD-0059: exchange/v1 -- write-once acquisition units, the stock read newest-valid-first, missing or old stock said
+test_adaptive_allocation.py  # CPD-0059: adaptive-allocation/1 -- country and newspaper order, publication months, targets, rolling windows
+test_adaptive_intake.py      # CPD-0059: intake-controller/5 -- steering by the stock, 24 h limits across restarts, complete accounting, closed units
 test_gold_review.py          # CPD-0044: the model-independent text view, gold packages without machine output, range and span events, the freeze (no publisher text; nothing after), replicate scope, the word alignment, design-based estimators, the per-outlet draw, the holdout invisible to development, the loopback server without a machine endpoint
 test_scientific_pipeline.py   # CPD-0048..0050: text-normalization/1 (wording and punctuation kept, operations counted and mapped back), CO.RA.PAN's NLP instrument (pins, drift refused, typed units only, parser words apart from letter words, a normalised typed bundle), content-quality/5 (access rule Q2, galleries, index pages; /4 unchanged), the scientific deferrals
 test_scientific_processing.py # CPD-0052/0053: regular scientific processing (inactive scope refused, eligibility of new RAW_PRESERVED items outside the holdout, terminal rows, escalation) and the CORE requalification classes K1-K7
@@ -99,6 +102,8 @@ test_content_quality_6.py     # CPD-0054: content-quality/6 development candidat
 test_reservations.py          # CPD-0058: documents held back for an independent qualification (address rule, window, strata; a missing register refuses)
 test_publication_date.py      # CPD-0057: publication-date/1 (outlet-local quarter boundaries, conflicts, updated old articles, what never counts)
 test_scientific_processing_2.py # CPD-0057: scientific-processing/2 (date before CORE counts, adopted /5, run admission, reserved documents)
+test_scientific_processing_3.py # CPD-0060: scientific-processing/3 (closed exchange/v1 runs admitted per checked unit while the intake runs, refused units, carried-over rows, no open pack or controller file read, pause, the stock counted once with the unqualified beside it, written once per state)
 test_section_map_2.py        # CPD-0058: section-map/2 differs from section-map/1 in the two corrected entries only
 test_m2_declared_check.py    # CPD-0058: the second reading of declared types, genre and section candidates agrees with publisher-metadata/1 or reports the difference
+test_m2_reuse_qualification.py # CPD-0058: second metadata control and reuse classes (wave population, salted M2 order and caps, blind packet with candidates, declared-difference causes, pair classes, references, control, acceptance and reuse precision)
 test_scientific_processing_schedule.py # CPD-0057: the operating schedule (a tick's record and escalation, an intake under way comes first, nothing scheduled while inactive)

@@ -108,6 +108,23 @@ class RequestLog:
         return self._rows
 
 
+class CandidateRows:
+    """The request-log rows of single candidates, indexed once and extended by what is appended -- so that a caller asking for
+    one item does not make the planner read the whole log (CPD-0059). Over a :class:`RequestLog`, which authenticates."""
+
+    def __init__(self, log: RequestLog) -> None:
+        self.log, self._read, self._by = log, 0, {}
+
+    def of(self, candidate_ids: Sequence[str]) -> list[dict[str, Any]]:
+        rows = self.log.rows()
+        for index in range(self._read, len(rows)):
+            identifier = rows[index].get("candidate_id")
+            if identifier:
+                self._by.setdefault(identifier, []).append(rows[index])
+        self._read = len(rows)
+        return [row for identifier in candidate_ids for row in self._by.get(identifier, ())]
+
+
 def discovery_tables(workspace: Workspace) -> discovery.DiscoveryTables:
     return discovery.DiscoveryTables(workspace.root / "discovery")
 
@@ -204,6 +221,8 @@ def run_http_acquisition(
     request_log: RequestLog | None = None,
     qualifications: candidate_filter.QualificationTable | None = None,
     ledger: Any = None,
+    only: Sequence[str] | None = None,
+    candidate_rows: CandidateRows | None = None,
 ) -> dict[str, Any]:
     """Discover through the given channels of one registered outlet and fetch what is due.
 
@@ -227,7 +246,14 @@ def run_http_acquisition(
     ``use_robots_sitemaps``: also read the sitemaps an origin's robots file names, as one more
     discovery source (recorded under the reserved source ``…:ch:robots_sitemaps``). Off unless
     asked for: which sources an outlet is read through is a registration matter.
+
+    ``only`` (CPD-0059): ask for exactly these candidates of the outlet, if the filter qualifies them and the planner
+    says they are due -- and look at no other. Nothing is discovered in such a call. The same filter, the same planner and
+    the same gate decide; the summary counts only what was looked at. ``candidate_rows``: the index that answers the
+    planner for them (without it the whole request log is filtered).
     """
+    if only is not None and (channel_ids or use_robots_sitemaps):
+        raise acquisition.AcquisitionError("a call for named candidates discovers nothing")
     outlet = registry.resolve(outlet_id)
     rules = registry.url_rules(outlet_id)
     channels = {channel["channel_id"]: channel for channel in outlet["channels"]}
@@ -364,6 +390,9 @@ def run_http_acquisition(
         ever read in it; an outlet's run qualifies, schedules and requests its own and no other
         (canary finding F3: the others were planned under this outlet's id and refused at the gate).
         """
+        if only is not None:
+            return {identifier: tables.candidates[identifier] for identifier in only
+                    if identifier in tables.candidates and tables.candidates[identifier]["outlet_id"] == outlet_id}
         return {identifier: row for identifier, row in tables.candidates.items() if row["outlet_id"] == outlet_id}
 
     def qualify_all() -> tuple[dict[str, Any], dict[str, Any]]:
@@ -385,8 +414,17 @@ def run_http_acquisition(
 
     decisions, qualified = qualify_all()
 
+    def history() -> list[dict[str, Any]]:
+        """The request rows the planner needs: all of them, or those of the candidates this call looks at."""
+        if only is None:
+            return rows_now()
+        if candidate_rows is not None:
+            return candidate_rows.of(list(only))
+        wanted = set(only)
+        return [row for row in rows_now() if row.get("candidate_id") in wanted]
+
     # Schedule: which qualified candidates are due now.
-    due, _ = schedule.plan(qualified, rows_now(), schedule_policy, now=clock(),
+    due, _ = schedule.plan(qualified, history(), schedule_policy, now=clock(),
                            current_policy_version=fetcher.gate.policy["policy_version"],
                            limit=max_item_fetches if select_due is None else len(qualified))
     if select_due is not None:
@@ -406,7 +444,7 @@ def run_http_acquisition(
                            candidate["candidate_id"], **conditional))
 
     decisions, qualified = qualify_all()  # a permanent redirect may have added a candidate during the run
-    _, states = schedule.plan(qualified, rows_now(), schedule_policy, now=clock(),
+    _, states = schedule.plan(qualified, history(), schedule_policy, now=clock(),
                               current_policy_version=fetcher.gate.policy["policy_version"], limit=0)
     return {
         "run_id": run.run_id, "open_pack_ids": sorted(packs), "discovery": discoveries,

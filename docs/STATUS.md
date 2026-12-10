@@ -20,8 +20,21 @@ outlets is prepared and waits for the operator's arming; an extended canary of t
 system's own records with passive research of 2026-10-09: 1 outlet is `ACQUISITION_VERIFIED`, 2 are `QUALIFIED`, none is
 operationally stable. **No request was made to any publisher on 2026-10-09.**
 
-**Current state of scientific processing (2026-12-09, Session_E; CPD-0057, CPD-0058). This paragraph is the current one; the next
-ones are history.** The operator **adopted `content-quality/5`** as the CORE definition (BODY stays `article_html/0.4.2`).
+**Current state of scientific processing (2026-12-10, Session_E; CPD-0060, building on Session_D's CPD-0059). This paragraph is
+the current one; the next ones are history.** `scientific-processing/3` processes the closed runs of a running acquisition: each run
+is admitted by its `exchange/v1` unit file (verification `PASS`, authorised intake, every named pack sealed with the stated bytes
+and digest), never from an open pack or the controller's files; the terminal rows of `/2` stand (nothing is processed again). Ticks
+every 15 minutes, 500 documents and 6 threads per batch, never two at once, CO.RA.PAN first. After each tick that ran, a write-once
+**scientific stock** (`<workspace>/scientific/stock/history/`) gives acquisition the qualified BODY words per country, outlet and
+publication month of the quarter (shared counting rule, once per document; target 2,000,000 per country and quarter), with
+unqualified, held, duplicate, reused and pending documents beside it. Before the wave of 2026-12-14: 3,895 documents and 1,906,874
+BODY words in 2026-Q4. `typed-projection/2` keeps 21 BODY articles in the typed export that a mistyped module caption excluded.
+`content-quality/6` is **not qualified** (0 publisher requests). Second metadata control: section labels and agency credit **not
+usable** (systematic layer errors), the AI declaration usable as a selection basis; `text-reuse/2` `near_identical` and
+`contained` qualified for precision. `RSV-2026-12-07-1` is closed. Metadata stay provisional; no release (contract revision 3 not
+jointly adopted). Report: [`2026-12-10 continuous processing`](agent-runs/2026-12-10_coprepan-continuous-processing-stock-and-qualification.md).
+
+**State of scientific processing (2026-12-09, Session_E; CPD-0057, CPD-0058).** The operator **adopted `content-quality/5`** as the CORE definition (BODY stays `article_html/0.4.2`).
 Processing admits only articles whose original publication date lies in the quarter of their acquisition (`publication-date/1`;
 independently checked on 70 documents of the wave: 0 of 60 `IN_QUARTER` outside the quarter, 0 date differences; one day of
 acquisition, no quarter boundary met). `scientific-processing/2` is **`ACTIVE` since 2026-12-09** and runs hourly for new, completed
@@ -67,6 +80,10 @@ ledger and stays **INACTIVE**. Report: [`2026-12-07`](agent-runs/2026-12-07_copr
 verified, disarmed cleanly; the total budget ended the collection about 8 hours early and no backlog was reached (defects and
 recommendation in the report). **No intake is armed and no permanent acquisition is active.**
 Report: [`2026-12-07 24-hour wave`](agent-runs/2026-12-07_coprepan-24h-intake-wave.md).
+**Since 2026-12-10 (CPD-0059), prepared and not yet run:** `intake-controller/5` steers collection by the qualified BODY words of
+the quarter (target 2,000,000 per country), with limits over any 24 hours, and delivers each cycle as a closed unit that
+processing reads while the intake goes on. One 72-hour wave is authorised (`in5-20261214-72h`); until it is armed, no intake is
+armed. Tested offline and in an offline comparison only.
 
 **Current state (as of the readiness run of 2026-11-14; this paragraph is the current one, the dated paragraphs below are history;
 it only restates what §3, §5 and storage index §21 record):** nothing has been requested from any publisher since the 24-hour intake
