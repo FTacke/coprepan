@@ -118,7 +118,7 @@ def test_admission_opens_a_protected_run_but_never_a_listed_holdout_or_a_reserve
 
 def test_the_scope_of_the_repository_names_the_adopted_rule_and_admits_completed_intakes():
     scope = SP.load_scope()
-    assert scope.version == "scientific-processing/2" and scope.admit_completed_intakes and scope.fetched_from >= "2026-12-08"
+    assert scope.version == "scientific-processing/3" and scope.carries == {"scientific-processing/2"} and scope.admit_units and scope.admit_completed_intakes and scope.fetched_from >= "2026-12-08"
     assert (scope.max_documents, scope.threads, scope.respect_pause, scope.respect_quiet) == (500, 6, True, True)
 
 

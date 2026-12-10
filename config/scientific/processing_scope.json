@@ -1,9 +1,10 @@
 {
  "schema": "coprepan-scientific-processing-scope/v1",
- "version": "scientific-processing/2",
+ "version": "scientific-processing/3",
  "status": "ACTIVE",
- "decision": "CPD-0057",
- "note": "The versioned scope of regular scientific processing of new, safely stored intake. The operator authorised its activation on 2026-12-07 under conditions (CPD-0057, section 'Activation'); they were met and recorded on 2026-12-09 (CPD-0057, 'Real processing proof and date check'), so the scope is ACTIVE. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
+ "decision": "CPD-0060",
+ "note": "The versioned scope of regular scientific processing of new, safely stored intake. scientific-processing/3 (CPD-0060) adds the closed runs of a running acquisition under exchange/v1 (CPD-0059): a run is admitted by its unit file (closed, verification PASS at the preservation root, authorised in this repository under the authorisation it names, no holdout, every named pack sealed with the bytes and digest the unit states) and processed while its intake still runs. The terminal rows of scientific-processing/2 stand (carry_over_from): nothing is processed again. Activated on the conditions of CPD-0060 (technical validation, joint start gates with acquisition); the pipeline is that of /2 unchanged. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
+ "carry_over_from": ["scientific-processing/2"],
  "pipeline": {
   "extractor": "article_html/0.4.2",
   "publication_date": "publication-date/1 (quarter-scope/1): only a date in the quarter in force at the acquisition",
@@ -11,15 +12,17 @@
   "text_types": "text-types/2",
   "normalization": "text-normalization/1",
   "nlp": "coprepan-nlp/1",
-  "metadata": "editorial-metadata/3 -- PROVISIONAL enrichment until its components are qualified"
+  "metadata": "editorial-metadata/3 -- PROVISIONAL enrichment until its components are qualified",
+  "stock": "scientific-stock/1 (exchange/v1 coprepan-scientific-stock/v1, counting rule crosscorpus-token-denominator/v2, text type body)"
  },
  "eligible": {
   "fetch_kind": "item",
   "http_status": "2xx",
-  "preservation_state": "RAW_PRESERVED",
+  "preservation_state": "RAW_PRESERVED (for a unit: its verification PASS)",
   "fetched_from": "2026-12-08T00:00:00Z",
   "holdout": "never a run the holdout register lists; never a document of an open reservation (config/validation/document_reservations.json); a run protected only by start time when admitted",
   "admit_completed_intakes": true,
+  "admit_units": true,
   "allow_runs": []
  },
  "annotate": "documents whose publication date lies in the quarter of their acquisition, with positive CORE and no scientific hold; every other document is recorded with its state and not annotated",

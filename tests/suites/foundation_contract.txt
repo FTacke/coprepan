@@ -100,6 +100,8 @@ test_content_quality_6.py     # CPD-0054: content-quality/6 development candidat
 test_reservations.py          # CPD-0058: documents held back for an independent qualification (address rule, window, strata; a missing register refuses)
 test_publication_date.py      # CPD-0057: publication-date/1 (outlet-local quarter boundaries, conflicts, updated old articles, what never counts)
 test_scientific_processing_2.py # CPD-0057: scientific-processing/2 (date before CORE counts, adopted /5, run admission, reserved documents)
+test_scientific_processing_3.py # CPD-0060: scientific-processing/3 (closed exchange/v1 runs admitted per checked unit while the intake runs, refused units, carried-over rows, no open pack or controller file read, pause, the stock counted once with the unqualified beside it, written once per state)
 test_section_map_2.py        # CPD-0058: section-map/2 differs from section-map/1 in the two corrected entries only
 test_m2_declared_check.py    # CPD-0058: the second reading of declared types, genre and section candidates agrees with publisher-metadata/1 or reports the difference
+test_m2_reuse_qualification.py # CPD-0058: second metadata control and reuse classes (wave population, salted M2 order and caps, blind packet with candidates, declared-difference causes, pair classes, references, control, acceptance and reuse precision)
 test_scientific_processing_schedule.py # CPD-0057: the operating schedule (a tick's record and escalation, an intake under way comes first, nothing scheduled while inactive)

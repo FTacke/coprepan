@@ -47,7 +47,7 @@ PAGE_CAPS = {"co_semana": 30, "ar_perfil": 30, "es_abc": 3, "es_el_correo": 3}
 BUDGET = {"pages": 66, "transport_requests": 700, "issue_stop_total": 690, "issue_stop_per_outlet": {"co_semana": 300, "ar_perfil": 300,
           "es_abc": 45, "es_el_correo": 45}, "seconds_between_loads_of_one_outlet": 20, "block_seconds": 3600,
           "no_new_load_after_seconds": 3420}
-EXTRA_WALL_PHRASES = (r"cre[aá] una cuenta[^.]{0,120}para (?:seguir|continuar) leyendo", r"contenido exclusivo[\s\S]{0,200}suscr")
+EXTRA_WALL_PHRASES = (r"cre[aá] una cuenta[^.]{0,120}para (?:seguir|continuar) leyendo", r"contenido exclusivo(?s:.){0,200}suscr")
 FIRST_PARTY = {"co_semana": ("semana.com",), "ar_perfil": ("perfil.com",), "es_abc": ("abc.es", "abcstatics.com", "vocento.com"),
                "es_el_correo": ("elcorreo.com", "vocento.com", "vocstatic.com")}
 # How the content reference is read from an ``agent-reference-core/v1`` answer (fixed before any answer exists). The annotators

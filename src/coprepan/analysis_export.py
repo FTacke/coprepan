@@ -38,6 +38,12 @@ SURFACE_OF_ROLE = {extraction.ROLE_BODY: "primary", extraction.ROLE_TITLE: "titl
 # block (`text_types.units`): title/subtitle -> title, subheading/caption -> secondary, body ->
 # primary; a block that is no typed unit is auxiliary. The table is the release contract's.
 TYPED_TEXT_TYPES = list(R.TEXT_TYPES)
+# The typed projection (CPD-0060). /2: a caption candidate that the BODY selection excluded as ``module_caption`` from a block
+# whose kind is not ``caption`` has no unit kind of the caption type in the contract (§8.1.2). It is left out of the typed bundle
+# as what it is -- a non-body block, ``auxiliary`` -- with its annotation unused, instead of refusing the whole document. text-types'
+# own rule for captions is the same: an optional caption whose attachment is unclear is left out rather than rescued. Every other
+# mismatch of kind and type (a BODY block of kind ``caption``) is still refused.
+TYPED_PROJECTION = "typed-projection/2"
 SCOPE_REASON_NON_BODY = "non_body_block"
 VOCABULARIES = {
     "outlet_kind": [value for value in registry.OUTLET_TYPES if value != registry.UNKNOWN],
@@ -122,7 +128,7 @@ def export_bundle(
         chain: dict[Any, list[dict[str, Any]]] = {}       # neighbours (release §8.1.6)
         on_surface: dict[str, int] = {}                     # sentence order_index: dense per document and surface
         token_index = 0
-        typed_units = _typed_units(version, record) if typed else {}
+        typed_units, left_out = typed_projection(version, record) if typed else ({}, {})
         for block in record["blocks"]:
             unit_text, text_type = block["text"], None
             if typed:
@@ -143,7 +149,7 @@ def export_bundle(
                 surface = SURFACE_OF_ROLE[block["role"]]
             unit_id = identity.unit_id(version, block["index"])
             counted = words = 0
-            for sentence in annotation.get(block["index"], ()):
+            for sentence in (() if block["index"] in left_out else annotation.get(block["index"], ())):
                 if surface == "auxiliary":
                     raise ExportRefused(f"{unit_id}: an auxiliary block is not annotated in this contract version")
                 sentence_id = identity.sentence_id(version, len(sentences))
@@ -255,16 +261,25 @@ def export_bundle(
     return bundle
 
 
-def _typed_units(version: str, record: Mapping[str, Any]) -> dict[int, Mapping[str, Any]]:
-    """The typed units of a record by block index (``text_types.units``), each fitting the release
-    contract's table (§8.1.2): a unit's text type is the one its block kind gives. A unit whose block
-    kind gives another type — a BODY block of kind ``caption``, a caption typed from a block of
-    another kind (``module_caption``) — is refused: which unit kind it has is not decided, and the
-    contract does not let a kind carry a type that is not its own.
+def _module_caption_of_other_kind(unit: Mapping[str, Any], block: Mapping[str, Any]) -> bool:
+    return (unit["text_type"] == "caption" and block["kind"] != "caption" and block["role"] == extraction.ROLE_NON_BODY
+            and (block.get("selection") or {}).get("reason") == "module_caption")
+
+
+def typed_projection(version: str, record: Mapping[str, Any]) -> tuple[dict[int, Mapping[str, Any]], dict[int, str]]:
+    """The typed units of a record by block index (``text_types.units``), each fitting the release contract's table (§8.1.2): a
+    unit's text type is the one its block kind gives -- and the blocks left out of the typed bundle with their reason
+    (:data:`TYPED_PROJECTION`). A module caption of another block kind is left out (a non-body block, ``auxiliary``). Any other
+    unit whose block kind gives another type -- a BODY block of kind ``caption`` -- is refused: which unit kind it has is not
+    decided, and the contract does not let a kind carry a type that is not its own.
     """
-    out = {}
+    by_index = {b["index"]: b for b in record["blocks"]}
+    out, left_out = {}, {}
     for unit in text_types.units(record)["units"]:
         if R.TEXT_TYPE_OF_KIND.get(unit["kind"]) != unit["text_type"]:
+            if _module_caption_of_other_kind(unit, by_index[unit["block_index"]]):
+                left_out[unit["block_index"]] = "module_caption_of_another_kind"
+                continue
             raise ExportRefused(f"{identity.unit_id(version, unit['block_index'])}: a {unit['kind']!r} block typed "
                                 f"{unit['text_type']!r} has no unit kind of that type in crosscorpus-release/v1 §8.1.2")
         out[unit["block_index"]] = unit
@@ -272,14 +287,18 @@ def _typed_units(version: str, record: Mapping[str, Any]) -> dict[int, Mapping[s
         if block["index"] not in out and block["role"] != extraction.ROLE_NON_BODY:
             raise ExportRefused(f"{identity.unit_id(version, block['index'])}: a {block['role']} block that is no typed unit "
                                 "would be auxiliary without a stated reason")
-    return out
+    return out, left_out
+
+
+def _typed_units(version: str, record: Mapping[str, Any]) -> dict[int, Mapping[str, Any]]:
+    return typed_projection(version, record)[0]
 
 
 def typed_refusal(version: str, record: Mapping[str, Any]) -> str | None:
-    """Why a typed bundle cannot take this record (:func:`_typed_units` refuses it), or ``None``. For a caller that leaves such
-    a document out of a bundle, with the reason counted, instead of failing the whole bundle."""
+    """Why a typed bundle cannot take this record (:func:`typed_projection` refuses it), or ``None``. For a caller that leaves
+    such a document out of a bundle, with the reason counted, instead of failing the whole bundle."""
     try:
-        _typed_units(version, record)
+        typed_projection(version, record)
     except ExportRefused as error:
         return str(error)
     return None

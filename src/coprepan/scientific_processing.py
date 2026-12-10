@@ -56,6 +56,8 @@ class Scope:
     respect_pause: bool
     respect_quiet: bool
     admit_completed_intakes: bool = False
+    admit_units: bool = False                       # scientific-processing/3: closed acquisition runs of exchange/v1 (CPD-0060)
+    carries: frozenset[str] = frozenset()           # earlier scope versions whose terminal rows stand (no reprocessing)
 
 
 def load_scope(root: Path = _REPOSITORY) -> Scope:
@@ -65,7 +67,13 @@ def load_scope(root: Path = _REPOSITORY) -> Scope:
     e, lim = doc["eligible"], doc["limits"]
     return Scope(doc["version"], doc["status"], e["fetched_from"], frozenset(e.get("allow_runs") or ()), int(lim["max_documents_per_run"]),
                  int(lim["threads"]), int(lim["max_attempts_before_escalation"]), bool(lim["respect_pause_io"]), bool(lim["respect_quiet_windows"]),
-                 bool(e.get("admit_completed_intakes", False)))
+                 bool(e.get("admit_completed_intakes", False)), bool(e.get("admit_units", False)),
+                 frozenset(doc.get("carry_over_from") or ()))
+
+
+def versions_of(scope: Scope) -> frozenset[str]:
+    """The scope versions whose rows decide what is done: this one and those it carries over."""
+    return frozenset({scope.version}) | scope.carries
 
 
 def ledger_path(workspace: core_pipeline.Workspace) -> Path:
@@ -79,11 +87,13 @@ def ledger_rows(workspace: core_pipeline.Workspace, ledger: Path | None = None) 
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def last_state(rows: Iterable[Mapping[str, Any]], scope_version: str) -> dict[str, dict[str, Any]]:
-    """Per fetch id: the last row under this scope version, and how many attempts failed."""
+def last_state(rows: Iterable[Mapping[str, Any]], scope_version: str | Iterable[str]) -> dict[str, dict[str, Any]]:
+    """Per fetch id: the last row under this scope version (or under any of several: a version and those it carries over), and
+    how many attempts failed."""
+    versions = {scope_version} if isinstance(scope_version, str) else set(scope_version)
     out: dict[str, dict[str, Any]] = {}
     for row in rows:
-        if row["scope_version"] != scope_version:
+        if row["scope_version"] not in versions:
             continue
         prior = out.get(row["fetch_id"], {"failures": 0})
         out[row["fetch_id"]] = {**row, "failures": prior["failures"] + (row["state"] == FAILED)}
@@ -107,6 +117,8 @@ def admitted_runs(runtime: Path, root: Path = _REPOSITORY) -> dict[str, dict[str
     authorised = intake_authorizations(root)
     out: dict[str, dict[str, str]] = {}
     for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        if is_unit_intake(path.parent):
+            continue                      # admitted per closed run (unit_admissions); its state file is the controller's alone
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
@@ -118,6 +130,100 @@ def admitted_runs(runtime: Path, root: Path = _REPOSITORY) -> dict[str, dict[str
             continue
         for run_id in state.get("run_ids") or []:
             out[run_id] = {"intake_id": state["intake_id"], "authorization_id": authorised[state["intake_id"]]}
+    return out
+
+
+def is_unit_intake(directory: Path) -> bool:
+    """An intake that publishes closed runs under ``exchange/v1`` (it has a ``units`` directory). Its ``state.json`` is never read
+    here: the controller replaces it while it runs."""
+    from . import exchange as X  # noqa: PLC0415
+
+    return (Path(directory) / X.UNITS_DIRECTORY).is_dir()
+
+
+UNITS_CHECKED = "units_checked.jsonl"        # <workspace>/scientific/: each unit file checked once (digest, pack check outcome)
+
+
+def _units_checked(workspace: core_pipeline.Workspace) -> dict[str, dict[str, Any]]:
+    path = ledger_path(workspace).parent / UNITS_CHECKED
+    if not path.exists():
+        return {}
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            out[row["unit_sha256"]] = row
+    return out
+
+
+def unit_admissions(workspace: core_pipeline.Workspace, root: Path = _REPOSITORY, *, check: bool = True) -> dict[str, Any]:
+    """The closed acquisition runs (``exchange/v1`` units) that processing may take, and those it refuses.
+
+    A run is admitted when its unit file is a valid unit (verification ``PASS``: every 2xx item promoted to the preservation root and
+    read back there, never a spool copy), its intake is authorised in this repository under the authorisation the unit names, the
+    unit is not a holdout, and every pack it names is sealed with exactly the bytes and digest the unit states. The pack check is
+    made once per unit file (``units_checked.jsonl``); a refused unit stays refused and needs a person. ``check=False`` reads only
+    the record of earlier checks (for ``status``)."""
+    from . import exchange as X  # noqa: PLC0415
+
+    authorised = intake_authorizations(root)
+    checked = _units_checked(workspace)
+    admitted: dict[str, dict[str, Any]] = {}
+    refused: list[dict[str, str]] = []
+    named: set[str] = set()
+    unchecked = 0
+    for directory in sorted(p for p in (workspace.root / "intake").glob("*") if p.is_dir() and is_unit_intake(p)):
+        for path in X.unit_files(workspace.root, directory.name):
+            data = path.read_bytes()
+            digest = sha256_bytes(data)
+            try:
+                unit = X.read_unit(path)
+            except X.ExchangeError as error:
+                refused.append({"unit": f"{directory.name}/{path.name}", "reason": str(error)[:300]})
+                continue
+            named.update(p["pack_id"] for p in unit["packs"])
+            problem = None
+            if unit["intake_id"] != directory.name or path.stem != unit["run_id"]:
+                problem = "the unit does not belong where it lies"
+            elif authorised.get(unit["intake_id"]) != unit["authorization_id"]:
+                problem = f"intake {unit['intake_id']} is not authorised in this repository under {unit['authorization_id']}"
+            if problem is None:
+                known = checked.get(digest)
+                if known is None and check:
+                    wrong = X.pack_mismatches(unit, workspace.packs)
+                    known = {"unit_sha256": digest, "intake_id": unit["intake_id"], "run_id": unit["run_id"],
+                             "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                             "packs": len(unit["packs"]), "outcome": "REFUSED" if wrong else "ADMITTED", "problems": wrong[:20]}
+                    target = ledger_path(workspace).parent / UNITS_CHECKED
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    jsonl.append_row(target, "coprepan-scientific-units-checked/v1", known)
+                    checked[digest] = known
+                if known is None:
+                    unchecked += 1
+                    continue
+                if known["outcome"] != "ADMITTED":
+                    problem = "packs differ from the unit: " + "; ".join(known.get("problems") or [])
+            if problem:
+                refused.append({"unit": f"{directory.name}/{path.name}", "reason": problem[:300]})
+                continue
+            admitted[unit["run_id"]] = {"intake_id": unit["intake_id"], "authorization_id": unit["authorization_id"], "unit": unit,
+                                        "unit_sha256": digest}
+    return {"admitted": admitted, "refused": refused, "unchecked": unchecked, "named_packs": named}
+
+
+def unit_records(admitted: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Fetch records, in the shape :func:`eligible` reads, of the items of admitted units -- built from the units alone, so that
+    neither the request log nor the preservation ledger of a running intake is read. Each carries where its body lies (``_pack_id``)
+    and what the acquisition recorded for the date rule (``_acquired``)."""
+    out = []
+    for run_id, admission in sorted(admitted.items()):
+        unit = admission["unit"]
+        for item in unit["items"]:
+            out.append({"fetch_id": item["fetch_id"], "outlet_id": item["outlet_id"], "run_id": run_id, "fetch_kind": "item",
+                        "outcome": "FETCHED", "fetch_started_at": item["fetch_started_at"], "response": {"status": item["status"]},
+                        "request": {"requested_url": item["requested_url"]}, "_pack_id": item["pack_id"],
+                        "_acquired": {"scope_at": (unit.get("quarter_scope") or {}).get("at"), "feed_published": list(item["feed_published"] or ())},
+                        "_delivery": {"intake_id": admission["intake_id"], "run_id": run_id, "unit_sha256": admission["unit_sha256"]}})
     return out
 
 
@@ -188,30 +294,95 @@ def eligible(records: Iterable[Mapping[str, Any]], preservation: Mapping[str, st
     return sorted(out, key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
 
 
+LEGACY_PACKS = "legacy_packs.json"         # <workspace>/scientific/: per sealed pack no unit names, its 2xx item records (a cache)
+_LEGACY_SCHEMA = "coprepan-scientific-legacy-packs/v1"
+
+
+def _slim(record: Mapping[str, Any], pack_id: str) -> dict[str, Any]:
+    return {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"], "fetch_kind": record["fetch_kind"],
+            "outcome": record["outcome"], "fetch_started_at": record["fetch_started_at"],
+            "response": {"status": record["response"]["status"], "final_url": record["response"].get("final_url")},
+            "request": {"requested_url": record["request"]["requested_url"]}, "_pack_id": pack_id}
+
+
+def legacy_records(workspace: core_pipeline.Workspace, named_packs: Iterable[str]) -> list[dict[str, Any]]:
+    """The item fetches with a 2xx answer in the **sealed** packs that no unit names (the intake before ``exchange/v1``), each with
+    its pack. A sealed pack is immutable, so each is read once and kept in ``legacy_packs.json``; an open pack is never read -- it
+    may belong to an acquisition that is writing it, and a legacy intake that is still writing blocks processing anyway
+    (:func:`intake_running`). A sealed pack of a running intake that no unit names yet holds only runs the holdout register
+    protects by start time and that only a unit admits (:func:`eligible`)."""
+    from .canary_driver import pack_ids  # noqa: PLC0415
+
+    path = ledger_path(workspace).parent / LEGACY_PACKS
+    cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"schema": _LEGACY_SCHEMA, "packs": {}}
+    named = set(named_packs)
+    changed = False
+    out: list[dict[str, Any]] = []
+    for identifier in pack_ids(workspace):
+        sealed = workspace.packs / f"{identifier}.warc.gz"
+        if identifier in named or not sealed.exists():
+            continue
+        if identifier not in cache["packs"]:
+            kept = []
+            for entry in pack.scan(sealed, identifier):
+                record = pack.read_fetch_record(sealed, entry)
+                if record.get("fetch_kind") == "item" and record.get("outcome") == "FETCHED" and 200 <= int(record["response"]["status"]) < 300:
+                    kept.append(_slim(record, identifier))
+            cache["packs"][identifier] = kept
+            changed = True
+        out.extend(cache["packs"][identifier])
+    if changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(cache, sort_keys=True) + "\n", encoding="utf-8")
+        temporary.replace(path)
+    return out
+
+
 def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None,
-         ledger: Path | None = None) -> dict[str, Any]:
-    """What is due: eligible documents without a terminal row under the scope version (a failure below the limit is due again)."""
-    from .canary_driver import fetch_records  # noqa: PLC0415
+         ledger: Path | None = None, check_units: bool = True) -> dict[str, Any]:
+    """What is due: eligible documents without a terminal row under the scope version or one it carries over (a failure below the
+    limit is due again). Under a scope that admits units, the items of admitted closed runs come from their unit files alone.
+
+    The preservation ledger is read only when a legacy document is not done yet: the units say what is preserved for theirs."""
     from .validation_holdout import holdout_runs  # noqa: PLC0415
 
-    records = fetch_records(workspace) if records is None else records
-    preservation = workspace.ledger().states() if preservation is None else preservation
     holdout = holdout_runs() if holdout is None else holdout
-    done = last_state(ledger_rows(workspace, ledger), scope.version)
+    done = last_state(ledger_rows(workspace, ledger), versions_of(scope))
     admitted = admitted_runs(workspace.root) if scope.admit_completed_intakes else {}
-    candidates = eligible(records, preservation, scope, holdout, admitted=admitted)
+    units = (unit_admissions(workspace, check=check_units) if scope.admit_units
+             else {"admitted": {}, "refused": [], "unchecked": 0, "named_packs": set()})
+    if records is None:
+        records = legacy_records(workspace, units["named_packs"])
+    register = reservations.load()
+    if preservation is None:                          # only a legacy document not yet done needs the preservation ledger
+        assumed = {r["fetch_id"]: "RAW_PRESERVED" for r in records}
+        open_ = [r for r in eligible(records, assumed, scope, holdout, register, admitted=admitted)
+                 if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
+        preservation = workspace.ledger().states() if open_ else assumed
+    candidates = eligible(records, preservation, scope, holdout, register, admitted=admitted)
+    if units["admitted"]:
+        delivered = unit_records(units["admitted"])
+        legacy = {r["fetch_id"] for r in candidates}
+        candidates += [r for r in eligible(delivered, {r["fetch_id"]: "RAW_PRESERVED" for r in delivered}, scope, holdout, register,
+                                           admitted=units["admitted"]) if r["fetch_id"] not in legacy]
+        candidates.sort(key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
     due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
     states: dict[str, int] = {}
     for row in done.values():
         states[row["state"]] = states.get(row["state"], 0) + 1
     return {"scope_version": scope.version, "eligible": len(candidates), "due": due, "backlog": len(due), "states": states,
             "admitted_intakes": sorted({a["intake_id"] for a in admitted.values()}),
+            "units": {"admitted": len(units["admitted"]), "refused": units["refused"], "unchecked": units["unchecked"]},
             "escalated": sorted(f for f, row in done.items() if row["state"] == ESCALATED)}
 
 
 def intake_running(runtime: Path) -> str | None:
-    """An intake of the workspace that is not disarmed yet (or whose state cannot be read), or ``None``: acquisition comes first."""
+    """An intake of the workspace that is not disarmed yet (or whose state cannot be read), or ``None``: acquisition comes first.
+    An intake that publishes closed runs (``exchange/v1``) never blocks: its closed runs are processed while it runs."""
     for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        if is_unit_intake(path.parent):
+            continue
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -229,6 +400,8 @@ def stale_intake(runtime: Path, *, now: float | None = None) -> str | None:
     and processing waits for it -- or ``None``."""
     now = time.time() if now is None else now
     for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        if is_unit_intake(path.parent):
+            continue
         try:
             running = not json.loads(path.read_text(encoding="utf-8")).get("disarmed")
         except (OSError, ValueError):
@@ -261,25 +434,38 @@ def _record(workspace, ledger: Path, row: Mapping[str, Any]) -> None:
 
 
 def process_document(record: Mapping[str, Any], path: Path, entry, *, store: layer_store.LayerStore, annotator, holds,
-                     section_map, country_id: str, timezone_name: str | None, acquired: Mapping[str, Any]) -> dict[str, Any]:
-    """One document through the scientific path. Returns the ledger row (without schema and time)."""
-    from . import enrichment, nlp_annotation as NLP  # noqa: PLC0415
+                     section_map, country_id: str, timezone_name: str | None, acquired: Mapping[str, Any],
+                     registry_=None) -> dict[str, Any]:
+    """One document through the scientific path. Returns the ledger row (without schema and time). Since
+    ``scientific-processing/3`` the row names the document (``document_id``: the outlet and the canonical key of its address,
+    the identity the export uses) and the digest of its canonical BODY (``text-reuse/2``), so that the stock counts a document
+    once and can show exact reuse without reading a pack again."""
+    from . import enrichment, identity, nlp_annotation as NLP, registry, text_reuse  # noqa: PLC0415
     from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
 
     stored = pack.read_fetch_record(path, entry)
     body = pack.read_body(path, entry)
     extracted = ARTICLE_4_2.run(body, body_sha256=stored["body_sha256"], **core_pipeline._extraction_arguments(stored))
     rec = extracted.record
+    url = record["request"]["requested_url"]
+    reg = registry_ or registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+    try:
+        key = identity.canonical_url_key(reg.url_rules(record["outlet_id"]), requested_url=url,
+                                         final_url=(stored.get("response") or {}).get("final_url")).key
+        document_id = identity.document_id(record["outlet_id"], key)
+    except (registry.UnregisteredOutlet, ValueError):      # counted by the stock as a row without identity, never fatal here
+        document_id = None
     row: dict[str, Any] = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
+                           "document_id": document_id,
                            "extractor": "article_html/0.4.2", "extraction_payload_sha256": sha256_bytes(extracted.payload)}
     if rec["outcome"] != E.OUTCOME_EXTRACTED:
         return {**row, "state": DONE_NOT_CORE, "core": {"ruleset": adoption.CORE, "decision": "REJECT", "reason": rec.get("reason")}}
+    row["body_canonical_sha256"] = text_reuse.canonical_sha256(E.body_text(rec["blocks"]))
     try:
         html, _ = E._decode(E.decode_content(body, stored["response"].get("content_encoding") or "identity"),
                             E.declared_charset_of(stored["response"]["headers"]))
     except E.ContentDecodingError:
         html = None
-    url = record["request"]["requested_url"]
     dated = P.decide(html=html, url=url, timezone_name=timezone_name, retrieved_at=record["fetch_started_at"],
                      scope_at=acquired.get("scope_at"), feed_published=acquired.get("feed_published") or ())
     row["publication_date"] = {k: dated.get(k) for k in ("rule", "verdict", "reason", "date", "basis", "precision", "time_zone",
@@ -339,7 +525,7 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     due = due[: min(limit or scope.max_documents, scope.max_documents)]
     if not due:                          # nothing to do: no model is loaded for it
         return {"started": True, "scope_version": scope.version, "processed": 0, "states": {}, "not_found_in_sealed_packs": [],
-                "seconds": 0.0, "backlog_before": planned["backlog"]}
+                "seconds": 0.0, "backlog_before": planned["backlog"], "units": planned["units"]}
     by_fetch = {r["fetch_id"]: r for r in due}
     store_root.mkdir(parents=True, exist_ok=True)
     store = layer_store.LayerStore(store_root)
@@ -347,32 +533,50 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     holds = source_monitor.holds(_REPOSITORY)
     section_map = M.load_section_map(adoption.SECTION_MAP_QUALIFIED)
     country ={o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
-    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace, ledger), scope.version).items()}
-    zones, context = outlet_zones(), acquisition_context(workspace)
+    from . import registry  # noqa: PLC0415
+    reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace, ledger), versions_of(scope)).items()}
+    zones = outlet_zones()
+    context: AcquisitionContext | None = None     # read only for a legacy document: a unit carries what its date rule needs
     counts: dict[str, int] = {}
     started = time.perf_counter()
+    from . import resource_policy as RP  # noqa: PLC0415
     from .canary_driver import pack_ids  # noqa: PLC0415
 
-    for identifier in pack_ids(workspace):
-        if not by_fetch:
+    located: dict[str, list[str]] = {}
+    for record in by_fetch.values():
+        located.setdefault(record.get("_pack_id") or "", []).append(record["fetch_id"])
+    unlocated = located.pop("", [])
+    order = [p for p in pack_ids(workspace) if p in located] + ([p for p in pack_ids(workspace) if p not in located] if unlocated else [])
+    paused = False
+    for identifier in order:
+        if not by_fetch or paused:
             break
         sealed = workspace.packs / f"{identifier}.warc.gz"
         if not sealed.exists():
             continue                     # an open pack is still being written: its documents wait for the next run
         for entry in pack.scan(sealed, identifier):
-            record = by_fetch.pop(entry.fetch_id, None)
-            if record is None:
+            record = by_fetch.get(entry.fetch_id)
+            if record is None or record.get("_pack_id") not in (None, identifier):
                 continue
-            from . import resource_policy as RP  # noqa: PLC0415
+            del by_fetch[entry.fetch_id]
             if scope.respect_pause and RP.paused(workspace.root):
-                by_fetch = {}
+                paused = True
                 break
             base = {"scope_version": scope.version, "mode": "regular" if regular else "named", "processed_at":
-                    datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")}
+                    datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                    "fetch_started_at": record["fetch_started_at"]}
+            if record.get("_delivery"):
+                base["delivery"] = dict(record["_delivery"])
             try:
+                if record.get("_acquired") is not None:
+                    acquired = record["_acquired"]
+                else:
+                    context = context or acquisition_context(workspace)
+                    acquired = context.of(record)
                 row = process_document(record, sealed, entry, store=store, annotator=annotator, holds=holds, section_map=section_map,
                                        country_id=country.get(record["outlet_id"], "unknown"),
-                                       timezone_name=zones.get(record["outlet_id"]), acquired=context.of(record))
+                                       timezone_name=zones.get(record["outlet_id"]), acquired=acquired, registry_=reg)
             except Exception as error:  # noqa: BLE001 -- every failure is recorded, never swallowed
                 attempts = failures.get(record["fetch_id"], 0) + 1
                 row = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
@@ -381,8 +585,8 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
             _record(workspace, ledger, {**base, **row})
             counts[row["state"]] = counts.get(row["state"], 0) + 1
     return {"started": True, "scope_version": scope.version, "processed": sum(counts.values()), "states": counts,
-            "not_found_in_sealed_packs": sorted(by_fetch), "seconds": round(time.perf_counter() - started, 1),
-            "backlog_before": planned["backlog"]}
+            "not_found_in_sealed_packs": [] if paused else sorted(by_fetch), "paused": paused,
+            "seconds": round(time.perf_counter() - started, 1), "backlog_before": planned["backlog"], "units": planned["units"]}
 
 
 def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, annotator=None,
@@ -408,12 +612,26 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
         else:
             outcome.update({"state": "RAN", "processed": result["processed"], "states": result["states"],
                             "backlog_before": result["backlog_before"], "seconds": result["seconds"]})
-    escalated = sorted(f for f, row in last_state(ledger_rows(workspace), scope.version).items() if row["state"] == ESCALATED)
+            for key in ("units", "paused"):
+                if result.get(key) is not None:
+                    outcome[key] = result[key]
+    escalated = sorted(f for f, row in last_state(ledger_rows(workspace), versions_of(scope)).items() if row["state"] == ESCALATED)
     outcome["escalated"] = len(escalated)
     stale = stale_intake(workspace.root) if outcome["state"] == "BLOCKED" else None
     if stale:
         outcome["stale_intake"] = stale
-    outcome["needs_a_person"] = outcome["state"] == "FAILED" or bool(escalated) or bool(stale)
+    refused_units = len((outcome.get("units") or {}).get("refused") or [])
+    if outcome["state"] == "RAN" and scope.admit_units:          # after a run, never in a quiet window or under PAUSE_IO
+        from . import scientific_stock  # noqa: PLC0415
+        try:
+            with exclusive.exclusive(directory, "scientific stock"):
+                outcome["stock"] = scientific_stock.write(workspace, scope)
+        except exclusive.WorkspaceBusy:
+            outcome["stock"] = {"written": None, "reason": "busy"}
+        except Exception as error:  # noqa: BLE001 -- recorded and escalated
+            outcome["stock"] = {"written": None, "error": f"{type(error).__name__}: {error}"[:500]}
+    outcome["needs_a_person"] = (outcome["state"] == "FAILED" or bool(escalated) or bool(stale) or refused_units > 0
+                                 or bool((outcome.get("stock") or {}).get("error")))
     directory.mkdir(parents=True, exist_ok=True)
     jsonl.append_row(directory / "ticks.jsonl", TICK_SCHEMA, outcome)
     if outcome["needs_a_person"] or outcome["state"] == "RAN":          # rewritten, never removed
@@ -446,8 +664,12 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
     from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
 
     holds = source_monitor.holds(_REPOSITORY)
-    started_at = {r["fetch_id"]: r for r in fetch_records(workspace)}
-    chosen, left = exportable(ledger_rows(workspace, ledger), scope.version,
+    if scope.admit_units:                         # never an open pack, never the request log of a running intake
+        units = unit_admissions(workspace, check=False)
+        started_at = {r["fetch_id"]: r for r in legacy_records(workspace, units["named_packs"]) + unit_records(units["admitted"])}
+    else:
+        started_at = {r["fetch_id"]: r for r in fetch_records(workspace)}
+    chosen, left = exportable(ledger_rows(workspace, ledger), versions_of(scope),
                               lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds))
     wanted = {row["fetch_id"]: row for row in chosen}
     store = layer_store.LayerStore(store_root)
@@ -470,14 +692,18 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
                 raise analysis_export.ExportRefused(f"{entry.fetch_id}: the extraction is not the one the ledger row names")
             url = record["request"]["requested_url"]
             key = identity.canonical_url_key(reg.url_rules(record["outlet_id"]), requested_url=url,
-                                             final_url=record["response"].get("final_url")).key
+                                             final_url=stored["response"].get("final_url")).key
             document = identity.document_id(record["outlet_id"], key)
             version = identity.document_version_id(document, extracted.record["extracted_text_sha256"])
             if analysis_export.typed_refusal(version, extracted.record):
-                # the contract gives a caption the unit kind `caption` only; a caption typed from a block of another kind has no
-                # decided kind (analysis_export._typed_units). Annotated and kept in the ledger, left out of the bundle and counted.
-                left["not_in_bundle_caption_unit_kind"] = left.get("not_in_bundle_caption_unit_kind", 0) + 1
+                # a unit whose block kind gives another text type than its own (a BODY block of kind `caption`) has no decided
+                # unit kind in the contract (§8.1.2). Annotated and kept in the ledger, left out of the bundle and counted. A
+                # module caption of another kind is no such case since typed-projection/2: it is left out alone (CPD-0060).
+                left["not_in_bundle_unit_kind"] = left.get("not_in_bundle_unit_kind", 0) + 1
                 continue
+            skipped = analysis_export.typed_projection(version, extracted.record)[1]
+            if skipped:
+                left["units_left_out_module_caption_of_another_kind"] = left.get("units_left_out_module_caption_of_another_kind", 0) + len(skipped)
             annotation = json.loads(store.read(NLP.STAGE, row["nlp"]["fingerprint"]).decode("utf-8"))
             sentences, texts = NLP.export_annotation(annotation)
             morph.update(m for unit in annotation["units"] for sentence in unit["sentences"] for token in sentence for m in token["morph"])

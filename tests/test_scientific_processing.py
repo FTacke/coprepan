@@ -37,7 +37,7 @@ def _holdout():
 
 def test_the_scope_in_the_repository_is_active_from_2026_12_09_and_an_inactive_scope_refuses_regular_processing():
     scope = SP.load_scope()
-    assert scope.status == "ACTIVE" and scope.version == "scientific-processing/2" and scope.fetched_from >= "2026-12-08"
+    assert scope.status == "ACTIVE" and scope.version == "scientific-processing/3" and scope.fetched_from >= "2026-12-08"
     inactive = dataclasses.replace(scope, status="INACTIVE")
     with pytest.raises(SP.ScopeInactive):
         SP.run(None, inactive, store_root=Path("unused"), regular=True)

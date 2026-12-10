@@ -538,7 +538,7 @@
  "instrument": "scripts/access_check.py (unchanged, sha256 pinned by the freeze: 61b6553d9ff4d5d68a0bff3bb2d6d3a1cb78a13ddca620b34f2ff1f7c64f1e7d)",
  "wall_phrases_added": [
   "cre[aá] una cuenta[^.]{0,120}para (?:seguir|continuar) leyendo",
-  "contenido exclusivo[\\s\\S]{0,200}suscr"
+  "contenido exclusivo(?s:.){0,200}suscr"
  ],
  "allowed_first_party": {
   "co_semana": [
