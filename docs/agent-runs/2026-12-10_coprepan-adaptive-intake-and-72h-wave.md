@@ -1,10 +1,11 @@
 # 2026-12-10 — CO.PRE.PAN: adaptive quarterly intake and the 72-hour wave `in5-20261214-72h`
 
-**Status:** `IN_PROGRESS` — the controller is built, integrated with Session_E's processing and tested offline. On 2026-12-11
-the operator moved the start from Monday to that Friday (section 5). This report is completed after the wave.
+**Status:** `IN_PROGRESS` — **the wave is running**: started Friday 2026-12-11 09:41:36, deadline Monday 2026-12-14 09:41:36
+(Europe/Berlin). On 2026-12-11 the operator moved the start from Monday to that Friday (section 5). This report is completed
+after the wave.
 
-`EXTERNAL_API_USAGE = NONE` (no paid external model API). **Publisher requests so far: 0.** Nothing in CO.RA.PAN or
-panhispanic_studies was changed.
+`EXTERNAL_API_USAGE = NONE` (no paid external model API). Publisher requests are made by the authorised wave only. Nothing
+in CO.RA.PAN or panhispanic_studies was changed.
 
 ```text
 run_started_at:      2026-12-10T08:57:05+01:00
@@ -95,11 +96,12 @@ runnable under them, a `FRESH` stock.
 
 | | State |
 |---|---|
-| `intake-controller/5`, `adaptive-allocation/1`, `exchange/v1` | in the repository; not yet run against a publisher |
+| `intake-controller/5`, `adaptive-allocation/1`, `exchange/v1` | running against publishers since 2026-12-11 09:43 |
 | `scientific-processing/3` and the stock (Session_E) | active every 15 minutes since 2026-12-10; the stock was `FRESH` with 2,023,473 BODY words of 2026-Q4 (Mexico 9,008) |
-| Wave `in5-20261214-72h` | authorised, being started on 2026-12-11 (section 5) |
-| Start | Windows task `CoPrepan-StartWave-in5`, on demand, no time trigger (since 2026-12-11) |
-| External acquisition | `disabled` until the start command arms it |
+| Wave `in5-20261214-72h` | **running** since 2026-12-11 09:41:36, deadline 2026-12-14 09:41:36 |
+| Start | done; the one-shot task `CoPrepan-StartWave-in5` is removed |
+| Controller | Windows task `coprepan-intake-in5-20261214-72h`, every 5 minutes; it resumes, finalizes, disarms and removes itself |
+| External acquisition | `enabled` for this wave only |
 | Permanent acquisition | not activated, not authorised |
 
 ## 5. Start moved from Monday 14 to Friday 11 December
@@ -115,6 +117,18 @@ activation.
 | Superseded | the Monday date existed only as the time trigger of the Windows task `CoPrepan-StartWave-in5`. The task is registered anew without any trigger and started once by hand, so nothing is left that could start on Monday. The start command also refuses a second start of the same intake |
 | Checked before the start (about 09:00 local) | `main` clean and equal to `origin/main` (`df30194`); scientific processing ticking every 15 minutes with no backlog and nothing needing a person; stock of 07:49 local (limit 12 hours); spool empty; preservation backup of 08:00 ended with result 0; CO.RA.PAN advisory `SHARE_NORMAL`; no pause marker; no reboot pending, Windows updates paused to 2027-01-01; no standby on mains; C: 164 GB and D: 1,239 GB free; Session_E confirmed that nothing of its own stands against the start |
 | Gates | all gates of `intake_operator.py start`, none switched off |
+
+### Runtime evidence of the start
+
+| Evidence | Value |
+|---|---|
+| Start command | run by Task Scheduler 09:02 to 09:41, exit 0, all gates passed; 25 access holds in force |
+| Arming commit, baseline | `1cb3e57`; baseline `d7cbbadc…3595` frozen in `377faa7`, pushed (`main` = `origin/main` = `377faa7` at the start) |
+| Intake state | started `2026-12-11T08:41:36Z`, deadline `2026-12-14T08:41:36Z` |
+| Controller | `controller started: cycle 0, 0 requests used` at 09:43:08; `scientific stock FRESH: 20261211T080424Z.json` |
+| First publisher requests | channel documents from 09:43:10, answered and recorded in the request log |
+| Independent of VS Code and Claude Code | the controller process is a child of the Windows Task Scheduler service (`svchost.exe`) |
+| No second start possible | the one-shot start task is removed; the start command refuses an intake that has a state or a baseline |
 
 During the wave:
 
