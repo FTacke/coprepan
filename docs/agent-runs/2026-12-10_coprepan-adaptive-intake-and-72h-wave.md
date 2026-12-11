@@ -1,7 +1,7 @@
 # 2026-12-10 — CO.PRE.PAN: adaptive quarterly intake and the 72-hour wave `in5-20261214-72h`
 
-**Status:** `IN_PROGRESS` — the controller is built, integrated with Session_E's processing and tested offline; the wave has not
-started. This report is completed after the wave.
+**Status:** `IN_PROGRESS` — the controller is built, integrated with Session_E's processing and tested offline. On 2026-12-11
+the operator moved the start from Monday to that Friday (section 5). This report is completed after the wave.
 
 `EXTERNAL_API_USAGE = NONE` (no paid external model API). **Publisher requests so far: 0.** Nothing in CO.RA.PAN or
 panhispanic_studies was changed.
@@ -97,19 +97,36 @@ runnable under them, a `FRESH` stock.
 |---|---|
 | `intake-controller/5`, `adaptive-allocation/1`, `exchange/v1` | in the repository; not yet run against a publisher |
 | `scientific-processing/3` and the stock (Session_E) | active every 15 minutes since 2026-12-10; the stock was `FRESH` with 2,023,473 BODY words of 2026-Q4 (Mexico 9,008) |
-| Wave `in5-20261214-72h` | authorised, not started |
-| Start | Windows task `CoPrepan-StartWave-in5`, once, Monday 2026-12-14 10:00 local, after the daily backup |
-| External acquisition | `disabled` |
+| Wave `in5-20261214-72h` | authorised, being started on 2026-12-11 (section 5) |
+| Start | Windows task `CoPrepan-StartWave-in5`, on demand, no time trigger (since 2026-12-11) |
+| External acquisition | `disabled` until the start command arms it |
 | Permanent acquisition | not activated, not authorised |
 
-## 5. Until and during the wave
+## 5. Start moved from Monday 14 to Friday 11 December
 
-1. The machine must be on and the user logged in from the start until the finalisation, about Thursday 2026-12-17 midday.
+**Operator decision, 2026-12-11:** "die bereits vorbereitete 72-Stunden-Welle nicht erst am Montag, 14.12.2026, sondern
+**heute, Freitag, 11.12.2026, zum frühestmöglichen sicheren Zeitpunkt** zu starten", to use the weekend and to decide on
+Monday about autonomous permanent operation. All other decisions and limits unchanged; no additional wave, no permanent
+activation.
+
+| | |
+|---|---|
+| Plan and authorisation | **unchanged.** `DIA-2026-12-10-1` permits the one start on any day from 2026-12-10 to 2026-12-17. `20261214` in the intake id is a name; it binds nothing |
+| Superseded | the Monday date existed only as the time trigger of the Windows task `CoPrepan-StartWave-in5`. The task is registered anew without any trigger and started once by hand, so nothing is left that could start on Monday. The start command also refuses a second start of the same intake |
+| Checked before the start (about 09:00 local) | `main` clean and equal to `origin/main` (`df30194`); scientific processing ticking every 15 minutes with no backlog and nothing needing a person; stock of 07:49 local (limit 12 hours); spool empty; preservation backup of 08:00 ended with result 0; CO.RA.PAN advisory `SHARE_NORMAL`; no pause marker; no reboot pending, Windows updates paused to 2027-01-01; no standby on mains; C: 164 GB and D: 1,239 GB free; Session_E confirmed that nothing of its own stands against the start |
+| Gates | all gates of `intake_operator.py start`, none switched off |
+
+During the wave:
+
+1. The machine must be on and the user logged in until the finalisation, expected Monday 2026-12-14 around midday.
 2. From the arming commit to the disarm nothing is pushed to `main` and only `docs/` may change in the primary checkout.
+3. The preservation backup runs on weekdays only: what the wave preserves from Friday 08:00 on is first backed up on Monday.
+   The wave ends around the time of the Monday backup; its finalisation waits for that backup (CPD-0059).
 
 ## 6. Git
 
 Commits on `ops/adaptive-intake`: `ef1e3f7` (exchange), `68a4089` (controller and repairs), `4aee651` (CPD-0059 and
 documents), `e525a51` (merge of Session_E's `3227a2c`, with the joint handover test), `3cdc2e9` (merge of Session_E's
 `93b9d35`: M2/reuse qualification and the closed reservation `RSV-2026-12-07-1`, which makes 402 formerly reserved documents of
-`in4` due for processing), then plan, authorisation and this report. Merged to `main` and pushed once before the start.
+`in4` due for processing), then plan, authorisation and this report; `3a0a2a0` (the workspace check of section 3). Merged to
+`main` (`9685db7`, `df30194`) and pushed before the start.
