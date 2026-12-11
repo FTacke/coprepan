@@ -129,6 +129,14 @@ activation.
 | First publisher requests | channel documents from 09:43:10, answered and recorded in the request log |
 | Independent of VS Code and Claude Code | the controller process is a child of the Windows Task Scheduler service (`svchost.exe`) |
 | No second start possible | the one-shot start task is removed; the start command refuses an intake that has a state or a baseline |
+| Parallel processing | the first unit was published at 10:50:37; the tick of 11:04 admitted it and processed its 319 items; none refused, nothing needing a person |
+| First cycle | done at 11:17:45 with 581 requests in all; the second cycle started right after |
+
+**27 minutes without a request after the first cycle (once).** The check between cycles ran as a full audit (10:50 to
+11:17) instead of an incremental one. The check state left by `in4` covered 33 tables under `scientific/`, `work/` and
+`review/`, which the correction of section 3 no longer reads; this makes the saved state not fit, which the check answers with
+a full audit. The audit passed and wrote a new verified point without those tables. The duration of the next check is still
+to be observed.
 
 During the wave:
 
