@@ -139,6 +139,27 @@ a full audit. The audit passed and wrote a new verified point without those tabl
 33 seconds (unit published 12:18:23, `cycle 2 done` 12:18:56). The second cycle made 791 requests (1,372 in all, 1,007 of
 them item requests).
 
+### Found during the wave: the allocation does not know the scientific source holds
+
+Two outlets are under a standing scientific hold of every document (CPD-0048, `config/monitoring/source_holds.json`):
+`cr_la_nacion` (SH-2026-12-04-2) and `co_el_nuevo_siglo` (SH-2026-12-04-1). Processed documents of theirs count 0 BODY words.
+`cr_la_nacion` is the only newspaper of Costa Rica in the plan, so Costa Rica is missing from the stock and stays the country
+furthest behind however much is fetched. On Friday about 17:15, `cr_la_nacion` had received 590 of the wave's 4,337 item
+requests, the most of any newspaper.
+
+- Bounded by the daily limit of the outlet (720 item requests in any 24 hours); publisher protection is not affected.
+- The material is preserved and can be processed when the hold is decided.
+- Not changed: code and processing scope are frozen during the wave. **To be corrected before any permanent operation.**
+- The rise of `HELD_SCIENTIFIC` in the wave (632 documents until about 16:50) is exactly these two holds (checked read-only
+  by Session_E). Session_E also noted 33 documents without any readable date statement, mostly `hn_el_heraldo` and
+  `pa_metro_libre`; to be looked at after the disarm.
+
+### State on Friday afternoon
+
+Six cycles done by 16:23 with 4,536 requests (3,809 item requests), no error, no hold of the controller, no restart; all six
+units admitted by processing, no backlog. Stock of 16:50: 3,075,214 BODY words of 2026-Q4, against 2,023,473 before the
+start. Mexico 9,008 → 118,723, Nicaragua 22,847 → 124,972; every country in the stock has at least 114,847.
+
 During the wave:
 
 1. The machine must be on and the user logged in until the finalisation, expected Monday 2026-12-14 around midday.
