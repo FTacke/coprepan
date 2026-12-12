@@ -164,6 +164,27 @@ no backlog, operations unaffected (`needs_a_person` is true for this one documen
 out-of-range statement as a problem like an unreadable one, add a regression test, reprocess the document from its pack. Nothing
 is changed during the wave.
 
+### Found during the wave: the catch-up after an outage of the preservation target takes the item phase of the cycles
+
+The preservation target (the share) was not reachable from about 23:19 on Friday to about 07:40 on Saturday (local time). As
+designed, the packs were kept in the local spool (664 packs, 332 MB, nothing lost; 5,000 packs, 5 GB and 72 hours are the
+bounds before requests are held). Every cycle first preserves the oldest pending packs, at most 200 per hour (CPD-0035), and
+only then polls and fetches. That step took about 40 minutes of the cycle with the share this slow, and the item phase
+(`items_end`, fixed from the start of the cycle) was over when it was reached:
+
+| Cycle | Started (UTC) | Requests | Item requests |
+|---|---|---|---|
+| 22 | 06:39 | 791 | 712 |
+| 23 | 08:00 | 114 (channel polls only) | 0 |
+
+In cycle 23, 185 new articles were queued and none was requested; 23,130 backlog and 9,080 clarification candidates were
+queued: the supply is not exhausted. The units of six runs waited for their packs and were published later; the 24-hour window
+used 17,084 of 20,000 requests and no outlet limit was near (the highest: one outlet at 697 of 720 item requests). Expected: a
+few cycles with few or no item requests until the spool is drained, then the normal pace (checked on the same day).
+Not changed: the order of the steps is frozen with the code. **To be corrected before any permanent operation:** the
+catch-up must not take the time of the item phase (run it after the items, or count `items_end` from its end), and new articles
+must never wait for it, which the brief of this wave demands.
+
 ### State on Friday afternoon
 
 Six cycles done by 16:23 with 4,536 requests (3,809 item requests), no error, no hold of the controller, no restart; all six
