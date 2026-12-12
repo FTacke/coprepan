@@ -154,6 +154,16 @@ requests, the most of any newspaper.
   by Session_E). Session_E also noted 33 documents without any readable date statement, mostly `hn_el_heraldo` and
   `pa_metro_libre`; to be looked at after the disarm.
 
+### Found during the wave: one document processing cannot read (Session_E's scope)
+
+On Saturday 2026-12-12 at 08:35Z scientific processing escalated one document (`pe_elperuano`, run
+`acq1-20261212T063927175702Z-6d9a9ec30917`, "rige-feriado-en-las-obras") after three failures with `OverflowError: date value
+out of range`. The page states its modification time as `0001-01-01T00:00:00-05:00`, a CMS placeholder; the date reading raises
+instead of recording an unreadable statement. Its publication date (2026-10-20) is fine. One document only; no unit was refused,
+no backlog, operations unaffected (`needs_a_person` is true for this one document). Fix after the disarm: record an
+out-of-range statement as a problem like an unreadable one, add a regression test, reprocess the document from its pack. Nothing
+is changed during the wave.
+
 ### State on Friday afternoon
 
 Six cycles done by 16:23 with 4,536 requests (3,809 item requests), no error, no hold of the controller, no restart; all six
