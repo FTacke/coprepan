@@ -40,6 +40,13 @@ from the typed bundle of 2026-12-10 (not the final stock) was measured: [result 
 per-document files or row groups 2.5–183× larger; cluster-pure intake 3.75× more segments than staging; stand-off layer revision 6–11 % of the tokens segment; queries 11–75× faster than JSONL.
 Not run: CO.RA.PAN's CLI and vectors, compaction, layer-object comparison. Scratch data (about 1.3 GB panel, about 0.4 GB outputs) remain in the session scratchpad, outside git.
 
+### 3b. CSD CLI on the press panel (handover 3, engine commit `8430e5a5f`)
+
+[Result 2](../crosscorpus/PANEL_QUALIFICATION_RESULT_2_CSD_CLI_2026-12-14.md): 1,492-document release 1 and a delta release 2 (+374, −1) through CO.RA.PAN's prototype with a press
+adapter of mine (scratch): byte-equivalence `all_equal` for release 1 (before and after compaction) and release 2 (delta + withdrawal + compaction); delta intake 3.0 s reading only the delta
+(8,946 parts carried unread); compaction 96 → 90 segments; **catalogues + memo are about 77 % of the live segment data** (new finding E, proposal: Parquet catalogue, optional memo).
+Status of this part: `PARTIAL` (panel of the 2026-12-10 bundle, no layer-object adapter, no retire/package run). The engine stays CO.RA.PAN's; nothing of it is adopted here.
+
 ## 4. Documents
 
 - [handover 1 to CO.RA.PAN](../crosscorpus/HANDOFF_TO_CORAPAN_SCIENTIFIC_DATASET_PRESS_REQUIREMENTS_2026-12-14.md)
