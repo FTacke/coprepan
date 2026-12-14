@@ -1,0 +1,232 @@
+"""Freezing a binding (contract sections 7 and 8) -- CO.PRE.PAN's implementation.
+
+``freeze`` validates a complete binding fail-closed and writes ``releases/<state_id>/``: ``CSD_RELEASE.json``, ``SEGMENTS.parquet``,
+``PARTS.parquet``, ``DOCUMENTS.parquet`` and (proposed extension, ``corpus_scoped`` tables) ``GROUPS.parquet``.
+
+Two kinds (section 2): ``release`` (publishable; a ``PROVISIONAL`` layer is refused) and ``working_state`` (development and
+qualification states). **CO.PRE.PAN has no frozen scientific release and no decision to make one: this module is called with
+``working_state`` only in this run.** A ``release`` freeze additionally needs a decision reference, so that it cannot be made by
+accident.
+
+``binding_of`` reads a frozen state's binding back (for a delta: every document not changed keeps exactly its parts).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from typing import Any, Iterable, Mapping, Sequence
+
+from .identity import canonical, sha256_bytes, sha256_file
+from .spec import CorpusSpec
+from .store import CONTRACT_REVISION, FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
+
+KINDS = ("release", "working_state")
+
+
+class FreezeRefused(ValueError):
+    pass
+
+
+def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> str:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    tmp = path.with_suffix(".parquet.tmp")
+    pq.write_table(pa.table(columns, schema=schema), tmp, compression="zstd", compression_level=9)
+    os.replace(tmp, path)
+    os.chmod(path, 0o444)
+    return sha256_file(path)
+
+
+def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, documents: Sequence[str], cluster_of: Mapping[str, str],
+           binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
+           previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
+           decision: str | None = None) -> dict[str, Any]:
+    import pyarrow as pa
+
+    started = time.perf_counter()
+    if kind not in KINDS:
+        raise FreezeRefused(f"kind {kind!r}")
+    if kind == "release" and not decision:
+        raise FreezeRefused("a release is frozen only under a recorded release decision")
+    target = store.release_dir(state_id)
+    if target.exists() or state_id in store.states():
+        raise FreezeRefused(f"{state_id} is already frozen in this store (section 7)")
+    if previous is not None and previous not in store.states():
+        raise FreezeRefused(f"previous state {previous} is not frozen in this store")
+    if len(set(documents)) != len(documents):
+        raise FreezeRefused("a document is listed twice")
+    groups = {t: list(v) for t, v in (groups or {}).items()}
+    members = set(documents)
+    tables = {t.name: t for t in spec.tables}
+    problems: list[str] = []
+
+    # bound parts, their current locations and catalogue entries
+    by_segment: dict[str, list[tuple[str, str, str, str]]] = {}
+    for (table, layer, key), pid in binding.items():
+        if table not in tables or layer not in tables[table].layers:
+            problems.append(f"binding names {table}/{layer}, which the spec does not have")
+            continue
+        if tables[table].kind == "corpus_scoped":
+            if key not in groups.get(table, ()):
+                problems.append(f"{table}/{layer}: group {key} is bound but not listed")
+        elif key not in members:
+            problems.append(f"{table}/{layer}: {key} is bound but not a member")
+        try:
+            seg, _start, _rows = store.current_location(pid)
+        except StoreError as error:
+            problems.append(str(error))
+            continue
+        by_segment.setdefault(seg, []).append((table, layer, key, pid))
+    if problems:
+        raise FreezeRefused("; ".join(problems[:10]))
+    entry: dict[str, dict[str, Any]] = {}
+    seg_parts_count: dict[str, int] = {}
+    for seg in by_segment:
+        parts = store.catalogue_parts(seg)
+        seg_parts_count[seg] = len(parts)
+        wanted = {pid for _t, _l, _k, pid in by_segment[seg]}
+        for p in parts:
+            if p["part_id"] in wanted:
+                entry[p["part_id"]] = p
+    # section 8 validation
+    dtable = spec.documents_table
+    for doc in documents:
+        if (dtable, spec.table(dtable).base, doc) not in binding:
+            problems.append(f"{doc}: member without its documents base part")
+    for (table, layer, key), pid in binding.items():
+        t, lspec, e = tables[table], spec.layers[layer], entry[pid]
+        if e["document_id"] != key:
+            problems.append(f"{pid}: catalogued for {e['document_id']}, bound for {key}")
+        if layer != t.base:                                                         # rule 2
+            base = binding.get((table, t.base, key))
+            if e.get("anchor") != base:
+                problems.append(f"{table}/{layer}/{key}: anchors on {e.get('anchor')}, the bound base part is {base}")
+        for other in lspec.on_document_layers:                                     # rule 3
+            if e["binds"].get(f"on:{other}") != binding.get((dtable, other, key)):
+                problems.append(f"{table}/{layer}/{key}: computed on another {other} reading than the one bound")
+        if kind == "release" and e["binds"].get("status") == "PROVISIONAL":        # rule 6
+            problems.append(f"{table}/{layer}/{key}: PROVISIONAL layer in a release")
+    pins_seen: dict[tuple[str, str], set[str]] = {}
+    for (table, layer, key), pid in binding.items():                                # rule 4
+        if tables[table].kind == "corpus_scoped":
+            continue
+        for pin in spec.layers[layer].pins:
+            pins_seen.setdefault((key, pin), set()).add(canonical(entry[pid]["binds"].get(pin)))
+    for (key, pin), values in pins_seen.items():
+        if len(values) > 1:
+            problems.append(f"{key}: pin {pin} has {len(values)} values across its parts")
+    # rule 1 (a (table, layer, document) bound twice) and rule 5 (two versions of a layer for one document) cannot occur in a
+    # mapping keyed by (table, layer, document); a binding assembled from lists is checked by ``assemble``.
+    if problems:
+        raise FreezeRefused(f"{len(problems)} problem(s): " + "; ".join(problems[:10]))
+
+    # binding files
+    target.mkdir(parents=True)
+    seg_rows, part_rows = [], {"table": [], "layer": [], "segment": [], "document_id": [], "part_id": []}
+    layer_versions: dict[str, set[str]] = {}
+    for seg, bound in sorted(by_segment.items()):
+        mode = "ALL" if len(bound) == seg_parts_count[seg] else "PARTIAL"
+        groups_v: dict[tuple[str, str], list[int]] = {}
+        for table, layer, key, pid in bound:
+            e = entry[pid]
+            k = (str(e["binds"]["layer_version"]), e["binds"]["status"])
+            g = groups_v.setdefault(k, [0, 0])
+            g[0] += 1
+            g[1] += int(e["rows"])
+            layer_versions.setdefault(layer, set()).add(k[0])
+            if mode == "PARTIAL":
+                for name, value in zip(part_rows, (table, layer, seg, key, pid)):
+                    part_rows[name].append(value)
+        for (version, status), (n, rows) in sorted(groups_v.items()):
+            seg_rows.append({"table": bound[0][0], "layer": bound[0][1], "segment": seg, "mode": mode, "parts": n, "rows": rows,
+                             "layer_version": version, "status": status})
+    s = pa.string()
+    files = {}
+    files["SEGMENTS.parquet"] = _write_parquet(target / "SEGMENTS.parquet", {k: [r[k] for r in seg_rows] for k in (
+        "table", "layer", "segment", "mode", "parts", "rows", "layer_version", "status")}, pa.schema([
+            ("table", s), ("layer", s), ("segment", s), ("mode", s), ("parts", pa.int64()), ("rows", pa.int64()),
+            ("layer_version", s), ("status", s)]))
+    files["PARTS.parquet"] = _write_parquet(target / "PARTS.parquet", part_rows, pa.schema(
+        [("table", s), ("layer", s), ("segment", s), ("document_id", s), ("part_id", s)]))
+    files["DOCUMENTS.parquet"] = _write_parquet(target / "DOCUMENTS.parquet", {
+        "document_id": list(documents), "doc_order": list(range(len(documents))), "cluster": [cluster_of[d] for d in documents]},
+        pa.schema([("document_id", s), ("doc_order", pa.int64()), ("cluster", s)]))
+    if groups:
+        flat = [(t, g) for t, keys in sorted(groups.items()) for g in keys]
+        files["GROUPS.parquet"] = _write_parquet(target / "GROUPS.parquet", {"table": [t for t, _g in flat], "group_key": [g for _t, g in flat]},
+                                                 pa.schema([("table", s), ("group_key", s)]))
+    types = store.types()
+    bound_tables = sorted({t for t, _l, _k in binding})
+    bound_types = {t: {c: types.get(t, {}).get(c) for c in tables[t].columns()} for t in bound_tables}
+    head = store.registry_head()
+    manifest = {
+        "format": FORMAT, "contract_revision": CONTRACT_REVISION, "implementation": IMPLEMENTATION, "corpus": spec.corpus,
+        "release_id": state_id, "freeze_kind": kind, "decision": decision, "previous_release": previous,
+        "corpus_spec": {"name": spec.name, "sha256": spec.sha256()},
+        "types_sha256": sha256_bytes(canonical(bound_types).encode("utf-8")), "types": bound_types,
+        "registry_head": head, "membership_sha256": sha256_bytes(canonical(list(documents)).encode("utf-8")),
+        "documents": len(documents), "groups": {t: len(v) for t, v in groups.items()},
+        "tables": {t: {"kind": tables[t].kind, "base": tables[t].base, "doc_column": tables[t].doc_column,
+                       "anchor": list(tables[t].anchor) if tables[t].anchor else ["document_id", "row_ix"],
+                       "group_column": tables[t].group_column, "columns": tables[t].columns(),
+                       "layers": {l: tables[t].layer_columns(l) for l in tables[t].layers}} for t in bound_tables},
+        "layers": {l: {"versions": sorted(v), "status": spec.layers[l].status, "pins": list(spec.layers[l].pins),
+                       "on_document_layers": list(spec.layers[l].on_document_layers), "inputs": list(spec.layers[l].inputs),
+                       "scope": spec.layers[l].scope} for l, v in sorted(layer_versions.items())},
+        "binding_files": files, "provenance": dict(provenance or {}), "readings": dict(readings or {}),
+        "statistics": {"parts": len(binding), "segments": len(by_segment), "rows": sum(int(entry[p]["rows"]) for p in binding.values()),
+                       "segments_partial": sum(1 for r in seg_rows if r["mode"] == "PARTIAL")},
+        "frozen_utc": utc_now(), "seconds": round(time.perf_counter() - started, 3)}
+    sha = write_json_once(target / "CSD_RELEASE.json", manifest)
+    os.chmod(target / "CSD_RELEASE.json", 0o444)
+    store.append_registry({"event": "RELEASE", "release_id": state_id, "freeze_kind": kind, "manifest_sha256": sha,
+                           "registry_head": head, "membership_sha256": manifest["membership_sha256"]})
+    return {**manifest, "manifest_sha256": sha}
+
+
+def manifest(store: Store, state_id: str) -> dict[str, Any]:
+    return json.loads((store.release_dir(state_id) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+
+
+def binding_of(store: Store, state_id: str) -> tuple[list[str], dict[str, str], dict[tuple[str, str, str], str], dict[str, list[str]]]:
+    """(documents in order, cluster per document, binding, groups) of a frozen state, read from its binding files."""
+    import pyarrow.parquet as pq
+
+    d = store.release_dir(state_id)
+    man = manifest(store, state_id)
+    for name, sha in man["binding_files"].items():
+        if sha256_file(d / name) != sha:
+            raise StoreError(f"{state_id}: {name} does not match its manifest")
+    docs = pq.read_table(d / "DOCUMENTS.parquet").to_pylist()
+    documents = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]
+    cluster_of = {r["document_id"]: r["cluster"] for r in docs}
+    partial: dict[str, set[str]] = {}
+    for r in pq.read_table(d / "PARTS.parquet").to_pylist():
+        partial.setdefault(r["segment"], set()).add(r["part_id"])
+    binding: dict[tuple[str, str, str], str] = {}
+    for s in pq.read_table(d / "SEGMENTS.parquet").to_pylist():
+        for p in store.catalogue_parts(s["segment"]):
+            if s["mode"] == "ALL" or p["part_id"] in partial.get(s["segment"], ()):
+                if str(p["binds"]["layer_version"]) == s["layer_version"] and p["binds"]["status"] == s["status"]:
+                    binding[(s["table"], s["layer"], p["document_id"])] = p["part_id"]
+    groups: dict[str, list[str]] = {}
+    if (d / "GROUPS.parquet").exists():
+        for r in pq.read_table(d / "GROUPS.parquet").to_pylist():
+            groups.setdefault(r["table"], []).append(r["group_key"])
+    return documents, cluster_of, binding, groups
+
+
+def assemble(pairs: Iterable[tuple[tuple[str, str, str], str]]) -> dict[tuple[str, str, str], str]:
+    """A binding from (key, part id) pairs, refusing a key bound twice (rule 1)."""
+    out: dict[tuple[str, str, str], str] = {}
+    for key, pid in pairs:
+        if key in out and out[key] != pid:
+            raise FreezeRefused(f"{key} bound twice ({out[key]}, {pid})")
+        out[key] = pid
+    return out
+
+
+__all__ = ["freeze", "manifest", "binding_of", "assemble", "FreezeRefused", "KINDS"]

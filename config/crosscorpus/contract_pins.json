@@ -17,6 +17,19 @@
       "local_implementation": "src/coprepan/release_contract.py",
       "local_adoption": "CPD-0047"
     },
+    "crosscorpus-scientific-dataset/v1": {
+      "status": "DRAFT",
+      "canonical_home": "corapan",
+      "path": "contracts/crosscorpus-scientific-dataset-v1",
+      "bundle_sha256": "e922c882f8efe0ce9eca4af228520a456ea0e1e57d1ff57fe2488bab4ae90c0b",
+      "revision": 2,
+      "taken_from_commit": "11d6b4dd5a6a86ef6dd5bebfcaf380d338e95dbe",
+      "previous_revisions": [],
+      "files": 2,
+      "local_implementation": "src/coprepan/csd/",
+      "local_adoption": null,
+      "note": "Vendored verbatim for development on branch arch/crosscorpus-dataset (CSD phase II, 2026-12-14). NOT taken over and NOT adopted: no decision in either repository; the implementation is not active. Checked by tests/test_csd_vectors.py."
+    },
     "crosscorpus-storage/v1": {
       "status": "IN_FORCE",
       "canonical_home": "corapan",

@@ -107,3 +107,6 @@ test_section_map_2.py        # CPD-0058: section-map/2 differs from section-map/
 test_m2_declared_check.py    # CPD-0058: the second reading of declared types, genre and section candidates agrees with publisher-metadata/1 or reports the difference
 test_m2_reuse_qualification.py # CPD-0058: second metadata control and reuse classes (wave population, salted M2 order and caps, blind packet with candidates, declared-difference causes, pair classes, references, control, acceptance and reuse precision)
 test_scientific_processing_schedule.py # CPD-0057: the operating schedule (a tick's record and escalation, an intake under way comes first, nothing scheduled while inactive)
+# Scientific dataset crosscorpus-scientific-dataset/v1 (draft revision 2, NOT adopted): CO.PRE.PAN's own implementation, src/coprepan/csd/
+test_csd_vectors.py          # every conformance vector reproduced by our own identities; the vendored bundle is the pinned one (standard library only)
+test_csd_store.py            # intake, freeze, reader, delta, compaction, retirement, verification, registry rotation, minimised package (skipped without the CANDIDATE pins pyarrow/duckdb)

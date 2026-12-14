@@ -1,0 +1,177 @@
+{
+ "bound_part_id": [
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "text/1",
+    "status": "PRODUCTION"
+   },
+   "content_digest": "dd9c07f65dde11384ef8e34bbbf7a3e8a479b9951148513000527a56ced94834",
+   "part_id": "5d91eb4af5a698a7a49d495e4b99b83017a1fbc2"
+  },
+  {
+   "anchor": "5d91eb4af5a698a7a49d495e4b99b83017a1fbc2",
+   "binds": {
+    "layer_version": "ud/1",
+    "status": "PRODUCTION"
+   },
+   "content_digest": "ac87b3c6be75ceeb2a334b8d872c1f91b9f07a29b1d1310252acbfcb2b5fbd27",
+   "part_id": "9e9c1c9bc067bb57afd6a9738fe09d0ef7c454b8"
+  },
+  {
+   "anchor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "binds": {
+    "export_id": "exp-1",
+    "layer_version": "corapan-core-v3-membership-content-gate/v1",
+    "on:core_v3": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "ACCEPTED_WITH_LIMITATION"
+   },
+   "content_digest": "88ba73892f888c890ed549c256f4861f52084c22094922f4cd5e1137578dc1fa",
+   "part_id": "c01528aca28f8d36fdc0637f80d8db5fa5cbe519"
+  }
+ ],
+ "canonical": [
+  {
+   "canonical": "{\"a\":[true,null,1.5],\"b\":1}",
+   "value": {
+    "a": [
+     true,
+     null,
+     1.5
+    ],
+    "b": 1
+   }
+  },
+  {
+   "canonical": "{\"n\":0,\"text\":\"señal — «niño» 𝄞\"}",
+   "value": {
+    "n": 0,
+    "text": "señal — «niño» 𝄞"
+   }
+  },
+  {
+   "canonical": "[0.1,1e-07,1e+21,123456789012345678,-2.5]",
+   "value": [
+    0.1,
+    1e-07,
+    1e+21,
+    123456789012345678,
+    -2.5
+   ]
+  },
+  {
+   "canonical": "{\"empty\":\"\",\"nested\":{\"y\":{},\"z\":[]}}",
+   "value": {
+    "empty": "",
+    "nested": {
+     "y": {},
+     "z": []
+    }
+   }
+  },
+  {
+   "canonical": "\"\\u0000\\u001f\\\"\\\\/\"",
+   "value": "\u0000\u001f\"\\/"
+  }
+ ],
+ "contract": "crosscorpus-scientific-dataset/v1",
+ "part_digest": [
+  {
+   "columns": [
+    "form",
+    "token_id"
+   ],
+   "content_digest": "dd9c07f65dde11384ef8e34bbbf7a3e8a479b9951148513000527a56ced94834",
+   "document_id": "d001",
+   "layer": "text",
+   "rows": [
+    {
+     "form": "Hola",
+     "token_id": "d001:TOKEN:0"
+    },
+    {
+     "form": "señor",
+     "token_id": "d001:TOKEN:1"
+    }
+   ]
+  },
+  {
+   "columns": [
+    "upos",
+    "feats",
+    "token_id"
+   ],
+   "content_digest": "ac87b3c6be75ceeb2a334b8d872c1f91b9f07a29b1d1310252acbfcb2b5fbd27",
+   "document_id": "d001",
+   "layer": "pos",
+   "rows": [
+    {
+     "feats": null,
+     "token_id": "d001:TOKEN:0",
+     "upos": "INTJ"
+    },
+    {
+     "feats": {
+      "Gender": "Masc",
+      "Number": "Sing"
+     },
+     "token_id": "d001:TOKEN:1",
+     "upos": "NOUN"
+    }
+   ]
+  },
+  {
+   "columns": [
+    "form",
+    "token_id"
+   ],
+   "content_digest": "fae7a42ac59e2f8fe870e74ccd0324740d23536e13cb2424f4b33c6e9dce5a5e",
+   "document_id": "d002",
+   "layer": "text",
+   "rows": [
+    {
+     "form": "Hola",
+     "token_id": "d001:TOKEN:0"
+    },
+    {
+     "form": "señor",
+     "token_id": "d001:TOKEN:1"
+    }
+   ]
+  },
+  {
+   "columns": [
+    "core",
+    "core_reason"
+   ],
+   "content_digest": "88ba73892f888c890ed549c256f4861f52084c22094922f4cd5e1137578dc1fa",
+   "document_id": "rec-7",
+   "layer": "core_v3",
+   "rows": [
+    {
+     "core": true,
+     "core_reason": null
+    },
+    {
+     "core": false,
+     "core_reason": "PROFI_EXCLUDED"
+    },
+    {
+     "core": null,
+     "core_reason": "NA"
+    }
+   ]
+  },
+  {
+   "columns": [
+    "communicative_distance"
+   ],
+   "content_digest": "19fd31cd8bda9b600919825f069e62b107bdf97e9d326e231ddbca3294f5c61a",
+   "document_id": "rec-7",
+   "layer": "cd",
+   "rows": []
+  }
+ ],
+ "revision": 0,
+ "status": "DRAFT"
+}

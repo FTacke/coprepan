@@ -1,0 +1,155 @@
+"""Reader of a frozen state (contract section 9): DuckDB SQL over the state's segments, as its binding files state them.
+
+Per table ``T`` of the state:
+
+* ``layer_T__<layer>`` -- each layer on its own (stand-off form), ``part_id`` dropped;
+* ``T``                -- the consumer table: the base layer joined (LEFT) with every stand-off layer on ``document_id`` + its
+                          anchor (``row_ix``, or the table's natural key), the source's document column re-added, plus
+                          ``_csd_document_id``, ``_csd_row_ix`` and ``_csd_doc_order`` (order rows by the last two to get the
+                          contract's order; the view itself does not sort, so an aggregate never pays for a sort);
+* ``T_docs(ids)``      -- the same as a table macro restricted to a list of documents BEFORE the joins (document-first filter);
+* ``csd_segments``, ``csd_parts``, ``csd_documents`` (and ``csd_groups``) -- the binding.
+
+Nothing is materialised. An ``ALL`` segment is read whole; a ``PARTIAL`` segment only for its listed parts. A segment that has been
+retired is read from its parts' current locations (same part ids, same rows); a part without one fails closed. JSON columns are
+JSON text (``csd_type=json`` in the field metadata); :func:`decode_rows` turns them back into values.
+
+The SQL is plain text: :func:`view_sql` with ``root_placeholder`` gives the statements for R's ``duckdb`` package unchanged.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from .identity import sha256_file
+from .store import Store, StoreError
+
+
+def _q(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _lit(value: str) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None) -> list[str]:
+    import pyarrow.parquet as pq
+
+    d = store.release_dir(state_id)
+    man = json.loads((d / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+    for name, sha in man["binding_files"].items():
+        if sha256_file(d / name) != sha:
+            raise StoreError(f"{state_id}: {name} does not match its manifest")
+
+    def path(p: Path) -> str:
+        text = p.as_posix()
+        if root_placeholder:
+            text = text.replace(store.root.as_posix(), root_placeholder)
+        return _lit(text)
+
+    sql = [f"CREATE OR REPLACE TABLE csd_{n.lower()} AS SELECT * FROM read_parquet({path(d / f'{n}.parquet')})"
+           for n in ("SEGMENTS", "PARTS", "DOCUMENTS")]
+    if (d / "GROUPS.parquet").exists():
+        sql.append(f"CREATE OR REPLACE TABLE csd_groups AS SELECT * FROM read_parquet({path(d / 'GROUPS.parquet')})")
+    files: dict[tuple[str, str], dict[str, list[str]]] = {}
+    relocated: list[tuple[str, str, str]] = []
+    partial: dict[str, set[str]] | None = None
+    for s in pq.read_table(d / "SEGMENTS.parquet").to_pylist():
+        entry = files.setdefault((s["table"], s["layer"]), {"ALL": [], "PARTIAL": [], "RELOCATED": []})
+        if store.available(s["segment"]):
+            if s["segment"] not in entry[s["mode"]]:
+                entry[s["mode"]].append(s["segment"])
+            continue
+        if partial is None:
+            partial = {}
+            for r in pq.read_table(d / "PARTS.parquet").to_pylist():
+                partial.setdefault(r["segment"], set()).add(r["part_id"])
+        for p in store.catalogue_parts(s["segment"]):
+            if s["mode"] == "ALL" or p["part_id"] in partial.get(s["segment"], ()):
+                current, _start, _rows = store.current_location(p["part_id"])          # fail closed
+                relocated.append((s["table"], s["layer"], p["part_id"]))
+                if current not in entry["RELOCATED"]:
+                    entry["RELOCATED"].append(current)
+    if relocated:
+        values = ", ".join(f"({_lit(t)}, {_lit(l)}, {_lit(p)})" for t, l, p in sorted(set(relocated)))
+        sql.append(f"CREATE OR REPLACE TABLE csd_relocated AS SELECT * FROM (VALUES {values}) v(\"table\", layer, part_id)")
+
+    def layer_select(table: str, layer: str, flt: str) -> str:
+        f = files[(table, layer)]
+        out = []
+        for mode, cond in (("ALL", ""), ("PARTIAL", "csd_parts"), ("RELOCATED", "csd_relocated")):
+            if not f[mode]:
+                continue
+            src = f"read_parquet([{', '.join(path(store.object_path(x)) for x in f[mode])}], union_by_name=true)"
+            where = []
+            if cond:
+                where.append(f"part_id IN (SELECT part_id FROM {cond} WHERE \"table\"={_lit(table)} AND layer={_lit(layer)})")
+            if flt:
+                where.append(flt)
+            out.append(f"SELECT * EXCLUDE (part_id) FROM {src}" + (f" WHERE {' AND '.join(where)}" if where else ""))
+        return " UNION ALL BY NAME ".join(out)
+
+    for table, info in man["tables"].items():
+        layers = [l for l in info["layers"] if (table, l) in files]
+        if info["base"] not in layers:
+            continue
+        natural = info["anchor"] != ["document_id", "row_ix"]
+        anchor = info["anchor"] if natural else ["row_ix"]
+        scoped = info["kind"] == "corpus_scoped"
+        for layer in layers:
+            sql.append(f"CREATE OR REPLACE VIEW {_q(f'layer_{table}__{layer}')} AS {layer_select(table, layer, '')}")
+
+        def consumer(flt: str) -> str:
+            base_cols = info["layers"][info["base"]]
+            cols = []
+            if info["doc_column"] not in base_cols:
+                cols.append(f"b.document_id AS {_q(info['doc_column'])}")
+            cols += [f"b.{_q(c)}" for c in base_cols]
+            joins = [f"({layer_select(table, info['base'], flt)}) AS b"]
+            for i, layer in enumerate(l for l in layers if l != info["base"]):
+                alias = f"l{i}"
+                on = " AND ".join(f"{alias}.{_q(c)} = b.{_q(c)}" for c in ["document_id"] + anchor)
+                joins.append(f"LEFT JOIN ({layer_select(table, layer, flt)}) AS {alias} ON {on}")
+                cols += [f"{alias}.{_q(c)}" for c in info["layers"][layer] if c not in anchor]
+            order = "-1" if scoped else "d.doc_order"
+            if not scoped:
+                joins.insert(1, "JOIN csd_documents AS d ON d.document_id = b.document_id")
+            return (f"SELECT {', '.join(cols)}, b.document_id AS _csd_document_id, b.row_ix AS _csd_row_ix, "
+                    f"{order} AS _csd_doc_order FROM {' '.join(joins)}")
+
+        sql.append(f"CREATE OR REPLACE VIEW {_q(table)} AS {consumer('')}")
+        sql.append(f"CREATE OR REPLACE MACRO {_q(table + '_docs')}(ids) AS TABLE {consumer('document_id IN (SELECT unnest(ids))')}")
+    return sql
+
+
+def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None):
+    import duckdb
+
+    store = Store(store_root)
+    con = con or duckdb.connect()
+    if threads:
+        con.execute(f"SET threads={int(threads)}")
+    if memory_limit:
+        con.execute(f"SET memory_limit={_lit(memory_limit)}")
+    for stmt in view_sql(store, state_id):
+        con.execute(stmt)
+    return con
+
+
+def decode_rows(rows: Sequence[Mapping[str, Any]], types: Mapping[str, str | None]) -> list[dict[str, Any]]:
+    """JSON-typed columns back to values (everything else is already its value)."""
+    js = [c for c, t in types.items() if t in ("json", None)]
+    out = []
+    for r in rows:
+        r = dict(r)
+        for c in js:
+            if c in r and r[c] is not None:
+                r[c] = json.loads(r[c])
+        out.append(r)
+    return out
+
+
+__all__ = ["view_sql", "connect", "decode_rows"]

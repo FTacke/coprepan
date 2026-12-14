@@ -1,0 +1,414 @@
+"""The scientific dataset store (contract sections 5, 6, 6.1, 6.2) -- CO.PRE.PAN's implementation.
+
+Layout below the store root (the same paths as the CO.RA.PAN prototype, so one reader serves both)::
+
+    STORE.json                              format, creation, implementation
+    TYPES.json                              {table: {column: logical type}} -- section 4
+    objects/<aa>/<sha256>.parquet           segments: rows of many parts of ONE (table, layer); write-once, read-only
+    segments/<sha256>.json                  catalogue header (section 6.2 form): segment-level fields, hoisted binds
+    segments/<sha256>.parts.parquet         catalogue parts table: part_id, document_id, content_digest, rows, row_start, anchor,
+                                            binds (the non-hoisted rest, canonical JSON), cluster
+    REGISTRY.jsonl                          append-only, hash-chained events; sealed epochs under registry/epoch-<n>.jsonl
+    INTAKES.jsonl                           one receipt per intake
+    EVIDENCE.jsonl                          verification evidence per (copy, object): reused while size and mtime are unchanged
+    releases/<state_id>/                    frozen states (release or working_state)
+    retired/<aa>/<sha256>.parquet           segment objects out of service (moved by a recorded decision, never deleted)
+
+Nothing in this module deletes a file. A segment object is never rewritten; a catalogue is never changed after it is written.
+"""
+
+from __future__ import annotations
+
+import datetime as _dt
+import json
+import os
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterable, Iterator, Mapping
+
+from .identity import canonical, sha256_bytes, sha256_file
+
+FORMAT = "crosscorpus-scientific-dataset/v1"
+CONTRACT_REVISION = 2
+IMPLEMENTATION = "coprepan-csd/0.1"
+CATALOGUE_FORM = "json-header+parquet-parts/1"
+
+
+class StoreError(RuntimeError):
+    pass
+
+
+def utc_now() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def write_json_once(path: Path, value: Any) -> str:
+    """Write a JSON file that must not exist yet; return the SHA-256 of its bytes."""
+    data = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "xb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    return sha256_bytes(data)
+
+
+def replace_json(path: Path, value: Any) -> str:
+    """A small mutable register (``TYPES.json``): written to a temporary file and moved into place."""
+    data = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+    return sha256_bytes(data)
+
+
+class Store:
+    def __init__(self, root: Path | str, *, create: bool = False):
+        self.root = Path(root)
+        meta = self.root / "STORE.json"
+        if not meta.exists():
+            if not create:
+                raise StoreError(f"{self.root}: no scientific dataset store")
+            self.root.mkdir(parents=True, exist_ok=True)
+            write_json_once(meta, {"format": FORMAT, "implementation": IMPLEMENTATION, "catalogue_form": CATALOGUE_FORM,
+                                   "created_utc": utc_now()})
+        info = json.loads(meta.read_text(encoding="utf-8"))
+        if info.get("format") != FORMAT:
+            raise StoreError(f"{self.root}: format {info.get('format')!r}, expected {FORMAT}")
+        self.info = info
+        self._segments: dict[str, dict[str, Any]] | None = None
+        self._locations: dict[str, list[tuple[int, str, int, int]]] | None = None
+        self._types: dict[str, dict[str, str | None]] | None = None
+
+    # --- writer lock ----------------------------------------------------------------------------------------------------------
+    @contextmanager
+    def writer(self, holder: str) -> Iterator[None]:
+        """One writer at a time: an exclusive lock file (never broken here; a stale lock is a human's decision)."""
+        lock = self.root / ".writer.lock"
+        try:
+            with open(lock, "x", encoding="utf-8") as handle:
+                handle.write(json.dumps({"holder": holder, "since": utc_now(), "pid": os.getpid()}))
+        except FileExistsError:
+            raise StoreError(f"{self.root}: another writer holds the store ({lock.read_text(encoding='utf-8')[:200]})") from None
+        try:
+            yield
+        finally:
+            os.replace(lock, self.root / ".writer.lock.released")
+
+    # --- types (section 4) ----------------------------------------------------------------------------------------------------
+    def types(self) -> dict[str, dict[str, str | None]]:
+        if self._types is None:
+            p = self.root / "TYPES.json"
+            self._types = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        return self._types
+
+    def register_types(self, declared: Mapping[str, Mapping[str, str | None]], *, source: str) -> list[str]:
+        """Register column types. A new column is registered; a column registered all-null (``None``) takes its first concrete
+        type; any other change is refused (explicit schema evolution: a new column or a new layer version). Returns what was new."""
+        from .types import TAGS
+
+        reg = json.loads(canonical(self.types()))
+        new, conflicts = [], []
+        for table, columns in declared.items():
+            have = reg.setdefault(table, {})
+            for column, tag in columns.items():
+                if tag is not None and tag not in TAGS:
+                    conflicts.append(f"{table}.{column}: unknown type {tag!r}")
+                    continue
+                old = have.get(column, "__absent__")
+                if old == "__absent__" or (old is None and tag is not None):
+                    have[column] = tag
+                    new.append(f"{table}.{column}={tag}")
+                elif tag is not None and tag != old:
+                    conflicts.append(f"{table}.{column}: registered {old}, declared {tag}")
+        if conflicts:
+            raise StoreError("type registry: explicit schema evolution required: " + "; ".join(conflicts[:10]))
+        if new:
+            replace_json(self.root / "TYPES.json", reg)
+            self.append_registry({"event": "TYPES", "source": source, "registered": new[:200], "count": len(new),
+                                  "types_sha256": sha256_bytes(canonical(reg).encode("utf-8"))})
+            self._types = reg
+        return new
+
+    # --- segments, catalogues, locations (sections 5, 6.1, 6.2) ---------------------------------------------------------------
+    def object_path(self, sha: str) -> Path:
+        return self.root / "objects" / sha[:2] / f"{sha}.parquet"
+
+    def retired_path(self, sha: str) -> Path:
+        return self.root / "retired" / sha[:2] / f"{sha}.parquet"
+
+    def segments(self) -> dict[str, dict[str, Any]]:
+        """Catalogue headers by segment id."""
+        if self._segments is None:
+            self._segments = {}
+            d = self.root / "segments"
+            if d.exists():
+                for p in d.glob("*.json"):
+                    header = json.loads(p.read_text(encoding="utf-8"))
+                    self._segments[header["segment"]] = header
+        return self._segments
+
+    def catalogue_parts(self, sha: str) -> list[dict[str, Any]]:
+        """The parts of one segment, binds restored (hoisted + rest)."""
+        import pyarrow.parquet as pq
+
+        header = self.segments()[sha]
+        path = self.root / "segments" / f"{sha}.parts.parquet"
+        if sha256_file(path) != header["parts_table"]["sha256"]:
+            raise StoreError(f"catalogue parts table of {sha} does not match its header")
+        common = header.get("binds_common") or {}
+        out = []
+        for row in pq.read_table(path).to_pylist():
+            row["binds"] = {**common, **json.loads(row["binds"])}
+            out.append(row)
+        return out
+
+    def available(self, sha: str) -> bool:
+        return self.object_path(sha).is_file()
+
+    def location_index(self) -> dict[str, list[tuple[int, str, int, int]]]:
+        """part_id -> [(seq, segment, row_start, rows)], every location (available or not), oldest first."""
+        if self._locations is None:
+            import pyarrow.parquet as pq
+
+            loc: dict[str, list[tuple[int, str, int, int]]] = {}
+            for header in sorted(self.segments().values(), key=lambda h: h["seq"]):
+                t = pq.read_table(self.root / "segments" / f"{header['segment']}.parts.parquet",
+                                  columns=["part_id", "row_start", "rows"])
+                for pid, start, rows in zip(t.column("part_id").to_pylist(), t.column("row_start").to_pylist(),
+                                            t.column("rows").to_pylist()):
+                    loc.setdefault(pid, []).append((header["seq"], header["segment"], start, rows))
+            self._locations = loc
+        return self._locations
+
+    def has_part(self, part_id: str) -> bool:
+        return part_id in self.location_index()
+
+    def current_location(self, part_id: str) -> tuple[str, int, int]:
+        """(segment, row_start, rows) of the newest AVAILABLE segment holding the part; fail closed when there is none."""
+        for seq, sha, start, rows in reversed(self.location_index().get(part_id, [])):
+            if self.available(sha):
+                return sha, start, rows
+        raise StoreError(f"part {part_id}: no available location")
+
+    def next_seq(self) -> int:
+        return max((h["seq"] for h in self.segments().values()), default=0) + 1
+
+    def add_segment(self, tmp_file: Path, *, table: str, layer: str, columns: list[str], parts: list[dict[str, Any]],
+                    intake: str, cluster: str, compacted_from: list[str] | None = None, row_groups: int | None = None
+                    ) -> dict[str, Any]:
+        """Register a written segment file: move it to its content address, write its catalogue, record the event."""
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        sha = sha256_file(tmp_file)
+        dest = self.object_path(sha)
+        if sha in self.segments():
+            os.replace(tmp_file, self.root / ".tmp" / f"duplicate-{sha}.parquet")     # never two catalogues for one object
+            raise StoreError(f"segment {sha} is already registered")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(tmp_file, dest)
+        os.chmod(dest, 0o444)
+        start = 0
+        for p in parts:
+            p["row_start"] = start
+            start += int(p["rows"])
+        keys = set.intersection(*(set(p["binds"]) for p in parts)) if parts else set()
+        common = {k: parts[0]["binds"][k] for k in sorted(keys)
+                  if all(canonical(p["binds"][k]) == canonical(parts[0]["binds"][k]) for p in parts)}
+        table_rows = {
+            "part_id": [p["part_id"] for p in parts], "document_id": [p["document_id"] for p in parts],
+            "content_digest": [p["content_digest"] for p in parts], "rows": [int(p["rows"]) for p in parts],
+            "row_start": [p["row_start"] for p in parts], "anchor": [p.get("anchor") for p in parts],
+            "binds": [canonical({k: v for k, v in p["binds"].items() if k not in common}) for p in parts],
+            "cluster": [p["cluster"] for p in parts]}
+        schema = pa.schema([("part_id", pa.string()), ("document_id", pa.string()), ("content_digest", pa.string()),
+                            ("rows", pa.int64()), ("row_start", pa.int64()), ("anchor", pa.string()), ("binds", pa.string()),
+                            ("cluster", pa.string())])
+        parts_path = self.root / "segments" / f"{sha}.parts.parquet"
+        parts_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_parts = self.root / ".tmp" / f"{sha}.parts.parquet"
+        pq.write_table(pa.table(table_rows, schema=schema), tmp_parts, compression="zstd", compression_level=9,
+                       use_dictionary=["document_id", "anchor", "binds", "cluster"])
+        os.replace(tmp_parts, parts_path)
+        os.chmod(parts_path, 0o444)
+        seq = self.next_seq()
+        header = {"segment": sha, "seq": seq, "table": table, "layer": layer, "columns": columns, "rows": start,
+                  "bytes": dest.stat().st_size, "cluster": cluster, "intake": intake, "written_utc": utc_now(),
+                  "parts_count": len(parts), "binds_common": common, "row_groups": row_groups,
+                  "parts_table": {"file": parts_path.name, "sha256": sha256_file(parts_path), "rows": len(parts)},
+                  **({"compacted_from": compacted_from} if compacted_from else {})}
+        write_json_once(self.root / "segments" / f"{sha}.json", header)
+        self.segments()[sha] = header
+        if self._locations is not None:
+            for p in parts:
+                self._locations.setdefault(p["part_id"], []).append((seq, sha, p["row_start"], int(p["rows"])))
+        self.append_registry({"event": "COMPACTED_SEGMENT" if compacted_from else "SEGMENT", "segment": sha, "seq": seq,
+                              "table": table, "layer": layer, "rows": start, "bytes": header["bytes"], "parts": len(parts),
+                              "cluster": cluster, "intake": intake, "catalogue_sha256": header["parts_table"]["sha256"],
+                              **({"compacted_from": compacted_from} if compacted_from else {})})
+        return header
+
+    def tmp_dir(self) -> Path:
+        d = self.root / ".tmp"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    # --- retirement (section 6.1) ---------------------------------------------------------------------------------------------
+    def retire(self, segments: Iterable[str], *, decision: str, actor: str) -> dict[str, Any]:
+        """Move segment objects out of service (``retired/``; never deleted) under a recorded decision -- refused unless every part
+        they hold has another available location outside the set."""
+        segments = list(dict.fromkeys(segments))
+        if not decision or not str(decision).strip():
+            raise StoreError("retirement needs a recorded decision reference")
+        out = set(segments)
+        for sha in segments:
+            if sha not in self.segments():
+                raise StoreError(f"{sha}: not a segment of this store")
+            if not self.available(sha):
+                raise StoreError(f"{sha}: not available (already retired?)")
+            missing = []
+            for p in self.catalogue_parts(sha):
+                if not any(s not in out and self.available(s) for _seq, s, _a, _b in self.location_index()[p["part_id"]]):
+                    missing.append(p["part_id"])
+            if missing:
+                raise StoreError(f"{sha}: {len(missing)} part(s) have no other available location, e.g. {missing[0]}; nothing retired")
+        for sha in segments:
+            dest = self.retired_path(sha)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(self.object_path(sha), dest)
+            self.append_registry({"event": "RETIRE", "segment": sha, "decision": decision, "actor": actor})
+        return {"retired": segments, "decision": decision}
+
+    # --- registry (section 6; rotation and head: CO.RA.PAN handover 4, point 2) -------------------------------------------------
+    def _registry_path(self) -> Path:
+        return self.root / "REGISTRY.jsonl"
+
+    def _last_line(self, path: Path) -> bytes | None:
+        if not path.exists() or not path.stat().st_size:
+            return None
+        with open(path, "rb") as handle:
+            size = path.stat().st_size
+            handle.seek(max(0, size - (1 << 20)))
+            lines = handle.read().splitlines()
+        return lines[-1] if lines else None
+
+    def _epoch(self) -> int:
+        d = self.root / "registry"
+        return len(list(d.glob("epoch-*.jsonl"))) if d.exists() else 0
+
+    def append_registry(self, event: Mapping[str, Any]) -> str:
+        path = self._registry_path()
+        last = self._last_line(path)
+        if last is None and self._epoch():
+            sealed = self.root / "registry" / f"epoch-{self._epoch():04d}.jsonl"
+            last = self._last_line(sealed)
+        line = canonical({**event, "at_utc": utc_now(), "previous_line_sha256": None if last is None else sha256_bytes(last)})
+        with open(path, "a", encoding="utf-8", newline="\n") as handle:
+            handle.write(line + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        return sha256_bytes(line.encode("utf-8"))
+
+    def registry_head(self) -> dict[str, Any]:
+        """``{epoch, lines, last_line_sha256}``: the state of the chain, recorded by every frozen state."""
+        path = self._registry_path()
+        lines = 0
+        if path.exists():
+            with open(path, "rb") as handle:
+                lines = sum(1 for _ in handle)
+        last = self._last_line(path)
+        return {"epoch": self._epoch(), "lines": lines, "last_line_sha256": None if last is None else sha256_bytes(last)}
+
+    def seal_epoch(self, *, reason: str) -> dict[str, Any]:
+        """Rotation: a SEAL event closes the current file, which moves to ``registry/epoch-<n>.jsonl``; the next line chains on the
+        seal. A head recorded before the seal stays checkable against the sealed file."""
+        head = self.registry_head()
+        self.append_registry({"event": "SEAL", "reason": reason, "sealed_lines": head["lines"] + 1, "epoch": head["epoch"] + 1})
+        dest = self.root / "registry" / f"epoch-{head['epoch'] + 1:04d}.jsonl"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(self._registry_path(), dest)
+        os.chmod(dest, 0o444)
+        return {"sealed": dest.name, "lines": head["lines"] + 1}
+
+    def check_registry(self) -> list[str]:
+        """Verify the chain across sealed epochs and the current file."""
+        problems, prev = [], None
+        files = sorted((self.root / "registry").glob("epoch-*.jsonl")) if (self.root / "registry").exists() else []
+        files += [self._registry_path()] if self._registry_path().exists() else []
+        for path in files:
+            with open(path, "rb") as handle:
+                for i, raw in enumerate(handle, 1):
+                    line = raw.rstrip(b"\n")
+                    try:
+                        stated = json.loads(line).get("previous_line_sha256")
+                    except ValueError:
+                        problems.append(f"{path.name} line {i}: not JSON")
+                        break
+                    if stated != prev:
+                        problems.append(f"{path.name} line {i}: chain broken")
+                    prev = sha256_bytes(line)
+        return problems
+
+    def check_head(self, head: Mapping[str, Any]) -> list[str]:
+        """A recorded head is a prefix of the chain: its epoch's file has at least ``lines`` lines and line ``lines`` hashes to it."""
+        if head.get("lines", 0) == 0:
+            return []
+        epoch = int(head["epoch"])
+        path = self._registry_path() if epoch == self._epoch() else self.root / "registry" / f"epoch-{epoch + 1:04d}.jsonl"
+        if not path.exists():
+            return [f"registry file of epoch {epoch} is missing"]
+        with open(path, "rb") as handle:
+            for i, raw in enumerate(handle, 1):
+                if i == head["lines"]:
+                    return [] if sha256_bytes(raw.rstrip(b"\n")) == head["last_line_sha256"] else ["registry head does not match"]
+        return ["the registry is shorter than the recorded head"]
+
+    # --- receipts and evidence ------------------------------------------------------------------------------------------------
+    def append_intake(self, receipt: Mapping[str, Any]) -> None:
+        with open(self.root / "INTAKES.jsonl", "a", encoding="utf-8", newline="\n") as handle:
+            handle.write(canonical(receipt) + "\n")
+
+    def intakes(self) -> list[dict[str, Any]]:
+        p = self.root / "INTAKES.jsonl"
+        return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
+
+    def release_dir(self, state_id: str) -> Path:
+        return self.root / "releases" / state_id
+
+    def states(self) -> list[str]:
+        d = self.root / "releases"
+        return sorted(p.name for p in d.iterdir() if (p / "CSD_RELEASE.json").exists()) if d.exists() else []
+
+    def sizes(self) -> dict[str, int]:
+        """Bytes and files by class (measured on disk, never estimated)."""
+        out = {"segment_files": 0, "segment_bytes": 0, "catalogue_files": 0, "catalogue_bytes": 0, "release_files": 0,
+               "release_bytes": 0, "register_bytes": 0, "retired_files": 0, "retired_bytes": 0, "other_bytes": 0}
+        for p in self.root.rglob("*"):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(self.root).parts
+            size = p.stat().st_size
+            if rel[0] == "objects":
+                out["segment_files"] += 1
+                out["segment_bytes"] += size
+            elif rel[0] == "segments":
+                out["catalogue_files"] += 1
+                out["catalogue_bytes"] += size
+            elif rel[0] == "releases":
+                out["release_files"] += 1
+                out["release_bytes"] += size
+            elif rel[0] == "retired":
+                out["retired_files"] += 1
+                out["retired_bytes"] += size
+            elif rel[0] in ("REGISTRY.jsonl", "INTAKES.jsonl", "EVIDENCE.jsonl", "TYPES.json", "STORE.json", "registry"):
+                out["register_bytes"] += size
+            else:
+                out["other_bytes"] += size
+        return out
+
+
+__all__ = ["Store", "StoreError", "FORMAT", "CONTRACT_REVISION", "IMPLEMENTATION", "utc_now", "write_json_once", "replace_json"]
