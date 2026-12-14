@@ -1,0 +1,119 @@
+"""Qualification of the press CSD against the existing analysis export (``crosscorpus-analysis/v1`` bundle).
+
+Byte equivalence (contract section 9): for every document of the bundle, the base-layer rows of each table, serialised with the
+bundle's profile (``json.dumps(sort_keys=True, ensure_ascii=False)`` and ``\\n``; the documents table re-gains the bundle's
+``release_id``, which the CSD does not store), in the bundle's document order and the source row order, must reproduce the
+bundle file byte for byte -- and therefore its recorded table SHA-256. Every line is compared, so the first differences are
+located, not only counted. Reads the store and the bundle; writes nothing but the optional evidence (``verify.record_equivalence``).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+from .store import Store
+
+TABLES = {"documents": "document", "units": "unit", "sentences": "sentence", "tokens": "token"}
+
+
+def _dump(row: dict[str, Any]) -> bytes:
+    return (json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def bundle_equivalence(store_root: Path | str, state_id: str, bundle: Path | str, *, record: bool = False,
+                       batch: int = 200_000, max_examples: int = 5) -> dict[str, Any]:
+    from . import verify, views
+
+    started = time.perf_counter()
+    bundle = Path(bundle)
+    rel = json.loads((bundle / "release.json").read_text(encoding="utf-8"))
+    store = Store(store_root)
+    con = views.connect(store.root, state_id)
+    man = json.loads((store.release_dir(state_id) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+    types = man["types"]
+    order = [json.loads(line)["document_id"] for line in open(bundle / "documents.jsonl", encoding="utf-8")]
+    con.execute("CREATE TEMP TABLE bundle_order(document_id VARCHAR, ord BIGINT)")
+    con.executemany("INSERT INTO bundle_order VALUES (?, ?)", [(d, i) for i, d in enumerate(order)])
+    members = {r[0] for r in con.execute("SELECT document_id FROM csd_documents").fetchall()}
+    missing = [d for d in order if d not in members]
+    out: dict[str, Any] = {"state": state_id, "bundle_release_id": rel["release_id"], "bundle_manifest_sha256": rel.get("manifest_sha256"),
+                           "bundle_documents": len(order), "missing_in_state": len(missing), "missing_examples": missing[:max_examples],
+                           "tables": {}}
+    digests: set[str] = set()
+    for table, base in TABLES.items():
+        t0 = time.perf_counter()
+        cols = man["tables"][table]["layers"][base]
+        js = {c for c in cols if types[table].get(c) in ("json", None)}
+        select = ", ".join(['l."document_id"'] + [f'l."{c}"' for c in cols])
+        q = (f'SELECT {select} FROM "layer_{table}__{base}" AS l JOIN bundle_order AS o ON o.document_id = l.document_id '
+             f'ORDER BY o.ord, l.row_ix')
+        reader = con.execute(q).fetch_record_batch(batch)
+        h = hashlib.sha256()
+        rows = equal = 0
+        examples: list[dict[str, Any]] = []
+        with open(bundle / f"{table}.jsonl", "rb") as src:
+            for rb in reader:
+                for r in rb.to_pylist():
+                    for c in js:
+                        if r[c] is not None:
+                            r[c] = json.loads(r[c])
+                    if table == "documents":
+                        r["release_id"] = rel["release_id"]
+                    mine = _dump(r)
+                    h.update(mine)
+                    theirs = src.readline()
+                    rows += 1
+                    if mine == theirs:
+                        equal += 1
+                    elif len(examples) < max_examples:
+                        a, b = json.loads(theirs) if theirs else {}, json.loads(mine)
+                        examples.append({"row": rows, "document_id": r["document_id"],
+                                         "differing_columns": sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))[:10]})
+            extra = sum(1 for _ in src)
+        out["tables"][table] = {"bundle_rows": rel["tables"][table]["rows"], "state_rows": rows, "equal_lines": equal,
+                                "bundle_lines_left_over": extra, "sha256_state": h.hexdigest(),
+                                "sha256_bundle": rel["tables"][table]["sha256"],
+                                "byte_equal": h.hexdigest() == rel["tables"][table]["sha256"] and extra == 0,
+                                "examples": examples, "seconds": round(time.perf_counter() - t0, 1)}
+    # outlets: the bundle's rows against the state's corpus-scoped outlet rows (the state holds the whole registry)
+    t0 = time.perf_counter()
+    have = {}
+    try:
+        cur = con.execute('SELECT * EXCLUDE (_csd_document_id, _csd_row_ix, _csd_doc_order) FROM outlets')
+        names = [c[0] for c in cur.description]
+        for r in cur.fetchall():
+            row = dict(zip(names, r))
+            have[row["outlet_id"]] = row
+    except Exception as error:  # noqa: BLE001 -- reported, not hidden
+        out["tables"]["outlets"] = {"error": f"{type(error).__name__}: {error}"}
+    else:
+        lines = (bundle / "outlets.jsonl").read_bytes().splitlines(keepends=True)
+        eq = sum(1 for line in lines if json.loads(line)["outlet_id"] in have and _dump(have[json.loads(line)["outlet_id"]]) == line)
+        out["tables"]["outlets"] = {"bundle_rows": len(lines), "equal_lines": eq, "state_outlets": len(have),
+                                    "seconds": round(time.perf_counter() - t0, 1)}
+    out["byte_equal_all"] = all(t.get("byte_equal") for name, t in out["tables"].items() if name in TABLES) and \
+        out["tables"].get("outlets", {}).get("equal_lines") == out["tables"].get("outlets", {}).get("bundle_rows")
+    if record and out["byte_equal_all"]:
+        ids = set(order)
+        # content digests of the base parts of the bundle's documents, from the catalogue
+        from . import release as R
+
+        _docs, _cl, binding, _g = R.binding_of(store, state_id)
+        wanted = {pid for (t, l, k), pid in binding.items() if k in ids and TABLES.get(t) == l}
+        for seg in {store.current_location(p)[0] for p in wanted}:
+            for p in store.catalogue_parts(seg):
+                if p["part_id"] in wanted:
+                    digests.add(p["content_digest"])
+        out["equivalence_evidence_recorded"] = verify.record_equivalence(
+            store, digests, source=f"{rel['contract']} {rel['release_id']} manifest {rel.get('manifest_sha256')}",
+            method="press_qualify.bundle_equivalence/byte")
+    out["seconds"] = round(time.perf_counter() - started, 1)
+    con.close()
+    return out
+
+
+__all__ = ["bundle_equivalence"]

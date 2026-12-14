@@ -106,6 +106,25 @@ def test_intake_freeze_read_equivalence(tmp_path):
     assert verify.verify_state(store, "s1")["ok"]
 
 
+def test_bounded_buffers_give_the_same_rows(tmp_path):
+    """The intake's memory is bounded: with a tiny buffer the writers flush often; the rows and part ids are the same."""
+    docs = [doc(i, country=c) for i, c in enumerate(["ar", "mx", "ar", "cl", "mx", "ar"])]
+    big = build(tmp_path / "a", docs)
+    store = Store(tmp_path / "b", create=True)
+    spec = S.load(SPEC)
+    store.register_types(TYPES, source="test")
+    small = Intake(store, spec, intake_id="small", max_buffer_bytes=1)
+    for dvid, tables in docs:
+        small.add_document(dvid, tables)
+    receipt = small.close()
+    assert receipt["buffer_flushes"] > 0 and small.buffered_total == 0
+    assert small.binding == big[2].binding
+    R.freeze(store, spec, state_id="s1", kind="working_state", documents=small.order, cluster_of=small.cluster_of,
+             binding=small.binding)
+    assert read_tokens(store, "s1") == expected_tokens(docs)
+    assert verify.verify_state(store, "s1")["ok"]
+
+
 def test_document_first_filter_and_layer_views(tmp_path):
     docs = [doc(1), doc(2, words=("a", "b", "c"))]
     store, *_ = build(tmp_path / "s", docs)

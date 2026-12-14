@@ -654,28 +654,43 @@ def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held) -> t
     return chosen, left
 
 
-def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, out_dir: Path, ledger: Path | None = None) -> dict[str, Any]:
-    """The typed, normalised ``crosscorpus-analysis/v1`` bundle of what the processing ledger holds as annotated. Extraction is
-    run again and must give the payload the row names; the annotation is read from the layer store, never made here. The bundle is
-    marked a fixture: the joint release contract is not adopted, so nothing here is a release."""
-    from . import analysis_contract as AC, analysis_export, identity, nlp_annotation as NLP, registry  # noqa: PLC0415
+def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, ledger: Path | None = None,
+                      left: dict[str, int] | None = None, reg=None, skip: Iterable[str] = (),
+                      left_ids: dict[str, list[str]] | None = None) -> Iterable[dict[str, Any]]:
+    """Every annotated document an analysis export may take, one at a time, in sealed-pack order (the selection of
+    :func:`export`, shared with the scientific dataset adapter ``coprepan.csd.press``). Extraction is run again and must give the
+    payload the row names; the annotation is read from the layer store, never made here. Yields ``{"candidate"`` (what
+    ``analysis_export.export_bundle`` takes, plus ``fetched_at``), ``"row"`` (the ledger row), ``"record"`` (the fetch record),
+    ``"stored"`` (the pack's fetch record), ``"extracted"`` (the extraction), ``"annotation"`` (the NLP payload)``}``. What is
+    left out is counted in ``left`` (and, when ``left_ids`` is given, named there by fetch id per reason). One version per document
+    is NOT chosen here (the caller's rule). ``skip``: fetch ids the caller already holds -- neither read nor yielded (an
+    incremental reader of the same ledger)."""
+    from . import analysis_export, identity, nlp_annotation as NLP, registry  # noqa: PLC0415
     from . import quarter as QS  # noqa: PLC0415
     from .canary_driver import fetch_records, pack_ids  # noqa: PLC0415
     from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
 
+    left = {} if left is None else left
     holds = source_monitor.holds(_REPOSITORY)
     if scope.admit_units:                         # never an open pack, never the request log of a running intake
         units = unit_admissions(workspace, check=False)
         started_at = {r["fetch_id"]: r for r in legacy_records(workspace, units["named_packs"]) + unit_records(units["admitted"])}
     else:
         started_at = {r["fetch_id"]: r for r in fetch_records(workspace)}
-    chosen, left = exportable(ledger_rows(workspace, ledger), versions_of(scope),
-                              lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds))
-    wanted = {row["fetch_id"]: row for row in chosen}
+    chosen, counted = exportable(ledger_rows(workspace, ledger), versions_of(scope),
+                                 lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds))
+    left.update(counted)
+    if left_ids is not None:                      # the same partition as `exportable`, by fetch id
+        kept = {row["fetch_id"] for row in chosen}
+        for fetch_id, row in sorted(last_state(ledger_rows(workspace, ledger), versions_of(scope)).items()):
+            if row["state"] != DONE_ANNOTATED:
+                left_ids.setdefault(row["state"], []).append(fetch_id)
+            elif fetch_id not in kept:
+                left_ids.setdefault("held_since_processing", []).append(fetch_id)
+    skip = set(skip)
+    wanted = {row["fetch_id"]: row for row in chosen if row["fetch_id"] not in skip}
     store = layer_store.LayerStore(store_root)
-    reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
-    documents: dict[str, dict[str, Any]] = {}
-    morph: set[str] = set()
+    reg = reg or registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
     for identifier in pack_ids(workspace):
         sealed = workspace.packs / f"{identifier}.warc.gz"
         if not wanted or not sealed.exists():
@@ -700,23 +715,42 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
                 # unit kind in the contract (§8.1.2). Annotated and kept in the ledger, left out of the bundle and counted. A
                 # module caption of another kind is no such case since typed-projection/2: it is left out alone (CPD-0060).
                 left["not_in_bundle_unit_kind"] = left.get("not_in_bundle_unit_kind", 0) + 1
+                if left_ids is not None:
+                    left_ids.setdefault("not_in_bundle_unit_kind", []).append(entry.fetch_id)
                 continue
             skipped = analysis_export.typed_projection(version, extracted.record)[1]
             if skipped:
                 left["units_left_out_module_caption_of_another_kind"] = left.get("units_left_out_module_caption_of_another_kind", 0) + len(skipped)
             annotation = json.loads(store.read(NLP.STAGE, row["nlp"]["fingerprint"]).decode("utf-8"))
             sentences, texts = NLP.export_annotation(annotation)
-            morph.update(m for unit in annotation["units"] for sentence in unit["sentences"] for token in sentence for m in token["morph"])
             candidate = {"outlet_id": record["outlet_id"], "document_id": document, "record": extracted.record,
                          "document_version_id": version,
                          "annotation": sentences, "unit_texts": texts, "normalized": True, "fetched_at": record["fetch_started_at"]}
             stated = row["publication_date"]
             candidate["publication_date"] = {"date": stated["date"], "basis": stated["basis"],
                                              "cohort": QS.quarter_of(date.fromisoformat(stated["date"])).label}
-            if document not in documents or documents[document]["fetched_at"] < candidate["fetched_at"]:
-                documents[document] = candidate           # one version per document: the newest fetch
+            yield {"candidate": candidate, "row": row, "record": record, "stored": stored, "extracted": extracted,
+                   "annotation": annotation}
     if wanted:
         raise analysis_export.ExportRefused(f"{len(wanted)} annotated document(s) are in no sealed pack")
+
+
+def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, out_dir: Path, ledger: Path | None = None) -> dict[str, Any]:
+    """The typed, normalised ``crosscorpus-analysis/v1`` bundle of what the processing ledger holds as annotated
+    (:func:`export_candidates`), one version per document: the newest fetch. The bundle is marked a fixture: the joint release
+    contract is not adopted, so nothing here is a release."""
+    from . import analysis_contract as AC, analysis_export, nlp_annotation as NLP, registry  # noqa: PLC0415
+
+    left: dict[str, int] = {}
+    reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+    documents: dict[str, dict[str, Any]] = {}
+    morph: set[str] = set()
+    for found in export_candidates(workspace, scope, store_root=store_root, ledger=ledger, left=left, reg=reg):
+        candidate, document = found["candidate"], found["candidate"]["document_id"]
+        morph.update(m for unit in found["annotation"]["units"] for sentence in unit["sentences"] for token in sentence
+                     for m in token["morph"])
+        if document not in documents or documents[document]["fetched_at"] < candidate["fetched_at"]:
+            documents[document] = candidate           # one version per document: the newest fetch
     if not documents:
         return {"state": "NOTHING_TO_EXPORT", "left_out": left}
     contract = {"annotator_id": NLP.ANNOTATOR_VERSION,
@@ -743,5 +777,5 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
 
 __all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
-           "intake_running", "tick", "exportable", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
+           "intake_running", "tick", "exportable", "export_candidates", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
            "TERMINAL"]

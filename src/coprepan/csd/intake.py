@@ -48,6 +48,8 @@ class SegmentWriter:
         self.writer = None
         self.batches: list[Any] = []
         self.buffered = 0
+        self.buffered_bytes = 0
+        self.flush_bytes = 128 << 20          # a row group is written at row_group_rows rows or at this many buffered bytes
         self.rows = 0
         self.parts: list[dict[str, Any]] = []
         self.row_groups = 0
@@ -65,10 +67,11 @@ class SegmentWriter:
             batch = pa.RecordBatch.from_arrays(arrays, schema=self.schema)
             self.batches.append(batch)
             self.bytes_in += batch.nbytes
+            self.buffered_bytes += batch.nbytes
         self.buffered += n
         self.rows += n
         self.parts.append({**meta, "rows": n, "cluster": meta["cluster"]})
-        if self.buffered >= self.row_group_rows:
+        if self.buffered >= self.row_group_rows or self.buffered_bytes >= self.flush_bytes:
             self._flush()
 
     def _open(self):
@@ -89,7 +92,7 @@ class SegmentWriter:
         table = pa.Table.from_batches(self.batches, schema=self.schema)
         self.writer.write_table(table, row_group_size=max(len(table), 1))
         self.row_groups += 1
-        self.batches, self.buffered = [], 0
+        self.batches, self.buffered, self.buffered_bytes = [], 0, 0
 
     def close(self) -> dict[str, Any]:
         self._flush()
@@ -101,8 +104,10 @@ class SegmentWriter:
 
 class Intake:
     def __init__(self, store: Store, spec: CorpusSpec, *, intake_id: str, staging: bool = False, row_group_rows: int = 1_000_000,
-                 rows_per_segment: int | None = None, check_types: bool = True):
+                 rows_per_segment: int | None = None, check_types: bool = True, max_buffer_bytes: int = 1536 << 20):
         self.store, self.spec, self.intake_id, self.staging = store, spec, intake_id, staging
+        self.max_buffer_bytes = max_buffer_bytes      # all open segment writers together (Arrow bytes), section 4 of the docs
+        self.buffered_total = 0
         self.row_group_rows = row_group_rows
         self.rows_per_segment = rows_per_segment if rows_per_segment is not None else (spec.rows_per_segment or 0)
         self.binding: dict[tuple[str, str, str], str] = {}
@@ -259,12 +264,22 @@ class Intake:
         if writer is None:
             writer = self.writers[wkey] = SegmentWriter(self.store, table.name, layer, columns, self.types.get(table.name, {}),
                                                         seg_cluster, self.intake_id, self.row_group_rows)
+        before = writer.buffered_bytes
         writer.add({"part_id": pid, "document_id": key, "content_digest": digest, "anchor": anchor, "binds": binds,
                     "cluster": cluster}, clean)
+        self.buffered_total += writer.buffered_bytes - before
+        if self.buffered_total > self.max_buffer_bytes:            # bounded memory: the largest buffers become row groups
+            for w in sorted(self.writers.values(), key=lambda w: -w.buffered_bytes):
+                if self.buffered_total <= self.max_buffer_bytes // 2:
+                    break
+                self.buffered_total -= w.buffered_bytes
+                w._flush()
+            self.stats["buffer_flushes"] = self.stats.get("buffer_flushes", 0) + 1
         self.written_here.add(pid)
         self.stats["parts_new"] += 1
         self.stats["rows_new"] += len(clean)
         if self.rows_per_segment and writer.rows >= self.rows_per_segment:
+            self.buffered_total -= writer.buffered_bytes
             self.segments.append(self.writers.pop(wkey).close())
         return pid
 
@@ -272,6 +287,7 @@ class Intake:
     def close_cluster(self, cluster: str) -> None:
         """Close the segments of one cluster (the producer has delivered every document of it)."""
         for wkey in [k for k in self.writers if k[2] == cluster]:
+            self.buffered_total -= self.writers[wkey].buffered_bytes
             self.segments.append(self.writers.pop(wkey).close())
 
     def close(self, *, provenance: Mapping[str, Any] | None = None) -> dict[str, Any]:
