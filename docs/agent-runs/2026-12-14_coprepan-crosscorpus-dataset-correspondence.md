@@ -31,6 +31,15 @@ CO.RA.PAN `docs/agent-runs/2026-12-14_canonical-scientific-dataset-release-archi
 14,574; BODY words median 415 / p95 1,166; layer files extraction 142,572 (1.46 GB), enrichment 128,961 (341 MB), NLP 88,911 (8.67 GB).
 Details and labels in the handover and the requirements document.
 
+## 3a. Later in the run (same day)
+
+Handover 2 of CO.RA.PAN read; contract draft rev 0 reviewed from the text ([review](../crosscorpus/REVIEW_CSD_V1_DRAFT_REV0_PRESS_2026-12-14.md): objections A–C, correction D; CO.RA.PAN
+takes them into its prototype, answer announced as handover 3). The operator ("Fortfahren") allowed the wheel install: `pyarrow` 26.0.1 and `duckdb` 2.0.1 from CO.RA.PAN's wheelhouse,
+SHA-256 of both matched handover 2 §5, installed `--no-index --no-deps` into an isolated scratch venv (production interpreter and repository untouched). A panel of 1,866 documents (66 outlets)
+from the typed bundle of 2026-12-10 (not the final stock) was measured: [result 1](../crosscorpus/PANEL_QUALIFICATION_RESULT_1_2026-12-14.md). Headline: tokens JSONL 991 MB → Parquet/zstd 13.2 MB (gzip 40.5 MB);
+per-document files or row groups 2.5–183× larger; cluster-pure intake 3.75× more segments than staging; stand-off layer revision 6–11 % of the tokens segment; queries 11–75× faster than JSONL.
+Not run: CO.RA.PAN's CLI and vectors, compaction, layer-object comparison. Scratch data (about 1.3 GB panel, about 0.4 GB outputs) remain in the session scratchpad, outside git.
+
 ## 4. Documents
 
 - [handover 1 to CO.RA.PAN](../crosscorpus/HANDOFF_TO_CORAPAN_SCIENTIFIC_DATASET_PRESS_REQUIREMENTS_2026-12-14.md)
