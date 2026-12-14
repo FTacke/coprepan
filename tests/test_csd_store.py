@@ -285,7 +285,20 @@ def test_tampering_is_found(tmp_path):
     lines[1] = lines[1].replace('"SEGMENT"', '"SEGMENTX"')
     reg.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert store.check_registry()
-    assert verify.verify_state(store, "s1")["release"]["ok"] is False   # the release's head no longer checks: stop early
+    early = verify.verify_state(store, "s1")
+    assert early["release"]["ok"] is False and early["ok"] is False      # the release's head no longer checks: stop early
+
+
+def test_a_damaged_catalogue_is_a_finding_not_a_crash(tmp_path):
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    seg = next(s for s, h in store.segments().items() if h["layer"] == "text")
+    path = store.root / "segments" / f"{seg}.parts.parquet"
+    os.chmod(path, 0o644)
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    path.write_bytes(bytes(data))
+    result = verify.verify_state(store, "s1")
+    assert result["outcome"] == "FAIL" and any("catalogue" in p for p in result["referential"]["problems"])
 
 
 def test_fixity_evidence_is_copy_bound_and_rotates(tmp_path):

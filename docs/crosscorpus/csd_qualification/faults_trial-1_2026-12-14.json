@@ -1,0 +1,237 @@
+[
+ {
+  "verify": {
+   "outcome": "PASS",
+   "failed_classes": [],
+   "first_problems": []
+  },
+  "reader": {
+   "opened": true,
+   "tokens": 137918
+  },
+  "case": "control (unchanged copy)",
+  "seconds": 4.894
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "referential"
+   ],
+   "first_problems": [
+    "segment 1115cced6b1817b937a0a6b8c8d9aab4431743a1fb453e65a242d61d8f9c0a7c: MISSING (neither available nor retired or withdrawn by a recorded event)"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: part 7b1ef005253faabd7b5282bc9a472b673cad61ad: no available location (retired without another copy, withdrawn or missing)"
+  },
+  "case": "segment object missing",
+  "seconds": 3.907
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "fixity",
+    "content"
+   ],
+   "first_problems": [
+    "segment 1115cced6b1817b937a0a6b8c8d9aab4431743a1fb453e65a242d61d8f9c0a7c: bytes do not hash to its id"
+   ]
+  },
+  "reader": {
+   "opened": true,
+   "tokens": 137918
+  },
+  "case": "segment object: one byte flipped",
+  "seconds": 4.132
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "referential"
+   ],
+   "first_problems": [
+    "segment 1115cced6b1817b937a0a6b8c8d9aab4431743a1fb453e65a242d61d8f9c0a7c: catalogue unreadable or inconsistent (catalogue parts table of 1115cced6b1817b937a0a6b8c8d9aab4431743a1fb453e65a242d61d8f9c0a7c does not match its header)"
+   ]
+  },
+  "reader": {
+   "opened": true,
+   "tokens": 137918
+  },
+  "case": "catalogue parts table: one byte flipped",
+  "seconds": 4.261
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "referential"
+   ],
+   "first_problems": [
+    "segment 1115cced6b1817b937a0a6b8c8d9aab4431743a1fb453e65a242d61d8f9c0a7c: not catalogued"
+   ]
+  },
+  "reader": {
+   "opened": true,
+   "tokens": 137918
+  },
+  "case": "catalogue header missing",
+  "seconds": 4.225
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: CSD_RELEASE.json is not the manifest the registry recorded"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: CSD_RELEASE.json is not the manifest the registry recorded"
+  },
+  "case": "release manifest edited",
+  "seconds": 0.043
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: CSD_RELEASE.json is not the manifest the registry recorded"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: CSD_RELEASE.json is not the manifest the registry recorded"
+  },
+  "case": "release manifest: unknown contract revision",
+  "seconds": 0.039
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: DOCUMENTS.parquet does not match its manifest"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: DOCUMENTS.parquet does not match its manifest"
+  },
+  "case": "binding file edited",
+  "seconds": 0.062
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: TYPES.json does not match types_sha256"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: TYPES.json does not match types_sha256"
+  },
+  "case": "release TYPES.json contradicts",
+  "seconds": 0.068
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: CORPUS_SPEC.json does not match its manifest"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: CORPUS_SPEC.json does not match its manifest"
+  },
+  "case": "release CORPUS_SPEC.json contradicts",
+  "seconds": 0.056
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: registry epoch 0 line 3: chain broken"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: registry epoch 0 line 3: chain broken"
+  },
+  "case": "registry line edited",
+  "seconds": 0.066
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: the registry recorded no RELEASE event for it"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: the registry recorded no RELEASE event for it"
+  },
+  "case": "registry truncated",
+  "seconds": 0.038
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: the registry recorded no RELEASE event for it"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: the registry recorded no RELEASE event for it"
+  },
+  "case": "RELEASE event missing",
+  "seconds": 0.037
+ },
+ {
+  "verify": {
+   "outcome": "FAIL",
+   "failed_classes": [
+    "release"
+   ],
+   "first_problems": [
+    "trial-1: no CSD_RELEASE.json"
+   ]
+  },
+  "reader": {
+   "opened": false,
+   "error": "StoreError: trial-1: no CSD_RELEASE.json"
+  },
+  "case": "release directory missing",
+  "seconds": 0.023
+ }
+]

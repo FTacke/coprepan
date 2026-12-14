@@ -56,9 +56,22 @@ documents that are not members.
 §6.3 withdraws documents from the segments that hold their parts. A `corpus_scoped` row that names a withdrawn document is
 not a part of that document. It would stay readable, for example the ledger row of the fetch that became the document.
 
-Proposed rule (§6.3, addition): withdrawal also rewrites every `corpus_scoped` group whose rows name a withdrawn document in
-one of the table's `document_reference_columns`. The rewrite keeps the row and sets the reference to null, or drops the
-row, as the corpus's withdrawal rules say. Each rewritten group gets a `WITHDRAW` event like a segment.
+Proposed rule (§6.3, addition; sharpened after CO.RA.PAN's review of 2026-12-14): withdrawal also rewrites every
+`corpus_scoped` group whose rows name a withdrawn document in one of the table's `document_reference_columns`. Each
+rewritten group gets a `WITHDRAW` event like a segment.
+
+What the rewrite does is **declared in the corpus specification, per table, before any withdrawal**:
+`"on_withdrawal": "null_reference" | "drop_row"`.
+
+- It is not chosen at withdrawal time. A choice made then cannot be verified; a declared one can. Verification checks
+  every rewritten group against the frozen specification.
+- `null_reference` is allowed only for a table whose rows carry nothing derived from the referenced document, for example
+  a ledger state or a fetch id.
+- A table with derived values (a relation with spans, counts or a score computed over the document's text) declares
+  `drop_row`, or the rows are recomputed in a new state.
+- A group-level aggregate that included the withdrawn document is recomputed in a new state, or dropped with a declared
+  gap. The gap is a manifest entry naming the table, the group and the withdrawal decision. It is never left standing
+  silently.
 
 CO.PRE.PAN's implementation does **not** do this yet. Its `withdraw` rewrites document parts only. Its packages leave
 `corpus_scoped` tables out by default, so no package carries such a row. The internal store does keep it until the rule is
@@ -113,7 +126,10 @@ The intake MUST refuse:
 - a listed document that is removed;
 - a listed document unknown to the previous release and not added;
 - `table_changes` for the documents table or for a layer with pins or document-level readings;
-- a file row whose document is not listed.
+- a file row whose document is not listed;
+- (added after CO.RA.PAN's review of 2026-12-14) a `table_changes` entry whose table is not `release_wide` in the previous
+  release's frozen `CORPUS_SPEC.json`. This covers `per_document` and `corpus_scoped` tables; the documents table and
+  pinned layers stay refused by the rule above.
 
 A release frozen from such a delta passes the same validation (§8). Its byte equivalence is checked against a full
 expected state, as §12.2 already requires.
@@ -122,7 +138,10 @@ expected state, as §12.2 already requires.
 
 `table_delta` holds a previous binding of `relations/reuse` and a delta that does three things: it adds `d003`, changes the
 relations of `d001`, and takes `d002` (without relations) along with no rows. It also holds the expected binding and the
-expected new parts. The four `refused` cases are the four refusals above.
+expected new parts. The `refused` cases cover the refusals above, including a `per_document` table (`tokens`).
+
+**Status at CO.RA.PAN (2026-12-14):** recorded as revision-4 input in its contract §14, points 6 and 7 (its commit
+`292b5e121`). It is not implemented there in Phase II, because CO.RA.PAN has no `corpus_scoped` table.
 
 ---
 

@@ -113,6 +113,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     out["release"] = {"ok": not release_problems, "problems": release_problems[:20]}
     if release_problems:                                    # stop before any binding file is parsed
         out["outcome"] = "FAIL"
+        out["ok"] = False
         out["seconds"] = round(time.perf_counter() - started, 3)
         return out
     ev = _Evidence(store)
@@ -147,7 +148,12 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
             else:
                 ref_problems.append(f"segment {sha}: MISSING (neither available nor retired or withdrawn by a recorded event)")
                 continue
-        for p in store.catalogue_parts(sha):
+        try:
+            catalogue = store.catalogue_parts(sha)
+        except Exception as error:  # noqa: BLE001 -- a damaged catalogue is a finding, never a crash
+            ref_problems.append(f"segment {sha}: catalogue unreadable or inconsistent ({str(error)[:160]})")
+            continue
+        for p in catalogue:
             if not (s["mode"] == "ALL" or p["part_id"] in partial.get(sha, ())):
                 continue
             if str(p["binds"].get("layer_version")) != s["layer_version"] or p["binds"].get("status") != s["status"]:

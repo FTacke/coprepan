@@ -169,6 +169,18 @@
     }
    },
    {
+    "case": "table_changes for a table that is not release_wide in the frozen CORPUS_SPEC.json (per_document)",
+    "delta": {
+     "table_changes": {
+      "tokens": {
+       "documents": [
+        "d001"
+       ]
+      }
+     }
+    }
+   },
+   {
     "case": "a row of the file names a document not listed",
     "delta": {
      "table_changes": {
