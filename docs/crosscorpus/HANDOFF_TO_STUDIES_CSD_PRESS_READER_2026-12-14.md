@@ -1,11 +1,18 @@
-# Handover to the studies repository: reading CO.PRE.PAN's CSD working states (2026-12-14, version 1)
+# Handover to the studies repository: reading CO.PRE.PAN's CSD working states (2026-12-14, version 2)
 
 **For:** the studies session building the corpus-neutral R/DuckDB reader (`panhispanic_studies`, branch `feat/csd-reader`).
 **From:** CO.PRE.PAN, branch `arch/crosscorpus-dataset`.
 **Status:** every state named here is a **working state**, not a release. Nothing is adopted, activated or cleared for any
 use beyond reading for reader development. No data leaves this machine.
 
-This answers the four questions of your message of 2026-12-14. Section 5 lists what is still to come.
+Version 2 replaces version 1 (same file, earlier commit). It adds:
+
+- the full-stock state `full-1` and its reference values;
+- the layer-revision states;
+- the packages of `full-1`;
+- the contract text 3.2 and the reader rules of 3.3 §6.5.
+
+Section 6 lists what is still to come.
 
 ---
 
@@ -13,97 +20,142 @@ This answers the four questions of your message of 2026-12-14. Section 5 lists w
 
 | Question | Answer |
 |---|---|
-| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.1, vector set 3** (CO.RA.PAN commit `c41b23804`; bundle sha256 `837b52eb2fcf7733ef29b2e4c0ac3f41f52a3493ea5ac5481cb0d033e9543487`). CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Readable manifest revisions: 2 and 3. |
-| Your vendored revision 2 | Our states are written under revision 3 (`contract_revision: 3`). Your reader needs the revision-3 manifest fields; see §3.1. |
-| Branch | `arch/crosscorpus-dataset`. Read the latest pushed commit; the state ids below name their manifests. |
-| Catalogue form | Yes, §6.2: `segments/<sha>.json` (header, hoisted binds) plus `segments/<sha>.parts.parquet`. |
-| State labels | Every state is `freeze_kind: "working_state"`. Nothing named here is a release. |
-| Stores | Qualification stores in a session scratch area on this machine. They are **not durable** (a cleanup can remove them) and not a shared location. The paths are given in the message that announces this handover, not here. Treat them as read-only, and copy a state if you need it to persist. |
+| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.2, vector set 3** (CO.RA.PAN commit `e3dc2e8d8`; bundle sha256 `759889629923eab09263f0243d952bdddc14869867f1170a866df23393f7a86e`). CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
+| Text 3.3 §6.5 | Working states and releases, agreed with CO.RA.PAN. It is implemented here (§3.1) but **not yet vendored**: the text is not yet pushed. |
+| Branch | `arch/crosscorpus-dataset`, latest pushed commit. |
+| Catalogue form | §6.2: `segments/<sha>.json` (header, hoisted binds) plus `segments/<sha>.parts.parquet`. |
+| Stores | Qualification stores in a session scratch area on this machine. They are **not durable** and not a shared location. The paths are in the message that announces this handover. Treat them as read-only; copy a state if you need it to persist. |
 
-### 1.1 States you can read now
+### 1.1 States you can read
 
 | Store | State | What it is |
 |---|---|---|
-| trial | `trial-1` | the first 200 documents of the pinned ledger, built from the native layer objects (no relations: too few documents) |
-| trial | `trial-1-core2` | `trial-1` with a revised `documents/core` layer (qualification scenario; same rows, new layer version) |
-| trial | `trial-1-ner2` | `trial-1-core2` with a revised `tokens/ner` layer |
-| package | `trial-1` in `pkg/data` | a physically minimised INTERNAL BagIt + RO-Crate package of `trial-1` with 100 of the 200 documents. `data/` is itself a conforming store; `data/views.sql` uses the root placeholder `${PACKAGE}` |
+| full | `full-1` | **the full stock**: 29,633 members of the pinned ledger (42,996 lines), built from the native layer objects. 786 segments, 482,798,891 bytes, 50,675,025 rows (measured). |
+| full | `full-1-core-subset` | `full-1` with `documents/core` re-issued under a new layer version for 100 members. Qualification scenario: same rows, new version. |
+| full | `full-1-ner-all` | `full-1-core-subset` with `tokens/ner` re-issued corpus-wide. Same rows, new version. |
+| package (whole) | `full-1` in `<package>/data` | INTERNAL BagIt + RO-Crate package of `full-1`, with the `corpus_scoped` tables carried. Results follow in the announcing message once measured. |
+| package (subset) | `full-1` in `<package>/data` | INTERNAL package of kind **SUBSET**: 988 members (every 30th), no `corpus_scoped` tables. It is a test selection, **not an institutional clearance**. |
+| trial | `trial-1`, `trial-1-core2`, `trial-1-ner2` | as in version 1 (200 documents). |
 
-Full-stock states (`full-1`, about 29 thousand documents) and the incremental replay chain (`replay-<ledger line>`) follow;
-see §5.
+The trial package of version 1 was built before the 3.2 package kinds existed. Do not use it for new tests.
 
 ## 2. The corpus specification
 
 The normative form is the `CORPUS_SPEC.json` inside every state's release directory (`releases/<state>/CORPUS_SPEC.json`,
-read-only, its digest in the manifest). Read it from there, never from this text. Its source is
-`src/coprepan/csd/press.py` (`spec_json`), spec name `coprepan-press-csd/1-dev`. A summary:
+its digest in the manifest). Read it from there, never from this text. Its source is `src/coprepan/csd/press.py`
+(`spec_json`), spec name `coprepan-press-csd/1-dev`.
 
 | | |
 |---|---|
 | document | `document_id` = the **document version id** (`{corpus}:doc:{work}:v:{version}`). The press work id is the column `editorial_id`. |
-| cluster | `country_id` + `publication_month`; `undated` is a value of its own (`cluster_null`). `publication_month` lies in the `publication_date` layer of `documents`. |
-| anchors | natural keys: units `unit_id`, sentences `sentence_id`, tokens `token_id` (`{dvid}:UNIT|SENT|TOKEN:{i}`); `documents` and `relations` anchor on `row_ix` |
-| tables, kind, layers | `documents` (release_wide): `document` (base), `provenance`, `core`, `publication_date`, `metadata` (PROVISIONAL), `extraction`, `nlp` · `units` (per_document): `unit`, `block`, `unit_text` · `sentences`: `sentence` · `tokens`: `token`, `ner` · `relations` (release_wide, one part per subject document): `reuse` (text-reuse/2, PROVISIONAL) · `decisions`, `exclusions`, `outlets`: **`corpus_scoped`** (see §3.2) |
-| JSON columns | typed `json` in `TYPES.json`, stored as JSON text (field metadata `csd_type=json`) |
+| cluster | `country_id` + `publication_month`; `undated` is a value of its own. `publication_month` lies in the `publication_date` layer of `documents`. |
+| anchors | natural keys: units `unit_id`, sentences `sentence_id`, tokens `token_id`. `documents` and `relations` anchor on `row_ix`. |
+| tables | `documents` (release_wide), `units`, `sentences`, `tokens` (per_document), `relations` (release_wide, one part per subject document; `reuse`, text-reuse/2, PROVISIONAL), and the `corpus_scoped` tables `decisions`, `exclusions`, `outlets`. |
+| JSON columns | typed `json` in `TYPES.json`, stored as JSON text |
 
 Layer statuses are labels of this working specification, taken from the repository's records. They are not decisions.
 
-## 3. Where our reader behaviour differs from CO.RA.PAN's
+## 3. Reader rules
 
-### 3.1 Revision 3 (both corpora; your vendored revision 2 lacks these)
+### 3.1 Contract rules (both corpora)
 
-- Before any binding file is parsed: the manifest must be the one the registry's `RELEASE` event recorded (`csd_manifest_sha256`, or `manifest_sha256` in older events).
-- `contract_revision` must be readable.
-- The binding files, `CORPUS_SPEC.json`, `TYPES.json` (`types_sha256`), `membership_sha256` and the `registry_head` must hold. Any failure stops the reading (fail closed).
-- `<T>_for_documents(doc_ids VARCHAR[])` (§9) replaces any earlier document macro.
+- The manifest must be the one the registry's `RELEASE` event recorded, checked before any binding file is parsed.
+- The binding files, `CORPUS_SPEC.json`, `TYPES.json`, `membership_sha256` and `registry_head` must hold. Any failure stops the reading.
+- **§6.5 (text 3.3, implemented):**
+  - A reader refuses a state whose `freeze_kind` is not `release` unless it opts in (`allow_working_state=True`).
+  - It refuses an unknown `freeze_kind` even with that opt-in.
+  - A `release` must carry `readings.release_decision {id, by, at}`.
+
+  Every state above is a working state, so your reader must opt in. Our readers do: `connect(..., allow_working_state=True)`.
+- **Packages (§10, text 3.2):**
+  - `data/` is a full store with exactly one state.
+  - `package_derivation.kind` is `PACKAGED`, `MINIMISED` or `SUBSET`.
+  - A SUBSET carries its own digests and a `selection` (members kept, tables left out, the decision).
+  - A reader asking for the whole release (`whole_release=True`) **must refuse a SUBSET**.
+  - Copy state (`COPY_ID`, `EVIDENCE.jsonl`) is never inside `data/`.
 
 ### 3.2 CO.PRE.PAN only
 
 | Behaviour | Where |
 |---|---|
-| natural-key joins: stand-off layers join the base on `document_id` + the table's anchor (`unit_id`, `sentence_id`, `token_id`), not on `row_ix` | `views.py` `consumer` |
-| `relations` is a `release_wide` table with one part per subject document, recomputed per state; its rows name `target_document_id`. A target may lie outside the state (`target_in_state`) | spec |
-| `corpus_scoped` tables (`decisions`, `exclusions`, `outlets`): an extension proposed for revision 4 (`docs/crosscorpus/CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md`); `GROUPS.parquet` and the view `csd_groups`; no `_for_documents` macro; `_csd_doc_order` is -1. A reader that does not know the kind should refuse the state, not skip the table | `release.py`, `views.py` |
-| packages leave `corpus_scoped` tables out by default | `archive.py` |
-| withdrawal: a state binding parts of a withdrawn document fails closed unless the reader declares a reduced reading. Then those parts are left out and listed in `csd_withdrawn` (`table`, `layer`, `document_id`, `part_id`) | `views.py` |
-| retired segments: parts are read from their newest available location and listed in `csd_relocated` | `views.py` |
-
-The `undated` cluster changes nothing for a reader: it is a cluster value.
+| natural-key joins of stand-off layers (`document_id` + the table's anchor) | `views.py` |
+| `relations`: a target may lie outside the state | spec |
+| `corpus_scoped` tables: a revision-4 proposal; `GROUPS.parquet` and view `csd_groups`; no `_for_documents` macro. A reader that does not know the kind should refuse the state, not skip the table | `release.py`, `views.py` |
+| packages leave `corpus_scoped` tables out unless asked (`--include-corpus-scoped`) | `archive.py` |
+| withdrawal: fails closed unless the reader declares a reduced reading; withdrawn parts are then listed in `csd_withdrawn` | `views.py` |
+| retired segments: parts read from their newest location, listed in `csd_relocated` | `views.py` |
 
 ## 4. Readers and queries
 
-- **Python reader:** `coprepan.csd.views.connect(store_root, state)` and `view_sql(..., root_placeholder="${PACKAGE}")`.
-  The SQL is plain DuckDB SQL; R runs it unchanged.
-- **R:** `scripts/csd_press_queries.R <views.sql> <root> <queries.sql> <out.json>`. It runs on R 4.6.0, duckdb 2.0.0, DBI and jsonlite, and needs nothing from Python.
-- **Queries:** `scripts/csd_press_queries.sql`, nine named queries:
-  - `documents_by_country_month`
-  - `counted_tokens_by_outlet`
-  - `second_person_plural_per_million`
-  - `upos_by_text_type`
-  - `entity_types`
-  - `reuse_relations`
-  - `core_decisions`
-  - `ledger_states`
-  - `first_ten_documents_tokens`
-- **Digest rule:** each result row as `to_json`, joined by newlines in result order, SHA-256, computed inside DuckDB. Python and R results therefore compare exactly.
-- **Reference values (measured):** for the package of `trial-1`, both readers gave the same digests for the 7 queries that run:
-  - Python 3.12.10 with duckdb 2.0.1;
-  - R 4.6.0 with duckdb 2.0.0.
+- **Python:** `coprepan.csd.views.connect(store_root, state, allow_working_state=True)` and `view_sql(..., root_placeholder="${PACKAGE}")`.
+- **R:** `scripts/csd_press_queries.R <views.sql> <root> <queries.sql> <out.json>`; R 4.6.0, duckdb 2.0.0, DBI, jsonlite.
+- **Queries:** `scripts/csd_press_queries.sql`, nine named queries. The digest rule: each result row as `to_json`, joined by
+  newlines in result order, SHA-256 computed inside DuckDB.
 
-  The digests are in `docs/crosscorpus/csd_qualification/package_trial-1_queries_{R,Python}_2026-12-14.json`. The two
-  failing queries fail in both readers: the trial has no `relations`, and the package leaves `corpus_scoped` tables out.
-- **Filters the press studies will need** (from the analysis contract):
-  - counted tokens: `tokens.counted`;
-  - text type: `units.text_type`, or the denominator `crosscorpus-token-denominator/v2`, where written text counts body only;
-  - country and month: the cluster columns;
-  - outlet: `documents.outlet_id`;
-  - CORE: `documents.core_decision`.
+### 4.1 Reference values on `full-1` (measured)
 
-  Your study inventory decides which of these you need. Nothing here decides a scientific question.
+Python 3.12.10 with duckdb 2.0.1 and R 4.6.0 with duckdb 2.0.0 gave the same digests for all nine queries. Source:
+`docs/crosscorpus/csd_qualification/full-1_queries_{python,R}_2026-12-14.json`.
 
-## 5. To follow (a second version of this handover)
+| Query | Rows | SHA-256 |
+|---|---:|---|
+| `documents_by_country_month` | 57 | `2fc8f51965a194f544cff6d7d35401c7d52f8546356e17f45bfe5e9db2c2fe55` |
+| `counted_tokens_by_outlet` | 72 | `6d70694ba219f9f7cabf02675acb748e1087a2c392649b0f227d5651e57433e5` |
+| `second_person_plural_per_million` | 32 | `c8fcbaadccdb9bafad5d567190b9d69170c15f50f8f3df12e279eba0f449c60f` |
+| `upos_by_text_type` | 15 | `1e0e0443f6e06b6309c474a54658517067b474972de79246314d6dcc8452ecdf` |
+| `entity_types` | 4 | `dac3e5191b6616c2579718f2841cd3356d7d6eaba2ce50aa76d92da93e908662` |
+| `reuse_relations` | 6 | `6f672c9bc7adc83f9bc1dac8fb9d140fb4fd0bdf5a66a2e062d0288e16f5ae31` |
+| `core_decisions` | 1 | `2f2993d3dd0923229a25e9cbcfb44c76e5f99da4f1fd24b67e964340256a8958` |
+| `ledger_states` | 6 | `4827fe8136b404f4f0f02bc3fa4eea41bbb438b42a63658fde537aa6d8ae1c3e` |
+| `first_ten_documents_tokens` | 6735 | `d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47` |
 
-- the full-stock state `full-1`, its verification, its byte equivalence with the analysis export of 2026-12-10, and the query
-  reference values (R and Python) on it;
-- the replay chain (incremental states at ledger lines 38000 … 42996) for reader tests across states;
-- the paths of the stores, in the announcing message.
+`full-1-core-subset` and `full-1-ner-all` give the same nine digests (measured). Only layer versions changed, not rows. A
+reader test can use this: same digests across states, but different `binds` and `content_digest` per layer.
+
+The SUBSET package gives equal R and Python digests for 8 queries. `ledger_states` fails in both readers, by design:
+`decisions` is a `corpus_scoped` table, and a SUBSET leaves it out. Source:
+`full-1_package_subset_queries_{R,python}_2026-12-14.json`.
+
+### 4.2 Equivalence with the analysis export (measured)
+
+The members of the 12-10 analysis bundle `coprepan-0000.9` read **byte-equal** from `full-1`, 0 missing:
+
+| Table | Rows |
+|---|---:|
+| documents | 3,895 |
+| units | 686,834 |
+| sentences | 95,473 |
+| tokens | 2,364,607 |
+
+The 66 outlet lines of the bundle are equal too; `full-1` has 72. Source: `full-1_equivalence_2026-12-14.json`.
+
+### 4.3 Findings that concern studies
+
+- **Lemma of "ustedes".** The NLP layer lemmatises *ustedes* as *tú*. A lemma filter for second person plural therefore
+  returns no rows. Our query selects by word form (see the header of `csd_press_queries.sql`). Whether that is the right
+  filter is a scientific question for the studies; this text does not decide it.
+- **Empty lemma.** One document's `tokens` carries an empty `lemma` and violates the analysis contract. The build excludes
+  it, as `analysis_contract_violation`, listed in `exclusions`. The regular analysis export would fail on the same check.
+- **Filters** the press studies will need (from the analysis contract):
+  - `tokens.counted`;
+  - `units.text_type`, or the denominator `crosscorpus-token-denominator/v2`;
+  - the cluster columns;
+  - `documents.outlet_id`;
+  - `documents.core_decision`.
+
+  Your study inventory decides which of these you need.
+
+## 5. What to test in your reader
+
+1. Open `full-1` with the working-state opt-in. Then open it without the opt-in: it must be refused.
+2. Reproduce the nine digests of §4.1.
+3. Open the SUBSET package with `whole_release` requested: it must be refused. Then open it without that request and
+   reproduce the eight digests.
+4. Across `full-1` → `full-1-core-subset` → `full-1-ner-all`: the digests are equal, but the bound layer versions differ.
+
+## 6. To follow
+
+- The replay chain: incremental states at ledger lines 38000 … 42996, built with staging. It is running now; its states
+  and per-intake costs follow in a message.
+- Lifecycle states on a copy of the replay store: compaction, retirement, withdrawal.
+- The vendored text 3.3, once CO.RA.PAN pushes it.
