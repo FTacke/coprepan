@@ -94,6 +94,18 @@ class Store:
         self._locations: dict[str, list[tuple[int, str, int, int]]] | None = None
         self._types: dict[str, dict[str, str | None]] | None = None
 
+    def ensure_copy_id(self) -> str:
+        """Give a store written before revision 3 its ``COPY_ID`` (once; recorded in the registry). A copy made by duplicating the
+        directory keeps the original's id: whoever copies a store gives the copy a new one (``COPY_ID`` is per physical copy)."""
+        if self.copy_id is None:
+            path = self.root / "COPY_ID"
+            value = f"copy-{uuid.uuid4().hex}"
+            with open(path, "x", encoding="utf-8") as handle:
+                handle.write(value + "\n")
+            self.copy_id = value
+            self.append_registry({"event": "COPY_ID", "copy_id": value})
+        return self.copy_id
+
     # --- writer lock ----------------------------------------------------------------------------------------------------------
     @contextmanager
     def writer(self, holder: str) -> Iterator[None]:

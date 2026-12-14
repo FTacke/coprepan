@@ -117,7 +117,7 @@ def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None 
     Two forms are read. CO.PRE.PAN's explicit form lists the base layer's columns under ``layers``. The section 11 form (as in
     the conformance reader vector) lists only stand-off layers and their patterns; the base layer holds every other column, so
     its columns are taken from ``columns`` (``{table: [column, ...]}``, the document column excluded), and a layer without a
-    ``status`` is ``PRODUCTION`` (the default of the CO.RA.PAN prototype; the contract text does not state one -- asked).
+    ``status`` is ``PRODUCTION`` (both defaults: section 11, revision 3.1).
     The identity (``sha256``) is that of the specification as given, either way."""
     raw = json.loads(canonical(raw))       # a canonical copy: what is hashed is what is used
     try:

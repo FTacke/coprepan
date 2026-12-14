@@ -53,12 +53,16 @@ class _Evidence:
         self.runs = 0
         self.last: bytes | None = None
         self.problems: list[str] = []
+        self.legacy = 0
         if self.path.exists():
             prev = None
             with open(self.path, "rb") as handle:
                 for i, raw in enumerate(handle, 1):
                     raw = raw.rstrip(b"\r\n")
                     e = json.loads(raw)
+                    if e.get("verifier") == "coprepan-csd-verify/1" and "previous_line_sha256" not in e:
+                        self.legacy += 1                # unchained evidence of the earlier verifier: never counted
+                        continue
                     if e.get("previous_line_sha256") != prev:
                         self.problems.append(f"EVIDENCE.jsonl line {i}: chain broken")
                     prev = line_sha256(raw)
@@ -102,6 +106,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
+    store.ensure_copy_id()
     out: dict[str, Any] = {"state": state_id, "copy": store.copy_id, "verifier": VERIFIER}
     release_problems = R.check_release(store, state_id)
     out["release"] = {"ok": not release_problems, "problems": release_problems[:20]}

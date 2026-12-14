@@ -1,6 +1,14 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Status: DRAFT (revision 3) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+**Status: DRAFT (revision 3.1) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+
+Revision 3.1 (same evening): text-only clarifications from CO.PRE.PAN's independent reproduction of every revision-3 vector,
+including the reader vector (their branch `arch/crosscorpus-dataset`, commit 4f791f6):
+- the base-layer and status defaults, §11;
+- the package registry layout, §10 (`data/` is a store with its own chain; the source prefix is provenance);
+- `types_file_sha256`, §7.
+The vector set is unchanged: `VECTORS.json` stays revision 3, byte-identical to the copy CO.PRE.PAN vendored. A text
+revision 3.x uses vector set 3.
 
 Revision 3 (2026-12-14, CSD Phase II) answers points 1–9 of handover 4
 (`docs/crosscorpus/HANDOFF_CSD_PHASE2_4_2026-12-14.md`). It takes over CO.PRE.PAN's precisions from their reply
@@ -253,7 +261,7 @@ types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.js
 |---|---|
 | `contract_revision` | the contract text it was written for; a reader MUST refuse an unknown revision |
 | `corpus_spec.sha256` | SHA-256 of the canonical JSON (§3.1) of the specification (existing field); `corpus_spec_file_sha256`: of the file bytes |
-| `types_sha256` | SHA-256 of the canonical JSON of the bound types (independent of the file's formatting) |
+| `types_sha256` | SHA-256 of the canonical JSON of the bound types (independent of the file's formatting); `types_file_sha256`: of the file bytes |
 | `membership_sha256` | SHA-256 of the canonical JSON of the list of document ids in reading order (`DOCUMENTS.doc_order`) |
 | `registry_head` | `{epoch, lines, last_line_sha256}` of the registry when the release was frozen (§6.4) |
 | `readings` | the release's frozen readings (e.g. human-review states, gate classification), as `{name: identity}`; MAY be empty |
@@ -330,9 +338,13 @@ The release's own manifest and binding are kept under `provenance/`. A reader pi
 
 A release is archived as a **BagIt 1.0** bag whose `data/` holds the release files, the referenced segments and their
 catalogues, `TYPES.json`, `CORPUS_SPEC.json`, `views.sql` (root placeholder `${PACKAGE}`) and an **RO-Crate 1.1**
-`ro-crate-metadata.json`. (Revision 3) It also holds:
-- `REGISTRY.jsonl`: the registry prefix up to the release's head, verified when the package is built; a pre-revision-3
-  release carries the whole chain at packaging time;
+`ro-crate-metadata.json`. (Revision 3.1) `data/` is itself a conforming store:
+- `data/REGISTRY.jsonl` is the package's own chain, whose last line is the `RELEASE` event with the SHA-256 of
+  `data/CSD_RELEASE.json`;
+- the source store's registry prefix up to the release's `registry_head` is provenance: `data/provenance/registry/epoch-<k>.jsonl`,
+  one file per epoch up to the head's, verified against the head when the package is built. A pre-revision-3 release carries
+  the whole chain at packaging time;
+- a minimised package (§9.3) also keeps the source release's `CSD_RELEASE.json` and binding files under `data/provenance/`;
 - `contract/CONTRACT.md` and `contract/VECTORS.json`.
 A package MUST be refused when its `CORPUS_SPEC.json` is not the specification the release names (`corpus_spec.sha256`). A
 package that leaves the store is minimised (§9.3). The tag files are `manifest-sha256.txt`, `tagmanifest-sha256.txt` and `bag-info.txt` (with
@@ -357,6 +369,11 @@ operator question.
  "size": "<documents column>|null",
  "size_per_segment": 0, "compact_tables": ["..."], "meta": ["..."]}
 ```
+
+(Revision 3.1, made explicit after CO.PRE.PAN's reproduction of the reader vector) Two defaults the reader vector relies on:
+- every column of a table that is neither listed in a stand-off layer nor matched by a `layer_patterns` entry belongs to the
+  table's **base layer**;
+- a layer without `status` has status **`PRODUCTION`**.
 
 The two corpora as of this draft:
 

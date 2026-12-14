@@ -389,6 +389,10 @@ def test_physically_minimised_package(tmp_path):
     assert derivation["kind"] == "MINIMISED" and derivation["from_release_manifest_sha256"] == \
         json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
     assert (out / "data" / "provenance" / "CSD_RELEASE.json").is_file()
+    last = json.loads((out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()[-1])   # section 10, rev 3.1
+    from coprepan.csd.identity import sha256_file
+
+    assert last["event"] == "RELEASE" and last["manifest_sha256"] == sha256_file(out / "data" / "releases" / "s1" / "CSD_RELEASE.json")
     assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
     assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()
     other = S.load({**SPEC, "name": "another/1"})
