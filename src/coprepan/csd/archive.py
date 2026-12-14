@@ -158,7 +158,8 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(b"".join(line + b"\n" for line in lines))
     _write_text(data / "CORPUS_SPEC.json", json.dumps(spec.to_json(), ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    _write_text(data / "views.sql", ";\n".join(view_sql(target, state_id, root_placeholder="${PACKAGE}")) + ";\n")
+    _write_text(data / "views.sql", ";\n".join(view_sql(target, state_id, root_placeholder="${PACKAGE}",
+                                                    allow_working_state=man["freeze_kind"] != "release")) + ";\n")
     for name, dest_name in (("CONTRACT.md", "CONTRACT.md"), ("conformance/VECTORS.json", "VECTORS.json")):
         dest = data / "contract" / dest_name
         dest.parent.mkdir(parents=True, exist_ok=True)

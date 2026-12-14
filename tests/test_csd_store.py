@@ -85,7 +85,7 @@ def expected_tokens(docs):
 
 
 def read_tokens(store, state):
-    con = views.connect(store.root, state)
+    con = views.connect(store.root, state, allow_working_state=True)
     rows = con.execute('SELECT * EXCLUDE (_csd_document_id, _csd_doc_order) FROM tokens ORDER BY _csd_doc_order, _csd_row_ix').fetchall()
     cols = [d[0] for d in con.description]
     out = [dict(zip(cols, r)) for r in rows]
@@ -146,7 +146,7 @@ def test_single_layer_revision_carries_every_other_part(tmp_path):
 def test_document_first_filter_and_layer_views(tmp_path):
     docs = [doc(1), doc(2, words=("a", "b", "c"))]
     store, *_ = build(tmp_path / "s", docs)
-    con = views.connect(store.root, "s1")
+    con = views.connect(store.root, "s1", allow_working_state=True)
     n = con.execute(f"SELECT count(*) FROM tokens_for_documents(['{docs[1][0]}'])").fetchone()[0]
     assert n == 3
     assert con.execute('SELECT count(*) FROM "layer_tokens__pos"').fetchone()[0] == 5
@@ -171,7 +171,7 @@ def test_reuse_delta_correction_withdrawal(tmp_path):
     assert intake.stats["parts_reused"] >= 1                 # unchanged layers of the corrected document are reused
     assert read_tokens(store, "s2") == expected_tokens([docs[0], new2, doc(4, month="2026-10")])
     assert read_tokens(store, "s1") == expected_tokens(docs)         # the earlier state is unchanged
-    con = views.connect(store.root, "s2")
+    con = views.connect(store.root, "s2", allow_working_state=True)
     assert docs[2][0] not in {r[0] for r in con.execute("SELECT document_id FROM documents").fetchall()}
 
 
@@ -244,6 +244,42 @@ def test_release_rules(tmp_path):
     with pytest.raises(R.FreezeRefused):                     # a member without its documents base part
         R.freeze(store, spec, state_id="s8", kind="working_state", documents=intake.order + ["ghost"],
                  cluster_of={**intake.cluster_of, "ghost": "x"}, binding=intake.binding)
+
+
+def test_release_frozen_from_a_working_state(tmp_path):
+    """Section 6.5 (text revision 3.3): a release is the working state's parts for the decided members, under a recorded
+    decision {id, by, at}; it adds no part; readers refuse a working state unless they opt in, and an unknown kind always."""
+    raw = json.loads(json.dumps(SPEC))
+    raw["layers"]["meta"]["status"] = "ACCEPTED_WITH_LIMITATION"             # a release refuses PROVISIONAL layers
+    spec = S.load(raw)
+    store = Store(tmp_path / "s", create=True)
+    store.register_types(TYPES, source="test")
+    docs = [doc(1), doc(2), doc(3, country="mx")]
+    intake = Intake(store, spec, intake_id="in-w1")
+    for dvid, tables in docs:
+        intake.add_document(dvid, tables)
+    intake.close()
+    R.freeze(store, spec, state_id="w1", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding)
+    with pytest.raises(StoreError):                                          # a working state needs the opt-in
+        views.connect(store.root, "w1")
+    decision = {"id": "TEST-REL-1", "by": "test", "at": "2026-12-14"}
+    with pytest.raises(R.FreezeRefused):                                     # no decision, no release
+        R.freeze_release(store, spec, from_state="w1", release_id="r1", decision={"id": "TEST-REL-1"})
+    segments_before = set(store.segments())
+    rel = R.freeze_release(store, spec, from_state="w1", release_id="r1", decision=decision, members=[docs[2][0], docs[0][0]])
+    assert set(Store(store.root).segments()) == segments_before               # no part added
+    man = R.manifest(store, "r1")
+    assert man["freeze_kind"] == "release" and man["previous_release"] == "w1"
+    assert man["provenance"]["from_state"] == "w1" and man["readings"]["release_decision"] == decision
+    assert man["documents"] == 2 and rel["membership_sha256"] != R.manifest(store, "w1")["membership_sha256"]
+    con = views.connect(store.root, "r1")                                     # a release is read without opting in
+    assert {r[0] for r in con.execute("SELECT DISTINCT document_id FROM tokens").fetchall()} == {docs[0][0], docs[2][0]}
+    with pytest.raises(R.FreezeRefused):                                     # only members the working state binds
+        R.freeze_release(store, spec, from_state="w1", release_id="r2", decision=decision, members=["x:doc:9999:v:zzz"])
+    with pytest.raises(R.FreezeRefused):                                     # only from a working state
+        R.freeze_release(store, spec, from_state="r1", release_id="r3", decision=decision)
+    assert verify.verify_state(store, "r1")["ok"]
 
 
 def test_on_document_layer_binding(tmp_path):
@@ -327,7 +363,7 @@ def test_release_check_fails_closed(tmp_path):
     path.write_text(json.dumps({**man, "contract_revision": 99}), encoding="utf-8")
     assert any("recorded" in p for p in R.check_release(store, "s1"))
     with pytest.raises(StoreError):
-        views.connect(store.root, "s1")
+        views.connect(store.root, "s1", allow_working_state=True)
     types_file = store.release_dir("s1") / "TYPES.json"
     assert json.loads(types_file.read_text(encoding="utf-8"))["tokens"]["feats"] == "json"
 
@@ -361,8 +397,8 @@ def test_withdrawal_quarantines_and_fails_closed(tmp_path):
     for sha in result["quarantined"]:
         assert store.quarantine_path(sha).is_file() and not store.available(sha)       # moved, never erased
     with pytest.raises(views.WithdrawnParts):                    # the frozen state fails closed on the withdrawn parts
-        views.connect(store.root, "s1")
-    con = views.connect(store.root, "s1", reduced_reading=True)
+        views.connect(store.root, "s1", allow_working_state=True)
+    con = views.connect(store.root, "s1", reduced_reading=True, allow_working_state=True)
     assert {r[0] for r in con.execute("SELECT DISTINCT document_id FROM csd_withdrawn").fetchall()} == {gone}
     assert read_reduced(con) == expected_tokens([docs[0], docs[2]])                      # the other parts keep ids and rows
     checked = verify.verify_state(store, "s1")
@@ -403,7 +439,7 @@ def test_reader_vector(tmp_path):
     intake.close()
     R.freeze(store, spec, state_id="r-vector", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
              binding=intake.binding)
-    con = views.connect(store.root, "r-vector")
+    con = views.connect(store.root, "r-vector", allow_working_state=True)
     for q in vec["queries"]:
         ids = "[" + ", ".join("'" + i.replace("'", "''") + "'" for i in q["document_ids"]) + "]::VARCHAR[]"
         rows = con.execute(f"SELECT * FROM {q['macro']}({ids})").fetchall()
@@ -416,7 +452,7 @@ def test_reader_vector(tmp_path):
 
 def test_corpus_scoped_groups(tmp_path):
     store, *_ = build(tmp_path / "s", [doc(1)], groups={"run-1": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})
-    con = views.connect(store.root, "s1")
+    con = views.connect(store.root, "s1", allow_working_state=True)
     assert con.execute("SELECT run_id, fetch_id, state FROM decisions").fetchall() == [("run-1", "f1", "DONE_NOT_CORE")]
     macros = {r[0] for r in con.execute("SELECT function_name FROM duckdb_functions() WHERE function_type = 'table_macro'").fetchall()}
     assert "tokens_for_documents" in macros and "decisions_for_documents" not in macros     # keyed by group, not by document
@@ -438,7 +474,7 @@ def test_physically_minimised_package(tmp_path):
     assert checked["store_verification"] == {"s1": "PASS"}                 # the unchanged store verifier on data/
     assert not (out / "data" / "COPY_ID").exists() and not (out / "data" / "EVIDENCE.jsonl").exists()   # copy state never payload
     assert archive.verify_package(out, forbidden=[docs[1][0]])["ok"]      # verifying again: the bag was not changed
-    con = views.connect(out / "data", "s1")
+    con = views.connect(out / "data", "s1", allow_working_state=True)
     assert con.execute("SELECT count(DISTINCT document_id) FROM tokens").fetchone()[0] == 2
     sql = (out / "data" / "views.sql").read_text(encoding="utf-8")
     assert "${PACKAGE}" in sql and str(tmp_path.as_posix()) not in sql
@@ -447,7 +483,7 @@ def test_physically_minimised_package(tmp_path):
     assert derivation["selection"] == {"members_kept": 2, "members_of_release": 3, "tables_left_out": ["decisions"],
                                        "decision": "test selection"}
     with pytest.raises(StoreError):                              # a reader asking for the release refuses a SUBSET
-        views.connect(out / "data", "s1", whole_release=True)
+        views.connect(out / "data", "s1", whole_release=True, allow_working_state=True)
     assert derivation["kind"] == "SUBSET" and derivation["from_release_manifest_sha256"] == \
         json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
     source = R.manifest(store, "s1")
@@ -473,7 +509,7 @@ def test_physically_minimised_package(tmp_path):
     assert wman["package_derivation"]["kind"] in ("PACKAGED", "MINIMISED") and "selection" not in wman["package_derivation"]
     assert all(wman[f] == source[f] for f in ("membership_sha256", "types_sha256", "corpus_spec"))
     assert archive.verify_package(tmp_path / "whole")["ok"] and whole["documents"] == 3
-    views.connect(tmp_path / "whole" / "data", "s1", whole_release=True)
+    views.connect(tmp_path / "whole" / "data", "s1", whole_release=True, allow_working_state=True)
     other = S.load({**SPEC, "name": "another/1"})
     with pytest.raises(StoreError):                              # a package is refused for another specification
         archive.package(store, other, "s1", tmp_path / "y", cleared=[docs[0][0]], external=False, contract_dir=CONTRACT_DIR)

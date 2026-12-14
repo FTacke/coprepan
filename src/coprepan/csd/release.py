@@ -50,8 +50,14 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     started = time.perf_counter()
     if kind not in KINDS:
         raise FreezeRefused(f"kind {kind!r}")
-    if kind == "release" and not decision:
-        raise FreezeRefused("a release is frozen only under a recorded release decision")
+    if kind == "release":
+        # section 6.5 (text revision 3.3): the decision is readings.release_decision = {id, by, at}
+        rd = (readings or {}).get("release_decision") or {}
+        if not isinstance(rd, Mapping) or not all(str(rd.get(k) or "").strip() for k in ("id", "by", "at")):
+            raise FreezeRefused("a release is frozen only under a recorded release decision (readings.release_decision: id, by, at)")
+        if decision is not None and decision != rd["id"]:
+            raise FreezeRefused("decision and readings.release_decision.id differ")
+        decision = rd["id"]
     target = store.release_dir(state_id)
     if target.exists() or state_id in store.states():
         raise FreezeRefused(f"{state_id} is already frozen in this store (section 7)")
@@ -200,6 +206,38 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
 
 def manifest(store: Store, state_id: str) -> dict[str, Any]:
     return json.loads((store.release_dir(state_id) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+
+
+def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_id: str, decision: Mapping[str, Any],
+                   members: Sequence[str] | None = None, readings: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Section 6.5 (text revision 3.3): a release frozen FROM a working state. It binds only parts the working state binds,
+    for the members the decision names (default: all of them, in the state's order); it reads no source and adds no part --
+    the store's catalogue is the same before and after, or the freeze fails. ``previous_release`` and
+    ``provenance.from_state`` name the working state; ``readings.release_decision`` is ``decision`` ({id, by, at})."""
+    source = manifest(store, from_state)
+    if source.get("freeze_kind") != "working_state":
+        raise FreezeRefused(f"{from_state}: a release is frozen from a working state, not from a {source.get('freeze_kind')}")
+    documents, cluster_of, binding, groups = binding_of(store, from_state)
+    if members is None:
+        members = list(documents)
+    unknown = [d for d in members if d not in cluster_of]
+    if unknown:
+        raise FreezeRefused(f"{len(unknown)} member(s) the working state does not bind, e.g. {unknown[0]}")
+    chosen = set(members)
+    order = [d for d in documents if d in chosen]                       # the working state's reading order
+    kinds = {t.name: t.kind for t in spec.tables}
+    keep = {k: pid for k, pid in binding.items() if kinds.get(k[0]) == "corpus_scoped" or k[2] in chosen}
+    store.refresh()
+    before = (frozenset(store.segments()), store.sizes().get("segment_files"))
+    frozen = freeze(store, spec, state_id=release_id, kind="release", documents=order,
+                    cluster_of={d: cluster_of[d] for d in order}, binding=keep, groups=groups, previous=from_state,
+                    provenance={"kind": "csd-continuous-freeze/v1", "from_state": from_state,
+                                "from_state_manifest_sha256": sha256_file(store.release_dir(from_state) / "CSD_RELEASE.json")},
+                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision)})
+    store.refresh()
+    if (frozenset(store.segments()), store.sizes().get("segment_files")) != before:
+        raise FreezeRefused(f"{release_id}: the freeze changed the store's segments (section 6.5 forbids it)")
+    return frozen
 
 
 def recorded_manifests(store: Store) -> dict[str, str]:

@@ -103,7 +103,7 @@ def main() -> int:
 
     # 3. withdrawal
     last = a.states[-1]
-    con = views.connect(root, last)
+    con = views.connect(root, last, allow_working_state=True)
     picks = [r[0] for r in con.execute(
         "SELECT min(document_id) FROM csd_documents GROUP BY cluster ORDER BY count(*) DESC LIMIT 3").fetchall()]
     con.close()
@@ -116,12 +116,12 @@ def main() -> int:
           "result": {"segments_affected": w["segments_affected"], "replacements": len(w["replacements"]),
                      "quarantined": len(w["quarantined"]), "bytes_read": w["bytes_read"]}}
     try:
-        views.connect(root, last)
+        views.connect(root, last, allow_working_state=True)
         wd["normal_reading_refused"] = False
     except views.WithdrawnParts as e:
         wd["normal_reading_refused"] = True
         wd["normal_reading_message"] = str(e)[:200]
-    con = views.connect(root, last, reduced_reading=True)
+    con = views.connect(root, last, reduced_reading=True, allow_working_state=True)
     wd["csd_withdrawn_rows"] = con.execute("SELECT count(*) FROM csd_withdrawn").fetchone()[0]
     wd["csd_withdrawn_documents"] = con.execute("SELECT count(DISTINCT document_id) FROM csd_withdrawn").fetchone()[0]
     try:

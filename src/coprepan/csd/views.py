@@ -44,16 +44,23 @@ class WithdrawnParts(StoreError):
 
 
 def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None, reduced_reading: bool = False,
-             spec_sha256: str | None = None, whole_release: bool = False) -> list[str]:
+             spec_sha256: str | None = None, whole_release: bool = False, allow_working_state: bool = False) -> list[str]:
+    """``allow_working_state``: section 6.5 (text revision 3.3) -- a reader refuses a binding whose ``freeze_kind`` is not
+    ``release`` unless the caller opts in; an unknown ``freeze_kind`` is refused even then."""
     import pyarrow.parquet as pq
 
-    from .release import check_release
+    from .release import KINDS, check_release
 
     problems = check_release(store, state_id, spec_sha256=spec_sha256, whole_release=whole_release)
     if problems:
         raise StoreError("; ".join(problems[:5]))
     d = store.release_dir(state_id)
     man = json.loads((d / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+    kind = man.get("freeze_kind")
+    if kind not in KINDS:
+        raise StoreError(f"{state_id}: unknown freeze_kind {kind!r} (section 6.5)")
+    if kind != "release" and not allow_working_state:
+        raise StoreError(f"{state_id}: a {kind}, not a release; a reader opts in explicitly (allow_working_state, section 6.5)")
     withdrawn_docs = store.withdrawn()
     missing: list[tuple[str, str, str, str]] = []
 
@@ -156,7 +163,8 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
 
 
 def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None,
-            reduced_reading: bool = False, spec_sha256: str | None = None, whole_release: bool = False):
+            reduced_reading: bool = False, spec_sha256: str | None = None, whole_release: bool = False,
+            allow_working_state: bool = False):
     import duckdb
 
     store = Store(store_root)
@@ -166,7 +174,7 @@ def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | N
     if memory_limit:
         con.execute(f"SET memory_limit={_lit(memory_limit)}")
     for stmt in view_sql(store, state_id, reduced_reading=reduced_reading, spec_sha256=spec_sha256,
-                         whole_release=whole_release):
+                         whole_release=whole_release, allow_working_state=allow_working_state):
         con.execute(stmt)
     return con
 

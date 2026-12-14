@@ -49,7 +49,7 @@ def run(root):
     except Exception as e:                                                       # noqa: BLE001 -- recorded, not hidden
         out["verify"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
     try:
-        con = views.connect(root, STATE)
+        con = views.connect(root, STATE, allow_working_state=True)
         n = con.execute("SELECT count(*) FROM tokens").fetchone()[0]
         out["reader"] = {"opened": True, "tokens": n}
     except Exception as e:                                                       # noqa: BLE001

@@ -106,7 +106,7 @@ def main(argv=None) -> int:
     if a.command == "views-sql":
         from coprepan.csd import views
 
-        sql = views.view_sql(Store(a.store), a.state, root_placeholder="${PACKAGE}")
+        sql = views.view_sql(Store(a.store), a.state, root_placeholder="${PACKAGE}", allow_working_state=True)
         a.out.write_text(";\n".join(sql) + ";\n", encoding="utf-8", newline="\n")
         print(json.dumps({"statements": len(sql), "out": str(a.out)}))
         return 0
