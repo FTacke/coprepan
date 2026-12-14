@@ -113,7 +113,7 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         new = target.add_segment(tmp, table=header["table"], layer=header["layer"], columns=header["columns"],
                                  parts=[{k: p[k] for k in ("part_id", "document_id", "content_digest", "rows", "anchor", "binds",
                                                            "cluster")} for p in chosen],
-                                 intake=f"package:{state_id}", cluster=header["cluster"], compacted_from=[seg])
+                                 intake=f"package:{state_id}", cluster=header["cluster"], minimised_from=seg)
         proof["rewritten"].append({"from": seg, "to": new["segment"], "parts": len(chosen), "of": len(parts), "rows_equal": True})
     segment_map = {**{s: s for s in proof["copied"]}, **{r["from"]: r["to"] for r in proof["rewritten"]}}
     frozen = R.freeze(target, spec, state_id=state_id, kind=man["freeze_kind"], documents=members,

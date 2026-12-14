@@ -445,6 +445,8 @@ def test_physically_minimised_package(tmp_path):
     from coprepan.csd.identity import sha256_file
 
     assert last["event"] == "RELEASE" and last["release_id"] == "s1"
+    events = [json.loads(x)["event"] for x in (out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert "MINIMISED_SEGMENT" in events and "COMPACTED_SEGMENT" not in events      # a rewrite down to cleared parts
     assert last["csd_manifest_sha256"] == sha256_file(out / "data" / "releases" / "s1" / "CSD_RELEASE.json")
     assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
     assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()

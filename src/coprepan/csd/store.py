@@ -245,8 +245,12 @@ class Store:
 
     def add_segment(self, tmp_file: Path, *, table: str, layer: str, columns: list[str], parts: list[dict[str, Any]],
                     intake: str, cluster: str, compacted_from: list[str] | None = None, row_groups: int | None = None,
-                    withdrawal_of: str | None = None) -> dict[str, Any]:
-        """Register a written segment file: move it to its content address, write its catalogue, record the event."""
+                    withdrawal_of: str | None = None, minimised_from: str | None = None) -> dict[str, Any]:
+        """Register a written segment file: move it to its content address, write its catalogue, record the event
+        (``SEGMENT``; ``COMPACTED_SEGMENT`` for a compaction output; ``MINIMISED_SEGMENT`` for a package's rewrite of one source
+        segment down to the cleared documents' parts)."""
+        if compacted_from and minimised_from:
+            raise StoreError("a segment is either a compaction output or a minimised rewrite, not both")
         import pyarrow as pa
         import pyarrow.parquet as pq
 
@@ -287,17 +291,20 @@ class Store:
                   "parts_count": len(parts), "binds_common": common, "row_groups": row_groups,
                   "parts_table": {"file": parts_path.name, "sha256": sha256_file(parts_path), "rows": len(parts)},
                   **({"compacted_from": compacted_from} if compacted_from else {}),
-                  **({"withdrawal_of": withdrawal_of} if withdrawal_of else {})}
+                  **({"withdrawal_of": withdrawal_of} if withdrawal_of else {}),
+                  **({"minimised_from": minimised_from} if minimised_from else {})}
         write_json_once(self.root / "segments" / f"{sha}.json", header)
         self.segments()[sha] = header
         if self._locations is not None:
             for p in parts:
                 self._locations.setdefault(p["part_id"], []).append((seq, sha, p["row_start"], int(p["rows"])))
-        self.append_registry({"event": "COMPACTED_SEGMENT" if compacted_from else "SEGMENT", "segment": sha, "seq": seq,
+        event = "COMPACTED_SEGMENT" if compacted_from else "MINIMISED_SEGMENT" if minimised_from else "SEGMENT"
+        self.append_registry({"event": event, "segment": sha, "seq": seq,
                               "table": table, "layer": layer, "rows": start, "bytes": header["bytes"], "parts": len(parts),
                               "cluster": cluster, "intake": intake, "catalogue_sha256": header["parts_table"]["sha256"],
                               **({"compacted_from": compacted_from} if compacted_from else {}),
-                              **({"withdrawal_of": withdrawal_of} if withdrawal_of else {})})
+                              **({"withdrawal_of": withdrawal_of} if withdrawal_of else {}),
+                              **({"minimised_from": minimised_from} if minimised_from else {})})
         return header
 
     def tmp_dir(self) -> Path:
