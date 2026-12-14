@@ -80,7 +80,8 @@ def bundle_equivalence(store_root: Path | str, state_id: str, bundle: Path | str
         select = ", ".join(['l."document_id"'] + [f'l."{c}"' for c in cols])
         q = (f'SELECT {select} FROM "layer_{table}__{base}" AS l JOIN bundle_order AS o ON o.document_id = l.document_id '
              f'ORDER BY o.ord, l.row_ix')
-        reader = con.execute(q).fetch_record_batch(batch)
+        result = con.execute(q)        # duckdb 2.x: to_arrow_reader (fetch_record_batch is gone); 1.x: fetch_record_batch
+        reader = result.to_arrow_reader(batch) if hasattr(result, "to_arrow_reader") else result.fetch_record_batch(batch)
         h = hashlib.sha256()
         rows = equal = 0
         examples: list[dict[str, Any]] = []

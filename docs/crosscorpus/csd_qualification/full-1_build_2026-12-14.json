@@ -1,0 +1,47 @@
+{
+ "built_utc": "2026-12-14T22:26:18.524546Z",
+ "documents": 29633,
+ "left_out": {
+  "DONE_NOT_CORE": 11673,
+  "ESCALATED": 1,
+  "HELD_PUBLICATION_DATE": 304,
+  "HELD_SCIENTIFIC": 1374,
+  "analysis_contract_violation": 1,
+  "units_left_out_module_caption_of_another_kind": 821
+ },
+ "manifest_sha256": "26eca70b52be8e26c9f9775e5494fe086bf787e6f40da68b794360b734d201c8",
+ "new_documents_read": 29638,
+ "receipt": {
+  "buffer_flushes": 14,
+  "bytes_written": 482798891,
+  "documents": 29633,
+  "finished_utc": "2026-12-14T22:25:55.885302Z",
+  "groups": 223,
+  "intake": "press-full-1",
+  "parts_new": 386922,
+  "parts_reused": 27,
+  "provenance": {
+   "ledger": "processing.jsonl",
+   "ledger_lines": 42996,
+   "previous": null
+  },
+  "rows_new": 50675025,
+  "rows_reused": 3008,
+  "seconds": 2909.041,
+  "segments_written": 786,
+  "staging": false,
+  "started_utc": "2026-12-14T21:37:26.817740Z"
+ },
+ "relation_subjects": 1432,
+ "relations": 2552,
+ "seconds": 2931.713,
+ "state": "full-1",
+ "superseded": 5,
+ "timings": {
+  "corpus_tables": 5.884,
+  "documents": 2821.617,
+  "freeze": 14.092,
+  "relations": 3.179,
+  "segments_close": 77.964
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "state": "full-1",
+ "copy": "copy-81233142c7604f58813c031a8e733cb1",
+ "verifier": "coprepan-csd-verify/2",
+ "release": {
+  "ok": true,
+  "problems": []
+ },
+ "registry": {
+  "ok": true,
+  "problems": []
+ },
+ "referential": {
+  "ok": true,
+  "problems": [],
+  "parts": 386884,
+  "relocated_parts": 0,
+  "withdrawn_parts": 0
+ },
+ "fixity": {
+  "ok": true,
+  "objects": 786,
+  "checked": 43,
+  "reused": 743,
+  "rotated": 43,
+  "failed": 0,
+  "bytes_read": 22529449,
+  "problems": []
+ },
+ "content": {
+  "ok": true,
+  "parts": 386884,
+  "checked": 0,
+  "reused": 386884,
+  "failed": 0,
+  "segments_read": 0,
+  "bytes_read": 0,
+  "not_read": 0,
+  "problems": [],
+  "coverage": 1.0
+ },
+ "equivalence": {
+  "parts_with_evidence": 0,
+  "coverage": 0.0,
+  "note": "evidence that a part's rows equal a source; recorded by qualifications"
+ },
+ "outcome": "PASS",
+ "ok": true,
+ "seconds": 12.991
+}

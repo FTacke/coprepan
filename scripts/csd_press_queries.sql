@@ -1,7 +1,9 @@
--- Press queries over a CO.PRE.PAN CSD state (crosscorpus-scientific-dataset/v1, draft 3.1), for the reader qualification.
+-- Press queries over a CO.PRE.PAN CSD state (crosscorpus-scientific-dataset/v1, draft text 3.2), for the reader qualification.
 -- Run by scripts/csd_press_queries.R (R duckdb) and scripts/csd_press.py queries (Python duckdb) on the same state: each
 -- result is reduced to a digest, so the two readers can be compared. Every query orders its result completely.
 -- Each query starts with a name line (two dashes, a space, the word name, a colon, a space, the query name).
+-- Second person plural is selected by word form: the NLP layer lemmatises "ustedes" as "tu" with an accent (measured on full-1,
+-- 2026-12-14), so a lemma filter finds none. That is a property of the annotation, reported, not corrected here.
 
 -- name: documents_by_country_month
 SELECT country_id, publication_month, count(*) AS documents
@@ -12,13 +14,13 @@ SELECT outlet_id, count(*) AS documents, sum(tokens_counted) AS tokens_counted, 
 FROM documents GROUP BY outlet_id ORDER BY outlet_id;
 
 -- name: second_person_plural_per_million
-SELECT d.country_id, t.lemma, count(*) AS hits,
+SELECT d.country_id, lower(t.form) AS form, count(*) AS hits,
        round(1e6 * count(*) / any_value(n.counted), 3) AS per_million_counted
 FROM tokens AS t
 JOIN documents AS d ON d.document_id = t.document_id
 JOIN (SELECT country_id, sum(tokens_counted) AS counted FROM documents GROUP BY country_id) AS n ON n.country_id = d.country_id
-WHERE t.counted AND t.lemma IN ('ustedes', 'vosotros', 'vosotras')
-GROUP BY d.country_id, t.lemma ORDER BY d.country_id, t.lemma;
+WHERE t.counted AND lower(t.form) IN ('ustedes', 'vosotros', 'vosotras')
+GROUP BY d.country_id, lower(t.form) ORDER BY d.country_id, form;
 
 -- name: upos_by_text_type
 SELECT u.text_type, t.upos, count(*) AS tokens

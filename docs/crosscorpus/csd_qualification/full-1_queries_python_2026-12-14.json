@@ -1,0 +1,51 @@
+{
+ "reader": "Python 3.12.10 duckdb 2.0.1",
+ "open_seconds": 0.973,
+ "queries": {
+  "documents_by_country_month": {
+   "rows": 57,
+   "digest": "2fc8f51965a194f544cff6d7d35401c7d52f8546356e17f45bfe5e9db2c2fe55",
+   "seconds": 0.243
+  },
+  "counted_tokens_by_outlet": {
+   "rows": 72,
+   "digest": "6d70694ba219f9f7cabf02675acb748e1087a2c392649b0f227d5651e57433e5",
+   "seconds": 0.307
+  },
+  "second_person_plural_per_million": {
+   "rows": 32,
+   "digest": "c8fcbaadccdb9bafad5d567190b9d69170c15f50f8f3df12e279eba0f449c60f",
+   "seconds": 1.439
+  },
+  "upos_by_text_type": {
+   "rows": 15,
+   "digest": "1e0e0443f6e06b6309c474a54658517067b474972de79246314d6dcc8452ecdf",
+   "seconds": 5.779
+  },
+  "entity_types": {
+   "rows": 4,
+   "digest": "dac3e5191b6616c2579718f2841cd3356d7d6eaba2ce50aa76d92da93e908662",
+   "seconds": 2.338
+  },
+  "reuse_relations": {
+   "rows": 6,
+   "digest": "6f672c9bc7adc83f9bc1dac8fb9d140fb4fd0bdf5a66a2e062d0288e16f5ae31",
+   "seconds": 0.083
+  },
+  "core_decisions": {
+   "rows": 1,
+   "digest": "2f2993d3dd0923229a25e9cbcfb44c76e5f99da4f1fd24b67e964340256a8958",
+   "seconds": 0.29
+  },
+  "ledger_states": {
+   "rows": 6,
+   "digest": "4827fe8136b404f4f0f02bc3fa4eea41bbb438b42a63658fde537aa6d8ae1c3e",
+   "seconds": 0.089
+  },
+  "first_ten_documents_tokens": {
+   "rows": 6735,
+   "digest": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47",
+   "seconds": 1.276
+  }
+ }
+}

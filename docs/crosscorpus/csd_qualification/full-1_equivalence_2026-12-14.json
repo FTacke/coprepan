@@ -1,0 +1,63 @@
+{
+ "state": "full-1",
+ "bundle_release_id": "coprepan-0000.9",
+ "bundle_manifest_sha256": "ddac2d7ea7f7ca593e4c65d433f848eb3678704510a0d3cd985188d88f560145",
+ "bundle_documents": 3895,
+ "missing_in_state": 0,
+ "missing_examples": [],
+ "tables": {
+  "documents": {
+   "bundle_rows": 3895,
+   "state_rows": 3895,
+   "equal_lines": 3895,
+   "bundle_lines_left_over": 0,
+   "sha256_state": "12d785b14a909c8582ef22b988aa190d2ebbe9f0440490ead24ac4579494f3d6",
+   "sha256_bundle": "12d785b14a909c8582ef22b988aa190d2ebbe9f0440490ead24ac4579494f3d6",
+   "byte_equal": true,
+   "examples": [],
+   "seconds": 0.2
+  },
+  "units": {
+   "bundle_rows": 686834,
+   "state_rows": 686834,
+   "equal_lines": 686834,
+   "bundle_lines_left_over": 0,
+   "sha256_state": "697d0b0c5cbb9c6093e9b06f80b0bd4c93c69d409f918211b19d82d3e742eea0",
+   "sha256_bundle": "697d0b0c5cbb9c6093e9b06f80b0bd4c93c69d409f918211b19d82d3e742eea0",
+   "byte_equal": true,
+   "examples": [],
+   "seconds": 5.7
+  },
+  "sentences": {
+   "bundle_rows": 95473,
+   "state_rows": 95473,
+   "equal_lines": 95473,
+   "bundle_lines_left_over": 0,
+   "sha256_state": "d207f34d6149c8030b28eea7eb362a826cd9689ec49fcd0e38ff2c08cb399062",
+   "sha256_bundle": "d207f34d6149c8030b28eea7eb362a826cd9689ec49fcd0e38ff2c08cb399062",
+   "byte_equal": true,
+   "examples": [],
+   "seconds": 0.7
+  },
+  "tokens": {
+   "bundle_rows": 2364607,
+   "state_rows": 2364607,
+   "equal_lines": 2364607,
+   "bundle_lines_left_over": 0,
+   "sha256_state": "61ab2b02080f25c7a98af06ac08b487c78c871ec33f0f0ed9c2d3dc07c84d9f4",
+   "sha256_bundle": "61ab2b02080f25c7a98af06ac08b487c78c871ec33f0f0ed9c2d3dc07c84d9f4",
+   "byte_equal": true,
+   "examples": [],
+   "seconds": 33.9
+  },
+  "outlets": {
+   "bundle_rows": 66,
+   "equal_lines": 66,
+   "state_outlets": 72,
+   "seconds": 0.0
+  }
+ },
+ "byte_equal_all": true,
+ "equivalence_evidence_recorded": 15580,
+ "seconds": 51.3
+}
