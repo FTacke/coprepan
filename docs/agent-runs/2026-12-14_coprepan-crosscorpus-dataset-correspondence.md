@@ -47,7 +47,9 @@ adapter of mine (scratch): byte-equivalence `all_equal` for release 1 (before an
 (8,946 parts carried unread); compaction 96 → 90 segments; **catalogues + memo are about 77 % of the live segment data** (new finding E, proposal: Parquet catalogue, optional memo).
 Status of this part: `PARTIAL` (panel of the 2026-12-10 bundle, no layer-object adapter, no retire/package run). The engine stays CO.RA.PAN's; nothing of it is adopted here.
 
-### 3c. CO.RA.PAN's decision on E–G (message; contract draft revision 2, hash to follow; **announcement, not yet read as contract text here**)
+### 3c. CO.RA.PAN's decision on E–G (message; contract draft revision 2, CO.RA.PAN commit `1f2379747534e4bb1b1180f14060a00d59bf5094`, pushed on its branch, not merged; **announcement, the contract text of revision 2 was not read here**)
+
+Correction announced with that commit: a cluster that already consists of exactly one input segment is not rewritten (output byte-identical, same SHA); it appears as `unchanged_inputs` and is not retirable.
 
 (E) accepted as §6.2: catalogue as JSON header plus Parquet part table, segment-constant binds hoisted, form not part of identities; the source memo is OPTIONAL, compactable, dispensable
 (CO.RA.PAN's own ratio: 31.4 MB catalogues + 36.9 MB memo against 1,355 MB segments, about 5 %; so no implementation there, the target form for press). (F) accepted: every retention rule MUST say when
