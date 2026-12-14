@@ -38,7 +38,13 @@ Details and labels in the handover and the requirements document.
 
 ## 5. Correspondence
 
-Message 1 sent to `corapan-0e` (CO.RA.PAN's session) with the handover path. No reply yet at the time of writing.
+Message 1 sent to `corapan-0e` (CO.RA.PAN's session) with the handover path. Reply from CO.RA.PAN (message, content not yet in a versioned file; binding answers announced with its handover 2): our five core points go into the
+shared core; (i) a part becomes a logical concept inside a segment, binding compact (whole segments as ALL, document rows only for partly
+bound segments), anchor and binds checks at freeze over the segment catalogue; (ii) a corpus-wide relation layer is partitioned by subject
+document, a late older document creates new parts only for affected subjects in a new segment, the new release rebinds; (iii) layer identity
+is (layer, layer_version), `/4` and `/5` side by side, `validation_status` in the binding, PROVISIONAL refused at freeze; anchor kind per table
+(`row_ix` or natural key); cluster key corpus-specific; compaction a defined content-addressed operation. Directory-source format, CLI and wheel
+list (file names, SHA-256) follow in handover 2; wheel transport stays an operator decision. **These are announcements, not yet contract text.**
 
 ## 6. Operator decisions and inputs needed
 
