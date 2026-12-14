@@ -69,7 +69,45 @@ def main(argv=None) -> int:
     p.add_argument("--as", dest="new_state", required=True)
     p = sub.add_parser("sizes")
     p.add_argument("--store", type=Path, required=True)
+    p = sub.add_parser("views-sql")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--state", required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("queries")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--state", required=True)
+    p.add_argument("--queries", type=Path, default=Path(__file__).resolve().parent / "csd_press_queries.sql")
     a = parser.parse_args(argv)
+    if a.command == "views-sql":
+        from coprepan.csd import views
+
+        sql = views.view_sql(Store(a.store), a.state, root_placeholder="${PACKAGE}")
+        a.out.write_text(";\n".join(sql) + ";\n", encoding="utf-8", newline="\n")
+        print(json.dumps({"statements": len(sql), "out": str(a.out)}))
+        return 0
+    if a.command == "queries":
+        from coprepan.csd import views
+        import duckdb
+
+        t0 = time.perf_counter()
+        con = views.connect(a.store, a.state)
+        opened = round(time.perf_counter() - t0, 3)
+        results = {}
+        for block in a.queries.read_text(encoding="utf-8").split("-- name: ")[1:]:
+            name, _, body = block.partition("\n")
+            sql = body.strip().rstrip(";")
+            t1 = time.perf_counter()
+            try:
+                n, digest = con.execute(
+                    "SELECT count(*) AS n, sha256(coalesce(string_agg(j, chr(10) ORDER BY rn), '')) AS digest FROM "
+                    f"(SELECT row_number() OVER () AS rn, to_json(q)::VARCHAR AS j FROM ({sql}) AS q)").fetchone()
+            except duckdb.Error as error:     # e.g. a table the state does not bind: reported, never hidden
+                results[name.strip()] = {"error": str(error).splitlines()[0]}
+                continue
+            results[name.strip()] = {"rows": n, "digest": digest, "seconds": round(time.perf_counter() - t1, 3)}
+        print(json.dumps({"reader": f"Python {sys.version.split()[0]} duckdb {duckdb.__version__}", "open_seconds": opened,
+                          "queries": results}, indent=1))
+        return 0
     if a.command == "equivalence":
         from coprepan.csd import press_qualify
 
