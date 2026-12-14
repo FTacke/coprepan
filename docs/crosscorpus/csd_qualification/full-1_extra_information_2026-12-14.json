@@ -1,0 +1,271 @@
+{
+ "state": "full-1",
+ "bundle_release": "coprepan-0000.9",
+ "tables": {
+  "decisions": {
+   "state_rows": 42996,
+   "state_columns": 25,
+   "in_bundle": false
+  },
+  "documents": {
+   "state_rows": 29633,
+   "state_columns": 103,
+   "in_bundle": true,
+   "bundle_columns": 33,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix",
+    "body_canonical_sha256",
+    "body_sha256",
+    "core_decision",
+    "core_reasons",
+    "core_ruleset",
+    "core_unsure",
+    "extraction_payload_sha256",
+    "extractor",
+    "fetch_id",
+    "fetch_started_at",
+    "final_url",
+    "ledger_row_sha256",
+    "m_agency_credit",
+    "m_agency_credit_state",
+    "m_ai_disclosure",
+    "m_ai_disclosure_state",
+    "m_editorial_scope",
+    "m_editorial_scope_state",
+    "m_genre_declared",
+    "m_genre_declared_state",
+    "m_genre_placement",
+    "m_genre_placement_state",
+    "m_layers",
+    "m_publisher",
+    "m_section_iptc",
+    "m_section_iptc_state",
+    "m_section_map_sha256",
+    "m_version",
+    "metadata_fingerprint",
+    "mode",
+    "nlp_credits",
+    "nlp_excluded_captions",
+    "nlp_extraction",
+    "nlp_fingerprint",
+    "nlp_instrument",
+    "nlp_instrument_sha256",
+    "nlp_parser_words_by_text_type",
+    "nlp_reused",
+    "nlp_schema",
+    "nlp_sentences",
+    "nlp_tokens",
+    "nlp_version",
+    "pack_id",
+    "pd_basis",
+    "pd_date",
+    "pd_deciding",
+    "pd_precision",
+    "pd_quarter_in_force",
+    "pd_reason",
+    "pd_rule",
+    "pd_statements",
+    "pd_time_zone",
+    "pd_url_path_date",
+    "pd_verdict",
+    "processed_at",
+    "publication_month",
+    "request_url",
+    "run_id",
+    "scope_version",
+    "x_body_text_sha256",
+    "x_decoding",
+    "x_extracted_text_sha256",
+    "x_extractor",
+    "x_input",
+    "x_metadata",
+    "x_outcome",
+    "x_reason",
+    "x_schema"
+   ],
+   "columns_only_in_bundle": [
+    "release_id"
+   ]
+  },
+  "exclusions": {
+   "state_rows": 13358,
+   "state_columns": 8,
+   "in_bundle": false
+  },
+  "layer_decisions__decision": {
+   "state_rows": 42996,
+   "state_columns": 23,
+   "in_bundle": false
+  },
+  "layer_documents__core": {
+   "state_rows": 29633,
+   "state_columns": 6,
+   "in_bundle": false
+  },
+  "layer_documents__document": {
+   "state_rows": 29633,
+   "state_columns": 33,
+   "in_bundle": false
+  },
+  "layer_documents__extraction": {
+   "state_rows": 29633,
+   "state_columns": 11,
+   "in_bundle": false
+  },
+  "layer_documents__metadata": {
+   "state_rows": 29633,
+   "state_columns": 18,
+   "in_bundle": false
+  },
+  "layer_documents__nlp": {
+   "state_rows": 29633,
+   "state_columns": 12,
+   "in_bundle": false
+  },
+  "layer_documents__provenance": {
+   "state_rows": 29633,
+   "state_columns": 19,
+   "in_bundle": false
+  },
+  "layer_documents__publication_date": {
+   "state_rows": 29633,
+   "state_columns": 14,
+   "in_bundle": false
+  },
+  "layer_exclusions__exclusion": {
+   "state_rows": 13358,
+   "state_columns": 6,
+   "in_bundle": false
+  },
+  "layer_outlets__outlet": {
+   "state_rows": 72,
+   "state_columns": 15,
+   "in_bundle": false
+  },
+  "layer_relations__reuse": {
+   "state_rows": 2552,
+   "state_columns": 15,
+   "in_bundle": false
+  },
+  "layer_sentences__sentence": {
+   "state_rows": 767348,
+   "state_columns": 18,
+   "in_bundle": false
+  },
+  "layer_tokens__ner": {
+   "state_rows": 18990991,
+   "state_columns": 5,
+   "in_bundle": false
+  },
+  "layer_tokens__token": {
+   "state_rows": 18990991,
+   "state_columns": 26,
+   "in_bundle": false
+  },
+  "layer_units__block": {
+   "state_rows": 5579930,
+   "state_columns": 6,
+   "in_bundle": false
+  },
+  "layer_units__unit": {
+   "state_rows": 5579930,
+   "state_columns": 24,
+   "in_bundle": false
+  },
+  "layer_units__unit_text": {
+   "state_rows": 491458,
+   "state_columns": 11,
+   "in_bundle": false
+  },
+  "outlets": {
+   "state_rows": 72,
+   "state_columns": 17,
+   "in_bundle": true,
+   "bundle_columns": 14,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix"
+   ],
+   "columns_only_in_bundle": []
+  },
+  "relations": {
+   "state_rows": 2552,
+   "state_columns": 17,
+   "in_bundle": true,
+   "bundle_columns": 0,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix",
+    "basis",
+    "containment",
+    "differing_words",
+    "document_id",
+    "outlet_of",
+    "outlets",
+    "relation",
+    "rule",
+    "shared_shingles",
+    "shingles",
+    "target_document_id",
+    "target_in_state",
+    "text_match",
+    "words"
+   ],
+   "columns_only_in_bundle": [],
+   "bundle_rows": 0
+  },
+  "sentences": {
+   "state_rows": 767348,
+   "state_columns": 20,
+   "in_bundle": true,
+   "bundle_columns": 17,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix"
+   ],
+   "columns_only_in_bundle": []
+  },
+  "tokens": {
+   "state_rows": 18990991,
+   "state_columns": 30,
+   "in_bundle": true,
+   "bundle_columns": 25,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix",
+    "ent_iob",
+    "ent_type"
+   ],
+   "columns_only_in_bundle": []
+  },
+  "units": {
+   "state_rows": 5579930,
+   "state_columns": 37,
+   "in_bundle": true,
+   "bundle_columns": 23,
+   "columns_only_in_state": [
+    "_csd_doc_order",
+    "_csd_document_id",
+    "_csd_row_ix",
+    "block_extra",
+    "block_role",
+    "block_text",
+    "nt_kind",
+    "nt_normalization",
+    "nt_order",
+    "nt_parser_words",
+    "nt_source_sha256",
+    "nt_span",
+    "nt_text",
+    "nt_text_sha256"
+   ],
+   "columns_only_in_bundle": []
+  }
+ }
+}
