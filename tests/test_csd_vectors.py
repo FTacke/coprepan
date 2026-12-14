@@ -1,6 +1,7 @@
 """crosscorpus-scientific-dataset/v1: CO.PRE.PAN's own identities reproduce every conformance vector (contract section 13).
 
-The vectors are the vendored, unedited copy of draft revision 2 (CO.RA.PAN commit 11d6b4dd5). Standard library only.
+The vectors are the vendored, unedited copy of draft revision 3 (CO.RA.PAN commit a1110a2fa). Standard library only; the reader
+vector, which needs pyarrow and DuckDB, is executed in ``tests/test_csd_store.py``.
 """
 
 import json
@@ -8,8 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from coprepan.csd import CONTRACT, CONTRACT_COMMIT
-from coprepan.csd.identity import bound_part_id, canonical, content_digest
+from coprepan.csd import CONTRACT, CONTRACT_COMMIT, CONTRACT_REVISION
+from coprepan.csd.identity import (bound_part_id, canonical, catalogue_entry_problems, content_digest, membership_sha256,
+                                   registry_head_problems, types_sha256)
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "contracts" / "crosscorpus-scientific-dataset-v1"
@@ -20,6 +22,7 @@ def test_the_vendored_bundle_is_the_pinned_one():
     pins = json.loads((ROOT / "config" / "crosscorpus" / "contract_pins.json").read_text(encoding="utf-8"))
     pin = pins["contracts"][CONTRACT]
     assert pin["taken_from_commit"] == CONTRACT_COMMIT
+    assert pin["revision"] == CONTRACT_REVISION == VECTORS["revision"]
     from coprepan.release_contract import bundle_digest
 
     assert bundle_digest(BUNDLE) == pin["bundle_sha256"]
@@ -41,8 +44,39 @@ def test_bound_part_id(case):
     assert bound_part_id(case["content_digest"], case["binds"], case["anchor"]) == case["part_id"]
 
 
+@pytest.mark.parametrize("case", VECTORS["catalogue_entry"], ids=lambda c: c.get("note", "valid"))
+def test_catalogue_entry(case):
+    assert (catalogue_entry_problems(case["entry"]) == []) == case["valid"]
+
+
+@pytest.mark.parametrize("case", VECTORS["membership_sha256"], ids=lambda c: str(len(c["document_ids"])))
+def test_membership_sha256(case):
+    assert membership_sha256(case["document_ids"]) == case["membership_sha256"]
+
+
+@pytest.mark.parametrize("case", VECTORS["types_sha256"], ids=lambda c: c["types_sha256"][:12])
+def test_types_sha256(case):
+    assert types_sha256(case["types"]) == case["types_sha256"]
+
+
+@pytest.mark.parametrize("case", VECTORS["registry_head"]["cases"], ids=lambda c: c["note"])
+def test_registry_head(case):
+    epochs = [[line.encode("utf-8") for line in epoch] for epoch in VECTORS["registry_head"]["epochs"]]
+    assert (registry_head_problems(epochs, case["head"]) == []) == case["valid"]
+
+
+def test_a_forged_opening_is_refused():
+    epochs = [[line.encode("utf-8") for line in epoch] for epoch in VECTORS["registry_head"]["epochs"]]
+    opening = json.loads(epochs[1][0])
+    opening["sealed_head"]["lines"] = 2
+    forged = [epochs[0], [json.dumps(opening, sort_keys=True).encode("utf-8")]]
+    assert registry_head_problems(forged, {"epoch": 1, "lines": 1, "last_line_sha256": "x"}) != []
+
+
 def test_every_vector_kind_is_covered():
-    assert set(VECTORS) - {"contract", "revision", "status"} == {"canonical", "part_digest", "bound_part_id"}
+    covered = {"canonical", "part_digest", "bound_part_id", "catalogue_entry", "membership_sha256", "types_sha256",
+               "registry_head", "reader"}
+    assert set(VECTORS) - {"contract", "revision", "status"} == covered
 
 
 def test_floats_nan_and_column_order():

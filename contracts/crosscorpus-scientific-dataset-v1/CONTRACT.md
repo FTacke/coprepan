@@ -1,6 +1,23 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Status: DRAFT (revision 2) — PROPOSAL. NOT ADOPTED, NOT ACTIVE in either repository.** Written 2026-12-14 by CO.RA.PAN
+**Status: DRAFT (revision 3) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+
+Revision 3 (2026-12-14, CSD Phase II) answers points 1–9 of handover 4
+(`docs/crosscorpus/HANDOFF_CSD_PHASE2_4_2026-12-14.md`). It takes over CO.PRE.PAN's precisions from their reply
+(`HANDOFF_TO_CORAPAN_CSD_PHASE2_REPLY_HANDOVER4_2026-12-14.md`, their branch `arch/crosscorpus-dataset`, commit 1f8097a) and
+Studies' reader requirements:
+- content digest in the catalogue, §5;
+- withdrawal versus retirement and exclusion, §6.3;
+- registry epochs and heads, §6.4;
+- self-describing releases (spec, types, membership, head, readings), §7;
+- document-first macros, §9;
+- separated and incremental verification, §9.2;
+- minimised packages, §9.3;
+- package completeness, §10;
+- new vector classes, §13;
+- open points, §14.
+
+Earlier revisions: written 2026-12-14 by CO.RA.PAN
 (lead) with CO.PRE.PAN's requirements (their handover of 2026-12-14, R1–R8). Revision 1 (same day) answers CO.PRE.PAN's review
 of revision 0 (their `REVIEW_CSD_V1_DRAFT_REV0_PRESS_2026-12-14.md`, commit 473ecd2):
 - (A) staging segments, §5;
@@ -123,8 +140,13 @@ Segments are of two kinds:
   turns staging segments into cluster-pure segments.
 
 Each segment has a catalogue `segments/<sha256>.json`: `{segment, seq, table, layer, columns, rows, bytes, cluster, intake,
-written_utc, compacted_from?, parts: [{part_id, document_id, rows, row_start, anchor, binds, cluster}]}`. `seq` orders the
-segments of a store.
+written_utc, compacted_from?, parts: [{part_id, document_id, rows, row_start, anchor, binds, cluster, content_digest}]}`.
+`seq` orders the segments of a store.
+
+(Revision 3) `content_digest` is the part's content digest (§3.2). A catalogue entry is valid only if
+`part_id = bound_part_id(content_digest, binds, anchor)` (§3.3). This gives content identity apart from the binding: evidence
+about the rows (equivalence with a source, §9.2) carries over to a re-binding of the same rows without a physical alias
+(decision on open point 1, §14). Entries written before revision 3 MAY lack it; evidence for them keys on the part id.
 
 ## 6. Store registers
 
@@ -132,7 +154,9 @@ segments of a store.
 |---|---|
 | `STORE.json` | format, creation time |
 | `TYPES.json` | the type registry (§4) |
-| `REGISTRY.jsonl` | append-only, hash-chained (`previous_line_sha256` = SHA-256 of the previous line's bytes without the newline): `SEGMENT`, `COMPACTED_SEGMENT`, `RETIRE` and `RELEASE` events |
+| `REGISTRY.jsonl` | append-only, hash-chained (`previous_line_sha256` = SHA-256 of the previous line's bytes without the newline): `SEGMENT`, `COMPACTED_SEGMENT`, `RETIRE`, `WITHDRAW` and `RELEASE` events; per epoch (§6.4) |
+| `EVIDENCE.jsonl` | (revision 3, OPTIONAL) append-only, hash-chained verification evidence (§9.2) |
+| `COPY_ID` | (revision 3) identity of this physical copy of the store; verification evidence is bound to it |
 | `INTAKES.jsonl` | one receipt per intake: parts new/reused, bytes written, seconds |
 | `SOURCE_MEMO.jsonl` | optional: (table, document, source content SHA-256) → content digests. An intake MAY bind an unchanged source file from it without reading it, but only if every bound part id it yields is already stored |
 
@@ -174,6 +198,41 @@ The CO.RA.PAN prototype still writes JSON catalogues. Its parts are large (79,47
 small there: release 12-07 has 31.4 MB of catalogues and a 36.9 MB memo against 1,355 MB of segments (about 5 %), and the
 release binding itself is 104 KB.
 
+### 6.3 Withdrawal (legally required removal) versus retirement and exclusion (revision 3)
+
+Three different things that MUST NOT be confused:
+
+| | What it does | Physical bytes | Frozen releases |
+|---|---|---|---|
+| **Exclusion** | a new release does not bind the document (§7) | unchanged | unchanged, read fully |
+| **Retirement** (§6.1) | moves a segment aside whose every part lives on elsewhere | moved to `retired/`, never deleted | read fully (parts resolved) |
+| **Withdrawal** | removes documents physically from every available segment, under a recorded decision **and** its legal basis | affected segments rewritten without them (other parts keep ids and rows); old objects, including retired copies, moved to `quarantine/` | fail closed on reading the withdrawn parts, unless the reader declares a reduced reading |
+
+- Withdrawal records `WITHDRAW` events: segment, documents, decision, basis, replacement segment.
+- An implementation MUST NOT erase the quarantine itself. Erasure is a separate operator/legal decision. CO.PRE.PAN CPD-0017
+  §6: an opt-out is a HOLD and is never deleted automatically.
+- A withdrawal by selector (e.g. by outlet) is resolved to document ids **at decision time**, and the resolved list is what the
+  event records.
+- After a withdrawal an intake MUST refuse a withdrawn document, both from a new source and when a delta would carry it from a
+  previous release. A delta MUST list it as removed.
+- A declared reduced reading MUST expose exactly which parts are missing (`csd_withdrawn`: table, layer, document, part).
+- Verification reports such a release as `WITHDRAWN_PARTS`, never as `PASS`.
+
+### 6.4 Registry epochs and heads (revision 3)
+
+- `registry_head = {epoch, lines, last_line_sha256}` (line hash without the newline). Every release records the head it was
+  frozen on (§7).
+- A registry MAY rotate. Epoch `k` is sealed by a last line `{"event": "SEAL", "epoch": k}`. Epoch `k + 1` opens with
+  `{"event": "EPOCH_OPEN", "epoch": k + 1, "sealed_head": <head of epoch k including its SEAL line>}`, whose
+  `previous_line_sha256` is `null`.
+- A head is a state of the registry iff:
+  - every epoch up to its own is an unbroken chain;
+  - every opening names the true sealed head;
+  - its line exists and hashes as recorded.
+  A head recorded before a seal therefore stays checkable after it.
+- Vectors: `registry_head` in `VECTORS.json`. An implementation that never rotates has epoch 0 only and MUST refuse any other
+  epoch.
+
 ## 7. Release
 
 `releases/<release_id>/`:
@@ -187,8 +246,24 @@ release binding itself is 104 KB.
 - `PARTS.parquet`: `table, layer, segment, document_id, part_id`. Listed only for `PARTIAL` segments.
 - `DOCUMENTS.parquet`: `document_id, doc_order, cluster`. Membership and the source order.
 
+(Revision 3) The release directory also holds `CORPUS_SPEC.json` (the normalised specification) and `TYPES.json` (the logical
+types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.json` MUST carry:
+
+| Field | Definition |
+|---|---|
+| `contract_revision` | the contract text it was written for; a reader MUST refuse an unknown revision |
+| `corpus_spec.sha256` | SHA-256 of the canonical JSON (§3.1) of the specification (existing field); `corpus_spec_file_sha256`: of the file bytes |
+| `types_sha256` | SHA-256 of the canonical JSON of the bound types (independent of the file's formatting) |
+| `membership_sha256` | SHA-256 of the canonical JSON of the list of document ids in reading order (`DOCUMENTS.doc_order`) |
+| `registry_head` | `{epoch, lines, last_line_sha256}` of the registry when the release was frozen (§6.4) |
+| `readings` | the release's frozen readings (e.g. human-review states, gate classification), as `{name: identity}`; MAY be empty |
+
+Releases frozen before revision 3 lack these fields. A reader treats them as pre-revision-3 and pins them by release id, the
+SHA-256 of `CSD_RELEASE.json` and the expected layer versions.
+
 A release is registered by a `RELEASE` event that carries the manifest's SHA-256. A release id MUST NOT be frozen twice in one
-store. **Withdrawal** is a new release whose binding omits the document. Nothing is deleted.
+store. **Exclusion** of a document is a new release whose binding omits it. Nothing is deleted, and earlier releases still
+read it. For a legally required removal see withdrawal, §6.3.
 
 A release names the segments it was frozen on and is never rebound. A reader resolves a part of a retired segment to the part's
 current location (§6.1). The part id is the same and so are its rows, so byte equivalence (§9) is unchanged. A new release binds
@@ -215,15 +290,52 @@ A conforming reader exposes, per table, the **consumer table**: the base layer `
 ordered by `DOCUMENTS.doc_order`, then `_csd_row_ix`. Per layer, `ALL` segments are read whole and `PARTIAL` segments are
 filtered to the listed part ids. The reference reader is DuckDB SQL (`views.sql`), usable unchanged from Python and R.
 
+(Revision 3) **Document-first reading:** per table, a table macro `<T>_for_documents(doc_ids VARCHAR[])` returns exactly the
+rows of `T` for the listed documents, with the same columns. The document filter is applied inside every layer's subselect,
+before the anchor join. It is additive: the views stay as they are. Reader vector: `reader` in `VECTORS.json`.
+
 **Byte equivalence** (the qualification criterion): serialising each consumer table's rows with the table's recorded
 serialisation profile, key order and line ending MUST reproduce the source's content SHA-256. For a per-document table this
 holds per document; for a subset release it holds against the member documents' source lines in source order.
+
+### 9.2 Verification is separated and incremental (revision 3)
+
+These results are kept apart; none stands in for another:
+- **release**: the manifest is the one the registry recorded; binding files, spec, types and membership digests hold; the head
+  is a registry state. A failure here stops the run before any binding file is parsed.
+- **registry**: unbroken chain.
+- **referential**: every named segment is catalogued; every listed part is in its segment; a segment that is not available
+  is either retired or withdrawn by a recorded event (otherwise it is MISSING); retired parts resolve.
+- **fixity**: copy-bound object integrity.
+- **content equivalence**: evidence that a part's rows equal a source, keyed on the content digest. It is reported as coverage
+  and never inferred from fixity.
+
+Fixity evidence lives in `EVIDENCE.jsonl` and is bound to `COPY_ID`. It is reused while it is younger than a corpus-set
+maximum age. A deterministic rotation re-hashes `1/B` of the objects on every run regardless (bucket = first 8 hex digits of the
+address mod `B`), so every object is re-hashed at least once every `B` runs.
+
+Negative evidence is recorded and never counts as fresh. An interrupted run keeps the evidence it appended. The evidence
+of another copy never counts.
+
+## 9.3 Physical minimisation of packages that leave the store (revision 3)
+
+A package for anyone other than the store itself MUST be **minimised**: a segment the release binds only partially, or a
+retired one, is materialised as a new segment that holds exactly the bound parts' rows (same part ids and rows, new address).
+A manifest filter is no protection when a transferred segment physically holds documents that were not released. The package's
+`CSD_RELEASE.json` records `package_derivation` (`MINIMISED`, the SHA-256 of the release's own manifest, the segment map).
+The release's own manifest and binding are kept under `provenance/`. A reader pins a minimised package by
+`package_derivation.from_release_manifest_sha256`.
 
 ## 10. Archive package profile
 
 A release is archived as a **BagIt 1.0** bag whose `data/` holds the release files, the referenced segments and their
 catalogues, `TYPES.json`, `CORPUS_SPEC.json`, `views.sql` (root placeholder `${PACKAGE}`) and an **RO-Crate 1.1**
-`ro-crate-metadata.json`. The tag files are `manifest-sha256.txt`, `tagmanifest-sha256.txt` and `bag-info.txt` (with
+`ro-crate-metadata.json`. (Revision 3) It also holds:
+- `REGISTRY.jsonl`: the registry prefix up to the release's head, verified when the package is built; a pre-revision-3
+  release carries the whole chain at packaging time;
+- `contract/CONTRACT.md` and `contract/VECTORS.json`.
+A package MUST be refused when its `CORPUS_SPEC.json` is not the specification the release names (`corpus_spec.sha256`). A
+package that leaves the store is minimised (§9.3). The tag files are `manifest-sha256.txt`, `tagmanifest-sha256.txt` and `bag-info.txt` (with
 `Payload-Oxum` and `External-Identifier` = release id). Segment checksums are their names, so no second hashing pass of the
 store is needed; a package verification re-hashes everything. Derived exports (TEI, ISO 24624 or CSV per study) are generated
 from a release and are not the archival master. The repository-specific profiles (e.g. LinguRep / DSpace SAF) are an open
@@ -297,19 +409,32 @@ delta source.
 
 ## 13. Conformance
 
-`conformance/VECTORS.json` holds the identity vectors (canonical JSON, content digests, bound ids, including Unicode, floats,
-nested values and nulls). An independent implementation MUST reproduce every vector. The prototype's test
+`conformance/VECTORS.json` (`revision` = the contract revision) holds the identity vectors: canonical JSON, content digests,
+bound ids, including Unicode, floats, nested values and nulls. From revision 3 it also holds catalogue entries (valid and
+refused), `membership_sha256`, `types_sha256`, registry heads across a seal (valid and refused), and a reader vector (source
+rows and the expected `T_for_documents` results). An independent implementation MUST reproduce every vector. The prototype's test
 `tests/test_scientific_dataset_prototype_v1.py` checks the vectors and the behaviour (§4, §7, §8, §9) on a synthetic corpus.
 
 ## 14. Open points (for adoption)
 
-1. Re-binding without a content change, for example when CD is computed on a revised CORE v3 reading and the values are
-   unchanged, stores the rows again under a new part id. The alternative is content-keyed rows with the bind data only in
-   the catalogue. That form is smaller but makes the rows less self-describing. Decide before v1.
+1. **Closed in revision 3** (agreed by CO.PRE.PAN). Re-binding without a content change stores the rows again under the new
+   bound id. Measured: 112 parts (≈ 1.2 KB) over six CO.RA.PAN releases; worst case, a corpus-wide CD re-binding, 4.7 MB
+   (0.5 % of a release). No physical alias. Content identity is carried by `content_digest` in the catalogue (§5), and content
+   evidence keys on it (§9.2).
 2. Compaction and retirement are specified (§6.1, revisions 1–2): retirement only by recorded decision, never automatic.
    Open per corpus: the retention period of retired segments, which each corpus states in its own retention rules.
-3. `REGISTRY.jsonl` growth at a press cadence (one event per segment): rotation or summary events, and an external anchor
-   for the registry's own fixity (e.g. the head hash recorded in the corpus's release register).
+   Withdrawal is specified separately (§6.3).
+3. **Closed in revision 3**: registry heads and epochs (§6.4). Open: the external anchor of the head (e.g. recorded in the
+   corpus's release register). For CO.PRE.PAN, `registry_head` in its closed `crosscorpus-release/v1` manifest needs a release
+   contract revision that its operator adopts.
 4. LinguRep / Text+ and DSpace SAF profile details are operator questions.
 5. A shared library (pinned, vendored) versus two implementations of this text. CO.PRE.PAN prefers model (b): contract plus
    vectors, vendored verbatim; a library only later.
+6. (Proposed by CO.PRE.PAN, reply to handover 4) `corpus_scoped` tables with a `group_column` (run-level ledger decisions,
+   exclusions, outlets; `GROUPS.parquet`). CO.RA.PAN needs none today. Proposal: an OPTIONAL table kind in revision 4, specified
+   by CO.PRE.PAN with vectors. A reader that does not know the kind MUST refuse the release, not skip the table.
+7. (Proposed by CO.PRE.PAN) A table-level delta for release-wide tables, e.g. text-reuse relations of existing documents that
+   change when new texts arrive. Proposal: revision 4, as a `release_wide` table bound per group (its own parts), so a delta
+   replaces only the changed groups.
+8. Licence, distribution target and access level of external packages: operator decisions in each corpus. Until they are
+   made, no package leaves either store (CO.PRE.PAN: none until decided).

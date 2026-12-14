@@ -1,6 +1,6 @@
 """Identities of ``crosscorpus-scientific-dataset/v1`` (contract section 3) -- CO.PRE.PAN's own implementation.
 
-Written from the contract text (draft revision 2, CO.RA.PAN commit 11d6b4dd5, vendored in ``contracts/crosscorpus-scientific-dataset-v1``)
+Written from the contract text (draft revision 3, CO.RA.PAN commit a1110a2fa, vendored in ``contracts/crosscorpus-scientific-dataset-v1``)
 and checked against its conformance vectors (``tests/test_csd_vectors.py``). No code of the CO.RA.PAN prototype is imported or
 copied. Standard library only.
 """
@@ -58,6 +58,65 @@ def bound_part_id(content_digest_value: str, binds: Mapping[str, Any], anchor_pa
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:PART_ID_LENGTH]
 
 
+def membership_sha256(document_ids: Sequence[str]) -> str:
+    """Section 7 (revision 3): SHA-256 of the canonical JSON of the document ids in reading order."""
+    return sha256_bytes(canonical(list(document_ids)).encode("utf-8"))
+
+
+def types_sha256(types: Mapping[str, Mapping[str, str]]) -> str:
+    """Section 7 (revision 3): SHA-256 of the canonical JSON of the bound types ``{table: {column: type}}``."""
+    return sha256_bytes(canonical({t: dict(c) for t, c in types.items()}).encode("utf-8"))
+
+
+def catalogue_entry_problems(entry: Mapping[str, Any]) -> list[str]:
+    """Section 5 (revision 3): an entry is valid only if ``part_id = bound_part_id(content_digest, binds, anchor)``."""
+    if not entry.get("content_digest"):
+        return ["catalogue entry without content_digest (pre-revision-3 entries key evidence on the part id)"]
+    try:
+        expected = bound_part_id(entry["content_digest"], entry["binds"], entry.get("anchor"))
+    except (KeyError, ValueError) as error:
+        return [f"catalogue entry: {error}"]
+    return [] if expected == entry.get("part_id") else [f"catalogue entry {entry.get('part_id')}: part id is not the bound id of its content"]
+
+
+def line_sha256(line: bytes) -> str:
+    """Section 6: the hash of a registry line, without its newline."""
+    return sha256_bytes(line.rstrip(b"\r\n"))
+
+
+def registry_head_problems(epochs: Sequence[Sequence[bytes]], head: Mapping[str, Any]) -> list[str]:
+    """Section 6.4 (revision 3): ``head`` is a state of the registry whose epoch files are ``epochs`` (lines without newlines) iff
+    every epoch up to the head's own is an unbroken chain, every opening names the true sealed head, and the head's line exists
+    and hashes as recorded."""
+    epoch, lines = int(head["epoch"]), int(head["lines"])
+    if epoch < 0 or epoch >= len(epochs):
+        return [f"registry head: epoch {epoch} does not exist"]
+    previous_seal: dict[str, Any] | None = None
+    for k in range(epoch + 1):
+        prev = None
+        for i, raw in enumerate(epochs[k], 1):
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                return [f"registry epoch {k} line {i}: not JSON"]
+            if event.get("previous_line_sha256") != prev:
+                return [f"registry epoch {k} line {i}: chain broken"]
+            if i == 1 and k > 0:
+                if event.get("event") != "EPOCH_OPEN" or event.get("epoch") != k or event.get("sealed_head") != previous_seal:
+                    return [f"registry epoch {k}: the opening does not name the sealed head of epoch {k - 1}"]
+            prev = line_sha256(raw)
+        if k < epoch:
+            last = json.loads(epochs[k][-1]) if epochs[k] else {}
+            if last.get("event") != "SEAL" or last.get("epoch") != k:
+                return [f"registry epoch {k}: not sealed"]
+            previous_seal = {"epoch": k, "lines": len(epochs[k]), "last_line_sha256": prev}
+    if lines < 1 or lines > len(epochs[epoch]):
+        return [f"registry head: epoch {epoch} has {len(epochs[epoch])} lines, not {lines}"]
+    if line_sha256(epochs[epoch][lines - 1]) != head.get("last_line_sha256"):
+        return ["registry head: the line does not hash as recorded"]
+    return []
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -70,4 +129,5 @@ def sha256_file(path, block: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
-__all__ = ["canonical", "content_digest", "DigestBuilder", "bound_part_id", "sha256_bytes", "sha256_file", "PART_ID_LENGTH"]
+__all__ = ["canonical", "content_digest", "DigestBuilder", "bound_part_id", "membership_sha256", "types_sha256",
+           "catalogue_entry_problems", "line_sha256", "registry_head_problems", "sha256_bytes", "sha256_file", "PART_ID_LENGTH"]

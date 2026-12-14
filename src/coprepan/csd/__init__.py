@@ -1,6 +1,6 @@
 """CO.PRE.PAN's own implementation of the joint scientific dataset contract ``crosscorpus-scientific-dataset/v1``.
 
-Status: **IMPLEMENTED, NOT ADOPTED, NOT ACTIVE.** Developed against draft revision 2 (CO.RA.PAN commit 11d6b4dd5; vendored verbatim in
+Status: **IMPLEMENTED, NOT ADOPTED, NOT ACTIVE.** Developed against draft revision 3 (CO.RA.PAN commit a1110a2fa; vendored verbatim in
 ``contracts/crosscorpus-scientific-dataset-v1``). The contract is not adopted by either repository; nothing here runs in production.
 Only ``identity`` and ``spec`` work without ``pyarrow``; every other module needs the CANDIDATE pins of
 ``config/stack/csd-requirements.txt`` (pyarrow 26.0.1, duckdb 2.0.1), installed in an environment of their own.
@@ -11,6 +11,8 @@ corpus specification and producer adapter on the native layer objects).
 """
 
 CONTRACT = "crosscorpus-scientific-dataset/v1"
-CONTRACT_REVISION = 2
-CONTRACT_COMMIT = "11d6b4dd5a6a86ef6dd5bebfcaf380d338e95dbe"
+CONTRACT_REVISION = 3
+CONTRACT_COMMIT = "a1110a2faf1057320c77f3469ece69b4caaeb36d"
+# revisions a reader of this implementation accepts (section 7: an unknown revision is refused)
+READABLE_REVISIONS = (2, 3)
 STATUS = "IMPLEMENTED_NOT_ADOPTED"

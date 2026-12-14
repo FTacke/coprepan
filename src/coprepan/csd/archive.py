@@ -8,10 +8,17 @@ A package is **physically minimised**: it holds the rows of the documents cleare
 * ``corpus_scoped`` tables (proposed extension) are left out unless ``include_corpus_scoped`` is set: their rows speak about
   documents that are not members.
 
-``data/`` is itself a conforming store (``STORE.json``, ``objects/``, ``segments/``, ``TYPES.json``, ``releases/<state>/``) holding
-one state with the same id, the same part ids and the cleared documents as members, plus ``CORPUS_SPEC.json``, ``views.sql``
-(root placeholder ``${PACKAGE}``), the source state's manifest (``SOURCE_CSD_RELEASE.json``), the source registry prefix up to the
-state's recorded head (``SOURCE_REGISTRY.jsonl``), the contract text and vectors of its revision, and ``ro-crate-metadata.json``.
+``data/`` is itself a conforming store (``STORE.json``, ``objects/``, ``segments/``, ``TYPES.json``, ``REGISTRY.jsonl``,
+``releases/<state>/``) holding one state with the same id, the same part ids and the cleared documents as members. Its manifest
+records ``package_derivation`` (section 9.3: ``MINIMISED``, the SHA-256 of the source release's manifest, the segment map); a
+reader pins the package by ``package_derivation.from_release_manifest_sha256``. Beside it: ``CORPUS_SPEC.json``, ``views.sql``
+(root placeholder ``${PACKAGE}``), ``contract/CONTRACT.md`` and ``contract/VECTORS.json`` of the revision, ``ro-crate-metadata.json``,
+and under ``provenance/`` the source release's own manifest and binding files and the source registry prefix up to the release's
+head (``provenance/registry/epoch-<k>.jsonl``, verified when the package is built). ``data/REGISTRY.jsonl`` is the package
+store's own chain, which ends with the packaged state's ``RELEASE`` event.
+
+A package is refused when the source state does not pass :func:`release.check_release`, or when the specification passed is not
+the one the state names (``corpus_spec.sha256``).
 
 Which documents are cleared for which package (licence, takedown) is not decided here: the caller passes the set; ``None`` is
 refused for any package marked ``external``.
@@ -27,7 +34,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from . import release as R
-from .identity import sha256_file
+from .identity import canonical, registry_head_problems, sha256_bytes, sha256_file
 from .spec import CorpusSpec
 from .store import Store, StoreError, utc_now
 from .views import view_sql
@@ -52,7 +59,11 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         raise StoreError(f"{out} exists; a package is written once")
     if external and cleared is None:
         raise StoreError("an external package needs the explicit set of documents cleared for it")
+    problems = R.check_release(store, state_id, spec_sha256=spec.sha256())
+    if problems:
+        raise StoreError("package refused: " + "; ".join(problems[:5]))
     man = R.manifest(store, state_id)
+    source_manifest_sha = sha256_file(store.release_dir(state_id) / "CSD_RELEASE.json")
     documents, cluster_of, binding, groups = R.binding_of(store, state_id)
     allowed = set(documents) if cleared is None else set(cleared) & set(documents)
     members = [d for d in documents if d in allowed]
@@ -104,25 +115,31 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
                                                            "cluster")} for p in chosen],
                                  intake=f"package:{state_id}", cluster=header["cluster"], compacted_from=[seg])
         proof["rewritten"].append({"from": seg, "to": new["segment"], "parts": len(chosen), "of": len(parts), "rows_equal": True})
+    segment_map = {**{s: s for s in proof["copied"]}, **{r["from"]: r["to"] for r in proof["rewritten"]}}
     frozen = R.freeze(target, spec, state_id=state_id, kind=man["freeze_kind"], documents=members,
                       cluster_of={d: cluster_of[d] for d in members}, binding=keep, groups=keep_groups,
-                      previous=None, provenance={"package_of": {"state": state_id, "manifest_sha256": sha256_file(
-                          store.release_dir(state_id) / "CSD_RELEASE.json"), "store_format": man["format"]},
-                          "external": external, "cleared_documents": len(members), "source_documents": len(documents)},
-                      readings=man.get("readings"), decision=man.get("decision"))
-    shutil.copyfile(store.release_dir(state_id) / "CSD_RELEASE.json", data / "SOURCE_CSD_RELEASE.json")
-    head = man["registry_head"]
-    reg_src = store.root / "REGISTRY.jsonl"
-    if head["epoch"] == 0 and reg_src.exists():
-        with open(reg_src, "rb") as src, open(data / "SOURCE_REGISTRY.jsonl", "wb") as dst:
-            for i, line in enumerate(src, 1):
-                if i > head["lines"]:
-                    break
-                dst.write(line)
+                      previous=None, provenance={"package_of": {"state": state_id, "manifest_sha256": source_manifest_sha,
+                                                                "store_format": man["format"]},
+                                                 "external": external, "cleared_documents": len(members),
+                                                 "source_documents": len(documents)},
+                      readings=man.get("readings"), decision=man.get("decision"),
+                      package_derivation={"kind": "MINIMISED", "from_release_manifest_sha256": source_manifest_sha,
+                                          "from_release_id": state_id, "segment_map": segment_map,
+                                          "rewritten": len(proof["rewritten"]), "copied": len(proof["copied"])})
+    prov = data / "provenance"
+    prov.mkdir(parents=True, exist_ok=True)
+    for name in ["CSD_RELEASE.json", *man["binding_files"], "CORPUS_SPEC.json", "TYPES.json"]:
+        src = store.release_dir(state_id) / name
+        if src.exists():
+            shutil.copyfile(src, prov / name)
+    for k, lines in enumerate(store.registry_prefix(man["registry_head"])):      # verified prefix (section 6.4)
+        dest = prov / "registry" / f"epoch-{k:04d}.jsonl"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b"".join(line + b"\n" for line in lines))
     _write_text(data / "CORPUS_SPEC.json", json.dumps(spec.to_json(), ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     _write_text(data / "views.sql", ";\n".join(view_sql(target, state_id, root_placeholder="${PACKAGE}")) + ";\n")
-    for name in ("CONTRACT.md", "conformance/VECTORS.json"):
-        dest = data / "contract" / name
+    for name, dest_name in (("CONTRACT.md", "CONTRACT.md"), ("conformance/VECTORS.json", "VECTORS.json")):
+        dest = data / "contract" / dest_name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(contract_dir / name, dest)
     _write_text(data / "PACKAGE_PROOF.json", json.dumps(proof, indent=1, sort_keys=True) + "\n")
@@ -178,8 +195,25 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = ()) -> dict[str, Any
     size, count = info["Payload-Oxum"].split(".")
     if int(size) != sum((out / p).stat().st_size for p in actual) or int(count) != len(actual):
         problems.append("Payload-Oxum does not match")
-    store = Store(out / "data")
+    data = out / "data"
+    store = Store(data)
     problems += store.check_registry()
+    for state in store.states():
+        problems += R.check_release(store, state)
+        man = R.manifest(store, state)
+        spec_raw = json.loads((data / "CORPUS_SPEC.json").read_text(encoding="utf-8"))
+        if sha256_bytes(canonical(spec_raw).encode("utf-8")) != man["corpus_spec"]["sha256"]:
+            problems.append("CORPUS_SPEC.json is not the specification the release names")
+        derivation = man.get("package_derivation") or {}
+        source = data / "provenance" / "CSD_RELEASE.json"
+        if derivation.get("kind") != "MINIMISED":
+            problems.append(f"{state}: no package_derivation MINIMISED")
+        elif not source.exists() or sha256_file(source) != derivation.get("from_release_manifest_sha256"):
+            problems.append(f"{state}: provenance/CSD_RELEASE.json is not the release the package derives from")
+        else:
+            head = json.loads(source.read_text(encoding="utf-8"))["registry_head"]
+            epochs = [p.read_bytes().splitlines() for p in sorted((data / "provenance" / "registry").glob("epoch-*.jsonl"))]
+            problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head)]
     bad = set(forbidden)
     found = 0
     for seg in store.segments():

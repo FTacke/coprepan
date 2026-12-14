@@ -74,7 +74,73 @@
    "value": "\u0000\u001f\"\\/"
   }
  ],
+ "catalogue_entry": [
+  {
+   "entry": {
+    "anchor": "5d91eb4af5a698a7a49d495e4b99b83017a1fbc2",
+    "binds": {
+     "layer_version": "ud/1",
+     "status": "PRODUCTION"
+    },
+    "cluster": "AR",
+    "content_digest": "ac87b3c6be75ceeb2a334b8d872c1f91b9f07a29b1d1310252acbfcb2b5fbd27",
+    "document_id": "d001",
+    "part_id": "9e9c1c9bc067bb57afd6a9738fe09d0ef7c454b8",
+    "row_start": 0,
+    "rows": 2
+   },
+   "valid": true
+  },
+  {
+   "entry": {
+    "anchor": "5d91eb4af5a698a7a49d495e4b99b83017a1fbc2",
+    "binds": {
+     "layer_version": "ud/2",
+     "status": "PRODUCTION"
+    },
+    "cluster": "AR",
+    "content_digest": "ac87b3c6be75ceeb2a334b8d872c1f91b9f07a29b1d1310252acbfcb2b5fbd27",
+    "document_id": "d001",
+    "part_id": "9e9c1c9bc067bb57afd6a9738fe09d0ef7c454b8",
+    "row_start": 0,
+    "rows": 2
+   },
+   "note": "binds changed, part id kept: refused",
+   "valid": false
+  },
+  {
+   "entry": {
+    "anchor": "5d91eb4af5a698a7a49d495e4b99b83017a1fbc2",
+    "binds": {
+     "layer_version": "ud/1",
+     "status": "PRODUCTION"
+    },
+    "cluster": "AR",
+    "content_digest": "dd9c07f65dde11384ef8e34bbbf7a3e8a479b9951148513000527a56ced94834",
+    "document_id": "d001",
+    "part_id": "9e9c1c9bc067bb57afd6a9738fe09d0ef7c454b8",
+    "row_start": 0,
+    "rows": 2
+   },
+   "note": "content digest of other rows: refused",
+   "valid": false
+  }
+ ],
  "contract": "crosscorpus-scientific-dataset/v1",
+ "membership_sha256": [
+  {
+   "document_ids": [
+    "d002",
+    "d001",
+    "rec-ñ/7"
+   ],
+   "membership_sha256": "879dd1f3a1008e07be62f09df47c7b4c6362e5475f9bc0b10ccd04a0cdc755e4"
+  },
+  {
+   "document_ids": [],
+   "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+ ],
  "part_digest": [
   {
    "columns": [
@@ -172,6 +238,250 @@
    "rows": []
   }
  ],
- "revision": 0,
- "status": "DRAFT"
+ "reader": {
+  "corpus_spec": {
+   "cluster": [],
+   "compact_tables": [
+    "documents"
+   ],
+   "corpus": "vector",
+   "layers": {
+    "document": {
+     "version": {
+      "constant": "doc/1"
+     }
+    },
+    "pos": {
+     "inputs": [
+      "text"
+     ],
+     "version": {
+      "constant": "ud/1"
+     }
+    },
+    "text": {
+     "version": {
+      "constant": "text/1"
+     }
+    }
+   },
+   "name": "vector-reader/v1",
+   "size": null,
+   "size_per_segment": 0,
+   "tables": [
+    {
+     "base": "document",
+     "doc_column": "document_id",
+     "kind": "release_wide",
+     "layers": {},
+     "name": "documents"
+    },
+    {
+     "anchor": [
+      "token_id"
+     ],
+     "base": "text",
+     "doc_column": "document_id",
+     "kind": "per_document",
+     "layers": {
+      "pos": [
+       "upos",
+       "feats"
+      ]
+     },
+     "name": "tokens"
+    }
+   ]
+  },
+  "documents": [
+   {
+    "document_id": "d002",
+    "title": "zwei"
+   },
+   {
+    "document_id": "d001",
+    "title": "uno"
+   }
+  ],
+  "queries": [
+   {
+    "document_ids": [
+     "d001"
+    ],
+    "expected_rows": [
+     {
+      "document_id": "d001",
+      "feats": null,
+      "form": "Hola",
+      "token_id": "d001:T:0",
+      "upos": "INTJ"
+     }
+    ],
+    "macro": "tokens_for_documents"
+   },
+   {
+    "document_ids": [
+     "d001",
+     "d002"
+    ],
+    "expected_rows": [
+     {
+      "document_id": "d002",
+      "feats": {
+       "Number": "Plur"
+      },
+      "form": "Buenas",
+      "token_id": "d002:T:0",
+      "upos": "ADJ"
+     },
+     {
+      "document_id": "d002",
+      "feats": null,
+      "form": "tardes",
+      "token_id": "d002:T:1",
+      "upos": "NOUN"
+     },
+     {
+      "document_id": "d001",
+      "feats": null,
+      "form": "Hola",
+      "token_id": "d001:T:0",
+      "upos": "INTJ"
+     }
+    ],
+    "macro": "tokens_for_documents"
+   },
+   {
+    "document_ids": [
+     "d999"
+    ],
+    "expected_rows": [],
+    "macro": "tokens_for_documents"
+   },
+   {
+    "document_ids": [],
+    "expected_rows": [],
+    "macro": "tokens_for_documents"
+   }
+  ],
+  "tokens": {
+   "d001": [
+    {
+     "document_id": "d001",
+     "feats": null,
+     "form": "Hola",
+     "token_id": "d001:T:0",
+     "upos": "INTJ"
+    }
+   ],
+   "d002": [
+    {
+     "document_id": "d002",
+     "feats": {
+      "Number": "Plur"
+     },
+     "form": "Buenas",
+     "token_id": "d002:T:0",
+     "upos": "ADJ"
+    },
+    {
+     "document_id": "d002",
+     "feats": null,
+     "form": "tardes",
+     "token_id": "d002:T:1",
+     "upos": "NOUN"
+    }
+   ]
+  }
+ },
+ "registry_head": {
+  "cases": [
+   {
+    "head": {
+     "epoch": 0,
+     "last_line_sha256": "3ea427f3cb5becaf927ef0bf2dc80a9a9386a2f0a12b61de0c2a7b8ab4146123",
+     "lines": 2
+    },
+    "note": "recorded by r-1 before the seal, checked after it",
+    "valid": true
+   },
+   {
+    "head": {
+     "epoch": 0,
+     "last_line_sha256": "85a2fb801d1f457aa5740a791f22433786d30a0d78ed640b3cfd1e6dfb3c1093",
+     "lines": 3
+    },
+    "note": "the sealed head",
+    "valid": true
+   },
+   {
+    "head": {
+     "epoch": 1,
+     "last_line_sha256": "73ccce897a07384b99d49c01635aba707c8b9472dad77302953b753ec74c7281",
+     "lines": 2
+    },
+    "note": "a head in the next epoch chains back through the opening",
+    "valid": true
+   },
+   {
+    "head": {
+     "epoch": 1,
+     "last_line_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "lines": 2
+    },
+    "note": "wrong last line",
+    "valid": false
+   },
+   {
+    "head": {
+     "epoch": 1,
+     "last_line_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "lines": 3
+    },
+    "note": "beyond the epoch",
+    "valid": false
+   },
+   {
+    "head": {
+     "epoch": 2,
+     "last_line_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "lines": 1
+    },
+    "note": "an epoch that does not exist",
+    "valid": false
+   }
+  ],
+  "epochs": [
+   [
+    "{\"event\": \"SEGMENT\", \"previous_line_sha256\": null, \"segment\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+    "{\"event\": \"RELEASE\", \"previous_line_sha256\": \"416dfc82887642258ce118b31d1db1542a87394f2694f4b759d1cc82aeb49199\", \"release_id\": \"r-1\"}",
+    "{\"epoch\": 0, \"event\": \"SEAL\", \"previous_line_sha256\": \"3ea427f3cb5becaf927ef0bf2dc80a9a9386a2f0a12b61de0c2a7b8ab4146123\"}"
+   ],
+   [
+    "{\"epoch\": 1, \"event\": \"EPOCH_OPEN\", \"previous_line_sha256\": null, \"sealed_head\": {\"epoch\": 0, \"last_line_sha256\": \"85a2fb801d1f457aa5740a791f22433786d30a0d78ed640b3cfd1e6dfb3c1093\", \"lines\": 3}}",
+    "{\"event\": \"RELEASE\", \"previous_line_sha256\": \"68aa35cc4db1786b064c2776add1397d47648d74ca601feed5bcb6abbaf6888c\", \"release_id\": \"r-2\"}"
+   ]
+  ]
+ },
+ "revision": 3,
+ "status": "DRAFT",
+ "types_sha256": [
+  {
+   "types": {
+    "documents": {
+     "document_id": "str",
+     "quality_score": "float",
+     "quality_version": "str"
+    },
+    "tokens": {
+     "document_id": "str",
+     "feats": "json",
+     "form": "str",
+     "token_id": "str",
+     "upos": "str"
+    }
+   },
+   "types_sha256": "046c1fb8804ba8ab721b6ae15cde2e83b7bdbdd814988b9e6a76816c27fe0628"
+  }
+ ]
 }

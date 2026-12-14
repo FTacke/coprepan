@@ -118,10 +118,16 @@ class Intake:
         self.types = store.types()
         self.check_types = check_types
         self.store.location_index()       # load once: the reuse test is a lookup
+        self.withdrawn = set(store.withdrawn())   # section 6.3: refused from a new source and from a delta (freeze checks the latter)
+
+    def _refuse_withdrawn(self, document_id: str) -> None:
+        if document_id in self.withdrawn:
+            raise IntakeRefused(f"{document_id}: withdrawn (section 6.3); an intake refuses it")
 
     # --- one document -----------------------------------------------------------------------------------------------------------
     def add_document(self, document_id: str, tables: Mapping[str, Mapping[str, list[Mapping[str, Any]]]]) -> dict[str, str]:
         spec = self.spec
+        self._refuse_withdrawn(document_id)
         if document_id in self.cluster_of:
             raise IntakeRefused(f"{document_id}: delivered twice in one intake")
         docs = tables.get(spec.documents_table) or {}
@@ -157,6 +163,34 @@ class Intake:
         self.order.append(document_id)
         self.stats["documents"] += 1
         return doc_parts
+
+    def add_table(self, table_name: str, document_id: str, layers: Mapping[str, list[Mapping[str, Any]]], *, cluster: str) -> None:
+        """Parts of one table for a document whose other tables are bound elsewhere (a state-scoped table such as text reuse,
+        recomputed per state for documents of earlier intakes). Only for layers without pins and document-level readings."""
+        self._refuse_withdrawn(document_id)
+        table = self.spec.table(table_name)
+        if table.kind != "release_wide" or table.name == self.spec.documents_table:
+            raise IntakeRefused(f"{table_name}: add_table takes a release_wide table other than the documents table")
+        base_id = None
+        for layer in [table.base] + [l for l in table.layers if l != table.base and l in layers]:
+            lspec = self.spec.layers[layer]
+            if lspec.pins or lspec.on_document_layers:
+                raise IntakeRefused(f"{layer}: a layer with pins or document-level readings is delivered with its document")
+            pid = self._part(table, layer, document_id, layers[layer], base_rows=layers[table.base], merged={}, doc_parts={},
+                             anchor=None if layer == table.base else base_id, cluster=cluster)
+            if layer == table.base:
+                base_id = pid
+
+    def forget(self, document_id: str) -> None:
+        """Take a document delivered in this intake out of its binding again (a newer version of the same work arrived later in
+        the same intake). Its parts stay stored -- unbound, never deleted."""
+        if document_id not in self.cluster_of:
+            raise IntakeRefused(f"{document_id} was not delivered in this intake")
+        for key in [k for k in self.binding if k[2] == document_id]:
+            del self.binding[key]
+        del self.cluster_of[document_id]
+        self.order.remove(document_id)
+        self.stats["documents"] -= 1
 
     def add_group(self, table_name: str, group_key: str, layers: Mapping[str, list[Mapping[str, Any]]]) -> None:
         table = self.spec.table(table_name)

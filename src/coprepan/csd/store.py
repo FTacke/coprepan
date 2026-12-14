@@ -8,11 +8,15 @@ Layout below the store root (the same paths as the CO.RA.PAN prototype, so one r
     segments/<sha256>.json                  catalogue header (section 6.2 form): segment-level fields, hoisted binds
     segments/<sha256>.parts.parquet         catalogue parts table: part_id, document_id, content_digest, rows, row_start, anchor,
                                             binds (the non-hoisted rest, canonical JSON), cluster
-    REGISTRY.jsonl                          append-only, hash-chained events; sealed epochs under registry/epoch-<n>.jsonl
+    REGISTRY.jsonl                          append-only, hash-chained events of the open epoch; sealed epochs under
+                                            registry/epoch-<k>.jsonl (section 6.4: SEAL closes epoch k, EPOCH_OPEN opens k+1)
     INTAKES.jsonl                           one receipt per intake
-    EVIDENCE.jsonl                          verification evidence per (copy, object): reused while size and mtime are unchanged
+    COPY_ID                                 identity of this physical copy (section 6, revision 3); evidence is bound to it
+    EVIDENCE.jsonl                          hash-chained verification evidence (section 9.2)
     releases/<state_id>/                    frozen states (release or working_state)
     retired/<aa>/<sha256>.parquet           segment objects out of service (moved by a recorded decision, never deleted)
+    quarantine/<aa>/<sha256>.parquet        objects that held withdrawn documents (section 6.3); no reader, package or copy uses
+                                            them; erasing them is a separate operator/legal decision, never this code's
 
 Nothing in this module deletes a file. A segment object is never rewritten; a catalogue is never changed after it is written.
 """
@@ -26,11 +30,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
-from .identity import canonical, sha256_bytes, sha256_file
+import uuid
+
+from . import CONTRACT_REVISION
+from .identity import canonical, line_sha256, registry_head_problems, sha256_bytes, sha256_file
 
 FORMAT = "crosscorpus-scientific-dataset/v1"
-CONTRACT_REVISION = 2
-IMPLEMENTATION = "coprepan-csd/0.1"
+IMPLEMENTATION = "coprepan-csd/0.2"
 CATALOGUE_FORM = "json-header+parquet-parts/1"
 
 
@@ -79,6 +85,11 @@ class Store:
         if info.get("format") != FORMAT:
             raise StoreError(f"{self.root}: format {info.get('format')!r}, expected {FORMAT}")
         self.info = info
+        copy_id = self.root / "COPY_ID"
+        if not copy_id.exists() and create:
+            copy_id.write_text(f"copy-{uuid.uuid4().hex}\n", encoding="utf-8")
+        self.copy_id = copy_id.read_text(encoding="utf-8").strip() if copy_id.exists() else None
+        self._withdrawn: dict[str, dict[str, Any]] | None = None
         self._segments: dict[str, dict[str, Any]] | None = None
         self._locations: dict[str, list[tuple[int, str, int, int]]] | None = None
         self._types: dict[str, dict[str, str | None]] | None = None
@@ -140,6 +151,24 @@ class Store:
     def retired_path(self, sha: str) -> Path:
         return self.root / "retired" / sha[:2] / f"{sha}.parquet"
 
+    def quarantine_path(self, sha: str) -> Path:
+        return self.root / "quarantine" / sha[:2] / f"{sha}.parquet"
+
+    def withdrawn(self) -> dict[str, dict[str, Any]]:
+        """document_id -> the WITHDRAW record that removed it (section 6.3), from the registry of every epoch."""
+        if self._withdrawn is None:
+            out: dict[str, dict[str, Any]] = {}
+            for epoch in self.registry_epochs():
+                for raw in epoch:
+                    if b'"WITHDRAW"' not in raw:
+                        continue
+                    event = json.loads(raw)
+                    if event.get("event") == "WITHDRAW":
+                        for d in event["documents"]:
+                            out.setdefault(d, {"decision": event["decision"], "basis": event["basis"]})
+            self._withdrawn = out
+        return self._withdrawn
+
     def segments(self) -> dict[str, dict[str, Any]]:
         """Catalogue headers by segment id."""
         if self._segments is None:
@@ -192,14 +221,14 @@ class Store:
         for seq, sha, start, rows in reversed(self.location_index().get(part_id, [])):
             if self.available(sha):
                 return sha, start, rows
-        raise StoreError(f"part {part_id}: no available location")
+        raise StoreError(f"part {part_id}: no available location (retired without another copy, withdrawn or missing)")
 
     def next_seq(self) -> int:
         return max((h["seq"] for h in self.segments().values()), default=0) + 1
 
     def add_segment(self, tmp_file: Path, *, table: str, layer: str, columns: list[str], parts: list[dict[str, Any]],
-                    intake: str, cluster: str, compacted_from: list[str] | None = None, row_groups: int | None = None
-                    ) -> dict[str, Any]:
+                    intake: str, cluster: str, compacted_from: list[str] | None = None, row_groups: int | None = None,
+                    withdrawal_of: str | None = None) -> dict[str, Any]:
         """Register a written segment file: move it to its content address, write its catalogue, record the event."""
         import pyarrow as pa
         import pyarrow.parquet as pq
@@ -240,7 +269,8 @@ class Store:
                   "bytes": dest.stat().st_size, "cluster": cluster, "intake": intake, "written_utc": utc_now(),
                   "parts_count": len(parts), "binds_common": common, "row_groups": row_groups,
                   "parts_table": {"file": parts_path.name, "sha256": sha256_file(parts_path), "rows": len(parts)},
-                  **({"compacted_from": compacted_from} if compacted_from else {})}
+                  **({"compacted_from": compacted_from} if compacted_from else {}),
+                  **({"withdrawal_of": withdrawal_of} if withdrawal_of else {})}
         write_json_once(self.root / "segments" / f"{sha}.json", header)
         self.segments()[sha] = header
         if self._locations is not None:
@@ -249,7 +279,8 @@ class Store:
         self.append_registry({"event": "COMPACTED_SEGMENT" if compacted_from else "SEGMENT", "segment": sha, "seq": seq,
                               "table": table, "layer": layer, "rows": start, "bytes": header["bytes"], "parts": len(parts),
                               "cluster": cluster, "intake": intake, "catalogue_sha256": header["parts_table"]["sha256"],
-                              **({"compacted_from": compacted_from} if compacted_from else {})})
+                              **({"compacted_from": compacted_from} if compacted_from else {}),
+                              **({"withdrawal_of": withdrawal_of} if withdrawal_of else {})})
         return header
 
     def tmp_dir(self) -> Path:
@@ -297,75 +328,78 @@ class Store:
         return lines[-1] if lines else None
 
     def _epoch(self) -> int:
+        """The open epoch's number: the count of sealed epoch files (epoch 0 is the first)."""
         d = self.root / "registry"
         return len(list(d.glob("epoch-*.jsonl"))) if d.exists() else 0
 
+    def _sealed_path(self, k: int) -> Path:
+        return self.root / "registry" / f"epoch-{k:04d}.jsonl"
+
     def append_registry(self, event: Mapping[str, Any]) -> str:
+        """Append one event to the open epoch. The first line of an epoch has ``previous_line_sha256: null`` (section 6.4)."""
         path = self._registry_path()
         last = self._last_line(path)
-        if last is None and self._epoch():
-            sealed = self.root / "registry" / f"epoch-{self._epoch():04d}.jsonl"
-            last = self._last_line(sealed)
-        line = canonical({**event, "at_utc": utc_now(), "previous_line_sha256": None if last is None else sha256_bytes(last)})
+        line = canonical({**event, "at_utc": utc_now(), "previous_line_sha256": None if last is None else line_sha256(last)})
         with open(path, "a", encoding="utf-8", newline="\n") as handle:
             handle.write(line + "\n")
             handle.flush()
             os.fsync(handle.fileno())
-        return sha256_bytes(line.encode("utf-8"))
+        return line_sha256(line.encode("utf-8"))
 
     def registry_head(self) -> dict[str, Any]:
-        """``{epoch, lines, last_line_sha256}``: the state of the chain, recorded by every frozen state."""
+        """``{epoch, lines, last_line_sha256}`` (section 6.4): the state of the chain, recorded by every frozen state."""
         path = self._registry_path()
         lines = 0
         if path.exists():
             with open(path, "rb") as handle:
                 lines = sum(1 for _ in handle)
         last = self._last_line(path)
-        return {"epoch": self._epoch(), "lines": lines, "last_line_sha256": None if last is None else sha256_bytes(last)}
+        return {"epoch": self._epoch(), "lines": lines, "last_line_sha256": None if last is None else line_sha256(last)}
+
+    def registry_epochs(self) -> list[list[bytes]]:
+        """The lines (without newlines) of every epoch, sealed ones first, the open one last."""
+        out = []
+        for k in range(self._epoch()):
+            out.append(self._sealed_path(k).read_bytes().splitlines())
+        path = self._registry_path()
+        out.append(path.read_bytes().splitlines() if path.exists() else [])
+        return out
 
     def seal_epoch(self, *, reason: str) -> dict[str, Any]:
-        """Rotation: a SEAL event closes the current file, which moves to ``registry/epoch-<n>.jsonl``; the next line chains on the
-        seal. A head recorded before the seal stays checkable against the sealed file."""
-        head = self.registry_head()
-        self.append_registry({"event": "SEAL", "reason": reason, "sealed_lines": head["lines"] + 1, "epoch": head["epoch"] + 1})
-        dest = self.root / "registry" / f"epoch-{head['epoch'] + 1:04d}.jsonl"
+        """Rotation (section 6.4): ``{"event": "SEAL", "epoch": k}`` closes epoch k, whose file moves to
+        ``registry/epoch-<k>.jsonl``; epoch k+1 opens with ``{"event": "EPOCH_OPEN", "epoch": k+1, "sealed_head": <head of k
+        including the SEAL line>}`` and ``previous_line_sha256: null``. A head recorded before the seal stays checkable."""
+        k = self._epoch()
+        self.append_registry({"event": "SEAL", "epoch": k, "reason": reason})
+        sealed = self.registry_head()
+        dest = self._sealed_path(k)
         dest.parent.mkdir(parents=True, exist_ok=True)
         os.replace(self._registry_path(), dest)
         os.chmod(dest, 0o444)
-        return {"sealed": dest.name, "lines": head["lines"] + 1}
+        self.append_registry({"event": "EPOCH_OPEN", "epoch": k + 1, "sealed_head": sealed})
+        return {"sealed": dest.name, "sealed_head": sealed}
 
     def check_registry(self) -> list[str]:
-        """Verify the chain across sealed epochs and the current file."""
-        problems, prev = [], None
-        files = sorted((self.root / "registry").glob("epoch-*.jsonl")) if (self.root / "registry").exists() else []
-        files += [self._registry_path()] if self._registry_path().exists() else []
-        for path in files:
-            with open(path, "rb") as handle:
-                for i, raw in enumerate(handle, 1):
-                    line = raw.rstrip(b"\n")
-                    try:
-                        stated = json.loads(line).get("previous_line_sha256")
-                    except ValueError:
-                        problems.append(f"{path.name} line {i}: not JSON")
-                        break
-                    if stated != prev:
-                        problems.append(f"{path.name} line {i}: chain broken")
-                    prev = sha256_bytes(line)
-        return problems
+        """The whole registry is an unbroken chain of epochs: the current head is a state of it (section 6.4)."""
+        head = self.registry_head()
+        if head["lines"] == 0 and head["epoch"] == 0:
+            return []
+        return registry_head_problems(self.registry_epochs(), head)
 
     def check_head(self, head: Mapping[str, Any]) -> list[str]:
-        """A recorded head is a prefix of the chain: its epoch's file has at least ``lines`` lines and line ``lines`` hashes to it."""
-        if head.get("lines", 0) == 0:
+        """A recorded head is a state of this registry (section 6.4), also after later seals."""
+        if head.get("lines", 0) == 0 and head.get("epoch", 0) == 0:
             return []
-        epoch = int(head["epoch"])
-        path = self._registry_path() if epoch == self._epoch() else self.root / "registry" / f"epoch-{epoch + 1:04d}.jsonl"
-        if not path.exists():
-            return [f"registry file of epoch {epoch} is missing"]
-        with open(path, "rb") as handle:
-            for i, raw in enumerate(handle, 1):
-                if i == head["lines"]:
-                    return [] if sha256_bytes(raw.rstrip(b"\n")) == head["last_line_sha256"] else ["registry head does not match"]
-        return ["the registry is shorter than the recorded head"]
+        return registry_head_problems(self.registry_epochs(), head)
+
+    def registry_prefix(self, head: Mapping[str, Any]) -> list[list[bytes]]:
+        """The epochs up to ``head``, the last one cut at it -- what a package carries (section 10)."""
+        problems = self.check_head(head)
+        if problems:
+            raise StoreError("; ".join(problems))
+        epochs = self.registry_epochs()[: int(head["epoch"]) + 1]
+        epochs[-1] = epochs[-1][: int(head["lines"])]
+        return epochs
 
     # --- receipts and evidence ------------------------------------------------------------------------------------------------
     def append_intake(self, receipt: Mapping[str, Any]) -> None:

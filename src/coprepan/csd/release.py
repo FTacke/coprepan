@@ -18,9 +18,10 @@ import os
 import time
 from typing import Any, Iterable, Mapping, Sequence
 
-from .identity import canonical, sha256_bytes, sha256_file
+from . import CONTRACT_REVISION, READABLE_REVISIONS
+from .identity import canonical, membership_sha256, sha256_bytes, sha256_file, types_sha256
 from .spec import CorpusSpec
-from .store import CONTRACT_REVISION, FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
+from .store import FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
 
 KINDS = ("release", "working_state")
 
@@ -43,7 +44,7 @@ def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> str:
 def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, documents: Sequence[str], cluster_of: Mapping[str, str],
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
-           decision: str | None = None) -> dict[str, Any]:
+           decision: str | None = None, package_derivation: Mapping[str, Any] | None = None) -> dict[str, Any]:
     import pyarrow as pa
 
     started = time.perf_counter()
@@ -60,6 +61,9 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         raise FreezeRefused("a document is listed twice")
     groups = {t: list(v) for t, v in (groups or {}).items()}
     members = set(documents)
+    withdrawn = sorted(members & set(store.withdrawn()))
+    if withdrawn:                                                                   # section 6.3
+        raise FreezeRefused(f"{len(withdrawn)} withdrawn document(s) cannot be bound, e.g. {withdrawn[0]}")
     tables = {t.name: t for t in spec.tables}
     problems: list[str] = []
 
@@ -161,13 +165,18 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     types = store.types()
     bound_tables = sorted({t for t, _l, _k in binding})
     bound_types = {t: {c: types.get(t, {}).get(c) for c in tables[t].columns()} for t in bound_tables}
+    # section 7 (revision 3): the normalised spec and the bound types travel with the release
+    spec_file_sha = write_json_once(target / "CORPUS_SPEC.json", spec.to_json())
+    types_file_sha = write_json_once(target / "TYPES.json", bound_types)
+    for name in ("CORPUS_SPEC.json", "TYPES.json"):
+        os.chmod(target / name, 0o444)
     head = store.registry_head()
     manifest = {
         "format": FORMAT, "contract_revision": CONTRACT_REVISION, "implementation": IMPLEMENTATION, "corpus": spec.corpus,
         "release_id": state_id, "freeze_kind": kind, "decision": decision, "previous_release": previous,
-        "corpus_spec": {"name": spec.name, "sha256": spec.sha256()},
-        "types_sha256": sha256_bytes(canonical(bound_types).encode("utf-8")), "types": bound_types,
-        "registry_head": head, "membership_sha256": sha256_bytes(canonical(list(documents)).encode("utf-8")),
+        "corpus_spec": {"name": spec.name, "sha256": spec.sha256()}, "corpus_spec_file_sha256": spec_file_sha,
+        "types_sha256": types_sha256(bound_types), "types_file_sha256": types_file_sha, "types": bound_types,
+        "registry_head": head, "membership_sha256": membership_sha256(documents),
         "documents": len(documents), "groups": {t: len(v) for t, v in groups.items()},
         "tables": {t: {"kind": tables[t].kind, "base": tables[t].base, "doc_column": tables[t].doc_column,
                        "anchor": list(tables[t].anchor) if tables[t].anchor else ["document_id", "row_ix"],
@@ -177,6 +186,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
                        "on_document_layers": list(spec.layers[l].on_document_layers), "inputs": list(spec.layers[l].inputs),
                        "scope": spec.layers[l].scope} for l, v in sorted(layer_versions.items())},
         "binding_files": files, "provenance": dict(provenance or {}), "readings": dict(readings or {}),
+        **({"package_derivation": dict(package_derivation)} if package_derivation else {}),
         "statistics": {"parts": len(binding), "segments": len(by_segment), "rows": sum(int(entry[p]["rows"]) for p in binding.values()),
                        "segments_partial": sum(1 for r in seg_rows if r["mode"] == "PARTIAL")},
         "frozen_utc": utc_now(), "seconds": round(time.perf_counter() - started, 3)}
@@ -189,6 +199,60 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
 
 def manifest(store: Store, state_id: str) -> dict[str, Any]:
     return json.loads((store.release_dir(state_id) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+
+
+def recorded_manifests(store: Store) -> dict[str, str]:
+    """release_id -> manifest SHA-256, as the registry's RELEASE events recorded them."""
+    out: dict[str, str] = {}
+    for epoch in store.registry_epochs():
+        for raw in epoch:
+            if b'"RELEASE"' in raw:
+                event = json.loads(raw)
+                if event.get("event") == "RELEASE":
+                    out[event["release_id"]] = event["manifest_sha256"]
+    return out
+
+
+def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None) -> list[str]:
+    """Section 9.2 "release": the manifest is the one the registry recorded; its revision is readable; the binding files, spec,
+    types and membership digests hold; its head is a state of the registry. A reader runs this before it parses any binding
+    file, and stops on any problem (fail closed: there is no "latest")."""
+    import pyarrow.parquet as pq
+
+    d = store.release_dir(state_id)
+    path = d / "CSD_RELEASE.json"
+    if not path.exists():
+        return [f"{state_id}: no CSD_RELEASE.json"]
+    recorded = recorded_manifests(store).get(state_id)
+    if recorded is None:
+        return [f"{state_id}: the registry recorded no RELEASE event for it"]
+    if sha256_file(path) != recorded:
+        return [f"{state_id}: CSD_RELEASE.json is not the manifest the registry recorded"]
+    man = manifest(store, state_id)
+    problems: list[str] = []
+    revision = man.get("contract_revision")
+    if revision not in READABLE_REVISIONS:
+        return [f"{state_id}: contract revision {revision!r} is unknown to this reader"]
+    if spec_sha256 is not None and man["corpus_spec"]["sha256"] != spec_sha256:
+        problems.append(f"{state_id}: frozen under another corpus specification")
+    for name, sha in man["binding_files"].items():
+        if not (d / name).exists() or sha256_file(d / name) != sha:
+            problems.append(f"{state_id}: {name} does not match its manifest")
+    if revision >= 3:
+        spec_path, types_path = d / "CORPUS_SPEC.json", d / "TYPES.json"
+        if not spec_path.exists() or sha256_file(spec_path) != man.get("corpus_spec_file_sha256"):
+            problems.append(f"{state_id}: CORPUS_SPEC.json does not match its manifest")
+        elif sha256_bytes(canonical(json.loads(spec_path.read_text(encoding="utf-8"))).encode("utf-8")) != man["corpus_spec"]["sha256"]:
+            problems.append(f"{state_id}: CORPUS_SPEC.json is not the specification the release names")
+        if not types_path.exists() or types_sha256(json.loads(types_path.read_text(encoding="utf-8"))) != man.get("types_sha256"):
+            problems.append(f"{state_id}: TYPES.json does not match types_sha256")
+    if not problems:
+        docs = pq.read_table(d / "DOCUMENTS.parquet").to_pylist()
+        order = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]
+        if membership_sha256(order) != man.get("membership_sha256"):
+            problems.append(f"{state_id}: DOCUMENTS.parquet does not give membership_sha256")
+    problems += [f"{state_id}: {p}" for p in store.check_head(man["registry_head"])]
+    return problems
 
 
 def binding_of(store: Store, state_id: str) -> tuple[list[str], dict[str, str], dict[tuple[str, str, str], str], dict[str, list[str]]]:
@@ -229,4 +293,4 @@ def assemble(pairs: Iterable[tuple[tuple[str, str, str], str]]) -> dict[tuple[st
     return out
 
 
-__all__ = ["freeze", "manifest", "binding_of", "assemble", "FreezeRefused", "KINDS"]
+__all__ = ["freeze", "manifest", "recorded_manifests", "check_release", "binding_of", "assemble", "FreezeRefused", "KINDS"]

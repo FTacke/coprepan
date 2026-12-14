@@ -7,12 +7,17 @@ Per table ``T`` of the state:
                           anchor (``row_ix``, or the table's natural key), the source's document column re-added, plus
                           ``_csd_document_id``, ``_csd_row_ix`` and ``_csd_doc_order`` (order rows by the last two to get the
                           contract's order; the view itself does not sort, so an aggregate never pays for a sort);
-* ``T_docs(ids)``      -- the same as a table macro restricted to a list of documents BEFORE the joins (document-first filter);
+* ``T_for_documents(doc_ids VARCHAR[])`` -- section 9 (revision 3): exactly the rows of ``T`` for the listed documents, with the
+                          same columns, in the release's reading order; the document filter is applied inside every layer's
+                          subselect, before the anchor join (document-first reading);
 * ``csd_segments``, ``csd_parts``, ``csd_documents`` (and ``csd_groups``) -- the binding.
 
-Nothing is materialised. An ``ALL`` segment is read whole; a ``PARTIAL`` segment only for its listed parts. A segment that has been
-retired is read from its parts' current locations (same part ids, same rows); a part without one fails closed. JSON columns are
-JSON text (``csd_type=json`` in the field metadata); :func:`decode_rows` turns them back into values.
+Before anything is read, :func:`release.check_release` must pass (fail closed). Nothing is materialised. An ``ALL`` segment is
+read whole; a ``PARTIAL`` segment only for its listed parts. A segment that has been retired is read from its parts' current
+locations (same part ids, same rows); a part without one fails closed. A part of a withdrawn document (section 6.3) fails closed
+too, unless the caller declares a reduced reading: then the part is left out and listed in ``csd_withdrawn`` (table, layer,
+document, part). JSON columns are JSON text (``csd_type=json`` in the field metadata); :func:`decode_rows` turns them back into
+values.
 
 The SQL is plain text: :func:`view_sql` with ``root_placeholder`` gives the statements for R's ``duckdb`` package unchanged.
 """
@@ -23,7 +28,6 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .identity import sha256_file
 from .store import Store, StoreError
 
 
@@ -35,14 +39,23 @@ def _lit(value: str) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None) -> list[str]:
+class WithdrawnParts(StoreError):
+    """A frozen release binds parts of withdrawn documents and no reduced reading was declared (section 6.3)."""
+
+
+def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None, reduced_reading: bool = False,
+             spec_sha256: str | None = None) -> list[str]:
     import pyarrow.parquet as pq
 
+    from .release import check_release
+
+    problems = check_release(store, state_id, spec_sha256=spec_sha256)
+    if problems:
+        raise StoreError("; ".join(problems[:5]))
     d = store.release_dir(state_id)
     man = json.loads((d / "CSD_RELEASE.json").read_text(encoding="utf-8"))
-    for name, sha in man["binding_files"].items():
-        if sha256_file(d / name) != sha:
-            raise StoreError(f"{state_id}: {name} does not match its manifest")
+    withdrawn_docs = store.withdrawn()
+    missing: list[tuple[str, str, str, str]] = []
 
     def path(p: Path) -> str:
         text = p.as_posix()
@@ -69,13 +82,26 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                 partial.setdefault(r["segment"], set()).add(r["part_id"])
         for p in store.catalogue_parts(s["segment"]):
             if s["mode"] == "ALL" or p["part_id"] in partial.get(s["segment"], ()):
+                if p["document_id"] in withdrawn_docs:
+                    missing.append((s["table"], s["layer"], p["document_id"], p["part_id"]))
+                    continue
                 current, _start, _rows = store.current_location(p["part_id"])          # fail closed
                 relocated.append((s["table"], s["layer"], p["part_id"]))
                 if current not in entry["RELOCATED"]:
                     entry["RELOCATED"].append(current)
+    if missing and not reduced_reading:
+        decision = withdrawn_docs[missing[0][2]]
+        raise WithdrawnParts(f"{state_id}: {len(missing)} bound part(s) of {len({m[2] for m in missing})} withdrawn document(s) "
+                             f"(decision {decision['decision']}, basis {decision['basis']}); declare a reduced reading to read the rest")
     if relocated:
         values = ", ".join(f"({_lit(t)}, {_lit(l)}, {_lit(p)})" for t, l, p in sorted(set(relocated)))
         sql.append(f"CREATE OR REPLACE TABLE csd_relocated AS SELECT * FROM (VALUES {values}) v(\"table\", layer, part_id)")
+    if reduced_reading:
+        values = ", ".join(f"({_lit(t)}, {_lit(l)}, {_lit(doc)}, {_lit(p)})" for t, l, doc, p in sorted(set(missing)))
+        sql.append("CREATE OR REPLACE TABLE csd_withdrawn AS " + (
+            f"SELECT * FROM (VALUES {values}) v(\"table\", layer, document_id, part_id)" if missing else
+            "SELECT NULL::VARCHAR AS \"table\", NULL::VARCHAR AS layer, NULL::VARCHAR AS document_id, NULL::VARCHAR AS part_id "
+            "WHERE false"))
 
     def layer_select(table: str, layer: str, flt: str) -> str:
         f = files[(table, layer)]
@@ -93,7 +119,7 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
         return " UNION ALL BY NAME ".join(out)
 
     for table, info in man["tables"].items():
-        layers = [l for l in info["layers"] if (table, l) in files]
+        layers = [l for l in info["layers"] if any(files.get((table, l), {}).values())]
         if info["base"] not in layers:
             continue
         natural = info["anchor"] != ["document_id", "row_ix"]
@@ -121,11 +147,13 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                     f"{order} AS _csd_doc_order FROM {' '.join(joins)}")
 
         sql.append(f"CREATE OR REPLACE VIEW {_q(table)} AS {consumer('')}")
-        sql.append(f"CREATE OR REPLACE MACRO {_q(table + '_docs')}(ids) AS TABLE {consumer('document_id IN (SELECT unnest(ids))')}")
+        sql.append(f"CREATE OR REPLACE MACRO {_q(table + '_for_documents')}(doc_ids) AS TABLE SELECT * FROM "
+                   f"({consumer('list_contains(doc_ids::VARCHAR[], document_id)')}) ORDER BY _csd_doc_order, _csd_row_ix")
     return sql
 
 
-def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None):
+def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None,
+            reduced_reading: bool = False, spec_sha256: str | None = None):
     import duckdb
 
     store = Store(store_root)
@@ -134,7 +162,7 @@ def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | N
         con.execute(f"SET threads={int(threads)}")
     if memory_limit:
         con.execute(f"SET memory_limit={_lit(memory_limit)}")
-    for stmt in view_sql(store, state_id):
+    for stmt in view_sql(store, state_id, reduced_reading=reduced_reading, spec_sha256=spec_sha256):
         con.execute(stmt)
     return con
 
@@ -152,4 +180,4 @@ def decode_rows(rows: Sequence[Mapping[str, Any]], types: Mapping[str, str | Non
     return out
 
 
-__all__ = ["view_sql", "connect", "decode_rows"]
+__all__ = ["view_sql", "connect", "decode_rows", "WithdrawnParts"]

@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from .identity import canonical, sha256_bytes
 
@@ -36,6 +36,26 @@ class TableSpec:
     layers: Mapping[str, tuple[str, ...]]
     anchor: tuple[str, ...] | None = None          # None: (document_id, row_ix); else the natural key columns
     group_column: str | None = None                  # corpus_scoped only
+    layer_patterns: Mapping[str, str] = field(default_factory=dict)
+
+    def layer_of(self, column: str) -> str:
+        """Section 11: a column belongs to the stand-off layer that lists it or whose pattern matches it, else to the base."""
+        for layer, cols in self.layers.items():
+            if layer != self.base and column in cols:
+                return layer
+        for layer, pattern in self.layer_patterns.items():
+            if re.fullmatch(pattern, column):
+                return layer
+        return self.base
+
+    def split(self, rows: list[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+        """Whole rows (the source's form, without the document column) -> rows per layer; a stand-off layer on a natural key
+        carries the key."""
+        out: dict[str, list[dict[str, Any]]] = {}
+        for layer in self.layers:
+            cols = self.layer_columns(layer)
+            out[layer] = [{c: r.get(c) for c in cols} for r in rows]
+        return out
 
     def columns(self) -> list[str]:
         out: list[str] = []
@@ -91,8 +111,14 @@ class CorpusSpec:
         return json.loads(canonical(self.raw))
 
 
-def load(raw: Mapping[str, Any]) -> CorpusSpec:
-    """Validate and load a spec; anything unknown or inconsistent is refused."""
+def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None = None) -> CorpusSpec:
+    """Validate and load a spec; anything unknown or inconsistent is refused.
+
+    Two forms are read. CO.PRE.PAN's explicit form lists the base layer's columns under ``layers``. The section 11 form (as in
+    the conformance reader vector) lists only stand-off layers and their patterns; the base layer holds every other column, so
+    its columns are taken from ``columns`` (``{table: [column, ...]}``, the document column excluded), and a layer without a
+    ``status`` is ``PRODUCTION`` (the default of the CO.RA.PAN prototype; the contract text does not state one -- asked).
+    The identity (``sha256``) is that of the specification as given, either way."""
     raw = json.loads(canonical(raw))       # a canonical copy: what is hashed is what is used
     try:
         layers = {}
@@ -102,6 +128,7 @@ def load(raw: Mapping[str, Any]) -> CorpusSpec:
             version = spec["version"]
             if set(version) not in ({"constant"}, {"meta"}):
                 raise SpecError(f"{name}: version is {{constant}} or {{meta}}")
+            spec = {**spec, "status": spec.get("status", "PRODUCTION")}
             if spec["status"] not in STATUSES:
                 raise SpecError(f"{name}: status {spec['status']!r}")
             scope = spec.get("scope", "document")
@@ -114,8 +141,18 @@ def load(raw: Mapping[str, Any]) -> CorpusSpec:
         for t in raw["tables"]:
             if t["kind"] not in KINDS:
                 raise SpecError(f"{t['name']}: kind {t['kind']!r}")
+            t = {**t, "layers": dict(t.get("layers") or {})}
+            patterns = dict(t.get("layer_patterns") or {})
             if t["base"] not in t["layers"]:
-                raise SpecError(f"{t['name']}: the base layer {t['base']!r} has no columns")
+                if columns is None or t["name"] not in columns:
+                    raise SpecError(f"{t['name']}: the base layer {t['base']!r} lists no columns; pass the table's columns")
+                standoff = {c for cols in t["layers"].values() for c in cols}
+                t["layers"] = {t["base"]: [c for c in columns[t["name"]] if c not in standoff and c != t["doc_column"]
+                                           and not any(re.fullmatch(p, c) for p in patterns.values())], **t["layers"]}
+                for layer, pattern in patterns.items():
+                    t["layers"].setdefault(layer, [c for c in columns[t["name"]] if re.fullmatch(pattern, c)])
+            elif patterns:
+                raise SpecError(f"{t['name']}: layer_patterns need the section 11 form (base columns implicit)")
             for layer in t["layers"]:
                 if layer not in layers:
                     raise SpecError(f"{t['name']}: layer {layer!r} is not declared")
@@ -128,7 +165,7 @@ def load(raw: Mapping[str, Any]) -> CorpusSpec:
             if t["kind"] == "corpus_scoped" and not t.get("group_column"):
                 raise SpecError(f"{t['name']}: a corpus_scoped table names its group_column")
             tables.append(TableSpec(t["name"], t["kind"], t["base"], t["doc_column"],
-                                    {k: tuple(v) for k, v in t["layers"].items()}, anchor, t.get("group_column")))
+                                    {k: tuple(v) for k, v in t["layers"].items()}, anchor, t.get("group_column"), patterns))
         spec = CorpusSpec(raw["corpus"], raw["name"], tuple(tables), layers, raw.get("documents_table", "documents"),
                           tuple(raw.get("cluster", ())), raw.get("cluster_null", "unknown"), raw.get("size"),
                           int(raw.get("size_per_segment", 0)), int(raw.get("rows_per_segment", 0)),

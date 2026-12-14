@@ -110,7 +110,7 @@ def test_document_first_filter_and_layer_views(tmp_path):
     docs = [doc(1), doc(2, words=("a", "b", "c"))]
     store, *_ = build(tmp_path / "s", docs)
     con = views.connect(store.root, "s1")
-    n = con.execute(f"SELECT count(*) FROM tokens_docs(['{docs[1][0]}'])").fetchone()[0]
+    n = con.execute(f"SELECT count(*) FROM tokens_for_documents(['{docs[1][0]}'])").fetchone()[0]
     assert n == 3
     assert con.execute('SELECT count(*) FROM "layer_tokens__pos"').fetchone()[0] == 5
 
@@ -228,33 +228,140 @@ def test_on_document_layer_binding(tmp_path):
 
 def test_tampering_is_found(tmp_path):
     store, spec, *_ = build(tmp_path / "s", [doc(1), doc(2)])
-    first = verify.verify_state(store, "s1")
-    assert first["ok"] and first["fixity_checked"] > 0
-    second = verify.verify_state(store, "s1")
-    assert second["ok"] and second["fixity_checked"] == 0 and second["fixity_reused"] == first["fixity_checked"]
+    first = verify.verify_state(store, "s1", buckets=0)
+    assert first["outcome"] == "PASS" and first["fixity"]["checked"] > 0 and first["content"]["checked"] > 0
+    second = verify.verify_state(store, "s1", buckets=0)
+    assert second["ok"] and second["fixity"]["checked"] == 0 and second["fixity"]["reused"] == first["fixity"]["checked"]
+    assert second["content"]["checked"] == 0 and second["content"]["coverage"] == 1.0      # keyed on content digests
     seg = next(s for s, h in store.segments().items() if h["layer"] == "text")
     path = store.object_path(seg)
     os.chmod(path, 0o644)
     data = bytearray(path.read_bytes())
     data[len(data) // 2] ^= 0xFF
     path.write_bytes(bytes(data))
-    third = verify.verify_state(store, "s1")
-    assert not third["ok"] and any("hash" in p for p in third["problems"])
+    third = verify.verify_state(store, "s1", buckets=0)
+    assert third["outcome"] == "FAIL" and any("hash" in p for p in third["fixity"]["problems"])
+    fourth = verify.verify_state(store, "s1", buckets=0)        # negative evidence never counts as fresh
+    assert fourth["outcome"] == "FAIL" and fourth["fixity"]["checked"] >= 1
     reg = store.root / "REGISTRY.jsonl"
     lines = reg.read_text(encoding="utf-8").splitlines()
     lines[1] = lines[1].replace('"SEGMENT"', '"SEGMENTX"')
     reg.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert store.check_registry()
+    assert verify.verify_state(store, "s1")["release"]["ok"] is False   # the release's head no longer checks: stop early
+
+
+def test_fixity_evidence_is_copy_bound_and_rotates(tmp_path):
+    import shutil
+
+    store, *_ = build(tmp_path / "s", [doc(i, country=c) for i, c in enumerate(["ar", "mx", "cl", "pe", "uy"])])
+    assert verify.verify_state(store, "s1", buckets=0)["ok"]
+    objects = verify.verify_state(store, "s1", buckets=0)["fixity"]["objects"]
+    rotated = sum(verify.verify_state(store, "s1", buckets=2)["fixity"]["checked"] for _ in range(2))
+    assert rotated == objects                                   # every object re-hashed once within B runs
+    copy = tmp_path / "copy"
+    shutil.copytree(store.root, copy)
+    (copy / "COPY_ID").write_text("copy-other\n", encoding="utf-8")
+    other = verify.verify_state(Store(copy), "s1", buckets=0)
+    assert other["fixity"]["reused"] == 0 and other["fixity"]["checked"] == objects    # another copy's evidence never counts
+    assert other["content"]["checked"] == 0                     # content evidence is about rows, keyed on their digest
+
+
+def test_release_check_fails_closed(tmp_path):
+    store, spec, *_ = build(tmp_path / "s", [doc(1)])
+    assert R.check_release(store, "s1", spec_sha256=spec.sha256()) == []
+    assert R.check_release(store, "s1", spec_sha256="0" * 64) != []
+    path = store.release_dir("s1") / "CSD_RELEASE.json"
+    os.chmod(path, 0o644)
+    man = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**man, "contract_revision": 99}), encoding="utf-8")
+    assert any("recorded" in p for p in R.check_release(store, "s1"))
+    with pytest.raises(StoreError):
+        views.connect(store.root, "s1")
+    types_file = store.release_dir("s1") / "TYPES.json"
+    assert json.loads(types_file.read_text(encoding="utf-8"))["tokens"]["feats"] == "json"
 
 
 def test_registry_rotation_keeps_heads_checkable(tmp_path):
     store, spec, intake, receipt, frozen = build(tmp_path / "s", [doc(1)])
     head = frozen["registry_head"]
-    store.seal_epoch(reason="test")
+    sealed = store.seal_epoch(reason="test")
+    assert sealed["sealed"] == "epoch-0000.jsonl" and store.registry_head()["epoch"] == 1
+    opening = json.loads((store.root / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert opening["event"] == "EPOCH_OPEN" and opening["previous_line_sha256"] is None
+    assert opening["sealed_head"] == sealed["sealed_head"]
     store.append_registry({"event": "NOTE"})
     assert store.check_registry() == []
     assert store.check_head(head) == []
     assert store.check_head({**head, "last_line_sha256": "0" * 64}) != []
+    assert store.check_head({"epoch": 2, "lines": 1, "last_line_sha256": "0" * 64}) != []
+    assert verify.verify_state(store, "s1")["ok"]                # a state frozen before the seal still verifies
+
+
+def test_withdrawal_quarantines_and_fails_closed(tmp_path):
+    docs = [doc(1), doc(2), doc(3)]
+    store, spec, intake, receipt, frozen = build(tmp_path / "s", docs)
+    gone = docs[1][0]
+    from coprepan.csd import withdrawal
+
+    with pytest.raises(StoreError):
+        withdrawal.withdraw(store, [gone], decision="W-1", basis="", actor="test")
+    result = withdrawal.withdraw(store, [gone], decision="W-1", basis="test basis", actor="test", selector={"outlet_id": "x"})
+    assert result["segments_affected"] >= 1 and result["quarantined"]
+    for sha in result["quarantined"]:
+        assert store.quarantine_path(sha).is_file() and not store.available(sha)       # moved, never erased
+    with pytest.raises(views.WithdrawnParts):                    # the frozen state fails closed on the withdrawn parts
+        views.connect(store.root, "s1")
+    con = views.connect(store.root, "s1", reduced_reading=True)
+    assert {r[0] for r in con.execute("SELECT DISTINCT document_id FROM csd_withdrawn").fetchall()} == {gone}
+    assert read_reduced(con) == expected_tokens([docs[0], docs[2]])                      # the other parts keep ids and rows
+    checked = verify.verify_state(store, "s1")
+    assert checked["outcome"] == "WITHDRAWN_PARTS" and not checked["ok"]
+    again = Intake(store, spec, intake_id="again")
+    with pytest.raises(IntakeRefused):                           # an intake refuses the document from now on
+        again.add_document(*docs[1])
+    with pytest.raises(R.FreezeRefused):                         # and a delta cannot carry it
+        R.freeze(store, spec, state_id="s2", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding)
+    keep = {k: v for k, v in intake.binding.items() if k[2] != gone}
+    R.freeze(store, spec, state_id="s2", kind="working_state", documents=[d for d in intake.order if d != gone],
+             cluster_of=intake.cluster_of, binding=keep, previous="s1")
+    assert verify.verify_state(store, "s2")["outcome"] == "PASS"
+
+
+def read_reduced(con):
+    rows = con.execute('SELECT * EXCLUDE (_csd_document_id, _csd_doc_order, _csd_row_ix) FROM tokens '
+                       'ORDER BY _csd_doc_order, _csd_row_ix').fetchall()
+    cols = [d[0] for d in con.description]
+    return views.decode_rows([dict(zip(cols, r)) for r in rows], {"feats": "json"})
+
+
+def test_reader_vector(tmp_path):
+    """Contract section 13 (revision 3): the reader vector, executed against DuckDB by this implementation's own reader."""
+    vec = json.loads((CONTRACT_DIR / "conformance" / "VECTORS.json").read_text(encoding="utf-8"))["reader"]
+    columns = {"documents": sorted({c for d in vec["documents"] for c in d} - {"document_id"}),
+               "tokens": sorted({c for rows in vec["tokens"].values() for r in rows for c in r} - {"document_id"})}
+    spec = S.load(vec["corpus_spec"], columns=columns)
+    store = Store(tmp_path / "s", create=True)
+    store.register_types({"documents": {"title": "str"},
+                          "tokens": {"token_id": "str", "form": "str", "upos": "str", "feats": "json"}}, source="vector")
+    intake = Intake(store, spec, intake_id="vector")
+    for d in vec["documents"]:
+        rows = [{k: v for k, v in r.items() if k != "document_id"} for r in vec["tokens"][d["document_id"]]]
+        intake.add_document(d["document_id"], {"documents": {"document": [{"title": d["title"]}]},
+                                               "tokens": spec.table("tokens").split(rows)})
+    intake.close()
+    R.freeze(store, spec, state_id="r-vector", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding)
+    con = views.connect(store.root, "r-vector")
+    for q in vec["queries"]:
+        ids = "[" + ", ".join("'" + i.replace("'", "''") + "'" for i in q["document_ids"]) + "]::VARCHAR[]"
+        rows = con.execute(f"SELECT * FROM {q['macro']}({ids})").fetchall()
+        cols = [c[0] for c in con.description]
+        got = views.decode_rows([dict(zip(cols, r)) for r in rows], {"feats": "json"})
+        want = q["expected_rows"]
+        assert len(got) == len(want)
+        assert [{k: r[k] for k in (want[0] if want else {})} for r in got] == want
 
 
 def test_corpus_scoped_groups(tmp_path):
@@ -277,3 +384,13 @@ def test_physically_minimised_package(tmp_path):
     assert con.execute("SELECT count(DISTINCT document_id) FROM tokens").fetchone()[0] == 2
     sql = (out / "data" / "views.sql").read_text(encoding="utf-8")
     assert "${PACKAGE}" in sql and str(tmp_path.as_posix()) not in sql
+    man = R.manifest(Store(out / "data"), "s1")
+    derivation = man["package_derivation"]
+    assert derivation["kind"] == "MINIMISED" and derivation["from_release_manifest_sha256"] == \
+        json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
+    assert (out / "data" / "provenance" / "CSD_RELEASE.json").is_file()
+    assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
+    assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()
+    other = S.load({**SPEC, "name": "another/1"})
+    with pytest.raises(StoreError):                              # a package is refused for another specification
+        archive.package(store, other, "s1", tmp_path / "y", cleared=[docs[0][0]], external=False, contract_dir=CONTRACT_DIR)
