@@ -13,7 +13,7 @@ corpus specification and producer adapter on the native layer objects).
 CONTRACT = "crosscorpus-scientific-dataset/v1"
 CONTRACT_REVISION = 3                # the revision a manifest records; text 3.1 uses vector set 3
 CONTRACT_TEXT_REVISION = "3.1"
-CONTRACT_COMMIT = "b6f87c40da5fc141bfebf0694e51639f06f6bed0"
+CONTRACT_COMMIT = "c41b23804a47b49e3843e98b0cbea142b4639c32"
 # revisions a reader of this implementation accepts (section 7: an unknown revision is refused)
 READABLE_REVISIONS = (2, 3)
 STATUS = "IMPLEMENTED_NOT_ADOPTED"

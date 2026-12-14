@@ -192,7 +192,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         "frozen_utc": utc_now(), "seconds": round(time.perf_counter() - started, 3)}
     sha = write_json_once(target / "CSD_RELEASE.json", manifest)
     os.chmod(target / "CSD_RELEASE.json", 0o444)
-    store.append_registry({"event": "RELEASE", "release_id": state_id, "freeze_kind": kind, "manifest_sha256": sha,
+    store.append_registry({"event": "RELEASE", "release_id": state_id, "freeze_kind": kind, "csd_manifest_sha256": sha,
                            "registry_head": head, "membership_sha256": manifest["membership_sha256"]})
     return {**manifest, "manifest_sha256": sha}
 
@@ -209,7 +209,8 @@ def recorded_manifests(store: Store) -> dict[str, str]:
             if b'"RELEASE"' in raw:
                 event = json.loads(raw)
                 if event.get("event") == "RELEASE":
-                    out[event["release_id"]] = event["manifest_sha256"]
+                    # section 10, revision 3.1: csd_manifest_sha256; events written before it carry manifest_sha256
+                    out[event["release_id"]] = event.get("csd_manifest_sha256", event.get("manifest_sha256"))
     return out
 
 

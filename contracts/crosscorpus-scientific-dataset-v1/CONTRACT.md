@@ -269,7 +269,8 @@ types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.js
 Releases frozen before revision 3 lack these fields. A reader treats them as pre-revision-3 and pins them by release id, the
 SHA-256 of `CSD_RELEASE.json` and the expected layer versions.
 
-A release is registered by a `RELEASE` event that carries the manifest's SHA-256. A release id MUST NOT be frozen twice in one
+A release is registered by a `RELEASE` event that carries `release_id` and the manifest's SHA-256 as `csd_manifest_sha256`
+(field names fixed in revision 3.1, in store and package registries alike). A release id MUST NOT be frozen twice in one
 store. **Exclusion** of a document is a new release whose binding omits it. Nothing is deleted, and earlier releases still
 read it. For a legally required removal see withdrawal, §6.3.
 
@@ -339,7 +340,7 @@ The release's own manifest and binding are kept under `provenance/`. A reader pi
 A release is archived as a **BagIt 1.0** bag whose `data/` holds the release files, the referenced segments and their
 catalogues, `TYPES.json`, `CORPUS_SPEC.json`, `views.sql` (root placeholder `${PACKAGE}`) and an **RO-Crate 1.1**
 `ro-crate-metadata.json`. (Revision 3.1) `data/` is itself a conforming store:
-- `data/REGISTRY.jsonl` is the package's own chain, whose last line is the `RELEASE` event with the SHA-256 of
+- `data/REGISTRY.jsonl` is the package's own chain, whose last line is the `RELEASE` event whose `csd_manifest_sha256` is the SHA-256 of
   `data/CSD_RELEASE.json`;
 - the source store's registry prefix up to the release's `registry_head` is provenance: `data/provenance/registry/epoch-<k>.jsonl`,
   one file per epoch up to the head's, verified against the head when the package is built. A pre-revision-3 release carries
