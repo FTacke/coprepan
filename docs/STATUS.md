@@ -27,8 +27,13 @@ and digest), never from an open pack or the controller's files; the terminal row
 every 15 minutes, 500 documents and 6 threads per batch, never two at once, CO.RA.PAN first. After each tick that ran, a write-once
 **scientific stock** (`<workspace>/scientific/stock/history/`) gives acquisition the qualified BODY words per country, outlet and
 publication month of the quarter (shared counting rule, once per document; target 2,000,000 per country and quarter), with
-unqualified, held, duplicate, reused and pending documents beside it. Before the wave of 2026-12-14: 3,895 documents and 1,906,874
-BODY words in 2026-Q4. `typed-projection/2` keeps 21 BODY articles in the typed export that a mistyped module caption excluded.
+unqualified, held, duplicate, reused and pending documents beside it. Before the wave of 2026-12-11: 3,895 documents and 1,906,874
+BODY words in 2026-Q4 (2,023,473 at the wave's start). **After the 72-hour wave (final stock `20261214T140430Z`, closed 2026-12-14):
+29,634 documents and 15,397,848 BODY words = 38.5 % of the 40,000,000 target, no country at target (ar 97.1 %, uy 8.9 %, Costa Rica 0
+under two source holds); December holds 60 % of the words. The processing followed the acquisition for 77.6 hours (64 units, none
+refused, 0.845 s per document, one escalated document with a year-1 date, no resource telemetry); the processing chain is
+conditionally fit for permanent operation, the corpus is not fit for a release. Storage census of the artefact classes (about 20 GB
+workspace): nothing changed.** `typed-projection/2` keeps 21 BODY articles in the typed export that a mistyped module caption excluded.
 `content-quality/6` is **not qualified** (0 publisher requests). Second metadata control: section labels and agency credit **not
 usable** (systematic layer errors), the AI declaration usable as a selection basis; `text-reuse/2` `near_identical` and
 `contained` qualified for precision. `RSV-2026-12-07-1` is closed. Metadata stay provisional; no release (contract revision 3 not

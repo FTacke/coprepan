@@ -1,0 +1,2441 @@
+{
+ "attainment_max": [
+  0.9706,
+  "ar"
+ ],
+ "attainment_median": 0.402,
+ "attainment_min": [
+  0.0891,
+  "uy"
+ ],
+ "backlog_series": [
+  [
+   "12-11T10:04",
+   319,
+   319
+  ],
+  [
+   "12-11T11:19",
+   620,
+   500
+  ],
+  [
+   "12-11T11:34",
+   120,
+   120
+  ],
+  [
+   "12-11T12:19",
+   631,
+   500
+  ],
+  [
+   "12-11T12:34",
+   131,
+   131
+  ],
+  [
+   "12-11T13:34",
+   685,
+   500
+  ],
+  [
+   "12-11T13:49",
+   185,
+   185
+  ],
+  [
+   "12-11T14:34",
+   630,
+   500
+  ],
+  [
+   "12-11T14:49",
+   130,
+   130
+  ],
+  [
+   "12-11T15:34",
+   683,
+   500
+  ],
+  [
+   "12-11T15:49",
+   183,
+   183
+  ],
+  [
+   "12-11T16:34",
+   735,
+   500
+  ],
+  [
+   "12-11T16:49",
+   235,
+   235
+  ],
+  [
+   "12-11T17:34",
+   664,
+   500
+  ],
+  [
+   "12-11T17:49",
+   164,
+   164
+  ],
+  [
+   "12-11T18:34",
+   665,
+   500
+  ],
+  [
+   "12-11T18:49",
+   165,
+   165
+  ],
+  [
+   "12-11T19:34",
+   661,
+   500
+  ],
+  [
+   "12-11T19:49",
+   161,
+   161
+  ],
+  [
+   "12-11T20:34",
+   664,
+   500
+  ],
+  [
+   "12-11T20:49",
+   164,
+   164
+  ],
+  [
+   "12-11T21:34",
+   670,
+   500
+  ],
+  [
+   "12-11T21:49",
+   170,
+   170
+  ],
+  [
+   "12-11T23:49",
+   1472,
+   500
+  ],
+  [
+   "12-12T00:04",
+   972,
+   500
+  ],
+  [
+   "12-12T06:49",
+   472,
+   472
+  ],
+  [
+   "12-12T08:04",
+   685,
+   500
+  ],
+  [
+   "12-12T08:19",
+   186,
+   186
+  ],
+  [
+   "12-12T08:34",
+   1,
+   1
+  ],
+  [
+   "12-12T09:49",
+   681,
+   500
+  ],
+  [
+   "12-12T10:04",
+   181,
+   181
+  ],
+  [
+   "12-12T11:34",
+   2029,
+   500
+  ],
+  [
+   "12-12T11:49",
+   1529,
+   500
+  ],
+  [
+   "12-12T12:04",
+   1029,
+   500
+  ],
+  [
+   "12-12T12:19",
+   529,
+   500
+  ],
+  [
+   "12-12T12:34",
+   2271,
+   500
+  ],
+  [
+   "12-12T12:49",
+   1771,
+   500
+  ],
+  [
+   "12-12T13:04",
+   1271,
+   500
+  ],
+  [
+   "12-12T13:19",
+   771,
+   500
+  ],
+  [
+   "12-12T13:34",
+   995,
+   500
+  ],
+  [
+   "12-12T13:49",
+   495,
+   495
+  ],
+  [
+   "12-12T14:49",
+   639,
+   500
+  ],
+  [
+   "12-12T15:04",
+   139,
+   139
+  ],
+  [
+   "12-12T15:49",
+   711,
+   500
+  ],
+  [
+   "12-12T16:04",
+   211,
+   211
+  ],
+  [
+   "12-12T17:04",
+   606,
+   500
+  ],
+  [
+   "12-12T17:19",
+   106,
+   106
+  ],
+  [
+   "12-12T18:04",
+   691,
+   500
+  ],
+  [
+   "12-12T18:19",
+   191,
+   191
+  ],
+  [
+   "12-12T19:19",
+   656,
+   500
+  ],
+  [
+   "12-12T19:34",
+   156,
+   156
+  ],
+  [
+   "12-12T20:04",
+   679,
+   500
+  ],
+  [
+   "12-12T20:19",
+   179,
+   179
+  ],
+  [
+   "12-12T21:19",
+   643,
+   500
+  ],
+  [
+   "12-12T21:34",
+   143,
+   143
+  ],
+  [
+   "12-12T22:19",
+   679,
+   500
+  ],
+  [
+   "12-12T22:34",
+   179,
+   179
+  ],
+  [
+   "12-12T23:34",
+   547,
+   500
+  ],
+  [
+   "12-12T23:49",
+   47,
+   47
+  ],
+  [
+   "12-13T07:49",
+   680,
+   500
+  ],
+  [
+   "12-13T08:04",
+   180,
+   180
+  ],
+  [
+   "12-13T09:49",
+   1933,
+   500
+  ],
+  [
+   "12-13T10:04",
+   1433,
+   500
+  ],
+  [
+   "12-13T10:19",
+   933,
+   500
+  ],
+  [
+   "12-13T10:34",
+   433,
+   433
+  ],
+  [
+   "12-13T10:49",
+   748,
+   500
+  ],
+  [
+   "12-13T11:04",
+   248,
+   248
+  ],
+  [
+   "12-13T13:19",
+   2042,
+   500
+  ],
+  [
+   "12-13T13:34",
+   1542,
+   500
+  ],
+  [
+   "12-13T13:49",
+   1042,
+   500
+  ],
+  [
+   "12-13T14:04",
+   542,
+   500
+  ],
+  [
+   "12-13T14:19",
+   1358,
+   500
+  ],
+  [
+   "12-13T14:34",
+   858,
+   500
+  ],
+  [
+   "12-13T14:49",
+   358,
+   358
+  ],
+  [
+   "12-13T15:19",
+   542,
+   500
+  ],
+  [
+   "12-13T15:34",
+   42,
+   42
+  ],
+  [
+   "12-13T16:34",
+   673,
+   500
+  ],
+  [
+   "12-13T16:49",
+   173,
+   173
+  ],
+  [
+   "12-13T17:34",
+   687,
+   500
+  ],
+  [
+   "12-13T17:49",
+   187,
+   187
+  ],
+  [
+   "12-13T18:34",
+   604,
+   500
+  ],
+  [
+   "12-13T18:49",
+   104,
+   104
+  ],
+  [
+   "12-13T19:34",
+   673,
+   500
+  ],
+  [
+   "12-13T19:49",
+   173,
+   173
+  ],
+  [
+   "12-13T20:49",
+   602,
+   500
+  ],
+  [
+   "12-13T21:04",
+   102,
+   102
+  ],
+  [
+   "12-13T21:49",
+   661,
+   500
+  ],
+  [
+   "12-13T22:04",
+   161,
+   161
+  ],
+  [
+   "12-13T22:49",
+   631,
+   500
+  ],
+  [
+   "12-13T23:04",
+   131,
+   131
+  ],
+  [
+   "12-13T23:49",
+   641,
+   500
+  ],
+  [
+   "12-14T00:04",
+   141,
+   141
+  ],
+  [
+   "12-14T09:04",
+   480,
+   480
+  ],
+  [
+   "12-14T10:34",
+   1853,
+   500
+  ],
+  [
+   "12-14T10:49",
+   1353,
+   500
+  ],
+  [
+   "12-14T11:04",
+   1917,
+   500
+  ],
+  [
+   "12-14T11:19",
+   1417,
+   500
+  ],
+  [
+   "12-14T11:34",
+   917,
+   500
+  ],
+  [
+   "12-14T11:49",
+   417,
+   417
+  ]
+ ],
+ "beside": {
+  "annotated_published_outside_the_quarter": 0,
+  "core_decisions": {
+   "ACCEPT": 30014,
+   "REJECT": 5304,
+   "UNSURE": 7672
+  },
+  "held_now": 0,
+  "held_publication_date": 304,
+  "states": {
+   "DONE_ANNOTATED": 29639,
+   "DONE_NOT_CORE": 11673,
+   "ESCALATED": 1,
+   "HELD_PUBLICATION_DATE": 304,
+   "HELD_SCIENTIFIC": 1374
+  },
+  "technical_duplicates": 5
+ },
+ "block_reasons": {
+  "quiet window mon,tue,wed,thu,fri,sat,sun 01:15-07:45: CO.RA.PAN backup reconcile night win": 78
+ },
+ "blocked_ticks": [
+  "2026-12-12T00:19:23Z",
+  "2026-12-12T00:34:24Z",
+  "2026-12-12T00:49:23Z",
+  "2026-12-12T01:04:24Z",
+  "2026-12-12T01:19:23Z",
+  "2026-12-12T01:34:24Z",
+  "2026-12-12T01:49:23Z",
+  "2026-12-12T02:04:23Z",
+  "2026-12-12T02:19:23Z",
+  "2026-12-12T02:34:27Z",
+  "2026-12-12T02:49:23Z",
+  "2026-12-12T03:04:24Z",
+  "2026-12-12T03:19:24Z",
+  "2026-12-12T03:34:23Z",
+  "2026-12-12T03:49:23Z",
+  "2026-12-12T04:04:23Z",
+  "2026-12-12T04:19:23Z",
+  "2026-12-12T04:34:24Z",
+  "2026-12-12T04:49:23Z",
+  "2026-12-12T05:04:23Z",
+  "2026-12-12T05:19:24Z",
+  "2026-12-12T05:34:23Z",
+  "2026-12-12T05:49:24Z",
+  "2026-12-12T06:04:24Z",
+  "2026-12-12T06:19:24Z",
+  "2026-12-12T06:34:24Z",
+  "2026-12-13T00:19:24Z",
+  "2026-12-13T00:34:24Z",
+  "2026-12-13T00:49:24Z",
+  "2026-12-13T01:04:24Z",
+  "2026-12-13T01:19:24Z",
+  "2026-12-13T01:34:24Z",
+  "2026-12-13T01:49:24Z",
+  "2026-12-13T02:04:24Z",
+  "2026-12-13T02:19:23Z",
+  "2026-12-13T02:34:23Z",
+  "2026-12-13T02:49:23Z",
+  "2026-12-13T03:04:23Z",
+  "2026-12-13T03:19:23Z",
+  "2026-12-13T03:34:23Z",
+  "2026-12-13T03:49:23Z",
+  "2026-12-13T04:04:23Z",
+  "2026-12-13T04:19:23Z",
+  "2026-12-13T04:34:23Z",
+  "2026-12-13T04:49:23Z",
+  "2026-12-13T05:04:23Z",
+  "2026-12-13T05:19:23Z",
+  "2026-12-13T05:34:23Z",
+  "2026-12-13T05:49:23Z",
+  "2026-12-13T06:04:23Z",
+  "2026-12-13T06:19:23Z",
+  "2026-12-13T06:34:23Z",
+  "2026-12-14T00:19:23Z",
+  "2026-12-14T00:34:23Z",
+  "2026-12-14T00:49:23Z",
+  "2026-12-14T01:04:23Z",
+  "2026-12-14T01:19:24Z",
+  "2026-12-14T01:34:24Z",
+  "2026-12-14T01:49:24Z",
+  "2026-12-14T02:04:24Z",
+  "2026-12-14T02:19:24Z",
+  "2026-12-14T02:34:24Z",
+  "2026-12-14T02:49:23Z",
+  "2026-12-14T03:04:24Z",
+  "2026-12-14T03:19:24Z",
+  "2026-12-14T03:34:24Z",
+  "2026-12-14T03:49:24Z",
+  "2026-12-14T04:04:24Z",
+  "2026-12-14T04:19:24Z",
+  "2026-12-14T04:34:24Z",
+  "2026-12-14T04:49:24Z",
+  "2026-12-14T05:04:24Z",
+  "2026-12-14T05:19:24Z",
+  "2026-12-14T05:34:24Z",
+  "2026-12-14T05:49:24Z",
+  "2026-12-14T06:04:24Z",
+  "2026-12-14T06:19:24Z",
+  "2026-12-14T06:34:24Z"
+ ],
+ "busy_periods": {
+  "longest": [
+   435.0,
+   "2026-12-11T23:49:24Z",
+   "2026-12-12T06:49:24Z"
+  ],
+  "median_minutes": 30.0,
+  "n": 39
+ },
+ "busy_periods_over_2h": [
+  [
+   149.98333333333332,
+   "2026-12-12T11:34:24Z",
+   "2026-12-12T13:49:23Z"
+  ],
+  [
+   420.01666666666665,
+   "2026-12-13T23:49:23Z",
+   "2026-12-14T06:34:24Z"
+  ],
+  [
+   435.0,
+   "2026-12-11T23:49:24Z",
+   "2026-12-12T06:49:24Z"
+  ]
+ ],
+ "completeness": {
+  "backlog": 0,
+  "escalated": 1,
+  "rows_without_document_identity": 0,
+  "units_admitted": 64,
+  "units_refused": 0,
+  "units_unchecked": 0
+ },
+ "countries": {
+  "ar": {
+   "attainment": 0.9706,
+   "body_words": 1941292,
+   "documents": 3144,
+   "pre_body_words": 374712,
+   "pre_documents": 640
+  },
+  "bo": {
+   "attainment": 0.1656,
+   "body_words": 331149,
+   "documents": 645,
+   "pre_body_words": 52028,
+   "pre_documents": 120
+  },
+  "cl": {
+   "attainment": 0.363,
+   "body_words": 726058,
+   "documents": 1293,
+   "pre_body_words": 100497,
+   "pre_documents": 191
+  },
+  "co": {
+   "attainment": 0.4165,
+   "body_words": 833050,
+   "documents": 1233,
+   "pre_body_words": 70603,
+   "pre_documents": 120
+  },
+  "cu": {
+   "attainment": 0.239,
+   "body_words": 477994,
+   "documents": 622,
+   "pre_body_words": 42354,
+   "pre_documents": 61
+  },
+  "do": {
+   "attainment": 0.7153,
+   "body_words": 1430576,
+   "documents": 3092,
+   "pre_body_words": 273492,
+   "pre_documents": 611
+  },
+  "ec": {
+   "attainment": 0.4539,
+   "body_words": 907791,
+   "documents": 1902,
+   "pre_body_words": 165135,
+   "pre_documents": 352
+  },
+  "es": {
+   "attainment": 0.4978,
+   "body_words": 995576,
+   "documents": 1358,
+   "pre_body_words": 128480,
+   "pre_documents": 207
+  },
+  "gt": {
+   "attainment": 0.5515,
+   "body_words": 1103097,
+   "documents": 1941,
+   "pre_body_words": 120973,
+   "pre_documents": 239
+  },
+  "hn": {
+   "attainment": 0.495,
+   "body_words": 990089,
+   "documents": 2188,
+   "pre_body_words": 43970,
+   "pre_documents": 96
+  },
+  "mx": {
+   "attainment": 0.2703,
+   "body_words": 540537,
+   "documents": 994,
+   "pre_body_words": 9008,
+   "pre_documents": 16
+  },
+  "ni": {
+   "attainment": 0.1245,
+   "body_words": 248934,
+   "documents": 339,
+   "pre_body_words": 22847,
+   "pre_documents": 40
+  },
+  "pa": {
+   "attainment": 0.402,
+   "body_words": 803989,
+   "documents": 2086,
+   "pre_body_words": 76029,
+   "pre_documents": 232
+  },
+  "pe": {
+   "attainment": 0.3552,
+   "body_words": 710429,
+   "documents": 1804,
+   "pre_body_words": 116782,
+   "pre_documents": 282
+  },
+  "pr": {
+   "attainment": 0.2902,
+   "body_words": 580407,
+   "documents": 1222,
+   "pre_body_words": 75116,
+   "pre_documents": 161
+  },
+  "py": {
+   "attainment": 0.6667,
+   "body_words": 1333449,
+   "documents": 3050,
+   "pre_body_words": 134488,
+   "pre_documents": 307
+  },
+  "sv": {
+   "attainment": 0.1749,
+   "body_words": 349846,
+   "documents": 629,
+   "pre_body_words": 54182,
+   "pre_documents": 102
+  },
+  "uy": {
+   "attainment": 0.0891,
+   "body_words": 178244,
+   "documents": 370,
+   "pre_body_words": 38721,
+   "pre_documents": 90
+  },
+  "ve": {
+   "attainment": 0.4577,
+   "body_words": 915341,
+   "documents": 1722,
+   "pre_body_words": 124056,
+   "pre_documents": 265
+  }
+ },
+ "countries_at_target": [],
+ "data_as_of": "2026-12-14T11:54:44Z",
+ "final_generated": "2026-12-14T14:04:30Z",
+ "final_stock": "20261214T140430Z.json",
+ "latency_minutes_fetch_to_processed": {
+  "max": 659.4,
+  "n": 37141,
+  "p50": 66.0,
+  "p90": 595.3,
+  "p99": 650.3
+ },
+ "ledger_rows_total": 42996,
+ "max_backlog_before": 2271,
+ "max_tick_seconds": 616.9,
+ "month_share_by_country": {
+  "ar": {
+   "2026-10": 0.094,
+   "2026-11": 0.103,
+   "2026-12": 0.803
+  },
+  "bo": {
+   "2026-10": 0.109,
+   "2026-11": 0.249,
+   "2026-12": 0.642
+  },
+  "cl": {
+   "2026-10": 0.167,
+   "2026-11": 0.152,
+   "2026-12": 0.681
+  },
+  "co": {
+   "2026-10": 0.11,
+   "2026-11": 0.247,
+   "2026-12": 0.643
+  },
+  "cu": {
+   "2026-10": 0.171,
+   "2026-11": 0.426,
+   "2026-12": 0.403
+  },
+  "do": {
+   "2026-10": 0.246,
+   "2026-11": 0.238,
+   "2026-12": 0.516
+  },
+  "ec": {
+   "2026-10": 0.152,
+   "2026-11": 0.2,
+   "2026-12": 0.648
+  },
+  "es": {
+   "2026-10": 0.246,
+   "2026-11": 0.251,
+   "2026-12": 0.504
+  },
+  "gt": {
+   "2026-10": 0.242,
+   "2026-11": 0.304,
+   "2026-12": 0.454
+  },
+  "hn": {
+   "2026-10": 0.383,
+   "2026-11": 0.375,
+   "2026-12": 0.242
+  },
+  "mx": {
+   "2026-10": 0.013,
+   "2026-11": 0.176,
+   "2026-12": 0.811
+  },
+  "ni": {
+   "2026-10": 0.105,
+   "2026-11": 0.436,
+   "2026-12": 0.459
+  },
+  "pa": {
+   "2026-10": 0.088,
+   "2026-11": 0.322,
+   "2026-12": 0.59
+  },
+  "pe": {
+   "2026-10": 0.189,
+   "2026-11": 0.189,
+   "2026-12": 0.623
+  },
+  "pr": {
+   "2026-10": 0.088,
+   "2026-11": 0.319,
+   "2026-12": 0.593
+  },
+  "py": {
+   "2026-10": 0.079,
+   "2026-11": 0.181,
+   "2026-12": 0.739
+  },
+  "sv": {
+   "2026-10": 0.232,
+   "2026-11": 0.196,
+   "2026-12": 0.572
+  },
+  "uy": {
+   "2026-10": 0.088,
+   "2026-11": 0.189,
+   "2026-12": 0.723
+  },
+  "ve": {
+   "2026-10": 0.123,
+   "2026-11": 0.232,
+   "2026-12": 0.645
+  }
+ },
+ "month_words_total": {
+  "2026-10": 2499248,
+  "2026-11": 3618198,
+  "2026-12": 9280402
+ },
+ "months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "needs_a_person_ticks": 216,
+ "not_core_reasons_all": [
+  [
+   "unsure:access_unclear",
+   6478
+  ],
+  [
+   "(none)",
+   5815
+  ],
+  [
+   "too_short",
+   2817
+  ],
+  [
+   "paid_teaser",
+   833
+  ],
+  [
+   "not_running_prose",
+   696
+  ],
+  [
+   "live_coverage",
+   268
+  ],
+  [
+   "gallery_page",
+   172
+  ],
+  [
+   "incomplete_against_stated_body",
+   122
+  ],
+  [
+   "no_body",
+   117
+  ],
+  [
+   "repetitive",
+   63
+  ]
+ ],
+ "not_core_reasons_by_outlet": {
+  "ar_la_nacion": {
+   "(none)": 867,
+   "not_running_prose": 339,
+   "too_short": 118,
+   "unsure:access_unclear": 1239
+  },
+  "ar_perfil": {
+   "(none)": 427,
+   "not_running_prose": 3,
+   "too_short": 8,
+   "unsure:access_unclear": 442
+  },
+  "co_el_espectador": {
+   "(none)": 269,
+   "no_body": 103,
+   "paid_teaser": 78,
+   "unsure:access_unclear": 359
+  },
+  "co_semana": {
+   "(none)": 1077,
+   "paid_teaser": 7,
+   "too_short": 70,
+   "unsure:access_unclear": 1131
+  },
+  "es_abc": {
+   "(none)": 306,
+   "live_coverage": 11,
+   "paid_teaser": 8,
+   "unsure:access_unclear": 311
+  },
+  "es_el_correo": {
+   "(none)": 637,
+   "not_running_prose": 36,
+   "too_short": 21,
+   "unsure:access_unclear": 654
+  },
+  "es_el_mundo": {
+   "(none)": 281,
+   "paid_teaser": 10,
+   "too_short": 4,
+   "unsure:access_unclear": 285
+  },
+  "es_eldiario_es": {
+   "(none)": 365,
+   "paid_teaser": 60,
+   "too_short": 17,
+   "unsure:access_unclear": 376
+  },
+  "uy_el_observador": {
+   "(none)": 103,
+   "paid_teaser": 560,
+   "too_short": 78,
+   "unsure:access_unclear": 126
+  },
+  "uy_ladiaria": {
+   "(none)": 1127,
+   "too_short": 14,
+   "unsure:access_unclear": 1139
+  }
+ },
+ "outlets": {
+  "ar_clarin": {
+   "body_words": 707537,
+   "country": "ar",
+   "documents": 1159,
+   "estimate_flag": "outlet",
+   "pre_body_words": 202211,
+   "processed_in_quarter": 1484,
+   "yield": 476.8
+  },
+  "ar_el_tribuno": {
+   "body_words": 222626,
+   "country": "ar",
+   "documents": 390,
+   "estimate_flag": "outlet",
+   "pre_body_words": 26367,
+   "processed_in_quarter": 408,
+   "yield": 545.7
+  },
+  "ar_infobae": {
+   "body_words": 483844,
+   "country": "ar",
+   "documents": 687,
+   "estimate_flag": "outlet",
+   "pre_body_words": 52429,
+   "processed_in_quarter": 694,
+   "yield": 697.2
+  },
+  "ar_la_nacion": {
+   "body_words": 129853,
+   "country": "ar",
+   "documents": 218,
+   "estimate_flag": "outlet",
+   "pre_body_words": 37454,
+   "processed_in_quarter": 1793,
+   "yield": 72.4
+  },
+  "ar_perfil": {
+   "body_words": 79741,
+   "country": "ar",
+   "documents": 124,
+   "estimate_flag": "outlet",
+   "pre_body_words": 6563,
+   "processed_in_quarter": 640,
+   "yield": 124.6
+  },
+  "ar_rio_negro": {
+   "body_words": 317691,
+   "country": "ar",
+   "documents": 566,
+   "estimate_flag": "outlet",
+   "pre_body_words": 49688,
+   "processed_in_quarter": 584,
+   "yield": 544.0
+  },
+  "bo_el_deber": {
+   "body_words": 261069,
+   "country": "bo",
+   "documents": 456,
+   "estimate_flag": "outlet",
+   "pre_body_words": 39236,
+   "processed_in_quarter": 471,
+   "yield": 554.3
+  },
+  "bo_opinion": {
+   "body_words": 70080,
+   "country": "bo",
+   "documents": 189,
+   "estimate_flag": "outlet",
+   "pre_body_words": 12792,
+   "processed_in_quarter": 208,
+   "yield": 336.9
+  },
+  "cl_cooperativa": {
+   "body_words": 48105,
+   "country": "cl",
+   "documents": 133,
+   "estimate_flag": "outlet",
+   "pre_body_words": 8823,
+   "processed_in_quarter": 163,
+   "yield": 295.1
+  },
+  "cl_la_discusion": {
+   "body_words": 44456,
+   "country": "cl",
+   "documents": 92,
+   "estimate_flag": "outlet",
+   "pre_body_words": 10126,
+   "processed_in_quarter": 95,
+   "yield": 468.0
+  },
+  "cl_la_tercera": {
+   "body_words": 633497,
+   "country": "cl",
+   "documents": 1068,
+   "estimate_flag": "outlet",
+   "pre_body_words": 81548,
+   "processed_in_quarter": 1212,
+   "yield": 522.7
+  },
+  "co_diario_del_huila": {
+   "body_words": 77754,
+   "country": "co",
+   "documents": 105,
+   "estimate_flag": "outlet",
+   "pre_body_words": 23181,
+   "processed_in_quarter": 109,
+   "yield": 713.3
+  },
+  "co_el_espectador": {
+   "body_words": 249976,
+   "country": "co",
+   "documents": 371,
+   "estimate_flag": "outlet",
+   "pre_body_words": 19437,
+   "processed_in_quarter": 886,
+   "yield": 282.1
+  },
+  "co_el_nuevo_siglo": {
+   "body_words": 0,
+   "country": "co",
+   "documents": 0,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 341,
+   "yield": 0.0
+  },
+  "co_elpais": {
+   "body_words": 246159,
+   "country": "co",
+   "documents": 457,
+   "estimate_flag": "outlet",
+   "pre_body_words": 17406,
+   "processed_in_quarter": 478,
+   "yield": 515.0
+  },
+  "co_semana": {
+   "body_words": 259161,
+   "country": "co",
+   "documents": 300,
+   "estimate_flag": "outlet",
+   "pre_body_words": 10579,
+   "processed_in_quarter": 1629,
+   "yield": 159.1
+  },
+  "cr_la_nacion": {
+   "body_words": 0,
+   "country": "cr",
+   "documents": 0,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 1033,
+   "yield": 0.0
+  },
+  "cu_14ymedio": {
+   "body_words": 261373,
+   "country": "cu",
+   "documents": 391,
+   "estimate_flag": "outlet",
+   "pre_body_words": 26189,
+   "processed_in_quarter": 415,
+   "yield": 629.8
+  },
+  "cu_havanatimes": {
+   "body_words": 195510,
+   "country": "cu",
+   "documents": 197,
+   "estimate_flag": "outlet",
+   "pre_body_words": 9376,
+   "processed_in_quarter": 217,
+   "yield": 901.0
+  },
+  "cu_trabajadores": {
+   "body_words": 21111,
+   "country": "cu",
+   "documents": 34,
+   "estimate_flag": "outlet",
+   "pre_body_words": 6789,
+   "processed_in_quarter": 36,
+   "yield": 586.4
+  },
+  "do_diario_libre": {
+   "body_words": 503058,
+   "country": "do",
+   "documents": 1045,
+   "estimate_flag": "outlet",
+   "pre_body_words": 108856,
+   "processed_in_quarter": 1086,
+   "yield": 463.2
+  },
+  "do_el_nacional": {
+   "body_words": 214377,
+   "country": "do",
+   "documents": 541,
+   "estimate_flag": "outlet",
+   "pre_body_words": 47396,
+   "processed_in_quarter": 578,
+   "yield": 370.9
+  },
+  "do_hoy": {
+   "body_words": 275371,
+   "country": "do",
+   "documents": 606,
+   "estimate_flag": "outlet",
+   "pre_body_words": 49769,
+   "processed_in_quarter": 683,
+   "yield": 403.2
+  },
+  "do_listin_diario": {
+   "body_words": 437770,
+   "country": "do",
+   "documents": 900,
+   "estimate_flag": "outlet",
+   "pre_body_words": 67471,
+   "processed_in_quarter": 1029,
+   "yield": 425.4
+  },
+  "ec_el_mercurio": {
+   "body_words": 35670,
+   "country": "ec",
+   "documents": 95,
+   "estimate_flag": "outlet",
+   "pre_body_words": 11458,
+   "processed_in_quarter": 118,
+   "yield": 302.3
+  },
+  "ec_el_universo": {
+   "body_words": 374457,
+   "country": "ec",
+   "documents": 824,
+   "estimate_flag": "outlet",
+   "pre_body_words": 87952,
+   "processed_in_quarter": 917,
+   "yield": 408.4
+  },
+  "ec_la_republica_ec": {
+   "body_words": 35614,
+   "country": "ec",
+   "documents": 79,
+   "estimate_flag": "outlet",
+   "pre_body_words": 8792,
+   "processed_in_quarter": 79,
+   "yield": 450.8
+  },
+  "ec_primicias": {
+   "body_words": 462050,
+   "country": "ec",
+   "documents": 904,
+   "estimate_flag": "outlet",
+   "pre_body_words": 56933,
+   "processed_in_quarter": 999,
+   "yield": 462.5
+  },
+  "es_abc": {
+   "body_words": 43444,
+   "country": "es",
+   "documents": 70,
+   "estimate_flag": "outlet",
+   "pre_body_words": 4632,
+   "processed_in_quarter": 472,
+   "yield": 92.0
+  },
+  "es_el_correo": {
+   "body_words": 25377,
+   "country": "es",
+   "documents": 54,
+   "estimate_flag": "outlet",
+   "pre_body_words": 3875,
+   "processed_in_quarter": 871,
+   "yield": 29.1
+  },
+  "es_el_mundo": {
+   "body_words": 441,
+   "country": "es",
+   "documents": 2,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 367,
+   "yield": 1.2
+  },
+  "es_eldiario_es": {
+   "body_words": 299903,
+   "country": "es",
+   "documents": 337,
+   "estimate_flag": "outlet",
+   "pre_body_words": 32264,
+   "processed_in_quarter": 823,
+   "yield": 364.4
+  },
+  "es_la_vanguardia": {
+   "body_words": 626411,
+   "country": "es",
+   "documents": 895,
+   "estimate_flag": "outlet",
+   "pre_body_words": 87709,
+   "processed_in_quarter": 1260,
+   "yield": 497.2
+  },
+  "gt_elsiglo": {
+   "body_words": 246563,
+   "country": "gt",
+   "documents": 296,
+   "estimate_flag": "outlet",
+   "pre_body_words": 10401,
+   "processed_in_quarter": 298,
+   "yield": 827.4
+  },
+  "gt_emisoras_unidas": {
+   "body_words": 44930,
+   "country": "gt",
+   "documents": 117,
+   "estimate_flag": "outlet",
+   "pre_body_words": 7345,
+   "processed_in_quarter": 118,
+   "yield": 380.8
+  },
+  "gt_lahora": {
+   "body_words": 109429,
+   "country": "gt",
+   "documents": 203,
+   "estimate_flag": "outlet",
+   "pre_body_words": 23649,
+   "processed_in_quarter": 211,
+   "yield": 518.6
+  },
+  "gt_prensa_libre": {
+   "body_words": 588300,
+   "country": "gt",
+   "documents": 992,
+   "estimate_flag": "outlet",
+   "pre_body_words": 60176,
+   "processed_in_quarter": 1124,
+   "yield": 523.4
+  },
+  "gt_publinews": {
+   "body_words": 113875,
+   "country": "gt",
+   "documents": 333,
+   "estimate_flag": "outlet",
+   "pre_body_words": 19402,
+   "processed_in_quarter": 440,
+   "yield": 258.8
+  },
+  "hn_contracorriente": {
+   "body_words": 78630,
+   "country": "hn",
+   "documents": 29,
+   "estimate_flag": "country_fallback",
+   "pre_body_words": 2609,
+   "processed_in_quarter": 29,
+   "yield": 371.5
+  },
+  "hn_criterio": {
+   "body_words": 7358,
+   "country": "hn",
+   "documents": 8,
+   "estimate_flag": "country_fallback",
+   "pre_body_words": 7358,
+   "processed_in_quarter": 8,
+   "yield": 371.5
+  },
+  "hn_el_heraldo": {
+   "body_words": 260795,
+   "country": "hn",
+   "documents": 550,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 1001,
+   "yield": 260.5
+  },
+  "hn_hondudiario": {
+   "body_words": 627946,
+   "country": "hn",
+   "documents": 1577,
+   "estimate_flag": "outlet",
+   "pre_body_words": 32644,
+   "processed_in_quarter": 1597,
+   "yield": 393.2
+  },
+  "hn_radio_progreso": {
+   "body_words": 15360,
+   "country": "hn",
+   "documents": 24,
+   "estimate_flag": "outlet",
+   "pre_body_words": 1359,
+   "processed_in_quarter": 30,
+   "yield": 512.0
+  },
+  "mx_el_universal": {
+   "body_words": 540537,
+   "country": "mx",
+   "documents": 994,
+   "estimate_flag": "outlet",
+   "pre_body_words": 9008,
+   "processed_in_quarter": 1063,
+   "yield": 508.5
+  },
+  "ni_confidencial": {
+   "body_words": 196073,
+   "country": "ni",
+   "documents": 221,
+   "estimate_flag": "outlet",
+   "pre_body_words": 9159,
+   "processed_in_quarter": 257,
+   "yield": 762.9
+  },
+  "ni_despacho_505": {
+   "body_words": 26689,
+   "country": "ni",
+   "documents": 55,
+   "estimate_flag": "outlet",
+   "pre_body_words": 8172,
+   "processed_in_quarter": 55,
+   "yield": 485.3
+  },
+  "ni_nicaragua_investiga": {
+   "body_words": 26172,
+   "country": "ni",
+   "documents": 63,
+   "estimate_flag": "outlet",
+   "pre_body_words": 5516,
+   "processed_in_quarter": 63,
+   "yield": 415.4
+  },
+  "pa_critica": {
+   "body_words": 112743,
+   "country": "pa",
+   "documents": 346,
+   "estimate_flag": "outlet",
+   "pre_body_words": 22452,
+   "processed_in_quarter": 416,
+   "yield": 271.0
+  },
+  "pa_diaadia": {
+   "body_words": 24970,
+   "country": "pa",
+   "documents": 68,
+   "estimate_flag": "outlet",
+   "pre_body_words": 5668,
+   "processed_in_quarter": 73,
+   "yield": 342.1
+  },
+  "pa_el_siglo": {
+   "body_words": 78957,
+   "country": "pa",
+   "documents": 258,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 325,
+   "yield": 242.9
+  },
+  "pa_la_prensa": {
+   "body_words": 206209,
+   "country": "pa",
+   "documents": 348,
+   "estimate_flag": "outlet",
+   "pre_body_words": 7848,
+   "processed_in_quarter": 497,
+   "yield": 414.9
+  },
+  "pa_metro_libre": {
+   "body_words": 258167,
+   "country": "pa",
+   "documents": 700,
+   "estimate_flag": "outlet",
+   "pre_body_words": 32355,
+   "processed_in_quarter": 872,
+   "yield": 296.1
+  },
+  "pa_midiario": {
+   "body_words": 122943,
+   "country": "pa",
+   "documents": 366,
+   "estimate_flag": "outlet",
+   "pre_body_words": 7706,
+   "processed_in_quarter": 448,
+   "yield": 274.4
+  },
+  "pe_diario_los_andes": {
+   "body_words": 16046,
+   "country": "pe",
+   "documents": 41,
+   "estimate_flag": "outlet",
+   "pre_body_words": 3443,
+   "processed_in_quarter": 71,
+   "yield": 226.0
+  },
+  "pe_diario_uno": {
+   "body_words": 44529,
+   "country": "pe",
+   "documents": 107,
+   "estimate_flag": "outlet",
+   "pre_body_words": 11903,
+   "processed_in_quarter": 113,
+   "yield": 394.1
+  },
+  "pe_diariocorreo": {
+   "body_words": 372839,
+   "country": "pe",
+   "documents": 1115,
+   "estimate_flag": "outlet",
+   "pre_body_words": 62576,
+   "processed_in_quarter": 1264,
+   "yield": 295.0
+  },
+  "pe_el_buho": {
+   "body_words": 73343,
+   "country": "pe",
+   "documents": 120,
+   "estimate_flag": "outlet",
+   "pre_body_words": 17030,
+   "processed_in_quarter": 136,
+   "yield": 539.3
+  },
+  "pe_elperuano": {
+   "body_words": 172507,
+   "country": "pe",
+   "documents": 373,
+   "estimate_flag": "outlet",
+   "pre_body_words": 14608,
+   "processed_in_quarter": 412,
+   "yield": 418.7
+  },
+  "pe_la_republica": {
+   "body_words": 31165,
+   "country": "pe",
+   "documents": 48,
+   "estimate_flag": "outlet",
+   "pre_body_words": 7222,
+   "processed_in_quarter": 59,
+   "yield": 528.2
+  },
+  "pr_el_nuevo_dia": {
+   "body_words": 290078,
+   "country": "pr",
+   "documents": 521,
+   "estimate_flag": "outlet",
+   "pre_body_words": 24281,
+   "processed_in_quarter": 749,
+   "yield": 387.3
+  },
+  "pr_metro_puerto_rico": {
+   "body_words": 249392,
+   "country": "pr",
+   "documents": 630,
+   "estimate_flag": "outlet",
+   "pre_body_words": 43350,
+   "processed_in_quarter": 700,
+   "yield": 356.3
+  },
+  "pr_noticel": {
+   "body_words": 40937,
+   "country": "pr",
+   "documents": 71,
+   "estimate_flag": "outlet",
+   "pre_body_words": 7485,
+   "processed_in_quarter": 72,
+   "yield": 568.6
+  },
+  "py_abc_color": {
+   "body_words": 575845,
+   "country": "py",
+   "documents": 1369,
+   "estimate_flag": "outlet",
+   "pre_body_words": 68412,
+   "processed_in_quarter": 1500,
+   "yield": 383.9
+  },
+  "py_la_nacion": {
+   "body_words": 383991,
+   "country": "py",
+   "documents": 886,
+   "estimate_flag": "outlet",
+   "pre_body_words": 66076,
+   "processed_in_quarter": 933,
+   "yield": 411.6
+  },
+  "py_noticias_cde": {
+   "body_words": 1873,
+   "country": "py",
+   "documents": 5,
+   "estimate_flag": "country_fallback",
+   "pre_body_words": 0,
+   "processed_in_quarter": 5,
+   "yield": 402.5
+  },
+  "py_ultima_hora": {
+   "body_words": 371740,
+   "country": "py",
+   "documents": 790,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 875,
+   "yield": 424.8
+  },
+  "sv_diario_co_latino": {
+   "body_words": 49875,
+   "country": "sv",
+   "documents": 69,
+   "estimate_flag": "outlet",
+   "pre_body_words": 11557,
+   "processed_in_quarter": 71,
+   "yield": 702.5
+  },
+  "sv_el_diario_de_hoy": {
+   "body_words": 299971,
+   "country": "sv",
+   "documents": 560,
+   "estimate_flag": "outlet",
+   "pre_body_words": 42625,
+   "processed_in_quarter": 600,
+   "yield": 500.0
+  },
+  "uy_el_observador": {
+   "body_words": 0,
+   "country": "uy",
+   "documents": 0,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 803,
+   "yield": 0.0
+  },
+  "uy_ladiaria": {
+   "body_words": 3633,
+   "country": "uy",
+   "documents": 3,
+   "estimate_flag": "outlet",
+   "pre_body_words": 0,
+   "processed_in_quarter": 1232,
+   "yield": 2.9
+  },
+  "uy_montevideo_portal": {
+   "body_words": 174611,
+   "country": "uy",
+   "documents": 367,
+   "estimate_flag": "outlet",
+   "pre_body_words": 38721,
+   "processed_in_quarter": 426,
+   "yield": 409.9
+  },
+  "ve_correo_del_caroni": {
+   "body_words": 50813,
+   "country": "ve",
+   "documents": 96,
+   "estimate_flag": "outlet",
+   "pre_body_words": 13173,
+   "processed_in_quarter": 98,
+   "yield": 518.5
+  },
+  "ve_el_nacional": {
+   "body_words": 634819,
+   "country": "ve",
+   "documents": 1143,
+   "estimate_flag": "outlet",
+   "pre_body_words": 70873,
+   "processed_in_quarter": 1247,
+   "yield": 509.1
+  },
+  "ve_eldiario": {
+   "body_words": 136171,
+   "country": "ve",
+   "documents": 223,
+   "estimate_flag": "outlet",
+   "pre_body_words": 18131,
+   "processed_in_quarter": 225,
+   "yield": 605.2
+  },
+  "ve_ultimas_noticias": {
+   "body_words": 93538,
+   "country": "ve",
+   "documents": 260,
+   "estimate_flag": "outlet",
+   "pre_body_words": 21879,
+   "processed_in_quarter": 297,
+   "yield": 314.9
+  }
+ },
+ "outlets_total": 75,
+ "outlets_with_words": 72,
+ "paused_ticks": 0,
+ "pending": {
+  "documents": 0,
+  "expected_additional_body_words": 0,
+  "note": "an estimate from observed yields, never part of the stock"
+ },
+ "pending_estimate_calibration": [
+  {
+   "expected": 33156,
+   "pending_documents": 120,
+   "realised_total_change": 48864,
+   "stock": "20261211T112548Z.json"
+  },
+  {
+   "expected": 42293,
+   "pending_documents": 131,
+   "realised_total_change": 45399,
+   "stock": "20261211T122715Z.json"
+  },
+  {
+   "expected": 44914,
+   "pending_documents": 185,
+   "realised_total_change": 44263,
+   "stock": "20261211T134000Z.json"
+  },
+  {
+   "expected": 29502,
+   "pending_documents": 130,
+   "realised_total_change": 39275,
+   "stock": "20261211T144009Z.json"
+  },
+  {
+   "expected": 16983,
+   "pending_documents": 183,
+   "realised_total_change": 17014,
+   "stock": "20261211T153947Z.json"
+  },
+  {
+   "expected": 89240,
+   "pending_documents": 235,
+   "realised_total_change": 64237,
+   "stock": "20261211T164046Z.json"
+  },
+  {
+   "expected": 38703,
+   "pending_documents": 164,
+   "realised_total_change": 42723,
+   "stock": "20261211T174029Z.json"
+  },
+  {
+   "expected": 37401,
+   "pending_documents": 165,
+   "realised_total_change": 43647,
+   "stock": "20261211T184000Z.json"
+  },
+  {
+   "expected": 45435,
+   "pending_documents": 161,
+   "realised_total_change": 45896,
+   "stock": "20261211T194053Z.json"
+  },
+  {
+   "expected": 47599,
+   "pending_documents": 164,
+   "realised_total_change": 54784,
+   "stock": "20261211T204131Z.json"
+  },
+  {
+   "expected": 61298,
+   "pending_documents": 170,
+   "realised_total_change": 65603,
+   "stock": "20261211T214125Z.json"
+  },
+  {
+   "expected": 145500,
+   "pending_documents": 472,
+   "realised_total_change": 157216,
+   "stock": "20261212T001144Z.json"
+  },
+  {
+   "expected": 410,
+   "pending_documents": 1,
+   "realised_total_change": 0,
+   "stock": "20261212T082323Z.json"
+  },
+  {
+   "expected": 54397,
+   "pending_documents": 181,
+   "realised_total_change": 59351,
+   "stock": "20261212T095639Z.json"
+  },
+  {
+   "expected": 158023,
+   "pending_documents": 495,
+   "realised_total_change": 206518,
+   "stock": "20261212T134245Z.json"
+  },
+  {
+   "expected": 42571,
+   "pending_documents": 139,
+   "realised_total_change": 40832,
+   "stock": "20261212T145618Z.json"
+  },
+  {
+   "expected": 65584,
+   "pending_documents": 211,
+   "realised_total_change": 70441,
+   "stock": "20261212T155621Z.json"
+  },
+  {
+   "expected": 34828,
+   "pending_documents": 106,
+   "realised_total_change": 34329,
+   "stock": "20261212T171048Z.json"
+  },
+  {
+   "expected": 61269,
+   "pending_documents": 191,
+   "realised_total_change": 69816,
+   "stock": "20261212T181051Z.json"
+  },
+  {
+   "expected": 49415,
+   "pending_documents": 156,
+   "realised_total_change": 57857,
+   "stock": "20261212T192607Z.json"
+  },
+  {
+   "expected": 53451,
+   "pending_documents": 179,
+   "realised_total_change": 50589,
+   "stock": "20261212T201045Z.json"
+  },
+  {
+   "expected": 52271,
+   "pending_documents": 143,
+   "realised_total_change": 45394,
+   "stock": "20261212T212756Z.json"
+  },
+  {
+   "expected": 66080,
+   "pending_documents": 179,
+   "realised_total_change": 67995,
+   "stock": "20261212T222655Z.json"
+  },
+  {
+   "expected": 14642,
+   "pending_documents": 47,
+   "realised_total_change": 14103,
+   "stock": "20261212T234055Z.json"
+  },
+  {
+   "expected": 78364,
+   "pending_documents": 180,
+   "realised_total_change": 79625,
+   "stock": "20261213T080041Z.json"
+  },
+  {
+   "expected": 168708,
+   "pending_documents": 433,
+   "realised_total_change": 178770,
+   "stock": "20261213T102839Z.json"
+  },
+  {
+   "expected": 105187,
+   "pending_documents": 248,
+   "realised_total_change": 108710,
+   "stock": "20261213T105909Z.json"
+  },
+  {
+   "expected": 140924,
+   "pending_documents": 358,
+   "realised_total_change": 154657,
+   "stock": "20261213T144352Z.json"
+  },
+  {
+   "expected": 17750,
+   "pending_documents": 42,
+   "realised_total_change": 16528,
+   "stock": "20261213T152916Z.json"
+  },
+  {
+   "expected": 75569,
+   "pending_documents": 173,
+   "realised_total_change": 79254,
+   "stock": "20261213T164256Z.json"
+  },
+  {
+   "expected": 79635,
+   "pending_documents": 187,
+   "realised_total_change": 73977,
+   "stock": "20261213T174259Z.json"
+  },
+  {
+   "expected": 45101,
+   "pending_documents": 104,
+   "realised_total_change": 38150,
+   "stock": "20261213T184204Z.json"
+  },
+  {
+   "expected": 66824,
+   "pending_documents": 173,
+   "realised_total_change": 68186,
+   "stock": "20261213T194159Z.json"
+  },
+  {
+   "expected": 41754,
+   "pending_documents": 102,
+   "realised_total_change": 45157,
+   "stock": "20261213T205713Z.json"
+  },
+  {
+   "expected": 73370,
+   "pending_documents": 161,
+   "realised_total_change": 86989,
+   "stock": "20261213T215641Z.json"
+  },
+  {
+   "expected": 67538,
+   "pending_documents": 131,
+   "realised_total_change": 67444,
+   "stock": "20261213T225739Z.json"
+  },
+  {
+   "expected": 76196,
+   "pending_documents": 141,
+   "realised_total_change": 70703,
+   "stock": "20261213T235726Z.json"
+  },
+  {
+   "expected": 154468,
+   "pending_documents": 417,
+   "realised_total_change": 135507,
+   "stock": "20261214T114140Z.json"
+  }
+ ],
+ "pending_estimate_calibration_summary": {
+  "batches": 38,
+  "documents": 7158,
+  "expected": 2476353,
+  "mean_abs_relative_error": 0.097,
+  "median_relative_error": -0.032,
+  "ratio": 0.956,
+  "realised": 2589803,
+  "worst_over": 0.389,
+  "worst_under": -0.321
+ },
+ "pre_stock": "20261211T080424Z.json",
+ "pre_total_body_words": 2023473,
+ "processed_in_ticks": 37143,
+ "runs_accounted": 75,
+ "seconds_in_working_ticks": 31396.1,
+ "seconds_per_document": 0.845,
+ "stock_data_to_written_seconds": {
+  "max": 86102.0,
+  "median": 3.0
+ },
+ "stock_files_in_wave": 110,
+ "stock_gap_hours": {
+  "max": 6.99,
+  "median": 0.27
+ },
+ "text_reuse": {
+  "body_words_in_later_copies": 66408,
+  "cross_outlet_groups": 70,
+  "documents": 269,
+  "documents_counted": 29634,
+  "documents_with_body_digest": 29634,
+  "groups": 120,
+  "rule": "text-reuse/2 exact (same canonical BODY, different documents)",
+  "subtracted": false
+ },
+ "tick_gap_minutes": {
+  "max": 16.0,
+  "median": 15.0,
+  "over_20": 0
+ },
+ "tick_refused_units_max": 0,
+ "tick_states": {
+  "BLOCKED": 78,
+  "RAN": 233
+ },
+ "ticks_at_cap_500": 58,
+ "ticks_in_wave": 311,
+ "top10_outlet_share": 0.3846,
+ "top5_outlet_share": 0.2098,
+ "total_body_words": 15397848,
+ "total_documents": 29634,
+ "unit_delivery_to_first_processing_minutes": {
+  "max": 68.3,
+  "n": 59,
+  "p50": 10.2,
+  "p90": 38.6
+ },
+ "units_admitted_last": 64,
+ "units_in_in5": 64,
+ "wave_core": {
+  "ACCEPT": 25507,
+  "REJECT": 4386,
+  "UNSURE": 5815
+ },
+ "wave_date_held_by_verdict": {
+  "CONTRADICTORY/earlier_quarter_claimed_by_url_path": 27,
+  "CONTRADICTORY/statements_disagree_on_the_quarter": 2,
+  "OUTSIDE_QUARTER/published_before_the_quarter": 57,
+  "UNKNOWN/no_statement": 207
+ },
+ "wave_failures": [
+  {
+   "attempt": 1,
+   "error": "OverflowError: date value out of range",
+   "fetch_id": "ft1:bd4cc4a7f734b277",
+   "outlet": "pe_elperuano",
+   "state": "FAILED"
+  },
+  {
+   "attempt": 2,
+   "error": "OverflowError: date value out of range",
+   "fetch_id": "ft1:bd4cc4a7f734b277",
+   "outlet": "pe_elperuano",
+   "state": "FAILED"
+  },
+  {
+   "attempt": 3,
+   "error": "OverflowError: date value out of range",
+   "fetch_id": "ft1:bd4cc4a7f734b277",
+   "outlet": "pe_elperuano",
+   "state": "ESCALATED"
+  }
+ ],
+ "wave_held_by_hold": {
+  "\"SH-2026-12-04-1\"": 292,
+  "\"SH-2026-12-04-2\"": 847
+ },
+ "wave_not_core_reasons": [
+  [
+   null,
+   10201
+  ]
+ ],
+ "wave_rows": 37143,
+ "wave_states": {
+  "DONE_ANNOTATED": 25507,
+  "DONE_NOT_CORE": 10201,
+  "ESCALATED": 1,
+  "FAILED": 2,
+  "HELD_PUBLICATION_DATE": 293,
+  "HELD_SCIENTIFIC": 1139
+ },
+ "wave_states_by_country": {
+  "ar": {
+   "DONE_ANNOTATED": 2504,
+   "DONE_NOT_CORE": 2021,
+   "HELD_PUBLICATION_DATE": 17
+  },
+  "bo": {
+   "DONE_ANNOTATED": 525,
+   "DONE_NOT_CORE": 30
+  },
+  "cl": {
+   "DONE_ANNOTATED": 1102,
+   "DONE_NOT_CORE": 144,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "co": {
+   "DONE_ANNOTATED": 1113,
+   "DONE_NOT_CORE": 1650,
+   "HELD_SCIENTIFIC": 292
+  },
+  "cr": {
+   "HELD_SCIENTIFIC": 847
+  },
+  "cu": {
+   "DONE_ANNOTATED": 561,
+   "DONE_NOT_CORE": 44,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "do": {
+   "DONE_ANNOTATED": 2483,
+   "DONE_NOT_CORE": 235
+  },
+  "ec": {
+   "DONE_ANNOTATED": 1550,
+   "DONE_NOT_CORE": 187,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "es": {
+   "DONE_ANNOTATED": 1151,
+   "DONE_NOT_CORE": 2049,
+   "HELD_PUBLICATION_DATE": 36
+  },
+  "gt": {
+   "DONE_ANNOTATED": 1703,
+   "DONE_NOT_CORE": 210,
+   "HELD_PUBLICATION_DATE": 8
+  },
+  "hn": {
+   "DONE_ANNOTATED": 2093,
+   "DONE_NOT_CORE": 332,
+   "HELD_PUBLICATION_DATE": 142
+  },
+  "mx": {
+   "DONE_ANNOTATED": 978,
+   "DONE_NOT_CORE": 45,
+   "HELD_PUBLICATION_DATE": 24
+  },
+  "ni": {
+   "DONE_ANNOTATED": 300,
+   "DONE_NOT_CORE": 33
+  },
+  "pa": {
+   "DONE_ANNOTATED": 1854,
+   "DONE_NOT_CORE": 462,
+   "HELD_PUBLICATION_DATE": 20
+  },
+  "pe": {
+   "DONE_ANNOTATED": 1522,
+   "DONE_NOT_CORE": 198,
+   "ESCALATED": 1,
+   "FAILED": 2
+  },
+  "pr": {
+   "DONE_ANNOTATED": 1061,
+   "DONE_NOT_CORE": 271,
+   "HELD_PUBLICATION_DATE": 2
+  },
+  "py": {
+   "DONE_ANNOTATED": 2743,
+   "DONE_NOT_CORE": 239,
+   "HELD_PUBLICATION_DATE": 9
+  },
+  "sv": {
+   "DONE_ANNOTATED": 527,
+   "DONE_NOT_CORE": 34,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "uy": {
+   "DONE_ANNOTATED": 280,
+   "DONE_NOT_CORE": 1914,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "ve": {
+   "DONE_ANNOTATED": 1457,
+   "DONE_NOT_CORE": 103,
+   "HELD_PUBLICATION_DATE": 30
+  }
+ },
+ "wave_states_by_outlet": {
+  "ar_clarin": {
+   "DONE_ANNOTATED": 811,
+   "DONE_NOT_CORE": 232,
+   "HELD_PUBLICATION_DATE": 17
+  },
+  "ar_el_tribuno": {
+   "DONE_ANNOTATED": 334,
+   "DONE_NOT_CORE": 14
+  },
+  "ar_infobae": {
+   "DONE_ANNOTATED": 615,
+   "DONE_NOT_CORE": 7
+  },
+  "ar_la_nacion": {
+   "DONE_ANNOTATED": 159,
+   "DONE_NOT_CORE": 1311
+  },
+  "ar_perfil": {
+   "DONE_ANNOTATED": 111,
+   "DONE_NOT_CORE": 444
+  },
+  "ar_rio_negro": {
+   "DONE_ANNOTATED": 474,
+   "DONE_NOT_CORE": 13
+  },
+  "bo_el_deber": {
+   "DONE_ANNOTATED": 371,
+   "DONE_NOT_CORE": 14
+  },
+  "bo_opinion": {
+   "DONE_ANNOTATED": 154,
+   "DONE_NOT_CORE": 16
+  },
+  "cl_cooperativa": {
+   "DONE_ANNOTATED": 108,
+   "DONE_NOT_CORE": 23
+  },
+  "cl_la_discusion": {
+   "DONE_ANNOTATED": 68,
+   "DONE_NOT_CORE": 3
+  },
+  "cl_la_tercera": {
+   "DONE_ANNOTATED": 926,
+   "DONE_NOT_CORE": 118,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "co_diario_del_huila": {
+   "DONE_ANNOTATED": 75,
+   "DONE_NOT_CORE": 3
+  },
+  "co_el_espectador": {
+   "DONE_ANNOTATED": 338,
+   "DONE_NOT_CORE": 474
+  },
+  "co_el_nuevo_siglo": {
+   "HELD_SCIENTIFIC": 292
+  },
+  "co_elpais": {
+   "DONE_ANNOTATED": 424,
+   "DONE_NOT_CORE": 19
+  },
+  "co_semana": {
+   "DONE_ANNOTATED": 276,
+   "DONE_NOT_CORE": 1154
+  },
+  "cr_la_nacion": {
+   "HELD_SCIENTIFIC": 847
+  },
+  "cu_14ymedio": {
+   "DONE_ANNOTATED": 353,
+   "DONE_NOT_CORE": 24
+  },
+  "cu_havanatimes": {
+   "DONE_ANNOTATED": 187,
+   "DONE_NOT_CORE": 19,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "cu_trabajadores": {
+   "DONE_ANNOTATED": 21,
+   "DONE_NOT_CORE": 1
+  },
+  "do_diario_libre": {
+   "DONE_ANNOTATED": 806,
+   "DONE_NOT_CORE": 35
+  },
+  "do_el_nacional": {
+   "DONE_ANNOTATED": 430,
+   "DONE_NOT_CORE": 29
+  },
+  "do_hoy": {
+   "DONE_ANNOTATED": 497,
+   "DONE_NOT_CORE": 66
+  },
+  "do_listin_diario": {
+   "DONE_ANNOTATED": 750,
+   "DONE_NOT_CORE": 105
+  },
+  "ec_el_mercurio": {
+   "DONE_ANNOTATED": 62,
+   "DONE_NOT_CORE": 20
+  },
+  "ec_el_universo": {
+   "DONE_ANNOTATED": 633,
+   "DONE_NOT_CORE": 79,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "ec_la_republica_ec": {
+   "DONE_ANNOTATED": 59
+  },
+  "ec_primicias": {
+   "DONE_ANNOTATED": 796,
+   "DONE_NOT_CORE": 88
+  },
+  "es_abc": {
+   "DONE_ANNOTATED": 62,
+   "DONE_NOT_CORE": 322,
+   "HELD_PUBLICATION_DATE": 6
+  },
+  "es_el_correo": {
+   "DONE_ANNOTATED": 43,
+   "DONE_NOT_CORE": 692
+  },
+  "es_el_mundo": {
+   "DONE_ANNOTATED": 2,
+   "DONE_NOT_CORE": 295
+  },
+  "es_eldiario_es": {
+   "DONE_ANNOTATED": 292,
+   "DONE_NOT_CORE": 441
+  },
+  "es_la_vanguardia": {
+   "DONE_ANNOTATED": 752,
+   "DONE_NOT_CORE": 299,
+   "HELD_PUBLICATION_DATE": 30
+  },
+  "gt_elsiglo": {
+   "DONE_ANNOTATED": 284,
+   "DONE_NOT_CORE": 2
+  },
+  "gt_emisoras_unidas": {
+   "DONE_ANNOTATED": 95,
+   "DONE_NOT_CORE": 1
+  },
+  "gt_lahora": {
+   "DONE_ANNOTATED": 158,
+   "DONE_NOT_CORE": 5
+  },
+  "gt_prensa_libre": {
+   "DONE_ANNOTATED": 881,
+   "DONE_NOT_CORE": 120
+  },
+  "gt_publinews": {
+   "DONE_ANNOTATED": 285,
+   "DONE_NOT_CORE": 82,
+   "HELD_PUBLICATION_DATE": 8
+  },
+  "hn_contracorriente": {
+   "DONE_ANNOTATED": 28
+  },
+  "hn_el_heraldo": {
+   "DONE_ANNOTATED": 551,
+   "DONE_NOT_CORE": 310,
+   "HELD_PUBLICATION_DATE": 140
+  },
+  "hn_hondudiario": {
+   "DONE_ANNOTATED": 1493,
+   "DONE_NOT_CORE": 17,
+   "HELD_PUBLICATION_DATE": 2
+  },
+  "hn_radio_progreso": {
+   "DONE_ANNOTATED": 21,
+   "DONE_NOT_CORE": 5
+  },
+  "mx_el_universal": {
+   "DONE_ANNOTATED": 978,
+   "DONE_NOT_CORE": 45,
+   "HELD_PUBLICATION_DATE": 24
+  },
+  "ni_confidencial": {
+   "DONE_ANNOTATED": 211,
+   "DONE_NOT_CORE": 33
+  },
+  "ni_despacho_505": {
+   "DONE_ANNOTATED": 39
+  },
+  "ni_nicaragua_investiga": {
+   "DONE_ANNOTATED": 50
+  },
+  "pa_critica": {
+   "DONE_ANNOTATED": 275,
+   "DONE_NOT_CORE": 55
+  },
+  "pa_diaadia": {
+   "DONE_ANNOTATED": 54,
+   "DONE_NOT_CORE": 4
+  },
+  "pa_el_siglo": {
+   "DONE_ANNOTATED": 258,
+   "DONE_NOT_CORE": 67
+  },
+  "pa_la_prensa": {
+   "DONE_ANNOTATED": 331,
+   "DONE_NOT_CORE": 143,
+   "HELD_PUBLICATION_DATE": 2
+  },
+  "pa_metro_libre": {
+   "DONE_ANNOTATED": 604,
+   "DONE_NOT_CORE": 132,
+   "HELD_PUBLICATION_DATE": 18
+  },
+  "pa_midiario": {
+   "DONE_ANNOTATED": 332,
+   "DONE_NOT_CORE": 61
+  },
+  "pe_diario_los_andes": {
+   "DONE_ANNOTATED": 32,
+   "DONE_NOT_CORE": 18
+  },
+  "pe_diario_uno": {
+   "DONE_ANNOTATED": 82,
+   "DONE_NOT_CORE": 4
+  },
+  "pe_diariocorreo": {
+   "DONE_ANNOTATED": 935,
+   "DONE_NOT_CORE": 126
+  },
+  "pe_el_buho": {
+   "DONE_ANNOTATED": 93,
+   "DONE_NOT_CORE": 10
+  },
+  "pe_elperuano": {
+   "DONE_ANNOTATED": 344,
+   "DONE_NOT_CORE": 31,
+   "ESCALATED": 1,
+   "FAILED": 2
+  },
+  "pe_la_republica": {
+   "DONE_ANNOTATED": 36,
+   "DONE_NOT_CORE": 9
+  },
+  "pr_el_nuevo_dia": {
+   "DONE_ANNOTATED": 478,
+   "DONE_NOT_CORE": 209,
+   "HELD_PUBLICATION_DATE": 2
+  },
+  "pr_metro_puerto_rico": {
+   "DONE_ANNOTATED": 525,
+   "DONE_NOT_CORE": 61
+  },
+  "pr_noticel": {
+   "DONE_ANNOTATED": 58,
+   "DONE_NOT_CORE": 1
+  },
+  "py_abc_color": {
+   "DONE_ANNOTATED": 1219,
+   "DONE_NOT_CORE": 119,
+   "HELD_PUBLICATION_DATE": 3
+  },
+  "py_la_nacion": {
+   "DONE_ANNOTATED": 729,
+   "DONE_NOT_CORE": 41
+  },
+  "py_noticias_cde": {
+   "DONE_ANNOTATED": 5
+  },
+  "py_ultima_hora": {
+   "DONE_ANNOTATED": 790,
+   "DONE_NOT_CORE": 79,
+   "HELD_PUBLICATION_DATE": 6
+  },
+  "sv_diario_co_latino": {
+   "DONE_ANNOTATED": 50,
+   "DONE_NOT_CORE": 1
+  },
+  "sv_el_diario_de_hoy": {
+   "DONE_ANNOTATED": 477,
+   "DONE_NOT_CORE": 33,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "uy_el_observador": {
+   "DONE_NOT_CORE": 727,
+   "HELD_PUBLICATION_DATE": 1
+  },
+  "uy_ladiaria": {
+   "DONE_ANNOTATED": 3,
+   "DONE_NOT_CORE": 1141
+  },
+  "uy_montevideo_portal": {
+   "DONE_ANNOTATED": 277,
+   "DONE_NOT_CORE": 46
+  },
+  "ve_correo_del_caroni": {
+   "DONE_ANNOTATED": 69,
+   "DONE_NOT_CORE": 2
+  },
+  "ve_el_nacional": {
+   "DONE_ANNOTATED": 1006,
+   "DONE_NOT_CORE": 77,
+   "HELD_PUBLICATION_DATE": 26
+  },
+  "ve_eldiario": {
+   "DONE_ANNOTATED": 190,
+   "DONE_NOT_CORE": 2
+  },
+  "ve_ultimas_noticias": {
+   "DONE_ANNOTATED": 192,
+   "DONE_NOT_CORE": 22,
+   "HELD_PUBLICATION_DATE": 4
+  }
+ },
+ "working_ticks": 99
+}
