@@ -1,0 +1,194 @@
+{
+ "computed_with": "coprepan.csd.identity (contract revision 3 functions, unchanged)",
+ "corpus_scoped": {
+  "groups": {
+   "decisions": [
+    "run-2",
+    "run-1"
+   ]
+  },
+  "groups_sha256": "acf7acae0016dc52e3a301c2bfc6519761591ed25fa9ba9c4f444ffbf663fb80",
+  "groups_sha256_refused": {
+   "groups": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ]
+   },
+   "note": "another order is another digest"
+  },
+  "parts": [
+   {
+    "anchor": null,
+    "binds": {
+     "layer_version": "scientific-processing/3",
+     "status": "PRODUCTION"
+    },
+    "columns": [
+     "fetch_id",
+     "state",
+     "document_ref"
+    ],
+    "content_digest": "cef76daaa9bada0826b29bff8e89e0fc25e690da94b123e19d0e9fe99de76053",
+    "key": "run-1",
+    "layer": "ledger",
+    "part_id": "443367a2077877cda8c7279c4a3eff6783498575",
+    "rows": [
+     {
+      "document_ref": "d001",
+      "fetch_id": "f-001",
+      "state": "ANNOTATED"
+     },
+     {
+      "document_ref": null,
+      "fetch_id": "f-002",
+      "state": "EXCLUDED"
+     }
+    ]
+   },
+   {
+    "anchor": null,
+    "binds": {
+     "layer_version": "scientific-processing/3",
+     "status": "PRODUCTION"
+    },
+    "columns": [
+     "fetch_id",
+     "state",
+     "document_ref"
+    ],
+    "content_digest": "b0c236c3b8b62d615fabf90edf8bcefbe0816a6f08503887dc45fe5b3315fd94",
+    "key": "run-2",
+    "layer": "ledger",
+    "part_id": "a0cb44b8c9531641ce47636579122bb64f50b578",
+    "rows": [
+     {
+      "document_ref": "d002",
+      "fetch_id": "f-003",
+      "state": "ANNOTATED"
+     }
+    ]
+   }
+  ]
+ },
+ "proposal": "crosscorpus-scientific-dataset/v1 revision 4 (proposed by CO.PRE.PAN; not adopted)",
+ "table_delta": {
+  "binds": {
+   "layer_version": "text-reuse/2",
+   "status": "ACCEPTED_WITH_LIMITATION"
+  },
+  "delta": {
+   "added": [
+    "d003"
+   ],
+   "removed": [],
+   "table_changes": {
+    "relations": {
+     "documents": [
+      "d001",
+      "d002",
+      "d003"
+     ],
+     "rows": {
+      "d001": [
+       {
+        "target_document_id": "d000",
+        "text_match": "exact"
+       },
+       {
+        "target_document_id": "d003",
+        "text_match": "contained"
+       }
+      ],
+      "d002": [],
+      "d003": [
+       {
+        "target_document_id": "d001",
+        "text_match": "contained"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "expected_binding": {
+   "d001": "123198ea80913c9053f88e806fc1d33174f8db20",
+   "d003": "f426528bdcc447b62c4a6f6cc459337eb081f33b"
+  },
+  "expected_parts_new": [
+   "123198ea80913c9053f88e806fc1d33174f8db20",
+   "f426528bdcc447b62c4a6f6cc459337eb081f33b"
+  ],
+  "layer": "reuse",
+  "previous_binding": {
+   "d001": "15b3fedb3b028222ce8883709623bef46d4dec86"
+  },
+  "previous_members": [
+   "d000",
+   "d001",
+   "d002"
+  ],
+  "refused": [
+   {
+    "case": "table_changes names a removed document",
+    "delta": {
+     "removed": [
+      "d002"
+     ],
+     "table_changes": {
+      "relations": {
+       "documents": [
+        "d002"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "case": "table_changes names a document unknown to the previous release and not added",
+    "delta": {
+     "table_changes": {
+      "relations": {
+       "documents": [
+        "d009"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "case": "table_changes for the documents table",
+    "delta": {
+     "table_changes": {
+      "documents": {
+       "documents": [
+        "d001"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "case": "a row of the file names a document not listed",
+    "delta": {
+     "table_changes": {
+      "relations": {
+       "documents": [
+        "d001"
+       ],
+       "rows": {
+        "d002": [
+         {
+          "target_document_id": "d001",
+          "text_match": "contained"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "table": "relations"
+ }
+}

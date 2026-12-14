@@ -86,3 +86,27 @@ def test_floats_nan_and_column_order():
     assert content_digest("d", "l", ["b", "a"], rows) == content_digest("d", "l", ["a", "b"], rows)
     with pytest.raises(ValueError):
         content_digest("d", "l", ["document_id", "a"], rows)
+
+
+def test_proposed_revision4_vectors_recompute():
+    """The vectors CO.PRE.PAN proposes for revision 4 (open points 6 and 7; docs/crosscorpus) are what this implementation
+    computes. A proposal, not the vendored contract: they only use revision-3 functions."""
+    import hashlib
+
+    p = json.loads((ROOT / "docs" / "crosscorpus" / "CSD_REV4_PROPOSAL_VECTORS_2026-12-14.json").read_text(encoding="utf-8"))
+    for part in p["corpus_scoped"]["parts"]:
+        d = content_digest(part["key"], part["layer"], part["columns"], part["rows"])
+        assert d == part["content_digest"] and bound_part_id(d, part["binds"], part["anchor"]) == part["part_id"]
+    cs = p["corpus_scoped"]
+    assert hashlib.sha256(canonical(cs["groups"]).encode("utf-8")).hexdigest() == cs["groups_sha256"]
+    assert hashlib.sha256(canonical(cs["groups_sha256_refused"]["groups"]).encode("utf-8")).hexdigest() != cs["groups_sha256"]
+    td = p["table_delta"]
+    change = td["delta"]["table_changes"][td["table"]]
+    binding = dict(td["previous_binding"])
+    for doc in change["documents"]:
+        rows = change["rows"][doc]
+        binding.pop(doc, None)
+        if rows:                                                  # no rows: the document has no part in this table
+            binding[doc] = bound_part_id(content_digest(doc, td["layer"], ["target_document_id", "text_match"], rows), td["binds"], None)
+    assert binding == td["expected_binding"]
+    assert sorted(set(binding.values()) - set(td["previous_binding"].values())) == td["expected_parts_new"]
