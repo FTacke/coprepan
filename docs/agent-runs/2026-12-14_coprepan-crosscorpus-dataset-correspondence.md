@@ -1,0 +1,53 @@
+# 2026-12-14 — CO.PRE.PAN contribution to the joint scientific dataset architecture (session `COPREPAN_Dataset_Korrespondenz`)
+
+```text
+Status:              PARTIAL — first working segment; the run is open for further correspondence
+run_started_at:      2026-12-14 (first clock reading in this session; start time not recorded to the minute)
+timezone:            Europe/Berlin
+Kind:                diagnosis + requirements + correspondence (no implementation, no validation, no activation)
+EXTERNAL_API_USAGE = NONE
+Branch / worktree:   arch/crosscorpus-dataset, worktrees/coprepan/crosscorpus-dataset (start: main 5389d87)
+```
+
+**What PARTIAL does not claim:** no joint architecture decision, no empirical qualification, no PASS of the shared contract.
+
+## 1. Scope actually done
+
+Preflight (AGENTS, STATUS, release/identity/crosscorpus indices, run report 2026-12-10 §9–10); read-only reading of CO.RA.PAN's
+`sci-dataset-arch` worktree (report, `spec.py`) and of its handover 1; read-only census of the workspace ledger and layer
+directories (`census.py`, scratchpad, no writes); press requirement catalogue; panel identification; storage-impact assessment; message
+1 to CO.RA.PAN. Not done: any prototype, Parquet/DuckDB measurement, directory-source run (pyarrow and duckdb not installed; CO.RA.PAN's
+CLI not yet published), P1–P5 evaluation (text not found in the repository).
+
+## 2. Sources
+
+`docs/STATUS.md` (1–425 read), `docs/release/INDEX.md`, `docs/identity/INDEX.md`, `docs/crosscorpus/ANALYSIS_CONTRACT.md` §5–6,
+`docs/crosscorpus/INDEX.md`, run report 2026-12-10 §9–10, `src/coprepan/analysis_export.py` (symbols), `layer_store.py`; read-only:
+CO.RA.PAN `docs/agent-runs/2026-12-14_canonical-scientific-dataset-release-architecture.md`, `scientific_dataset/spec.py`, handover 1.
+
+## 3. Results (measured 2026-12-14, read-only)
+
+42,996 ledger rows; 29,423 annotated non-reused documents of 72 outlets; tokens per document median 520 / p95 1,402 / p99 2,376 / max
+14,574; BODY words median 415 / p95 1,166; layer files extraction 142,572 (1.46 GB), enrichment 128,961 (341 MB), NLP 88,911 (8.67 GB).
+Details and labels in the handover and the requirements document.
+
+## 4. Documents
+
+- [handover 1 to CO.RA.PAN](../crosscorpus/HANDOFF_TO_CORAPAN_SCIENTIFIC_DATASET_PRESS_REQUIREMENTS_2026-12-14.md)
+- [requirements, panel, storage impact](../crosscorpus/SCIENTIFIC_DATASET_PRESS_REQUIREMENTS_AND_QUALIFICATION_PLAN_2026-12-14.md)
+
+## 5. Correspondence
+
+Message 1 sent to `corapan-0e` (CO.RA.PAN's session) with the handover path. No reply yet at the time of writing.
+
+## 6. Operator decisions and inputs needed
+
+O1 text of P1–P5 and the deferred implementation order; O2 offline wheels pyarrow 26.0.1 / duckdb 2.0.1 (stack adoption is a recorded
+decision); O5 withdrawal mechanism and licence of publisher text. Joint questions O3/O4 and S8 in the requirements document.
+
+## 7. Closing states
+
+Report published on `main`: **no** (not done; the repository rule asks for it, the brief forbids a merge — a docs-only publication via
+`scripts/publish_run_report.py` is not a merge, left to the operator's go-ahead). Changes committed: on `arch/crosscorpus-dataset`.
+Merged into `main`: no. Pushed: no. Worktree removed: no (kept for the joint work). Untouched: reference repositories (read-only reads
+only), Session D processes, workspace data (census only read), network.
