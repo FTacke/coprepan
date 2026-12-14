@@ -106,6 +106,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
+    store.refresh()                       # verify what is on disk, not what this instance cached before another writer ran
     store.ensure_copy_id()
     out: dict[str, Any] = {"state": state_id, "copy": store.copy_id, "verifier": VERIFIER}
     release_problems = R.check_release(store, state_id)

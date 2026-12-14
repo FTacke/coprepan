@@ -125,6 +125,24 @@ def test_bounded_buffers_give_the_same_rows(tmp_path):
     assert verify.verify_state(store, "s1")["ok"]
 
 
+def test_single_layer_revision_carries_every_other_part(tmp_path):
+    """A new version of ONE stand-off layer for one member: only that part changes; the rows read the same; the base layer is
+    refused (a layer revision never rewrites the base)."""
+    from coprepan.csd import press_qualify
+
+    docs = [doc(1), doc(2, words=("a", "b", "c"))]
+    store, spec, intake, *_ = build(tmp_path / "s", docs)
+    out = press_qualify.revise_layer(store.root, "s1", "s2", table="tokens", layer="pos", new_version="nlp/2",
+                                     documents=[docs[1][0]], staging=False)
+    assert out["documents_revised"] == 1 and out["parts_changed"] == 1
+    assert read_tokens(store, "s2") == read_tokens(store, "s1") == expected_tokens(docs)
+    result = verify.verify_state(store, "s2")             # this instance cached the catalogue before the revision wrote
+    assert result["ok"], result
+    with pytest.raises(IntakeRefused):
+        Intake(store, spec, intake_id="bad").add_layer_part("tokens", "text", docs[0][0], [], anchor_part=None, merged={},
+                                                            doc_parts={}, cluster="ar|2026-12")
+
+
 def test_document_first_filter_and_layer_views(tmp_path):
     docs = [doc(1), doc(2, words=("a", "b", "c"))]
     store, *_ = build(tmp_path / "s", docs)

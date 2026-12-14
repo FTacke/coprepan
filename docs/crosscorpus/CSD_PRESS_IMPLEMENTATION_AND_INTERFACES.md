@@ -1,0 +1,128 @@
+# CO.PRE.PAN scientific dataset (CSD): implementation, data model and interfaces
+
+**Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
+- **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.1, vector set 3. Its canonical home is CO.RA.PAN;
+  the vendored copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md)
+  and is pinned in `config/crosscorpus/contract_pins.json`.
+- **Adoption:** none. Neither repository has adopted the contract. Adoption needs an operator decision.
+- **Production:** nothing runs in production. No release exists; the code freezes `working_state` only.
+
+## 1. What it is
+
+A second, independent implementation of the joint contract (CO.RA.PAN has the first). The two share the contract text and its
+vectors, not code: no runtime dependency on CO.RA.PAN's repository, no shared library (contract open point 5). Every identity
+is reproduced from the vectors by CO.PRE.PAN's own code (`tests/test_csd_vectors.py`, reader vector in
+`tests/test_csd_store.py`).
+
+## 2. Modules (`src/coprepan/csd/`)
+
+| Module | Contract | What it does |
+|---|---|---|
+| `identity` | §3, §5, §6.4, §7 | canonical JSON, content digest, bound part id, membership and types digests, catalogue entry check, registry head check across epochs. Standard library only |
+| `types` | §4 | logical types and their Arrow form; JSON columns as compact JSON text |
+| `spec` | §11 | `CorpusSpec`: the explicit form (base columns listed) and the §11 form (implicit base, `layer_patterns`, default `PRODUCTION`) |
+| `store` | §5, §6, §6.1, §6.3 (storage), §6.4 | segments, catalogue in JSON header + Parquet parts form (§6.2), location index, retirement, quarantine, registry epochs, `COPY_ID` |
+| `intake` | §3–§5, §12 | documents → parts → segments (cluster-pure or staging); reuse of stored parts; refusal of withdrawn documents |
+| `release` | §7, §8 | `freeze` (validation rules, binding files, `CORPUS_SPEC.json`, `TYPES.json`, mandatory fields), `check_release`, `binding_of` |
+| `views` | §9 | DuckDB SQL: layer views, consumer view per table, `<T>_for_documents(doc_ids)`, reduced reading (`csd_withdrawn`) |
+| `compaction` | §6.1 | staging segments → cluster-pure segments, part ids kept, rows compared before registration |
+| `withdrawal` | §6.3 | legally required removal: decision + basis, rewrite, quarantine, `WITHDRAW` events |
+| `verify` | §9.2 | release, registry, referential, fixity (copy-bound, rotating), content (keyed on content digest), equivalence coverage |
+| `archive` | §9.3, §10 | BagIt + RO-Crate package; physically minimised; `package_derivation`; provenance; `views.sql` with `${PACKAGE}` |
+| `press` | §11 (corpus part) | CO.PRE.PAN's corpus specification and the per-document row producer on the native objects |
+| `press_build` | — | builds a working state from a pinned ledger: incremental, with a work-directory memo |
+| `press_qualify` | §9 | byte equivalence against an analysis export bundle |
+
+Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `sizes`). Development environment:
+`scripts/csd_dev_env.py` (see §8).
+
+## 3. Data model (`coprepan-press-csd/1-dev`)
+
+- **Document** = `document_version_id` (contract §2). The press work id is `editorial_id`. A correction is a new version, so a
+  new document. In a state, the newest version of a work wins; older versions are not members.
+- **Cluster** = `country_id` + `publication_month`, with `undated` as a value of its own.
+
+| Table | Kind | Base layer | Stand-off layers | Anchor |
+|---|---|---|---|---|
+| `documents` | release_wide | `document` (the analysis export's document row) | `provenance`, `core`, `publication_date`, `metadata` (PROVISIONAL), `extraction`, `nlp` | — |
+| `units` | per_document | `unit` | `block` (extracted block, raw text), `unit_text` (normalised text, spans, normalisation record) | `unit_id` |
+| `sentences` | per_document | `sentence` | — | `sentence_id` |
+| `tokens` | per_document | `token` | `ner` | `token_id` |
+| `relations` | release_wide | `reuse` (`text-reuse/2`, PROVISIONAL, scope release) | — | — |
+| `decisions` | corpus_scoped (proposed) | `decision`: every ledger row | — | group `run_id` |
+| `exclusions` | corpus_scoped (proposed) | `exclusion`: why an annotated fetch is not a member | — | group `run_id` |
+| `outlets` | corpus_scoped (proposed) | `outlet`: registry rows | — | group `outlet_id` |
+
+- **Pins.** `nlp_fingerprint` and `extraction_payload_sha256` bind every NLP-derived part to its native object.
+  `metadata_fingerprint` binds the metadata layer.
+- **Statuses.** Layer statuses are labels of this working spec: `ACCEPTED_WITH_LIMITATION`, or `PROVISIONAL` for
+  editorial metadata and text reuse. `PRODUCTION` is used nowhere: CO.PRE.PAN has no production stack. A `release` freeze
+  refuses `PROVISIONAL`.
+- **Base-layer rows.** They are made by the same functions as the analysis export: `scientific_processing.export_candidates`
+  selects, `analysis_export.export_bundle` makes the rows. Equivalence holds by construction and is checked byte for byte
+  (`press_qualify`).
+- **Extraction.** It is not stored as a layer object on the scientific path. The adapter replays it from the sealed packs,
+  checked against `extraction_payload_sha256`.
+
+## 4. Physical storage
+
+- **Segments.** One Parquet file per (table, layer, cluster), zstd level 9, dictionary encoding, delta encoding for integers.
+  Every segment is write-once and read-only, addressed by its SHA-256. There are no per-document files and no per-document row
+  groups.
+- **Two intake modes:**
+  - **cluster-pure:** one-shot or large intakes;
+  - **staging (`mixed`):** small intakes. Later, `compaction.compact` makes cluster-pure segments, and `Store.retire` moves the
+    inputs aside under a recorded decision.
+- **Catalogue.** A JSON header plus a Parquet part table, with binds common to all parts hoisted into the header (§6.2). No
+  source memo is written.
+- **Registers:**
+  - `REGISTRY.jsonl`: hash-chained, in epochs;
+  - `INTAKES.jsonl`: one receipt per intake;
+  - `EVIDENCE.jsonl`: hash-chained;
+  - `COPY_ID`.
+
+## 5. Interfaces for later regular operation (prepared, not activated)
+
+| Interface | Today | Not activated |
+|---|---|---|
+| Incremental intake | `press_build.build_state(..., previous=<state>, staging=True)`: new ledger lines only (memo of known fetches), the binding of unchanged members carried; text-reuse relations come from an incremental index (new texts only are added) and are written per subject document, so a subject whose relations did not change reuses its stored part, and only subjects that gained or lost a relation get a new part; a member that a hold now covers is excluded | no schedule; the 15-minute rhythm is not switched on |
+| Scheduled compaction | `compaction.compact(store, table, layer)` per (table, layer); its retirement candidates need a decision | no schedule, no automatic retirement |
+| Verification | `verify.verify_state` with copy-bound evidence and a rotation | no schedule |
+| Withdrawal | `withdrawal.withdraw(store, documents, decision=, basis=, actor=, selector=)` | only on a recorded decision with its legal basis; none exists |
+| Packaging | `archive.package(..., cleared=, external=)` | external packages need a licence and target decision (open point 8); none leaves the store |
+
+## 6. Reader interface (for consumers, Studies included)
+
+- **Opening.** Python: `views.connect(store_root, state_id)`. R: execute `views.sql` of a package after replacing `${PACKAGE}`,
+  or generate the statements with `views.view_sql(store, state, root_placeholder=...)`. The release check runs first; on any
+  mismatch there is nothing to read.
+- **Per table `T`:**
+  - `T` is the consumer view: the base layer LEFT JOIN its stand-off layers on `document_id` and the anchor, plus
+    `_csd_document_id`, `_csd_row_ix` and `_csd_doc_order`. The view is not sorted; order by `_csd_doc_order, _csd_row_ix`.
+  - `layer_T__<layer>` is one layer on its own.
+  - `T_for_documents(doc_ids)` returns the rows of the listed documents only, in reading order. The filter is applied before
+    the joins.
+- **Binding.** `csd_documents` holds membership and order; `csd_segments`, `csd_parts` and `csd_groups` hold the rest.
+- **JSON columns** arrive as JSON text (`views.decode_rows`, or `json_extract` in SQL).
+- **Corpus-scoped tables** (`decisions`, `exclusions`, `outlets`) are keyed by their group column, not by member documents.
+- **Withdrawn documents.** A state that binds withdrawn documents fails closed. `reduced_reading=True` reads the rest and lists
+  what is missing in `csd_withdrawn`.
+
+## 7. Deviations and proposed extensions
+
+These are marked in the code and have been raised with CO.RA.PAN, which records them as contract open points 6 and 7 for
+revision 4:
+- table kind `corpus_scoped` with a `group_column` and `GROUPS.parquet`;
+- a table-level delta for release-wide tables (`Intake.add_table`).
+
+A reader that does not know a table kind must refuse the state.
+
+## 8. Stack (candidate, not adopted)
+
+- **Pins.** `pyarrow==26.0.1` and `duckdb==2.0.1` with SHA-256 hashes in `config/stack/csd-requirements.txt`. They are the
+  same versions and wheels CO.RA.PAN qualified.
+- **Installation.** `scripts/csd_dev_env.py create <venv>` installs them offline (`--no-index --require-hashes`) from a
+  wheelhouse named by `COPREPAN_WHEELHOUSE`, into a venv of their own.
+- **Shared interpreter.** It is not changed. Tests that need the stack are skipped there.
+- **Adoption** needs a recorded decision.

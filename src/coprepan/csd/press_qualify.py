@@ -116,4 +116,81 @@ def bundle_equivalence(store_root: Path | str, state_id: str, bundle: Path | str
     return out
 
 
-__all__ = ["bundle_equivalence"]
+def revise_layer(store_root: Path | str, state_id: str, new_state: str, *, table: str, layer: str, new_version: str,
+                 documents: list[str] | None = None, staging: bool = True) -> dict[str, Any]:
+    """Scenario: a new version of ONE stand-off layer (a revised instrument whose output is, here, unchanged), for some or all
+    members. The rows are read back from the frozen state; only the revised layer gets new parts (new binds, same content
+    digest); every other part of every document is carried. Measures what a layer revision costs. Writes a working state."""
+    import pyarrow.parquet as pq
+
+    from . import press, release as R, spec as S
+    from .intake import Intake
+
+    started = time.perf_counter()
+    store = Store(store_root)
+    man = R.manifest(store, state_id)
+    spec_file = store.release_dir(state_id) / "CORPUS_SPEC.json"          # the state's own specification (revision 3)
+    raw = json.loads(spec_file.read_text(encoding="utf-8")) if spec_file.exists() else json.loads(json.dumps(press.spec_json()))
+    if S.load(raw).sha256() != man["corpus_spec"]["sha256"]:
+        raise ValueError(f"{state_id}: the specification at hand is not the one the state was frozen under")
+    raw["layers"][layer] = {**raw["layers"][layer], "version": {"constant": new_version}}
+    raw["name"] = f"{raw['name']}+{layer}={new_version}"
+    spec = S.load(raw)
+    tspec = spec.table(table)
+    docs, cluster_of, binding, groups = R.binding_of(store, state_id)
+    targets = [d for d in docs if documents is None or d in set(documents)]
+    lspec = spec.layers[layer]
+    meta_cols = sorted(set(lspec.pins))
+    con = None
+    merged: dict[str, dict[str, Any]] = {d: {} for d in targets}
+    if meta_cols:
+        from . import views
+
+        con = views.connect(store.root, state_id)
+        cols = ", ".join(f'"{c}"' for c in meta_cols)
+        for row in con.execute(f"SELECT document_id, {cols} FROM documents").fetchall():
+            if row[0] in merged:
+                merged[row[0]] = dict(zip(meta_cols, row[1:]))
+        con.close()
+    types = store.types().get(table, {})
+    columns = tspec.layer_columns(layer)
+    js = [c for c in columns if types.get(c) in ("json", None)]
+    by_seg: dict[str, list[tuple[str, str, int, int]]] = {}
+    for d in targets:
+        pid = binding[(table, layer, d)]
+        seg, start, rows = store.current_location(pid)
+        by_seg.setdefault(seg, []).append((d, pid, start, rows))
+    t_read = 0.0
+    intake = Intake(store, spec, intake_id=f"revision-{new_state}", staging=staging)
+    bytes_read = 0
+    for seg, items in sorted(by_seg.items()):
+        t0 = time.perf_counter()
+        data = pq.read_table(store.object_path(seg), columns=columns)
+        bytes_read += store.segments()[seg]["bytes"]
+        t_read += time.perf_counter() - t0
+        for d, _pid, start, n in items:
+            rows = data.slice(start, n).to_pylist()
+            for r in rows:
+                for c in js:
+                    if r[c] is not None:
+                        r[c] = json.loads(r[c])
+            doc_parts = {o: binding.get((spec.documents_table, o, d)) for o in lspec.on_document_layers}
+            intake.add_layer_part(table, layer, d, rows, anchor_part=binding[(table, tspec.base, d)], merged=merged[d],
+                                  doc_parts=doc_parts, cluster=cluster_of[d])
+    receipt = intake.close(provenance={"scenario": "layer revision", "from_state": state_id, "layer": layer,
+                                       "new_version": new_version})
+    new_binding = dict(binding)
+    new_binding.update(intake.binding)
+    t0 = time.perf_counter()
+    frozen = R.freeze(store, spec, state_id=new_state, kind="working_state", documents=docs, cluster_of=cluster_of,
+                      binding=new_binding, groups=groups, previous=state_id,
+                      provenance={"scenario": "layer revision (qualification; not an instrument run)", "from_state": state_id,
+                                  "table": table, "layer": layer, "new_version": new_version, "documents_revised": len(targets)},
+                      readings=man.get("readings"))
+    return {"state": new_state, "layer": f"{table}/{layer}", "documents_revised": len(targets), "receipt": receipt,
+            "bytes_read": bytes_read, "seconds_read": round(t_read, 3), "seconds_freeze": round(time.perf_counter() - t0, 3),
+            "seconds": round(time.perf_counter() - started, 3), "parts_changed": sum(1 for k, v in new_binding.items() if binding.get(k) != v),
+            "manifest_sha256": frozen["manifest_sha256"]}
+
+
+__all__ = ["bundle_equivalence", "revise_layer"]

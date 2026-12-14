@@ -186,6 +186,22 @@ class Intake:
             if layer == table.base:
                 base_id = pid
 
+    def add_layer_part(self, table_name: str, layer: str, document_id: str, rows: list[Mapping[str, Any]], *, anchor_part: str | None,
+                       merged: Mapping[str, Any], doc_parts: Mapping[str, str], cluster: str) -> str:
+        """One part of ONE layer of a document whose other parts are bound already -- a layer revision (a new layer version,
+        a new instrument run). The rows must come from a verified state (their anchors were checked when they were first taken
+        in); every other part of the document is carried by the caller unchanged."""
+        self._refuse_withdrawn(document_id)
+        table = self.spec.table(table_name)
+        if layer == table.base or table.kind == "corpus_scoped":
+            raise IntakeRefused(f"{table_name}/{layer}: a layer revision takes a stand-off layer of a document table")
+        if table.anchor:
+            base_rows = [{c: r[c] for c in table.anchor} for r in rows]       # anchors already checked in the source state
+        else:
+            base_rows = [{} for _ in rows]
+        return self._part(table, layer, document_id, rows, base_rows=base_rows, merged=merged, doc_parts=doc_parts,
+                          anchor=anchor_part, cluster=cluster)
+
     def forget(self, document_id: str) -> None:
         """Take a document delivered in this intake out of its binding again (a newer version of the same work arrived later in
         the same intake). Its parts stay stored -- unbound, never deleted."""

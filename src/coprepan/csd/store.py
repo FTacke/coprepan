@@ -94,6 +94,11 @@ class Store:
         self._locations: dict[str, list[tuple[int, str, int, int]]] | None = None
         self._types: dict[str, dict[str, str | None]] | None = None
 
+    def refresh(self) -> None:
+        """Drop what this instance has cached (catalogue, locations, types, withdrawals), so the next read sees the store as it
+        is on disk -- another writer (another instance, another process) may have added segments since."""
+        self._withdrawn = self._segments = self._locations = self._types = None
+
     def ensure_copy_id(self) -> str:
         """Give a store written before revision 3 its ``COPY_ID`` (once; recorded in the registry). A copy made by duplicating the
         directory keeps the original's id: whoever copies a store gives the copy a new one (``COPY_ID`` is per physical copy)."""
