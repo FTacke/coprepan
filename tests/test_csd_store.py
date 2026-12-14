@@ -428,7 +428,10 @@ def test_physically_minimised_package(tmp_path):
     out = tmp_path / "pkg"
     with pytest.raises(StoreError):
         archive.package(store, spec, "s1", tmp_path / "x", cleared=None, external=True, contract_dir=CONTRACT_DIR)
-    result = archive.package(store, spec, "s1", out, cleared=[docs[0][0], docs[2][0]], external=True, contract_dir=CONTRACT_DIR)
+    with pytest.raises(StoreError):                              # a SUBSET needs the decision that chose it
+        archive.package(store, spec, "s1", tmp_path / "z", cleared=[docs[0][0]], external=True, contract_dir=CONTRACT_DIR)
+    result = archive.package(store, spec, "s1", out, cleared=[docs[0][0], docs[2][0]], external=True, contract_dir=CONTRACT_DIR,
+                             selection_decision="test selection")
     assert result["documents"] == 2 and result["segments_rewritten"] >= 1
     checked = archive.verify_package(out, forbidden=[docs[1][0], "run-1"])
     assert checked["ok"], checked
@@ -441,13 +444,17 @@ def test_physically_minimised_package(tmp_path):
     assert "${PACKAGE}" in sql and str(tmp_path.as_posix()) not in sql
     man = R.manifest(Store(out / "data"), "s1")
     derivation = man["package_derivation"]
-    assert derivation["kind"] == "MINIMISED" and derivation["from_release_manifest_sha256"] == \
+    assert derivation["selection"] == {"members_kept": 2, "members_of_release": 3, "tables_left_out": ["decisions"],
+                                       "decision": "test selection"}
+    with pytest.raises(StoreError):                              # a reader asking for the release refuses a SUBSET
+        views.connect(out / "data", "s1", whole_release=True)
+    assert derivation["kind"] == "SUBSET" and derivation["from_release_manifest_sha256"] == \
         json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
     source = R.manifest(store, "s1")
     assert derivation["source_registry_head"] == source["registry_head"]
     assert man["provenance"] == source["provenance"] and man["previous_release"] == source["previous_release"]
-    # a MINIMISED package with fewer members and tables states its own membership and bound types (the release's stay in
-    # provenance/); every packaged table's types are the release's
+    # a SUBSET with fewer members and tables states its own membership and bound types (the release's stay in provenance/);
+    # every packaged table's types are the release's
     assert all(source["types"][t] == cols for t, cols in man["types"].items()) and "decisions" not in man["types"]
     assert man["membership_sha256"] != source["membership_sha256"]
     assert (out / "data" / "provenance" / "CSD_RELEASE.json").is_file()
@@ -460,6 +467,13 @@ def test_physically_minimised_package(tmp_path):
     assert last["csd_manifest_sha256"] == sha256_file(out / "data" / "releases" / "s1" / "CSD_RELEASE.json")
     assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
     assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()
+    whole = archive.package(store, spec, "s1", tmp_path / "whole", cleared=None, external=False, contract_dir=CONTRACT_DIR,
+                            include_corpus_scoped=True)      # the release's whole content: no decision needed
+    wman = R.manifest(Store(tmp_path / "whole" / "data"), "s1")
+    assert wman["package_derivation"]["kind"] in ("PACKAGED", "MINIMISED") and "selection" not in wman["package_derivation"]
+    assert all(wman[f] == source[f] for f in ("membership_sha256", "types_sha256", "corpus_spec"))
+    assert archive.verify_package(tmp_path / "whole")["ok"] and whole["documents"] == 3
+    views.connect(tmp_path / "whole" / "data", "s1", whole_release=True)
     other = S.load({**SPEC, "name": "another/1"})
     with pytest.raises(StoreError):                              # a package is refused for another specification
         archive.package(store, other, "s1", tmp_path / "y", cleared=[docs[0][0]], external=False, contract_dir=CONTRACT_DIR)

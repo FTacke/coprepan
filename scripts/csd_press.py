@@ -82,6 +82,8 @@ def main(argv=None) -> int:
     p.add_argument("--state", required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cleared", type=Path, help="file with one document id per line (default: every member)")
+    p.add_argument("--include-corpus-scoped", action="store_true", help="carry the corpus_scoped tables too")
+    p.add_argument("--selection-decision", help="the recorded decision that chose a SUBSET's members/tables (section 10)")
     a = parser.parse_args(argv)
     if a.command == "package":
         from coprepan.csd import archive, release as R, spec as S
@@ -94,7 +96,8 @@ def main(argv=None) -> int:
         documents = R.binding_of(store, a.state)[0]
         forbidden = sorted(set(documents) - set(cleared)) if cleared is not None else []
         contract_dir = Path(__file__).resolve().parents[1] / "contracts" / "crosscorpus-scientific-dataset-v1"
-        out = archive.package(store, spec, a.state, a.out, cleared=cleared, external=False, contract_dir=contract_dir)
+        out = archive.package(store, spec, a.state, a.out, cleared=cleared, external=False, contract_dir=contract_dir,
+                              include_corpus_scoped=a.include_corpus_scoped, selection_decision=a.selection_decision)
         t0 = time.perf_counter()
         check = archive.verify_package(a.out, forbidden=forbidden)
         print(json.dumps({"package": out, "verify_package": check, "verify_seconds": round(time.perf_counter() - t0, 3),

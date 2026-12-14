@@ -215,10 +215,11 @@ def recorded_manifests(store: Store) -> dict[str, str]:
     return out
 
 
-def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None) -> list[str]:
+def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None, whole_release: bool = False) -> list[str]:
     """Section 9.2 "release": the manifest is the one the registry recorded; its revision is readable; the binding files, spec,
     types and membership digests hold; its head is a state of the registry. A reader runs this before it parses any binding
-    file, and stops on any problem (fail closed: there is no "latest")."""
+    file, and stops on any problem (fail closed: there is no "latest"). ``whole_release``: the reader asks for the release
+    itself, so a ``SUBSET`` package (a selection, section 10, revision 3.2) is refused."""
     import pyarrow.parquet as pq
 
     d = store.release_dir(state_id)
@@ -237,6 +238,8 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         return [f"{state_id}: contract revision {revision!r} is unknown to this reader"]
     if spec_sha256 is not None and man["corpus_spec"]["sha256"] != spec_sha256:
         problems.append(f"{state_id}: frozen under another corpus specification")
+    if whole_release and (man.get("package_derivation") or {}).get("kind") == "SUBSET":
+        problems.append(f"{state_id}: a SUBSET package (a selection of the release), not the release asked for")
     for name, sha in man["binding_files"].items():
         if not (d / name).exists() or sha256_file(d / name) != sha:
             problems.append(f"{state_id}: {name} does not match its manifest")

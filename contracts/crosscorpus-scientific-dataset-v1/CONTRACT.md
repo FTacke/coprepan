@@ -8,6 +8,8 @@ Revision 3.2 settles two differences that the two implementations and the Studie
   open. Also new: `DERIVED_SEGMENT` for materialised segments, the optional `TYPES` event (§6), and copy state never in
   a payload.
 - §7: `contract_revision` is the integer `3`.
+- §10: package kinds. `PACKAGED` and `MINIMISED` keep the release's members, tables and digests. `SUBSET` is a
+  selection whose digests describe the package.
 
 Revision 3.1 (same evening): text-only clarifications from CO.PRE.PAN's independent reproduction of every revision-3 vector,
 including the reader vector (their branch `arch/crosscorpus-dataset`, commit 4f791f6):
@@ -358,9 +360,18 @@ verifier (§9.2) and store reader therefore run on it:
 - the package's `CSD_RELEASE.json` is derived from the release's own manifest:
   - its `registry_head` is the package chain's head before the `RELEASE` event;
   - its binding names the packaged segments;
-  - `package_derivation` records `kind` (`PACKAGED` or `MINIMISED`), `from_release_manifest_sha256` and
-    `source_registry_head`.
-  All other fields, including `membership_sha256` and `types_sha256`, are the release's;
+  - `package_derivation` records `kind` (`PACKAGED`, `MINIMISED` or `SUBSET`), `from_release_manifest_sha256` and
+    `source_registry_head`. Further fields (e.g. a segment map, counts) MAY follow; a reader ignores fields it does not know.
+  - `PACKAGED` and `MINIMISED` carry the release's whole content: every member and every bound table. Every field other
+    than the binding, `registry_head` and `package_derivation` is the release's, including `membership_sha256` and
+    `types_sha256`, and the store verifier checks them against the package. Minimisation (§9.3) changes where rows lie,
+    never which rows are released.
+  - `SUBSET` (revision 3.2) is a selection of the release: fewer members, or tables left out (e.g. corpus-scoped tables,
+    which a package carries only on request). It is physically minimised as well. Its `membership_sha256`,
+    `types_sha256` and bound types describe the package. The release's values stay in `provenance/CSD_RELEASE.json`,
+    which `from_release_manifest_sha256` pins. `package_derivation.selection` records the members kept (count), the
+    tables left out and the decision that chose them. A reader that asks for the release MUST NOT accept a `SUBSET`
+    package as the release;
 - provenance:
   - the release's own `CSD_RELEASE.json` and binding files under `data/provenance/`;
   - the source store's registry prefix up to `source_registry_head` in `data/provenance/registry/epoch-<k>.jsonl`, one file

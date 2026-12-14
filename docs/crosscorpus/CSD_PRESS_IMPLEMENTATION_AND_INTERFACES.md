@@ -2,11 +2,12 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.2 (CO.RA.PAN commit `17e549c9e`), vector set 3.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.2 (CO.RA.PAN commit `e3dc2e8d8`), vector set 3.
   Revision 3.2 makes a package's `data/` a full single-release store, names a package's materialised segments
-  `DERIVED_SEGMENT`, and keeps copy state (`COPY_ID`, `EVIDENCE.jsonl`) out of every payload; this implementation follows
-  all three. One reading is still open with CO.RA.PAN: a MINIMISED package with fewer members or tables states its own
-  `membership_sha256` and bound types here, where the 3.2 text says these fields are the release's. Its canonical home is CO.RA.PAN;
+  `DERIVED_SEGMENT`, keeps copy state (`COPY_ID`, `EVIDENCE.jsonl`) out of every payload, and distinguishes package kinds:
+  `PACKAGED` and `MINIMISED` carry the release's whole content and digests; `SUBSET` is a selection (fewer members or
+  tables) with its own digests, a recorded selection decision, and never accepted as the release. This implementation
+  follows all of it. Its canonical home is CO.RA.PAN;
   the vendored copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md)
   and is pinned in `config/crosscorpus/contract_pins.json`.
 - **Adoption:** none. Neither repository has adopted the contract. Adoption needs an operator decision.

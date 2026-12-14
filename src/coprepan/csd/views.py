@@ -44,12 +44,12 @@ class WithdrawnParts(StoreError):
 
 
 def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None, reduced_reading: bool = False,
-             spec_sha256: str | None = None) -> list[str]:
+             spec_sha256: str | None = None, whole_release: bool = False) -> list[str]:
     import pyarrow.parquet as pq
 
     from .release import check_release
 
-    problems = check_release(store, state_id, spec_sha256=spec_sha256)
+    problems = check_release(store, state_id, spec_sha256=spec_sha256, whole_release=whole_release)
     if problems:
         raise StoreError("; ".join(problems[:5]))
     d = store.release_dir(state_id)
@@ -156,7 +156,7 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
 
 
 def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None,
-            reduced_reading: bool = False, spec_sha256: str | None = None):
+            reduced_reading: bool = False, spec_sha256: str | None = None, whole_release: bool = False):
     import duckdb
 
     store = Store(store_root)
@@ -165,7 +165,8 @@ def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | N
         con.execute(f"SET threads={int(threads)}")
     if memory_limit:
         con.execute(f"SET memory_limit={_lit(memory_limit)}")
-    for stmt in view_sql(store, state_id, reduced_reading=reduced_reading, spec_sha256=spec_sha256):
+    for stmt in view_sql(store, state_id, reduced_reading=reduced_reading, spec_sha256=spec_sha256,
+                         whole_release=whole_release):
         con.execute(stmt)
     return con
 

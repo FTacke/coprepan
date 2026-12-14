@@ -49,7 +49,10 @@ def _write_text(path: Path, text: str) -> None:
 
 
 def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared: Iterable[str] | None, external: bool,
-            contract_dir: Path, include_corpus_scoped: bool = False, title: str | None = None) -> dict[str, Any]:
+            contract_dir: Path, include_corpus_scoped: bool = False, title: str | None = None,
+            selection_decision: str | None = None) -> dict[str, Any]:
+    """``selection_decision``: the recorded decision that chose a SUBSET's members and tables (section 10, revision 3.2);
+    required whenever the package keeps fewer members than the release or leaves a bound table out."""
     import pyarrow as pa
     import pyarrow.parquet as pq
 
@@ -71,6 +74,12 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
     keep = {k: pid for k, pid in binding.items()
             if (kinds[k[0]] == "corpus_scoped" and include_corpus_scoped) or (kinds[k[0]] != "corpus_scoped" and k[2] in allowed)}
     keep_groups = {t: g for t, g in groups.items() if include_corpus_scoped}
+    # section 10 (revision 3.2): fewer members or a bound table left out make a SUBSET -- another dataset than the release
+    tables_left_out = sorted(set(man["tables"]) - {k[0] for k in keep})
+    subset = len(members) != len(documents) or bool(tables_left_out)
+    if subset and not (selection_decision and str(selection_decision).strip()):
+        raise StoreError(f"a SUBSET package ({len(members)} of {len(documents)} members; tables left out: {tables_left_out}) "
+                         "needs the recorded decision that chose its selection")
     data = out / "data"
     # copy state (COPY_ID, EVIDENCE.jsonl) is never payload (section 10, revision 3.2): the writer's lies outside the bag
     target = Store(data, create=True, copy_state=out.parent / f".{out.name}.packaging-copy-state")
@@ -118,19 +127,26 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         proof["rewritten"].append({"from": seg, "to": new["segment"], "parts": len(chosen), "of": len(parts), "rows_equal": True})
     segment_map = {**{s: s for s in proof["copied"]}, **{r["from"]: r["to"] for r in proof["rewritten"]}}
     # section 10 (revision 3.2): the package's manifest is derived -- its own binding and registry head, package_derivation,
-    # and otherwise the release's fields. PACKAGED: every segment copied, every member and group kept; MINIMISED otherwise.
-    minimised = bool(proof["rewritten"]) or len(members) != len(documents) or keep_groups != groups
+    # and otherwise the release's fields. PACKAGED: the release's content, every segment copied; MINIMISED: the release's
+    # content, some segments rewritten (where rows lie changes, never which rows); SUBSET: a selection (see above).
+    kind = "SUBSET" if subset else "MINIMISED" if proof["rewritten"] else "PACKAGED"
+    selection = ({"selection": {"members_kept": len(members), "members_of_release": len(documents),
+                                "tables_left_out": tables_left_out, "decision": selection_decision}} if subset else {})
     frozen = R.freeze(target, spec, state_id=state_id, kind=man["freeze_kind"], documents=members,
                       cluster_of={d: cluster_of[d] for d in members}, binding=keep, groups=keep_groups,
                       previous=man.get("previous_release"), provenance=man.get("provenance"),
                       readings=man.get("readings"), decision=man.get("decision"),
-                      package_derivation={"kind": "MINIMISED" if minimised else "PACKAGED",
+                      package_derivation={"kind": kind, **selection,
                                           "from_release_manifest_sha256": source_manifest_sha,
                                           "source_registry_head": man["registry_head"],
                                           "from_release_id": state_id, "segment_map": segment_map,
                                           "rewritten": len(proof["rewritten"]), "copied": len(proof["copied"]),
                                           "external": external, "cleared_documents": len(members),
                                           "source_documents": len(documents)})
+    if kind != "SUBSET":                    # the release's whole content: its digests, checked here and by the verifier
+        for field in ("membership_sha256", "types_sha256", "corpus_spec"):
+            if frozen[field] != man[field]:
+                raise StoreError(f"package: {kind} must carry the release's {field}; it does not")
     prov = data / "provenance"
     prov.mkdir(parents=True, exist_ok=True)
     for name in ["CSD_RELEASE.json", *man["binding_files"], "CORPUS_SPEC.json", "TYPES.json"]:
@@ -229,13 +245,21 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
             problems.append("CORPUS_SPEC.json is not the specification the release names")
         derivation = man.get("package_derivation") or {}
         source = data / "provenance" / "CSD_RELEASE.json"
-        if derivation.get("kind") not in ("PACKAGED", "MINIMISED"):
-            problems.append(f"{state}: no package_derivation PACKAGED or MINIMISED")
+        if derivation.get("kind") not in ("PACKAGED", "MINIMISED", "SUBSET"):
+            problems.append(f"{state}: no package_derivation PACKAGED, MINIMISED or SUBSET")
         elif not source.exists() or sha256_file(source) != derivation.get("from_release_manifest_sha256"):
             problems.append(f"{state}: provenance/CSD_RELEASE.json is not the release the package derives from")
         else:
+            source_man = json.loads(source.read_text(encoding="utf-8"))
+            if derivation["kind"] == "SUBSET":
+                sel = derivation.get("selection") or {}
+                if not sel.get("decision") or sel.get("members_kept") != man["documents"]:
+                    problems.append(f"{state}: SUBSET without a consistent selection (decision, members kept)")
+            else:
+                problems += [f"{state}: {derivation['kind']} does not carry the release's {f}"
+                             for f in ("membership_sha256", "types_sha256", "corpus_spec") if man.get(f) != source_man.get(f)]
             head = derivation.get("source_registry_head")
-            if head != json.loads(source.read_text(encoding="utf-8"))["registry_head"]:
+            if head != source_man["registry_head"]:
                 problems.append(f"{state}: source_registry_head is not the source release's registry_head")
             epochs = [p.read_bytes().splitlines() for p in sorted((data / "provenance" / "registry").glob("epoch-*.jsonl"))]
             problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head or {})]
