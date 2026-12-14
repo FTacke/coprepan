@@ -270,7 +270,106 @@ def test_a_chain_continues_under_its_previous_specification(tmp_path):
     change = {"from_spec_sha256": spec.sha256(), "reason": "test: metadata layer version 4"}
     out = R.freeze(store, other, state_id="s3", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
                    binding=intake.binding, previous="s2", spec_change=change)
-    assert R.manifest(store, "s3")["provenance"]["spec_change"] == change and out["release_id"] == "s3"
+    recorded = R.manifest(store, "s3")["provenance"]["spec_change"]
+    assert recorded == {**change, "to_spec_sha256": other.sha256()} and out["release_id"] == "s3"
+
+
+def test_layer_metadata_and_csd_layers(tmp_path):
+    """Section 3.5 (text 3.3): layer metadata is accepted, never part of a part's identity, repeated in the manifest and offered
+    by the reader as csd_layers; unknown layer fields and a declared instrument version (not implemented) are refused."""
+    raw = json.loads(json.dumps(SPEC))
+    raw["layers"]["pos"].update({"area": "morphosyntax", "scientific_id": "upos", "role": "annotation",
+                                 "instrument": {"id": "test-tagger"}, "validation": {"status": "VALIDATED", "basis": "test"}})
+    with_meta = S.load(raw)
+    plain = S.load(SPEC)
+    for bad in ({"colour": "red"}, {"instrument": {"id": "x", "version": {"constant": "1"}}}, {"validation": {"basis": "x"}},
+                {"role": ""}):
+        broken = json.loads(json.dumps(SPEC))
+        broken["layers"]["pos"].update(bad)
+        with pytest.raises(S.SpecError):
+            S.load(broken)
+    docs = [doc(1)]
+    a = Store(tmp_path / "a", create=True)
+    b = Store(tmp_path / "b", create=True)
+    bindings = []
+    for store, spec in ((a, plain), (b, with_meta)):
+        store.register_types(TYPES, source="test")
+        intake = Intake(store, spec, intake_id="in")
+        for dvid, tables in docs:
+            intake.add_document(dvid, tables)
+        intake.close()
+        R.freeze(store, spec, state_id="s1", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding)
+        bindings.append(intake.binding)
+    assert bindings[0] == bindings[1]                                # metadata never enters a part id
+    layers = R.manifest(b, "s1")["layers"]
+    assert layers["pos"]["admission_status"] == "PRODUCTION" and layers["pos"]["scientific_id"] == "upos"
+    con = views.connect(b.root, "s1", allow_working_state=True)
+    row = con.execute("SELECT \"table\", admission_status, area, role, instrument_id, validation_status FROM csd_layers "
+                      "WHERE layer = 'pos'").fetchone()
+    assert row == ("tokens", "PRODUCTION", "morphosyntax", "annotation", "test-tagger", "VALIDATED")
+    assert con.execute("SELECT count(*) FROM csd_layers").fetchone()[0] == len(layers)
+    con = views.connect(a.root, "s1", allow_working_state=True)
+    assert con.execute("SELECT area FROM csd_layers WHERE layer = 'pos'").fetchone() == (None,)
+
+
+def test_leaving_out_layers_refuses_every_dependency_route():
+    """Section 3.5 (text 3.3): a release may leave out stand-off layers, never a base layer, and never one a kept part depends
+    on by inputs, on_document_layers, a pins or version meta column, or a cluster/size/meta column lying in it."""
+    spec = S.load(SPEC)
+    reduced = spec.without_layers(["meta"])
+    assert "meta" not in reduced.layers and "meta" not in reduced.table("documents").layers
+    assert reduced.sha256() != spec.sha256()
+    with pytest.raises(S.SpecError):
+        spec.without_layers(["doc"])                                 # a base layer
+    with pytest.raises(S.SpecError):
+        spec.without_layers(["quality"])                             # pos binds on_document_layers quality
+    routes = [
+        {"layers": {"pos": {"inputs": ["meta"]}}},                   # inputs
+        {"layers": {"pos": {"pins": ["nlp_artifact", "section"]}}},  # a pins column lying in meta
+        {"layers": {"pos": {"version": {"meta": "section"}}}},       # a version meta column lying in meta
+        {"meta": ["section"]},                                       # a spec meta column lying in meta
+        {"cluster": ["country_id", "section"]},                      # a cluster column lying in meta
+    ]
+    for change in routes:
+        raw = json.loads(json.dumps(SPEC))
+        for k, v in change.items():
+            if k == "layers":
+                for layer, fields in v.items():
+                    raw["layers"][layer].update(fields)
+            else:
+                raw[k] = v
+        with pytest.raises(S.SpecError):
+            S.load(raw).without_layers(["meta"])
+
+
+def test_json_text_keeps_the_delivered_key_order(tmp_path):
+    """Section 4.2 (text 3.3 correction): stored json text is compact JSON in the delivered key order; the identity uses the
+    canonical form, so both orders give the same part id."""
+    texts, bindings = [], []
+    for name, feats in (("a", {"Number": "Sing", "Gender": "Fem"}), ("b", {"Gender": "Fem", "Number": "Sing"})):
+        dvid, tables = doc(1, words=("casa",))
+        tables["tokens"]["pos"][0]["feats"] = feats
+        store, _spec, intake, *_ = build(tmp_path / name, [(dvid, tables)])
+        con = views.connect(store.root, "s1", allow_working_state=True)
+        texts.append(con.execute("SELECT feats FROM tokens").fetchone()[0])
+        bindings.append(intake.binding)
+    assert texts == ['{"Number":"Sing","Gender":"Fem"}', '{"Gender":"Fem","Number":"Sing"}']
+    assert bindings[0] == bindings[1]
+
+
+def test_epoch_files_are_ordered_by_number(tmp_path):
+    """Section 10 (text 3.3): epoch-<kkkk>.jsonl ordered by the parsed k, never by name; unpadded names accepted."""
+    d = tmp_path / "registry"
+    d.mkdir()
+    for name in ("epoch-0000.jsonl", "epoch-1.jsonl", "epoch-0002.jsonl", "epoch-10.jsonl", *[f"epoch-{k}.jsonl" for k in range(3, 10)]):
+        (d / name).write_text("", encoding="utf-8")
+    ordered, problems = archive.epoch_files(d)
+    assert [int(p.name[6:-6]) for p in ordered] == list(range(11)) and problems == []
+    (d / "epoch-0001.jsonl").write_text("", encoding="utf-8")       # epoch 1 twice
+    (d / "epoch-12.jsonl").write_text("", encoding="utf-8")         # a gap at 11
+    _ordered, problems = archive.epoch_files(d)
+    assert any("twice" in p for p in problems) and any("gap" in p for p in problems)
 
 
 def test_release_frozen_from_a_working_state(tmp_path):
@@ -489,31 +588,39 @@ def test_physically_minimised_package(tmp_path):
     docs = [doc(1), doc(2), doc(3, country="mx")]
     store, spec, *_ = build(tmp_path / "s", docs, groups={"run-1": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})
     out = tmp_path / "pkg"
+    with pytest.raises(StoreError):                              # section 6.5: a working state is never packaged externally
+        archive.package(store, spec, "s1", tmp_path / "w", cleared=[docs[0][0]], external=True, contract_dir=CONTRACT_DIR,
+                        selection_decision="test selection")
+    # a release frozen from the working state; the PROVISIONAL layer "meta" is left out (section 3.5, text 3.3)
+    R.freeze_release(store, spec, from_state="s1", release_id="r1", without_layers=["meta"],
+                     decision={"id": "TEST-1", "by": "test", "at": "2026-12-15"})
+    spec = S.load(json.loads((store.release_dir("r1") / "CORPUS_SPEC.json").read_text(encoding="utf-8")))
     with pytest.raises(StoreError):
-        archive.package(store, spec, "s1", tmp_path / "x", cleared=None, external=True, contract_dir=CONTRACT_DIR)
+        archive.package(store, spec, "r1", tmp_path / "x", cleared=None, external=True, contract_dir=CONTRACT_DIR)
     with pytest.raises(StoreError):                              # a SUBSET needs the decision that chose it
-        archive.package(store, spec, "s1", tmp_path / "z", cleared=[docs[0][0]], external=True, contract_dir=CONTRACT_DIR)
-    result = archive.package(store, spec, "s1", out, cleared=[docs[0][0], docs[2][0]], external=True, contract_dir=CONTRACT_DIR,
+        archive.package(store, spec, "r1", tmp_path / "z", cleared=[docs[0][0]], external=True, contract_dir=CONTRACT_DIR)
+    result = archive.package(store, spec, "r1", out, cleared=[docs[0][0], docs[2][0]], external=True, contract_dir=CONTRACT_DIR,
                              selection_decision="test selection")
     assert result["documents"] == 2 and result["segments_rewritten"] >= 1
     checked = archive.verify_package(out, forbidden=[docs[1][0], "run-1"])
     assert checked["ok"], checked
-    assert checked["store_verification"] == {"s1": "PASS"}                 # the unchanged store verifier on data/
+    assert checked["store_verification"] == {"r1": "PASS"}                 # the unchanged store verifier on data/
     assert not (out / "data" / "COPY_ID").exists() and not (out / "data" / "EVIDENCE.jsonl").exists()   # copy state never payload
     assert archive.verify_package(out, forbidden=[docs[1][0]])["ok"]      # verifying again: the bag was not changed
-    con = views.connect(out / "data", "s1", allow_working_state=True)
+    con = views.connect(out / "data", "r1")
     assert con.execute("SELECT count(DISTINCT document_id) FROM tokens").fetchone()[0] == 2
+    assert "section" not in [r[0] for r in con.execute("DESCRIBE documents").fetchall()]      # the left-out layer
     sql = (out / "data" / "views.sql").read_text(encoding="utf-8")
     assert "${PACKAGE}" in sql and str(tmp_path.as_posix()) not in sql
-    man = R.manifest(Store(out / "data"), "s1")
+    man = R.manifest(Store(out / "data"), "r1")
     derivation = man["package_derivation"]
     assert derivation["selection"] == {"members_kept": 2, "members_of_release": 3, "tables_left_out": ["decisions"],
                                        "decision": "test selection"}
     with pytest.raises(StoreError):                              # a reader asking for the release refuses a SUBSET
-        views.connect(out / "data", "s1", whole_release=True, allow_working_state=True)
+        views.connect(out / "data", "r1", whole_release=True)
     assert derivation["kind"] == "SUBSET" and derivation["from_release_manifest_sha256"] == \
-        json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
-    source = R.manifest(store, "s1")
+        json.loads(json.dumps(R.recorded_manifests(store)))["r1"]
+    source = R.manifest(store, "r1")
     assert derivation["source_registry_head"] == source["registry_head"]
     assert man["provenance"] == source["provenance"] and man["previous_release"] == source["previous_release"]
     # a SUBSET with fewer members and tables states its own membership and bound types (the release's stay in provenance/);
@@ -524,18 +631,25 @@ def test_physically_minimised_package(tmp_path):
     last = json.loads((out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()[-1])   # section 10, rev 3.1
     from coprepan.csd.identity import sha256_file
 
-    assert last["event"] == "RELEASE" and last["release_id"] == "s1"
+    assert last["event"] == "RELEASE" and last["release_id"] == "r1"
     events = [json.loads(x)["event"] for x in (out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()]
     assert "DERIVED_SEGMENT" in events and "COMPACTED_SEGMENT" not in events      # a rewrite down to cleared parts
-    assert last["csd_manifest_sha256"] == sha256_file(out / "data" / "releases" / "s1" / "CSD_RELEASE.json")
+    assert last["csd_manifest_sha256"] == sha256_file(out / "data" / "releases" / "r1" / "CSD_RELEASE.json")
     assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
     assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()
-    whole = archive.package(store, spec, "s1", tmp_path / "whole", cleared=None, external=False, contract_dir=CONTRACT_DIR,
-                            include_corpus_scoped=True)      # the release's whole content: no decision needed
+    crate = json.loads((out / "data" / "ro-crate-metadata.json").read_text(encoding="utf-8"))
+    assert crate["@graph"][1]["csd:freezeKind"] == "release"
+    # an internal package of the working state, whole content: allowed, and its RO-Crate says it is not a release
+    whole_spec = S.load(SPEC)
+    whole = archive.package(store, whole_spec, "s1", tmp_path / "whole", cleared=None, external=False, contract_dir=CONTRACT_DIR,
+                            include_corpus_scoped=True)      # the state's whole content: no decision needed
+    s1 = R.manifest(store, "s1")
     wman = R.manifest(Store(tmp_path / "whole" / "data"), "s1")
     assert wman["package_derivation"]["kind"] in ("PACKAGED", "MINIMISED") and "selection" not in wman["package_derivation"]
-    assert all(wman[f] == source[f] for f in ("membership_sha256", "types_sha256", "corpus_spec"))
+    assert all(wman[f] == s1[f] for f in ("membership_sha256", "types_sha256", "corpus_spec"))
     assert archive.verify_package(tmp_path / "whole")["ok"] and whole["documents"] == 3
+    crate = json.loads((tmp_path / "whole" / "data" / "ro-crate-metadata.json").read_text(encoding="utf-8"))
+    assert "NOT A RELEASE" in crate["@graph"][1]["description"]
     views.connect(tmp_path / "whole" / "data", "s1", whole_release=True, allow_working_state=True)
     other = S.load({**SPEC, "name": "another/1"})
     with pytest.raises(StoreError):                              # a package is refused for another specification

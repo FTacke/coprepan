@@ -10,7 +10,7 @@ Version 2 replaces version 1 (same file, earlier commit). It adds:
 - the full-stock state `full-1` and its reference values;
 - the layer-revision states;
 - the packages of `full-1`;
-- the contract text 3.2 and the reader rules of 3.3 §6.5.
+- the contract text 3.3 (vendored on 2026-12-15) and its reader rules.
 
 Section 6 lists what is still to come.
 
@@ -20,8 +20,8 @@ Section 6 lists what is still to come.
 
 | Question | Answer |
 |---|---|
-| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.2, vector set 3** (CO.RA.PAN commit `e3dc2e8d8`; bundle sha256 `759889629923eab09263f0243d952bdddc14869867f1170a866df23393f7a86e`). CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
-| Text 3.3 §6.5 | Working states and releases, agreed with CO.RA.PAN. It is implemented here (§3.1) but **not yet vendored**: the text is not yet pushed. |
+| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `b84685d25`, with the §4.2 json-text correction; bundle sha256 `af7b52a94e7b733aac2518a65540e0ce995f9f7de60eec1696aa1414f699a02c`). Vendored on 2026-12-15, replacing 3.2 (`e3dc2e8d8`). CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
+| States and 3.3 | The states named here were frozen before 3.3 was vendored. Their manifests lack `layers.<l>.admission_status` and `table`; read `status` and the tables' layer lists instead. Our `csd_layers` does this. |
 | Branch | `arch/crosscorpus-dataset`, latest pushed commit. |
 | Catalogue form | §6.2: `segments/<sha>.json` (header, hoisted binds) plus `segments/<sha>.parts.parquet`. |
 | Stores | Qualification stores in a session scratch area on this machine. They are **not durable** and not a shared location. The paths are in the message that announces this handover. Treat them as read-only; copy a state if you need it to persist. |
@@ -67,6 +67,13 @@ Layer statuses are labels of this working specification, taken from the reposito
   - A `release` must carry `readings.release_decision {id, by, at}`.
 
   Every state above is a working state, so your reader must opt in. Our readers do: `connect(..., allow_working_state=True)`.
+- **Text 3.3, further rules:**
+  - SEGMENTS may list a segment once per bound layer version: deduplicate by segment id, and do not read again for
+    PARTIAL rows a segment already read whole.
+  - Epoch files: `epoch-<kkkk>.jsonl`, ordered by the parsed `k`; unpadded names are accepted.
+  - The layer metadata of §3.5 is offered as `csd_layers`. Our columns: `layer`, `table`, `admission_status`,
+    `versions_json`, `area`, `scientific_id`, `role`, `instrument_id`, `validation_status`, `validation_basis`.
+  - A working-state chain continues under its previous specification unless a `spec_change` is declared.
 - **Packages (§10, text 3.2):**
   - `data/` is a full store with exactly one state.
   - `package_derivation.kind` is `PACKAGED`, `MINIMISED` or `SUBSET`.
@@ -158,4 +165,4 @@ The 66 outlet lines of the bundle are equal too; `full-1` has 72. Source: `full-
 - The replay chain: incremental states at ledger lines 38000 … 42996, built with staging. It is running now; its states
   and per-intake costs follow in a message.
 - Lifecycle states on a copy of the replay store: compaction, retirement, withdrawal.
-- The vendored text 3.3, once CO.RA.PAN pushes it.
+- Text 3.3 is vendored (2026-12-15). States frozen from then on carry the 3.3 layer fields.

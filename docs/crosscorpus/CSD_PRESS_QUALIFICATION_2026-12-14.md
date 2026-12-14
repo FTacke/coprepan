@@ -16,7 +16,7 @@
 | Ledger | the processing ledger cut to 42,996 lines, sha256 `9a2d52d1…` (pinned copy; the live ledger is not read) |
 | Sources | the write-once native layer objects and registers of the workspace (read-only) |
 | Analysis export for equivalence | bundle `coprepan-0000.9` of 2026-12-10, 3,895 documents (manifest sha256 `ddac2d7e…0145`) |
-| Contract | `crosscorpus-scientific-dataset/v1`, draft text 3.2 (CO.RA.PAN `e3dc2e8d8`), vector set 3; §6.5 of text 3.3 implemented but not yet vendored |
+| Contract | `crosscorpus-scientific-dataset/v1`, draft text 3.3 (CO.RA.PAN `b84685d25`, with the §4.2 json-text correction), vector set 3. Text 3.3 was vendored during this qualification. States built before then carry manifests without the 3.3 layer fields (`admission_status`, `table`); the reader handles both |
 | Python | 3.12.10; duckdb 2.0.1, pyarrow 26.0.1 (hash-checked offline install, `config/stack/csd-requirements.txt`) |
 | R | 4.6.0; duckdb 2.0.0, DBI, jsonlite |
 | Machine | 63 GB RAM, shared with heavy jobs of other sessions. Timings are therefore upper bounds, not clean benchmarks |

@@ -88,7 +88,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     if previous is not None and package_derivation is None:
         check_continuation(store, previous, spec, spec_change)
     if spec_change is not None:
-        provenance = {**(provenance or {}), "spec_change": dict(spec_change)}
+        provenance = {**(provenance or {}), "spec_change": {**dict(spec_change), "to_spec_sha256": spec.sha256()}}
     if len(set(documents)) != len(documents):
         raise FreezeRefused("a document is listed twice")
     groups = {t: list(v) for t, v in (groups or {}).items()}
@@ -214,7 +214,10 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
                        "anchor": list(tables[t].anchor) if tables[t].anchor else ["document_id", "row_ix"],
                        "group_column": tables[t].group_column, "columns": tables[t].columns(),
                        "layers": {l: tables[t].layer_columns(l) for l in tables[t].layers}} for t in bound_tables},
-        "layers": {l: {"versions": sorted(v), "status": spec.layers[l].status, "pins": list(spec.layers[l].pins),
+        # section 3.5 (text 3.3): admission_status (= binds.status, not a validation verdict) and the layer metadata
+        "layers": {l: {"versions": sorted(v), "status": spec.layers[l].status, "admission_status": spec.layers[l].status,
+                       **{k: spec.layers[l].metadata[k] for k in sorted(spec.layers[l].metadata)},
+                       "table": next(t.name for t in spec.tables if l in t.layers), "pins": list(spec.layers[l].pins),
                        "on_document_layers": list(spec.layers[l].on_document_layers), "inputs": list(spec.layers[l].inputs),
                        "scope": spec.layers[l].scope} for l, v in sorted(layer_versions.items())},
         "binding_files": files, "provenance": dict(provenance or {}), "readings": dict(readings or {}),
@@ -234,14 +237,31 @@ def manifest(store: Store, state_id: str) -> dict[str, Any]:
 
 
 def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_id: str, decision: Mapping[str, Any],
-                   members: Sequence[str] | None = None, readings: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                   members: Sequence[str] | None = None, readings: Mapping[str, Any] | None = None,
+                   without_layers: Sequence[str] = ()) -> dict[str, Any]:
     """Section 6.5 (text revision 3.3): a release frozen FROM a working state. It binds only parts the working state binds,
     for the members the decision names (default: all of them, in the state's order); it reads no source and adds no part --
     the store's catalogue is the same before and after, or the freeze fails. ``previous_release`` and
-    ``provenance.from_state`` name the working state; ``readings.release_decision`` is ``decision`` ({id, by, at})."""
+    ``provenance.from_state`` name the working state; ``readings.release_decision`` is ``decision`` ({id, by, at}).
+    ``without_layers`` (section 3.5): stand-off layers the release leaves out (``CorpusSpec.without_layers`` refuses one a kept
+    part depends on); the release's specification then differs from the state's, a declared ``spec_change``."""
     source = manifest(store, from_state)
     if source.get("freeze_kind") != "working_state":
         raise FreezeRefused(f"{from_state}: a release is frozen from a working state, not from a {source.get('freeze_kind')}")
+    if spec.sha256() != source["corpus_spec"]["sha256"]:
+        raise FreezeRefused(f"{from_state}: pass the specification the working state was frozen under")
+    spec_change = None
+    drop: set[str] = set()
+    if without_layers:
+        from .spec import SpecError
+
+        try:
+            reduced = spec.without_layers(without_layers)
+        except SpecError as error:
+            raise FreezeRefused(str(error)) from None
+        drop = set(without_layers)
+        spec_change = {"from_spec_sha256": spec.sha256(), "reason": f"the release leaves out layer(s) {', '.join(sorted(drop))}"}
+        spec = reduced
     documents, cluster_of, binding, groups = binding_of(store, from_state)
     if members is None:
         members = list(documents)
@@ -251,14 +271,16 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
     chosen = set(members)
     order = [d for d in documents if d in chosen]                       # the working state's reading order
     kinds = {t.name: t.kind for t in spec.tables}
-    keep = {k: pid for k, pid in binding.items() if kinds.get(k[0]) == "corpus_scoped" or k[2] in chosen}
+    keep = {k: pid for k, pid in binding.items()
+            if k[1] not in drop and (kinds.get(k[0]) == "corpus_scoped" or k[2] in chosen)}
     store.refresh()
     before = (frozenset(store.segments()), store.sizes().get("segment_files"))
     frozen = freeze(store, spec, state_id=release_id, kind="release", documents=order,
                     cluster_of={d: cluster_of[d] for d in order}, binding=keep, groups=groups, previous=from_state,
                     provenance={"kind": "csd-continuous-freeze/v1", "from_state": from_state,
                                 "from_state_manifest_sha256": sha256_file(store.release_dir(from_state) / "CSD_RELEASE.json")},
-                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision)})
+                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision)},
+                    spec_change=spec_change)
     store.refresh()
     if (frozenset(store.segments()), store.sizes().get("segment_files")) != before:
         raise FreezeRefused(f"{release_id}: the freeze changed the store's segments (section 6.5 forbids it)")

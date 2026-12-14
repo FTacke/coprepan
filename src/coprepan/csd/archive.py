@@ -48,6 +48,23 @@ def _write_text(path: Path, text: str) -> None:
         handle.write(text)
 
 
+def epoch_files(directory: Path) -> tuple[list[Path], list[str]]:
+    """Section 10 (text 3.3): ``epoch-<kkkk>.jsonl``, ordered by the parsed ``k``, never by name; the unpadded names of packages
+    built before 3.3 are accepted. Returns the files in epoch order and the problems (a gap, a duplicate, an unreadable name)."""
+    by_k: dict[int, list[Path]] = {}
+    problems = []
+    for p in directory.glob("epoch-*.jsonl") if directory.is_dir() else ():
+        k = p.name[len("epoch-"):-len(".jsonl")]
+        if not k.isdigit():
+            problems.append(f"{p.name}: not an epoch number")
+            continue
+        by_k.setdefault(int(k), []).append(p)
+    problems += [f"epoch {k} given twice ({', '.join(sorted(x.name for x in v))})" for k, v in sorted(by_k.items()) if len(v) > 1]
+    if by_k and sorted(by_k) != list(range(max(by_k) + 1)):
+        problems.append(f"epochs are not 0..{max(by_k)} without a gap")
+    return [v[0] for _k, v in sorted(by_k.items())], problems
+
+
 def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared: Iterable[str] | None, external: bool,
             contract_dir: Path, include_corpus_scoped: bool = False, title: str | None = None,
             selection_decision: str | None = None) -> dict[str, Any]:
@@ -66,6 +83,9 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
     if problems:
         raise StoreError("package refused: " + "; ".join(problems[:5]))
     man = R.manifest(store, state_id)
+    if external and man["freeze_kind"] != "release":
+        # section 6.5 (text 3.3): a working state is never handed to a consumer; only an internal package of it is allowed
+        raise StoreError(f"{state_id} is a {man['freeze_kind']}, not a release: no external package")
     source_manifest_sha = sha256_file(store.release_dir(state_id) / "CSD_RELEASE.json")
     documents, cluster_of, binding, groups = R.binding_of(store, state_id)
     allowed = set(documents) if cleared is None else set(cleared) & set(documents)
@@ -175,7 +195,11 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         {"@id": "./", "@type": "Dataset", "name": title or f"{spec.corpus} scientific dataset state {state_id}",
          "identifier": state_id, "datePublished": utc_now()[:10],
          "description": f"{frozen['freeze_kind']} of {spec.corpus}: {len(members)} documents, crosscorpus-scientific-dataset/v1 "
-                        f"revision {frozen['contract_revision']}. Not a release unless freeze_kind is release.",
+                        f"revision {frozen['contract_revision']}. " + (
+                            "A release (readings.release_decision)." if frozen["freeze_kind"] == "release" else
+                            "NOT A RELEASE: an internal qualification package of a working state (section 6.5); it must not be "
+                            "cited, packaged or handed to a consumer as a release."),
+         "csd:freezeKind": frozen["freeze_kind"],
          "conformsTo": {"@id": "crosscorpus-scientific-dataset/v1"},
          "hasPart": [{"@id": p.relative_to(data).as_posix()} for p in files]},
         *[{"@id": p.relative_to(data).as_posix(), "@type": "File", "contentSize": str(p.stat().st_size),
@@ -262,7 +286,9 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
             head = derivation.get("source_registry_head")
             if head != source_man["registry_head"]:
                 problems.append(f"{state}: source_registry_head is not the source release's registry_head")
-            epochs = [p.read_bytes().splitlines() for p in sorted((data / "provenance" / "registry").glob("epoch-*.jsonl"))]
+            ordered, bad_names = epoch_files(data / "provenance" / "registry")
+            problems += [f"source registry prefix: {p}" for p in bad_names]
+            epochs = [p.read_bytes().splitlines() for p in ordered]
             problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head or {})]
     bad = set(forbidden)
     found = 0

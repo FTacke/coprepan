@@ -80,6 +80,13 @@ class LayerSpec:
     on_document_layers: tuple[str, ...] = ()
     inputs: tuple[str, ...] = ()
     scope: str = "document"
+    metadata: Mapping[str, Any] = field(default_factory=dict)   # section 3.5 (text 3.3): never part of a part's identity
+
+
+# section 3.5 (text 3.3): layer metadata a specification MAY give; ``instrument.version`` would enter binds (section 3.3) and is
+# not implemented here, so a declared instrument version is refused rather than left out of the identity
+LAYER_KEYS = ("version", "status", "pins", "on_document_layers", "inputs", "scope")
+METADATA_KEYS = ("area", "scientific_id", "role", "instrument", "validation")
 
 
 @dataclass(frozen=True)
@@ -110,6 +117,46 @@ class CorpusSpec:
     def to_json(self) -> dict[str, Any]:
         return json.loads(canonical(self.raw))
 
+    def without_layers(self, names: Sequence[str]) -> "CorpusSpec":
+        """Section 3.5 (text 3.3): the specification of a release that leaves out stand-off layers of its working state. Refused
+        when a left-out layer is a base layer, or when anything kept depends on it by a route of the specification:
+        ``inputs``; ``on_document_layers``; a ``pins`` column or a ``version`` meta column lying in it; a cluster, size or meta
+        column lying in it. Only CO.PRE.PAN's explicit form (base columns listed) is handled."""
+        drop = sorted(set(names))
+        if not drop:
+            raise SpecError("no layer to leave out")
+        owner = {l: t for t in self.tables for l in t.layers}
+        problems = []
+        for name in drop:
+            if name not in self.layers or name not in owner:
+                problems.append(f"{name}: no layer of this specification")
+            elif owner[name].base == name:
+                problems.append(f"{name}: a base layer is never left out")
+        if problems:
+            raise SpecError("; ".join(problems))
+        lying = {c: l for l in drop for c in owner[l].layers[l] if owner[l].name == self.documents_table}
+        kept = [l for l in self.layers if l not in drop and l in owner]
+        for l in kept:
+            spec = self.layers[l]
+            problems += [f"{l} takes input from {x}" for x in spec.inputs if x in drop]
+            problems += [f"{l} binds on documents layer {x}" for x in spec.on_document_layers if x in drop]
+            problems += [f"{l} pins column {c}, which lies in {lying[c]}" for c in spec.pins if c in lying]
+            meta = spec.version.get("meta")
+            if meta in lying:
+                problems.append(f"{l} takes its version from column {meta}, which lies in {lying[meta]}")
+        for what, cols in (("cluster", self.cluster), ("size", (self.size,) if self.size else ()), ("meta", self.meta)):
+            problems += [f"{what} column {c} lies in {lying[c]}" for c in cols if c in lying]
+        if problems:
+            raise SpecError("a kept part depends on a left-out layer: " + "; ".join(problems))
+        raw = json.loads(canonical(self.raw))
+        for t in raw["tables"]:
+            if t["base"] not in (t.get("layers") or {}):
+                raise SpecError(f"{t['name']}: leaving out layers needs the explicit form (base columns listed)")
+            t["layers"] = {k: v for k, v in t["layers"].items() if k not in drop}
+        raw["layers"] = {k: v for k, v in raw["layers"].items() if k not in drop}
+        raw["name"] = f"{raw['name']}+without={','.join(drop)}"
+        return load(raw)
+
 
 def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None = None) -> CorpusSpec:
     """Validate and load a spec; anything unknown or inconsistent is refused.
@@ -134,8 +181,25 @@ def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None 
             scope = spec.get("scope", "document")
             if scope not in SCOPES:
                 raise SpecError(f"{name}: scope {scope!r}")
+            unknown = set(spec) - set(LAYER_KEYS) - set(METADATA_KEYS)
+            if unknown:
+                raise SpecError(f"{name}: unknown layer field(s) {sorted(unknown)}")
+            metadata = {k: spec[k] for k in METADATA_KEYS if k in spec}
+            instrument = metadata.get("instrument")
+            if instrument is not None:
+                if not isinstance(instrument, Mapping) or not str(instrument.get("id") or "").strip() or set(instrument) - {"id", "version"}:
+                    raise SpecError(f"{name}: instrument is {{id, version?}}")
+                if "version" in instrument:
+                    raise SpecError(f"{name}: a declared instrument version (binds.instrument, section 3.3) is not implemented here")
+            validation = metadata.get("validation")
+            if validation is not None and (not isinstance(validation, Mapping) or set(validation) - {"status", "basis"}
+                                           or not str(validation.get("status") or "").strip()):
+                raise SpecError(f"{name}: validation is {{status, basis}}")
+            for k in ("area", "scientific_id", "role"):
+                if k in metadata and not (isinstance(metadata[k], str) and metadata[k].strip()):
+                    raise SpecError(f"{name}: {k} is a non-empty string")
             layers[name] = LayerSpec(name, dict(version), spec["status"], tuple(spec.get("pins", ())),
-                                     tuple(spec.get("on_document_layers", ())), tuple(spec.get("inputs", ())), scope)
+                                     tuple(spec.get("on_document_layers", ())), tuple(spec.get("inputs", ())), scope, metadata)
         tables = []
         seen_layers: dict[str, str] = {}
         for t in raw["tables"]:

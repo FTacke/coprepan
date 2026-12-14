@@ -2,16 +2,30 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.2 (CO.RA.PAN commit `e3dc2e8d8`), vector set 3.
-  Revision 3.2 makes a package's `data/` a full single-release store, names a package's materialised segments
-  `DERIVED_SEGMENT`, keeps copy state (`COPY_ID`, `EVIDENCE.jsonl`) out of every payload, and distinguishes package kinds:
-  `PACKAGED` and `MINIMISED` carry the release's whole content and digests; `SUBSET` is a selection (fewer members or
-  tables) with its own digests, a recorded selection decision, and never accepted as the release. This implementation
-  follows all of it. Its canonical home is CO.RA.PAN;
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `b84685d25`, which includes the §4.2 json-text correction), vector set 3.
+  - **Revision 3.2 (packages):**
+    - a package's `data/` is a full single-release store;
+    - a package's materialised segments are named `DERIVED_SEGMENT`;
+    - copy state (`COPY_ID`, `EVIDENCE.jsonl`) stays out of every payload;
+    - `PACKAGED` and `MINIMISED` carry the release's whole content and digests;
+    - `SUBSET` is a selection (fewer members or tables) with its own digests and a recorded selection decision, and is
+      never accepted as the release.
+  - **Revision 3.3:**
+    - §6.5 working states and releases, including specification continuity (`spec_change`);
+    - §3.3 admission status;
+    - §3.5 layer metadata, `csd_layers`, and leaving out stand-off layers by four refusal routes;
+    - §7 deduplication of segments by id;
+    - §10 `epoch-<kkkk>.jsonl`, read in epoch order;
+    - §4.2 (correction): stored json text is compact JSON in the delivered key order. Ours does exactly this
+      (`types.py`, no key sorting); identities use the canonical form. Readers compare json values parsed, never as text.
+  - **What is not implemented:** a declared instrument version (`binds.instrument`, §3.3). This corpus declares none, and a
+    specification that declares one is refused. Everything else is followed. Its canonical home is CO.RA.PAN;
   the vendored copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md)
   and is pinned in `config/crosscorpus/contract_pins.json`.
 - **Adoption:** none. Neither repository has adopted the contract. Adoption needs an operator decision.
-- **Production:** nothing runs in production. No release exists; the code freezes `working_state` only.
+- **Production:** nothing runs in production. No release exists on real data: every real state is a `working_state`.
+  `release.freeze_release` freezes a release from a working state under a recorded decision. It is exercised only on
+  synthetic test data.
 
 ## 1. What it is
 

@@ -10,7 +10,8 @@ Per table ``T`` of the state:
 * ``T_for_documents(doc_ids VARCHAR[])`` -- section 9 (revision 3): exactly the rows of ``T`` for the listed documents, with the
                           same columns, in the release's reading order; the document filter is applied inside every layer's
                           subselect, before the anchor join (document-first reading);
-* ``csd_segments``, ``csd_parts``, ``csd_documents`` (and ``csd_groups``) -- the binding.
+* ``csd_segments``, ``csd_parts``, ``csd_documents`` (and ``csd_groups``) -- the binding;
+* ``csd_layers`` -- section 3.5 (text 3.3): per bound layer its table, admission status, versions and metadata.
 
 Before anything is read, :func:`release.check_release` must pass (fail closed). Nothing is materialised. An ``ALL`` segment is
 read whole; a ``PARTIAL`` segment only for its listed parts. A segment that has been retired is read from its parts' current
@@ -41,6 +42,26 @@ def _lit(value: str) -> str:
 
 class WithdrawnParts(StoreError):
     """A frozen release binds parts of withdrawn documents and no reduced reading was declared (section 6.3)."""
+
+
+def layers_sql(man: Mapping[str, Any]) -> str:
+    """Section 3.5 (text 3.3): ``csd_layers``, one row per bound layer, readable without knowing the corpus: table, admission
+    status, versions, and the layer metadata (area, scientific id, role, instrument, validation). A manifest written before
+    3.3 has no metadata; its rows carry NULL there."""
+    owner = {l: t for t, info in man["tables"].items() for l in info["layers"]}
+    rows = []
+    for layer, info in sorted(man["layers"].items()):
+        instrument = info.get("instrument") or {}
+        validation = info.get("validation") or {}
+        values = [layer, info.get("table") or owner.get(layer), info.get("admission_status") or info.get("status"),
+                  json.dumps(info.get("versions") or [], ensure_ascii=False), info.get("area"), info.get("scientific_id"),
+                  info.get("role"), instrument.get("id"), validation.get("status"), validation.get("basis")]
+        rows.append("(" + ", ".join("NULL::VARCHAR" if v is None else _lit(str(v)) for v in values) + ")")
+    cols = 'layer, "table", admission_status, versions_json, area, scientific_id, role, instrument_id, validation_status, validation_basis'
+    if not rows:
+        return (f"CREATE OR REPLACE TABLE csd_layers AS SELECT * FROM (SELECT " +
+                ", ".join(f"NULL::VARCHAR AS {c.strip()}" for c in cols.split(",")) + ") WHERE false")
+    return f"CREATE OR REPLACE TABLE csd_layers AS SELECT * FROM (VALUES {', '.join(rows)}) v({cols})"
 
 
 def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None, reduced_reading: bool = False,
@@ -74,6 +95,7 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
            for n in ("SEGMENTS", "PARTS", "DOCUMENTS")]
     if (d / "GROUPS.parquet").exists():
         sql.append(f"CREATE OR REPLACE TABLE csd_groups AS SELECT * FROM read_parquet({path(d / 'GROUPS.parquet')})")
+    sql.append(layers_sql(man))
     files: dict[tuple[str, str], dict[str, list[str]]] = {}
     relocated: list[tuple[str, str, str]] = []
     partial: dict[str, set[str]] | None = None
@@ -97,6 +119,8 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                 if current not in entry["RELOCATED"]:
                     entry["RELOCATED"].append(current)
     missing = sorted(set(missing))          # a segment with several (version, status) groups has several SEGMENTS rows
+    for entry in files.values():            # section 7 (text 3.3): a segment read whole is not read again for PARTIAL rows
+        entry["PARTIAL"] = [x for x in entry["PARTIAL"] if x not in entry["ALL"]]
     if missing and not reduced_reading:
         decision = withdrawn_docs[missing[0][2]]
         raise WithdrawnParts(f"{state_id}: {len(missing)} bound part(s) of {len({m[2] for m in missing})} withdrawn document(s) "

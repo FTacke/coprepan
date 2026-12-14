@@ -1,6 +1,18 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Status: DRAFT (revision 3.2) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+**Status: DRAFT (revision 3.3) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+
+Revision 3.3 (text only; vector set 3 unchanged):
+- §3.3 / §3.5: a layer's scientific identity, instrument, payload version, admission status and validation status are kept
+  apart;
+- an optional declared instrument version enters `binds`;
+- releases may leave out stand-off layers;
+- §6.5 working states and releases. This covers the continuous CSD build
+(CSD Phase II addendum): a release is frozen from a working state under a recorded decision, the freeze reads no source and adds
+no part, and readers refuse working states unless they opt in. Agreed in principle with CO.PRE.PAN.
+- §4.2 (correction, 2026-12-15): a `json` column holds compact JSON text with the delivery's key order, not canonical text.
+  Byte equivalence (§9.1) needs that order; identities are canonical. Readers compare `json` values parsed, never as text.
+  Found by the Studies reader: the same part id holds `{"MID":65,"LOW":28}` in one store and `{"LOW":28,"MID":65}` in another.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -77,7 +89,7 @@ contract and unaffected by it.
 |---|---|
 | document | the unit of membership. In this contract, `document_id` always names this unit, whatever a corpus calls it. CO.RA.PAN: the recording (`document_id`). CO.PRE.PAN: `document_version_id`; the press `document_id` (the work) and `editorial_id` are ordinary columns. A corpus adapter maps its unit to `document_id` and states the mapping in its corpus specification |
 | table | a consumer table (e.g. `tokens`), `release_wide` (one source file) or `per_document` (one source file per document) |
-| layer | a named column group of a table with one producer, one version and one validation status. Each table has one **base** layer; the others are **stand-off** layers |
+| layer | a named column group of a table with one producer, one version and one admission status (§3.3). Each table has one **base** layer; the others are **stand-off** layers. The layer key is a technical name; it is part of the content digest (§3.2) and is therefore never renamed under a frozen part. A layer's scientific identity, instrument and validation status are metadata (§3.5) |
 | anchor | how a stand-off row finds its base row: `(document_id, row_ix)` (ordinal in the document's base part) or a natural key (e.g. `token_id`) |
 | part | the rows of one layer of one table for one document |
 | segment | an immutable Parquet file holding many parts of ONE (table, layer) |
@@ -115,6 +127,43 @@ A part's identity therefore states its content, the version and status of its la
 export id, NLP artefact id), the document-level readings it was computed on, and the base part it anchors on. The same content
 computed on another reading is another part.
 
+(Text revision 3.3.) `status` in `binds` is the layer's **admission status** in the dataset: `PROVISIONAL` (a working state
+only, §6.5) or an admitted value. It is not a scientific validation verdict. A validation or release decision about an
+unchanged layer MUST NOT change its parts; it is recorded as layer metadata (§3.5). Values already bound (e.g.
+`ACCEPTED_WITH_LIMITATION`) stay as they are in their part ids. A limitation they encoded belongs, from the next
+specification revision on, in `validation` (§3.5).
+
+When a corpus declares a layer's **instrument version** (§3.5), `binds` also carries `"instrument": "<instrument id>@<version>"`,
+so that a new instrument invalidates exactly that layer's parts. Without that declaration, `binds` has no `instrument` key, and
+earlier part ids are unchanged. Vector set 3 declares none.
+
+### 3.5 Layer metadata: scientific identity, instrument, validation (text revision 3.3)
+
+A corpus specification MAY give each layer, besides `version`, `status`, `pins`, `inputs`, `on_document_layers` and `scope`:
+
+| Field | Meaning | In a part's identity? |
+|---|---|---|
+| `area` | the corpus's scientific architecture area (a corpus-defined vocabulary) | no |
+| `scientific_id` | the canonical scientific identity of the layer; several technical layers MAY share one (e.g. the parts of one annotation spread over tables) | no |
+| `role` | what the layer is, e.g. `annotation`, `population_definition`, `structure`, `source_payload`, `release_reading` | no |
+| `instrument` | `{"id", "version"?}`: the instrument producing the layer; `version` as `{"constant"}` or `{"meta": <documents column>}` | `version` only, as `binds.instrument` |
+| `validation` | `{"status", "basis"}`: the scientific validation / release status and the decision or evidence it rests on | no |
+
+The release manifest repeats this metadata per layer (`layers.<layer>`, with `admission_status` and, for a declared instrument
+version, the `versions` seen). A reader MUST offer it in a way that does not require knowing the corpus, e.g. a
+`csd_layers` relation. The contract fixes no area vocabulary and no annotation subject. A corpus that declares no metadata
+conforms.
+
+A release MAY leave out stand-off layers of its working state. Such a layer MUST NOT be a base layer. Nothing the release
+keeps may depend on it by any route of the specification:
+- `inputs`;
+- `on_document_layers`;
+- a `pins` column or a `version` / `instrument` meta column that lies in it;
+- a cluster, size or meta column that lies in it.
+
+The release's corpus specification then does not hold it, and the release does not bind its parts. This is how a layer that is not admitted (e.g. a research-specific annotation) never
+becomes a precondition of a release.
+
 ### 3.4 Segment id
 
 The SHA-256 of the segment file's bytes. The file is stored as `objects/<first two hex>/<sha256>.parquet` and is never
@@ -125,7 +174,13 @@ rewritten, renamed or deleted by an intake.
 1. Every row of a table MUST carry the same key set. An absent key and a `null` value are not distinguishable after storage,
    so the intake MUST refuse mixed key sets.
 2. Every (table, column) has exactly ONE registered logical type: `bool`, `int` (int64), `float` (float64), `str`, `list_str`,
-   `json`. A `json` column is stored as its canonical JSON text; its Parquet field metadata says `csd_type=json`.
+   `json`. A `json` column is stored as compact JSON text (separators `,` and `:`, UTF-8 unescaped) of the value as
+   delivered; its Parquet field metadata says `csd_type=json`. Object key order is the delivery's: byte equivalence (§9.1)
+   of a table under an ordered serialisation profile needs it. Key order is no part of any identity (§3.1: digests use
+   `canonical`), so two stores, or two builds from deliveries that order keys differently, MAY hold different text under
+   the same part id; within one store a reused part keeps the text it was first written with. Readers and comparisons MUST
+   compare `json` values parsed (or in `canonical` form), never as text. A producer SHOULD deliver `json` values key-sorted;
+   its stored text is then canonical.
 3. A source MAY deliver a `TYPES.json`. It is registered like a survey result, and conflicts are refused; the survey is then
    skipped for the tables it covers.
 4. A value that does not fit its registered type MUST be refused. Changing a registered type is an explicit schema evolution:
@@ -250,6 +305,44 @@ Three different things that MUST NOT be confused:
 - Vectors: `registry_head` in `VECTORS.json`. An implementation that never rotates has epoch 0 only and MUST refuse any other
   epoch.
 
+### 6.5 Working states and releases (text revision 3.3)
+
+A store holds bindings of two kinds, recorded in `CSD_RELEASE.json` as `freeze_kind`:
+
+- **`working_state`**: the binding of what production has delivered so far, carried forward intake by intake (in effect a
+  delta over the previous working state; §12.2 describes the source form). A working state is **not a release**. It MUST NOT
+  be cited as a release, packaged as a release, or handed to a consumer as a release. An internal qualification package of a
+  working state is allowed: it keeps `freeze_kind = working_state`, and its RO-Crate states that it is not a release.
+- **`release`**: a binding frozen under a recorded release decision. The decision is in `readings.release_decision` as
+  `{id, by, at}`, and an implementation MUST refuse to freeze a release without it. A release binds **exactly its members**:
+  no part of a non-member, no part of a withdrawn document (§6.3).
+
+A working-state chain continues under the corpus specification of the state it continues. A continuation under another
+specification MUST be refused unless the change is declared: `spec_change = {from_spec_sha256: <the previous state's
+corpus_spec.sha256>, reason}`, recorded in the new state's readings or provenance. A new layer version or new layer metadata
+is such a change. The check runs before any part is written.
+
+"Qualified" is **not** a third kind. It is evidence keyed on a part's content digest (fixity, equivalence; §9.2), held per copy.
+
+A release frozen **from a working state**:
+- MUST name that state as `previous_release`, and as `from_state` in its source provenance, so the binding is traceable;
+- MUST bind only parts the working state binds, for the members the decision names;
+- MUST NOT read any source or add any part. The freeze writes only the release directory and its `RELEASE` event (§7), and an
+  implementation MUST refuse a freeze that would do more (e.g. if the store's catalogue changes during the freeze).
+
+Release-wide content of the working state describes the corpus at that cut: decisions, exclusions, outlets, and the
+corpus-scoped tables of the revision-4 proposal (§14, point 6). A release frozen from the state carries that content as it is.
+Readers MUST NOT expect it to be filtered to the members. `readings.release_decision` is the binding record of the decision;
+a top-level copy of its id is allowed for convenience.
+
+Release-wide values (policy, registry and review states, gate summaries, the decision) are readings of the release (§7). They
+are never columns of per-document parts and never part of a content digest (§3.2), so a change of one of them does not change
+an unchanged document's parts.
+
+A reader MUST refuse a binding whose `freeze_kind` is not `release` unless the caller opts in explicitly (e.g.
+`allow_working_state`). An unknown `freeze_kind` is refused. A release frozen directly from a source (no working state), as
+before revision 3.3, stays valid.
+
 ## 7. Release
 
 `releases/<release_id>/`:
@@ -259,7 +352,8 @@ Three different things that MUST NOT be confused:
   schema constant, the source content SHA-256 of release-wide tables), per layer (versions, status, inputs, scope), the
   binding files with their SHA-256, segment and intake statistics, and timings.
 - `SEGMENTS.parquet`: `table, layer, segment, mode (ALL|PARTIAL), parts, rows, layer_version, status`. `ALL`: the release binds
-  every part of the segment.
+  every part of the segment. A segment MAY appear in several rows (one per bound layer version). Readers deduplicate by
+  segment id before reading files (text 3.3).
 - `PARTS.parquet`: `table, layer, segment, document_id, part_id`. Listed only for `PARTIAL` segments.
 - `DOCUMENTS.parquet`: `document_id, doc_order, cluster`. Membership and the source order.
 
@@ -374,8 +468,10 @@ verifier (§9.2) and store reader therefore run on it:
     package as the release;
 - provenance:
   - the release's own `CSD_RELEASE.json` and binding files under `data/provenance/`;
-  - the source store's registry prefix up to `source_registry_head` in `data/provenance/registry/epoch-<k>.jsonl`, one file
-    per epoch up to the head's, verified against that head when the package is built. A pre-revision-3 release carries the
+  - the source store's registry prefix up to `source_registry_head` in `data/provenance/registry/epoch-<kkkk>.jsonl` (`k`
+    zero-padded to 4 digits, e.g. `epoch-0000.jsonl`; text 3.3), one file per epoch up to the head's, verified against that
+    head when the package is built. Readers order the files by the parsed `k`, never by name, and also accept the unpadded
+    names of packages built before 3.3. A pre-revision-3 release carries the
     whole chain at packaging time;
 - beside the store files: `data/views.sql` (root placeholder `${PACKAGE}` = the `data/` directory), `data/CORPUS_SPEC.json`
   (a copy of the release's), `data/contract/CONTRACT.md` and `data/contract/VECTORS.json`;
