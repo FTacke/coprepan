@@ -89,6 +89,7 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                 relocated.append((s["table"], s["layer"], p["part_id"]))
                 if current not in entry["RELOCATED"]:
                     entry["RELOCATED"].append(current)
+    missing = sorted(set(missing))          # a segment with several (version, status) groups has several SEGMENTS rows
     if missing and not reduced_reading:
         decision = withdrawn_docs[missing[0][2]]
         raise WithdrawnParts(f"{state_id}: {len(missing)} bound part(s) of {len({m[2] for m in missing})} withdrawn document(s) "

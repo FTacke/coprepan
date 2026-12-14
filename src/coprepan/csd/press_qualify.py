@@ -24,6 +24,35 @@ def _dump(row: dict[str, Any]) -> bytes:
     return (json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def query_digests(store_root: Path | str, state_id: str, queries: Path | str, *, reduced_reading: bool = False) -> dict[str, Any]:
+    """Run named queries (``-- name: <name>`` blocks) on a state; per query the row count and the SHA-256 of its rows as JSON
+    lines, computed inside DuckDB (the R runner computes the same digest). A failing query is reported, never hidden."""
+    import sys
+
+    import duckdb
+
+    from . import views
+
+    t0 = time.perf_counter()
+    con = views.connect(Path(store_root), state_id, reduced_reading=reduced_reading)
+    opened = round(time.perf_counter() - t0, 3)
+    results: dict[str, Any] = {}
+    for block in Path(queries).read_text(encoding="utf-8").split("-- name: ")[1:]:
+        name, _, body = block.partition("\n")
+        sql = body.strip().rstrip(";")
+        t1 = time.perf_counter()
+        try:
+            n, digest = con.execute(
+                "SELECT count(*) AS n, sha256(coalesce(string_agg(j, chr(10) ORDER BY rn), '')) AS digest FROM "
+                f"(SELECT row_number() OVER () AS rn, to_json(q)::VARCHAR AS j FROM ({sql}) AS q)").fetchone()
+        except duckdb.Error as error:
+            results[name.strip()] = {"error": str(error).splitlines()[0]}
+            continue
+        results[name.strip()] = {"rows": n, "digest": digest, "seconds": round(time.perf_counter() - t1, 3)}
+    con.close()
+    return {"reader": f"Python {sys.version.split()[0]} duckdb {duckdb.__version__}", "open_seconds": opened, "queries": results}
+
+
 def bundle_equivalence(store_root: Path | str, state_id: str, bundle: Path | str, *, record: bool = False,
                        batch: int = 200_000, max_examples: int = 5) -> dict[str, Any]:
     from . import verify, views
