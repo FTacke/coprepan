@@ -1,0 +1,22 @@
+{
+ "package": {
+  "package": "<scratch>\\csd_press\\pkg_full\\whole",
+  "documents": 29633,
+  "segments_copied": 749,
+  "segments_rewritten": 37,
+  "files": 2382,
+  "payload_bytes": 543690467,
+  "bytes_read": 482798891,
+  "seconds": 73.574
+ },
+ "verify_package": {
+  "ok": true,
+  "problems": [],
+  "files": 2382,
+  "store_verification": {
+   "full-1": "PASS"
+  }
+ },
+ "verify_seconds": 319.368,
+ "forbidden_checked": 0
+}
