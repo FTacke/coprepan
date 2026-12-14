@@ -1,0 +1,61 @@
+{
+  "authorization_id": "DIA-2026-12-10-1",
+  "conditions": [
+    "exactly one wave: one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off; the start also requires a fresh scientific stock",
+    "the start from 2026-12-10 to 2026-12-17, after joint operational readiness with scientific processing (Session_E); one contiguous intake of at most 72 hours of active acquisition",
+    "at most the 77 outlets of the plan, in 20 countries; cl_the_clinic excluded; channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
+    "the quarter scope quarter-scope/1: only articles of 2026-Q4 by their original publication date in the outlet's local time; earlier, future and undated candidates are not requested; date clarification only where discovery evidence makes the quarter plausible, bounded per outlet and cycle",
+    "in any 24 hours at most 20,000 transport requests, 900 per outlet and 1,000 per origin, 720 item requests per outlet and 800 per origin, counted from every fetch record of the workspace so that neither midnight, a restart nor another authorisation adds allowance; at most 60,000 transport requests in the whole wave; the budgets are ceilings, not targets",
+    "one publisher request at a time; at least 10 seconds per origin or a stricter crawl delay; robots rules, publisher requirements, access holds and retry rules as implemented; no way around any of them",
+    "the previous limit of 30 item requests per outlet and hour is lifted: it protected nothing the interval per origin does not (no 429 in the evidence); the plan's 360 per hour is what that interval permits",
+    "the allocation is steered by versioned stock files of scientific processing towards 2,000,000 qualified BODY words per country and quarter; the stock is runtime data and changes neither plan nor authorisation",
+    "preservation and backup as implemented, with their protections; CO.RA.PAN has unrestricted priority for shared resources",
+    "no change to production code, plan, authorisation or scientific processing scope while the wave is frozen",
+    "no further publisher request after the authorised acquisition ends; local finalisation, promotion, backup and verification afterwards are permitted",
+    "a hard blocker or a measurable impairment of CO.RA.PAN pauses or ends the intake safely",
+    "the switch is disabled again when it ends, whatever its outcome"
+  ],
+  "intake": {
+    "ceilings": {
+      "duration_seconds": 259200,
+      "item_requests_per_origin": 800,
+      "item_requests_per_outlet": 720,
+      "item_requests_per_outlet_hour": 360,
+      "requests_per_window": 20000,
+      "total_requests": 60000,
+      "transport_requests_per_origin": 1000,
+      "transport_requests_per_outlet": 900
+    },
+    "excluded_outlets": [
+      "cl_the_clinic"
+    ],
+    "intake_id": "in5-20261214-72h",
+    "plan": "config/intake/plans/in5-20261214-72h.json",
+    "plan_sha256": "b71fd6bff35db7ff80b34e405bfa2d3c2374e2c88b5ab5c418348f655c106498"
+  },
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-10",
+  "issued_to": "Claude Code (commissioned agent, Session_D)",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "schema": "coprepan-intake-authorization/v1",
+  "source": {
+    "clauses": [
+      "Nach erfolgreicher Implementierung und bestandenen Start-Gates autorisiert der Operator genau eine neue 72-Stunden-Acquisition.",
+      "Rahmen: bestehendes Panel der 77 zulässigen Zeitungen aus 20 Ländern; maximal 72 Stunden aktive Acquisition; maximal 20.000 Transport-Requests je 24 Stunden; maximal 60.000 Transport-Requests insgesamt; sämtliche individuellen technischen Schutzgrenzen; laufendes Kalenderquartal Q4 2026; adaptive Zielmarke von 2.000.000 qualifizierten BODY-Wörtern je Land; schubweise wissenschaftliche Parallelverarbeitung; reguläre Preservation und verifiziertes Backup.",
+      "Start nach gemeinsamer Betriebsbereitschaft innerhalb der kommenden sieben Tage, frühestens am 10.12.2026.",
+      "Die Budgets sind Sicherheitsobergrenzen, keine auszuschöpfenden Sollmengen.",
+      "Der Operator autorisiert die Aufhebung künstlicher stündlicher Mengenkontingente, soweit diese keine echte Schutzfunktion erfüllen.",
+      "Die bisherigen harten Sicherheitsobergrenzen von 900 Transport-Requests je Outlet, 1.000 je Origin, 720 Item-Requests je Outlet und 800 je Origin gelten weiterhin pro 24 Stunden.",
+      "Keine Umgehung durch Tageswechsel, künstliche Neustarts oder Aufteilung auf mehrere Autorisierungen.",
+      "Keine neuen Quellenregistrierungen."
+    ],
+    "commission": "Session_D – CO.PRE.PAN_v3: Adaptive Quartalserhebung und 72-Stunden-Produktionsqualifikation",
+    "received": "2026-12-10",
+    "what_this_record_is": "the agent's transcription of the operator's commission of 2026-12-10 for exactly one 72-hour wave under intake-controller/5 (CPD-0059). It adds no permission to the commission and is not a permanent acquisition"
+  },
+  "valid_until": "2026-12-17"
+}

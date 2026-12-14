@@ -14,10 +14,11 @@ import hashlib
 import json
 import os
 import re
+import time
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 _SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 _CHUNK = 1024 * 1024
@@ -103,6 +104,26 @@ def staging_path(final: Path) -> Path:
     return final.with_name(f"{final.name}.part-{uuid.uuid4().hex[:8]}")
 
 
+#: Waits between the attempts to rename onto a file somebody has open (Windows: ``PermissionError`` while a reader, a virus
+#: scanner or an indexer holds the target). About 6 s in all; then the error is the caller's.
+REPLACE_RETRY_SECONDS = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.0)
+
+
+def replace_with_retry(source: Path, target: Path, *, sleep: Callable[[float], None] = time.sleep) -> None:
+    """``os.replace``, tried again for a short, bounded time while the platform refuses with ``PermissionError``.
+
+    Nothing else is retried, and nothing is deleted to make the rename succeed: the target is either the old file or the
+    new one, at every moment.
+    """
+    for wait in REPLACE_RETRY_SECONDS:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            sleep(wait)
+    os.replace(source, target)
+
+
 def write_bytes_atomic(final: Path, data: bytes) -> None:
     """Write ``data`` beside ``final`` under a ``.part-`` name, flush to disk, then rename.
 
@@ -116,7 +137,7 @@ def write_bytes_atomic(final: Path, data: bytes) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(staging, final)
+        replace_with_retry(staging, final)
     finally:
         _discard_staging(staging)
 

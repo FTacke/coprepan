@@ -201,13 +201,15 @@ def _persist(root: Path, state: CheckState, delta: dict[str, Any]) -> None:
 
 def _tables(root: Path) -> list[str]:
     """The append-only line files of a workspace, as ``recovery._tables`` names them, found without walking packs or layers."""
+    skipped = ("packs", "layers", STATE_DIRECTORY, *recovery.NOT_THE_ACQUISITIONS)
     out = []
     for directory, subdirectories, files in os.walk(root):
         relative = Path(directory).relative_to(root)
-        if relative.parts[:1] in (("packs",), ("layers",), (STATE_DIRECTORY,)) or any(".rebuild-" in p or ".replaced-" in p for p in relative.parts):
+        if any(".rebuild-" in p or ".replaced-" in p for p in relative.parts):
             subdirectories[:] = []
             continue
-        subdirectories[:] = [d for d in subdirectories if not (relative == Path(".") and d in ("packs", "layers", STATE_DIRECTORY))]
+        if relative == Path("."):
+            subdirectories[:] = [d for d in subdirectories if d not in skipped]
         out += [(relative / name).as_posix() for name in files if name.endswith(".jsonl") and ".torn-" not in name]
     return sorted(out)
 
@@ -563,7 +565,7 @@ def _incremental(root: Path, state: CheckState, *, now: datetime, audit: AuditBu
             try:
                 if store.get(stage, slot.name) is not None:
                     store.read(stage, slot.name)
-                elif any(slot.iterdir()):
+                elif any(slot.iterdir()) and store.get(stage, slot.name) is None:    # looked twice, as recovery.diagnose does
                     raise Finding(f"a stored layer answer that does not verify: {key[:24]}")
                 else:
                     continue

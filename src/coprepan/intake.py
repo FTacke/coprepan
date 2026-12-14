@@ -34,9 +34,9 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
-from . import (access_control, acquisition, canary_driver, core_pipeline, discovery, extraction, fetcher as F, http_acquisition,
-               incremental_check, naming, outage_spool, pack, policy as policy_module, preservation, quarter, quarter_intake,
-               recovery, schedule)
+from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
+               http_acquisition, incremental_check, naming, outage_spool, pack, policy as policy_module, preservation, quarter,
+               quarter_intake, recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
@@ -57,7 +57,16 @@ CONTROLLER_2 = "intake-controller/2"
 #: instead of static allowances; hard transport ceilings per outlet and origin; a candidate a limit would refuse is not handed
 #: out and stays due. /2 and /3 plans run their own code unchanged.
 CONTROLLER_4 = "intake-controller/4"
-CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4)
+#: /5 (CPD-0059, 2026-12-10): /4's quarter scope, steered by the scientific stock towards a number of qualified BODY words
+#: per country and quarter (:mod:`coprepan.adaptive`); every limit of an outlet, an origin and the day holds over any 24
+#: hours (rolling, counted from the evidence, so neither midnight nor a restart refills it) while the total holds over the
+#: intake; no quota per hour and newspaper beyond what the pacing of an origin gives; each cycle's run is published as a
+#: closed unit that processing may read while the intake goes on (:mod:`coprepan.exchange`).
+CONTROLLER_5 = "intake-controller/5"
+CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4, CONTROLLER_5)
+QUARTER_CONTROLLERS = (CONTROLLER_4, CONTROLLER_5)
+LIMIT_WINDOW_SECONDS = 24 * 3600     # /5: the window of the limits
+WINDOW_MARGIN_SECONDS = 300          # the live count forgets a request this much later than the check does
 ALLOWANCE_KEYS = ("items_per_cycle", "item_requests_per_hour", "item_requests")
 PLAN_SCHEMA = naming.schema_id("intake-plan", 1)
 STATE_SCHEMA = naming.schema_id("intake-state", 1)
@@ -99,6 +108,9 @@ class IntakeBudget:
     transport_requests_per_origin: int = 0   # /4: the same per origin
     expected_new_items_per_cycle: int = 0    # /4: the prior of the new-article reserve until the intake has measured it
     clarification_items_per_outlet_cycle: int = 0   # /4: date clarifications of one outlet in a cycle
+    limit_window_seconds: int = 0            # /5: the limits per outlet and origin hold over any window of this length
+    requests_per_window: int = 0             # /5: every transport call of the intake in one window
+    target_body_words_per_country: int = 0   # /5: what the allocation steers towards; not a limit
 
     def __post_init__(self) -> None:
         for name in self.__dataclass_fields__:
@@ -115,7 +127,7 @@ class IntakeBudget:
     def as_record(self) -> dict[str, int]:
         # drain_seconds is written only when it is used: a /2 plan's budget stays the record it was
         optional = ("drain_seconds", "transport_requests_per_outlet", "transport_requests_per_origin", "expected_new_items_per_cycle",
-                    "clarification_items_per_outlet_cycle")
+                    "clarification_items_per_outlet_cycle", "limit_window_seconds", "requests_per_window", "target_body_words_per_country")
         return {name: getattr(self, name) for name in self.__dataclass_fields__ if name not in optional or getattr(self, name)}
 
     @property
@@ -207,8 +219,15 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
     if plan["controller"] == CONTROLLER_2 and budget.drain_seconds:
         raise IntakeStopped(f"{CONTROLLER_2} has no drain period")
     maxima = default_allowance(budget)
-    if plan["controller"] == CONTROLLER_4 and not (budget.transport_requests_per_outlet and budget.transport_requests_per_origin):
-        raise IntakeStopped(f"{CONTROLLER_4} needs its transport ceilings per outlet and per origin")
+    if plan["controller"] in QUARTER_CONTROLLERS and not (budget.transport_requests_per_outlet and budget.transport_requests_per_origin):
+        raise IntakeStopped(f"{plan['controller']} needs its transport ceilings per outlet and per origin")
+    window_fields = (budget.limit_window_seconds, budget.requests_per_window, budget.target_body_words_per_country)
+    if plan["controller"] == CONTROLLER_5:
+        if budget.limit_window_seconds != LIMIT_WINDOW_SECONDS or not budget.requests_per_window or not budget.target_body_words_per_country:
+            raise IntakeStopped(f"{CONTROLLER_5} needs limit_window_seconds {LIMIT_WINDOW_SECONDS}, requests_per_window and "
+                                "target_body_words_per_country")
+    elif any(window_fields):
+        raise IntakeStopped(f"{plan['controller']} has no rolling window and no target")
     for outlet in plan["outlets"]:
         allowance = outlet.get("allowance")
         if plan["controller"] == CONTROLLER_2:
@@ -247,6 +266,8 @@ MODE_DELEGATED_INTAKE = "DELEGATED_INTAKE_AUTHORIZATION"
 AUTHORIZATION_RECORDS = "config/intake/authorizations"
 _AUTHORIZATION_KEYS = {"schema", "authorization_id", "kind", "issued_on", "issued_by", "issued_to", "source", "valid_until", "policy_versions", "intake", "conditions"}
 _CEILINGS = ("duration_seconds", "item_requests_per_outlet", "item_requests_per_outlet_hour", "item_requests_per_origin", "total_requests")
+#: /5: the authorisation also states what holds over any 24 hours.
+_WINDOW_CEILINGS = ("requests_per_window", "transport_requests_per_outlet", "transport_requests_per_origin")
 
 
 def validate_authorization(record: Any) -> None:
@@ -270,8 +291,9 @@ def validate_authorization(record: Any) -> None:
     scope = record["intake"]
     if not isinstance(scope, Mapping) or set(scope) != {"intake_id", "plan", "plan_sha256", "ceilings", "excluded_outlets"}:
         raise IntakeStopped("the intake of an authorisation is: intake_id, plan, plan_sha256, ceilings, excluded_outlets")
-    if set(scope["ceilings"]) != set(_CEILINGS) or any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in scope["ceilings"].values()):
-        raise IntakeStopped(f"the ceilings are whole numbers for exactly {list(_CEILINGS)}")
+    if (set(scope["ceilings"]) not in (set(_CEILINGS), set(_CEILINGS + _WINDOW_CEILINGS))
+            or any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in scope["ceilings"].values())):
+        raise IntakeStopped(f"the ceilings are whole numbers for exactly {list(_CEILINGS)}, with or without {list(_WINDOW_CEILINGS)}")
 
 
 def check_authorization(record: Mapping[str, Any], plan: Mapping[str, Any], *, plan_path: str, policy_version: str, today: Any) -> None:
@@ -286,7 +308,9 @@ def check_authorization(record: Mapping[str, Any], plan: Mapping[str, Any], *, p
         raise IntakeStopped(f"the authorisation does not hold under policy {policy_version}")
     if not record["issued_on"] <= today.isoformat() <= record["valid_until"]:
         raise IntakeStopped(f"the authorisation is valid from {record['issued_on']} to {record['valid_until']}; today is {today.isoformat()}")
-    over = [name for name in _CEILINGS if plan["budget"][name] > scope["ceilings"][name]]
+    if plan.get("controller") == CONTROLLER_5 and not set(_WINDOW_CEILINGS) <= set(scope["ceilings"]):
+        raise IntakeStopped(f"an authorisation for {CONTROLLER_5} states the ceilings of 24 hours: {list(_WINDOW_CEILINGS)}")
+    over = [name for name in scope["ceilings"] if plan["budget"].get(name, 0) > scope["ceilings"][name]]
     if over:
         raise IntakeStopped(f"the plan exceeds the authorised ceiling of: {', '.join(over)}")
     excluded = sorted(set(scope["excluded_outlets"]) & {outlet["outlet_id"] for outlet in plan["outlets"]})
@@ -318,7 +342,18 @@ def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[s
                    "budget": dict(plan["budget"]), "totals": dict(plan["totals"]), "poll_seconds_by_class": dict(POLL_SECONDS),
                    "pace_margin_seconds": PACE_MARGIN_SECONDS, "retries_of_a_failed_candidate": RETRIES_OF_A_FAILED_CANDIDATE,
                    "fetch_limits": {name: getattr(canary_driver.CANARY_LIMITS, name) for name in ("timeout_seconds", "total_seconds", "max_redirects", "max_body_bytes", "max_attempts")},
-                   "selection": ("never a page fetched before; quarter-scope/1 (only the current calendar quarter of the outlet; earlier, future "
+                   **({"allocation": {"version": adaptive.ALLOCATION_VERSION, "default_yield_words_per_document": adaptive.DEFAULT_YIELD,
+                                      "surplus_factor": adaptive.SURPLUS_FACTOR, "backlog_pace": dict(adaptive.BACKLOG_PACE),
+                                      "clarify_share": adaptive.CLARIFY_SHARE, "new_reserve_items": adaptive.NEW_RESERVE_ITEMS,
+                                      "backlog_spacing": adaptive.BACKLOG_SPACING,
+                                      "stock_max_age_seconds": int(exchange.STOCK_MAX_AGE.total_seconds())},
+                       "exchange": {"unit": exchange.UNIT_SCHEMA, "stock": exchange.STOCK_SCHEMA}}
+                      if plan["controller"] == CONTROLLER_5 else {}),
+                   "selection": ("never a page fetched before; quarter-scope/1; first what was published since the intake started, then the "
+                                 "quarter's backlog (paced, by publication month) and a bounded share of date clarification; the country "
+                                 "furthest behind its target of qualified BODY words first, within it the outlet with the fewest"
+                                 if plan["controller"] == CONTROLLER_5 else
+                                 "never a page fetched before; quarter-scope/1 (only the current calendar quarter of the outlet; earlier, future "
                                  "and undated candidates never); tiers new, then date clarification (bounded), then quarter backlog newest first, "
                                  "round the outlets; the cycle's backlog budget reserves the polls and new articles still to come"
                                  if plan["controller"] == CONTROLLER_4 else
@@ -363,6 +398,45 @@ class IntakeFetcher(F.HttpFetcher):
         self.transport_by_outlet: Counter[str] = Counter(used.get("transport_by_outlet") or {})
         self.transport_by_origin: Counter[str] = Counter(used.get("transport_by_origin") or {})
         self._context: tuple[str | None, str | None] = (None, None)
+        # /5: the limits hold over any 24 hours. The windows are filled from the evidence -- every request of the workspace in
+        # the last window, whichever run made it -- so a restart, or a second authorisation, gets no second allowance.
+        self.windows: dict[str, adaptive.RollingCounter] | None = None
+        if budget.limit_window_seconds:
+            span = budget.limit_window_seconds + WINDOW_MARGIN_SECONDS
+            self.windows = {name: adaptive.RollingCounter(span) for name in ("all", "outlet", "origin", "item_outlet", "item_origin")}
+            self.windows["hour"] = adaptive.RollingCounter(3600)
+            for at, outlet_id, origin, is_item, calls in used.get("events") or ():
+                self._count(at, outlet_id, origin, is_item, calls)
+
+    def _count(self, at: datetime, outlet_id: str, origin: str, is_item: bool, calls: int = 1) -> None:
+        self.windows["all"].add("", at, calls)
+        self.windows["hour"].add("", at, calls)
+        self.windows["outlet"].add(outlet_id, at, calls)
+        self.windows["origin"].add(origin, at, calls)
+        if is_item:
+            self.windows["item_outlet"].add(outlet_id, at, calls)
+            self.windows["item_origin"].add(origin, at, calls)
+
+    def requests_in_window(self) -> int:
+        return self.windows["all"].count("", self.clock()) if self.windows else self.total
+
+    def requests_last_hour(self) -> int:
+        return self.windows["hour"].count("", self.clock()) if self.windows else 0
+
+    def window_use(self, outlet_id: str) -> tuple[int, int]:
+        """``(item requests, transport calls)`` of an outlet in the window."""
+        if self.windows is None:
+            return self.items_by_outlet[outlet_id], self.transport_by_outlet[outlet_id]
+        now = self.clock()
+        return self.windows["item_outlet"].count(outlet_id, now), self.windows["outlet"].count(outlet_id, now)
+
+    def _used(self, scope: str, key: str) -> int:
+        """What counts against a limit of an outlet or origin: in the window (/5), else in the whole intake."""
+        if self.windows is not None:
+            return self.windows[scope].count(key, self.clock())
+        held = {"outlet": self.transport_by_outlet, "origin": self.transport_by_origin,
+                "item_outlet": self.items_by_outlet, "item_origin": self.items_by_origin}[scope]
+        return held[key]
 
     def _in_the_last_hour(self, outlet_id: str) -> int:
         since = self.clock() - timedelta(hours=1)
@@ -377,18 +451,20 @@ class IntakeFetcher(F.HttpFetcher):
             return "intake_permission_withdrawn"                # the switch was turned off under a running intake: the next request is not made
         if self.total >= self.budget.total_requests:
             return "intake_budget_exhausted: total"
+        if self.windows is not None and self.requests_in_window() >= self.budget.requests_per_window:
+            return "intake_budget_exhausted: window"
         if (self.budget.transport_requests_per_outlet and outlet_id is not None
-                and self.transport_by_outlet[outlet_id] >= self.budget.transport_requests_per_outlet):
+                and self._used("outlet", outlet_id) >= self.budget.transport_requests_per_outlet):
             return "intake_budget_exhausted: outlet_transport"
-        if self.budget.transport_requests_per_origin and self.transport_by_origin[_origin(url)] >= self.budget.transport_requests_per_origin:
+        if self.budget.transport_requests_per_origin and self._used("origin", _origin(url)) >= self.budget.transport_requests_per_origin:
             return "intake_budget_exhausted: origin_transport"
         if kind == acquisition.FETCH_KIND_ITEM and outlet_id is not None:
             own = self.allowances.get(outlet_id) or {}
-            if self.items_by_outlet[outlet_id] >= own.get("item_requests", self.budget.item_requests_per_outlet):
+            if self._used("item_outlet", outlet_id) >= own.get("item_requests", self.budget.item_requests_per_outlet):
                 return "intake_budget_exhausted: outlet"
             if self._in_the_last_hour(outlet_id) >= own.get("item_requests_per_hour", self.budget.item_requests_per_outlet_hour):
                 return "intake_budget_exhausted: outlet_hour"
-            if self.items_by_origin[_origin(url)] >= self.budget.item_requests_per_origin:
+            if self._used("item_origin", _origin(url)) >= self.budget.item_requests_per_origin:
                 return "intake_budget_exhausted: origin"
         return None
 
@@ -434,6 +510,8 @@ class IntakeFetcher(F.HttpFetcher):
             self.items_by_outlet[outlet_id] += 1
             self.items_by_origin[_origin(url)] += 1
             self.item_times.setdefault(outlet_id, []).append(self.clock())
+        if self.windows is not None:
+            self._count(self.clock(), outlet_id, _origin(url), kind == acquisition.FETCH_KIND_ITEM)
         return super()._request(url, extra)
 
     def _pace(self, origin: str) -> None:
@@ -445,32 +523,45 @@ class IntakeFetcher(F.HttpFetcher):
         return {"total": self.total, "items_by_outlet": dict(sorted(self.items_by_outlet.items())), "items_by_origin": dict(sorted(self.items_by_origin.items()))}
 
 
-def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str], now: datetime) -> dict[str, Any]:
-    """The budgets an intake has spent, counted from its fetch records: a restart does not get a second budget."""
+def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str], now: datetime,
+                       window_seconds: int = 0) -> dict[str, Any]:
+    """The budgets an intake has spent, counted from its fetch records: a restart does not get a second budget.
+
+    With ``window_seconds`` (/5) also ``events``: every transport call of the workspace in the last window -- of this intake
+    or any other -- as ``(at, outlet, origin, is_item, calls)``; the limits of a window count them all.
+    """
     wanted, total = set(run_ids), 0
     by_outlet: Counter[str] = Counter()
     by_origin: Counter[str] = Counter()
     transport_outlet: Counter[str] = Counter()
     transport_origin: Counter[str] = Counter()
     times: dict[str, list[datetime]] = {}
-    if not wanted:
-        return {"total": 0, "items_by_outlet": {}, "items_by_origin": {}, "item_times": {}, "transport_by_outlet": {}, "transport_by_origin": {}}
-    for record in canary_driver.fetch_records(workspace):
-        if record["run_id"] not in wanted:
+    events: list[tuple[datetime, str, str, bool, int]] = []
+    since = now - timedelta(seconds=window_seconds + WINDOW_MARGIN_SECONDS)
+    for record in canary_driver.fetch_records(workspace) if wanted or window_seconds else ():
+        ours = record["run_id"] in wanted
+        if not ours and not window_seconds:
             continue
         calls = canary_driver.transport_calls(record)
+        final = (record.get("response") or {}).get("final_url")
+        origin = _origin(final if isinstance(final, str) and "://" in final else record["request"]["requested_url"])
+        at = datetime.fromisoformat(record["fetch_started_at"].replace("Z", "+00:00"))
+        is_item = record["fetch_kind"] == acquisition.FETCH_KIND_ITEM
+        if window_seconds and at > since and calls:
+            events.append((at, record["outlet_id"], origin, is_item, calls))
+        if not ours:
+            continue
         total += calls
         transport_outlet[record["outlet_id"]] += calls
-        transport_origin[_origin((record.get("response") or {}).get("final_url") or record["request"]["requested_url"])] += calls
-        if record["fetch_kind"] == acquisition.FETCH_KIND_ITEM:
+        transport_origin[origin] += calls
+        if is_item:
             by_outlet[record["outlet_id"]] += calls
-            final = (record.get("response") or {}).get("final_url") or ""
-            by_origin[_origin(final)] += calls
-            at = datetime.fromisoformat(record["fetch_started_at"].replace("Z", "+00:00"))
-            if at > now - timedelta(hours=1):
-                times.setdefault(record["outlet_id"], []).extend([at] * calls)
+            by_origin[origin] += calls
+        if is_item and at > now - timedelta(hours=1):
+            times.setdefault(record["outlet_id"], []).extend([at] * calls)
     return {"total": total, "items_by_outlet": dict(by_outlet), "items_by_origin": dict(by_origin), "item_times": times,
-            "transport_by_outlet": dict(transport_outlet), "transport_by_origin": dict(transport_origin)}
+            "transport_by_outlet": dict(transport_outlet), "transport_by_origin": dict(transport_origin),
+            "events": sorted(events)}
 
 
 # --- what is requested --------------------------------------------------------------------------------
@@ -673,7 +764,16 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                                       errors=["the controller process ended before this cycle did; the intake went on in a new cycle"])
                 state["restarts"] += 1
         _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]])
-        fetcher = IntakeFetcher(budget=budget, deadline=deadline, used=used_from_evidence(env.workspace, state["run_ids"], env.clock()), permitted=env.still_permitted,
+        adaptively = plan["controller"] == CONTROLLER_5
+        if adaptively:                      # the units directory says to processing, before the first request, how this intake delivers
+            from . import intake_adaptive
+
+            exchange.units_directory(env.workspace.root, plan["intake_id"]).mkdir(parents=True, exist_ok=True)
+            if state["run_ids"]:
+                intake_adaptive.reconcile_units(env, plan, state)
+        fetcher = IntakeFetcher(budget=budget, deadline=deadline,
+                                used=used_from_evidence(env.workspace, state["run_ids"], env.clock(), budget.limit_window_seconds),
+                                permitted=env.still_permitted,
                                 identity=env.identity, gate=policy_module.PolicyGate(env.policy, env.registry, env.identity),
                                 limits=canary_driver.CANARY_LIMITS, clock=env.clock, sleep=env.sleep, access_holds=holds,
                                 allowances={o["outlet_id"]: o["allowance"] for o in plan["outlets"] if "allowance" in o},
@@ -682,6 +782,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
         tables = http_acquisition.discovery_tables(env.workspace)
         interleaved = plan["controller"] != CONTROLLER_2
         loaded = _held_evidence(env, tables) if interleaved else None
+        if adaptively and state["run_ids"]:                  # what a process that ended left to be published
+            intake_adaptive.publish_units(env, plan, state, state_dir, loaded)
         check: dict[str, Any] = {}
         _log(state_dir, f"controller started: cycle {state['cycle']}, {fetcher.total} requests used, deadline {state['deadline_at_utc']}")
         while env.clock() < fetcher.last_decision_at and not (state_dir / STOP_FILE).exists():
@@ -713,7 +815,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             outlets = outlets[shift:] + outlets[:shift]             # every outlet is first in turn: none is always served last
             configuration = {"intake_id": plan["intake_id"], "cycle": state["cycle"], "controller": plan["controller"],
                              "budget": budget.as_record(), "plan_sha256": state["plan_sha256"]}
-            if plan["controller"] == CONTROLLER_4:                    # the quarter scope in force with this run (CPD-0056)
+            if plan["controller"] in QUARTER_CONTROLLERS:             # the quarter scope in force with this run (CPD-0056)
                 configuration["quarter_scope"] = {"rule": quarter.RULE, "at": format_instant(cycle_started)}
             run_ = http_acquisition.http_fetch_run(cycle_started, [o["outlet_id"] for o in outlets], configuration, env.identity)
             state["run_ids"].append(run_.run_id)
@@ -722,7 +824,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             counts: Counter[str] = Counter()
             blocked: str | None = None
             if interleaved:
-                one_cycle = _quarter_cycle if plan["controller"] == CONTROLLER_4 else _interleaved_cycle
+                one_cycle = (intake_adaptive.cycle if adaptively
+                             else _quarter_cycle if plan["controller"] == CONTROLLER_4 else _interleaved_cycle)
                 blocked, stopped = one_cycle(env, plan, state, state_dir, budget, fetcher, run_, outlets, loaded, started_at,
                                              cycle_started, deadline, waiting, holds, counts)
                 if stopped is not None:
@@ -773,6 +876,11 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                 write_state(state_dir, state)
             acquisition.close_run(env.workspace.root, run_, finished_at=env.clock(), status="COMPLETED", counts=dict(counts),
                                   pack_ids=[], errors=[e["error"] for e in state["errors"] if e["cycle"] == state["cycle"]][:20])
+            if adaptively:                                      # the run is closed and preserved: processing may have it
+                published = intake_adaptive.publish_units(env, plan, state, state_dir, loaded)
+                if published:
+                    _log(state_dir, f"unit published: {', '.join(published)}")
+                write_state(state_dir, state)
             if interleaved:                                     # /3: what this cycle (and anything since the last check) added
                 diagnosis, check["state"] = incremental_check.checkpoint(env.workspace.root, check.get("state"), now=env.clock())
                 if diagnosis["classification"] == recovery.NEEDS_REPAIR:
@@ -1331,6 +1439,10 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
         state = read_state(state_dir)
         waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], env.clock())
         state["preservation"] = _pending_text(waiting)
+        if plan["controller"] == CONTROLLER_5 and state.get("finalized") is None:
+            from . import intake_adaptive
+
+            intake_adaptive.publish_units(env, plan, state, state_dir)
         write_state(state_dir, state)
         return len(waiting)
 
@@ -1367,11 +1479,16 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}
         check("every_answer_is_raw_preserved", claimed == expected, f"{len(claimed)} RAW_PRESERVED of {len(expected)} answers with a body")
         problems, bodies, verified = [], 0, set()
+        # /5: every master of the intake is re-hashed on the root once, by the diagnosis below; the bodies are then read from
+        # the workspace's copy, which must hash to the digests the root's manifests record. Earlier controllers read every
+        # byte from the root twice (83 minutes for 7,400 bodies in in4-20261208-24h).
+        from_copy = plan["controller"] == CONTROLLER_5
         if verify_bodies:
             root = env.preservation_root()
             for identifier in sorted({canary_identifier for canary_identifier in _packs_of(env.workspace, records)}):
                 try:
-                    held = core_pipeline.open_preserved_pack(root, identifier)
+                    held = (core_pipeline.open_preserved_pack(root, identifier, workspace=env.workspace, trust_local_copy=True)
+                            if from_copy else core_pipeline.open_preserved_pack(root, identifier))
                     for fetch_id, entry in held.entries.items():
                         if entry.body_sha256 is not None:
                             bodies += 1
@@ -1380,7 +1497,9 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
                             verified.add(fetch_id)
                 except (core_pipeline.NotPreserved, preservation.PreservationError, pack.PackError, OSError) as error:
                     problems.append(f"{identifier}: {type(error).__name__}")
-            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back from the preservation root; {problems[:5] or 'all verify'}")
+            source = ("from the workspace copies that hash to the root's manifests (the masters are re-hashed on the root by the "
+                      "recovery diagnosis)" if from_copy else "from the preservation root")
+            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {problems[:5] or 'all verify'}")
             check("raw_preserved_matches_verified_bytes", claimed <= verified, f"{len(claimed & verified)} of {len(claimed)} RAW_PRESERVED answers have verified preserved bytes")
         # CPD-0033: the masters of this intake's own packs are re-hashed on the root, and the identity tables are checked for
         # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
@@ -1392,15 +1511,26 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
               "identity tables: self-consistency (the rebuild against the root is the separate audit)")
         used = used_from_evidence(env.workspace, state["run_ids"], env.clock())
         budget = IntakeBudget(**plan["budget"])
-        within = (used["total"] <= budget.total_requests and all(v <= budget.item_requests_per_outlet for v in used["items_by_outlet"].values())
-                  and all(v <= budget.item_requests_per_origin for v in used["items_by_origin"].values()))
-        detail = f"{used['total']} requests of {budget.total_requests}; the most for one outlet {max(used['items_by_outlet'].values(), default=0)} of {budget.item_requests_per_outlet}"
-        for scope, limit in (("outlet", budget.transport_requests_per_outlet), ("origin", budget.transport_requests_per_origin)):
-            if limit:                                           # /4: the hard transport ceilings
-                most = max(used[f"transport_by_{scope}"].values(), default=0)
-                within = within and most <= limit
-                detail += f"; the most transport calls of one {scope} {most} of {limit}"
+        if budget.limit_window_seconds:
+            within, detail = _windows_respected(budget, records, used["total"])
+        else:
+            within = (used["total"] <= budget.total_requests and all(v <= budget.item_requests_per_outlet for v in used["items_by_outlet"].values())
+                      and all(v <= budget.item_requests_per_origin for v in used["items_by_origin"].values()))
+            detail = f"{used['total']} requests of {budget.total_requests}; the most for one outlet {max(used['items_by_outlet'].values(), default=0)} of {budget.item_requests_per_outlet}"
+            for scope, limit in (("outlet", budget.transport_requests_per_outlet), ("origin", budget.transport_requests_per_origin)):
+                if limit:                                           # /4: the hard transport ceilings
+                    most = max(used[f"transport_by_{scope}"].values(), default=0)
+                    within = within and most <= limit
+                    detail += f"; the most transport calls of one {scope} {most} of {limit}"
         check("budget_respected", within, detail)
+        if plan["controller"] == CONTROLLER_5:
+            from . import intake_adaptive
+
+            intake_adaptive.reconcile_units(env, plan, state)
+            intake_adaptive.publish_units(env, plan, state, state_dir)
+            missing = [r for r in state["run_ids"] if not exchange.unit_path(env.workspace.root, plan["intake_id"], r).exists()]
+            check("every_run_is_delivered", not missing, f"{len(state['run_ids']) - len(missing)} of {len(state['run_ids'])} runs "
+                  f"published as units; without one: {missing[:5] or 'none'}")
         deadline = datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00"))
         late = [r["fetch_id"] for r in records if datetime.fromisoformat(r["fetch_started_at"].replace("Z", "+00:00")) >= deadline]
         check("no_request_after_the_deadline", not late, f"{len(late)} requests started at or after {state['deadline_at_utc']}")
@@ -1425,6 +1555,35 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         return receipt
 
 
+def _windows_respected(budget: IntakeBudget, records: Sequence[Mapping[str, Any]], total: int) -> tuple[bool, str]:
+    """/5: the total of the intake, and for every window of 24 hours the most it holds -- in all, per outlet, per origin."""
+    every: list[datetime] = []
+    scopes: dict[str, dict[str, list[datetime]]] = {name: {} for name in ("outlet", "origin", "item_outlet", "item_origin")}
+    for record in records:
+        calls = canary_driver.transport_calls(record)
+        final = (record.get("response") or {}).get("final_url")
+        origin = _origin(final if isinstance(final, str) and "://" in final else record["request"]["requested_url"])
+        times = [datetime.fromisoformat(record["fetch_started_at"].replace("Z", "+00:00"))] * calls
+        every += times
+        scopes["outlet"].setdefault(record["outlet_id"], []).extend(times)
+        scopes["origin"].setdefault(origin, []).extend(times)
+        if record["fetch_kind"] == acquisition.FETCH_KIND_ITEM:
+            scopes["item_outlet"].setdefault(record["outlet_id"], []).extend(times)
+            scopes["item_origin"].setdefault(origin, []).extend(times)
+    window = budget.limit_window_seconds
+    most = adaptive.rolling_maximum(every, window)
+    within = total <= budget.total_requests and most <= budget.requests_per_window
+    detail = f"{total} requests of {budget.total_requests} in all; the most in any 24 h {most} of {budget.requests_per_window}"
+    for name, label, limit in (("outlet", "transport calls of one outlet", budget.transport_requests_per_outlet),
+                               ("origin", "transport calls of one origin", budget.transport_requests_per_origin),
+                               ("item_outlet", "item requests of one outlet", budget.item_requests_per_outlet),
+                               ("item_origin", "item requests of one origin", budget.item_requests_per_origin)):
+        highest = max((adaptive.rolling_maximum(times, window) for times in scopes[name].values()), default=0)
+        within = within and highest <= limit
+        detail += f"; {label} {highest} of {limit}"
+    return within, detail
+
+
 def _packs_of(workspace: core_pipeline.Workspace, records: Sequence[Mapping[str, Any]]) -> set[str]:
     """The packs that hold these fetch records (by outlet and UTC day of the request)."""
     wanted = {(r["outlet_id"], pack.utc_day_of(r["fetch_started_at"])) for r in records}
@@ -1443,7 +1602,11 @@ def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
             "requests_total": state["requests_total"], "item_requests": sum(state["items_by_outlet"].values()), "outlets_with_item_requests": len(state["items_by_outlet"]),
             "preservation": state["preservation"], "held_because": state.get("held_because"), "holds": state["holds"], "errors": len(state["errors"]), "restarts": state["restarts"],
             "last_checkpoint_at": state["last_checkpoint_at"], "finalized": state["finalized"],
-            "catch_up": state.get("catch_up"), "manifest_cache": state.get("manifest_cache"), "finalization_waits": state.get("finalization_waits")}
+            "catch_up": state.get("catch_up"), "manifest_cache": state.get("manifest_cache"), "finalization_waits": state.get("finalization_waits"),
+            **({"scientific_stock": (state["adaptive"]["stock"] or {}).get("status"), "units_published": state["adaptive"]["units_published"],
+                "units_waiting": len(state["adaptive"]["unpublished"]),
+                "country_ratios": {c: row["ratio"] for c, row in (state["adaptive"]["coverage"] or {}).items()}}
+               if state.get("adaptive") else {})}
 
 
 __all__ = ["IntakeBudget", "IntakeFetcher", "IntakeStopped", "Environment", "build_plan", "validate_plan", "run", "finalize", "initial_state", "read_state",

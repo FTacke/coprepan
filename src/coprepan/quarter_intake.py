@@ -36,6 +36,7 @@ NEW_WINDOW = timedelta(hours=24)               # published this long before the 
 RECENT_CHANGE = timedelta(days=2)              # an undated new listing counts as new only when also modified this recently
 CLARIFY_SHARE = 0.25                           # of the backlog budget of a cycle, at most this for date clarification
 RETRIES = 1                                    # a failed candidate is asked once more, as in /3
+DECLARING_FORMATS = ("rss", "atom", "sitemap_urlset")      # the channel documents whose publication dates processing reads
 
 
 class DateIndex:
@@ -45,15 +46,27 @@ class DateIndex:
     def __init__(self) -> None:
         self.published: dict[str, list[str]] = {}
         self.modified: dict[str, list[str]] = {}
+        self.feed: dict[str, list[str]] = {}     # publication dates stated by a feed or a news sitemap (what a unit carries)
         self._read = 0
+        self._declared: set[str] = set()
+        self._inputs_read = 0
 
     def update(self, tables: Any) -> None:
+        for row in tables.inputs[self._inputs_read:]:
+            self._inputs_read += 1
+            if row.get("format") in DECLARING_FORMATS:
+                self._declared.add(row["input_fetch_id"])
         for row in itertools.islice(tables.events.values(), self._read, None):
             self._read += 1
             candidate = row.get("candidate_id")
             if candidate is None:
                 continue
             hints = row.get("hints") or {}
+            stated = hints.get("published")
+            if stated and row.get("input_fetch_id") in self._declared:
+                held = self.feed.setdefault(candidate, [])
+                if stated not in held:
+                    held.append(stated)
             for key, target in (("published", self.published), ("updated", self.modified), ("lastmod", self.modified)):
                 value = hints.get(key)
                 if value:
@@ -81,11 +94,15 @@ def _new_listing(row: Mapping[str, Any], started_at: datetime, first_poll_done: 
 
 def outlet_queue(candidates: Mapping[str, Mapping[str, Any]], histories: Mapping[str, list], index: DateIndex, *,
                  timezone_name: str | None, now: datetime, started_at: datetime, first_poll_done: Mapping[str, str],
-                 channel_kinds: Mapping[str, str]) -> tuple[dict[str, list[Chosen]], Counter]:
-    """The tiers of one outlet's candidates (``candidates``: its own), and the count of every class met."""
+                 channel_kinds: Mapping[str, str], new_window: timedelta = NEW_WINDOW) -> tuple[dict[str, list[Chosen]], Counter]:
+    """The tiers of one outlet's candidates (``candidates``: its own), and the count of every class met.
+
+    ``new_window``: how long before the intake started a publication still counts as new. ``intake-controller/5`` passes
+    zero: what was already published when it started is backlog and does not stand in the way of what is published after.
+    """
     tiers: dict[str, list[tuple[tuple, Chosen]]] = {tier: [] for tier in TIERS}
     classes: Counter = Counter()
-    since = started_at - NEW_WINDOW
+    since = started_at - new_window
     for identifier, row in candidates.items():
         history = histories.get(identifier)
         if history and not (len(history) <= RETRIES and history[-1].kind == schedule.TRANSIENT_FAILURE):

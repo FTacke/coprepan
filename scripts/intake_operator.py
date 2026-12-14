@@ -48,6 +48,7 @@ import canary_operator as O  # noqa: E402
 POLICY_RELATIVE = O.POLICY_RELATIVE
 REQUIRED_FREE_BYTES = O.REQUIRED_FREE_BYTES
 TICK_MINUTES = 5
+TASK_DAYS = 10               # how long the task repeats: an intake of 72 hours, a drain after an outage and the finalization
 MAX_CONTROLLER_FALLS = 6     # a controller that fell is started again by the next tick; after this many falls the intake ends as FAILED and is finalized
 PINNED_FILES = ("registry", "policy", "crawler_identity", "schedule_policy", "candidate_rules")
 Stop = O.Stop
@@ -88,7 +89,7 @@ def load_environment(repository: Path, *, need_preservation: bool = False):
     from coprepan import candidate_filter, core_pipeline, crawler_identity, intake, policy, registry, schedule, storage_roots
     from coprepan import canary_driver
 
-    from coprepan import resource_policy
+    from coprepan import primary_backup, resource_policy
 
     workstation = storage_roots.workstation_environment()
     if need_preservation:
@@ -110,7 +111,25 @@ def load_environment(repository: Path, *, need_preservation: bool = False):
         preservation_root=gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=storage_roots.workstation_environment()), transfer=True),
         spool_root=(lambda: roles["SPOOL"]) if roles.get("SPOOL") is not None else None, spool_policy=canary_driver.CANARY_SPOOL,
         resource_policy=resources)
+    if workstation.get("COPREPAN_BACKUP_ROOT"):                # where a running backup holds its lock (never read from or written to here)
+        roles = {**roles, "BACKUP_STATE": Path(workstation["COPREPAN_BACKUP_ROOT"]) / primary_backup.STATE}
     return environment, roles
+
+
+def backup_running(roles) -> str | None:
+    """Why the finalization waits for the daily preservation backup, or ``None``. A finalization re-hashes every master of its
+    intake on the share the backup is reading (CPD-0059): one after the other is faster for both. Asked by trying the
+    backup's own lock and releasing it at once."""
+    from coprepan.exclusive import WorkspaceBusy, exclusive
+
+    state = roles.get("BACKUP_STATE")
+    if state is None or not Path(state).is_dir():
+        return None
+    try:
+        with exclusive(Path(state), "ask whether a backup runs"):
+            return None
+    except WorkspaceBusy:
+        return "the preservation backup is running: the finalization starts when it has ended"
 
 
 def permission(repository: Path, baseline: dict, plan_path: Path, plan_sha256: str):
@@ -206,7 +225,7 @@ def register_task(repository: Path, intake_id: str) -> str | None:
     script = repository / "scripts" / "intake_operator.py"
     command = (
         f"$a = New-ScheduledTaskAction -Execute '{interpreter()}' -Argument '\"{script}\" tick --intake {intake_id}' -WorkingDirectory '{repository}'; "
-        f"$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes {TICK_MINUTES}) -RepetitionDuration (New-TimeSpan -Days 3); "
+        f"$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes {TICK_MINUTES}) -RepetitionDuration (New-TimeSpan -Days {TASK_DAYS});"
         "$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero); "
         f"Register-ScheduledTask -TaskName '{task_name(intake_id)}' -Action $a -Trigger $t -Settings $s -Description 'CO.PRE.PAN intake {intake_id}: resume and finalize (removes itself)' -Force | Out-Null; "
         f"Start-ScheduledTask -TaskName '{task_name(intake_id)}'")
@@ -299,7 +318,8 @@ def other_intake_running(runtime: Path) -> str | None:
 
 
 def command_start(arguments, repository: Path, run, today=None, register=register_task) -> int:
-    from coprepan import canary, canary_driver, freeze, intake, outage_spool, policy, preservation_target, recovery, registry, storage_roots
+    from coprepan import (canary, canary_driver, exchange, freeze, intake, outage_spool, policy, preservation_target, quarter, recovery,
+                          registry, storage_roots)
     from coprepan.canonical import record_json, sha256_bytes, write_bytes_exclusive
 
     day = today or datetime.now().astimezone().date()
@@ -335,6 +355,11 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         diagnosis = recovery.diagnose(roles["RUNTIME"])
         if diagnosis["classification"] != recovery.CLEAN:
             raise Stop(f"the workspace is {diagnosis['classification']}, not CLEAN")
+        if plan["controller"] == intake.CONTROLLER_5:        # steered by the stock: it starts only with a current one
+            label = quarter.current_quarter(datetime.now(timezone.utc), None).label
+            _, stock_status, detail = exchange.read_latest_stock(roles["RUNTIME"], label)
+            if stock_status != exchange.FRESH:
+                raise Stop(f"the scientific stock of {label} is {stock_status}, not {exchange.FRESH}: {detail}")
         by = f" under {record['authorization_id']} ({intake.MODE_DELEGATED_INTAKE}, no typed confirmation)"
         operator = f"{record['issued_to']} under {record['authorization_id']} ({intake.MODE_DELEGATED_INTAKE}; issued by {record['issued_by']})"
         print(json.dumps({"intake_id": intake_id, "totals": plan["totals"], "budget": plan["budget"], "policy_version": plan["policy_version"],
@@ -463,6 +488,8 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         from coprepan import resource_policy
 
         waits = resource_policy.transfer_held(environment.preservation_root)
+        if waits is None and state.get("finalized") is None:
+            waits = backup_running(roles)
         if waits is None and state.get("finalized") is None and environment.resource_policy is not None:
             try:
                 remaining = intake.drain(plan, state_dir, environment)        # the backlog first, bounded per hour (CPD-0035)
