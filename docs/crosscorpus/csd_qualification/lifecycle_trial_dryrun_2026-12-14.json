@@ -1,0 +1,135 @@
+{
+ "source": "store",
+ "states": [
+  "trial-1",
+  "trial-1-ner2"
+ ],
+ "copy_seconds": 0.3,
+ "sizes_before": {
+  "segment_files": 18,
+  "segment_bytes": 14339282,
+  "catalogue_files": 36,
+  "catalogue_bytes": 494854,
+  "release_files": 21,
+  "release_bytes": 148973,
+  "register_bytes": 1042375,
+  "retired_files": 0,
+  "retired_bytes": 0,
+  "other_bytes": 117
+ },
+ "digests_before": {
+  "trial-1": {
+   "documents_by_country_month": "7fe06484e4d0d46ab1ad3b78b9e83a4ed79c3afba448d703d9566e621d27610d",
+   "counted_tokens_by_outlet": "97d85958b88f83d355405941bed36a84f663f794ef76b323ebe78319671ed7b1",
+   "second_person_plural_per_million": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "upos_by_text_type": "ec507ff8d80926b3360b8f467ffb894ac88804532328a9ce38b4221031015fe3",
+   "entity_types": "1608cb03f17265d08ca9b351b35d10d26a218f80d1acc7dfb7ffb91f60d40177",
+   "reuse_relations": "ERROR Catalog Error: Table with name relations does not exist!",
+   "core_decisions": "6ee37b9f9480320b6d424a091aedc1ea064785d7c7267f8dbb4041dc78187556",
+   "ledger_states": "4827fe8136b404f4f0f02bc3fa4eea41bbb438b42a63658fde537aa6d8ae1c3e",
+   "first_ten_documents_tokens": "c472843c044e1ddfe74f56a2b8a052189b66b5faf11fd5c81879351bc6e871a1"
+  },
+  "trial-1-ner2": {
+   "documents_by_country_month": "7fe06484e4d0d46ab1ad3b78b9e83a4ed79c3afba448d703d9566e621d27610d",
+   "counted_tokens_by_outlet": "97d85958b88f83d355405941bed36a84f663f794ef76b323ebe78319671ed7b1",
+   "second_person_plural_per_million": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "upos_by_text_type": "ec507ff8d80926b3360b8f467ffb894ac88804532328a9ce38b4221031015fe3",
+   "entity_types": "1608cb03f17265d08ca9b351b35d10d26a218f80d1acc7dfb7ffb91f60d40177",
+   "reuse_relations": "ERROR Catalog Error: Table with name relations does not exist!",
+   "core_decisions": "6ee37b9f9480320b6d424a091aedc1ea064785d7c7267f8dbb4041dc78187556",
+   "ledger_states": "4827fe8136b404f4f0f02bc3fa4eea41bbb438b42a63658fde537aa6d8ae1c3e",
+   "first_ten_documents_tokens": "c472843c044e1ddfe74f56a2b8a052189b66b5faf11fd5c81879351bc6e871a1"
+  }
+ },
+ "verify_before": {
+  "trial-1": "PASS",
+  "trial-1-ner2": "PASS"
+ },
+ "compaction": {
+  "pairs": [
+   {
+    "table": "documents",
+    "layer": "core",
+    "inputs": 1,
+    "segments_written": 0,
+    "bytes_written": 0,
+    "bytes_read": 0,
+    "seconds": 0.004
+   },
+   {
+    "table": "tokens",
+    "layer": "ner",
+    "inputs": 1,
+    "segments_written": 0,
+    "bytes_written": 0,
+    "bytes_read": 0,
+    "seconds": 0.006
+   }
+  ],
+  "seconds": 0.014,
+  "segments_written": 0,
+  "inputs": 2,
+  "digests_equal": true,
+  "verify": {
+   "trial-1": "PASS",
+   "trial-1-ner2": "PASS"
+  }
+ },
+ "retirement": {
+  "retired": 0,
+  "seconds": 0.002,
+  "digests_equal": true,
+  "verify": {
+   "trial-1": "PASS",
+   "trial-1-ner2": "PASS"
+  },
+  "sole_copy_refused": false
+ },
+ "sizes_after_retirement": {
+  "segment_files": 18,
+  "segment_bytes": 14339282,
+  "catalogue_files": 36,
+  "catalogue_bytes": 494854,
+  "release_files": 21,
+  "release_bytes": 148973,
+  "register_bytes": 1051955,
+  "retired_files": 0,
+  "retired_bytes": 0,
+  "other_bytes": 141
+ },
+ "withdrawal": {
+  "documents": [
+   "ar_clarin:doc:01a447ecb9c12c91:v:60f1047ce4c9"
+  ],
+  "seconds": 3.802,
+  "result": {
+   "segments_affected": 15,
+   "replacements": 15,
+   "quarantined": 15,
+   "bytes_read": 3425103
+  },
+  "normal_reading_refused": true,
+  "normal_reading_message": "trial-1-ner2: 14 bound part(s) of 1 withdrawn document(s) (decision QUALIFICATION-PHASE-II-ISOLATED-COPY (no institutional decision; the copy is discarded), basis none (qualification scenario on a dis",
+  "csd_withdrawn_rows": 13,
+  "csd_withdrawn_documents": 1,
+  "tokens_of_withdrawn_in_reduced_reading": 0,
+  "reduced_reading_query_error": "Catalog Error: Table with name relations does not exist!\nDid you mean \"decisions\"?\n\nLINE 1: SELECT count(*) FROM relations WHERE target_document_id IN ('ar_clarin:doc:01a44...\n                        ",
+  "verify": "WITHDRAWN_PARTS",
+  "intake_refused": true,
+  "intake_message": "ar_clarin:doc:01a447ecb9c12c91:v:60f1047ce4c9: withdrawn (section 6.3); an intake refuses it",
+  "freeze_refused": true,
+  "freeze_message": "FreezeRefused: 1 withdrawn document(s) cannot be bound, e.g. ar_clarin:doc:01a447ecb9c12c91:v:60f1047ce4c9"
+ },
+ "sizes_after_withdrawal": {
+  "segment_files": 18,
+  "segment_bytes": 14331328,
+  "catalogue_files": 66,
+  "catalogue_bytes": 966576,
+  "release_files": 21,
+  "release_bytes": 148973,
+  "register_bytes": 1073826,
+  "retired_files": 0,
+  "retired_bytes": 0,
+  "other_bytes": 3425236
+ }
+}

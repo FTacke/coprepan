@@ -1,0 +1,47 @@
+{
+  "reader": "R 4.6.0 duckdb 2.0.0",
+  "open_seconds": 0.074,
+  "queries": {
+    "documents_by_country_month": {
+      "rows": 1,
+      "digest": "0f33140e6dbcba007949429ff7eef4a1bae186f1352e4d0a63624363acb9f716",
+      "seconds": 0.818
+    },
+    "counted_tokens_by_outlet": {
+      "rows": 1,
+      "digest": "abb0924009ab06a4f98ca5c80e44584f19e8994925197ce92fbbf99ffa7c271d",
+      "seconds": 0.024
+    },
+    "second_person_plural_per_million": {
+      "rows": 0,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.041
+    },
+    "upos_by_text_type": {
+      "rows": 15,
+      "digest": "b7f2bdb76c02b7e5aba46b05ee48dff7ad9a74c355773512f378d83afee63cc6",
+      "seconds": 0.04
+    },
+    "entity_types": {
+      "rows": 4,
+      "digest": "849a711254f3dc3027d18050fe4b3f7ef568c8391c8dbe15d18487761d78d0b1",
+      "seconds": 0.015
+    },
+    "reuse_relations": {
+      "error": "Catalog Error: Table with name relations does not exist!"
+    },
+    "core_decisions": {
+      "rows": 1,
+      "digest": "b74e6d4f90f507f54077ce39f31958d9254a74ff9400e5a0acfbb890e129bc9f",
+      "seconds": 0.022
+    },
+    "ledger_states": {
+      "error": "Catalog Error: Table with name decisions does not exist!"
+    },
+    "first_ten_documents_tokens": {
+      "rows": 8853,
+      "digest": "a0e48ef54ed681d2919a6707813f368db14d477630727eaae9bd915e2b43375a",
+      "seconds": 0.046
+    }
+  }
+}

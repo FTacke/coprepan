@@ -1,0 +1,19 @@
+{
+ "package": {
+  "package": "<scratch>/csd_press/pkg_trial/pkg",
+  "documents": 100,
+  "segments_copied": 0,
+  "segments_rewritten": 13,
+  "files": 63,
+  "payload_bytes": 2253855,
+  "bytes_read": 3212164,
+  "seconds": 1.332
+ },
+ "verify_package": {
+  "ok": true,
+  "problems": [],
+  "files": 63
+ },
+ "verify_seconds": 0.088,
+ "forbidden_checked": 100
+}

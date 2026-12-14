@@ -77,7 +77,29 @@ def main(argv=None) -> int:
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", required=True)
     p.add_argument("--queries", type=Path, default=Path(__file__).resolve().parent / "csd_press_queries.sql")
+    p = sub.add_parser("package", help="an INTERNAL archive package (BagIt + RO-Crate) of a state; never external here")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--state", required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--cleared", type=Path, help="file with one document id per line (default: every member)")
     a = parser.parse_args(argv)
+    if a.command == "package":
+        from coprepan.csd import archive, release as R, spec as S
+
+        store = Store(a.store)
+        spec = S.load(json.loads((store.release_dir(a.state) / "CORPUS_SPEC.json").read_text(encoding="utf-8")))
+        cleared = None
+        if a.cleared:
+            cleared = [x.strip() for x in a.cleared.read_text(encoding="utf-8").splitlines() if x.strip()]
+        documents = R.binding_of(store, a.state)[0]
+        forbidden = sorted(set(documents) - set(cleared)) if cleared is not None else []
+        contract_dir = Path(__file__).resolve().parents[1] / "contracts" / "crosscorpus-scientific-dataset-v1"
+        out = archive.package(store, spec, a.state, a.out, cleared=cleared, external=False, contract_dir=contract_dir)
+        t0 = time.perf_counter()
+        check = archive.verify_package(a.out, forbidden=forbidden)
+        print(json.dumps({"package": out, "verify_package": check, "verify_seconds": round(time.perf_counter() - t0, 3),
+                          "forbidden_checked": len(forbidden)}, indent=1, default=str))
+        return 0 if check["ok"] else 1
     if a.command == "views-sql":
         from coprepan.csd import views
 
