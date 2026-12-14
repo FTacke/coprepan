@@ -420,7 +420,7 @@ the same count.
 | Changes committed (on which branch) | yes, on `phase4/continuous-processing` (report, evidence file, `docs/STATUS.md`) |
 | Changes merged into `main` | yes, locally: the branch (including `3227a2c`, `ac022f4`, `93b9d35`, `095be68`) was merged into the local `main` |
 | `main` or the branch pushed | **no** — nothing was pushed; the operator did not ask for it, and a push publishes every local commit of `main` |
-| Worktree removed | yes, last, by `scripts/worktree_closure.py remove` (not `git worktree remove --force`) |
+| Worktree removed | **no** — `scripts/worktree_closure.py remove` returned `KEEP` ("HEAD is in no remote-tracking ref, no copy beyond this disk"), because nothing was pushed. It is not forced. The worktree `worktrees/coprepan/continuous-processing` stays, clean, until the operator has pushed (or accepted the local-only state) and the closure script is run again |
 
 **Next named steps** (none started): fix T1 and reprocess the one escalated document; T3 (stock names held outlets and zero-count countries); T4 (resource telemetry);
 a controlled re-annotation sample (S8) before any NLP layer is retired; the storage consolidation on the basis of section 10; a decision on the CORE access rule (S1) and on a
