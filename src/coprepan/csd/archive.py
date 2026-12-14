@@ -72,8 +72,9 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
             if (kinds[k[0]] == "corpus_scoped" and include_corpus_scoped) or (kinds[k[0]] != "corpus_scoped" and k[2] in allowed)}
     keep_groups = {t: g for t, g in groups.items() if include_corpus_scoped}
     data = out / "data"
-    target = Store(data, create=True)
-    target.register_types({t: dict(c) for t, c in store.types().items()}, source=f"package of {state_id}")
+    # copy state (COPY_ID, EVIDENCE.jsonl) is never payload (section 10, revision 3.2): the writer's lies outside the bag
+    target = Store(data, create=True, copy_state=out.parent / f".{out.name}.packaging-copy-state")
+    target.register_types({t: dict(c) for t, c in man["types"].items()}, source=f"package of {state_id}")   # the bound types
     by_seg: dict[str, set[str]] = {}
     for pid in keep.values():
         seg, _a, _b = store.current_location(pid)
@@ -113,19 +114,23 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         new = target.add_segment(tmp, table=header["table"], layer=header["layer"], columns=header["columns"],
                                  parts=[{k: p[k] for k in ("part_id", "document_id", "content_digest", "rows", "anchor", "binds",
                                                            "cluster")} for p in chosen],
-                                 intake=f"package:{state_id}", cluster=header["cluster"], minimised_from=seg)
+                                 intake=f"package:{state_id}", cluster=header["cluster"], derived_from=seg)
         proof["rewritten"].append({"from": seg, "to": new["segment"], "parts": len(chosen), "of": len(parts), "rows_equal": True})
     segment_map = {**{s: s for s in proof["copied"]}, **{r["from"]: r["to"] for r in proof["rewritten"]}}
+    # section 10 (revision 3.2): the package's manifest is derived -- its own binding and registry head, package_derivation,
+    # and otherwise the release's fields. PACKAGED: every segment copied, every member and group kept; MINIMISED otherwise.
+    minimised = bool(proof["rewritten"]) or len(members) != len(documents) or keep_groups != groups
     frozen = R.freeze(target, spec, state_id=state_id, kind=man["freeze_kind"], documents=members,
                       cluster_of={d: cluster_of[d] for d in members}, binding=keep, groups=keep_groups,
-                      previous=None, provenance={"package_of": {"state": state_id, "manifest_sha256": source_manifest_sha,
-                                                                "store_format": man["format"]},
-                                                 "external": external, "cleared_documents": len(members),
-                                                 "source_documents": len(documents)},
+                      previous=man.get("previous_release"), provenance=man.get("provenance"),
                       readings=man.get("readings"), decision=man.get("decision"),
-                      package_derivation={"kind": "MINIMISED", "from_release_manifest_sha256": source_manifest_sha,
+                      package_derivation={"kind": "MINIMISED" if minimised else "PACKAGED",
+                                          "from_release_manifest_sha256": source_manifest_sha,
+                                          "source_registry_head": man["registry_head"],
                                           "from_release_id": state_id, "segment_map": segment_map,
-                                          "rewritten": len(proof["rewritten"]), "copied": len(proof["copied"])})
+                                          "rewritten": len(proof["rewritten"]), "copied": len(proof["copied"]),
+                                          "external": external, "cleared_documents": len(members),
+                                          "source_documents": len(documents)})
     prov = data / "provenance"
     prov.mkdir(parents=True, exist_ok=True)
     for name in ["CSD_RELEASE.json", *man["binding_files"], "CORPUS_SPEC.json", "TYPES.json"]:
@@ -175,13 +180,23 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
             "bytes_read": bytes_read, "seconds": round(time.perf_counter() - started, 3)}
 
 
-def verify_package(out: Path, *, forbidden: Iterable[str] = ()) -> dict[str, Any]:
-    """Re-hash every file, check Payload-Oxum and the tag manifest, the package store's registry, and -- physically -- that no
+def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: Path | None = None) -> dict[str, Any]:
+    """Re-hash every file, check Payload-Oxum and the tag manifest; run the unchanged store verifier on ``data/`` (section 9.2,
+    every class, full) with this verifier's copy state and evidence in ``evidence_root`` -- OUTSIDE the bag, so verifying never
+    changes it (section 10, revision 3.2); check the derivation and the source registry prefix; and -- physically -- that no
     forbidden document id occurs in any segment's ``document_id`` column."""
     import pyarrow.parquet as pq
 
+    from . import verify as V
+
     out = Path(out)
+    evidence_root = Path(evidence_root) if evidence_root is not None else out.parent / f".{out.name}.verify-copy-state"
+    if evidence_root.resolve().is_relative_to(out.resolve()):
+        raise StoreError("the verifier's copy state must lie outside the bag")
     problems = []
+    for name in ("COPY_ID", "EVIDENCE.jsonl"):
+        if (out / "data" / name).exists():
+            problems.append(f"data/{name}: copy state in the payload (section 10)")
     for name in ("manifest-sha256.txt", "tagmanifest-sha256.txt"):
         for line in (out / name).read_text(encoding="utf-8").splitlines():
             sha, rel = line.split("  ", 1)
@@ -196,24 +211,34 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = ()) -> dict[str, Any
     if int(size) != sum((out / p).stat().st_size for p in actual) or int(count) != len(actual):
         problems.append("Payload-Oxum does not match")
     data = out / "data"
-    store = Store(data)
+    store = Store(data, copy_state=evidence_root)
     problems += store.check_registry()
-    for state in store.states():
-        problems += R.check_release(store, state)
+    states = store.states()
+    if len(states) != 1:
+        problems.append(f"data/ holds {len(states)} releases; a package holds exactly one (section 10)")
+    store_verification = {}
+    for state in states:
+        result = V.verify_state(store, state, full=True)
+        store_verification[state] = result["outcome"]
+        if not result["ok"]:
+            problems += [f"store verifier on data/: {k}: {p}" for k in ("release", "registry", "referential", "fixity", "content")
+                         for p in result.get(k, {}).get("problems", [])][:10] or [f"store verifier on data/: {result['outcome']}"]
         man = R.manifest(store, state)
         spec_raw = json.loads((data / "CORPUS_SPEC.json").read_text(encoding="utf-8"))
         if sha256_bytes(canonical(spec_raw).encode("utf-8")) != man["corpus_spec"]["sha256"]:
             problems.append("CORPUS_SPEC.json is not the specification the release names")
         derivation = man.get("package_derivation") or {}
         source = data / "provenance" / "CSD_RELEASE.json"
-        if derivation.get("kind") != "MINIMISED":
-            problems.append(f"{state}: no package_derivation MINIMISED")
+        if derivation.get("kind") not in ("PACKAGED", "MINIMISED"):
+            problems.append(f"{state}: no package_derivation PACKAGED or MINIMISED")
         elif not source.exists() or sha256_file(source) != derivation.get("from_release_manifest_sha256"):
             problems.append(f"{state}: provenance/CSD_RELEASE.json is not the release the package derives from")
         else:
-            head = json.loads(source.read_text(encoding="utf-8"))["registry_head"]
+            head = derivation.get("source_registry_head")
+            if head != json.loads(source.read_text(encoding="utf-8"))["registry_head"]:
+                problems.append(f"{state}: source_registry_head is not the source release's registry_head")
             epochs = [p.read_bytes().splitlines() for p in sorted((data / "provenance" / "registry").glob("epoch-*.jsonl"))]
-            problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head)]
+            problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head or {})]
     bad = set(forbidden)
     found = 0
     for seg in store.segments():
@@ -221,7 +246,7 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = ()) -> dict[str, Any
         found += len(ids & bad)
     if found:
         problems.append(f"{found} forbidden document id(s) physically present")
-    return {"ok": not problems, "problems": problems[:20], "files": len(actual)}
+    return {"ok": not problems, "problems": problems[:20], "files": len(actual), "store_verification": store_verification}
 
 
 __all__ = ["package", "verify_package"]

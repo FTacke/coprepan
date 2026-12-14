@@ -55,7 +55,8 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     target = store.release_dir(state_id)
     if target.exists() or state_id in store.states():
         raise FreezeRefused(f"{state_id} is already frozen in this store (section 7)")
-    if previous is not None and previous not in store.states():
+    if previous is not None and previous not in store.states() and package_derivation is None:
+        # a package's manifest keeps the release's own previous_release, which lives in the source store (section 10)
         raise FreezeRefused(f"previous state {previous} is not frozen in this store")
     if len(set(documents)) != len(documents):
         raise FreezeRefused("a document is listed twice")

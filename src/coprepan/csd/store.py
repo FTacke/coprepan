@@ -72,8 +72,11 @@ def replace_json(path: Path, value: Any) -> str:
 
 
 class Store:
-    def __init__(self, root: Path | str, *, create: bool = False):
+    def __init__(self, root: Path | str, *, create: bool = False, copy_state: Path | str | None = None):
+        """``copy_state``: where this copy's ``COPY_ID`` and ``EVIDENCE.jsonl`` live, when not in the store itself. A package's
+        ``data/`` store is opened with one OUTSIDE the bag (section 10, revision 3.2: copy state is never payload)."""
         self.root = Path(root)
+        self.copy_state = Path(copy_state) if copy_state is not None else self.root
         meta = self.root / "STORE.json"
         if not meta.exists():
             if not create:
@@ -85,8 +88,8 @@ class Store:
         if info.get("format") != FORMAT:
             raise StoreError(f"{self.root}: format {info.get('format')!r}, expected {FORMAT}")
         self.info = info
-        copy_id = self.root / "COPY_ID"
-        if not copy_id.exists() and create:
+        copy_id = self.copy_state / "COPY_ID"
+        if not copy_id.exists() and create and copy_state is None:
             copy_id.write_text(f"copy-{uuid.uuid4().hex}\n", encoding="utf-8")
         self.copy_id = copy_id.read_text(encoding="utf-8").strip() if copy_id.exists() else None
         self._withdrawn: dict[str, dict[str, Any]] | None = None
@@ -100,16 +103,21 @@ class Store:
         self._withdrawn = self._segments = self._locations = self._types = None
 
     def ensure_copy_id(self) -> str:
-        """Give a store written before revision 3 its ``COPY_ID`` (once; recorded in the registry). A copy made by duplicating the
-        directory keeps the original's id: whoever copies a store gives the copy a new one (``COPY_ID`` is per physical copy)."""
+        """Give this copy its ``COPY_ID`` if it has none (a store written before revision 3, or a package opened with an outside
+        ``copy_state``). Copy state is not store state: nothing is written to the registry (revision 3.2 lists no such event).
+        A copy made by duplicating a directory keeps the original's id: whoever copies a store gives the copy a new one."""
         if self.copy_id is None:
-            path = self.root / "COPY_ID"
+            self.copy_state.mkdir(parents=True, exist_ok=True)
+            path = self.copy_state / "COPY_ID"
             value = f"copy-{uuid.uuid4().hex}"
             with open(path, "x", encoding="utf-8") as handle:
                 handle.write(value + "\n")
             self.copy_id = value
-            self.append_registry({"event": "COPY_ID", "copy_id": value})
         return self.copy_id
+
+    @property
+    def evidence_path(self) -> Path:
+        return self.copy_state / "EVIDENCE.jsonl"
 
     # --- writer lock ----------------------------------------------------------------------------------------------------------
     @contextmanager
@@ -245,11 +253,11 @@ class Store:
 
     def add_segment(self, tmp_file: Path, *, table: str, layer: str, columns: list[str], parts: list[dict[str, Any]],
                     intake: str, cluster: str, compacted_from: list[str] | None = None, row_groups: int | None = None,
-                    withdrawal_of: str | None = None, minimised_from: str | None = None) -> dict[str, Any]:
+                    withdrawal_of: str | None = None, derived_from: str | None = None) -> dict[str, Any]:
         """Register a written segment file: move it to its content address, write its catalogue, record the event
-        (``SEGMENT``; ``COMPACTED_SEGMENT`` for a compaction output; ``MINIMISED_SEGMENT`` for a package's rewrite of one source
+        (``SEGMENT``; ``COMPACTED_SEGMENT`` for a compaction output; ``DERIVED_SEGMENT`` for a package's rewrite of one source
         segment down to the cleared documents' parts)."""
-        if compacted_from and minimised_from:
+        if compacted_from and derived_from:
             raise StoreError("a segment is either a compaction output or a minimised rewrite, not both")
         import pyarrow as pa
         import pyarrow.parquet as pq
@@ -292,19 +300,19 @@ class Store:
                   "parts_table": {"file": parts_path.name, "sha256": sha256_file(parts_path), "rows": len(parts)},
                   **({"compacted_from": compacted_from} if compacted_from else {}),
                   **({"withdrawal_of": withdrawal_of} if withdrawal_of else {}),
-                  **({"minimised_from": minimised_from} if minimised_from else {})}
+                  **({"derived_from": derived_from} if derived_from else {})}
         write_json_once(self.root / "segments" / f"{sha}.json", header)
         self.segments()[sha] = header
         if self._locations is not None:
             for p in parts:
                 self._locations.setdefault(p["part_id"], []).append((seq, sha, p["row_start"], int(p["rows"])))
-        event = "COMPACTED_SEGMENT" if compacted_from else "MINIMISED_SEGMENT" if minimised_from else "SEGMENT"
+        event = "COMPACTED_SEGMENT" if compacted_from else "DERIVED_SEGMENT" if derived_from else "SEGMENT"
         self.append_registry({"event": event, "segment": sha, "seq": seq,
                               "table": table, "layer": layer, "rows": start, "bytes": header["bytes"], "parts": len(parts),
                               "cluster": cluster, "intake": intake, "catalogue_sha256": header["parts_table"]["sha256"],
                               **({"compacted_from": compacted_from} if compacted_from else {}),
                               **({"withdrawal_of": withdrawal_of} if withdrawal_of else {}),
-                              **({"minimised_from": minimised_from} if minimised_from else {})})
+                              **({"derived_from": derived_from} if derived_from else {})})
         return header
 
     def tmp_dir(self) -> Path:

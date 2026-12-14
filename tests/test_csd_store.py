@@ -432,6 +432,9 @@ def test_physically_minimised_package(tmp_path):
     assert result["documents"] == 2 and result["segments_rewritten"] >= 1
     checked = archive.verify_package(out, forbidden=[docs[1][0], "run-1"])
     assert checked["ok"], checked
+    assert checked["store_verification"] == {"s1": "PASS"}                 # the unchanged store verifier on data/
+    assert not (out / "data" / "COPY_ID").exists() and not (out / "data" / "EVIDENCE.jsonl").exists()   # copy state never payload
+    assert archive.verify_package(out, forbidden=[docs[1][0]])["ok"]      # verifying again: the bag was not changed
     con = views.connect(out / "data", "s1")
     assert con.execute("SELECT count(DISTINCT document_id) FROM tokens").fetchone()[0] == 2
     sql = (out / "data" / "views.sql").read_text(encoding="utf-8")
@@ -440,13 +443,20 @@ def test_physically_minimised_package(tmp_path):
     derivation = man["package_derivation"]
     assert derivation["kind"] == "MINIMISED" and derivation["from_release_manifest_sha256"] == \
         json.loads(json.dumps(R.recorded_manifests(store)))["s1"]
+    source = R.manifest(store, "s1")
+    assert derivation["source_registry_head"] == source["registry_head"]
+    assert man["provenance"] == source["provenance"] and man["previous_release"] == source["previous_release"]
+    # a MINIMISED package with fewer members and tables states its own membership and bound types (the release's stay in
+    # provenance/); every packaged table's types are the release's
+    assert all(source["types"][t] == cols for t, cols in man["types"].items()) and "decisions" not in man["types"]
+    assert man["membership_sha256"] != source["membership_sha256"]
     assert (out / "data" / "provenance" / "CSD_RELEASE.json").is_file()
     last = json.loads((out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()[-1])   # section 10, rev 3.1
     from coprepan.csd.identity import sha256_file
 
     assert last["event"] == "RELEASE" and last["release_id"] == "s1"
     events = [json.loads(x)["event"] for x in (out / "data" / "REGISTRY.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert "MINIMISED_SEGMENT" in events and "COMPACTED_SEGMENT" not in events      # a rewrite down to cleared parts
+    assert "DERIVED_SEGMENT" in events and "COMPACTED_SEGMENT" not in events      # a rewrite down to cleared parts
     assert last["csd_manifest_sha256"] == sha256_file(out / "data" / "releases" / "s1" / "CSD_RELEASE.json")
     assert (out / "data" / "provenance" / "registry" / "epoch-0000.jsonl").is_file()
     assert (out / "data" / "contract" / "CONTRACT.md").is_file() and (out / "data" / "contract" / "VECTORS.json").is_file()

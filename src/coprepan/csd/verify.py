@@ -45,7 +45,7 @@ class _Evidence:
     """The hash-chained evidence register of one store."""
 
     def __init__(self, store: Store):
-        self.path = store.root / "EVIDENCE.jsonl"
+        self.path = store.evidence_path
         self.copy_id = store.copy_id
         self.fixity: dict[str, dict[str, Any]] = {}
         self.content: dict[str, dict[str, Any]] = {}

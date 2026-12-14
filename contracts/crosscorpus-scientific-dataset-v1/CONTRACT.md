@@ -1,6 +1,13 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Status: DRAFT (revision 3.1) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+**Status: DRAFT (revision 3.2) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+
+Revision 3.2 settles two differences that the two implementations and the Studies reader found:
+- §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
+  one event per packaged segment), so the unchanged store verifier and reader run on it. The 3.1 wording had left this
+  open. Also new: `DERIVED_SEGMENT` for materialised segments, the optional `TYPES` event (§6), and copy state never in
+  a payload.
+- §7: `contract_revision` is the integer `3`.
 
 Revision 3.1 (same evening): text-only clarifications from CO.PRE.PAN's independent reproduction of every revision-3 vector,
 including the reader vector (their branch `arch/crosscorpus-dataset`, commit 4f791f6):
@@ -162,9 +169,9 @@ about the rows (equivalence with a source, §9.2) carries over to a re-binding o
 |---|---|
 | `STORE.json` | format, creation time |
 | `TYPES.json` | the type registry (§4) |
-| `REGISTRY.jsonl` | append-only, hash-chained (`previous_line_sha256` = SHA-256 of the previous line's bytes without the newline): `SEGMENT`, `COMPACTED_SEGMENT`, `RETIRE`, `WITHDRAW` and `RELEASE` events; per epoch (§6.4) |
-| `EVIDENCE.jsonl` | (revision 3, OPTIONAL) append-only, hash-chained verification evidence (§9.2) |
-| `COPY_ID` | (revision 3) identity of this physical copy of the store; verification evidence is bound to it |
+| `REGISTRY.jsonl` | append-only, hash-chained (`previous_line_sha256` = SHA-256 of the previous line's bytes without the newline): `SEGMENT`, `COMPACTED_SEGMENT`, `DERIVED_SEGMENT` (revision 3.2: a package's materialised segment, §9.3, with `derived_from`), `RETIRE`, `WITHDRAW` and `RELEASE` events, and OPTIONAL `TYPES` events (a change of the type registry); per epoch (§6.4). A verifier checks the chain of every event; it MUST NOT refuse an event that this list names |
+| `EVIDENCE.jsonl` | (revision 3, OPTIONAL) append-only, hash-chained verification evidence (§9.2); copy state: never part of a package payload (§10) |
+| `COPY_ID` | (revision 3) identity of this physical copy of the store; verification evidence is bound to it; copy state: never part of a package payload (§10) |
 | `INTAKES.jsonl` | one receipt per intake: parts new/reused, bytes written, seconds |
 | `SOURCE_MEMO.jsonl` | optional: (table, document, source content SHA-256) → content digests. An intake MAY bind an unchanged source file from it without reading it, but only if every bound part id it yields is already stored |
 
@@ -259,7 +266,7 @@ types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.js
 
 | Field | Definition |
 |---|---|
-| `contract_revision` | the contract text it was written for; a reader MUST refuse an unknown revision |
+| `contract_revision` | (form fixed in revision 3.2) the integer revision the release was written for, here `3`; text revisions 3.x do not change it. A reader MUST refuse an unknown revision |
 | `corpus_spec.sha256` | SHA-256 of the canonical JSON (§3.1) of the specification (existing field); `corpus_spec_file_sha256`: of the file bytes |
 | `types_sha256` | SHA-256 of the canonical JSON of the bound types (independent of the file's formatting); `types_file_sha256`: of the file bytes |
 | `membership_sha256` | SHA-256 of the canonical JSON of the list of document ids in reading order (`DOCUMENTS.doc_order`) |
@@ -337,16 +344,33 @@ The release's own manifest and binding are kept under `provenance/`. A reader pi
 
 ## 10. Archive package profile
 
-A release is archived as a **BagIt 1.0** bag whose `data/` holds the release files, the referenced segments and their
-catalogues, `TYPES.json`, `CORPUS_SPEC.json`, `views.sql` (root placeholder `${PACKAGE}`) and an **RO-Crate 1.1**
-`ro-crate-metadata.json`. (Revision 3.1) `data/` is itself a conforming store:
-- `data/REGISTRY.jsonl` is the package's own chain, whose last line is the `RELEASE` event whose `csd_manifest_sha256` is the SHA-256 of
-  `data/CSD_RELEASE.json`;
-- the source store's registry prefix up to the release's `registry_head` is provenance: `data/provenance/registry/epoch-<k>.jsonl`,
-  one file per epoch up to the head's, verified against the head when the package is built. A pre-revision-3 release carries
-  the whole chain at packaging time;
-- a minimised package (§9.3) also keeps the source release's `CSD_RELEASE.json` and binding files under `data/provenance/`;
-- `contract/CONTRACT.md` and `contract/VECTORS.json`.
+A release is archived as a **BagIt 1.0** bag with an **RO-Crate 1.1** `data/ro-crate-metadata.json`.
+
+(Revision 3.2, normative for both corpora) **`data/` is a full store (§6) holding exactly one release.** The unchanged store
+verifier (§9.2) and store reader therefore run on it:
+- `data/STORE.json` and `data/TYPES.json` (the type registry: the release's bound types);
+- the release files under `data/releases/<id>/`: `CSD_RELEASE.json`, `SEGMENTS.parquet`, `PARTS.parquet`,
+  `DOCUMENTS.parquet`, `CORPUS_SPEC.json`, `TYPES.json`;
+- the packaged segments `data/objects/…` with their catalogues `data/segments/<sha256>.json`;
+- `data/REGISTRY.jsonl`: the package store's own chain, starting with `previous_line_sha256` null. It has one `SEGMENT`
+  (or `DERIVED_SEGMENT`, §9.3) event per packaged segment, optionally `TYPES` events, and ends with the `RELEASE` event whose
+  `csd_manifest_sha256` is the SHA-256 of `data/releases/<id>/CSD_RELEASE.json`;
+- the package's `CSD_RELEASE.json` is derived from the release's own manifest:
+  - its `registry_head` is the package chain's head before the `RELEASE` event;
+  - its binding names the packaged segments;
+  - `package_derivation` records `kind` (`PACKAGED` or `MINIMISED`), `from_release_manifest_sha256` and
+    `source_registry_head`.
+  All other fields, including `membership_sha256` and `types_sha256`, are the release's;
+- provenance:
+  - the release's own `CSD_RELEASE.json` and binding files under `data/provenance/`;
+  - the source store's registry prefix up to `source_registry_head` in `data/provenance/registry/epoch-<k>.jsonl`, one file
+    per epoch up to the head's, verified against that head when the package is built. A pre-revision-3 release carries the
+    whole chain at packaging time;
+- beside the store files: `data/views.sql` (root placeholder `${PACKAGE}` = the `data/` directory), `data/CORPUS_SPEC.json`
+  (a copy of the release's), `data/contract/CONTRACT.md` and `data/contract/VECTORS.json`;
+- copy state (`COPY_ID`, `EVIDENCE.jsonl`, §6) MUST NOT be part of the payload. A bag copied elsewhere would otherwise claim
+  the original copy's identity, and verifying would change the bag. A verifier of a package keeps its copy state and evidence
+  outside the bag.
 A package MUST be refused when its `CORPUS_SPEC.json` is not the specification the release names (`corpus_spec.sha256`). A
 package that leaves the store is minimised (§9.3). The tag files are `manifest-sha256.txt`, `tagmanifest-sha256.txt` and `bag-info.txt` (with
 `Payload-Oxum` and `External-Identifier` = release id). Segment checksums are their names, so no second hashing pass of the
@@ -451,6 +475,11 @@ rows and the expected `T_for_documents` results). An independent implementation 
 6. (Proposed by CO.PRE.PAN, reply to handover 4) `corpus_scoped` tables with a `group_column` (run-level ledger decisions,
    exclusions, outlets; `GROUPS.parquet`). CO.RA.PAN needs none today. Proposal: an OPTIONAL table kind in revision 4, specified
    by CO.PRE.PAN with vectors. A reader that does not know the kind MUST refuse the release, not skip the table.
+   CO.PRE.PAN's text proposal and vectors (2026-12-14, their commit b18a4cb) cover points 6 and 7. They define
+   `GROUPS.parquet`, `groups_sha256`, `document_reference_columns`, and withdrawal for group rows that name a withdrawn
+   document. Open for revision 4: the withdrawal rule for such rows must be declared in the corpus specification before
+   any withdrawal, so that verification can check it. A row whose content derives from the withdrawn document is dropped
+   or recomputed; nulling the reference is not enough.
 7. (Proposed by CO.PRE.PAN) A table-level delta for release-wide tables, e.g. text-reuse relations of existing documents that
    change when new texts arrive. Proposal: revision 4, as a `release_wide` table bound per group (its own parts), so a delta
    replaces only the changed groups.
