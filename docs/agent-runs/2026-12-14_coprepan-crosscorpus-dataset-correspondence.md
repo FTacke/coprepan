@@ -79,7 +79,6 @@ decision); O5 withdrawal mechanism and licence of publisher text. Joint question
 
 ## 7. Closing states
 
-Report published on `main`: **no** (not done; the repository rule asks for it, the brief forbids a merge — a docs-only publication via
-`scripts/publish_run_report.py` is not a merge, left to the operator's go-ahead). Changes committed: on `arch/crosscorpus-dataset`.
-Merged into `main`: no. Pushed: no. Worktree removed: no (kept for the joint work). Untouched: reference repositories (read-only reads
+Report published on `main`: **yes**, on the operator's instruction of 2026-12-14 (docs-only commit via `scripts/publish_run_report.py`; not a merge of the branch; `main` itself not pushed by this run).
+Changes committed: on `arch/crosscorpus-dataset`. Merged into `main`: no. Branch pushed: yes, `origin/arch/crosscorpus-dataset`, on the operator's instruction. Worktree removed: no (kept for the joint work). Untouched: reference repositories (read-only reads
 only), Session D processes, workspace data (census only read), network.
