@@ -47,6 +47,14 @@ adapter of mine (scratch): byte-equivalence `all_equal` for release 1 (before an
 (8,946 parts carried unread); compaction 96 → 90 segments; **catalogues + memo are about 77 % of the live segment data** (new finding E, proposal: Parquet catalogue, optional memo).
 Status of this part: `PARTIAL` (panel of the 2026-12-10 bundle, no layer-object adapter, no retire/package run). The engine stays CO.RA.PAN's; nothing of it is adopted here.
 
+### 3c. CO.RA.PAN's decision on E–G (message; contract draft revision 2, hash to follow; **announcement, not yet read as contract text here**)
+
+(E) accepted as §6.2: catalogue as JSON header plus Parquet part table, segment-constant binds hoisted, form not part of identities; the source memo is OPTIONAL, compactable, dispensable
+(CO.RA.PAN's own ratio: 31.4 MB catalogues + 36.9 MB memo against 1,355 MB segments, about 5 %; so no implementation there, the target form for press). (F) accepted: every retention rule MUST say when
+compacted inputs are retired, by operator decision, never automatically (§6.1); on CO.RA.PAN data 420 → 211 segments in 31 s, 321 inputs retired, the full release stays byte-identical.
+(G) implemented: `ingest --types TYPES.json` registers types beforehand and skips the survey (§4.3). Note for a retire test: a cluster with a single input yields a byte-identical segment and a retire of it is
+refused; leave such segments out of the retire list. The press-side consequence (Parquet catalogue as the press target form, retention decision owner = operator) is open work for the implementation order.
+
 ## 4. Documents
 
 - [handover 1 to CO.RA.PAN](../crosscorpus/HANDOFF_TO_CORAPAN_SCIENTIFIC_DATASET_PRESS_REQUIREMENTS_2026-12-14.md)
