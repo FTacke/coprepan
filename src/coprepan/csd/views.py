@@ -148,6 +148,8 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                     f"{order} AS _csd_doc_order FROM {' '.join(joins)}")
 
         sql.append(f"CREATE OR REPLACE VIEW {_q(table)} AS {consumer('')}")
+        if scoped:                                 # keyed by group, not by member document: no document-first macro
+            continue
         sql.append(f"CREATE OR REPLACE MACRO {_q(table + '_for_documents')}(doc_ids) AS TABLE SELECT * FROM "
                    f"({consumer('list_contains(doc_ids::VARCHAR[], document_id)')}) ORDER BY _csd_doc_order, _csd_row_ix")
     return sql

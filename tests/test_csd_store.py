@@ -418,6 +418,8 @@ def test_corpus_scoped_groups(tmp_path):
     store, *_ = build(tmp_path / "s", [doc(1)], groups={"run-1": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})
     con = views.connect(store.root, "s1")
     assert con.execute("SELECT run_id, fetch_id, state FROM decisions").fetchall() == [("run-1", "f1", "DONE_NOT_CORE")]
+    macros = {r[0] for r in con.execute("SELECT function_name FROM duckdb_functions() WHERE function_type = 'table_macro'").fetchall()}
+    assert "tokens_for_documents" in macros and "decisions_for_documents" not in macros     # keyed by group, not by document
 
 
 def test_physically_minimised_package(tmp_path):
