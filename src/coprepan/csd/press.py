@@ -315,12 +315,14 @@ def decision_groups(ledger_lines: Iterable[tuple[int, Mapping[str, Any]]]) -> di
 def exclusion_groups(left_ids: Mapping[str, list[str]], run_of: Mapping[str, str], superseded: Mapping[str, tuple[str, str]],
                      refused: Mapping[str, str] | None = None) -> dict[str, list[dict[str, Any]]]:
     """Why a fetch of the ledger is not a member of the state: its last state, a hold since processing, a unit kind the typed
-    projection refuses, or a newer version of the same work."""
+    projection refuses, rows the analysis contract refuses (``refused``: fetch id -> its finding), or a newer version of the same
+    work."""
     out: dict[str, list[dict[str, Any]]] = {}
     for reason, ids in sorted(left_ids.items()):
         for fetch_id in ids:
+            detail = (refused or {}).get(fetch_id)
             out.setdefault(run_of.get(fetch_id, "unknown"), []).append({"fetch_id": fetch_id, "reason": reason, "document_version_id": None,
-                                                                         "detail": None})
+                                                                         "detail": {"finding": detail} if detail else None})
     for fetch_id, (dvid, newer) in sorted(superseded.items()):
         out.setdefault(run_of.get(fetch_id, "unknown"), []).append({"fetch_id": fetch_id, "reason": "superseded_by_newer_version",
                                                                      "document_version_id": dvid, "detail": {"newer": newer}})

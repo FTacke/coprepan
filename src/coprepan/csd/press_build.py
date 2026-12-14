@@ -30,6 +30,7 @@ from .intake import Intake
 from .store import Store, utc_now
 
 PER_DOCUMENT_TABLES = ("documents", "units", "sentences", "tokens")
+VIOLATION = "analysis_contract_violation"    # the analysis export would refuse the document's rows (exclusion reason)
 
 
 def _memo(workdir: Path) -> dict[str, Any]:
@@ -57,6 +58,7 @@ def _reuse(workdir: Path) -> P.ReuseState:
 def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path, state_id: str, staging: bool,
                 previous: str | None = None, limit: int | None = None, progress=None) -> dict[str, Any]:
     from .. import core_pipeline, analysis_export, enrichment, layer_store, registry, scientific_processing as SP
+    from ..analysis_contract import ContractViolation
 
     started = time.perf_counter()
     timings: dict[str, float] = {}
@@ -77,6 +79,7 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
     superseded: dict[str, tuple[str, str]] = {}
     left_ids: dict[str, list[str]] = {}
     left: dict[str, int] = {}
+    violations: dict[str, str] = {}                               # fetch id -> the analysis contract's finding
 
     with store.writer(f"press build {state_id}"):
         intake = Intake(store, spec, intake_id=f"press-{state_id}", staging=staging)
@@ -87,7 +90,16 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
             row = found["row"]
             fp = (row.get("metadata") or {}).get("fingerprint")
             found = {**found, "enrichment": json.loads(layers.read(enrichment.STAGE, fp).decode("utf-8")) if fp else None}
-            doc = P.document_input(found, reg.resolve(found["candidate"]["outlet_id"]))
+            try:
+                doc = P.document_input(found, reg.resolve(found["candidate"]["outlet_id"]))
+            except ContractViolation as error:
+                # the analysis export refuses the document's rows (crosscorpus-analysis/v1); it is not a member, and the
+                # exclusion says why -- one document never stops the build, and nothing is repaired here
+                fid = row["fetch_id"]
+                violations[fid] = str(error)[:500]
+                left_ids.setdefault(VIOLATION, []).append(fid)
+                left[VIOLATION] = left.get(VIOLATION, 0) + 1
+                continue
             fetches[doc.fetch_id] = {"work": doc.work_id, "dvid": doc.document_id, "fetched_at": doc.fetched_at, "published": doc.published,
                                      "outlet": doc.outlet_id, "cluster": doc.cluster, "run": row.get("run_id")}
             current = members.get(doc.work_id)
@@ -145,15 +157,22 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
         for run, rows in P.decision_groups(lines).items():
             intake.add_group("decisions", run, {"decision": rows})
         refused = {k: v for k, v in left_ids.items()}
-        memo_refused = memo.get("refused", {})
-        for f in left_ids.get("not_in_bundle_unit_kind", []):
-            memo_refused[f] = "not_in_bundle_unit_kind"
-        refused["not_in_bundle_unit_kind"] = sorted(memo_refused)
+        memo_refused = memo.get("refused", {})                    # fetch id -> reason; refused once, never read again
+        memo_details = memo.get("refused_details", {})
+        for reason in ("not_in_bundle_unit_kind", VIOLATION):
+            for f in left_ids.get(reason, []):
+                memo_refused[f] = reason
+        memo_details.update(violations)
+        for reason in ("not_in_bundle_unit_kind", VIOLATION):
+            ids = sorted(f for f, r in memo_refused.items() if r == reason)
+            if ids:
+                refused[reason] = ids
         all_superseded = {**memo.get("superseded", {}), **{k: list(v) for k, v in superseded.items()}}
         for f in list(all_superseded):
             if f in members.values():
                 del all_superseded[f]
-        for run, rows in P.exclusion_groups(refused, run_of, {k: tuple(v) for k, v in all_superseded.items()}).items():
+        for run, rows in P.exclusion_groups(refused, run_of, {k: tuple(v) for k, v in all_superseded.items()},
+                                            refused=memo_details).items():
             intake.add_group("exclusions", run, {"exclusion": rows})
         for outlet in sorted({dvids[d]["outlet"] for d in dvids}):
             row = analysis_export.outlet_row(reg.resolve(outlet))
@@ -172,6 +191,7 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
                           readings={"holds": "config of the repository at the build commit (source_monitor.holds)"})
         timings["freeze"] = round(time.perf_counter() - t0, 3)
     memo.update({"fetches": fetches, "members": members, "states": memo["states"] + [state_id], "refused": memo_refused,
+                 "refused_details": memo_details,
                  "superseded": all_superseded})
     _save(workdir, memo, reuse)
     return {"state": state_id, "documents": len(order), "new_documents_read": n, "receipt": receipt, "timings": timings,
