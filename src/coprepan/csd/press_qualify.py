@@ -216,7 +216,9 @@ def revise_layer(store_root: Path | str, state_id: str, new_state: str, *, table
                       binding=new_binding, groups=groups, previous=state_id,
                       provenance={"scenario": "layer revision (qualification; not an instrument run)", "from_state": state_id,
                                   "table": table, "layer": layer, "new_version": new_version, "documents_revised": len(targets)},
-                      readings=man.get("readings"))
+                      readings=man.get("readings"),
+                      spec_change={"from_spec_sha256": man["corpus_spec"]["sha256"],
+                                   "reason": f"layer revision: {table}/{layer} version {new_version}"})
     return {"state": new_state, "layer": f"{table}/{layer}", "documents_revised": len(targets), "receipt": receipt,
             "bytes_read": bytes_read, "seconds_read": round(t_read, 3), "seconds_freeze": round(time.perf_counter() - t0, 3),
             "seconds": round(time.perf_counter() - started, 3), "parts_changed": sum(1 for k, v in new_binding.items() if binding.get(k) != v),

@@ -159,5 +159,17 @@ The lifecycle (compaction, retirement, withdrawal) will run on a copy of the fin
 2. **Lemma "ustedes" → "tú".** The NLP layer lemmatises second person plural as singular. A lemma-based query returns 0
    rows; our reference query selects by form. This is a scientific question, not decided here.
 3. **Reader object fixity** (see §2.3).
-4. **`corpus_scoped` withdrawal gap.** Withdrawing a document does not yet reach rows naming it in `corpus_scoped` tables.
+4. **Chain specification (found by CO.RA.PAN's defect report of 2026-12-14, fixed here).**
+   - **Before the fix:** a continued build (`press_build --previous`) took the specification from code and did not check it
+     against the previous state's own. A changed specification would have carried the old parts into a state under the new
+     specification without notice.
+   - **Now:** `release.check_continuation` refuses that, both in the freeze and before an intake writes anything. A
+     specification change is allowed only when declared (`spec_change`: the previous specification's digest and a reason),
+     and the new manifest records it. A layer revision declares its change.
+   - **States frozen before the fix:** `full-1-core-subset` and `full-1-ner-all` predate it, and their manifests do not
+     record the change.
+   - **No effect on the measured chains:** the specification was the same for every state of the replay chain and of full-1.
+   - CO.RA.PAN's other defect (delta manifests counting only the batch) does not apply: our manifest statistics come from
+     the whole binding, and per-intake figures stay in the intake receipts.
+5. **`corpus_scoped` withdrawal gap.** Withdrawing a document does not yet reach rows naming it in `corpus_scoped` tables.
    This is addressed by the rev-4 proposal (`on_withdrawal` per table), not yet implemented in the reader.

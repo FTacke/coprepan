@@ -246,6 +246,33 @@ def test_release_rules(tmp_path):
                  cluster_of={**intake.cluster_of, "ghost": "x"}, binding=intake.binding)
 
 
+def test_a_chain_continues_under_its_previous_specification(tmp_path):
+    """A state continued from a previous one keeps that state's specification; a changed specification is refused before
+    anything is frozen (CO.RA.PAN's chain defect of 2026-12-14, checked here)."""
+    docs = [doc(1)]
+    store, spec, intake, *_ = build(tmp_path / "s", docs)
+    R.freeze(store, spec, state_id="s2", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding, previous="s1")
+    changed = json.loads(json.dumps(SPEC))
+    changed["layers"]["meta"]["version"] = {"constant": "editorial-metadata/4"}
+    other = S.load(changed)
+    assert other.sha256() != spec.sha256()
+    with pytest.raises(R.FreezeRefused):
+        R.check_continuation(store, "s2", other)
+    with pytest.raises(R.FreezeRefused):
+        R.freeze(store, other, state_id="s3", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding, previous="s2")
+    assert "s3" not in store.states()
+    with pytest.raises(R.FreezeRefused):                     # a declared change must name the previous specification
+        R.check_continuation(store, "s2", other, {"from_spec_sha256": other.sha256(), "reason": "x"})
+    with pytest.raises(R.FreezeRefused):                     # and a reason
+        R.check_continuation(store, "s2", other, {"from_spec_sha256": spec.sha256(), "reason": ""})
+    change = {"from_spec_sha256": spec.sha256(), "reason": "test: metadata layer version 4"}
+    out = R.freeze(store, other, state_id="s3", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                   binding=intake.binding, previous="s2", spec_change=change)
+    assert R.manifest(store, "s3")["provenance"]["spec_change"] == change and out["release_id"] == "s3"
+
+
 def test_release_frozen_from_a_working_state(tmp_path):
     """Section 6.5 (text revision 3.3): a release is the working state's parts for the decided members, under a recorded
     decision {id, by, at}; it adds no part; readers refuse a working state unless they opt in, and an unknown kind always."""

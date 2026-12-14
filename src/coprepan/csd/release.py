@@ -41,10 +41,29 @@ def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> str:
     return sha256_file(path)
 
 
+def check_continuation(store: Store, previous: str, spec: CorpusSpec, spec_change: Mapping[str, Any] | None = None) -> None:
+    """A state continued from ``previous`` (an intake, a layer revision, a release frozen from a working state) carries the
+    previous state's parts, which were bound under that state's specification; it continues under the same specification. A
+    changed specification is a step of its own, never a side effect of an intake: it is declared (``spec_change`` naming the
+    previous specification's ``from_spec_sha256`` and its ``reason``) and recorded in the new manifest (CO.RA.PAN's chain
+    defect of 2026-12-14, checked here)."""
+    had = manifest(store, previous)["corpus_spec"]["sha256"]
+    if spec_change is not None:
+        if spec_change.get("from_spec_sha256") != had or not str(spec_change.get("reason") or "").strip():
+            raise FreezeRefused(f"a declared specification change must name {previous}'s specification {had[:12]} and a reason")
+        if had == spec.sha256():
+            raise FreezeRefused("a specification change was declared, but the specification is unchanged")
+        return
+    if had != spec.sha256():
+        raise FreezeRefused(f"{previous} was frozen under specification {had[:12]}, not {spec.sha256()[:12]}; a chain continues "
+                            "under its previous state's own specification unless a change is declared")
+
+
 def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, documents: Sequence[str], cluster_of: Mapping[str, str],
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
-           decision: str | None = None, package_derivation: Mapping[str, Any] | None = None) -> dict[str, Any]:
+           decision: str | None = None, package_derivation: Mapping[str, Any] | None = None,
+           spec_change: Mapping[str, Any] | None = None) -> dict[str, Any]:
     import pyarrow as pa
 
     started = time.perf_counter()
@@ -64,6 +83,12 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     if previous is not None and previous not in store.states() and package_derivation is None:
         # a package's manifest keeps the release's own previous_release, which lives in the source store (section 10)
         raise FreezeRefused(f"previous state {previous} is not frozen in this store")
+    if spec_change is not None and previous is None:
+        raise FreezeRefused("a specification change is declared against a previous state")
+    if previous is not None and package_derivation is None:
+        check_continuation(store, previous, spec, spec_change)
+    if spec_change is not None:
+        provenance = {**(provenance or {}), "spec_change": dict(spec_change)}
     if len(set(documents)) != len(documents):
         raise FreezeRefused("a document is listed twice")
     groups = {t: list(v) for t, v in (groups or {}).items()}

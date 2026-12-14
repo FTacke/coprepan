@@ -69,6 +69,8 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
     memo = _memo(workdir)
     if (previous or None) != (memo["states"][-1] if memo["states"] else None):
         raise ValueError(f"the work directory's last state is {memo['states'][-1] if memo['states'] else None}, not {previous}")
+    if previous:
+        R.check_continuation(store, previous, spec)                # before any part is written
     reuse = _reuse(workdir)
     workspace = core_pipeline.Workspace(Path(runtime))
     scope = SP.load_scope()
