@@ -1,0 +1,88 @@
+{
+ "source_state": "full-1",
+ "members": 29633,
+ "single_layer_subset": {
+  "state": "full-1-core-subset",
+  "layer": "documents/core",
+  "documents_revised": 100,
+  "receipt": {
+   "intake": "revision-full-1-core-subset",
+   "started_utc": "2026-12-14T22:37:51.315709Z",
+   "finished_utc": "2026-12-14T22:37:51.434115Z",
+   "seconds": 0.12,
+   "staging": true,
+   "documents": 0,
+   "groups": 0,
+   "parts_new": 100,
+   "parts_reused": 0,
+   "rows_new": 100,
+   "rows_reused": 0,
+   "segments_written": 1,
+   "bytes_written": 7696,
+   "provenance": {
+    "scenario": "layer revision",
+    "from_state": "full-1",
+    "layer": "core",
+    "new_version": "content-quality/5+qualification-revision"
+   }
+  },
+  "bytes_read": 1265508,
+  "seconds_read": 0.067,
+  "seconds_freeze": 11.188,
+  "seconds": 15.092,
+  "parts_changed": 100,
+  "manifest_sha256": "afb3991780633ccd632c47f4d8e3326076e1ed35a754b7340c7a418944659018",
+  "verify": {
+   "outcome": "PASS",
+   "seconds": 14.1,
+   "fixity_checked": 56,
+   "fixity_reused": 731,
+   "content_checked": 0,
+   "content_reused": 386884,
+   "bytes_read": 35253423
+  },
+  "digests_equal_to_source": true
+ },
+ "corpus_wide_layer": {
+  "state": "full-1-ner-all",
+  "layer": "tokens/ner",
+  "documents_revised": 29633,
+  "receipt": {
+   "intake": "revision-full-1-ner-all",
+   "started_utc": "2026-12-14T22:38:48.614253Z",
+   "finished_utc": "2026-12-14T22:40:18.751983Z",
+   "seconds": 90.137,
+   "staging": true,
+   "documents": 0,
+   "groups": 0,
+   "parts_new": 29633,
+   "parts_reused": 0,
+   "rows_new": 18990991,
+   "rows_reused": 0,
+   "segments_written": 5,
+   "bytes_written": 28134710,
+   "provenance": {
+    "scenario": "layer revision",
+    "from_state": "full-1-core-subset",
+    "layer": "ner",
+    "new_version": "coprepan-nlp/1:ner+qualification-revision"
+   }
+  },
+  "bytes_read": 28938388,
+  "seconds_read": 1.438,
+  "seconds_freeze": 11.724,
+  "seconds": 109.908,
+  "parts_changed": 29633,
+  "manifest_sha256": "fba4688c266dd757a33701a4040dc725d1d5e2577f923fe275262c29af5f09c9",
+  "verify": {
+   "outcome": "PASS",
+   "seconds": 13.3,
+   "fixity_checked": 43,
+   "fixity_reused": 692,
+   "content_checked": 0,
+   "content_reused": 386884,
+   "bytes_read": 52807463
+  },
+  "digests_equal_to_source": true
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "reader": "R 4.6.0 duckdb 2.0.0",
+ "open_seconds": 0.187,
+ "queries": {
+  "documents_by_country_month": {
+   "rows": 56,
+   "digest": "07a7e87e6cf672328184ae9558cd2b2c5cf83c5d4af666bad7d4fd5d67431388",
+   "seconds": 0.817
+  },
+  "counted_tokens_by_outlet": {
+   "rows": 65,
+   "digest": "1b812fab7257ceccbfa77b19489257ef36f45d55c610f92f61594e80b55cad32",
+   "seconds": 0.093
+  },
+  "second_person_plural_per_million": {
+   "rows": 14,
+   "digest": "4eccbac1b188df04bf1e904792abc8bdb4a036b908b8118ef016962e3bea1934",
+   "seconds": 0.208
+  },
+  "upos_by_text_type": {
+   "rows": 15,
+   "digest": "0835779fe8033afccd2160f6ff693320e6ae15e07bda8170ca2edebbe6050a3d",
+   "seconds": 0.185
+  },
+  "entity_types": {
+   "rows": 4,
+   "digest": "211e8c7fae2bc17e6def7e4abb07c6e0e44c2e171c48cac7c2e8fbf954c2d15e",
+   "seconds": 0.047
+  },
+  "reuse_relations": {
+   "rows": 6,
+   "digest": "02b486fae461d569354a103d4c3357ddc3629ecde31f69816c8fc87ef2290f04",
+   "seconds": 0.015
+  },
+  "core_decisions": {
+   "rows": 1,
+   "digest": "550bea13d6b789f93aba6f7aa94fb7db2c22bb632936eb38e3ed447c2ad2dfc8",
+   "seconds": 0.106
+  },
+  "ledger_states": {
+   "error": "Catalog Error: Table with name decisions does not exist!"
+  },
+  "first_ten_documents_tokens": {
+   "rows": 5025,
+   "digest": "da7c4681a2ecd354096d06ad27871b8104732ca0d31abd19bea1f2bff6ba3bf6",
+   "seconds": 0.042
+  }
+ }
+}
