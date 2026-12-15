@@ -303,6 +303,17 @@ Two text points stand before CO.PRE.PAN pins the bundle:
    §15.8 correctly says that a state carrying `GROUPS` is refused by a reader that does not know the entry, and that covers
    every CO.PRE.PAN press state.
 
+**Both points fixed (CO.RA.PAN commit `3c1c190a6`, on its remote):**
+- the header is neutral: "The adoption status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`. NOT
+  ACTIVATED.";
+- the introduction says "… unless it carries `GROUPS` (§15.8)".
+
+Re-checked here:
+- only those two sentences of `CONTRACT.md` changed (blob `b02dcde1`); `VECTORS.json` `39b8d351` and `VECTORS_REV4.json`
+  `16ebcdaa` are unchanged, and all 18 CO.PRE.PAN cases are still verbatim;
+- **the final bundle digest is `7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33`**, reproduced with our
+  `tree_digest`. `cdf736a6…` is void.
+
 **Not done here:** neither vendoring the bundle nor a CO.PRE.PAN decision. The Phase III closure brief authorises revision 4 up
 to adoption readiness only, and forbids a unilateral adoption. Adopting revision 4 is a decision for CO.PRE.PAN's operator.
 On adoption, CO.PRE.PAN's store moves its sealed epochs to `provenance/registry/` (R4.10; no store has rotated, so no
