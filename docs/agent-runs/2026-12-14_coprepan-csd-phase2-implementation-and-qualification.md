@@ -198,7 +198,22 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
   - the eight applicable digests on the SUBSET package;
   - both refusals: a working state without opt-in, and a SUBSET under `whole_release`.
 
-  The replay and lifecycle states were announced to them at the end of this run. No data left the machine.
+  The replay and lifecycle states were announced to them at the end of this run. Afterwards their reader also reproduced
+  (reported by message on 2026-12-15, no evidence file here; read in place, nothing written to our stores):
+  - all nine digests on each of the 8 replay states, with and without the 3.3 manifest fields, and on the compacted
+    re-freeze;
+  - withdrawal: the normal reading of the lifecycle copy refused (39 parts of 3 documents); the reduced reading lists 39
+    `csd_withdrawn` rows and returns 0 tokens of those documents;
+  - relocation: all 386,622 bound parts of `replay-42996` are read from their newest location. The reduced reading equals the
+    original replay state minus the 3 withdrawn documents, with identical row counts and order-free row hashes (documents
+    29,630; units 5,579,253; sentences 767,270; tokens 18,989,333).
+
+  Open on their side:
+  - sealed registry epochs above 0 are refused;
+  - WITHDRAW events are read only from `data/REGISTRY.jsonl`;
+  - there is no unit test yet for relocation and withdrawal.
+
+  No data left the machine.
 - **Findings for Studies:**
   - the NLP layer lemmatises "ustedes" as "tú", so our query selects by form (a scientific choice left to them);
   - one empty lemma is excluded as `analysis_contract_violation`, and the regular analysis export would fail on it.
