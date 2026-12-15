@@ -242,8 +242,13 @@ class Store:
         """part_id -> [(seq, segment, row_start, rows)], every location (available or not), oldest first."""
         if self._locations is None:
             loc: dict[str, list[tuple[int, str, int, int]]] = {}
+            lacking = [sha for sha, h in self.segments().items() if not isinstance(h.get("seq"), int)]
+            if lacking:                     # section 5: seq orders the segments; relocation needs it (newest available)
+                raise StoreError(f"{len(lacking)} catalogue(s) without seq (section 5), e.g. {lacking[0]}")
             for header in sorted(self.segments().values(), key=lambda h: h["seq"]):
                 for r in self._catalogue_rows(header["segment"], columns=["part_id", "row_start", "rows"]):
+                    if r.get("row_start") is None or r.get("rows") is None:
+                        raise StoreError(f"catalogue of {header['segment']}: part {r.get('part_id')} without row_start/rows (section 5)")
                     loc.setdefault(r["part_id"], []).append((header["seq"], header["segment"], int(r["row_start"]),
                                                              int(r["rows"])))
             self._locations = loc

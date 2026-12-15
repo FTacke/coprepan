@@ -120,6 +120,22 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
   | `lc_replay` | 960 | 386,974 | 2.64 s |
 
   There is no timing from before the change, so no comparison is claimed.
+- **Cross-check on two CO.RA.PAN stores** (`panel40v2`, `scen2`, written by their own writer in the embedded form; read
+  only, on copies in session scratch; originals and copies unchanged afterwards).
+  - Both are prototype stores (`corapan-csd/v0-prototype`; manifests `…-release/v0-prototype`). Our reader refuses them
+    at four places:
+    1. the store format value. §6 names no value; this refusal is ours, and the text is asked to name one;
+    2. headers without `seq`: 53/53 and 440/651;
+    3. part entries without `row_start`: 916/916 and 81,987/144,336;
+    4. manifests without `contract_revision`: all 11 states (§7).
+  - With a script-only fill of 1–3 (`seq` from the registry order, `row_start` from cumulative `rows`), the embedded-form
+    path reads both stores:
+    - `panel40v2`: 916 part ids;
+    - `scen2`: 82,979 part ids and 144,336 locations over 651 segments (321 retired), 0.17 s; every part has an
+      available location.
+  - Release reading was not reached (refusal 4), so no relocation counts compare with Studies'.
+  - Fix from it: refusals 2 and 3 now raise a `StoreError` instead of crashing (asserted in the both-forms test).
+  - A v1 embedded-form store from CO.RA.PAN is requested to complete the check.
 
 ## 4. Native integration and full stock (measured)
 

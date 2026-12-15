@@ -244,6 +244,17 @@ def test_a_reader_accepts_both_catalogue_forms_including_for_relocation(tmp_path
     with pytest.raises(StoreError):                          # relocation still refuses to retire a part's only location
         embedded.retire([s for s in embedded.segments() if s not in staging and embedded.available(s)][:1],
                         decision="TEST-RETIRE-EMBEDDED-2", actor="test")
+    # an embedded catalogue missing a section 5 field is refused cleanly, never a crash (found on prototype stores)
+    head = next((embedded.root / "segments").glob("*.json"))
+    header = json.loads(head.read_text(encoding="utf-8"))
+    del header["parts"][0]["row_start"]
+    head.write_text(json.dumps(header), encoding="utf-8")
+    with pytest.raises(StoreError, match="row_start"):
+        Store(embedded.root).location_index()
+    del header["seq"]
+    head.write_text(json.dumps(header), encoding="utf-8")
+    with pytest.raises(StoreError, match="without seq"):
+        Store(embedded.root).location_index()
 
 
 def test_location_lookups_check_the_parts_table_hash(tmp_path):
