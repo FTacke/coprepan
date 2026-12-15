@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-15 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| Adoption state | **taken locally; the joint adoption is pending.** The pin keeps the status `DRAFT`. CO.RA.PAN records its own local, unactivated adoption the same way (its Dataset session's message of 2026-12-15); neither side has adopted jointly |
+| Adoption state | **taken locally; the joint adoption is pending (adopted by CO.PRE.PAN, awaiting CO.RA.PAN operator record).** The pin keeps the status `DRAFT`. CO.RA.PAN records its own local, development-only adoption; see "Status in four parts" |
 | What is active | the vendored bundle at CO.RA.PAN `6e1beef88e9983e0e0989fa933ed5ae5a4b6c48d` as the text this repository's CSD implementation (`src/coprepan/csd/`) follows, and the two library pins of `config/stack/csd-requirements.txt` as the CSD stack. **Not active:** any productive use. That covers a scheduled intake, the 15-minute rhythm, a migration, a release under the contract and any replacement of the native export. Every state built stays a `working_state` labelled as development |
 | Decided by | the commissioned agent of the session of 2026-12-15 (CSD Phase III), under the operator's brief for that phase. The brief's §2 authorises the coordinated take-over of 3.3 and of the stack (PyArrow 26.0.1, DuckDB Python 2.0.1) **if the preflight confirms both unchanged**, with the take-over and the exact pins documented under the repository's rules. Subject to the operator's review. **It binds CO.PRE.PAN only** |
 | Kind | architecture · cross-corpus contract · stack |
@@ -25,6 +25,24 @@ Validation debt: the readers were qualified on development stores only (Phase II
 | Files | `CONTRACT.md` blob `a46e4be8`, `conformance/VECTORS.json` blob `39b8d351` (vector set 3) |
 | Bundle digest | `38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398` |
 | Stack | `pyarrow==26.0.1 --hash=sha256:9379f0d1056cad6866c4697aec83a15830202ec7e0bd52f8bd508b316260fa61`, `duckdb==2.0.1 --hash=sha256:67a7dab509897ec1f1d46283783edb8fdc005f02fde6e263fb77a8a3bf7f1b85` (CPython 3.12, win_amd64); installed only into an environment of its own from a wheelhouse, never into the shared interpreter, and never a runtime dependency of the package |
+
+## Status in four parts (Phase III closure, 2026-12-15)
+
+The closure brief authorises the adoption of 3.3 and asks for it to be completed with CO.RA.PAN. Each side can only record
+its own adoption. The four parts are therefore kept apart, in the wording agreed with CO.RA.PAN's Dataset session (message of
+2026-12-15):
+
+| Part | Status |
+|---|---|
+| (a) Local take-over | **done** on both sides. CO.PRE.PAN: this record. CO.RA.PAN: its development-only decision on its branch `arch/scientific-dataset-release-2026-12-14`, status `ADOPTED_FOR_DEVELOPMENT_ONLY` (its number is provisional; it is cited here as a local record, never as a joint one) |
+| (b) Joint status | **adopted by CO.PRE.PAN, awaiting CO.RA.PAN operator record.** The pin keeps `DRAFT` until both operators' records exist. Text, bundle digest and stack are the same on both sides (preflight above, re-checked at the closure) |
+| (c) Validation debt | **open**: the readers are qualified on development stores only, and no release has been frozen under the contract on either side |
+| (d) Productive activation | **not activated** on either side; not authorised |
+
+Reader compatibility with revision-4 withdrawal semantics: a reader of text 3.3 does not know the declared reference rules
+(R4.5). It reports such a reference as undeclared and never gives a full PASS for it (vector `references-undeclared`;
+`docs/crosscorpus/CSD_REVISION_4_PROPOSAL_2026-12-15.md` §R4.5). The legal reach of a withdrawal on fetch and work ids is not
+decided here or in the proposal.
 
 ## Context
 

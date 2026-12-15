@@ -127,11 +127,11 @@ Nothing protected is removed by any code on this branch. A deletion always needs
 
 | Rule | Phase II | Phase III |
 |---|---|---|
-| P1 ownership before cleanup | met by construction | unchanged; the stale writer lock is never broken by code (1 case found in testing, own process) |
+| P1 ownership before cleanup | met by construction | unchanged. Closure: an orphaned writer lock is taken over only if its owner provably no longer exists (`lock_recovery`, section 9.2). The old lock is kept as evidence; nothing is deleted |
 | P2 compact packs | open | open; not a CSD subject; no further compaction of native JSON artefacts in this run |
 | P3 identities | met | met; the work index stores identities, never new ones |
 | P4 evidence per copy | done in the CSD | done; plus a **seal** per (state, copy); plus a **physical binding** of `COPY_ID` (5.2) |
-| P5 one read | gap in `verify` | **closed in `verify`**: one read per object serves fixity and content (objects up to 1 GiB; larger ones are read twice and counted). Open: the archive package hashes copies again on registration |
+| P5 one read | gap in `verify` | **closed in `verify`**: one read per object serves fixity and content (objects up to 1 GiB; larger ones are read twice and counted). **Closure: closed in the archive package** (section 9.5) |
 
 ### 5.1 The reader gate
 
@@ -207,9 +207,96 @@ delete, recorded decision. None is done.
 - **Concurrency:** one writer per store (the lock). Readers need no lock (states are immutable). Session D appends to the
   ledger; the cursor reads complete lines only, so a concurrent append is safe.
 - **Errors and retry:** a failed run leaves the cursor unchanged; the next run repeats it. `LedgerChanged`, a changed scope
-  version or a head mismatch stop the schedule and need a person. A stale writer lock (the holder's pid no longer runs) is
-  reported and never broken by code.
+  version or a head mismatch stop the schedule and need a person. A stale writer lock: superseded by section 9.2 (recovered
+  only when the owner provably no longer exists).
+- The closure's cycle runner and the activation guide replace this outline: section 9.6 and
+  `CSD_PRESS_ACTIVATION_GUIDE_2026-12-15.md`.
 - **Verify:** incremental (changed objects plus rotation) after each intake or on its own rhythm; seals per copy.
 - **Compaction:** only when `compaction-due` says so, outside the intake, by decision.
 - **Release freeze:** binds an existing, verified state by its manifest digest; it never rebuilds. CO.PRE.PAN has no
   official release; every state built here is a development state and is labelled so.
+
+## 9. Closure (Phase III closure brief, 2026-12-15)
+
+Measurements and verdicts: `docs/agent-runs/2026-12-15_coprepan-csd-phase3-closure.md`.
+
+### 9.1 Incremental freeze validation
+
+- **What a freeze must do in full, and what it need not.**
+  1. *Necessary full release binding:* every state writes its complete binding (`SEGMENTS`, `PARTS`, `DOCUMENTS`, `GROUPS`) and
+     its manifest. A state stays self-contained; no manifest chain is introduced (R4.3 stays deferred).
+  2. *Avoidable full re-validation:* removed. The §8 checks that need a catalogue entry (document id, rules 2–4) run only for
+     keys that are not carried.
+  3. *Avoidable per-entry work:* removed where found. The intake checked the availability of a segment once per bound part (a
+     file `stat` each, 386,873 per intake); it now checks once per segment.
+- **The carry rule.** A key (a document, or a group of a `corpus_scoped` table) is carried only if every one of its entries
+  binds the predecessor's part at the predecessor's location and it lost no entry. Anything else validates the whole key. The
+  carry is taken only from a **proven predecessor**: the work index's `head_validation` record (written in the same SQLite
+  transaction as the head) names the head state, its manifest digest, `FREEZE_VALIDATOR`, the specification digest, the bound
+  types' digest, and the digest of the stored head binding including each part's catalogue values (`layer_version`, status).
+  If any of these differs, nothing is carried and the freeze validates in full (`carry_refused` or `fallback` says why). Rules
+  that need no catalogue entry run on every entry: membership, withdrawal, groups, the base part of each member, and rule 6 on
+  the carried status. After a full validation or an adoption, every entry's catalogue values are read again from the
+  catalogue cache, never taken from an unproven record.
+- **The reference path** stays: `csd_press.py increment --reference-freeze` validates every entry. The two paths write
+  byte-identical binding files and manifests (apart from time, duration and registry head). Making that hold needed one fix:
+  `PARTS` rows of a PARTIAL segment are now written in canonical order. The order of corpus-scoped group keys came from a
+  Python set and changed between processes.
+- **Work index schema /2:** `bind` gains `ver` and `status`. An index of schema /1 is migrated on open, and its next freeze
+  validates in full.
+
+### 9.2 Orphaned writer locks (`lock_recovery.py`, `csd_press.py recover-lock`)
+
+A writer lock now records holder, host, pid and the process start time. It is taken over only if:
+- the lock names its owner completely;
+- the owner ran on this host;
+- the owner process provably no longer exists: no process has the pid, or the pid's process started at another time (pid
+  reuse), or it has exited; a process that cannot be inspected counts as alive;
+- no other recovery runs, and the lock is still the one judged;
+- the work index's journal is readable and shows at most one begun intake.
+
+Age is never a reason. The takeover is one atomic rename to `.writer.lock.stale-<time>-<pid>` (kept), logged in
+`.writer.lock.recovery.jsonl`. A lock written before this change has no start time and is never taken over. Qualified with
+real hard terminations before and after the freeze, a competing writer, PID reuse and idempotence (report).
+
+### 9.3 Compaction as a regular run (`compaction.run_due`, `csd_press.py compact-due`)
+
+The run compacts the pairs `due` finds due, under the writer lock, outside the intake. It retires nothing. Staging inputs that
+an available compacted segment already names in `compacted_from` are no longer candidates and no longer count as staging; before this
+fix, a second run without a retirement would have compacted the same inputs again. Thresholds (PROPOSAL, unchanged): 64
+staging segments, 512 MiB, 168 h, 50,000 PARTIAL rows per (table, layer). Measured basis in the report.
+
+### 9.4 Working-state lifecycle (`lifecycle.py`, `csd_press.py lifecycle`)
+
+A plan only. It keeps every release and every state a release was frozen from or continues, every state pinned in
+`STATE_PINS.jsonl` (reason, by, at), the work index head and any begun intake, and the last N working states (N = 8, PROPOSAL).
+It lists the rest as candidates. Nothing is removed by code; taking a candidate out of service is a recorded operator decision
+(a move, not an erasure).
+
+### 9.5 P5 in the archive package and the controlled copy
+
+- **Package build:** each payload file is hashed once. Segment objects and catalogues reuse the digest `add_segment`
+  established when the package's own file was registered; that is the first verification of this new physical copy.
+- **Package verification:** a segment object whose manifest digest is its id is hashed once, by the store verifier's full
+  fixity pass. Any object that pass does not confirm is hashed against the bag manifest. Independent verification of a
+  package is never skipped.
+- **Remaining multiple reads, documented:** the forbidden-id check reads one column (`document_id`) of every object (a
+  content check, not fixity); an object above 1 GiB is read twice by `verify` (memory bound; counted as `read_twice`).
+- **`copy-store`** (`copying.py`) is the controlled backup, restore and relocation procedure. It copies the store without its
+  copy state (COPY_ID, binding, evidence, seals, locks), under the source's writer lock, into a new directory. It then verifies
+  the copy in full: new id, own evidence, own seal. A restore to the path of a lost original is a new copy. Copies made
+  otherwise are caught by the copy binding (R4.8) where the file system gives a file identity; detecting every external copy
+  is not promised.
+
+### 9.6 The cycle runner (`cycle.py`, `csd_press.py cycle`) — prepared, not activated
+
+One cycle does the following:
+- lock check with safe recovery;
+- the intake;
+- verification of the new state on this copy;
+- reports on compaction due and the lifecycle;
+- a status file and a log line.
+
+A failed intake is retried by the next cycle from the same cursor. After 3 failures in a row the status is
+`BLOCKED_FAILURES` until a person resets it. A held lock whose owner is not provably gone gives `BLOCKED_LOCK`. Operator
+steps: `CSD_PRESS_ACTIVATION_GUIDE_2026-12-15.md`.

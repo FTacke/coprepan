@@ -27,6 +27,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import time
 from datetime import date
 from pathlib import Path
@@ -222,9 +223,10 @@ class _Steps(dict):
 
 
 def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, state_id: str, staging: bool = True,
-                    full_check: bool = False, crash_after_freeze: bool = False, progress=None, probe=None) -> dict[str, Any]:
+                    full_check: bool = False, crash_after_freeze: bool = False, progress=None, probe=None,
+                    reference_freeze: bool = False, hard_exit: str | None = None) -> dict[str, Any]:
     """``probe``: an optional callable giving the process's (bytes read, bytes written) so far; the result then carries
-    ``io_by_step``."""
+    ``io_by_step``. ``reference_freeze``: validate every binding entry (the reference path) instead of carrying the head's."""
     from ..analysis_contract import ContractViolation
     from .. import analysis_export, pack
 
@@ -540,14 +542,20 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         # each bound part's location: carried with its part from the head (the segment still available), else the newest
         # available location from the catalogue cache -- the freeze's locate, without reading a catalogue
         avail: dict[str, bool] = {}
+
+        def available(seg: str) -> bool:                   # once per segment (not per part: a stat each)
+            if seg not in avail:
+                avail[seg] = store.available(seg)
+            return avail[seg]
+
         fresh = idx.parts_in(synced_before + synced)       # parts with a location newer than the head knew
         located_binding: dict[tuple[str, str, str], tuple[str, str, int, int]] = {}
         for k, v in binding.items():
-            if isinstance(v, tuple) and v[0] not in fresh and avail.setdefault(v[1], store.available(v[1])):
+            if isinstance(v, tuple) and v[0] not in fresh and available(v[1]):
                 located_binding[k] = tuple(v)
                 continue
             pid = v[0] if isinstance(v, tuple) else v
-            where = next(((s, a, n) for s, a, n in idx.locations(pid) if avail.setdefault(s, store.available(s))), None)
+            where = next(((s, a, n) for s, a, n in idx.locations(pid) if available(s)), None)
             if where is None:
                 raise WorkIndexError(f"part {pid}: no available location")
             located_binding[k] = (pid, *where)
@@ -558,8 +566,15 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         superseded_total = idx.db.execute("SELECT count(*) FROM superseded").fetchone()[0]
         plain = {k: v[0] for k, v in located_binding.items()}
         group_lists = {tb: sorted(v) for tb, v in groups.items() if v}
+        # incremental validation: entries are carried only from a head whose validation record is proven -- it names the head
+        # state and its manifest, and the stored binding (with each part's catalogue values) has the digest it recorded
+        record = idx.get("head_validation")
+        carried, refused_carry = proven_carry(record, head, prev, reference_freeze=reference_freeze)
+        if hard_exit == "before_freeze":        # a real abort (test): parts written, nothing frozen
+            os._exit(75)
         if adopt:
             frozen = _adopt(store, adopt, order, cluster_of, plain, group_lists)
+            frozen["freeze_validation"] = {"mode": "adopted"}
         else:
             frozen = R.freeze(store, spec, state_id=state_id, kind="working_state", documents=order, cluster_of=cluster_of, binding=plain,
                               groups=group_lists, previous=previous,
@@ -568,13 +583,45 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                                           "work_index": {"intake_no": intake_no, "cursor_from": check["offset"]}},
                               readings={"holds": "config of the repository at the build commit (source_monitor.holds)",
                                         "holds_sha256": ctx.holds_sha, "outlet_registry_sha256": ctx.registry_sha},
-                              catalogue=idx.catalogue, locate=lambda pid: starts[pid])
+                              catalogue=idx.catalogue, locate=lambda pid: starts[pid], carried=carried,
+                              carried_pins={k: record.get(k) for k in ("validator", "spec_sha256", "types_sha256")} if carried else None,
+                              catalogue_entries=idx.catalogue_entries, parts_count=idx.parts_count)
+        validation = dict(frozen["freeze_validation"])
+        if refused_carry:
+            validation["carry_refused"] = refused_carry
         t["freeze"] = round(time.perf_counter() - t0, 3)
         if crash_after_freeze:
             raise RuntimeError("injected crash after the freeze, before the index commits (test)")
+        if hard_exit == "after_freeze":         # a real abort (test): no clean-up runs, the lock and the open transaction stay
+            os._exit(75)
         t0 = time.perf_counter()
+        # each entry's catalogue values for the next carry: a carried entry keeps the proven ones, every other entry (all of
+        # them after a full validation or an adoption) is looked up in the catalogue cache
+        trusted = validation["mode"] == "incremental"
+        need: dict[str, set[str]] = {}
+        for k, v in located_binding.items():
+            p = prev.get(k)
+            if trusted and p is not None and p[0] == v[0] and p[1] == v[1]:
+                located_binding[k] = (*v[:4], p[4], p[5])
+            else:
+                need.setdefault(v[1], set()).add(v[0])
+        values = {}
+        for seg, pids in need.items():
+            for e in idx.catalogue_entries(seg, pids):
+                values[(seg, e["part_id"])] = (str(e["binds"]["layer_version"]), e["binds"]["status"])
+        for k, v in located_binding.items():
+            if (v[1], v[0]) in values:
+                located_binding[k] = (*v[:4], *values[(v[1], v[0])])
         head_change = idx.set_head(located_binding, group_lists, old=prev)
         idx.put("head", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"]})
+        if adopt:
+            idx.db.execute("DELETE FROM meta WHERE key='head_validation'")        # the next freeze validates in full
+        else:
+            idx.put("head_validation", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"], "validator": R.FREEZE_VALIDATOR,
+                                        "spec_sha256": spec.sha256(), "types_sha256": frozen["types_sha256"],
+                                        "binding_sha256": WorkIndex.binding_digest(located_binding), "mode": validation["mode"]})
+        t["values_and_record"] = round(time.perf_counter() - t0, 3)
+        t0 = time.perf_counter()
         idx.put("holds_sha256", ctx.holds_sha)
         idx.put("registry_sha256", ctx.registry_sha)
         idx.put("scope_versions", ctx.versions)
@@ -585,9 +632,10 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                   "relation_subjects_restated": len(subjects), "relation_subjects_with_rows": len(rel),
                   "groups_restated": {tb: len(v) for tb, v in restated.items()}, "holds_changed": holds_changed,
                   "legacy": legacy, "catalogues_synced": len(synced_before) + len(synced), "receipt": receipt, "cursor": {"from": check["offset"], **cursor},
-                  "prefix_check": check, "manifest_sha256": frozen["manifest_sha256"], "adopted": bool(adopt), **head_change}
+                  "prefix_check": check, "manifest_sha256": frozen["manifest_sha256"], "adopted": bool(adopt),
+                  "freeze_validation": validation, **head_change}
         idx.journal_end(intake_no, "ADOPTED" if adopt else "COMMITTED", cursor["offset"],
-                        {"state": state_id, "manifest_sha256": frozen["manifest_sha256"]})
+                        {"state": state_id, "manifest_sha256": frozen["manifest_sha256"], "freeze_validation": validation})
         idx.commit()
         t["commit"] = round(time.perf_counter() - t0, 3)
     except BaseException:
@@ -602,6 +650,26 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
     result.update({"timings": dict(t), "seconds": round(time.perf_counter() - started, 3), "io": io,
                    "index_bytes": {"before": index_bytes_before, "after": idx.bytes_on_disk()}, "built_utc": utc_now()})
     return result
+
+
+def proven_carry(record: Mapping[str, Any] | None, head: Mapping[str, Any] | None, prev: Mapping[tuple[str, str, str], tuple],
+                 *, reference_freeze: bool = False) -> tuple[dict | None, str | None]:
+    """The binding entries an incremental freeze may carry from the head, or ``None`` and why not. A carry needs the head's
+    validation record (written with the head, in the same transaction) to name the head state and its manifest, and the stored
+    head binding -- each part with its location and catalogue values -- to have the digest the record names. The record's
+    validator, specification and types are compared by the freeze itself (``carried_pins``)."""
+    if reference_freeze:
+        return None, "reference freeze requested"
+    if not head:
+        return None, "no previous state"
+    if record is None:
+        return None, "no validation record for the head"
+    if record.get("state") != head.get("state") or record.get("manifest_sha256") != head.get("manifest_sha256"):
+        return None, "the validation record names another state"
+    if any(len(v) < 6 or v[4] is None or v[5] is None for v in prev.values()) \
+            or WorkIndex.binding_digest(prev) != record.get("binding_sha256"):
+        return None, "the stored head binding is not the one the validation record names"
+    return {k: (v[0], v[1], v[4], v[5], v[3]) for k, v in prev.items()}, None
 
 
 def _exclusion_rows(idx: WorkIndex, run: str, member_fetches: set[str], refused_detail: Mapping[str, str],
@@ -668,4 +736,4 @@ def rebuild_check(*, ledger: Path, store_root: Path, index_path: Path) -> dict[s
         idx.close()
 
 
-__all__ = ["build_increment", "rebuild_check"]
+__all__ = ["build_increment", "proven_carry", "rebuild_check"]

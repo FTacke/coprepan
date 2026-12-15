@@ -64,6 +64,12 @@ def main(argv=None) -> int:
     p.add_argument("--cut-lines", type=int, default=None)
     p.add_argument("--full-check", action="store_true", help="hash every block of the processed ledger prefix")
     p.add_argument("--crash-after-freeze", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--reference-freeze", action="store_true",
+                   help="validate every binding entry instead of carrying the proven head's (the reference path)")
+    p.add_argument("--hard-exit-at", choices=("before_freeze", "after_freeze"), default=None, help=argparse.SUPPRESS)
+    p = sub.add_parser("recover-lock", help="take over the store's writer lock only if its owner provably no longer exists")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, default=None, help="the work index whose journal must allow a resumption")
     p = sub.add_parser("reconcile", help="the control: every ledger block hashed, the index's head compared with the store")
     p.add_argument("--ledger", type=Path, required=True)
     p.add_argument("--store", type=Path, required=True)
@@ -71,6 +77,32 @@ def main(argv=None) -> int:
     p = sub.add_parser("compaction-due", help="measured compaction criteria per (table, layer); reports only, compacts nothing")
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", default=None)
+    p = sub.add_parser("compact-due", help="the regular compaction run: compacts the due (table, layer) pairs under the writer lock, "
+                                           "outside any intake; retires nothing")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--state", default=None, help="the head state, for the PARTIAL-rows criterion")
+    p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("lifecycle", help="the working-state lifecycle plan (keeps releases, pins, recovery states, the last N); "
+                                         "removes nothing")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, default=None, help="the work index: its head and a begun intake are kept")
+    p.add_argument("--keep-last", type=int, default=8)
+    p.add_argument("--protect", action="append", default=[], help="STATE=REASON, a further protected state")
+    p = sub.add_parser("copy-store", help="the controlled copy (backup, restore, relocation): the store without its copy state, "
+                                          "then a full verification of the new copy")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True, help="a directory that does not exist yet")
+    p.add_argument("--state", action="append", default=None, help="states to verify on the copy (default: all)")
+    p = sub.add_parser("cycle", help="ONE cycle of the continuous intake (lock check, intake, verify, reports); prepared, never "
+                                     "scheduled by this code")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--ledger", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, required=True)
+    p.add_argument("--status-dir", type=Path, required=True)
+    p.add_argument("--state-prefix", default="w")
+    p.add_argument("--reset", metavar="REASON", default=None, help="a person's reset after BLOCKED_FAILURES (with --by)")
+    p.add_argument("--by", default=None)
     p = sub.add_parser("verify")
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", required=True)
@@ -172,12 +204,67 @@ def main(argv=None) -> int:
         out = press_incremental.build_increment(runtime=a.runtime, ledger=ledger, store_root=a.store, index_path=a.index,
                                                 state_id=a.state, full_check=a.full_check, crash_after_freeze=a.crash_after_freeze,
                                                 progress=lambda x: print(json.dumps(x), file=sys.stderr, flush=True),
-                                                probe=_io_counters)
+                                                probe=_io_counters, reference_freeze=a.reference_freeze,
+                                                hard_exit=a.hard_exit_at)
         io1 = _io_counters()
         mem = _peak_memory()
         out["process"] = {"peak_working_set_bytes": mem and mem[0], "peak_private_bytes": mem and mem[1],
                           **({"read_bytes": io1[0] - io0[0], "write_bytes": io1[1] - io0[1]} if io0 and io1 else {})}
         print(json.dumps(out, indent=1, sort_keys=True))
+        return 0
+    if a.command == "recover-lock":
+        from coprepan.csd import lock_recovery
+
+        out = lock_recovery.recover(a.store, index_path=a.index, actor="csd_press recover-lock")
+        print(json.dumps(out, indent=1, sort_keys=True))
+        return 0 if out["status"] in ("FREE", "RECOVERED") else 3
+    if a.command == "cycle":
+        from coprepan.csd import cycle, press_incremental
+
+        if a.reset is not None:
+            if not a.by:
+                parser.error("--reset needs --by")
+            print(json.dumps(cycle.reset(a.status_dir, by=a.by, reason=a.reset), indent=1))
+            return 0
+
+        def increment(state_id):
+            return press_incremental.build_increment(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index,
+                                                     state_id=state_id, probe=_io_counters)
+
+        out = cycle.run_cycle(store_root=a.store, index_path=a.index, status_dir=a.status_dir, increment=increment,
+                              state_prefix=a.state_prefix)
+        print(json.dumps(out, indent=1, default=str))
+        return {"OK": 0, "FAILED": 1, "VERIFY_FAILED": 1}.get(out["outcome"], 3)
+    if a.command == "copy-store":
+        from coprepan.csd import copying
+
+        out = copying.copy_store(a.store, a.to, states=a.state)
+        print(json.dumps(out, indent=1))
+        return 0 if out["ok"] else 1
+    if a.command == "lifecycle":
+        import sqlite3
+
+        from coprepan.csd import lifecycle
+
+        recovery = []
+        if a.index and a.index.exists():
+            db = sqlite3.connect(f"file:{a.index.as_posix()}?mode=ro", uri=True)
+            try:
+                head = db.execute("SELECT value FROM meta WHERE key='head'").fetchone()
+                recovery += [json.loads(head[0])["state"]] if head else []
+                recovery += [s for (s,) in db.execute("SELECT state_id FROM journal WHERE status='BEGUN'")]
+            finally:
+                db.close()
+        protected = dict(x.split("=", 1) for x in a.protect)
+        print(json.dumps(lifecycle.plan(Store(a.store), keep_last=a.keep_last, recovery=recovery, protected=protected), indent=1))
+        return 0
+    if a.command == "compact-due":
+        from coprepan.csd import compaction
+
+        store = Store(a.store)
+        with store.writer("csd_press compact-due"):
+            out = compaction.run_due(store, state_id=a.state, dry_run=a.dry_run)
+        print(json.dumps(out, indent=1))
         return 0
     if a.command == "compaction-due":
         from coprepan.csd import compaction

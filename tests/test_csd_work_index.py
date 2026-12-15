@@ -324,9 +324,9 @@ def test_reuse_partners_counts_and_idempotence(reuse_pair):
 def test_set_head_writes_the_difference_only(tmp_path):
     idx = WorkIndex(tmp_path / "work.sqlite")
     binding = {
-        ("docs", "core", "k1"): ("p1", "seg-a", 0, 10),
-        ("docs", "core", "k2"): ("p2", "seg-a", 10, 5),
-        ("fetch", "raw", "k3"): ("p3", "seg-b", 0, 7),
+        ("docs", "core", "k1"): ("p1", "seg-a", 0, 10, "v1", "ADMITTED"),
+        ("docs", "core", "k2"): ("p2", "seg-a", 10, 5, "v1", "ADMITTED"),
+        ("fetch", "raw", "k3"): ("p3", "seg-b", 0, 7, "v2", "PROVISIONAL"),
     }
     first = idx.set_head(binding, {"docs": ["b", "a"], "fetch": ["z"]})
     assert first == {"bind_deleted": 0, "bind_inserted": 3}
@@ -334,14 +334,54 @@ def test_set_head_writes_the_difference_only(tmp_path):
     assert idx.head_groups() == {"docs": ["a", "b"], "fetch": ["z"]}
 
     new = dict(binding)
-    new[("docs", "core", "k2")] = ("p2", "seg-c", 0, 6)    # changed
-    del new[("fetch", "raw", "k3")]                         # removed
+    new[("docs", "core", "k2")] = ("p2", "seg-c", 0, 6, "v1", "ADMITTED")    # changed
+    del new[("fetch", "raw", "k3")]                                           # removed
     second = idx.set_head(new, {"fetch": ["y", "x"], "docs": ["c"]})
     assert second == {"bind_deleted": 2, "bind_inserted": 1}
     assert idx.head_binding() == new
     assert idx.head_groups() == {"docs": ["c"], "fetch": ["x", "y"]}
 
     assert idx.set_head(new, {"docs": ["c"], "fetch": ["x", "y"]}) == {"bind_deleted": 0, "bind_inserted": 0}
+    # a value without its catalogue values is stored with NULLs, and filling them in is a change of the row
+    bare = {k: v[:4] for k, v in new.items()}
+    assert idx.set_head(bare, {}) == {"bind_deleted": 2, "bind_inserted": 2}
+    assert all(v[4:] == (None, None) for v in idx.head_binding().values())
+    assert idx.set_head(new, {}) == {"bind_deleted": 2, "bind_inserted": 2}
+    assert WorkIndex.binding_digest(idx.head_binding()) == WorkIndex.binding_digest(new)
+    assert WorkIndex.binding_digest(bare) != WorkIndex.binding_digest(new)
+    idx.close()
+
+
+def test_a_schema_1_index_is_migrated_and_drops_its_validation_record(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "work.sqlite"
+    db = sqlite3.connect(str(path))
+    db.executescript(
+        "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);"
+        "CREATE TABLE bind (tbl TEXT NOT NULL, layer TEXT NOT NULL, key TEXT NOT NULL, pid TEXT NOT NULL, segment TEXT NOT NULL,"
+        " row_start INTEGER NOT NULL, rows INTEGER NOT NULL, PRIMARY KEY (tbl, layer, key));"
+        "INSERT INTO meta VALUES ('schema', '\"coprepan-csd-work-index/1\"');"
+        "INSERT INTO meta VALUES ('head_validation', '{\"state\": \"s\"}');"
+        "INSERT INTO bind VALUES ('docs', 'core', 'k1', 'p1', 'seg-a', 0, 10);")
+    db.commit()
+    db.close()
+    idx = WorkIndex(path)
+    assert idx.get("schema") == "coprepan-csd-work-index/2"
+    assert idx.get("head_validation") is None
+    assert idx.head_binding() == {("docs", "core", "k1"): ("p1", "seg-a", 0, 10, None, None)}
+    idx.close()
+
+
+def test_catalogue_entries_reads_only_the_parts_asked_for(tmp_path):
+    idx = WorkIndex(tmp_path / "work.sqlite")
+    idx.db.execute("INSERT INTO seg(segment, seq, parts_count) VALUES ('seg-a', 1, 3)")
+    idx.db.executemany("INSERT INTO cat(segment, part_id, document_id, anchor, binds, rows, row_start) VALUES (?,?,?,?,?,?,?)",
+                       [("seg-a", f"p{i}", f"d{i}", None, '{"layer_version": "1", "status": "ADMITTED"}', i, 0) for i in range(3)])
+    got = idx.catalogue_entries("seg-a", ["p2", "p0", "p9"])
+    assert sorted(e["part_id"] for e in got) == ["p0", "p2"]
+    assert got[0]["binds"] == {"layer_version": "1", "status": "ADMITTED"}
+    assert idx.parts_count("seg-a") == 3
     idx.close()
 
 

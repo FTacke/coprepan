@@ -190,11 +190,16 @@ class Store:
     # --- writer lock ----------------------------------------------------------------------------------------------------------
     @contextmanager
     def writer(self, holder: str) -> Iterator[None]:
-        """One writer at a time: an exclusive lock file (never broken here; a stale lock is a human's decision)."""
+        """One writer at a time: an exclusive lock file. It is never broken here; ``lock_recovery.recover`` takes over a lock
+        whose owner provably no longer exists (host, pid and process start time recorded here), otherwise a person decides."""
+        from .lock_recovery import own_lock_fields
+
         lock = self.root / ".writer.lock"
         try:
             with open(lock, "x", encoding="utf-8") as handle:
-                handle.write(json.dumps({"holder": holder, "since": utc_now(), "pid": os.getpid()}))
+                handle.write(json.dumps({"holder": holder, "since": utc_now(), **own_lock_fields()}))
+                handle.flush()
+                os.fsync(handle.fileno())
         except FileExistsError:
             raise StoreError(f"{self.root}: another writer holds the store ({lock.read_text(encoding='utf-8')[:200]})") from None
         try:

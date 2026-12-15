@@ -24,6 +24,9 @@ from .spec import CorpusSpec
 from .store import FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
 
 KINDS = ("release", "working_state")
+# the version of the freeze's section 8 validation; a carried validation record names it, and a carry under another version
+# is refused (the caller then validates in full)
+FREEZE_VALIDATOR = "coprepan-csd-freeze-validation/1"
 
 
 class FreezeRefused(ValueError):
@@ -115,15 +118,35 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
            decision: str | None = None, package_derivation: Mapping[str, Any] | None = None,
-           spec_change: Mapping[str, Any] | None = None, catalogue=None, locate=None) -> dict[str, Any]:
+           spec_change: Mapping[str, Any] | None = None, catalogue=None, locate=None,
+           carried: Mapping[tuple[str, str, str], tuple[str, str, str, str, int]] | None = None,
+           carried_pins: Mapping[str, str] | None = None, catalogue_entries=None, parts_count=None) -> dict[str, Any]:
     """``catalogue`` (segment -> its parts, binds restored) and ``locate`` (part id -> (segment, row_start, rows) of the newest
     available location) default to the store's own readers, which read the catalogue of every segment the binding touches. A
-    caller that keeps them (the incremental work index, ``press_incremental``) passes its own; the checks are the same."""
+    caller that keeps them (the incremental work index, ``press_incremental``) passes its own; the checks are the same.
+
+    ``carried`` (incremental validation): binding entries validated by this freeze's checks in a predecessor state, as
+    ``(table, layer, key) -> (part id, segment, layer_version, status, rows)``. An entry is taken from it, without its catalogue
+    entry, only if the same key binds the same part at the same location now, and only for a document or group ALL of whose
+    entries are carried that way -- anything else about the key (a new, changed or relocated part) re-validates the whole key
+    against the catalogue, and so does a key that lost an entry. The caller passes ``carried`` only from a predecessor whose
+    validation record it has proven (that state's manifest, the stored binding's digest) and ``carried_pins``, the record's
+    ``validator``, ``spec_sha256`` and ``types_sha256``: unless all three are this freeze's own, nothing is carried (a full
+    validation, ``freeze_validation.fallback`` says why). Without ``carried`` the freeze validates every entry (the reference
+    path). Rules that do not need a catalogue entry (membership,
+    withdrawal, groups, rule 6 on the carried status) run on every entry either way. ``catalogue_entries(segment, part ids)``
+    and ``parts_count(segment)`` read only what is needed; they default to ``catalogue``."""
     import pyarrow as pa
 
     started = time.perf_counter()
     catalogue = catalogue or store.catalogue_parts
     locate = locate or store.current_location
+    if catalogue_entries is None:
+        def catalogue_entries(seg, pids):
+            return [p for p in catalogue(seg) if p["part_id"] in pids]
+    if parts_count is None:
+        def parts_count(seg):
+            return len(catalogue(seg))
     if kind not in KINDS:
         raise FreezeRefused(f"kind {kind!r}")
     if kind == "release":
@@ -180,19 +203,74 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         raise FreezeRefused("; ".join(problems[:10]))
     entry: dict[str, dict[str, Any]] = {}
     seg_parts_count: dict[str, int] = {}
-    for seg in by_segment:
-        parts = catalogue(seg)
-        seg_parts_count[seg] = len(parts)
-        wanted = {pid for _t, _l, _k, pid in by_segment[seg]}
-        for p in parts:
-            if p["part_id"] in wanted:
-                entry[p["part_id"]] = p
+    # incremental validation: a key (document, or group of a corpus_scoped table) is carried only if every one of its entries
+    # binds the predecessor's part at the predecessor's location
+    def kkey(table, key):
+        return ("group", table, key) if tables[table].kind == "corpus_scoped" else ("document", key)
+
+    carry_ok: set[tuple] = set()
+    fallback = None
+    if carried is not None:
+        # the predecessor's validation must have been made under this validator, specification and (bound) types
+        types_now = store.types()
+        tset = sorted({t for t, _l, _k in binding if t in tables})
+        pins_now = {"validator": FREEZE_VALIDATOR, "spec_sha256": spec.sha256(),
+                    "types_sha256": types_sha256({t: {c: types_now.get(t, {}).get(c) for c in tables[t].columns()} for t in tset})}
+        differs = sorted(k for k, v in pins_now.items() if (carried_pins or {}).get(k) != v)
+        if differs:
+            fallback = "predecessor validated under another " + ", ".join(differs)
+            carried = None
+    if carried is not None:
+        located = {pid: seg for seg, bound in by_segment.items() for _t, _l, _k, pid in bound}
+        broken: set[tuple] = set()
+        for (table, layer, key), pid in binding.items():
+            c = carried.get((table, layer, key))
+            if c is None or c[0] != pid or c[1] != located[pid]:
+                broken.add(kkey(table, key))
+        for (table, layer, key) in carried:                # an entry the key lost (its dependants are checked again)
+            if (table, layer, key) not in binding and table in tables:
+                broken.add(kkey(table, key))
+        carry_ok = {kkey(t, k) for (t, _l, k) in binding} - broken
+    validated: list[tuple[tuple[str, str, str], str]] = []
+    for (table, layer, key), pid in binding.items():
+        if kkey(table, key) in carry_ok:
+            _p, _s, version, status, rows = carried[(table, layer, key)]
+            entry[pid] = {"part_id": pid, "document_id": key, "rows": rows, "binds": {"layer_version": version, "status": status}}
+        else:
+            validated.append(((table, layer, key), pid))
+    if carried is None:
+        for seg in by_segment:                                     # the reference path: every catalogue read whole
+            parts = catalogue(seg)
+            seg_parts_count[seg] = len(parts)
+            wanted = {pid for _t, _l, _k, pid in by_segment[seg]}
+            for p in parts:
+                if p["part_id"] in wanted:
+                    entry[p["part_id"]] = p
+    else:
+        need: dict[str, set[str]] = {}
+        for (_t, _l, _k), pid in validated:
+            need.setdefault(located[pid], set()).add(pid)
+        for seg in by_segment:
+            seg_parts_count[seg] = parts_count(seg)
+            if seg in need:
+                for p in catalogue_entries(seg, need[seg]):
+                    entry[p["part_id"]] = p
+        lacking = [pid for _k, pid in validated if pid not in entry]
+        if lacking:
+            raise FreezeRefused(f"{len(lacking)} bound part(s) not in their segment's catalogue, e.g. {lacking[0]}")
+    validation = {"validator": FREEZE_VALIDATOR, "mode": "full" if carried is None else "incremental",
+                  "entries_carried": len(binding) - len(validated), "entries_validated": len(validated),
+                  **({"fallback": fallback} if fallback else {})}
     # section 8 validation
     dtable = spec.documents_table
     for doc in documents:
         if (dtable, spec.table(dtable).base, doc) not in binding:
             problems.append(f"{doc}: member without its documents base part")
-    for (table, layer, key), pid in binding.items():
+    if kind == "release":                                                           # rule 6, on every entry
+        for (table, layer, key), pid in binding.items():
+            if entry[pid]["binds"].get("status") == "PROVISIONAL":
+                problems.append(f"{table}/{layer}/{key}: PROVISIONAL layer in a release")
+    for (table, layer, key), pid in validated:
         t, lspec, e = tables[table], spec.layers[layer], entry[pid]
         if e["document_id"] != key:
             problems.append(f"{pid}: catalogued for {e['document_id']}, bound for {key}")
@@ -203,10 +281,8 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         for other in lspec.on_document_layers:                                     # rule 3
             if e["binds"].get(f"on:{other}") != binding.get((dtable, other, key)):
                 problems.append(f"{table}/{layer}/{key}: computed on another {other} reading than the one bound")
-        if kind == "release" and e["binds"].get("status") == "PROVISIONAL":        # rule 6
-            problems.append(f"{table}/{layer}/{key}: PROVISIONAL layer in a release")
     pins_seen: dict[tuple[str, str], set[str]] = {}
-    for (table, layer, key), pid in binding.items():                                # rule 4
+    for (table, layer, key), pid in validated:                                      # rule 4 (a key is validated whole)
         if tables[table].kind == "corpus_scoped":
             continue
         for pin in spec.layers[layer].pins:
@@ -226,7 +302,9 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     for seg, bound in sorted(by_segment.items()):
         mode = "ALL" if len(bound) == seg_parts_count[seg] else "PARTIAL"
         groups_v: dict[tuple[str, str], list[int]] = {}
-        for table, layer, key, pid in bound:
+        # a PARTIAL segment's parts are listed in a canonical order (table, layer, key): the same binding gives the same
+        # PARTS bytes whatever order the caller assembled it in (a set's order changes between processes)
+        for table, layer, key, pid in (sorted(bound) if mode == "PARTIAL" else bound):
             e = entry[pid]
             k = (str(e["binds"]["layer_version"]), e["binds"]["status"])
             g = groups_v.setdefault(k, [0, 0])
@@ -290,7 +368,8 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     os.chmod(target / "CSD_RELEASE.json", 0o444)
     store.append_registry({"event": "RELEASE", "release_id": state_id, "freeze_kind": kind, "csd_manifest_sha256": sha,
                            "registry_head": head, "membership_sha256": manifest["membership_sha256"]})
-    return {**manifest, "manifest_sha256": sha}
+    # the validation record (not in the manifest: an incremental and a full freeze of the same binding write the same bytes)
+    return {**manifest, "manifest_sha256": sha, "freeze_validation": validation}
 
 
 def manifest(store: Store, state_id: str) -> dict[str, Any]:

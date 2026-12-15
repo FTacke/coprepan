@@ -51,8 +51,9 @@ def due(store: Store, *, state_id: str | None = None, policy: dict[str, Any] | N
         for r in pq.read_table(store.release_dir(state_id) / "PARTS.parquet", columns=["table", "layer"]).to_pylist():
             partial[(r["table"], r["layer"])] = partial.get((r["table"], r["layer"]), 0) + 1
     groups: dict[tuple[str, str], dict[str, Any]] = {}
+    done = compacted_inputs(store)
     for sha, h in store.segments().items():
-        if h["cluster"] != MIXED or not store.available(sha):
+        if h["cluster"] != MIXED or not store.available(sha) or sha in done:
             continue
         g = groups.setdefault((h["table"], h["layer"]), {"staging_segments": 0, "staging_bytes": 0, "oldest_utc": None})
         g["staging_segments"] += 1
@@ -75,10 +76,42 @@ def due(store: Store, *, state_id: str | None = None, policy: dict[str, Any] | N
             "due_pairs": sum(1 for r in out if r["due"])}
 
 
+def compacted_inputs(store: Store) -> set[str]:
+    """Staging segments an available compacted segment names in ``compacted_from``: every part of such an input has a newer,
+    cluster-pure location (an input is rewritten whole or not at all), so it is compacted already -- retiring it is a decision
+    of its own, compacting it again would only write the same parts once more."""
+    return {s for sha, h in store.segments().items() if h.get("compacted_from") and store.available(sha) for s in h["compacted_from"]}
+
+
 def candidates(store: Store, table: str, layer: str) -> list[str]:
-    """The available staging segments of one (table, layer)."""
+    """The available staging segments of one (table, layer) that are not compacted already."""
+    done = compacted_inputs(store)
     return [s for s, h in sorted(store.segments().items(), key=lambda kv: kv[1]["seq"])
-            if h["table"] == table and h["layer"] == layer and h["cluster"] == MIXED and store.available(s)]
+            if h["table"] == table and h["layer"] == layer and h["cluster"] == MIXED and store.available(s) and s not in done]
+
+
+def run_due(store: Store, *, state_id: str | None = None, policy: dict[str, Any] | None = None, dry_run: bool = False,
+            now: str | None = None) -> dict[str, Any]:
+    """The regular compaction run: every (table, layer) that ``due`` finds due is compacted (its open staging segments), nothing
+    else. Run OUTSIDE an intake, by a caller that holds the store's writer lock (``Store.writer``): readers are not disturbed
+    (part ids keep resolving; a frozen state is never touched) and no intake writes meanwhile. Retirement of the inputs is not
+    part of it (a recorded decision, ``Store.retire``)."""
+    started = time.perf_counter()
+    plan = due(store, state_id=state_id, policy=policy, now=now)
+    runs = []
+    for pair in plan["pairs"]:
+        if not pair["due"]:
+            continue
+        if dry_run:
+            runs.append({"table": pair["table"], "layer": pair["layer"], "because": pair["because"], "dry_run": True})
+            continue
+        out = compact(store, pair["table"], pair["layer"])
+        store.refresh()
+        runs.append({"because": pair["because"], **{k: out[k] for k in ("table", "layer", "inputs", "segments_written", "bytes_written",
+                                                                         "bytes_read", "seconds")},
+                     "retirement_candidates": len(out["retirement_candidates"])})
+    return {"policy": plan["policy"], "policy_status": plan["policy_status"], "due_pairs": plan["due_pairs"], "runs": runs,
+            "seconds": round(time.perf_counter() - started, 3)}
 
 
 def compact(store: Store, table: str, layer: str, *, inputs: Iterable[str] | None = None, intake_id: str | None = None,
@@ -142,4 +175,4 @@ def compact(store: Store, table: str, layer: str, *, inputs: Iterable[str] | Non
             "unchanged_inputs": unchanged, "retirement_candidates": retirable, "seconds": round(time.perf_counter() - started, 3)}
 
 
-__all__ = ["compact", "candidates"]
+__all__ = ["compact", "candidates", "compacted_inputs", "due", "run_due"]

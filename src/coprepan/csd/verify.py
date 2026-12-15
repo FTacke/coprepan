@@ -107,7 +107,9 @@ def record_equivalence(store: Store, digests: Iterable[str], *, source: str, met
 
 def verify_state(store: Store, state_id: str, *, content: bool = True, full: bool = False, buckets: int = ROTATION_BUCKETS,
                  max_age_days: float = MAX_AGE_DAYS, single_read_max_bytes: int = SINGLE_READ_MAX_BYTES,
-                 references: Iterable[dict[str, Any]] | None = None) -> dict[str, Any]:
+                 references: Iterable[dict[str, Any]] | None = None, report_objects: bool = False) -> dict[str, Any]:
+    """``report_objects``: list in ``fixity.ok_objects`` the objects whose bytes this run hashed and found equal to their id
+    (a caller that would otherwise hash them again -- the package verifier -- relies on it; P5)."""
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
@@ -188,6 +190,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     new_rows: list[dict[str, Any]] = []
     fix = {"objects": len(by_seg), "checked": 0, "reused": 0, "rotated": 0, "failed": 0, "bytes_read": 0}
     fixity_ok: dict[str, bool] = {}
+    hashed_ok: list[str] = []
     con = {"parts": len(bound), "checked": 0, "reused": 0, "failed": 0, "segments_read": 0, "bytes_read": 0, "not_read": 0,
            "read_once_with_fixity": 0, "read_twice": 0}
     con_problems: list[str] = []
@@ -217,6 +220,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
             else:
                 ok = sha256_file(path) == seg
             fixity_ok[seg] = ok
+            if ok:
+                hashed_ok.append(seg)
             fix["failed"] += not ok
             new_rows.append({"statement": "fixity", "object": seg, "copy": store.copy_id, "size": st.st_size, "mtime_ns": st.st_mtime_ns,
                              "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
@@ -262,7 +267,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
             new_rows.append({"statement": "content", "content_digest": p["content_digest"], "object": seg, "copy": store.copy_id,
                              "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
     out["fixity"] = {"ok": fix["failed"] == 0, **fix,
-                     "problems": [f"segment {s}: bytes do not hash to its id" for s, ok in sorted(fixity_ok.items()) if not ok][:20]}
+                     "problems": [f"segment {s}: bytes do not hash to its id" for s, ok in sorted(fixity_ok.items()) if not ok][:20],
+                     **({"ok_objects": sorted(hashed_ok)} if report_objects else {})}
     out["content"] = {"ok": not con_problems and con["not_read"] == 0, **con, "problems": con_problems[:20],
                       "coverage": round((con["reused"] + con["checked"] - con["failed"]) / len(bound), 6) if bound else 1.0}
     eq = sum(1 for p in bound.values() if any(e["result"] == "OK" for e in ev.equivalence.get(p["content_digest"], [])))

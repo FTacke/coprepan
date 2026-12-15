@@ -178,5 +178,33 @@ Agreed by CO.RA.PAN (review 2026-12-15).
 - A 3.3 reader of a revision-4 state: `GROUPS` is a known further entry and is checked. A `references` key in the specification
   is opaque to it. A 3.3 reader therefore reads a revision-4 state, but cannot see stale references. The revision must say that
   only a revision-4 reader may claim `PASS` for a state with declared references.
+- **Proposed settlement (Phase III closure, 2026-12-15):** a state that declares `references` (or uses any other rule of
+  revision 4 that changes a verdict) records `contract_revision: 4` in its manifest. A 3.3 reader refuses a revision it does
+  not know (§7: CO.PRE.PAN's `check_release` returns "contract revision 4 is unknown to this reader", and `verify` and the views
+  refuse; `test_a_revision_3_reader_never_passes_a_later_revision`). An older reader therefore never claims `PASS` for
+  withdrawal semantics it does not know; it does not read such a state at all. A state without revision-4 rules keeps
+  recording 3 and stays readable by both. Proposed vector: `unknown-contract-revision` (refuse), asserted in **every** read path:
+  the view/connect, verify, and read qualification. A reader that refuses in one path and passes in another is the failure
+  mode. **Confirmed by CO.RA.PAN (2026-12-15):** before that day only its view path refused, while its verify and
+  qualification passed on bytes and digests alone. It fixed this in `feaa51a66`
+  (`test_verification_and_qualification_never_pass_an_unknown_contract_revision`). CO.PRE.PAN's test covers `check_release`,
+  `verify` and the views.
+
+## R4.9 Canonical order of the binding files (proposed, closure 2026-12-15)
+
+> The rows of `PARTS` are ordered by `(segment, table, layer, document_id)` and those of `SEGMENTS` by `(segment,
+> layer_version, status)`, in code-point order (CO.PRE.PAN's writer). The same binding then gives the same bytes whatever path produced it (a
+> chain or a build from scratch, an incremental or a full validation).
+
+Found by CO.PRE.PAN: the order of corpus-scoped group keys came from a Python set, so two processes wrote the same binding in
+different `PARTS` orders. Fixed in the writer (PARTIAL rows sorted). CO.RA.PAN's writer is deterministic but follows the
+order in which entries were carried, so the same state reached by two paths is not guaranteed byte-identical. Today this is an
+implementation property. The rule makes it a contract property and lets a byte-equality vector hold on both writers. Proposed
+vector: `binding-order-independent` (the same binding assembled in two orders gives the same `PARTS` digest). A reader does
+not need to check the order (R4.2(b) already orders `GROUPS`).
+- Status for adoption: R4.1, R4.2, R4.4, R4.5 (with point 1 left open as a legal question), R4.7 and R4.8 have text,
+  implementation on CO.PRE.PAN's side and vectors, and are ready for the joint adoption decision. R4.3 stays deferred: the
+  incremental freeze (closure report) removed the corpus-proportional validation without a manifest chain, and the remaining
+  binding cost does not need one.
 - A revision-4 reader of a 3.3 state: no declaration exists, so nothing is checked. It reports "references undeclared", not
   `PASS` on references.

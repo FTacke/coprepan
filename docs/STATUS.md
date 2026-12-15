@@ -29,6 +29,18 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
   only the ledger bytes after a verified cursor, the packs of the new fetches, and the relation subjects and groups that
   changed. Its equivalence with the Phase II reference and its costs are in
   `docs/agent-runs/2026-12-15_coprepan-csd-phase3-scalable-operation.md`.
+- **Phase III closure (2026-12-15):** the following are implemented and qualified in scratch:
+  - an incremental freeze validation that carries unchanged bindings only from a proven predecessor; its binding files are
+    byte-equal with the full path in 14 of 14 steps;
+  - a recovery of orphaned writer locks that needs a provably dead owner;
+  - a regular compaction run;
+  - a lifecycle plan with N = 8;
+  - a controlled copy;
+  - one hash per object in the archive package;
+  - a cycle runner.
+
+  Nothing is activated; the activation guide is `docs/crosscorpus/CSD_PRESS_ACTIVATION_GUIDE_2026-12-15.md`. Report:
+  `docs/agent-runs/2026-12-15_coprepan-csd-phase3-closure.md`.
 - **What was measured:** it was qualified on a pinned real data state, in scratch stores outside the workspace. A full build
   of 29,633 documents was byte-equal with the 2026-12-10 analysis export. An 8-state incremental chain ended identical to
   the full build. Compaction, retirement, withdrawal and packaging were tested on isolated copies. Its evidence:

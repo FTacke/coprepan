@@ -204,6 +204,44 @@ def test_staging_compaction_and_retirement(tmp_path):
     assert out["segments_written"] == 0 and len(out["unchanged_inputs"]) == 1 and out["retirement_candidates"] == []
 
 
+def test_the_regular_compaction_run_compacts_what_is_due_once(tmp_path):
+    docs = [doc(i, country=c, month=m) for i, (c, m) in enumerate([("ar", "2026-12"), ("mx", "2026-12"), ("ar", "2026-11")] * 2)]
+    store, spec, *_ = build(tmp_path / "s", docs, staging=True)
+    before = read_tokens(store, "s1")
+    policy = {"min_staging_segments": 1}
+    plan = compaction.run_due(store, state_id="s1", policy=policy, dry_run=True)
+    assert plan["due_pairs"] >= 1 and all(r["dry_run"] for r in plan["runs"]) and compaction.due(store, policy=policy)["due_pairs"]
+    with store.writer("test compact-due"):
+        out = compaction.run_due(store, state_id="s1", policy=policy)
+    assert out["runs"] and all(r["segments_written"] >= 1 for r in out["runs"])
+    store = Store(store.root)
+    again = compaction.run_due(store, state_id="s1", policy=policy)          # the inputs are compacted: nothing is due again
+    assert again["due_pairs"] == 0 and again["runs"] == []
+    assert compaction.candidates(store, "tokens", "text") == []
+    assert read_tokens(store, "s1") == before and verify.verify_state(store, "s1")["ok"]
+
+
+def test_lifecycle_plan_keeps_releases_pins_recovery_and_the_last_n(tmp_path):
+    from coprepan.csd import lifecycle
+
+    store, spec, intake, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    documents, cluster_of, binding, groups = R.binding_of(store, "s1")
+    for i in range(2, 13):
+        R.freeze(store, spec, state_id=f"s{i}", kind="working_state", documents=documents, cluster_of=cluster_of, binding=binding,
+                 previous=f"s{i - 1}")
+    R.freeze_release(store, spec, from_state="s3", release_id="r1", without_layers=["meta"],
+                     decision={"id": "T-1", "by": "test", "at": "2026-12-15"})
+    with pytest.raises(ValueError):
+        lifecycle.pin(store, "s1", reason=" ", by="test")
+    lifecycle.pin(store, "s1", reason="used by a study", by="test")
+    out = lifecycle.plan(store, recovery=["s12"], protected={"s4": "qualification state"})
+    assert out["kept"]["r1"] == ["release"] and "release r1 frozen from it" in out["kept"]["s3"]
+    assert out["kept"]["s1"][0].startswith("pinned") and "s4" in out["kept"]
+    assert {f"s{i}" for i in range(5, 13)} <= set(out["kept"])                       # the last eight
+    assert out["candidates"] == ["s2"] and out["candidate_bytes"] > 0
+    assert all(s in store.states() for s in out["candidates"])                         # a plan: nothing removed
+
+
 def test_compacted_from_names_exactly_the_contributing_inputs(tmp_path):
     # contract 3.3 section 6.1 (b8e5b68cb): an output's compacted_from lists exactly the inputs that contributed at least one
     # part to it; an unchanged input is in no compacted_from
@@ -898,6 +936,31 @@ def test_corpus_scoped_groups(tmp_path):
     assert "tokens_for_documents" in macros and "decisions_for_documents" not in macros     # keyed by group, not by document
 
 
+def test_the_controlled_copy_never_carries_copy_state_and_verifies_itself(tmp_path):
+    from coprepan.csd import copying
+
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    assert verify.verify_state(store, "s1", buckets=0)["ok"]
+    with pytest.raises(StoreError):
+        copying.copy_store(store.root, store.root)                                  # never into an existing directory
+    raw = copying.copy_store(store.root, tmp_path / "unverified", verify_copy=False)
+    assert raw["copy_state_left_out"] >= 3 and not raw["ok"]
+    assert not (tmp_path / "unverified" / "COPY_ID").exists() and not (tmp_path / "unverified" / "seals").exists()
+    with pytest.raises(StoreError):                                                  # no copy id, no evidence: refused
+        views.connect(tmp_path / "unverified", "s1", allow_working_state=True)
+    out = copying.copy_store(store.root, tmp_path / "backup")
+    assert out["ok"] and out["verified"]["s1"]["ok"] and out["copy_id"] != store.copy_id
+    con = views.connect(tmp_path / "backup", "s1", allow_working_state=True)
+    assert con.execute("SELECT copy, copy_binding FROM csd_access").fetchone() == (out["copy_id"], "BOUND")
+    assert read_tokens(Store(tmp_path / "backup"), "s1") == read_tokens(store, "s1")
+    assert verify.check_seal(Store(store.root), "s1") == [] and not (store.root / ".writer.lock").exists()
+    # a restore to the place of a lost original is a new copy, verified on its own
+    lost = store.root
+    os.replace(lost, tmp_path / "lost-original")
+    back = copying.copy_store(tmp_path / "backup", lost)
+    assert back["ok"] and back["copy_id"] not in (store.copy_id, out["copy_id"])
+
+
 def test_a_byte_copy_of_a_verified_store_is_not_verified(tmp_path):
     """Evidence is valid for one physical copy: a byte copy (backup, restore, duplicate; sizes and mtimes kept) carries COPY_ID
     and the seal, but not the identity of the file that holds the id -- the reader refuses it; verify on the copy sets the
@@ -978,6 +1041,10 @@ def test_physically_minimised_package(tmp_path):
     assert checked["store_verification"] == {"r1": "PASS"}                 # the unchanged store verifier on data/
     assert not (out / "data" / "COPY_ID").exists() and not (out / "data" / "EVIDENCE.jsonl").exists()   # copy state never payload
     assert archive.verify_package(out, forbidden=[docs[1][0]])["ok"]      # verifying again: the bag was not changed
+    # P5: objects and catalogues are not hashed again at packaging (their registration hashed this copy's files); every other
+    # file once. The package verifier leaves each object to the store verifier's full fixity pass (one read)
+    assert result["hashing"]["reused_from_registration"] >= 2 * result["segments_rewritten"]
+    assert checked["hashing"]["objects_hashed_here"] == 0 and checked["hashing"]["objects_confirmed_by_store_verifier"] > 0
     con = views.connect(out / "data", "r1", verification="unverified")
     assert con.execute("SELECT count(DISTINCT document_id) FROM tokens").fetchone()[0] == 2
     assert "section" not in [r[0] for r in con.execute("DESCRIBE documents").fetchall()]      # the left-out layer
@@ -1025,3 +1092,315 @@ def test_physically_minimised_package(tmp_path):
     other = S.load({**SPEC, "name": "another/1"})
     with pytest.raises(StoreError):                              # a package is refused for another specification
         archive.package(store, other, "s1", tmp_path / "y", cleared=[docs[0][0]], external=False, contract_dir=CONTRACT_DIR)
+    # a changed object is still found: the store verifier's fixity fails and the object is hashed against the bag manifest
+    obj = next((tmp_path / "whole" / "data" / "objects").rglob("*.parquet"))
+    os.chmod(obj, 0o644)
+    raw = bytearray(obj.read_bytes())
+    raw[len(raw) // 2] ^= 0xFF
+    obj.write_bytes(bytes(raw))
+    bad = archive.verify_package(tmp_path / "whole", evidence_root=tmp_path / ".whole-second-verifier")
+    assert not bad["ok"] and any("does not match" in p for p in bad["problems"])
+
+
+# --- incremental freeze validation (carried entries) ------------------------------------------------------------------------------
+
+def carried_of(store, state):
+    """What a work index records for a frozen state: each entry's part, location and catalogue values."""
+    _d, _c, binding, _g = R.binding_of(store, state)
+    cats, out = {}, {}
+    for k, pid in binding.items():
+        seg, _start, rows = store.current_location(pid)
+        if seg not in cats:
+            cats[seg] = {p["part_id"]: p for p in store.catalogue_parts(seg)}
+        b = cats[seg][pid]["binds"]
+        out[k] = (pid, seg, str(b["layer_version"]), b["status"], rows)
+    return out
+
+
+def pins_of(store, spec, state):
+    return {"validator": R.FREEZE_VALIDATOR, "spec_sha256": spec.sha256(), "types_sha256": R.manifest(store, state)["types_sha256"]}
+
+
+def same_freeze(store, a, b):
+    """Two freezes of one binding write the same binding files and the same manifest but for name, time and registry head."""
+    ma, mb = R.manifest(store, a), R.manifest(store, b)
+    strip = lambda m: {k: v for k, v in m.items() if k not in ("release_id", "frozen_utc", "seconds", "registry_head")}  # noqa: E731
+    return ma["binding"] == mb["binding"] and strip(ma) == strip(mb)
+
+
+def _two_states(tmp_path, *, staging=False):
+    docs = [doc(1), doc(2, words=("a", "b", "c")), doc(3, country="mx")]
+    store, spec, *_ = build(tmp_path / "s", docs, staging=staging, groups={"run-1": [{"fetch_id": "f1", "state": "DONE"}]})
+    later = Intake(store, spec, intake_id="in-s2", staging=staging)
+    later.add_document(*doc(4))
+    later.close()
+    documents, cluster_of, binding, groups = R.binding_of(store, "s1")
+    binding.update(later.binding)
+    return store, spec, docs, dict(documents=documents + later.order, cluster_of={**cluster_of, **later.cluster_of},
+                                   binding=binding, groups=groups, previous="s1")
+
+
+def test_incremental_freeze_carries_unchanged_keys_and_equals_the_reference(tmp_path):
+    store, spec, docs, args = _two_states(tmp_path)
+    carried = carried_of(store, "s1")
+    inc = R.freeze(store, spec, state_id="s2", kind="working_state", **args, carried=carried, carried_pins=pins_of(store, spec, "s1"))
+    ref = R.freeze(store, spec, state_id="s2-ref", kind="working_state", **args)
+    assert inc["freeze_validation"] == {"validator": R.FREEZE_VALIDATOR, "mode": "incremental",
+                                        "entries_carried": len(carried), "entries_validated": 5}       # doc 4's five parts
+    assert ref["freeze_validation"]["mode"] == "full" and ref["freeze_validation"]["entries_validated"] == len(args["binding"])
+    assert "freeze_validation" not in R.manifest(store, "s2")
+    assert same_freeze(store, "s2", "s2-ref")
+    assert read_tokens(store, "s2") == read_tokens(store, "s2-ref")
+
+
+def test_the_binding_files_do_not_depend_on_the_bindings_order(tmp_path):
+    store, spec, docs, args = _two_states(tmp_path, staging=True)
+    gone = docs[1][0]                                                      # leaving one member out: PARTIAL segments
+    args["documents"] = [d for d in args["documents"] if d != gone]
+    args["binding"] = {k: v for k, v in args["binding"].items() if k[2] != gone}
+    R.freeze(store, spec, state_id="s2", kind="working_state", **args)
+    R.freeze(store, spec, state_id="s2-rev", kind="working_state", **{**args, "binding": dict(reversed(list(args["binding"].items())))})
+    assert R.manifest(store, "s2")["statistics"]["segments_partial"] > 0
+    assert same_freeze(store, "s2", "s2-rev")
+
+
+@pytest.mark.parametrize("bad", ["spec_sha256", "validator", "types_sha256", "missing"])
+def test_a_carry_under_other_pins_falls_back_to_full_validation(tmp_path, bad):
+    store, spec, _docs, args = _two_states(tmp_path)
+    pins = pins_of(store, spec, "s1")
+    pins = {} if bad == "missing" else {**pins, bad: "0" * 64}
+    out = R.freeze(store, spec, state_id="s2", kind="working_state", **args, carried=carried_of(store, "s1"), carried_pins=pins)
+    v = out["freeze_validation"]
+    assert v["mode"] == "full" and v["entries_carried"] == 0 and "predecessor validated under another" in v["fallback"]
+    R.freeze(store, spec, state_id="s2-ref", kind="working_state", **args)
+    assert same_freeze(store, "s2", "s2-ref")
+
+
+def test_a_changed_relocated_or_shrunk_key_is_validated_whole(tmp_path):
+    store, spec, docs, args = _two_states(tmp_path)
+    carried = carried_of(store, "s1")
+    d1, d2, d3 = (d[0] for d in docs)
+    k = ("tokens", "pos", d1)
+    carried[k] = ("another-part", *carried[k][1:])                        # the key binds another part now
+    k = ("documents", "doc", d2)
+    carried[k] = (carried[k][0], "another-segment", *carried[k][2:])      # the part was relocated
+    args["binding"].pop(("documents", "meta", d3))                         # the key lost an entry
+    out = R.freeze(store, spec, state_id="s2", kind="working_state", **args, carried=carried, carried_pins=pins_of(store, spec, "s1"))
+    # validated: doc 4 (5), doc 1 (5), doc 2 (5), doc 3 without meta (4); carried: the group
+    assert out["freeze_validation"]["entries_validated"] == 19 and out["freeze_validation"]["entries_carried"] == 1
+    R.freeze(store, spec, state_id="s2-ref", kind="working_state", **args)
+    assert same_freeze(store, "s2", "s2-ref")
+
+
+def test_a_carried_key_that_lost_a_dependency_is_refused_like_the_reference(tmp_path):
+    store, spec, docs, args = _two_states(tmp_path)
+    args["binding"].pop(("documents", "quality", docs[0][0]))              # pos is computed on quality (rule 3)
+    for state, extra in (("s2", {"carried": carried_of(store, "s1"), "carried_pins": pins_of(store, spec, "s1")}), ("s2-ref", {})):
+        with pytest.raises(R.FreezeRefused, match="computed on another quality"):
+            R.freeze(store, spec, state_id=state, kind="working_state", **args, **extra)
+
+
+def test_a_withdrawn_document_in_the_carried_set_is_refused(tmp_path):
+    from coprepan.csd import withdrawal
+
+    store, spec, docs, args = _two_states(tmp_path)
+    carried, pins = carried_of(store, "s1"), pins_of(store, spec, "s1")
+    withdrawal.withdraw(store, [docs[2][0]], decision="W-T", basis="test basis", actor="test")
+    with pytest.raises(R.FreezeRefused, match="withdrawn"):
+        R.freeze(Store(store.root), spec, state_id="s2", kind="working_state", **args, carried=carried, carried_pins=pins)
+
+
+def test_rule_6_runs_on_carried_entries(tmp_path):
+    store, spec, _docs, args = _two_states(tmp_path)
+    decision = {"release_decision": {"id": "T-1", "by": "test", "at": "2026-12-15"}}
+    with pytest.raises(R.FreezeRefused, match="PROVISIONAL layer in a release"):          # meta is PROVISIONAL, carried
+        R.freeze(store, spec, state_id="r2", kind="release", **args, readings=decision, carried=carried_of(store, "s1"),
+                 carried_pins=pins_of(store, spec, "s1"))
+
+
+def test_a_compaction_relocates_and_the_moved_keys_are_validated(tmp_path):
+    store, spec, docs, args = _two_states(tmp_path, staging=True)
+    carried, pins = carried_of(store, "s1"), pins_of(store, spec, "s1")
+    compaction.compact(store, "tokens", "text")
+    store = Store(store.root)                                              # the new locations
+    out = R.freeze(store, spec, state_id="s2", kind="working_state", **args, carried=carried, carried_pins=pins)
+    moved = {k for k, v in carried.items() if store.current_location(v[0])[0] != v[1]}
+    assert moved and all(k[0] == "tokens" and k[1] == "text" for k in moved)
+    # every document whose text part moved is validated whole (5 parts each), doc 4 as new
+    keys = {k[2] for k in moved} | {doc(4)[0]}
+    assert out["freeze_validation"]["entries_validated"] == 5 * len(keys)
+    R.freeze(store, spec, state_id="s2-ref", kind="working_state", **args)
+    assert same_freeze(store, "s2", "s2-ref")
+
+
+def _child_env():
+    import coprepan
+
+    src = str(Path(coprepan.__file__).resolve().parents[1])
+    return {**os.environ, "PYTHONPATH": src + os.pathsep + os.environ.get("PYTHONPATH", "")}
+
+
+def test_a_revision_3_reader_never_passes_a_later_revision(tmp_path, monkeypatch):
+    """Reader compatibility (revision-4 proposal): a state that declares revision-4 semantics records contract revision 4; a
+    3.3 reader and verifier refuse it -- they never claim PASS for rules they do not know."""
+    store, spec, *_ = build(tmp_path / "s", [doc(1)])
+    documents, cluster_of, binding, groups = R.binding_of(store, "s1")
+    monkeypatch.setattr(R, "CONTRACT_REVISION", 4)
+    R.freeze(store, spec, state_id="s4", kind="working_state", documents=documents, cluster_of=cluster_of, binding=binding)
+    monkeypatch.undo()
+    assert any("unknown to this reader" in p for p in R.check_release(store, "s4"))
+    out = verify.verify_state(store, "s4")
+    assert not out["ok"] and out["outcome"] != "PASS"
+    with pytest.raises(StoreError):
+        views.connect(store.root, "s4", allow_working_state=True, verification="unverified")
+
+
+def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):
+    from coprepan.csd import cycle
+
+    store, spec, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    documents, cluster_of, binding, groups = R.binding_of(store, "s1")
+    status_dir = tmp_path / "status"
+    calls = {"fail": False}
+
+    def increment(state_id):
+        if calls["fail"]:
+            raise RuntimeError("injected intake failure")
+        s = Store(store.root)
+        with s.writer(f"press increment {state_id}"):
+            out = R.freeze(s, spec, state_id=state_id, kind="working_state", documents=documents, cluster_of=cluster_of,
+                           binding=binding)
+        return {"documents": len(documents), "manifest_sha256": out["manifest_sha256"]}
+
+    kw = dict(store_root=store.root, index_path=tmp_path / "none.sqlite", status_dir=status_dir, increment=increment)
+    ok = cycle.run_cycle(**kw, state_prefix="a")
+    assert ok["outcome"] == "OK" and ok["steps"]["verify"]["ok"] and ok["steps"]["lock"] == {"status": "FREE"}
+    assert views.connect(store.root, ok["state"], allow_working_state=True)            # sealed: a gated reader opens it
+    calls["fail"] = True
+    assert cycle.run_cycle(**kw, state_prefix="b")["outcome"] == "FAILED"
+    assert cycle.run_cycle(**kw, state_prefix="c")["outcome"] == "FAILED"
+    third = cycle.run_cycle(**kw, state_prefix="d")
+    assert third["outcome"] == "BLOCKED_FAILURES" and "3 intakes failed" in third["blocker"]
+    calls["fail"] = False
+    assert cycle.run_cycle(**kw, state_prefix="e")["outcome"] == "BLOCKED_FAILURES"        # stays blocked until a person resets
+    cycle.reset(status_dir, by="test operator", reason="cause fixed")
+    with Store(store.root).writer("a live writer"):                                        # a live writer: the cycle waits
+        assert cycle.run_cycle(**kw, state_prefix="f")["outcome"] == "BLOCKED_LOCK"
+    assert cycle.run_cycle(**kw, state_prefix="g")["outcome"] == "OK"
+    log = (status_dir / cycle.LOG).read_text(encoding="utf-8").splitlines()
+    assert len(log) == 8 and cycle.read_status(status_dir)["consecutive_failures"] == 0
+
+
+def test_lock_judgement_needs_a_provably_dead_owner():
+    from coprepan.csd.lock_recovery import judge
+
+    rec = {"holder": "h", "since": "t", "pid": 4242, "host": "here", "process_started": 1000}
+    assert judge(rec, host="here", probe=lambda p: ("absent", None))[0]
+    assert judge(rec, host="here", probe=lambda p: ("running", 2000))[0]              # the pid was reused
+    assert judge(rec, host="here", probe=lambda p: ("exited", 1000))[0]
+    assert not judge(rec, host="here", probe=lambda p: ("running", 1000))[0]          # the owner runs
+    assert not judge(rec, host="here", probe=lambda p: ("unknown", None))[0]          # cannot be inspected: alive
+    assert not judge(rec, host="elsewhere", probe=lambda p: ("absent", None))[0]      # another host
+    old = {"holder": "h", "since": "t", "pid": 4242}                                    # before host and start time were recorded
+    assert "pid reuse" in judge(old, host="here", probe=lambda p: ("absent", None))[1]
+    assert not judge(None, host="here")[0] and not judge({"pid": "x"}, host="here")[0]
+
+
+def test_a_killed_writer_lock_is_recovered_and_kept_as_evidence(tmp_path):
+    import subprocess
+    import sys
+    from coprepan.csd import lock_recovery as L
+
+    store = Store(tmp_path / "s", create=True)
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        state, started = L.process_state(child.pid)
+        assert state == "running" and started is not None
+        lock = store.root / L.LOCK
+        lock.write_text(json.dumps({"holder": "press increment t", "since": "t", "pid": child.pid, "host": L.this_host(),
+                                    "process_started": started}), encoding="utf-8")
+        blocked = L.recover(store.root)
+        assert blocked["status"] == "BLOCKED" and "is running" in blocked["why"] and lock.exists()
+        with pytest.raises(StoreError, match="another writer"):                          # a competing writer is refused
+            with store.writer("competitor"):
+                pass
+    finally:
+        child.kill()
+        child.wait()
+    out = L.recover(store.root)
+    assert out["status"] == "RECOVERED" and not lock.exists()
+    assert (store.root / out["evidence"]).is_file()                                       # the old lock, kept
+    log = [json.loads(x) for x in (store.root / L.LOG).read_text(encoding="utf-8").splitlines()]
+    assert log[-1]["event"] == "STALE_WRITER_LOCK_RECOVERED" and log[-1]["lock"]["pid"] == child.pid
+    assert L.recover(store.root) == {"status": "FREE"}                                    # idempotent
+    with store.writer("after recovery"):
+        assert json.loads(lock.read_text(encoding="utf-8"))["process_started"] is not None
+
+
+def test_a_hard_exit_inside_the_writer_leaves_a_recoverable_lock(tmp_path):
+    import subprocess
+    import sys
+    from coprepan.csd import lock_recovery as L
+
+    root = tmp_path / "s"
+    Store(root, create=True)
+    code = ("import os, sys; from coprepan.csd.store import Store; s = Store(sys.argv[1]);\n"
+            "with s.writer('press increment hard'):\n    os._exit(75)\n")
+    assert subprocess.run([sys.executable, "-c", code, str(root)], env=_child_env()).returncode == 75
+    rec = json.loads((root / L.LOCK).read_text(encoding="utf-8"))
+    assert rec["host"] == L.this_host() and rec["process_started"] is not None
+    assert L.recover(root)["status"] == "RECOVERED"
+
+
+def test_lock_recovery_refuses_unclear_cases(tmp_path):
+    import sqlite3
+    from coprepan.csd import lock_recovery as L
+
+    root = tmp_path / "s"
+    Store(root, create=True)
+    lock = root / L.LOCK
+    me = {"holder": "x", "since": "t", **L.own_lock_fields()}
+    lock.write_text(json.dumps({**me, "process_started": me["process_started"] - 1}), encoding="utf-8")    # pid reused
+    (root / L.SECTION).write_text("{}", encoding="utf-8")
+    assert "another recovery" in L.recover(root)["why"] and lock.exists()                 # a recovery in progress
+    (root / L.SECTION).unlink()
+    index = tmp_path / "index.sqlite"
+    db = sqlite3.connect(str(index))
+    db.execute("CREATE TABLE journal (intake_no INTEGER PRIMARY KEY, state_id TEXT, status TEXT, cursor_from INTEGER)")
+    db.executemany("INSERT INTO journal(state_id, status, cursor_from) VALUES (?, 'BEGUN', 0)", [("a",), ("b",)])
+    db.commit()
+    db.close()
+    out = L.recover(root, index_path=index)
+    assert out["status"] == "BLOCKED" and "journal" in out["why"] and lock.exists()
+    bad = tmp_path / "bad.sqlite"
+    bad.write_bytes(b"not a database" * 100)
+    assert L.recover(root, index_path=bad)["status"] == "BLOCKED"
+    lock.write_text("{not json", encoding="utf-8")
+    assert L.recover(root)["status"] == "BLOCKED"
+    lock.write_text(json.dumps({**me, "process_started": me["process_started"] - 1}), encoding="utf-8")
+    assert L.recover(root, index_path=tmp_path / "none.sqlite")["status"] == "RECOVERED"
+    with Store(root).writer("live"):                                                       # this process holds it: alive
+        assert L.recover(root)["status"] == "BLOCKED"
+
+
+def test_proven_carry_needs_the_record_and_the_stored_binding(tmp_path):
+    from coprepan.csd.press_incremental import proven_carry
+    from coprepan.csd.work_index import WorkIndex
+
+    prev = {("documents", "doc", "d1"): ("p1", "seg-a", 0, 1, "doc/1", "PRODUCTION"),
+            ("decisions", "ledger", "run-1"): ("p2", "seg-b", 0, 3, "scientific-processing/3", "PRODUCTION")}
+    head = {"state": "s1", "manifest_sha256": "m" * 64}
+    record = {**head, "validator": R.FREEZE_VALIDATOR, "spec_sha256": "s", "types_sha256": "t",
+              "binding_sha256": WorkIndex.binding_digest(prev)}
+    carried, why = proven_carry(record, head, prev)
+    assert why is None and carried[("documents", "doc", "d1")] == ("p1", "seg-a", "doc/1", "PRODUCTION", 1)
+    assert proven_carry(record, head, prev, reference_freeze=True) == (None, "reference freeze requested")
+    assert proven_carry(None, head, prev)[1] == "no validation record for the head"
+    assert proven_carry(record, None, prev)[1] == "no previous state"
+    assert proven_carry({**record, "manifest_sha256": "x" * 64}, head, prev)[1] == "the validation record names another state"
+    assert proven_carry(record, {**head, "state": "s0"}, prev)[1] == "the validation record names another state"
+    tampered = {**prev, ("documents", "doc", "d1"): ("p1", "seg-a", 0, 1, "doc/1", "PROVISIONAL")}
+    assert proven_carry(record, head, tampered)[0] is None                 # a changed bind row
+    bare = {k: v[:4] + (None, None) for k, v in prev.items()}
+    assert proven_carry({**record, "binding_sha256": WorkIndex.binding_digest(bare)}, head, bare)[0] is None   # values missing
+    assert proven_carry({**record, "binding_sha256": "0" * 64}, head, prev)[0] is None                       # a changed record

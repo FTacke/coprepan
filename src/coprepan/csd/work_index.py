@@ -33,7 +33,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-SCHEMA = "coprepan-csd-work-index/1"
+SCHEMA = "coprepan-csd-work-index/2"
+SCHEMA_1 = "coprepan-csd-work-index/1"      # migrated on open: bind gains ver and status (the freeze's carried validation)
 BLOCK = 1 << 20
 
 _DDL = """
@@ -65,7 +66,8 @@ CREATE TABLE IF NOT EXISTS cat (segment TEXT NOT NULL, part_id TEXT NOT NULL, do
                                 rows INTEGER NOT NULL, row_start INTEGER NOT NULL, PRIMARY KEY (segment, part_id));
 CREATE INDEX IF NOT EXISTS cat_part ON cat(part_id);
 CREATE TABLE IF NOT EXISTS bind (tbl TEXT NOT NULL, layer TEXT NOT NULL, key TEXT NOT NULL, pid TEXT NOT NULL, segment TEXT NOT NULL,
-                                 row_start INTEGER NOT NULL, rows INTEGER NOT NULL, PRIMARY KEY (tbl, layer, key));
+                                 row_start INTEGER NOT NULL, rows INTEGER NOT NULL, ver TEXT, status TEXT,
+                                 PRIMARY KEY (tbl, layer, key));
 CREATE TABLE IF NOT EXISTS grp (tbl TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (tbl, key));
 CREATE TABLE IF NOT EXISTS journal (intake_no INTEGER PRIMARY KEY, state_id TEXT NOT NULL, status TEXT NOT NULL,
                                     cursor_from INTEGER NOT NULL, cursor_to INTEGER, detail TEXT);
@@ -99,6 +101,15 @@ class WorkIndex:
         have = self.get("schema")
         if have is None:
             self.put("schema", SCHEMA)
+        elif have == SCHEMA_1:
+            cols = {r[1] for r in self.db.execute("PRAGMA table_info(bind)")}
+            self.begin()
+            for c in ("ver", "status"):
+                if c not in cols:
+                    self.db.execute(f"ALTER TABLE bind ADD COLUMN {c} TEXT")
+            self.db.execute("DELETE FROM meta WHERE key='head_validation'")      # the next freeze validates in full
+            self.put("schema", SCHEMA)
+            self.commit()
         elif have != SCHEMA:
             raise WorkIndexError(f"{self.path}: schema {have}, not {SCHEMA}")
 
@@ -335,10 +346,38 @@ class WorkIndex:
                 for p, d, a, b, r, s in self.db.execute(
                     "SELECT part_id, document_id, anchor, binds, rows, row_start FROM cat WHERE segment=?", (segment,))]
 
-    def head_binding(self) -> dict[tuple[str, str, str], tuple[str, str, int, int]]:
-        """(table, layer, key) -> (part id, segment, row_start, rows) of the head state."""
-        return {(t, l, k): (p, s, a, n) for t, l, k, p, s, a, n in self.db.execute(
-            "SELECT tbl, layer, key, pid, segment, row_start, rows FROM bind")}
+    def catalogue_entries(self, segment: str, part_ids: Iterable[str]) -> list[dict[str, Any]]:
+        """The catalogue entries of ``part_ids`` in ``segment`` (the parts not there are left out): what an incremental freeze
+        validates, without the rest of the segment's catalogue."""
+        ids = sorted(set(part_ids))
+        out = []
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            out.extend({"part_id": p, "document_id": d, "anchor": a, "binds": json.loads(b), "rows": r, "row_start": s}
+                       for p, d, a, b, r, s in self.db.execute(
+                           "SELECT part_id, document_id, anchor, binds, rows, row_start FROM cat WHERE segment=? AND part_id IN "
+                           f"({','.join('?' * len(chunk))})", (segment, *chunk)))
+        return out
+
+    def parts_count(self, segment: str) -> int:
+        row = self.db.execute("SELECT parts_count FROM seg WHERE segment=?", (segment,)).fetchone()
+        if row is None:
+            raise WorkIndexError(f"segment {segment}: not in the catalogue cache")
+        return int(row[0])
+
+    def head_binding(self) -> dict[tuple[str, str, str], tuple[str, str, int, int, str | None, str | None]]:
+        """(table, layer, key) -> (part id, segment, row_start, rows, layer_version, status) of the head state; the last two are
+        the bound part's catalogue values (``None`` in an index migrated from schema /1 until a freeze fills them)."""
+        return {(t, l, k): (p, s, a, n, v, st) for t, l, k, p, s, a, n, v, st in self.db.execute(
+            "SELECT tbl, layer, key, pid, segment, row_start, rows, ver, status FROM bind")}
+
+    @staticmethod
+    def binding_digest(binding: Mapping[tuple[str, str, str], tuple]) -> str:
+        """One SHA-256 over the head binding with its catalogue values, in key order: the validation record names it, and a carry
+        is taken only from a stored binding with the same digest (a changed row in ``bind`` stops every carry)."""
+        # one line per entry: the fields joined by US (0x1F), a missing value as NUL (neither occurs in an id or a version)
+        lines = ["\x1f".join((*k, *("\x00" if x is None else str(x) for x in binding[k]))) for k in sorted(binding)]
+        return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
     def head_groups(self) -> dict[str, list[str]]:
         out: dict[str, list[str]] = {}
@@ -346,14 +385,19 @@ class WorkIndex:
             out.setdefault(t, []).append(k)
         return out
 
-    def set_head(self, binding: Mapping[tuple[str, str, str], tuple[str, str, int, int]], groups: Mapping[str, Iterable[str]],
-                 old: Mapping[tuple[str, str, str], tuple[str, str, int, int]] | None = None) -> dict[str, int]:
-        """Replace the stored head binding by the difference only (rows deleted and inserted are counted)."""
+    def set_head(self, binding: Mapping[tuple[str, str, str], tuple], groups: Mapping[str, Iterable[str]],
+                 old: Mapping[tuple[str, str, str], tuple] | None = None) -> dict[str, int]:
+        """Replace the stored head binding by the difference only (rows deleted and inserted are counted). A value is (part id,
+        segment, row_start, rows[, layer_version, status])."""
+        def six(v):
+            v = tuple(v)
+            return v + (None,) * (6 - len(v))
+
         old = self.head_binding() if old is None else old
-        gone = [k for k in old if k not in binding or tuple(old[k]) != tuple(binding[k])]
-        new = [(k, v) for k, v in binding.items() if tuple(old.get(k) or ()) != tuple(v)]
+        gone = [k for k in old if k not in binding or six(old[k]) != six(binding[k])]
+        new = [(k, six(v)) for k, v in binding.items() if k not in old or six(old[k]) != six(v)]
         self.db.executemany("DELETE FROM bind WHERE tbl=? AND layer=? AND key=?", gone)
-        self.db.executemany("INSERT INTO bind(tbl, layer, key, pid, segment, row_start, rows) VALUES (?,?,?,?,?,?,?)",
+        self.db.executemany("INSERT INTO bind(tbl, layer, key, pid, segment, row_start, rows, ver, status) VALUES (?,?,?,?,?,?,?,?,?)",
                             [(*k, *v) for k, v in new])
         self.db.execute("DELETE FROM grp")
         self.db.executemany("INSERT INTO grp(tbl, key) VALUES (?, ?)", [(t, k) for t, keys in groups.items() for k in keys])

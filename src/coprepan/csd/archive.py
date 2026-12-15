@@ -189,6 +189,28 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
         if p.exists() and not any(p.iterdir()):
             p.rmdir()
     files = sorted(p for p in data.rglob("*") if p.is_file())
+    # P5: each payload file is hashed once. A segment object and its catalogue were hashed by ``add_segment`` when this copy's
+    # file was registered (the object's id is that digest; the catalogue's is in the header) -- the first verification of the
+    # new physical copy; every other file is hashed here, once, for both the RO-Crate and the BagIt manifest. The bag is then
+    # verified independently (``verify_package``).
+    known: dict[Path, str] = {}
+    for sha, h in target.segments().items():
+        known[target.object_path(sha).resolve()] = sha
+        known[(data / "segments" / h["parts_table"]["file"]).resolve()] = h["parts_table"]["sha256"]
+    digests: dict[Path, str] = {}
+    hashing = {"reused_from_registration": 0, "hashed": 0, "bytes_hashed": 0}
+
+    def digest(p: Path) -> str:
+        if p not in digests:
+            if p.resolve() in known:
+                digests[p] = known[p.resolve()]
+                hashing["reused_from_registration"] += 1
+            else:
+                digests[p] = sha256_file(p)
+                hashing["hashed"] += 1
+                hashing["bytes_hashed"] += p.stat().st_size
+        return digests[p]
+
     crate = {"@context": "https://w3id.org/ro/crate/1.1/context", "@graph": [
         {"@id": "ro-crate-metadata.json", "@type": "CreativeWork", "conformsTo": {"@id": "https://w3id.org/ro/crate/1.1"},
          "about": {"@id": "./"}},
@@ -203,10 +225,10 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
          "conformsTo": {"@id": "crosscorpus-scientific-dataset/v1"},
          "hasPart": [{"@id": p.relative_to(data).as_posix()} for p in files]},
         *[{"@id": p.relative_to(data).as_posix(), "@type": "File", "contentSize": str(p.stat().st_size),
-           "sha256": sha256_file(p)} for p in files]]}
+           "sha256": digest(p)} for p in files]]}
     _write_text(data / "ro-crate-metadata.json", json.dumps(crate, indent=1, sort_keys=True) + "\n")
     files = sorted(p for p in data.rglob("*") if p.is_file())
-    manifest_lines = [f"{sha256_file(p)}  {p.relative_to(out).as_posix()}" for p in files]
+    manifest_lines = [f"{digest(p)}  {p.relative_to(out).as_posix()}" for p in files]
     _write_text(out / "manifest-sha256.txt", "\n".join(manifest_lines) + "\n")
     _write_text(out / "bagit.txt", f"BagIt-Version: {BAGIT_VERSION}\nTag-File-Character-Encoding: UTF-8\n")
     oxum = f"{sum(p.stat().st_size for p in files)}.{len(files)}"
@@ -218,7 +240,7 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
     _write_text(out / "tagmanifest-sha256.txt", "\n".join(f"{sha256_file(p)}  {p.name}" for p in tags) + "\n")
     return {"package": str(out), "documents": len(members), "segments_copied": len(proof["copied"]),
             "segments_rewritten": len(proof["rewritten"]), "files": len(files), "payload_bytes": int(oxum.split(".")[0]),
-            "bytes_read": bytes_read, "seconds": round(time.perf_counter() - started, 3)}
+            "bytes_read": bytes_read, "hashing": hashing, "seconds": round(time.perf_counter() - started, 3)}
 
 
 def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: Path | None = None) -> dict[str, Any]:
@@ -238,9 +260,17 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
     for name in ("COPY_ID", "EVIDENCE.jsonl", "COPY_ID.binding.json", "seals"):
         if (out / "data" / name).exists():
             problems.append(f"data/{name}: copy state in the payload (section 10)")
+    # P5: a segment object whose manifest digest is its own id is not hashed here -- the store verifier below re-hashes every
+    # bound object against its id in full (one read serving fixity and content); an object it does not confirm is hashed here
+    deferred: dict[str, str] = {}
     for name in ("manifest-sha256.txt", "tagmanifest-sha256.txt"):
         for line in (out / name).read_text(encoding="utf-8").splitlines():
             sha, rel = line.split("  ", 1)
+            parts = rel.split("/")
+            if name == "manifest-sha256.txt" and len(parts) == 4 and parts[:2] == ["data", "objects"] \
+                    and parts[3] == f"{sha}.parquet" and (out / rel).is_file():
+                deferred[sha] = rel
+                continue
             if not (out / rel).is_file() or sha256_file(out / rel) != sha:
                 problems.append(f"{name}: {rel} does not match")
     listed = {l.split("  ", 1)[1] for l in (out / "manifest-sha256.txt").read_text(encoding="utf-8").splitlines()}
@@ -258,8 +288,10 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
     if len(states) != 1:
         problems.append(f"data/ holds {len(states)} releases; a package holds exactly one (section 10)")
     store_verification = {}
+    confirmed: set[str] = set()
     for state in states:
-        result = V.verify_state(store, state, full=True)
+        result = V.verify_state(store, state, full=True, report_objects=True)
+        confirmed |= set((result.get("fixity") or {}).get("ok_objects", []))
         store_verification[state] = result["outcome"]
         if not result["ok"]:
             problems += [f"store verifier on data/: {k}: {p}" for k in ("release", "registry", "referential", "fixity", "content")
@@ -290,14 +322,25 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
             problems += [f"source registry prefix: {p}" for p in bad_names]
             epochs = [p.read_bytes().splitlines() for p in ordered]
             problems += [f"source registry prefix: {p}" for p in registry_head_problems(epochs, head or {})]
+    unconfirmed = {sha: rel for sha, rel in deferred.items() if sha not in confirmed}
+    for sha, rel in sorted(unconfirmed.items()):                 # not bound by the state: hashed here instead
+        if sha256_file(out / rel) != sha:
+            problems.append(f"manifest-sha256.txt: {rel} does not match")
+    hashing = {"objects_confirmed_by_store_verifier": len(deferred) - len(unconfirmed), "objects_hashed_here": len(unconfirmed)}
+    # the forbidden-id check reads one column (document_id) of every object: a content check of its own, not fixity
     bad = set(forbidden)
     found = 0
     for seg in store.segments():
-        ids = set(pq.read_table(store.object_path(seg), columns=["document_id"]).column("document_id").to_pylist())
+        try:
+            ids = set(pq.read_table(store.object_path(seg), columns=["document_id"]).column("document_id").to_pylist())
+        except Exception as error:  # noqa: BLE001 -- an unreadable object is a finding (and fails the check), never a crash
+            problems.append(f"segment {seg}: unreadable for the forbidden-id check ({str(error)[:120]})")
+            continue
         found += len(ids & bad)
     if found:
         problems.append(f"{found} forbidden document id(s) physically present")
-    return {"ok": not problems, "problems": problems[:20], "files": len(actual), "store_verification": store_verification}
+    return {"ok": not problems, "problems": problems[:20], "files": len(actual), "store_verification": store_verification,
+            "hashing": hashing}
 
 
 __all__ = ["package", "verify_package"]
