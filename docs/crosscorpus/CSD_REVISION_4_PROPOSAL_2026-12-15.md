@@ -282,6 +282,32 @@ The Studies reader already implements CO.RA.PAN's rule, so a store of CO.PRE.PAN
 
 ## Adoption status
 
+**Text 4.0 at the canonical home (2026-12-15):** CO.RA.PAN adopted the revision-4 text by its record D211. The commit is
+`c49a95a18` on its branch; at the time of this review it was not yet on its remote. The bundle holds:
+- `CONTRACT.md` with the new §15;
+- `VECTORS.json`, unchanged;
+- `VECTORS_REV4.json`.
+
+**CO.PRE.PAN's review, read only:**
+- **Digest:** our `release_contract.tree_digest` reproduces the bundle digest
+  `cdf736a6f288cce5a3281dac85784e8921e19749373b2a44e877693e3d641174`.
+- **Vectors:** all 18 CO.PRE.PAN cases are verbatim in `VECTORS_REV4.json`: the eight reference cases, the nine groups cases
+  and the binding-order case.
+- **§15:** it matches the points agreed here. R4.3 is deferred, and R4.5 point 1 stays a legal question (§14 point 10).
+
+Two text points stand before CO.PRE.PAN pins the bundle:
+1. **The header claims CO.PRE.PAN's adoption.** It reads "jointly adopted … by CO.RA.PAN (D211) and CO.PRE.PAN (its own
+   record)", but no such record exists. Because the header is pinned text, this repeats the problem of the 3.3 "DRAFT"
+   header, the other way round. A neutral header that points to `CSD_V1_ADOPTION.json` would avoid it.
+2. **The introduction contradicts §15.8.** It says every state that records `3` "stays readable by a revision-3 reader".
+   §15.8 correctly says that a state carrying `GROUPS` is refused by a reader that does not know the entry, and that covers
+   every CO.PRE.PAN press state.
+
+**Not done here:** neither vendoring the bundle nor a CO.PRE.PAN decision. The Phase III closure brief authorises revision 4 up
+to adoption readiness only, and forbids a unilateral adoption. Adopting revision 4 is a decision for CO.PRE.PAN's operator.
+On adoption, CO.PRE.PAN's store moves its sealed epochs to `provenance/registry/` (R4.10; no store has rotated, so no
+migration is needed).
+
 - Status for adoption: R4.1, R4.2, R4.4, R4.5 (with point 1 left open as a legal question), R4.7 and R4.8 have text,
   implementation on CO.PRE.PAN's side and vectors, and are ready for the joint adoption decision. R4.9 is implemented in both
   writers. R4.10 is agreed in principle; CO.PRE.PAN's store path changes on adoption. R4.3 stays deferred on both sides:
