@@ -311,6 +311,12 @@ def test_section_7_manifest_keys(tmp_path, monkeypatch):
     with pytest.raises(StoreError, match="rows"):
         views.connect(store.root, "s1", allow_working_state=True)
 
+    def unknown_entry(m):                # section 7 (6e1beef88): an entry the reader does not know refuses the release
+        m["binding"]["EXTRA"] = dict(m["binding"]["DOCUMENTS"])
+        return m
+    patched(unknown_entry)
+    assert any("does not know: EXTRA" in p for p in R.check_release(store, "s1"))
+
     def no_binding(m):
         del m["binding"]
         return m

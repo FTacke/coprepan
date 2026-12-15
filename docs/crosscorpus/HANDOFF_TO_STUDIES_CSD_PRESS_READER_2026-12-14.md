@@ -20,12 +20,12 @@ Section 6 lists what is still to come.
 
 | Question | Answer |
 |---|---|
-| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `7295f1012`, with the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys; bundle sha256 `cd3eb9f40a9b68db069ccdd7a2451f7e4c81c5a73801694746c92f30cdc97a2f`).
+| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `6e1beef88`, with the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys, with further binding entries allowed; bundle sha256 `38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398`).
 
 **Manifest keys:**
 - Every state named in this handover was frozen before the §7 names were fixed. Its manifest carries `binding_files {"<NAME>.parquet": sha256}`; §7 allows that only as our own pre-naming form.
 - States frozen from now on carry `binding {NAME: {file, rows, sha256}}` (plus `GROUPS` for corpus-scoped tables).
-- A table's document column is the `doc_column` of the release's `CORPUS_SPEC.json`. 3.3 was first vendored on 2026-12-15 at `b84685d25` (bundle `af7b52a9…a02c`), replacing 3.2 (`e3dc2e8d8`). It was re-vendored the same day at `d0cdde412`, `3eda709fe`, `b8e5b68cb` and `7295f1012`. Only text changed; the data did not, and every store named here already carries the v1 format value and a store-wide `seq`. CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
+- A table's document column is the `doc_column` of the release's `CORPUS_SPEC.json`. 3.3 was first vendored on 2026-12-15 at `b84685d25` (bundle `af7b52a9…a02c`), replacing 3.2 (`e3dc2e8d8`). It was re-vendored the same day at `d0cdde412`, `3eda709fe`, `b8e5b68cb`, `7295f1012` and `6e1beef88`. A reader checks every binding entry and refuses one it does not know; ours know `GROUPS`. Only text changed; the data did not, and every store named here already carries the v1 format value and a store-wide `seq`. CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
 | States and 3.3 | The states named here were frozen before 3.3 was vendored. Their manifests lack `layers.<l>.admission_status` and `table`; read `status` and the tables' layer lists instead. Our `csd_layers` does this. |
 | Branch | `arch/crosscorpus-dataset`, latest pushed commit. |
 | Catalogue form | §6.2: `segments/<sha>.json` (header with `parts_table {file, sha256, rows}` and `binds_common`) plus `segments/<sha>.parts.parquet`. The field names are those of the 3.3 §6.2 clarification. |

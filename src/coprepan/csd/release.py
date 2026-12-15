@@ -45,6 +45,9 @@ def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> dict[str, 
 
 # section 7 (text 3.3, named 2026-12-15): the binding files a v1 release names under ``binding``
 BINDING_NAMES = ("SEGMENTS", "PARTS", "DOCUMENTS")
+# entries this reader knows: the three of section 7 and GROUPS (corpus_scoped tables, section 14 point 6, revision 4); a reader
+# refuses a release with any other entry (section 7, text 3.3 at 6e1beef88)
+KNOWN_BINDING_NAMES = (*BINDING_NAMES, "GROUPS")
 OWN_CORPUS = "coprepan"
 
 
@@ -58,6 +61,9 @@ def binding_entries(man: Mapping[str, Any]) -> tuple[dict[str, dict[str, Any]], 
         missing = [n for n in BINDING_NAMES if not isinstance(named.get(n), dict)]
         if missing:
             raise StoreError(f"the manifest's binding lacks {', '.join(missing)} (section 7)")
+        unknown = sorted(n for n in named if n not in KNOWN_BINDING_NAMES)
+        if unknown:
+            raise StoreError(f"the manifest's binding names an entry this reader does not know: {', '.join(unknown)} (section 7)")
         out: dict[str, dict[str, Any]] = {}
         for name, e in named.items():
             f = e.get("file") if isinstance(e, dict) else None

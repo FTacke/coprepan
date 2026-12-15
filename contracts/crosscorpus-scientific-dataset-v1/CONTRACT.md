@@ -25,7 +25,8 @@ no part, and readers refuse working states unless they opt in. Agreed in princip
 - §7 (clarification, 2026-12-15): the manifest keys a reader may rely on are named: `binding` with
   `{file, rows, sha256}` per binding file (checked before any read), `tables` with the document column taken from
   `CORPUS_SPEC.json`, and `layers[l].versions`. Earlier forms are allowed only for a corpus's own pre-naming stores. Found
-  by CO.PRE.PAN's cross-check of `v1_1207b`.
+  by CO.PRE.PAN's cross-check of `v1_1207b`. Further binding entries (e.g. revision 4 `GROUPS`) MAY be named in the same
+  form. Every entry is checked, and an unknown entry makes a reader refuse the release.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -405,7 +406,7 @@ are informative:
 
 | Key | Definition |
 |---|---|
-| `binding` | `{SEGMENTS: {file, rows, sha256}, PARTS: {…}, DOCUMENTS: {…}}`: the three binding files of the release directory, each with its row count and file SHA-256. Before reading any binding file, a reader MUST check its SHA-256 and row count, and MUST refuse a v1 release without `binding` |
+| `binding` | `{SEGMENTS: {file, rows, sha256}, PARTS: {…}, DOCUMENTS: {…}}`: the three binding files of the release directory, each with its row count and file SHA-256. Further binding files MAY be named in the same form (e.g. `GROUPS` for `corpus_scoped` tables, §14 point 6, revision 4). Before reading any binding file, a reader MUST check its SHA-256 and row count. It MUST check every entry, MUST refuse a release with an entry it does not know, and MUST refuse a v1 release without `binding` |
 | `tables` | `{table: {kind, base, anchor, columns, layers, …}}`. A table's document column is the `doc_column` of that table in the release's `CORPUS_SPEC.json` (§11). The manifest MAY repeat it as `tables[t].doc_column`; if it does, both MUST be equal |
 | `layers` | `{layer: {versions, admission_status, inputs, scope, …}}`. `versions` is the sorted list of the binding (payload) versions bound in the release. `status` MAY repeat `admission_status`. The §3.5 metadata is optional |
 | `freeze_kind`, `release_id`, `corpus`, `previous_release` | as named above |

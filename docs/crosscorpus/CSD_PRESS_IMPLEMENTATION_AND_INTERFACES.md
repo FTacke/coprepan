@@ -2,9 +2,9 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `7295f1012`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format value, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys; bundle sha256 `cd3eb9f40a9b68db069ccdd7a2451f7e4c81c5a73801694746c92f30cdc97a2f`), vector set 3.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `6e1beef88`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format value, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys, with further binding entries allowed; bundle sha256 `38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398`), vector set 3.
 
-**§7 manifest keys (since `7295f1012`):**
+**§7 manifest keys (since `7295f1012`; further entries since `6e1beef88`).** The reader knows `SEGMENTS`, `PARTS`, `DOCUMENTS` and `GROUPS`, and refuses a release that names any other binding entry.
 - **Writer:**
   - `binding: {SEGMENTS, PARTS, DOCUMENTS: {file, rows, sha256}}`, plus `GROUPS` when the release has corpus-scoped tables (our proposed extension);
   - `layers[l].versions`, `admission_status` (`status` repeats it);
