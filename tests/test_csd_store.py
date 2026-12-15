@@ -203,6 +203,32 @@ def test_staging_compaction_and_retirement(tmp_path):
     assert out["segments_written"] == 0 and len(out["unchanged_inputs"]) == 1 and out["retirement_candidates"] == []
 
 
+def test_compacted_from_names_exactly_the_contributing_inputs(tmp_path):
+    # contract 3.3 section 6.1 (b8e5b68cb): an output's compacted_from lists exactly the inputs that contributed at least one
+    # part to it; an unchanged input is in no compacted_from
+    docs = [doc(i, country=c, month=m) for i, (c, m) in enumerate([("ar", "2026-12"), ("mx", "2026-12"), ("ar", "2026-11")])]
+    store, spec, *_ = build(tmp_path / "s", docs, staging=True)
+    first = compaction.candidates(store, "tokens", "text")
+    pure = compaction.compact(store, "tokens", "text")["written"]          # three cluster-pure segments
+    store.retire(first, decision="TEST-RETIRE-FIRST", actor="test")        # the pure segments become the only locations
+    late = Intake(store, spec, intake_id="in-late", staging=True)
+    late.add_document(*doc(20, country="ar", month="2026-12"))
+    late.close()
+    staging = [s for s in compaction.candidates(store, "tokens", "text") if s not in first]
+    assert len(staging) == 1
+    result = compaction.compact(store, "tokens", "text", inputs=pure + staging)
+    assert result["segments_written"] == 1 and len(result["unchanged_inputs"]) == 2
+    header = store.segments()[result["written"][0]]
+    out_ids = {p["part_id"] for p in store.catalogue_parts(header["segment"])}
+    assert set(header["compacted_from"]) == {s for s in pure + staging
+                                             if {p["part_id"] for p in store.catalogue_parts(s)} & out_ids}
+    assert len(header["compacted_from"]) == 2
+    named = {s for h in store.segments().values() for s in h.get("compacted_from", [])}
+    assert not named & set(result["unchanged_inputs"])
+    with pytest.raises(StoreError):            # being named nowhere, an unchanged input keeps its parts' only location
+        store.retire(result["unchanged_inputs"][:1], decision="TEST-RETIRE-UNCHANGED", actor="test")
+
+
 def to_embedded_form(store: Store) -> int:
     """Rewrite every catalogue of a store into the section 5 form: a header with embedded ``parts`` (binds as objects),
     no ``parts_table``, no ``binds_common``, no informative fields, and no sidecar left beside it."""

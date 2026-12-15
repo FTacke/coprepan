@@ -327,7 +327,10 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         problems.append(f"{state_id}: frozen under another corpus specification")
     if whole_release and (man.get("package_derivation") or {}).get("kind") == "SUBSET":
         problems.append(f"{state_id}: a SUBSET package (a selection of the release), not the release asked for")
-    for name, sha in man["binding_files"].items():
+    binding_files = man.get("binding_files")
+    if not isinstance(binding_files, dict) or not binding_files:
+        return [f"{state_id}: the manifest names no binding_files (file -> sha256); the binding cannot be checked"]
+    for name, sha in binding_files.items():
         if not (d / name).exists() or sha256_file(d / name) != sha:
             problems.append(f"{state_id}: {name} does not match its manifest")
     if revision >= 3:
@@ -353,6 +356,8 @@ def binding_of(store: Store, state_id: str) -> tuple[list[str], dict[str, str], 
 
     d = store.release_dir(state_id)
     man = manifest(store, state_id)
+    if not isinstance(man.get("binding_files"), dict) or not man["binding_files"]:
+        raise StoreError(f"{state_id}: the manifest names no binding_files; the binding cannot be checked")
     for name, sha in man["binding_files"].items():
         if sha256_file(d / name) != sha:
             raise StoreError(f"{state_id}: {name} does not match its manifest")

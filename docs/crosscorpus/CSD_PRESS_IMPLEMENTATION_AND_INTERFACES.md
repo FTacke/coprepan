@@ -2,7 +2,7 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `3eda709fe`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification and the §5/§6/§7 clarification of format value, `seq` and `row_start`; bundle sha256 `b8b0d0eefca3008714cfe8aafa4aa77da104236311d05b4dfa0af7290d885f39`), vector set 3. Both `STORE.json` and `CSD_RELEASE.json` carry `format = crosscorpus-scientific-dataset/v1`, and the reader refuses any other value in either file. This implementation has no pre-v1 stores of its own, so it reads none.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `b8e5b68cb`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format value, `seq` and `row_start`, and the §6.1 `compacted_from` clarification; bundle sha256 `c8ea9fd031ee74484629d0b88c84ed6bfae693a3bdc8fa22b2194848a78e93af`), vector set 3. Our compaction names in `compacted_from` exactly the inputs whose parts went into that output; an unchanged input is named nowhere (test `test_compacted_from_names_exactly_the_contributing_inputs`). Both `STORE.json` and `CSD_RELEASE.json` carry `format = crosscorpus-scientific-dataset/v1`, and the reader refuses any other value in either file. This implementation has no pre-v1 stores of its own, so it reads none.
   - **Revision 3.2 (packages):**
     - a package's `data/` is a full single-release store;
     - a package's materialised segments are named `DERIVED_SEGMENT`;

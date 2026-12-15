@@ -20,6 +20,8 @@ no part, and readers refuse working states unless they opt in. Agreed in princip
   `STORE.json` and `CSD_RELEASE.json`, and any other value is refused. Development stores written before it are pre-v1:
   readable by their own corpus, labelled, and no conformance test. `seq` (store-wide, in registry order) and `row_start`
   are required in a v1 store. Found by CO.PRE.PAN's cross-check of two CO.RA.PAN Phase I stores.
+- §6.1 (clarification, 2026-12-15): `compacted_from` lists exactly the inputs that contributed parts to that output, and
+  never an unchanged input. CO.RA.PAN's prototype listed every input of the (table, layer) run; fixed.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -256,7 +258,10 @@ for a small table). It is content-addressed:
 - no frozen release manifest is touched;
 - a cluster whose parts are already exactly one input segment is NOT rewritten. The output would be byte-identical, so it
   would carry the same segment id and give the input no second location. Such inputs are reported as unchanged and are not
-  retirement candidates.
+  retirement candidates;
+- (3.3) an output's `compacted_from` lists exactly the input segments that contributed at least one part to it. An
+  unchanged input is in no `compacted_from`. Being named in `compacted_from` does not by itself make a segment retirable:
+  retirement still checks every part (below).
 
 **Retirement** moves a segment object out of service (aside, never deleted). It MUST carry a recorded decision reference, and it
 MUST be refused unless every part of the segment has another available location (`RETIRE` event). Until a decision retires
