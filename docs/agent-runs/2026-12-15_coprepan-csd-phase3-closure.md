@@ -1,8 +1,9 @@
 # 2026-12-15 — CO.PRE.PAN CSD phase III closure: scalability and operational readiness (session `COPREPAN_Dataset_Korrespondenz`)
 
 ```text
-Status:              PASS for the technical scope (§3–§8, §11–§13); BLOCKED (external) for the approved storage location of
-                     full-1 (§9) and for the joint adoption of 3.3 (§10); nothing activated
+Status:              PARTIAL — the technical scope is PASS (§3–§8, §11–§13); BLOCKED (external) for the approved storage
+                     location of full-1 (§9) and for the joint adoption of 3.3 (§10); nothing activated; no technical
+                     work remains
 run_started_at:      2026-12-15T11:48:28+01:00 (arrival of the closure brief)
 run_ended_at:        2026-12-15T12:45:02+01:00 (last clock reading before the report was finished; commit and publication
                      came after it)
