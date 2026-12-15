@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-14_coprepan-csd-phase2-implementation-and-qualification.md](2026-12-14_coprepan-csd-phase2-implementation-and-qualification.md) | 2026-12-14 — CO.PRE.PAN CSD phase II: own implementation, storage integration and qualification (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `97c42c935` | 2026-12-15 00:53 |
 | [2026-12-14_coprepan-crosscorpus-dataset-correspondence.md](2026-12-14_coprepan-crosscorpus-dataset-correspondence.md) | 2026-12-14 — CO.PRE.PAN contribution to the joint scientific dataset architecture (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `3d04f0e80` | 2026-12-14 17:41 |
 | [2026-12-10_coprepan-continuous-processing-stock-and-qualification.md](2026-12-10_coprepan-continuous-processing-stock-and-qualification.md) | 2026-12-10 — CO.PRE.PAN: processing closed runs during acquisition, the scientific stock, typed-projection/2, the qualification close and the result of the 72-h | PARTIAL | `phase4/continuous-processing` @ `bc04f1b76` | 2026-12-14 14:36 |
 | [2026-12-10_coprepan-adaptive-intake-and-72h-wave.md](2026-12-10_coprepan-adaptive-intake-and-72h-wave.md) | 2026-12-10 — CO.PRE.PAN: adaptive quarterly intake and the 72-hour wave `in5-20261214-72h` | PARTIAL | `ops/adaptive-intake` @ `4aa4c188c` | 2026-12-14 17:42 |
