@@ -1,0 +1,464 @@
+{
+ "states": [
+  {
+   "state": "replay-38000",
+   "ledger_lines": 38000,
+   "previous": null,
+   "members": 26008,
+   "new_documents_read": 26013,
+   "intake_documents": 26008,
+   "parts_new": 339617,
+   "parts_reused": 27,
+   "rows_new": 44071725,
+   "bytes_written": 403558216,
+   "segments_written": 27,
+   "seconds_total": 3099.559,
+   "seconds_intake": 3079.716,
+   "timings": {
+    "corpus_tables": 5.315,
+    "documents": 3031.207,
+    "freeze": 12.816,
+    "relations": 0.958,
+    "segments_close": 41.886
+   },
+   "relations": 2219,
+   "relation_subjects": 1270,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 10406,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 250,
+    "HELD_SCIENTIFIC": 1324,
+    "analysis_contract_violation": 1,
+    "units_left_out_module_caption_of_another_kind": 753
+   },
+   "bound_parts": 339579,
+   "bound_segments": 27,
+   "segments_partial": 16,
+   "manifest_sha256": "12b0897ce734b6b7d76703b56a98795e346982a022d56101ec377c997a638d13",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 247.3,
+    "fixity_checked": 27,
+    "fixity_reused": 0,
+    "content_checked": 339579,
+    "content_reused": 0,
+    "bytes_read": 807116432
+   }
+  },
+  {
+   "state": "replay-40000",
+   "ledger_lines": 40000,
+   "previous": "replay-38000",
+   "members": 27531,
+   "new_documents_read": 1523,
+   "intake_documents": 1523,
+   "parts_new": 19892,
+   "parts_reused": 1460,
+   "rows_new": 2755252,
+   "bytes_written": 26154543,
+   "segments_written": 16,
+   "seconds_total": 255.531,
+   "seconds_intake": 239.302,
+   "timings": {
+    "corpus_tables": 2.102,
+    "documents": 229.447,
+    "freeze": 7.045,
+    "relations": 0.225,
+    "segments_close": 3.079
+   },
+   "relations": 2364,
+   "relation_subjects": 1342,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 10833,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 276,
+    "HELD_SCIENTIFIC": 1348,
+    "units_left_out_module_caption_of_another_kind": 46
+   },
+   "bound_parts": 359456,
+   "bound_segments": 43,
+   "segments_partial": 19,
+   "manifest_sha256": "88917f6fb9479fcdd3a162a9a902d066b071d46c8e8b0943e4c76e1805a72758",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 22.0,
+    "fixity_checked": 17,
+    "fixity_reused": 26,
+    "content_checked": 19892,
+    "content_reused": 339564,
+    "bytes_read": 59208084
+   }
+  },
+  {
+   "state": "replay-42000",
+   "ledger_lines": 42000,
+   "previous": "replay-40000",
+   "members": 28944,
+   "new_documents_read": 1413,
+   "intake_documents": 1413,
+   "parts_new": 18457,
+   "parts_reused": 1533,
+   "rows_new": 2668185,
+   "bytes_written": 24944739,
+   "segments_written": 16,
+   "seconds_total": 197.444,
+   "seconds_intake": 180.849,
+   "timings": {
+    "corpus_tables": 3.157,
+    "documents": 170.812,
+    "freeze": 7.807,
+    "relations": 0.244,
+    "segments_close": 2.986
+   },
+   "relations": 2501,
+   "relation_subjects": 1400,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11383,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 294,
+    "HELD_SCIENTIFIC": 1367,
+    "units_left_out_module_caption_of_another_kind": 19
+   },
+   "bound_parts": 377893,
+   "bound_segments": 59,
+   "segments_partial": 22,
+   "manifest_sha256": "481e391c9baf40e0f306cde9e6ad91d3fa0eef115be6b5e3d5f6fb0348a1027a",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 21.4,
+    "fixity_checked": 21,
+    "fixity_reused": 38,
+    "content_checked": 18457,
+    "content_reused": 359436,
+    "bytes_read": 109296963
+   }
+  },
+  {
+   "state": "replay-42500",
+   "ledger_lines": 42500,
+   "previous": "replay-42000",
+   "members": 29284,
+   "new_documents_read": 340,
+   "intake_documents": 340,
+   "parts_new": 4445,
+   "parts_reused": 1614,
+   "rows_new": 592076,
+   "bytes_written": 5926888,
+   "segments_written": 16,
+   "seconds_total": 74.592,
+   "seconds_intake": 57.909,
+   "timings": {
+    "corpus_tables": 2.201,
+    "documents": 49.146,
+    "freeze": 7.595,
+    "relations": 0.942,
+    "segments_close": 1.346
+   },
+   "relations": 2529,
+   "relation_subjects": 1416,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11530,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 300,
+    "HELD_SCIENTIFIC": 1374
+   },
+   "bound_parts": 382331,
+   "bound_segments": 75,
+   "segments_partial": 25,
+   "manifest_sha256": "08c8c46c1e0f91d080d424ab472f3fd3f8468250f8e32afac975bb38707bc1dc",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 10.7,
+    "fixity_checked": 20,
+    "fixity_reused": 55,
+    "content_checked": 4445,
+    "content_reused": 377886,
+    "bytes_read": 77386461
+   }
+  },
+  {
+   "state": "replay-42900",
+   "ledger_lines": 42900,
+   "previous": "replay-42500",
+   "members": 29547,
+   "new_documents_read": 263,
+   "intake_documents": 263,
+   "parts_new": 3432,
+   "parts_reused": 1635,
+   "rows_new": 479109,
+   "bytes_written": 4624093,
+   "segments_written": 16,
+   "seconds_total": 68.374,
+   "seconds_intake": 51.545,
+   "timings": {
+    "corpus_tables": 2.131,
+    "documents": 43.725,
+    "freeze": 7.789,
+    "relations": 0.215,
+    "segments_close": 1.114
+   },
+   "relations": 2538,
+   "relation_subjects": 1425,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11664,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 303,
+    "HELD_SCIENTIFIC": 1374
+   },
+   "bound_parts": 385759,
+   "bound_segments": 91,
+   "segments_partial": 27,
+   "manifest_sha256": "e6ce6b65e277a7fe9227818e63399eb24a602aede27af21ad040fe9cbdc13ccc",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 9.8,
+    "fixity_checked": 21,
+    "fixity_reused": 70,
+    "content_checked": 3432,
+    "content_reused": 382327,
+    "bytes_read": 17881180
+   }
+  },
+  {
+   "state": "replay-42950",
+   "ledger_lines": 42950,
+   "previous": "replay-42900",
+   "members": 29594,
+   "new_documents_read": 47,
+   "intake_documents": 47,
+   "parts_new": 614,
+   "parts_reused": 1646,
+   "rows_new": 56920,
+   "bytes_written": 968242,
+   "segments_written": 16,
+   "seconds_total": 44.965,
+   "seconds_intake": 27.563,
+   "timings": {
+    "corpus_tables": 2.919,
+    "documents": 20.207,
+    "freeze": 8.1,
+    "relations": 0.203,
+    "segments_close": 0.524
+   },
+   "relations": 2541,
+   "relation_subjects": 1426,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11667,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 303,
+    "HELD_SCIENTIFIC": 1374
+   },
+   "bound_parts": 386371,
+   "bound_segments": 107,
+   "segments_partial": 29,
+   "manifest_sha256": "8a640bb7bc7369be90ce44e29c645371f5e783bc73e003d17dd1d70a0f5abb36",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 8.1,
+    "fixity_checked": 21,
+    "fixity_reused": 86,
+    "content_checked": 614,
+    "content_reused": 385757,
+    "bytes_read": 5817278
+   }
+  },
+  {
+   "state": "replay-42990",
+   "ledger_lines": 42990,
+   "previous": "replay-42950",
+   "members": 29629,
+   "new_documents_read": 35,
+   "intake_documents": 35,
+   "parts_new": 463,
+   "parts_reused": 1647,
+   "rows_new": 50580,
+   "bytes_written": 856319,
+   "segments_written": 16,
+   "seconds_total": 46.192,
+   "seconds_intake": 28.75,
+   "timings": {
+    "corpus_tables": 2.14,
+    "documents": 21.621,
+    "freeze": 7.7,
+    "relations": 0.919,
+    "segments_close": 0.463
+   },
+   "relations": 2552,
+   "relation_subjects": 1432,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11672,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 303,
+    "HELD_SCIENTIFIC": 1374,
+    "units_left_out_module_caption_of_another_kind": 3
+   },
+   "bound_parts": 386832,
+   "bound_segments": 121,
+   "segments_partial": 29,
+   "manifest_sha256": "b5cb8b5400f57f1be89a972c9b1238b89f485533632686a48025d03708517129",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 8.2,
+    "fixity_checked": 22,
+    "fixity_reused": 99,
+    "content_checked": 463,
+    "content_reused": 386369,
+    "bytes_read": 20581295
+   }
+  },
+  {
+   "state": "replay-42996",
+   "ledger_lines": 42996,
+   "previous": "replay-42990",
+   "members": 29633,
+   "new_documents_read": 4,
+   "intake_documents": 4,
+   "parts_new": 54,
+   "parts_reused": 1653,
+   "rows_new": 5931,
+   "bytes_written": 381730,
+   "segments_written": 15,
+   "seconds_total": 42.359,
+   "seconds_intake": 25.65,
+   "timings": {
+    "corpus_tables": 2.812,
+    "documents": 18.742,
+    "freeze": 6.598,
+    "relations": 0.207,
+    "segments_close": 0.338
+   },
+   "relations": 2552,
+   "relation_subjects": 1432,
+   "superseded": 5,
+   "left_out": {
+    "DONE_NOT_CORE": 11673,
+    "ESCALATED": 1,
+    "HELD_PUBLICATION_DATE": 304,
+    "HELD_SCIENTIFIC": 1374
+   },
+   "bound_parts": 386884,
+   "bound_segments": 134,
+   "segments_partial": 29,
+   "manifest_sha256": "593e3570b7cc8460ab944e6be0e1e80e28b3d549d53d24a61d51b8a699229b08",
+   "verify": {
+    "outcome": "PASS",
+    "seconds": 7.7,
+    "fixity_checked": 21,
+    "fixity_reused": 113,
+    "content_checked": 54,
+    "content_reused": 386830,
+    "bytes_read": 9374063
+   }
+  }
+ ],
+ "store_sizes": {
+  "segment_files": 138,
+  "segment_bytes": 467414770,
+  "catalogue_files": 276,
+  "catalogue_bytes": 53970842,
+  "release_files": 56,
+  "release_bytes": 106716624,
+  "register_bytes": 142540783,
+  "retired_files": 0,
+  "retired_bytes": 0,
+  "other_bytes": 131
+ },
+ "final_vs_reference": {
+  "final": "replay-42996",
+  "reference": "full-1",
+  "membership_equal": true,
+  "member_set_equal": true,
+  "member_order_equal": true,
+  "members": [
+   29633,
+   29633
+  ],
+  "types_equal": true,
+  "spec_equal": true,
+  "bound_parts": [
+   386884,
+   386884
+  ],
+  "part_ids_equal_by_table_layer": {
+   "decisions/decision": [
+    76,
+    76
+   ],
+   "documents/core": [
+    29633,
+    29633
+   ],
+   "documents/document": [
+    29633,
+    29633
+   ],
+   "documents/extraction": [
+    29633,
+    29633
+   ],
+   "documents/metadata": [
+    29633,
+    29633
+   ],
+   "documents/nlp": [
+    29633,
+    29633
+   ],
+   "documents/provenance": [
+    29633,
+    29633
+   ],
+   "documents/publication_date": [
+    29633,
+    29633
+   ],
+   "exclusions/exclusion": [
+    75,
+    75
+   ],
+   "outlets/outlet": [
+    72,
+    72
+   ],
+   "relations/reuse": [
+    1432,
+    1432
+   ],
+   "sentences/sentence": [
+    29633,
+    29633
+   ],
+   "tokens/ner": [
+    29633,
+    29633
+   ],
+   "tokens/token": [
+    29633,
+    29633
+   ],
+   "units/block": [
+    29633,
+    29633
+   ],
+   "units/unit": [
+    29633,
+    29633
+   ],
+   "units/unit_text": [
+    29633,
+    29633
+   ]
+  },
+  "rows": [
+   50667057,
+   50667057
+  ]
+ }
+}

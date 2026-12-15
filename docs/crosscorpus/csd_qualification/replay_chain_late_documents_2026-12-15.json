@@ -1,0 +1,167 @@
+{
+ "states": [
+  {
+   "state": "replay-38000",
+   "members": 26008,
+   "added": 26008,
+   "dropped": 0,
+   "added_into_existing_cluster": 0,
+   "added_undated": 0,
+   "new_clusters": 57,
+   "late_by_month_top": []
+  },
+  {
+   "state": "replay-40000",
+   "members": 27531,
+   "added": 1523,
+   "dropped": 0,
+   "added_into_existing_cluster": 1523,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-12",
+     739
+    ],
+    [
+     "2026-11",
+     431
+    ],
+    [
+     "2026-10",
+     353
+    ]
+   ]
+  },
+  {
+   "state": "replay-42000",
+   "members": 28944,
+   "added": 1413,
+   "dropped": 0,
+   "added_into_existing_cluster": 1413,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-12",
+     818
+    ],
+    [
+     "2026-10",
+     298
+    ],
+    [
+     "2026-11",
+     297
+    ]
+   ]
+  },
+  {
+   "state": "replay-42500",
+   "members": 29284,
+   "added": 340,
+   "dropped": 0,
+   "added_into_existing_cluster": 340,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-12",
+     180
+    ],
+    [
+     "2026-10",
+     90
+    ],
+    [
+     "2026-11",
+     70
+    ]
+   ]
+  },
+  {
+   "state": "replay-42900",
+   "members": 29547,
+   "added": 263,
+   "dropped": 0,
+   "added_into_existing_cluster": 263,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-12",
+     114
+    ],
+    [
+     "2026-11",
+     75
+    ],
+    [
+     "2026-10",
+     74
+    ]
+   ]
+  },
+  {
+   "state": "replay-42950",
+   "members": 29594,
+   "added": 47,
+   "dropped": 0,
+   "added_into_existing_cluster": 47,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-10",
+     25
+    ],
+    [
+     "2026-11",
+     18
+    ],
+    [
+     "2026-12",
+     4
+    ]
+   ]
+  },
+  {
+   "state": "replay-42990",
+   "members": 29629,
+   "added": 35,
+   "dropped": 0,
+   "added_into_existing_cluster": 35,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-12",
+     34
+    ],
+    [
+     "2026-11",
+     1
+    ]
+   ]
+  },
+  {
+   "state": "replay-42996",
+   "members": 29633,
+   "added": 4,
+   "dropped": 0,
+   "added_into_existing_cluster": 4,
+   "added_undated": 0,
+   "new_clusters": 0,
+   "late_by_month_top": [
+    [
+     "2026-11",
+     3
+    ],
+    [
+     "2026-10",
+     1
+    ]
+   ]
+  }
+ ]
+}

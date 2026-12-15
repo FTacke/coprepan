@@ -1,0 +1,25 @@
+{
+ "state": "replay-42996",
+ "before": {
+  "files": 7,
+  "bytes": 13362807,
+  "parts_parquet_bytes": 12614459,
+  "parts_listed": 303404,
+  "segments": 134,
+  "segments_all": 106,
+  "segments_partial": 28
+ },
+ "compaction_seconds": 152.4,
+ "freeze_seconds": 8.45,
+ "after": {
+  "files": 7,
+  "bytes": 1376183,
+  "parts_parquet_bytes": 599187,
+  "parts_listed": 21627,
+  "segments": 796,
+  "segments_all": 740,
+  "segments_partial": 56
+ },
+ "part_ids_equal": true,
+ "digests_equal": true
+}

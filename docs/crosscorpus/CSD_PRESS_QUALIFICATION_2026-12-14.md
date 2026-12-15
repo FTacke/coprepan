@@ -29,15 +29,15 @@
 | 2 | Full build | **PASS**: 29,633 members, 786 segments, 482,798,891 bytes, 50,675,025 rows, 2,932 s. Verify PASS | `full-1_build`, `full-1_verify_*` |
 | 3 | Equivalence with the analysis export | **PASS**: byte-equal for all 3,895 bundle documents and their 686,834 units, 95,473 sentences and 2,364,607 tokens; 0 missing; 66 outlet lines equal | `full-1_equivalence` |
 | 4 | Preservation of extra information | **PASS**: see §3 | `full-1_extra_information` |
-| 5 | Incremental additions | PENDING: replay chain running (§4) | `replay_*` |
-| 6 | Late documents | PENDING (replay chain) | |
-| 7 | Corrections | PARTIAL so far: the full build carries 5 superseded versions (corrections as new versions). The replay chain is pending | `full-1_build` |
-| 8 | Dedup and relation changes | PARTIAL so far: 2,552 relations over 1,432 subjects in full-1; per-intake relation changes pending (replay) | `full-1_build` |
+| 5 | Incremental additions | **PASS**: an 8-state replay chain; the final state is identical to full-1 (all 386,884 part ids, membership, order, rows); every state verifies PASS (§4) | `replay_chain_report` |
+| 6 | Late documents | **PASS**: all 3,625 documents added after the first cut fall into clusters already written; the end state still equals full-1. **Limit:** the `undated` cluster has no member on real data (undated documents are held before the build), so it is exercised only synthetically | `replay_chain_late_documents` |
+| 7 | Corrections | **PARTIAL**: 5 superseded versions (corrections as new versions) are handled within an intake; the end states agree. A correction arriving in a *later* intake does not occur in the pinned data; only the synthetic test covers it (`test_reuse_delta_correction_withdrawal`) | `full-1_build`, `replay_chain_report` |
+| 8 | Dedup and relation changes | **PASS**: relations grow per intake (2,219 → 2,552; subjects 1,270 → 1,432) and the final relation parts equal the single build's (1,432 of 1,432) | `replay_chain_report` |
 | 9 | Single layer revision | **PASS**: §2.1 | `full-1_revisions` |
 | 10 | Corpus-wide layer revision | **PASS**: §2.1 | `full-1_revisions` |
-| 11 | Withdrawal and exclusion | PARTIAL so far: on the trial store (withdrawal: reader refuses, reduced reading lists 13 parts, verify reports WITHDRAWN_PARTS, intake and freeze refused). Exclusions: 13,358 rows in full-1. Withdrawal on the replay store is pending | `lifecycle_trial_dryrun`, `full-1_extra_information` |
-| 12 | Compaction with historic resolution | PENDING: the trial store had no staging segments; to be run on a copy of the replay store | |
-| 13 | Retirement in isolated stores | PENDING, as 12 | |
+| 11 | Withdrawal and exclusion | **PASS with a recorded gap**: §4.3. Exclusions: 13,358 rows in full-1. **Gap:** 1 relation row of another document still names a withdrawn one (rev-4 `on_withdrawal`, not implemented) | `replay_chain_lifecycle`, `full-1_extra_information` |
+| 12 | Compaction with historic resolution | **PASS**: 121 staging segments → 783 cluster-pure; all 8 states keep their digests and verify PASS (§4.3) | `replay_chain_lifecycle` |
+| 13 | Retirement in isolated stores | **PASS**: 121 inputs retired, digests equal, 8 × PASS; retiring a sole copy refused (§4.3) | `replay_chain_lifecycle` |
 | 14 | BagIt/RO-Crate packaging and independent readability | **PASS**: §2.2 | `full-1_package_*` |
 | 15 | R/DuckDB queries | **PASS**: nine queries, digests equal between R and Python on full-1, both revision states and the whole-content package; 8 of 8 applicable on the SUBSET package | `full-1_queries_*`, `full-1_package_*_queries_*` |
 | 16 | Missing, corrupt, contradictory or incompatible artefacts | **PASS with a recorded limit**: §2.3 | `faults_trial-1` |
@@ -120,17 +120,88 @@ Every stand-off layer is also readable on its own (`layer_<table>__<layer>`), wi
 
 ## 4. Incremental chain (items 5–8, 11–13)
 
-PENDING: the replay chain at ledger lines 38000 → 40000 → 42000 → 42500 → 42900 → 42950 → 42990 → 42996, with staging, is
-running. This section will give, per intake:
-- time;
-- parts new and reused;
-- bytes written;
-- segment growth;
-- catalogue growth;
-- the incremental verify cost;
-- a comparison of the final binding with full-1.
+The pinned ledger was cut at lines 38000 → 40000 → 42000 → 42500 → 42900 → 42950 → 42990 → 42996. Each cut was built as one
+intake with staging, continuing from the previous working state (`csd_press.py build --staging --previous`). Each state was
+then verified in chain order: the first fully, the rest incrementally. The run took place on 2026-12-14/15. The cuts after
+38000 ran on code with the 3.3 changes, so their manifests carry the 3.3 layer fields. Part ids are not affected.
 
-The lifecycle (compaction, retirement, withdrawal) will run on a copy of the final replay store.
+### 4.1 Cost per intake (measured; `replay_chain_report`)
+
+| Cut | Members | Documents read | Parts new / reused | MB written | Segments written | Total s | Freeze s | Verify s | Content checked / reused |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 38000 | 26,008 | 26,013 | 339,617 / 27 | 403.6 | 27 | 3,099.6 | 12.8 | 247.3 | 339,579 / 0 |
+| 40000 | 27,531 | 1,523 | 19,892 / 1,460 | 26.2 | 16 | 255.5 | 7.0 | 22.0 | 19,892 / 339,564 |
+| 42000 | 28,944 | 1,413 | 18,457 / 1,533 | 24.9 | 16 | 197.4 | 7.8 | 21.4 | 18,457 / 359,436 |
+| 42500 | 29,284 | 340 | 4,445 / 1,614 | 5.9 | 16 | 74.6 | 7.6 | 10.7 | 4,445 / 377,886 |
+| 42900 | 29,547 | 263 | 3,432 / 1,635 | 4.6 | 16 | 68.4 | 7.8 | 9.8 | 3,432 / 382,327 |
+| 42950 | 29,594 | 47 | 614 / 1,646 | 1.0 | 16 | 45.0 | 8.1 | 8.1 | 614 / 385,757 |
+| 42990 | 29,629 | 35 | 463 / 1,647 | 0.9 | 16 | 46.2 | 7.7 | 8.2 | 463 / 386,369 |
+| 42996 | 29,633 | 4 | 54 / 1,653 | 0.4 | 15 | 42.4 | 6.6 | 7.7 | 54 / 386,830 |
+
+The reused parts are the corpus-scoped tables and the relations, carried over unchanged.
+
+**Store after the chain:**
+
+| | Files | Bytes |
+|---|---:|---:|
+| Segments | 138 | 467.4 MB |
+| Catalogue | 276 | 54.0 MB |
+| Release directories (8 states) | 56 | 106.7 MB |
+| Copy-bound evidence (`EVIDENCE.jsonl`, about 370 B per checked part) | — | 142.5 MB |
+| Registry | — | 73 KB |
+
+### 4.2 The end state equals the single build
+
+`replay-42996` against `full-1`:
+- membership digest, member order, types and specification are equal;
+- all 386,884 part ids are equal, in each of the 17 table/layers;
+- 50,667,057 rows on both sides.
+
+**Late documents** (`replay_chain_late_documents`): every document added after the first cut, 3,625 in all, lands in a
+country/month cluster already written, mostly 2026-10 to 2026-12. No member is `undated`.
+
+### 4.3 Lifecycle on an isolated copy (`replay_chain_lifecycle`)
+
+- **Compaction:**
+  - 14 table/layers; 121 staging segments became 783 cluster-pure segments (57 clusters);
+  - 455 MB read, 463 MB written, 168.6 s;
+  - all 8 states verify PASS and keep their nine query digests.
+- **Retirement:**
+  - 121 inputs retired under a qualification decision, 9.9 s;
+  - digests equal; 8 × PASS;
+  - retiring a sole copy is refused (205 parts without another location).
+- **Withdrawal** of 3 documents:
+  - 58 segments affected, 39 replacements, 41.2 s;
+  - the normal reading is refused (39 parts of 3 documents);
+  - a reduced reading lists them in `csd_withdrawn` (39 rows) and returns no token of them;
+  - verify reports `WITHDRAWN_PARTS`; an intake and a freeze refuse the documents;
+  - **1 relation row of another document still names a withdrawn one**: the recorded `relations`/`corpus_scoped` gap.
+
+### 4.4 Binding size (`replay-42996_*`)
+
+Each state's release directory holds its full binding. For `replay-42996` that is 13.36 MB, of which `PARTS.parquet` is
+12.6 MB.
+
+**Why it is large.** By contract a segment in mode ALL is bound whole, and PARTS lists only parts of PARTIAL segments. Here,
+28 of 134 segments are PARTIAL. They hold 303,404 bound parts but leave only 86 unbound. The 86 are versions superseded
+within the first intake: their parts were already flushed to a staging segment before the later version replaced them. One
+unbound part makes a 26,000-part segment PARTIAL.
+
+**After compaction** (`csd_press_compacted_binding.py`: the state re-frozen on a compacted copy):
+
+| | Before | After |
+|---|---:|---:|
+| Binding | 13.36 MB | 1.38 MB |
+| `PARTS.parquet` | 12.6 MB | 0.60 MB |
+| Parts listed | 303,404 | 21,627 |
+| Segments ALL / PARTIAL | 106 / 28 | 740 / 56 |
+
+- Part ids and digests are unchanged; the freeze takes 8.45 s.
+- The remaining PARTIAL segments are the clusters into which compaction carried the same 86 never-bound parts.
+- **Estimate** (not measured): without them only the relation and group partials remain, about 1,543 parts listed.
+- **Fix, not done here:** never write a version the same intake supersedes. Agreed with CO.RA.PAN on 2026-12-15, compaction
+  stays content-preserving: having it drop never-bound parts would interact with retirement's sole-copy check and with
+  unfrozen intakes.
 
 ## 5. Performance (§10)
 
@@ -150,7 +221,22 @@ The lifecycle (compaction, retirement, withdrawal) will run on a copy of the fin
   intake, and its memory grows with the corpus. With 15-minute intakes this cost dominates. Agreed with CO.RA.PAN: any
   corpus-wide index carried per intake must grow per batch. It must become an append-only, segmented index before any
   regular operation (a precondition, not done here).
-- **Freeze:** about 11–14 s, writing the whole binding. Per-intake growth is pending (replay chain).
+- **Small intake, measured floor:** a 4-document intake takes 42.4 s. The intake proper is 25.7 s, of which the document pass is
+  18.7 s, and the freeze 6.6 s. Most of it is corpus-proportional work:
+  - re-reading the 122 MB ledger;
+  - loading and saving the reuse pickle (281 MB) and the build memo (14 MB);
+  - a freeze over all 29,633 members.
+
+  This fits a 15-minute rhythm in time.
+- **Segments:** about 16 staging segments per intake, whatever its size. In a regular rhythm, compaction (segment count +
+  bytes + maximum age, as agreed with CO.RA.PAN) is required, not optional.
+- **Binding per state** (see §4.4):
+  - 13.4 MB measured as built, 1.38 MB measured after compaction;
+  - about 1.2 GB a day at 96 intakes as built: a scenario, not measured;
+  - the binding shrinks to tens of KB once never-bound parts are not written: an estimate.
+- **Verification:** incremental verification takes 7.7–22 s, checking only new content plus a rotating fixity sample. The
+  evidence grows with parts, not with intakes.
+- **Freeze:** 6.6–8.5 s per state, proportional to the corpus (members, DOCUMENTS), not to the intake.
 
 ## 6. Findings
 
@@ -171,5 +257,11 @@ The lifecycle (compaction, retirement, withdrawal) will run on a copy of the fin
    - **No effect on the measured chains:** the specification was the same for every state of the replay chain and of full-1.
    - CO.RA.PAN's other defect (delta manifests counting only the batch) does not apply: our manifest statistics come from
      the whole binding, and per-intake figures stay in the intake receipts.
-5. **`corpus_scoped` withdrawal gap.** Withdrawing a document does not yet reach rows naming it in `corpus_scoped` tables.
-   This is addressed by the rev-4 proposal (`on_withdrawal` per table), not yet implemented in the reader.
+5. **Withdrawal gap for rows that name a document.** Withdrawing a document does not yet reach rows of other documents, or
+   rows of `corpus_scoped` tables, that name it. Measured: 1 relation row in the replay lifecycle (§4.3). This is open point
+   §14.6 of the contract: a rev-4 rule, declared in the specification before any withdrawal, to drop or recompute such rows,
+   never just null them. It is a known gap, not a 3.3 defect. Not implemented.
+6. **Versions superseded within one intake are written.** This makes large segments PARTIAL and the binding large (§4.4).
+   The fix, not done, is in the intake.
+7. **No correction across intakes and no `undated` member occur in the pinned data.** These paths are covered only by
+   synthetic tests.

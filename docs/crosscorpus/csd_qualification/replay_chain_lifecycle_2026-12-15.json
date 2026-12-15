@@ -1,0 +1,336 @@
+{
+ "source": "store",
+ "states": [
+  "replay-38000",
+  "replay-40000",
+  "replay-42000",
+  "replay-42500",
+  "replay-42900",
+  "replay-42950",
+  "replay-42990",
+  "replay-42996"
+ ],
+ "copy_seconds": 2.9,
+ "sizes_before": {
+  "segment_files": 138,
+  "segment_bytes": 467414770,
+  "catalogue_files": 276,
+  "catalogue_bytes": 53970842,
+  "release_files": 56,
+  "release_bytes": 106716624,
+  "register_bytes": 142540783,
+  "retired_files": 0,
+  "retired_bytes": 0,
+  "other_bytes": 122
+ },
+ "digests_before": {
+  "replay-38000": {
+   "documents_by_country_month": "9fffafcf153930d0c261c02470d77217949c8ac5a18c0b7376684c30dff7adc7",
+   "counted_tokens_by_outlet": "4f45e6af73f872797997c4e86d2a50726437b63d61a57ce73a46d894eea454e9",
+   "second_person_plural_per_million": "2bdc2f0f3c5808de7e3db5d06dc012b6fd4c3ac391269c5afdbdd2e4d1465d4a",
+   "upos_by_text_type": "5ab46204b4c2883066679d220973d49cfcffa135f5ffbb5d1f8d9d963bfb6ae5",
+   "entity_types": "33820a40af506ae32679c77dc566b673569ab3864dae91d31863b88ba0325b25",
+   "reuse_relations": "93adfe759935fc61d4d933a5b961d9700568c97fc2cfa90642fd822650544297",
+   "core_decisions": "8579d19e5ae23c2b5bb0cf47d4f1904a7ee9052d0da0d13f951fa6585351fced",
+   "ledger_states": "236c61cd672e8a293c1c64c9bd06f950a7398e940c76ff4b6cba034ff03ca6c4",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-40000": {
+   "documents_by_country_month": "8ec7c1071be42a5625231710c578a6a6ec89bdb7cb26bcb811187f311f5ef05b",
+   "counted_tokens_by_outlet": "c9950e3752aa0fc82e9920422072b3fb4c528ef7049cd087b17d6269053d2fc0",
+   "second_person_plural_per_million": "e89c10f2cfc6045048b4c645ac409ae8b24838b85bf3dbc25516f6c590a37d4d",
+   "upos_by_text_type": "160249eee62ead842ff70f72f40a4d434e467d0536d0ea55f6f9fde654d72548",
+   "entity_types": "bf72b429b4d5b6c9c1499c2ece2f739326d30384862aeb1b910612091d69fb8f",
+   "reuse_relations": "6c40a2745a9bd25ed2ca1406427799f0b4aec5965c90fc02ea5fd794c56ea417",
+   "core_decisions": "32ed9079bbb40d43cc58db213d3fe803bf096497fffeeca7d858d39b7a75accf",
+   "ledger_states": "b5c14cecc6a6aad5caf7e482cf0ecefc32f0c2326565322107b561c4041dc47d",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42000": {
+   "documents_by_country_month": "e74aeaba2e62201a26bfab26127078ff422126d9c4ca386ba67a4e946f0a04b8",
+   "counted_tokens_by_outlet": "ca5f6b0314942abdd1073ecbf9f021c4cf2f8b713bda05c0e06401bab9e22a6f",
+   "second_person_plural_per_million": "0509e7bd3278c322bc77095041c0b1fc9802d5e34c6173c2a9a5db4bf54a93a8",
+   "upos_by_text_type": "c79924f52ce556d8175f5ab2501f04e36515680b60cf4b79b017f4654f450c04",
+   "entity_types": "178c8ed00a3a708c47685a1173d445b3a6cf031924a946cd9953a20979d01642",
+   "reuse_relations": "079b00f2798af8c8a5e02697379a0200528bad0da12ed6468254c87a47051934",
+   "core_decisions": "4ab8fb043d2630c25922fa46e7a8be8506043939bded65267c0753fac3cf2f9f",
+   "ledger_states": "ce0e1f21a06fee5badc3d410d10dee274bead97ddbd7cd80678f700877aedf19",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42500": {
+   "documents_by_country_month": "49bd03e4668e36f692b8c0f13d9cbfc8a4a96429da0e9e06054b27427daac50f",
+   "counted_tokens_by_outlet": "31c695c64eae94e29d2e27ca582ef19bc255d8a6e3912e24d68727412e3e4240",
+   "second_person_plural_per_million": "b23681ac1cda012cd3dbcebeb337414d25a154c3243aa2e9cc7ff6a749bd1bb1",
+   "upos_by_text_type": "d66c279f5fbd560d1f0b50b026e1fb85439bc3e63a514a80f8a8c3078f7c5ff8",
+   "entity_types": "dc35eb657dd29fb578f08767e2adfe1a90c3eddd05e36284faaa93d877cb0a48",
+   "reuse_relations": "0627feb0b34ae9f56bf62e19b84b17e173b4f8a6637b58f98be3c2a0922fd03c",
+   "core_decisions": "5c14dda75054f533faa44e7c484c567093cb0cd630452a1e891b1e5d2f2b8e39",
+   "ledger_states": "86b29a9ee978685f56d0a8d68c41aab94f0ba8bafe5126c847bfff596bcd7927",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42900": {
+   "documents_by_country_month": "87011d3daa5534a9275648984369b965c9d123e6fe836b046b86eab5e1d14e7a",
+   "counted_tokens_by_outlet": "12daf919ba9a9f748e76baa0cbb7a14621aecd94c1d024435a2e27eb5c16cd33",
+   "second_person_plural_per_million": "8ad2d07ddc3031af172e7f25bd852b0e30a3e9d01c027bc95d5489697bfb9fcb",
+   "upos_by_text_type": "64be4cec37558b0140148aa2f770165be48cb45cac745e6d0192686f0d3f54d0",
+   "entity_types": "64dd9784a4e9d72e4e5de93a2f7e59d9df6751813c354b2ebf2a4ad817761fca",
+   "reuse_relations": "7ea72af02d0b17921d1f3cb7cb919358d67352967a9109d1e13cbe439c1cc782",
+   "core_decisions": "1071afed1e0d046acb6c3d435ef39a4ef658ead68c962e133ca6d5b31a1fc5f0",
+   "ledger_states": "cd9450d1ae9b4544a1d3e466f3ec3c4e664837e6aa445af48f371f3949622606",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42950": {
+   "documents_by_country_month": "caf001fcbfec8f89c320a6c30e341b49946268e568b5ccf1421af1fe2a2484c7",
+   "counted_tokens_by_outlet": "f69c61e675933c15444c8d610fb0041a33b93b8a29998f3b4419e8e4088bcb90",
+   "second_person_plural_per_million": "50bad5a3584e893526170e9f561b4e81d6ce466a36cbea872df8f7b81549f2cc",
+   "upos_by_text_type": "1d5a21d01dbad43f8271d698774b398ea8c112c50ff27a714f0ec60636ffc258",
+   "entity_types": "5f5ea28e2df8107e2759a3b39272e78486e285089fa5212f2f514b18a94da586",
+   "reuse_relations": "b846ee38c008089180a89dfd8e4966bcbc3cc359063b11d4ec9d61cb117a00d6",
+   "core_decisions": "908117176e00c12a7c6a7f80fec887d798dd477a459284ea0a3c3ef3dd72d889",
+   "ledger_states": "b0318ddb2765c650f15027405b30f69fc3b6002712e7f01d936687f94c23c1d9",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42990": {
+   "documents_by_country_month": "dcaba6d2171f8220b5fe993016b33fdea246f928ffcf156e42e253a5d20e8b21",
+   "counted_tokens_by_outlet": "5cec03bb15fed1d6b8b9644480c8f80ce5098dae130abdb3da3e2f9b907e358b",
+   "second_person_plural_per_million": "cd0745b4b1afd8be7f2213deb157e0d51393af7c8d53dc9b98932967e55ba441",
+   "upos_by_text_type": "52e9d2bc8a8fda76c8ea00d34cee668669b2a9dcc77799cb6208476ae0fa6131",
+   "entity_types": "8342b85b8ee40efc577631fdd460cf9743d6d37e22871471b26944910e29045a",
+   "reuse_relations": "6f672c9bc7adc83f9bc1dac8fb9d140fb4fd0bdf5a66a2e062d0288e16f5ae31",
+   "core_decisions": "75686d39e16d7ac654864f4751bee71d5aec3a5f313bd5a6a9d98d3f5bb7f183",
+   "ledger_states": "5099c27c8dba85ced3b66582d52872acb4c57d735f3406472fe029949a63ced7",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  },
+  "replay-42996": {
+   "documents_by_country_month": "2fc8f51965a194f544cff6d7d35401c7d52f8546356e17f45bfe5e9db2c2fe55",
+   "counted_tokens_by_outlet": "6d70694ba219f9f7cabf02675acb748e1087a2c392649b0f227d5651e57433e5",
+   "second_person_plural_per_million": "c8fcbaadccdb9bafad5d567190b9d69170c15f50f8f3df12e279eba0f449c60f",
+   "upos_by_text_type": "1e0e0443f6e06b6309c474a54658517067b474972de79246314d6dcc8452ecdf",
+   "entity_types": "dac3e5191b6616c2579718f2841cd3356d7d6eaba2ce50aa76d92da93e908662",
+   "reuse_relations": "6f672c9bc7adc83f9bc1dac8fb9d140fb4fd0bdf5a66a2e062d0288e16f5ae31",
+   "core_decisions": "2f2993d3dd0923229a25e9cbcfb44c76e5f99da4f1fd24b67e964340256a8958",
+   "ledger_states": "4827fe8136b404f4f0f02bc3fa4eea41bbb438b42a63658fde537aa6d8ae1c3e",
+   "first_ten_documents_tokens": "d715e8671a40a9ca356cae794d51f7c7a3b11052b3a8ab2c1307bebb8dc83c47"
+  }
+ },
+ "verify_before": {
+  "replay-38000": "PASS",
+  "replay-40000": "PASS",
+  "replay-42000": "PASS",
+  "replay-42500": "PASS",
+  "replay-42900": "PASS",
+  "replay-42950": "PASS",
+  "replay-42990": "PASS",
+  "replay-42996": "PASS"
+ },
+ "compaction": {
+  "pairs": [
+   {
+    "table": "documents",
+    "layer": "core",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 1479757,
+    "bytes_read": 1346015,
+    "seconds": 3.273
+   },
+   {
+    "table": "documents",
+    "layer": "document",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 2793032,
+    "bytes_read": 2185085,
+    "seconds": 8.406
+   },
+   {
+    "table": "documents",
+    "layer": "extraction",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 8675485,
+    "bytes_read": 7998736,
+    "seconds": 5.18
+   },
+   {
+    "table": "documents",
+    "layer": "metadata",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 4899904,
+    "bytes_read": 4526823,
+    "seconds": 6.33
+   },
+   {
+    "table": "documents",
+    "layer": "nlp",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 4602921,
+    "bytes_read": 4002371,
+    "seconds": 5.345
+   },
+   {
+    "table": "documents",
+    "layer": "provenance",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 12222616,
+    "bytes_read": 11297589,
+    "seconds": 6.674
+   },
+   {
+    "table": "documents",
+    "layer": "publication_date",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 3005849,
+    "bytes_read": 2549022,
+    "seconds": 5.413
+   },
+   {
+    "table": "relations",
+    "layer": "reuse",
+    "inputs": 7,
+    "segments_written": 42,
+    "bytes_written": 538189,
+    "bytes_read": 231174,
+    "seconds": 1.852
+   },
+   {
+    "table": "sentences",
+    "layer": "sentence",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 14612428,
+    "bytes_read": 11330598,
+    "seconds": 8.476
+   },
+   {
+    "table": "tokens",
+    "layer": "ner",
+    "inputs": 12,
+    "segments_written": 57,
+    "bytes_written": 28386965,
+    "bytes_read": 27758390,
+    "seconds": 15.633
+   },
+   {
+    "table": "tokens",
+    "layer": "token",
+    "inputs": 12,
+    "segments_written": 57,
+    "bytes_written": 217941325,
+    "bytes_read": 223167873,
+    "seconds": 56.849
+   },
+   {
+    "table": "units",
+    "layer": "block",
+    "inputs": 9,
+    "segments_written": 57,
+    "bytes_written": 52139530,
+    "bytes_read": 51175889,
+    "seconds": 13.666
+   },
+   {
+    "table": "units",
+    "layer": "unit",
+    "inputs": 9,
+    "segments_written": 57,
+    "bytes_written": 14499298,
+    "bytes_read": 13167548,
+    "seconds": 17.175
+   },
+   {
+    "table": "units",
+    "layer": "unit_text",
+    "inputs": 8,
+    "segments_written": 57,
+    "bytes_written": 96910749,
+    "bytes_read": 94648501,
+    "seconds": 14.07
+   }
+  ],
+  "seconds": 168.643,
+  "segments_written": 783,
+  "inputs": 121,
+  "digests_equal": true,
+  "verify": {
+   "replay-38000": "PASS",
+   "replay-40000": "PASS",
+   "replay-42000": "PASS",
+   "replay-42500": "PASS",
+   "replay-42900": "PASS",
+   "replay-42950": "PASS",
+   "replay-42990": "PASS",
+   "replay-42996": "PASS"
+  }
+ },
+ "retirement": {
+  "retired": 121,
+  "seconds": 9.901,
+  "digests_equal": true,
+  "verify": {
+   "replay-38000": "PASS",
+   "replay-40000": "PASS",
+   "replay-42000": "PASS",
+   "replay-42500": "PASS",
+   "replay-42900": "PASS",
+   "replay-42950": "PASS",
+   "replay-42990": "PASS",
+   "replay-42996": "PASS"
+  },
+  "sole_copy_refused": true,
+  "sole_copy_message": "000b6059062948ea9e1cfbfd20686372540ca03e94e94a281b0ea6d4923a77ef: 205 part(s) have no other available location, e.g. df95f2953b4b088fb4fcb5c0dcc0c74f80b5a691; nothing retired"
+ },
+ "sizes_after_retirement": {
+  "segment_files": 800,
+  "segment_bytes": 474737204,
+  "catalogue_files": 1842,
+  "catalogue_bytes": 111573327,
+  "release_files": 56,
+  "release_bytes": 106716624,
+  "register_bytes": 143758243,
+  "retired_files": 121,
+  "retired_bytes": 455385614,
+  "other_bytes": 141
+ },
+ "withdrawal": {
+  "documents": [
+   "ar_clarin:doc:0059c85a3dda51d4:v:9f99d6b1d06c",
+   "py_abc_color:doc:0025f30d7924351d:v:c30a1c71dab0",
+   "do_diario_libre:doc:0049bc6fd3597d3a:v:b14d3dd62cbb"
+  ],
+  "seconds": 41.231,
+  "result": {
+   "segments_affected": 58,
+   "replacements": 39,
+   "quarantined": 58,
+   "bytes_read": 95492257
+  },
+  "normal_reading_refused": true,
+  "normal_reading_message": "replay-42996: 39 bound part(s) of 3 withdrawn document(s) (decision QUALIFICATION-PHASE-II-ISOLATED-COPY (no institutional decision; the copy is discarded), basis none (qualification scenario on a dis",
+  "csd_withdrawn_rows": 39,
+  "csd_withdrawn_documents": 3,
+  "tokens_of_withdrawn_in_reduced_reading": 0,
+  "relation_rows_of_others_naming_withdrawn": 1,
+  "verify": "WITHDRAWN_PARTS",
+  "intake_refused": true,
+  "intake_message": "ar_clarin:doc:0059c85a3dda51d4:v:9f99d6b1d06c: withdrawn (section 6.3); an intake refuses it",
+  "freeze_refused": true,
+  "freeze_message": "FreezeRefused: 3 withdrawn document(s) cannot be bound, e.g. ar_clarin:doc:0059c85a3dda51d4:v:9f99d6b1d06c"
+ },
+ "sizes_after_withdrawal": {
+  "segment_files": 800,
+  "segment_bytes": 474739568,
+  "catalogue_files": 1920,
+  "catalogue_bytes": 123656828,
+  "release_files": 56,
+  "release_bytes": 106716624,
+  "register_bytes": 143848128,
+  "retired_files": 102,
+  "retired_bytes": 121296370,
+  "other_bytes": 429581634
+ }
+}
