@@ -75,13 +75,29 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
     problems = check_release(store, state_id, spec_sha256=spec_sha256, whole_release=whole_release)
     if problems:
         raise StoreError("; ".join(problems[:5]))
+    from . import release as _release
+
     d = store.release_dir(state_id)
-    man = json.loads((d / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+    man = _release.manifest(store, state_id)
     kind = man.get("freeze_kind")
     if kind not in KINDS:
         raise StoreError(f"{state_id}: unknown freeze_kind {kind!r} (section 6.5)")
     if kind != "release" and not allow_working_state:
         raise StoreError(f"{state_id}: a {kind}, not a release; a reader opts in explicitly (allow_working_state, section 6.5)")
+    # section 7 (text 3.3): a table's document column is the doc_column of the release's frozen CORPUS_SPEC.json; the manifest
+    # MAY repeat it, and then both are equal. A release without CORPUS_SPEC.json (before revision 3) gives it in its manifest.
+    spec_path = d / "CORPUS_SPEC.json"
+    spec_doc = ({t["name"]: t.get("doc_column") for t in json.loads(spec_path.read_text(encoding="utf-8")).get("tables", [])}
+                if spec_path.exists() else {})
+    doc_column: dict[str, str] = {}
+    for table, info in man["tables"].items():
+        col = spec_doc.get(table) or info.get("doc_column")
+        if not col:
+            raise StoreError(f"{state_id}: no document column for table {table} (CORPUS_SPEC.json, section 7)")
+        if info.get("doc_column") is not None and spec_doc.get(table) and info["doc_column"] != spec_doc[table]:
+            raise StoreError(f"{state_id}: table {table}: manifest doc_column {info['doc_column']!r} differs from the frozen "
+                             f"specification's {spec_doc[table]!r} (section 7)")
+        doc_column[table] = col
     withdrawn_docs = store.withdrawn()
     missing: list[tuple[str, str, str, str]] = []
 
@@ -163,8 +179,8 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
         def consumer(flt: str) -> str:
             base_cols = info["layers"][info["base"]]
             cols = []
-            if info["doc_column"] not in base_cols:
-                cols.append(f"b.document_id AS {_q(info['doc_column'])}")
+            if doc_column[table] not in base_cols:
+                cols.append(f"b.document_id AS {_q(doc_column[table])}")
             cols += [f"b.{_q(c)}" for c in base_cols]
             joins = [f"({layer_select(table, info['base'], flt)}) AS b"]
             for i, layer in enumerate(l for l in layers if l != info["base"]):

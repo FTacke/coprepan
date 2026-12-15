@@ -22,6 +22,10 @@ no part, and readers refuse working states unless they opt in. Agreed in princip
   are required in a v1 store. Found by CO.PRE.PAN's cross-check of two CO.RA.PAN Phase I stores.
 - §6.1 (clarification, 2026-12-15): `compacted_from` lists exactly the inputs that contributed parts to that output, and
   never an unchanged input. CO.RA.PAN's prototype listed every input of the (table, layer) run; fixed.
+- §7 (clarification, 2026-12-15): the manifest keys a reader may rely on are named: `binding` with
+  `{file, rows, sha256}` per binding file (checked before any read), `tables` with the document column taken from
+  `CORPUS_SPEC.json`, and `layers[l].versions`. Earlier forms are allowed only for a corpus's own pre-naming stores. Found
+  by CO.PRE.PAN's cross-check of `v1_1207b`.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -395,6 +399,20 @@ types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.js
 | `membership_sha256` | SHA-256 of the canonical JSON of the list of document ids in reading order (`DOCUMENTS.doc_order`) |
 | `registry_head` | `{epoch, lines, last_line_sha256}` of the registry when the release was frozen (§6.4) |
 | `readings` | the release's frozen readings (e.g. human-review states, gate classification), as `{name: identity}`; MAY be empty |
+
+(Text 3.3, named after CO.PRE.PAN's cross-check of a CO.RA.PAN v1 store.) The manifest keys a reader may rely on; other keys
+are informative:
+
+| Key | Definition |
+|---|---|
+| `binding` | `{SEGMENTS: {file, rows, sha256}, PARTS: {…}, DOCUMENTS: {…}}`: the three binding files of the release directory, each with its row count and file SHA-256. Before reading any binding file, a reader MUST check its SHA-256 and row count, and MUST refuse a v1 release without `binding` |
+| `tables` | `{table: {kind, base, anchor, columns, layers, …}}`. A table's document column is the `doc_column` of that table in the release's `CORPUS_SPEC.json` (§11). The manifest MAY repeat it as `tables[t].doc_column`; if it does, both MUST be equal |
+| `layers` | `{layer: {versions, admission_status, inputs, scope, …}}`. `versions` is the sorted list of the binding (payload) versions bound in the release. `status` MAY repeat `admission_status`. The §3.5 metadata is optional |
+| `freeze_kind`, `release_id`, `corpus`, `previous_release` | as named above |
+
+A reader MAY accept, for stores of its own corpus frozen before these names were fixed (2026-12-15), the earlier forms:
+`binding_files {"<NAME>.parquet": sha256}` (CO.PRE.PAN) and `layers[l].version` (CO.RA.PAN). A v1 writer writes only the
+named forms.
 
 Releases frozen before revision 3 lack these fields. A reader treats them as pre-revision-3 and pins them by release id, the
 SHA-256 of `CSD_RELEASE.json` and the expected layer versions.

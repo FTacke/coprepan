@@ -2,7 +2,19 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `b8e5b68cb`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format value, `seq` and `row_start`, and the §6.1 `compacted_from` clarification; bundle sha256 `c8ea9fd031ee74484629d0b88c84ed6bfae693a3bdc8fa22b2194848a78e93af`), vector set 3. Our compaction names in `compacted_from` exactly the inputs whose parts went into that output; an unchanged input is named nowhere (test `test_compacted_from_names_exactly_the_contributing_inputs`). Both `STORE.json` and `CSD_RELEASE.json` carry `format = crosscorpus-scientific-dataset/v1`, and the reader refuses any other value in either file. This implementation has no pre-v1 stores of its own, so it reads none.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `7295f1012`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format value, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys; bundle sha256 `cd3eb9f40a9b68db069ccdd7a2451f7e4c81c5a73801694746c92f30cdc97a2f`), vector set 3.
+
+**§7 manifest keys (since `7295f1012`):**
+- **Writer:**
+  - `binding: {SEGMENTS, PARTS, DOCUMENTS: {file, rows, sha256}}`, plus `GROUPS` when the release has corpus-scoped tables (our proposed extension);
+  - `layers[l].versions`, `admission_status` (`status` repeats it);
+  - `tables[t].doc_column`, equal to `CORPUS_SPEC.json`.
+- **Reader:**
+  - checks the SHA-256 and row count of every binding file before reading it;
+  - refuses a release without `binding`;
+  - accepts our earlier `binding_files` only for our own corpus (`corpus = coprepan`, implementation `coprepan-csd/…`), labelled `pre-naming`, without row check. Every state in the session stores is of this kind;
+  - takes the document column from the frozen `CORPUS_SPEC.json` and refuses a manifest that repeats it differently.
+- **Test:** `test_section_7_manifest_keys`. Our compaction names in `compacted_from` exactly the inputs whose parts went into that output; an unchanged input is named nowhere (test `test_compacted_from_names_exactly_the_contributing_inputs`). Both `STORE.json` and `CSD_RELEASE.json` carry `format = crosscorpus-scientific-dataset/v1`, and the reader refuses any other value in either file. This implementation has no pre-v1 stores of its own, so it reads none.
   - **Revision 3.2 (packages):**
     - a package's `data/` is a full single-release store;
     - a package's materialised segments are named `DERIVED_SEGMENT`;

@@ -20,7 +20,12 @@ Section 6 lists what is still to come.
 
 | Question | Answer |
 |---|---|
-| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `b8e5b68cb`, with the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format, `seq` and `row_start`, and the §6.1 `compacted_from` clarification; bundle sha256 `c8ea9fd031ee74484629d0b88c84ed6bfae693a3bdc8fa22b2194848a78e93af`). 3.3 was first vendored on 2026-12-15 at `b84685d25` (bundle `af7b52a9…a02c`), replacing 3.2 (`e3dc2e8d8`). It was re-vendored the same day at `d0cdde412`, `3eda709fe` and `b8e5b68cb`. Only text changed; the data did not, and every store named here already carries the v1 format value and a store-wide `seq`. CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
+| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `7295f1012`, with the §4.2 json-text correction, the §6.2 catalogue-form clarification, the §5/§6/§7 clarification of format, `seq` and `row_start`, the §6.1 `compacted_from` clarification and the §7 naming of manifest keys; bundle sha256 `cd3eb9f40a9b68db069ccdd7a2451f7e4c81c5a73801694746c92f30cdc97a2f`).
+
+**Manifest keys:**
+- Every state named in this handover was frozen before the §7 names were fixed. Its manifest carries `binding_files {"<NAME>.parquet": sha256}`; §7 allows that only as our own pre-naming form.
+- States frozen from now on carry `binding {NAME: {file, rows, sha256}}` (plus `GROUPS` for corpus-scoped tables).
+- A table's document column is the `doc_column` of the release's `CORPUS_SPEC.json`. 3.3 was first vendored on 2026-12-15 at `b84685d25` (bundle `af7b52a9…a02c`), replacing 3.2 (`e3dc2e8d8`). It was re-vendored the same day at `d0cdde412`, `3eda709fe`, `b8e5b68cb` and `7295f1012`. Only text changed; the data did not, and every store named here already carries the v1 format value and a store-wide `seq`. CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
 | States and 3.3 | The states named here were frozen before 3.3 was vendored. Their manifests lack `layers.<l>.admission_status` and `table`; read `status` and the tables' layer lists instead. Our `csd_layers` does this. |
 | Branch | `arch/crosscorpus-dataset`, latest pushed commit. |
 | Catalogue form | §6.2: `segments/<sha>.json` (header with `parts_table {file, sha256, rows}` and `binds_common`) plus `segments/<sha>.parts.parquet`. The field names are those of the 3.3 §6.2 clarification. |

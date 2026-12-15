@@ -30,15 +30,61 @@ class FreezeRefused(ValueError):
     pass
 
 
-def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> str:
+def _write_parquet(path, columns: Mapping[str, list[Any]], schema) -> dict[str, Any]:
+    """Write one binding file; its section 7 ``binding`` entry ``{file, rows, sha256}``."""
     import pyarrow as pa
     import pyarrow.parquet as pq
 
     tmp = path.with_suffix(".parquet.tmp")
-    pq.write_table(pa.table(columns, schema=schema), tmp, compression="zstd", compression_level=9)
+    table = pa.table(columns, schema=schema)
+    pq.write_table(table, tmp, compression="zstd", compression_level=9)
     os.replace(tmp, path)
     os.chmod(path, 0o444)
-    return sha256_file(path)
+    return {"file": path.name, "rows": table.num_rows, "sha256": sha256_file(path)}
+
+
+# section 7 (text 3.3, named 2026-12-15): the binding files a v1 release names under ``binding``
+BINDING_NAMES = ("SEGMENTS", "PARTS", "DOCUMENTS")
+OWN_CORPUS = "coprepan"
+
+
+def binding_entries(man: Mapping[str, Any]) -> tuple[dict[str, dict[str, Any]], str | None]:
+    """``{file: {sha256, rows}}`` of a release's binding files, and a label: ``None`` for the named section 7 form
+    (``binding {NAME: {file, rows, sha256}}``), ``"pre-naming"`` for this corpus's own earlier ``binding_files {file: sha256}``
+    (rows then unknown; allowed only for a corpus's own stores frozen before the names were fixed). Anything else is refused:
+    a v1 release without ``binding`` cannot be read."""
+    named = man.get("binding")
+    if isinstance(named, dict):
+        missing = [n for n in BINDING_NAMES if not isinstance(named.get(n), dict)]
+        if missing:
+            raise StoreError(f"the manifest's binding lacks {', '.join(missing)} (section 7)")
+        out: dict[str, dict[str, Any]] = {}
+        for name, e in named.items():
+            f = e.get("file") if isinstance(e, dict) else None
+            if (not isinstance(f, str) or not f or "/" in f or "\\" in f or not isinstance(e.get("sha256"), str)
+                    or not isinstance(e.get("rows"), int) or isinstance(e.get("rows"), bool)):
+                raise StoreError(f"the manifest's binding entry {name} is not {{file, rows, sha256}} (section 7)")
+            out[f] = {"sha256": e["sha256"], "rows": e["rows"]}
+        return out, None
+    legacy = man.get("binding_files")
+    if (isinstance(legacy, dict) and legacy and man.get("corpus") == OWN_CORPUS
+            and str(man.get("implementation") or "").startswith("coprepan-csd/")):
+        return {f: {"sha256": s, "rows": None} for f, s in legacy.items()}, "pre-naming"
+    raise StoreError("the manifest has no binding (section 7: a v1 release without binding is refused)")
+
+
+def check_binding_file(d, file: str, entry: Mapping[str, Any]) -> str | None:
+    """Section 7: a binding file's SHA-256 and row count, checked before it is read. A problem, or ``None``."""
+    import pyarrow.parquet as pq
+
+    path = d / file
+    if not path.is_file():
+        return f"{file} is missing"
+    if sha256_file(path) != entry["sha256"]:
+        return f"{file} does not match its manifest (sha256)"
+    if entry.get("rows") is not None and pq.read_metadata(path).num_rows != entry["rows"]:
+        return f"{file} does not match its manifest (rows)"
+    return None
 
 
 def check_continuation(store: Store, previous: str, spec: CorpusSpec, spec_change: Mapping[str, Any] | None = None) -> None:
@@ -180,19 +226,20 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
             seg_rows.append({"table": bound[0][0], "layer": bound[0][1], "segment": seg, "mode": mode, "parts": n, "rows": rows,
                              "layer_version": version, "status": status})
     s = pa.string()
-    files = {}
-    files["SEGMENTS.parquet"] = _write_parquet(target / "SEGMENTS.parquet", {k: [r[k] for r in seg_rows] for k in (
+    files = {}      # NAME -> {file, rows, sha256}: the manifest's section 7 binding
+    files["SEGMENTS"] = _write_parquet(target / "SEGMENTS.parquet", {k: [r[k] for r in seg_rows] for k in (
         "table", "layer", "segment", "mode", "parts", "rows", "layer_version", "status")}, pa.schema([
             ("table", s), ("layer", s), ("segment", s), ("mode", s), ("parts", pa.int64()), ("rows", pa.int64()),
             ("layer_version", s), ("status", s)]))
-    files["PARTS.parquet"] = _write_parquet(target / "PARTS.parquet", part_rows, pa.schema(
+    files["PARTS"] = _write_parquet(target / "PARTS.parquet", part_rows, pa.schema(
         [("table", s), ("layer", s), ("segment", s), ("document_id", s), ("part_id", s)]))
-    files["DOCUMENTS.parquet"] = _write_parquet(target / "DOCUMENTS.parquet", {
+    files["DOCUMENTS"] = _write_parquet(target / "DOCUMENTS.parquet", {
         "document_id": list(documents), "doc_order": list(range(len(documents))), "cluster": [cluster_of[d] for d in documents]},
         pa.schema([("document_id", s), ("doc_order", pa.int64()), ("cluster", s)]))
     if groups:
         flat = [(t, g) for t, keys in sorted(groups.items()) for g in keys]
-        files["GROUPS.parquet"] = _write_parquet(target / "GROUPS.parquet", {"table": [t for t, _g in flat], "group_key": [g for _t, g in flat]},
+        # proposed extension (corpus_scoped tables): a fourth binding entry, checked like the others
+        files["GROUPS"] = _write_parquet(target / "GROUPS.parquet", {"table": [t for t, _g in flat], "group_key": [g for _t, g in flat]},
                                                  pa.schema([("table", s), ("group_key", s)]))
     types = store.types()
     bound_tables = sorted({t for t, _l, _k in binding})
@@ -220,7 +267,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
                        "table": next(t.name for t in spec.tables if l in t.layers), "pins": list(spec.layers[l].pins),
                        "on_document_layers": list(spec.layers[l].on_document_layers), "inputs": list(spec.layers[l].inputs),
                        "scope": spec.layers[l].scope} for l, v in sorted(layer_versions.items())},
-        "binding_files": files, "provenance": dict(provenance or {}), "readings": dict(readings or {}),
+        "binding": files, "provenance": dict(provenance or {}), "readings": dict(readings or {}),
         **({"package_derivation": dict(package_derivation)} if package_derivation else {}),
         "statistics": {"parts": len(binding), "segments": len(by_segment), "rows": sum(int(entry[p]["rows"]) for p in binding.values()),
                        "segments_partial": sum(1 for r in seg_rows if r["mode"] == "PARTIAL")},
@@ -327,12 +374,14 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         problems.append(f"{state_id}: frozen under another corpus specification")
     if whole_release and (man.get("package_derivation") or {}).get("kind") == "SUBSET":
         problems.append(f"{state_id}: a SUBSET package (a selection of the release), not the release asked for")
-    binding_files = man.get("binding_files")
-    if not isinstance(binding_files, dict) or not binding_files:
-        return [f"{state_id}: the manifest names no binding_files (file -> sha256); the binding cannot be checked"]
-    for name, sha in binding_files.items():
-        if not (d / name).exists() or sha256_file(d / name) != sha:
-            problems.append(f"{state_id}: {name} does not match its manifest")
+    try:
+        entries, _label = binding_entries(man)
+    except StoreError as e:
+        return [f"{state_id}: {e}"]
+    for file, entry in entries.items():          # section 7: hash and rows of every binding file before any read
+        problem = check_binding_file(d, file, entry)
+        if problem:
+            problems.append(f"{state_id}: {problem}")
     if revision >= 3:
         spec_path, types_path = d / "CORPUS_SPEC.json", d / "TYPES.json"
         if not spec_path.exists() or sha256_file(spec_path) != man.get("corpus_spec_file_sha256"):
@@ -356,11 +405,11 @@ def binding_of(store: Store, state_id: str) -> tuple[list[str], dict[str, str], 
 
     d = store.release_dir(state_id)
     man = manifest(store, state_id)
-    if not isinstance(man.get("binding_files"), dict) or not man["binding_files"]:
-        raise StoreError(f"{state_id}: the manifest names no binding_files; the binding cannot be checked")
-    for name, sha in man["binding_files"].items():
-        if sha256_file(d / name) != sha:
-            raise StoreError(f"{state_id}: {name} does not match its manifest")
+    entries, _label = binding_entries(man)
+    for file, entry in entries.items():
+        problem = check_binding_file(d, file, entry)
+        if problem:
+            raise StoreError(f"{state_id}: {problem}")
     docs = pq.read_table(d / "DOCUMENTS.parquet").to_pylist()
     documents = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]
     cluster_of = {r["document_id"]: r["cluster"] for r in docs}

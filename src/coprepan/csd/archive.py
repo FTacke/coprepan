@@ -169,7 +169,7 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
                 raise StoreError(f"package: {kind} must carry the release's {field}; it does not")
     prov = data / "provenance"
     prov.mkdir(parents=True, exist_ok=True)
-    for name in ["CSD_RELEASE.json", *man["binding_files"], "CORPUS_SPEC.json", "TYPES.json"]:
+    for name in ["CSD_RELEASE.json", *R.binding_entries(man)[0], "CORPUS_SPEC.json", "TYPES.json"]:
         src = store.release_dir(state_id) / name
         if src.exists():
             shutil.copyfile(src, prov / name)

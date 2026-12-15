@@ -14,6 +14,7 @@ pa = pytest.importorskip("pyarrow")
 duckdb = pytest.importorskip("duckdb")
 
 from coprepan.csd import archive, compaction, release as R, spec as S, verify, views  # noqa: E402
+from coprepan.csd.identity import sha256_file  # noqa: E402
 from coprepan.csd.intake import Intake, IntakeRefused  # noqa: E402
 from coprepan.csd.store import Store, StoreError  # noqa: E402
 
@@ -281,6 +282,76 @@ def test_a_reader_accepts_both_catalogue_forms_including_for_relocation(tmp_path
     head.write_text(json.dumps(header), encoding="utf-8")
     with pytest.raises(StoreError, match="without seq"):
         Store(embedded.root).location_index()
+
+
+def test_section_7_manifest_keys(tmp_path, monkeypatch):
+    # contract 3.3 section 7 (7295f1012): binding {NAME: {file, rows, sha256}} checked (hash and rows) before any read; a v1
+    # release without binding is refused; binding_files only for this corpus's own pre-naming stores; the document column
+    # comes from the frozen CORPUS_SPEC.json, and a manifest that repeats it must agree
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    man = R.manifest(store, "s1")
+    assert "binding_files" not in man and set(R.BINDING_NAMES) <= set(man["binding"])
+    d = store.release_dir("s1")
+    for name, e in man["binding"].items():
+        assert e["file"] == f"{name}.parquet" and e["sha256"] == sha256_file(d / e["file"])
+    assert man["binding"]["DOCUMENTS"]["rows"] == 2
+    assert all(isinstance(v["versions"], list) for v in man["layers"].values())
+    assert not R.check_release(store, "s1")
+    views.connect(store.root, "s1", allow_working_state=True).close()
+    real = R.manifest
+
+    def patched(change):
+        monkeypatch.setattr(R, "manifest", lambda st, sid: change(json.loads(json.dumps(real(st, sid)))))
+
+    def rows_off(m):
+        m["binding"]["DOCUMENTS"]["rows"] += 1
+        return m
+    patched(rows_off)
+    assert any("(rows)" in p for p in R.check_release(store, "s1"))
+    with pytest.raises(StoreError, match="rows"):
+        views.connect(store.root, "s1", allow_working_state=True)
+
+    def no_binding(m):
+        del m["binding"]
+        return m
+    patched(no_binding)
+    assert any("no binding" in p for p in R.check_release(store, "s1"))
+
+    def legacy(m):                       # this corpus's own earlier form: accepted, labelled pre-naming
+        m["binding_files"] = {e["file"]: e["sha256"] for e in m.pop("binding").values()}
+        m["corpus"] = R.OWN_CORPUS
+        return m
+    patched(legacy)
+    assert not R.check_release(store, "s1") and R.binding_entries(R.manifest(store, "s1"))[1] == "pre-naming"
+
+    def foreign_legacy(m):               # the same form from another corpus: refused
+        m = legacy(m)
+        m["corpus"] = "other"
+        return m
+    patched(foreign_legacy)
+    assert any("no binding" in p for p in R.check_release(store, "s1"))
+
+    def doc_column_differs(m):
+        m["tables"]["tokens"]["doc_column"] = "something_else"
+        return m
+    patched(doc_column_differs)
+    with pytest.raises(StoreError, match="doc_column"):
+        views.connect(store.root, "s1", allow_working_state=True)
+
+    def doc_column_absent(m):            # absent means: the frozen specification's
+        for info in m["tables"].values():
+            info.pop("doc_column", None)
+        return m
+    patched(doc_column_absent)
+    views.connect(store.root, "s1", allow_working_state=True).close()
+    monkeypatch.undo()
+    path = d / "DOCUMENTS.parquet"       # a tampered binding file is refused on open
+    os.chmod(path, 0o644)
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    path.write_bytes(bytes(data))
+    with pytest.raises(StoreError, match="DOCUMENTS"):
+        views.connect(store.root, "s1", allow_working_state=True)
 
 
 def test_other_store_and_manifest_formats_are_refused(tmp_path, monkeypatch):
