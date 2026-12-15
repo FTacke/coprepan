@@ -23,6 +23,20 @@ equivalence test and the tense bridge.
 | [`RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md`](RELATION_MATCH_CLASS_CHANGE_REQUEST_2026-11-15.md) | CO.PRE.PAN's request to add an optional, versioned match class (`exact` · `near_identical` · `contained`) to the relations of `crosscorpus-analysis/v1` §5.6 (CPD-0040); proposed, not applied |
 | [`HANDOFF_CORAPAN_RELEASE_R3_ADOPTION_2026-12-07.md`](HANDOFF_CORAPAN_RELEASE_R3_ADOPTION_2026-12-07.md) | What CO.RA.PAN still has to do for the joint adoption of release contract draft revision 3 (its `main` pins revision 2) |
 
+### 1b. The joint scientific dataset contract `crosscorpus-scientific-dataset/v1` (added 2026-12-15; branch `arch/crosscorpus-dataset`)
+
+**Status: DRAFT text 3.3, not adopted in either repository, not active, no decision.** Canonical home: CO.RA.PAN. A
+verbatim pinned copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md);
+CO.PRE.PAN's own implementation is in `src/coprepan/csd/`.
+
+| Document | Content |
+|---|---|
+| [`CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md`](CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md) | implementation, data model, physical storage, interfaces for later operation (prepared, not activated), reader |
+| [`CSD_PRESS_QUALIFICATION_2026-12-14.md`](CSD_PRESS_QUALIFICATION_2026-12-14.md) | qualification items 1–16 and performance on a pinned real data state; evidence in [`csd_qualification/`](csd_qualification/) |
+| [`CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md`](CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md) | storage packages P1–P5, retention and native-layer retention (assessment, no migration) |
+| [`CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md`](CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md) | CO.PRE.PAN's proposal for revision 4 (`corpus_scoped` tables, table deltas), with [vectors](CSD_REV4_PROPOSAL_VECTORS_2026-12-14.json) |
+| [`HANDOFF_TO_STUDIES_CSD_PRESS_READER_2026-12-14.md`](HANDOFF_TO_STUDIES_CSD_PRESS_READER_2026-12-14.md) | handover to the studies reader: states, reader rules, reference digests |
+
 ### 1a. The joint release contract `crosscorpus-release/v1` (added 2026-10-08)
 
 A second cross-corpus contract exists beside the analysis contract. It was drafted in CO.RA.PAN,

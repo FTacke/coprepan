@@ -222,8 +222,11 @@ Nothing in these registers is a defect. They are the honest boundary of what is 
 
 ## 6. Proposals — non-normative
 
-None. A proposal document carries `STATUS: PROPOSAL / OPEN` in its header and is listed here until
-a decision adopts or rejects it.
+A proposal document carries `STATUS: PROPOSAL / OPEN` in its header and is listed here until a decision adopts or rejects it.
+
+| Proposal | Where | Status |
+|---|---|---|
+| Joint scientific dataset contract `crosscorpus-scientific-dataset/v1`: a pinned copy of the draft text 3.3 and CO.PRE.PAN's own implementation. It covers layered Parquet segments, manifest-based working states and releases, a DuckDB/R reader and BagIt/RO-Crate packages | [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md), [`src/coprepan/csd/`](../../src/coprepan/csd/__init__.py), [`docs/crosscorpus/CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md`](../crosscorpus/CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md), [`docs/crosscorpus/CSD_PRESS_QUALIFICATION_2026-12-14.md`](../crosscorpus/CSD_PRESS_QUALIFICATION_2026-12-14.md) | `DRAFT`, **not adopted** in either repository, **not active**. Branch `arch/crosscorpus-dataset` only (CSD phase II, 2026-12-14/15). No decision exists. Qualified on a pinned real data state in a scratch store |
 
 ## 7. Maintaining this index
 
