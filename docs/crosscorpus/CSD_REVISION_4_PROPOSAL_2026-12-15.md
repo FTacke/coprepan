@@ -26,8 +26,9 @@ Implemented on CO.PRE.PAN's side as a candidate, outside the 3.3 specification d
 ## R4.2 `GROUPS` binding entry and digest
 
 (a) **Digest.** The fourth binding entry `GROUPS {file, rows, sha256}` lists `(table, group_key)`. It is checked like
-`SEGMENTS`, `PARTS` and `DOCUMENTS` before any read: SHA-256 and row count. A manifest whose `groups` names a table without
-`GROUPS`, or the reverse, is refused. CO.PRE.PAN already writes and checks it (3.3 allows further binding entries). Revision 4
+`SEGMENTS`, `PARTS` and `DOCUMENTS` before any read: SHA-256 and row count. `(table, group_key)` is unique within `GROUPS`;
+a duplicate is refused. The row count is part of the check, as for `SEGMENTS` and `PARTS`. A manifest whose `groups` names a
+table without `GROUPS`, or the reverse, is refused. CO.PRE.PAN already writes and checks it (3.3 allows further binding entries). Revision 4
 makes it mandatory when a `corpus_scoped` table is bound.
 
 (b) **Order.** The rows are ordered by `(table, group_key)` in code-point order, so that the digest does not depend on the
@@ -45,7 +46,9 @@ discussion, not yet implemented:
 > unchanged.
 
 Open: whether readers and packages must then follow chains (cost against bytes), and how retirement keeps the referenced binding
-readable. **CO.PRE.PAN does not ask for this point now.** The measured binding cost is in the Phase III report; R4.3 can wait
+readable. CO.RA.PAN's condition for a later return (review 2026-12-15): retirement must keep the referenced binding readable,
+or the reference is refused. **Both sides defer this point** (CO.RA.PAN, measured on its 12-07 chain: 3,614 documents, about
+101k parts, the binding cost is not yet a problem there). The measured binding cost is in the Phase III report; R4.3 can wait
 for a corpus where that cost matters.
 
 ## R4.4 Corpus-wide text-reuse relations
@@ -87,13 +90,28 @@ refuses such a state unless the caller declares a reduced reading. A package (§
 (d) **Withdrawal itself** stays as in 3.3 (rewrite, quarantine, `WITHDRAW` event). The next state of the producer applies the
 rules. A frozen state from before the withdrawal keeps failing closed.
 
-**Open (needs both sides):**
+**Open points and CO.RA.PAN's review (2026-12-15):** CO.RA.PAN accepts (a)–(d).
 1. Identifiers that are not document ids of the corpus can still point to the withdrawn text: fetch ids, work ids and addresses
-   in press `decisions` and `documents.provenance`; CO.RA.PAN's recording ids. Does a withdrawal reach them? This is a legal
-   question as much as a technical one.
-2. Should a declared reduced reading apply `null` and `remove_row` logically in views?
-3. Can a specification gain a `references` declaration without a declared specification change (§5)? CO.PRE.PAN proposes not:
-   it is a change.
+   in press `decisions` and `documents.provenance`. Does a withdrawal reach them? This is a legal question as much as a
+   technical one. *Review:* for CO.RA.PAN the point does not split (its `document_id` is the recording id); it stays open for
+   CO.PRE.PAN's fetch and work ids. CO.RA.PAN audits its tables and declares references (expected: few or none).
+2. *Agreed:* a declared reduced reading may apply `null` and `remove_row` logically in views, but it must be named in the
+   reader call and recorded in its result. A package or archive is never built from such a state.
+3. *Agreed:* adding a `references` declaration is a specification change in the sense of §5.
+
+## R4.7 Read qualification (evidence, §9.2)
+
+Agreed in substance (CO.RA.PAN review 2026-12-15); text proposed:
+
+> Before a scientific read, a reader qualifies the state on its copy from the copy-bound evidence alone, without opening a
+> segment or hashing a payload, as one of `QUALIFIED`, `STALE`, `UNVERIFIED` or `FAILED`. Missing, stale or negative evidence
+> means refusal, unless the caller opts in explicitly; the opt-in is recorded in the reader's result.
+
+The carrier of the evidence is left to the implementation: CO.RA.PAN keeps per-object evidence records
+(`verification.qualify_for_read`); CO.PRE.PAN keeps a seal per (state, copy) beside its per-object `EVIDENCE.jsonl`. The
+reader's **default** differs today: CO.PRE.PAN's development reader refuses by default; CO.RA.PAN's refuses only from
+activation on. CO.PRE.PAN's position: the contract need not fix the default before activation; at activation the default is
+refusal.
 
 ## R4.6 Conformance vectors
 
@@ -103,11 +121,19 @@ Proposed vectors for the canonical home's `VECTORS.json`:
   - `groups-digest-mismatch` (refuse);
   - `groups-entry-missing-while-groups-declared` (refuse);
   - `groups-unordered` (refuse, R4.2(b));
+  - `groups-duplicate-key` (refuse; CO.PRE.PAN's freeze and reader check this since 2026-12-15,
+    `test_a_group_key_listed_twice_is_refused`);
   - `group-bound-but-not-listed` (refuse; 3.3 freeze already does this);
 - for R4.4:
   - `relation-target-not-member` (refuse).
 
+CO.RA.PAN will run the eight reference cases and the R4.2/R4.4 refusals against its own verify and reader once it has the
+`GROUPS` and references checks as a development candidate (no date promised). Changes come as comments on this text, not as a
+competing draft.
+
 ## Reader compatibility
+
+Agreed by CO.RA.PAN (review 2026-12-15).
 
 - A 3.3 reader of a revision-4 state: `GROUPS` is a known further entry and is checked. A `references` key in the specification
   is opaque to it. A 3.3 reader therefore reads a revision-4 state, but cannot see stale references. The revision must say that

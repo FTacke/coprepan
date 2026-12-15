@@ -1,0 +1,53 @@
+{
+ "state": "inc-42996",
+ "copy": "copy-3c17fe1c53754f0ca8adbf3016202a7e",
+ "verifier": "coprepan-csd-verify/3",
+ "release": {
+  "ok": true,
+  "problems": []
+ },
+ "registry": {
+  "ok": true,
+  "problems": []
+ },
+ "referential": {
+  "ok": true,
+  "problems": [],
+  "parts": 386884,
+  "relocated_parts": 0,
+  "withdrawn_parts": 0
+ },
+ "fixity": {
+  "ok": true,
+  "objects": 134,
+  "checked": 5,
+  "reused": 129,
+  "rotated": 5,
+  "failed": 0,
+  "bytes_read": 49243700,
+  "problems": []
+ },
+ "content": {
+  "ok": true,
+  "parts": 386884,
+  "checked": 0,
+  "reused": 386884,
+  "failed": 0,
+  "segments_read": 0,
+  "bytes_read": 0,
+  "not_read": 0,
+  "read_once_with_fixity": 0,
+  "read_twice": 0,
+  "problems": [],
+  "coverage": 1.0
+ },
+ "equivalence": {
+  "parts_with_evidence": 0,
+  "coverage": 0.0,
+  "note": "evidence that a part's rows equal a source; recorded by qualifications"
+ },
+ "outcome": "PASS",
+ "ok": true,
+ "seal": "inc-42996.json",
+ "seconds": 7.64
+}

@@ -171,9 +171,11 @@ def main(argv=None) -> int:
         io0 = _io_counters()
         out = press_incremental.build_increment(runtime=a.runtime, ledger=ledger, store_root=a.store, index_path=a.index,
                                                 state_id=a.state, full_check=a.full_check, crash_after_freeze=a.crash_after_freeze,
-                                                progress=lambda x: print(json.dumps(x), file=sys.stderr, flush=True))
+                                                progress=lambda x: print(json.dumps(x), file=sys.stderr, flush=True),
+                                                probe=_io_counters)
         io1 = _io_counters()
-        out["process"] = {"peak_working_set_bytes": _peak_memory(),
+        mem = _peak_memory()
+        out["process"] = {"peak_working_set_bytes": mem and mem[0], "peak_private_bytes": mem and mem[1],
                           **({"read_bytes": io1[0] - io0[0], "write_bytes": io1[1] - io0[1]} if io0 and io1 else {})}
         print(json.dumps(out, indent=1, sort_keys=True))
         return 0
@@ -193,8 +195,9 @@ def main(argv=None) -> int:
     return 2
 
 
-def _peak_memory() -> int | None:
-    """Peak working set of this process (Windows; None elsewhere)."""
+def _peak_memory() -> tuple[int, int] | None:
+    """(peak working set, peak private commit) of this process (Windows; None elsewhere). The working set counts mapped file
+    pages too (reclaimable); the private commit is the memory the process itself holds."""
     if sys.platform != "win32":
         return None
     import ctypes
@@ -212,7 +215,7 @@ def _peak_memory() -> int | None:
     k32.GetCurrentProcess.restype = wintypes.HANDLE
     psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
     ok = psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
-    return int(pmc.PeakWorkingSetSize) if ok else None
+    return (int(pmc.PeakWorkingSetSize), int(pmc.PeakPagefileUsage)) if ok else None
 
 
 def _io_counters() -> tuple[int, int] | None:

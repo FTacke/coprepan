@@ -1,0 +1,128 @@
+{
+ "added": 29547,
+ "adopted": false,
+ "bind_deleted": 0,
+ "bind_inserted": 385759,
+ "built_utc": "2026-12-15T10:30:05.803024Z",
+ "catalogues_synced": 27,
+ "cursor": {
+  "checks": 1,
+  "from": 0,
+  "lines": 42900,
+  "offset": 121671139,
+  "tail_sha256": "f8bcde835579ff115147c71ecaff9b88c065fd26fdd233ee3e94ba8d5953517a"
+ },
+ "deferred_documents": 10,
+ "documents": 29547,
+ "fetches_redecided": 0,
+ "groups_restated": {
+  "decisions": 76,
+  "exclusions": 75,
+  "outlets": 72
+ },
+ "holds_changed": false,
+ "index_bytes": {
+  "after": 651980800,
+  "before": 317056
+ },
+ "io": {
+  "ledger_bytes_read": 121671139
+ },
+ "io_by_step": {
+  "close": {
+   "read": 2895022064,
+   "written": 2774481045
+  },
+  "commit": {
+   "read": 1304999552,
+   "written": 770363016
+  },
+  "corpus_tables": {
+   "read": 558136939,
+   "written": 0
+  },
+  "documents": {
+   "read": 15572172146,
+   "written": 3715170854
+  },
+  "freeze": {
+   "read": 3563208196,
+   "written": 793070
+  },
+  "ledger": {
+   "read": 123911489,
+   "written": 297032
+  },
+  "relations": {
+   "read": 682242048,
+   "written": 9353816
+  },
+  "rows_and_holds": {
+   "read": 938424832,
+   "written": 357662152
+  },
+  "select": {
+   "read": 923018549,
+   "written": 12288
+  }
+ },
+ "legacy": {
+  "cache_records": 11070,
+  "packs_scanned": 0
+ },
+ "manifest_sha256": "746af0bc6b44f1247538a217d7a5a028306e7a68fb75868c0e133f63a6c0d017",
+ "new_documents_read": 29552,
+ "new_rows": 42900,
+ "prefix_check": {
+  "blocks_checked": [],
+  "bytes_read": 0,
+  "full": false,
+  "offset": 0
+ },
+ "previous": null,
+ "process": {
+  "peak_private_bytes": 6535233536,
+  "peak_working_set_bytes": 5663797248,
+  "read_bytes": 26561683189,
+  "write_bytes": 7628133273
+ },
+ "receipt": {
+  "bytes_written": 461791486,
+  "documents": 29547,
+  "finished_utc": "2026-12-15T10:29:34.480029Z",
+  "groups": 223,
+  "intake": "press-fine2-42900",
+  "parts_new": 385759,
+  "parts_reused": 0,
+  "provenance": {
+   "ledger": "ledger_cut_42900.jsonl",
+   "ledger_lines": 42900,
+   "previous": null,
+   "work_index_intake": 1
+  },
+  "rows_new": 50555934,
+  "rows_reused": 0,
+  "seconds": 3138.302,
+  "segments_written": 27,
+  "staging": true,
+  "started_utc": "2026-12-15T09:37:16.139045Z"
+ },
+ "relation_subjects_restated": 29547,
+ "relation_subjects_with_rows": 1425,
+ "removed": 0,
+ "seconds": 3215.053,
+ "state": "fine2-42900",
+ "superseded_in_intake": 5,
+ "timings": {
+  "close": 40.759,
+  "commit": 7.609,
+  "corpus_tables": 4.019,
+  "documents": 3097.472,
+  "freeze": 14.076,
+  "ledger": 1.388,
+  "relations": 4.691,
+  "rows_and_holds": 3.346,
+  "select": 40.612
+ },
+ "works_redecided": 0
+}

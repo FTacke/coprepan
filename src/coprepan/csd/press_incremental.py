@@ -204,13 +204,32 @@ def _read_candidate(ctx: _Context, row: Mapping[str, Any], record: Mapping[str, 
 
 # --- the intake -----------------------------------------------------------------------------------------------------------------
 
+class _Steps(dict):
+    """Step timings; with a probe (process (read, written) bytes), also the bytes since the previous step, per step."""
+
+    def __init__(self, probe=None):
+        super().__init__()
+        self.probe, self.io = probe, {}
+        self.last = probe() if probe else None
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        if self.probe and self.last:
+            now = self.probe()
+            if now:
+                self.io[key] = {"read": now[0] - self.last[0], "written": now[1] - self.last[1]}
+                self.last = now
+
+
 def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, state_id: str, staging: bool = True,
-                    full_check: bool = False, crash_after_freeze: bool = False, progress=None) -> dict[str, Any]:
+                    full_check: bool = False, crash_after_freeze: bool = False, progress=None, probe=None) -> dict[str, Any]:
+    """``probe``: an optional callable giving the process's (bytes read, bytes written) so far; the result then carries
+    ``io_by_step``."""
     from ..analysis_contract import ContractViolation
     from .. import analysis_export, pack
 
     started = time.perf_counter()
-    t: dict[str, float] = {}
+    t = _Steps(probe)
     io = {"ledger_bytes_read": 0}
     idx = WorkIndex(index_path)
     index_bytes_before = idx.bytes_on_disk()
@@ -355,9 +374,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         fetch_meta = lambda f: idx.db.execute("SELECT work, dvid, fetched_at FROM fetch WHERE fetch_id=?", (f,)).fetchone()  # noqa: E731
         left: dict[str, int] = {}
         new_superseded: dict[str, tuple[str, str]] = {}
-        pending: dict[str, Any] = {}               # dvid -> PressDocument of a work with several new fetches (decided at the end)
-        added_docs: dict[str, Any] = {}
-        n = 0
+        pending: dict[str, Any] = {}               # dvid -> PressDocument of a work with several new fetches (decided at the end);
+        #                                            the only documents held in memory past their own step
+        n = deferred = 0
         t0 = time.perf_counter()
 
         def refuse(fid: str, reason: str, detail: str | None = None) -> None:
@@ -380,7 +399,6 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                     new_superseded[current] = (cur[1], doc.document_id)
                     touched.add(current)
                     pending.pop(cur[1], None)
-                    added_docs.pop(cur[1], None)
                     if cur[1] in intake.cluster_of:
                         intake.forget(cur[1])
                 if doc.document_id in intake.cluster_of:
@@ -389,7 +407,6 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                     pending[doc.document_id] = doc
                 else:
                     intake.add_document(doc.document_id, doc.tables)
-                added_docs[doc.document_id] = doc
                 members[doc.work_id] = doc.fetch_id
                 touched.add(doc.fetch_id)
             idx.reuse_add(doc.document_id, outlet_id=doc.outlet_id, body_text=doc.body_text, published=doc.published or None,
@@ -415,7 +432,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                 continue
             # a work met once in this intake is decided now (against the member, from metadata, before any part is written); a
             # work met several times -- or one whose work could not be known before reading -- waits for the end of the intake
-            take(doc, defer=work is None or len(hint[work]) > 1)
+            defer = work is None or len(hint[work]) > 1
+            deferred += defer
+            take(doc, defer=defer)
             n += 1
             if progress and n % 500 == 0:
                 progress({"documents": n, "seconds": round(time.perf_counter() - t0, 1)})
@@ -562,7 +581,7 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         idx.put("withdrawn_seen", sorted(withdrawn))
         result = {"state": state_id, "previous": previous, "documents": len(order), "new_rows": len(rows), "new_documents_read": n,
                   "added": len(added), "removed": len(removed), "superseded_in_intake": len(new_superseded),
-                  "works_redecided": len(redo_works), "fetches_redecided": redone,
+                  "works_redecided": len(redo_works), "fetches_redecided": redone, "deferred_documents": deferred,
                   "relation_subjects_restated": len(subjects), "relation_subjects_with_rows": len(rel),
                   "groups_restated": {tb: len(v) for tb, v in restated.items()}, "holds_changed": holds_changed,
                   "legacy": legacy, "catalogues_synced": len(synced_before) + len(synced), "receipt": receipt, "cursor": {"from": check["offset"], **cursor},
@@ -578,7 +597,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         raise
     lock.close()
     idx.close()
-    result.update({"timings": t, "seconds": round(time.perf_counter() - started, 3), "io": io,
+    if t.io:
+        result["io_by_step"] = t.io
+    result.update({"timings": dict(t), "seconds": round(time.perf_counter() - started, 3), "io": io,
                    "index_bytes": {"before": index_bytes_before, "after": idx.bytes_on_disk()}, "built_utc": utc_now()})
     return result
 

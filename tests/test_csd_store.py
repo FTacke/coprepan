@@ -898,6 +898,56 @@ def test_corpus_scoped_groups(tmp_path):
     assert "tokens_for_documents" in macros and "decisions_for_documents" not in macros     # keyed by group, not by document
 
 
+def test_a_byte_copy_of_a_verified_store_is_not_verified(tmp_path):
+    """Evidence is valid for one physical copy: a byte copy (backup, restore, duplicate; sizes and mtimes kept) carries COPY_ID
+    and the seal, but not the identity of the file that holds the id -- the reader refuses it; verify on the copy sets the
+    inherited id aside, gives the copy its own and verifies it from scratch; the original stays verified."""
+    import shutil
+
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    assert store.copy_binding_problem() is None
+    assert verify.verify_state(store, "s1", buckets=0)["ok"]
+    copy_root = tmp_path / "copy"
+    shutil.copytree(store.root, copy_root)                          # copy2: mtimes kept, so size/mtime alone would match
+    copy = Store(copy_root)
+    assert copy.copy_id == store.copy_id
+    assert "carried over from another physical copy" in copy.copy_binding_problem()
+    with pytest.raises(StoreError, match="carried over"):
+        views.connect(copy_root, "s1", allow_working_state=True)
+    res = verify.verify_state(copy, "s1", buckets=0)
+    assert res["copy_binding"]["action"] == "replaced_inherited" and res["copy_binding"]["from"] == store.copy_id
+    assert res["copy"] != store.copy_id and res["ok"]
+    # no fixity evidence of the original counted: every object re-hashed on this copy. Content evidence is a statement about
+    # bytes named by their hash, so it stands wherever fixity has just been shown on this copy.
+    assert res["fixity"]["reused"] == 0 and res["fixity"]["checked"] == res["fixity"]["objects"] > 0
+    assert (copy_root / f"COPY_ID.inherited-{store.copy_id}").exists()        # set aside, not deleted
+    con = views.connect(copy_root, "s1", allow_working_state=True)
+    assert con.execute("SELECT copy FROM csd_access").fetchone()[0] == res["copy"]
+    assert verify.check_seal(Store(store.root), "s1") == []                     # the original is untouched
+    moved = tmp_path / "moved"                                                  # a move on the same volume is the same copy
+    os.replace(copy_root, moved)
+    assert Store(moved).copy_binding_problem() is None
+
+
+def test_a_group_key_listed_twice_is_refused(tmp_path):
+    """Revision 4 candidate R4.2: (table, group_key) is unique -- the freeze refuses a duplicate, the reader a GROUPS file
+    that lists one twice."""
+    store = Store(tmp_path / "s", create=True)
+    spec = S.load(SPEC)
+    store.register_types(TYPES, source="test")
+    intake = Intake(store, spec, intake_id="in-g", staging=False, row_group_rows=3)
+    d = doc(1)
+    intake.add_document(d[0], d[1])
+    intake.add_group("decisions", "run-1", {"ledger": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})
+    intake.close()
+    with pytest.raises(R.FreezeRefused, match="listed twice"):
+        R.freeze(store, spec, state_id="g1", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding, groups={"decisions": ["run-1", "run-1"]})
+    R.freeze(store, spec, state_id="g2", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding, groups={"decisions": ["run-1"]})
+    assert R.check_release(store, "g2") == []
+
+
 def test_physically_minimised_package(tmp_path):
     docs = [doc(1), doc(2), doc(3, country="mx")]
     store, spec, *_ = build(tmp_path / "s", docs, groups={"run-1": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})

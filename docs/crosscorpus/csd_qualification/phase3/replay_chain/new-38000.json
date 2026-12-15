@@ -1,0 +1,86 @@
+{
+ "added": 26008,
+ "adopted": false,
+ "bind_deleted": 0,
+ "bind_inserted": 339579,
+ "built_utc": "2026-12-15T09:13:09.576216Z",
+ "catalogues_synced": 27,
+ "cursor": {
+  "checks": 1,
+  "from": 0,
+  "lines": 38000,
+  "offset": 107590601,
+  "tail_sha256": "1ce4a4bafb11488f19f2cca5ed0f7d06011ddd782b0b24eedfa56a08cc27072d"
+ },
+ "documents": 26008,
+ "groups_restated": {
+  "decisions": 67,
+  "exclusions": 66,
+  "outlets": 72
+ },
+ "holds_changed": false,
+ "index_bytes": {
+  "after": 573853696,
+  "before": 204800
+ },
+ "io": {
+  "ledger_bytes_read": 107590601
+ },
+ "legacy": {
+  "cache_records": 11070,
+  "packs_scanned": 0
+ },
+ "manifest_sha256": "a1df657f2449c00efc8897cc343afe387a462d0bf17dbee78978daf23a3dbe8f",
+ "new_documents_read": 26013,
+ "new_rows": 38000,
+ "prefix_check": {
+  "blocks_checked": [],
+  "bytes_read": 0,
+  "full": false,
+  "offset": 0
+ },
+ "previous": null,
+ "process": {
+  "peak_working_set_bytes": 38853222400,
+  "read_bytes": 22725059614,
+  "write_bytes": 6479661856
+ },
+ "receipt": {
+  "bytes_written": 403430783,
+  "documents": 26008,
+  "finished_utc": "2026-12-15T09:12:11.542300Z",
+  "groups": 205,
+  "intake": "press-inc-38000",
+  "parts_new": 339579,
+  "parts_reused": 0,
+  "provenance": {
+   "ledger": "ledger_cut_38000.jsonl",
+   "ledger_lines": 38000,
+   "previous": null,
+   "work_index_intake": 2
+  },
+  "rows_new": 44063757,
+  "rows_reused": 0,
+  "seconds": 4395.111,
+  "segments_written": 27,
+  "staging": true,
+  "started_utc": "2026-12-15T07:58:56.390459Z"
+ },
+ "relation_subjects_restated": 26008,
+ "relation_subjects_with_rows": 1270,
+ "removed": 0,
+ "seconds": 4517.241,
+ "state": "inc-38000",
+ "superseded_in_intake": 5,
+ "timings": {
+  "close": 103.099,
+  "commit": 10.75,
+  "corpus_tables": 3.165,
+  "documents": 4291.152,
+  "freeze": 31.525,
+  "ledger": 1.508,
+  "relations": 10.027,
+  "rows_and_holds": 6.012,
+  "select": 56.437
+ }
+}

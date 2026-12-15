@@ -1,0 +1,90 @@
+{
+ "added": 263,
+ "adopted": false,
+ "bind_deleted": 4,
+ "bind_inserted": 3432,
+ "built_utc": "2026-12-15T09:30:01.801137Z",
+ "catalogues_synced": 16,
+ "cursor": {
+  "checks": 5,
+  "from": 120508954,
+  "lines": 42900,
+  "offset": 121671139,
+  "tail_sha256": "f8bcde835579ff115147c71ecaff9b88c065fd26fdd233ee3e94ba8d5953517a"
+ },
+ "deferred_documents": 0,
+ "documents": 29547,
+ "fetches_redecided": 0,
+ "groups_restated": {
+  "decisions": 2,
+  "exclusions": 2,
+  "outlets": 0
+ },
+ "holds_changed": false,
+ "index_bytes": {
+  "after": 652165120,
+  "before": 646840320
+ },
+ "io": {
+  "ledger_bytes_read": 4230627
+ },
+ "legacy": {},
+ "manifest_sha256": "b6aec534ae02364e508fc440b98fdf7d8ecbf3039cec393f91d2e94486828664",
+ "new_documents_read": 263,
+ "new_rows": 400,
+ "prefix_check": {
+  "blocks_checked": [
+   4,
+   113
+  ],
+  "bytes_read": 3068442,
+  "full": false,
+  "offset": 120508954
+ },
+ "previous": "inc-42500",
+ "process": {
+  "peak_private_bytes": 2078928896,
+  "peak_working_set_bytes": 1271533568,
+  "read_bytes": 2497076336,
+  "write_bytes": 136760059
+ },
+ "receipt": {
+  "bytes_written": 4624087,
+  "documents": 263,
+  "finished_utc": "2026-12-15T09:29:50.916316Z",
+  "groups": 4,
+  "intake": "press-inc-42900",
+  "parts_new": 3432,
+  "parts_reused": 1,
+  "provenance": {
+   "ledger": "ledger_cut_42900.jsonl",
+   "ledger_lines": 42900,
+   "previous": "inc-42500",
+   "work_index_intake": 6
+  },
+  "rows_new": 479109,
+  "rows_reused": 1,
+  "seconds": 26.878,
+  "segments_written": 16,
+  "staging": true,
+  "started_utc": "2026-12-15T09:29:24.038030Z"
+ },
+ "relation_subjects_restated": 272,
+ "relation_subjects_with_rows": 10,
+ "removed": 0,
+ "seconds": 38.128,
+ "state": "inc-42900",
+ "superseded_in_intake": 0,
+ "timings": {
+  "close": 1.308,
+  "commit": 1.382,
+  "corpus_tables": 0.088,
+  "documents": 24.307,
+  "freeze": 9.366,
+  "ledger": 0.027,
+  "relations": 0.042,
+  "rows_and_holds": 0.018,
+  "select": 0.262
+ },
+ "works_redecided": 0
+}

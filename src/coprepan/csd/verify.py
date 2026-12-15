@@ -112,8 +112,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
 
     started = time.perf_counter()
     store.refresh()                       # verify what is on disk, not what this instance cached before another writer ran
-    store.ensure_copy_id()
-    out: dict[str, Any] = {"state": state_id, "copy": store.copy_id, "verifier": VERIFIER}
+    binding = store.bind_copy()           # a copy carried over from elsewhere gets its own id first: no other copy's evidence counts
+    out: dict[str, Any] = {"state": state_id, "copy": store.copy_id, "verifier": VERIFIER, "copy_binding": binding}
     release_problems = R.check_release(store, state_id)
     out["release"] = {"ok": not release_problems, "problems": release_problems[:20]}
     if release_problems:                                    # stop before any binding file is parsed
@@ -269,7 +269,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     out["equivalence"] = {"parts_with_evidence": eq, "coverage": round(eq / len(bound), 6) if bound else 1.0,
                           "note": "evidence that a part's rows equal a source; recorded by qualifications"}
     new_rows.append({"statement": "run", "state": state_id, "copy": store.copy_id, "run": run_no, "verified_utc": utc_now(),
-                     "verifier": VERIFIER})
+                     "verifier": VERIFIER, "copy_binding": binding["action"],
+                     **({"inherited_from": binding["from"]} if "from" in binding else {})})
     failed = any(not out[k]["ok"] for k in ("registry", "referential", "fixity")) or (content and not out["content"]["ok"])
     refs_ok = True
     if references:                         # revision-4 candidate: no bound row names a withdrawn document in a declared column
@@ -324,6 +325,9 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     the seal of the last passing verification must name this copy and this manifest, be younger than ``max_age_days``, and every
     verified object and catalogue must still have the size, mtime (and header digest) it had then. Missing, stale or negative
     evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly."""
+    unbound = store.copy_binding_problem()
+    if unbound:
+        return [f"{state_id}: {unbound}"]
     path = _seal_path(store, state_id)
     if not path.exists():
         return [f"{state_id}: no verification seal on copy {store.copy_id} (run verify)"]

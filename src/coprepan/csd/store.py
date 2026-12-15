@@ -39,6 +39,7 @@ from .identity import canonical, line_sha256, registry_head_problems, sha256_byt
 
 FORMAT = "crosscorpus-scientific-dataset/v1"
 IMPLEMENTATION = "coprepan-csd/0.2"
+COPY_BINDING = "COPY_ID.binding.json"      # the physical identity of the file that holds COPY_ID (copy state, never payload)
 CATALOGUE_FORM = "json-header+parquet-parts/1"
 
 
@@ -93,6 +94,8 @@ class Store:
         copy_id = self.copy_state / "COPY_ID"
         if not copy_id.exists() and create and copy_state is None:
             copy_id.write_text(f"copy-{uuid.uuid4().hex}\n", encoding="utf-8")
+            self.copy_id = copy_id.read_text(encoding="utf-8").strip()
+            self._write_copy_binding()
         self.copy_id = copy_id.read_text(encoding="utf-8").strip() if copy_id.exists() else None
         self._withdrawn: dict[str, dict[str, Any]] | None = None
         self._segments: dict[str, dict[str, Any]] | None = None
@@ -115,7 +118,61 @@ class Store:
             with open(path, "x", encoding="utf-8") as handle:
                 handle.write(value + "\n")
             self.copy_id = value
+            self._write_copy_binding()
         return self.copy_id
+
+    # --- the physical binding of COPY_ID (section 9.2: evidence is valid for one physical copy) ----------------------------------
+    def _copy_identity(self) -> dict[str, Any]:
+        path = self.copy_state / "COPY_ID"
+        st = os.stat(path)
+        return {"dev": int(st.st_dev), "ino": int(st.st_ino), "path": str(path.resolve())}
+
+    def _write_copy_binding(self) -> None:
+        tmp = self.copy_state / f"{COPY_BINDING}.tmp"
+        tmp.write_text(json.dumps({"copy_id": self.copy_id, **self._copy_identity(), "bound_utc": utc_now()}, sort_keys=True),
+                       encoding="utf-8")
+        os.replace(tmp, self.copy_state / COPY_BINDING)
+
+    def copy_binding_problem(self) -> str | None:
+        """``None`` when ``COPY_ID`` is the id of THIS physical copy. ``COPY_ID.binding.json`` records the identity of the file
+        that holds the id (volume and file index; the resolved path where a file system gives no index). A byte copy of the
+        store -- a backup, a restore, a duplicated directory -- carries the id and its evidence but not the file identity, so it
+        is found here; a move on the same volume keeps the identity and stays the same copy."""
+        if self.copy_id is None:
+            return "this copy has no COPY_ID"
+        path = self.copy_state / COPY_BINDING
+        if not path.exists():
+            return f"COPY_ID {self.copy_id} is not bound to a physical copy (written before the binding existed): run verify"
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        now = self._copy_identity()
+        if rec.get("copy_id") != self.copy_id:
+            return f"COPY_ID {self.copy_id} does not match its binding ({rec.get('copy_id')})"
+        same = ((rec.get("dev"), rec.get("ino")) == (now["dev"], now["ino"]) if rec.get("ino") and now["ino"]
+                else rec.get("path") == now["path"])
+        if not same:
+            return (f"COPY_ID {self.copy_id} was carried over from another physical copy (a backup, a restore or a duplicate):"
+                    " this copy is not verified; verify gives it its own id")
+        return None
+
+    def bind_copy(self) -> dict[str, Any]:
+        """The copy-state step that runs before any verification: a copy without an id gets one; an unbound id is bound to this
+        physical copy; an id carried over from another copy is set aside (``COPY_ID.inherited-<id>``) and replaced by a new one,
+        so that the other copy's evidence and seals never count here. Nothing is deleted."""
+        if self.copy_id is None:
+            self.ensure_copy_id()
+            return {"action": "assigned", "copy": self.copy_id}
+        problem = self.copy_binding_problem()
+        if problem is None:
+            return {"action": "unchanged", "copy": self.copy_id}
+        if not (self.copy_state / COPY_BINDING).exists():
+            self._write_copy_binding()
+            return {"action": "bound", "copy": self.copy_id}
+        old = self.copy_id
+        os.replace(self.copy_state / "COPY_ID", self.copy_state / f"COPY_ID.inherited-{old}")
+        os.replace(self.copy_state / COPY_BINDING, self.copy_state / f"{COPY_BINDING}.inherited-{old}")
+        self.copy_id = None
+        self.ensure_copy_id()
+        return {"action": "replaced_inherited", "from": old, "copy": self.copy_id}
 
     @property
     def evidence_path(self) -> Path:

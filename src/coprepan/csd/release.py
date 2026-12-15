@@ -149,6 +149,9 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     if len(set(documents)) != len(documents):
         raise FreezeRefused("a document is listed twice")
     groups = {t: list(v) for t, v in (groups or {}).items()}
+    for t, keys in groups.items():                                                 # revision 4 candidate, R4.2: unique
+        if len(set(keys)) != len(keys):
+            raise FreezeRefused(f"{t}: a group key is listed twice")
     members = set(documents)
     withdrawn = sorted(members & set(store.withdrawn()))
     if withdrawn:                                                                   # section 6.3
@@ -406,6 +409,10 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         order = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]
         if membership_sha256(order) != man.get("membership_sha256"):
             problems.append(f"{state_id}: DOCUMENTS.parquet does not give membership_sha256")
+        if "GROUPS.parquet" in entries:         # revision 4 candidate, R4.2: (table, key) unique
+            g = pq.read_table(d / "GROUPS.parquet").to_pylist()
+            if len({(r["table"], r["group_key"]) for r in g}) != len(g):
+                problems.append(f"{state_id}: GROUPS.parquet lists a (table, group_key) twice")
     problems += [f"{state_id}: {p}" for p in store.check_head(man["registry_head"])]
     return problems
 

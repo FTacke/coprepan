@@ -130,7 +130,7 @@ Nothing protected is removed by any code on this branch. A deletion always needs
 | P1 ownership before cleanup | met by construction | unchanged; the stale writer lock is never broken by code (1 case found in testing, own process) |
 | P2 compact packs | open | open; not a CSD subject; no further compaction of native JSON artefacts in this run |
 | P3 identities | met | met; the work index stores identities, never new ones |
-| P4 evidence per copy | done in the CSD | done; plus a **seal** per (state, copy) |
+| P4 evidence per copy | done in the CSD | done; plus a **seal** per (state, copy); plus a **physical binding** of `COPY_ID` (5.2) |
 | P5 one read | gap in `verify` | **closed in `verify`**: one read per object serves fixity and content (objects up to 1 GiB; larger ones are read twice and counted). Open: the archive package hashes copies again on registration |
 
 ### 5.1 The reader gate
@@ -139,12 +139,30 @@ Phase II showed that the reader opened 3 kinds of object or catalogue damage tha
 
 - A successful `verify` with content checks writes a **seal** `<copy-state>/seals/<state>.json`: outcome, manifest digest,
   size and mtime of every bound object, header digest and stat of every catalogue, time.
-- `views.connect(..., verification="require")` (the default) checks the seal: present, not older than 7 days (PROPOSAL),
+- `views.connect(..., verification="require")` (the default) checks that `COPY_ID` belongs to this physical copy (5.2) and
+  the seal: present, not older than 7 days (PROPOSAL),
   same manifest, every object and catalogue unchanged in size and mtime. It does not hash: a query never re-verifies.
 - A failed `verify` withdraws the seal (renamed `.withdrawn-N.json`) and appends `seal_withdrawn` to the evidence.
 - `verification="unverified"` is the explicit opt-in for development. The view `csd_access` records which mode opened it.
 - **Consequence for consumers:** Studies and every script reading a working state must either verify first or pass
   `verification="unverified"`.
+
+### 5.2 Validity per physical copy: backup, restore, duplicate
+
+Phase II left one rule to people: "whoever copies a store gives the copy a new id". A byte copy (backup, restore, duplicated
+directory, mtimes kept) carried `COPY_ID`, `EVIDENCE.jsonl` and the seals, and the gated reader opened the copy as `VERIFIED`
+although nothing had been verified on it (measured on the real final state, before the fix).
+
+Now `COPY_ID.binding.json` records the identity of the file that holds the id: volume serial and file index, or the resolved
+path where a file system gives no index.
+- A byte copy has a new file index. The reader refuses it ("carried over from another physical copy").
+- `verify` on the copy first sets the inherited id aside (`COPY_ID.inherited-<id>`, nothing deleted), gives the copy its own
+  id, then re-hashes every object. Fixity evidence of the original never counts. Content evidence, a statement about bytes
+  named by their hash, stands where fixity has just been shown on this copy.
+- A move on the same volume keeps the file index and stays the same copy.
+- A store from before the binding is refused until one `verify` binds it. A copy made **before** that first binding cannot be
+  told from the original; bind every store once before it is copied.
+- Archive packages never carry the binding or the seals (`data/` is checked for them).
 
 ## 6. Withdrawal and references (revision 4 candidate)
 

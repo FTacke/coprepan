@@ -1,0 +1,189 @@
+{
+ "policy": {
+  "min_staging_segments": 64,
+  "min_staging_bytes": 536870912,
+  "max_staging_age_hours": 168,
+  "max_partial_rows": 50000
+ },
+ "policy_status": "PROPOSAL",
+ "state": "inc-42996",
+ "pairs": [
+  {
+   "table": "decisions",
+   "layer": "decision",
+   "staging_segments": 0,
+   "staging_bytes": 0,
+   "oldest_utc": null,
+   "oldest_age_hours": 0.0,
+   "partial_rows": 75,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "core",
+   "staging_segments": 8,
+   "staging_bytes": 1345885,
+   "oldest_utc": "2026-12-15T09:11:22.997818Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "document",
+   "staging_segments": 8,
+   "staging_bytes": 2184943,
+   "oldest_utc": "2026-12-15T09:11:17.181026Z",
+   "oldest_age_hours": 0.34,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "extraction",
+   "staging_segments": 8,
+   "staging_bytes": 7998448,
+   "oldest_utc": "2026-12-15T09:11:29.556679Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "metadata",
+   "staging_segments": 8,
+   "staging_bytes": 4527159,
+   "oldest_utc": "2026-12-15T09:11:38.401025Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "nlp",
+   "staging_segments": 8,
+   "staging_bytes": 4001568,
+   "oldest_utc": "2026-12-15T09:11:43.493482Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "provenance",
+   "staging_segments": 8,
+   "staging_bytes": 11293849,
+   "oldest_utc": "2026-12-15T09:11:49.710119Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "documents",
+   "layer": "publication_date",
+   "staging_segments": 8,
+   "staging_bytes": 2548743,
+   "oldest_utc": "2026-12-15T09:11:58.398300Z",
+   "oldest_age_hours": 0.33,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "exclusions",
+   "layer": "exclusion",
+   "staging_segments": 0,
+   "staging_bytes": 0,
+   "oldest_utc": null,
+   "oldest_age_hours": 0.0,
+   "partial_rows": 74,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "relations",
+   "layer": "reuse",
+   "staging_segments": 7,
+   "staging_bytes": 231174,
+   "oldest_utc": "2026-12-15T09:12:10.353915Z",
+   "oldest_age_hours": 0.32,
+   "partial_rows": 1397,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "sentences",
+   "layer": "sentence",
+   "staging_segments": 8,
+   "staging_bytes": 11330837,
+   "oldest_utc": "2026-12-15T09:12:05.016097Z",
+   "oldest_age_hours": 0.32,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "tokens",
+   "layer": "ner",
+   "staging_segments": 12,
+   "staging_bytes": 27695689,
+   "oldest_utc": "2026-12-15T08:10:52.276138Z",
+   "oldest_age_hours": 1.34,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "tokens",
+   "layer": "token",
+   "staging_segments": 12,
+   "staging_bytes": 223111997,
+   "oldest_utc": "2026-12-15T08:10:52.028897Z",
+   "oldest_age_hours": 1.34,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "units",
+   "layer": "block",
+   "staging_segments": 9,
+   "staging_bytes": 51192617,
+   "oldest_utc": "2026-12-15T08:50:42.979537Z",
+   "oldest_age_hours": 0.68,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "units",
+   "layer": "unit",
+   "staging_segments": 9,
+   "staging_bytes": 13157214,
+   "oldest_utc": "2026-12-15T08:50:37.635058Z",
+   "oldest_age_hours": 0.68,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  },
+  {
+   "table": "units",
+   "layer": "unit_text",
+   "staging_segments": 8,
+   "staging_bytes": 94642442,
+   "oldest_utc": "2026-12-15T09:12:00.768286Z",
+   "oldest_age_hours": 0.32,
+   "partial_rows": 0,
+   "due": false,
+   "because": []
+  }
+ ],
+ "due_pairs": 0
+}

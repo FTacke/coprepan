@@ -235,7 +235,7 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
     if evidence_root.resolve().is_relative_to(out.resolve()):
         raise StoreError("the verifier's copy state must lie outside the bag")
     problems = []
-    for name in ("COPY_ID", "EVIDENCE.jsonl"):
+    for name in ("COPY_ID", "EVIDENCE.jsonl", "COPY_ID.binding.json", "seals"):
         if (out / "data" / name).exists():
             problems.append(f"data/{name}: copy state in the payload (section 10)")
     for name in ("manifest-sha256.txt", "tagmanifest-sha256.txt"):

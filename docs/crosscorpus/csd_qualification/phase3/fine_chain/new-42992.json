@@ -1,0 +1,128 @@
+{
+ "added": 1,
+ "adopted": false,
+ "bind_deleted": 1,
+ "bind_inserted": 14,
+ "built_utc": "2026-12-15T10:31:49.964448Z",
+ "catalogues_synced": 14,
+ "cursor": {
+  "checks": 8,
+  "from": 121927701,
+  "lines": 42992,
+  "offset": 121930302,
+  "tail_sha256": "ecd14380c7b33ba597023b57e3d3b8dbf37cb713bcae6ef0de1c1187a8ec4066"
+ },
+ "deferred_documents": 0,
+ "documents": 29631,
+ "fetches_redecided": 0,
+ "groups_restated": {
+  "decisions": 1,
+  "exclusions": 1,
+  "outlets": 0
+ },
+ "holds_changed": false,
+ "index_bytes": {
+  "after": 653615104,
+  "before": 653631488
+ },
+ "io": {
+  "ledger_bytes_read": 2392638
+ },
+ "io_by_step": {
+  "close": {
+   "read": 1886985,
+   "written": 538658
+  },
+  "commit": {
+   "read": 5574656,
+   "written": 7256792
+  },
+  "corpus_tables": {
+   "read": 2273990,
+   "written": 0
+  },
+  "documents": {
+   "read": 16465858,
+   "written": 260
+  },
+  "freeze": {
+   "read": 1614203255,
+   "written": 772296
+  },
+  "ledger": {
+   "read": 5024065,
+   "written": 95
+  },
+  "relations": {
+   "read": 309313536,
+   "written": 7711776
+  },
+  "rows_and_holds": {
+   "read": 263647,
+   "written": 4152
+  },
+  "select": {
+   "read": 47962161,
+   "written": 0
+  }
+ },
+ "legacy": {},
+ "manifest_sha256": "abb1fe280b326755f3483acf968c0fb6421ddf41b0a8bada0cb009bcbf8a89b9",
+ "new_documents_read": 1,
+ "new_rows": 1,
+ "prefix_check": {
+  "blocks_checked": [
+   7,
+   115
+  ],
+  "bytes_read": 2390037,
+  "full": false,
+  "offset": 121927701
+ },
+ "previous": "fine2-42991",
+ "process": {
+  "peak_private_bytes": 1871462400,
+  "peak_working_set_bytes": 1097277440,
+  "read_bytes": 2003515527,
+  "write_bytes": 16284029
+ },
+ "receipt": {
+  "bytes_written": 314940,
+  "documents": 1,
+  "finished_utc": "2026-12-15T10:31:40.504224Z",
+  "groups": 2,
+  "intake": "press-fine2-42992",
+  "parts_new": 14,
+  "parts_reused": 1,
+  "provenance": {
+   "ledger": "ledger_cut_42992.jsonl",
+   "ledger_lines": 42992,
+   "previous": "fine2-42991",
+   "work_index_intake": 8
+  },
+  "rows_new": 1832,
+  "rows_reused": 207,
+  "seconds": 1.889,
+  "segments_written": 14,
+  "staging": true,
+  "started_utc": "2026-12-15T10:31:38.615522Z"
+ },
+ "relation_subjects_restated": 1,
+ "relation_subjects_with_rows": 0,
+ "removed": 0,
+ "seconds": 11.554,
+ "state": "fine2-42992",
+ "superseded_in_intake": 0,
+ "timings": {
+  "close": 0.384,
+  "commit": 0.653,
+  "corpus_tables": 0.07,
+  "documents": 0.343,
+  "freeze": 8.77,
+  "ledger": 0.009,
+  "relations": 0.021,
+  "rows_and_holds": 0.002,
+  "select": 0.05
+ },
+ "works_redecided": 0
+}

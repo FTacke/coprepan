@@ -1,0 +1,90 @@
+{
+ "added": 1413,
+ "adopted": false,
+ "bind_deleted": 20,
+ "bind_inserted": 18457,
+ "built_utc": "2026-12-15T09:28:31.942405Z",
+ "catalogues_synced": 16,
+ "cursor": {
+  "checks": 3,
+  "from": 113221054,
+  "lines": 42000,
+  "offset": 119079462,
+  "tail_sha256": "afe1876d4615e81654ea4ba430b088140ae5e4bdacd9e1a7dd3ed4d240d47a45"
+ },
+ "deferred_documents": 0,
+ "documents": 28944,
+ "fetches_redecided": 0,
+ "groups_restated": {
+  "decisions": 6,
+  "exclusions": 6,
+  "outlets": 0
+ },
+ "holds_changed": false,
+ "index_bytes": {
+  "after": 639180800,
+  "before": 607272960
+ },
+ "io": {
+  "ledger_bytes_read": 8978982
+ },
+ "legacy": {},
+ "manifest_sha256": "93ded2b521a0245ba8f119d73c3bbec426731a59706e00bbb3fdb8a2895d520a",
+ "new_documents_read": 1413,
+ "new_rows": 2000,
+ "prefix_check": {
+  "blocks_checked": [
+   2,
+   106
+  ],
+  "bytes_read": 3120574,
+  "full": false,
+  "offset": 113221054
+ },
+ "previous": "inc-40000",
+ "process": {
+  "peak_private_bytes": 2087968768,
+  "peak_working_set_bytes": 1243938816,
+  "read_bytes": 3690496737,
+  "write_bytes": 499699101
+ },
+ "receipt": {
+  "bytes_written": 24944757,
+  "documents": 1413,
+  "finished_utc": "2026-12-15T09:28:20.236663Z",
+  "groups": 12,
+  "intake": "press-inc-42000",
+  "parts_new": 18457,
+  "parts_reused": 43,
+  "provenance": {
+   "ledger": "ledger_cut_42000.jsonl",
+   "ledger_lines": 42000,
+   "previous": "inc-40000",
+   "work_index_intake": 4
+  },
+  "rows_new": 2668185,
+  "rows_reused": 104,
+  "seconds": 146.514,
+  "segments_written": 16,
+  "staging": true,
+  "started_utc": "2026-12-15T09:25:53.721147Z"
+ },
+ "relation_subjects_restated": 1525,
+ "relation_subjects_with_rows": 119,
+ "removed": 0,
+ "seconds": 160.981,
+ "state": "inc-42000",
+ "superseded_in_intake": 0,
+ "timings": {
+  "close": 3.25,
+  "commit": 2.091,
+  "corpus_tables": 0.24,
+  "documents": 142.166,
+  "freeze": 9.129,
+  "ledger": 0.048,
+  "relations": 0.19,
+  "rows_and_holds": 0.332,
+  "select": 2.299
+ },
+ "works_redecided": 0
+}

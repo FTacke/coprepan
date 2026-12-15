@@ -1,0 +1,1 @@
+{"a": "r-720", "b": "r-720", "documents": [528, 528], "order_equal": true, "clusters_equal": true, "binding": [6936, 6936], "binding_equal": true, "keys_only_one_side": 0, "values_differ": 0, "differences_by_table": {}, "examples": [], "groups_equal": true, "groups": {"decisions": [3, 3], "exclusions": [2, 2], "outlets": [58, 58]}, "parts_equal_as_set": true, "EQUAL": true}
