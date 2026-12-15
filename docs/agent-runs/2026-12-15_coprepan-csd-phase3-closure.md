@@ -1,9 +1,9 @@
 # 2026-12-15 — CO.PRE.PAN CSD phase III closure: scalability and operational readiness (session `COPREPAN_Dataset_Korrespondenz`)
 
 ```text
-Status:              PARTIAL — the technical scope is PASS (§3–§8, §11–§13); BLOCKED (external) for the approved storage
-                     location of full-1 (§9) and for the joint adoption of 3.3 (§10); nothing activated; no technical
-                     work remains
+Status:              PARTIAL — the technical scope is PASS (§3–§8, §11–§13); 3.3 adopted jointly (§10, addendum §7.1);
+                     BLOCKED (external) only for the approved storage location of full-1 (§9); nothing activated; no
+                     technical work remains
 run_started_at:      2026-12-15T11:48:28+01:00 (arrival of the closure brief)
 run_ended_at:        2026-12-15T12:45:02+01:00 (last clock reading before the report was finished; commit and publication
                      came after it)
@@ -37,7 +37,7 @@ on this machine. They are not gate validations under `docs/STATUS.md`.
 | §7 | R4.8 taken over; controlled copy and restore; 7-day rule | **PASS**: the same-path restore gap is not worsened | §5 |
 | §8 | P5: no second hash in the archive; preservation copies verified independently | **PASS** | §5.3 |
 | §9 | `full-1` durable for Studies | **digest confirmed, protected, verified copy: PASS; approved location: BLOCKED (Session D)** | §6 |
-| §10 | 3.3 adoption with CO.RA.PAN; CPD-0061 in four parts; R4.x to adoption readiness; reader compatibility | **local: PASS; joint adoption: BLOCKED (CO.RA.PAN's operator record)**; rev 4 adoption-ready, not adopted | §7 |
+| §10 | 3.3 adoption with CO.RA.PAN; CPD-0061 in four parts; R4.x to adoption readiness; reader compatibility | **PASS: adopted jointly, not activated** (CPD-0061 + CO.RA.PAN D209; addendum in §7.1); rev 4 adoption-ready, not adopted | §7 |
 | §11 | 15-minute operation prepared, not activated | **PASS (prepared)**: activation guide with D1–D7 | §4.3 |
 | §12 | press verbal-complex interface note | **PASS**: note written; no implementation | §7.4 |
 | §13 | native layers: S8 visible; protected artefacts kept | **PASS**: nothing removed | §8 |
@@ -319,7 +319,17 @@ CPD-0061 now separates four parts, in CO.RA.PAN's wording:
 - (c) validation debt: open, listed;
 - (d) productive activation: **not decided**.
 
-**BLOCKED (external)** on (b). The legal reach of withdrawal was not decided.
+The legal reach of withdrawal was not decided.
+
+**Addendum (after the first publication of this report):** CO.RA.PAN's operator authorised the joint adoption in its own
+closure brief. CO.RA.PAN pushed D209 (`ADOPTED_JOINTLY_NOT_ACTIVATED`, commit `987a87b75`, read here through git only),
+citing CPD-0061. CO.PRE.PAN then made three changes:
+- the pin status `DRAFT` → `ADOPTED`, with a `joint_adoption` entry naming both records;
+- CPD-0061 part (b) set to **ADOPTED**, with an amendment section;
+- STATUS and the indices updated.
+
+The bundle bytes and digest are unchanged; the joint status file lives at the canonical home, outside the bundle. (d) stays
+**not activated**, and (c) stays open on both sides. §10 item 2 below now reads as revision 4 only.
 
 ### 7.2 Revision 4
 
@@ -380,8 +390,8 @@ test is `test_a_revision_3_reader_never_passes_a_later_revision`.
 
 1. **External blocker:** an approved storage location for CSD stores and `full-1`, and a backup on another medium. Session D
    owns that decision (D2, D7).
-2. **External blocker:** CO.RA.PAN's operator record for the joint adoption of 3.3. After that comes the joint decision on
-   revision 4 (R4.1–R4.9; R4.3 deferred).
+2. **Joint decision:** revision 4 (R4.1–R4.9; R4.3 deferred). The 3.3 adoption is done (§7.1 addendum). CO.RA.PAN is
+   drafting the revision-4 candidate vectors as data (`CSD_REV4_CANDIDATE_VECTORS.json` at its home) for review.
 3. **Operator decisions:** D1 (activation), D4 (compaction thresholds), D5 (N), D6 (seal age), and removing lifecycle
    candidates.
 4. **Scientific decisions:** S8 (native layer retention); the press verbal-complex rule; the legal reach of withdrawal.
