@@ -203,6 +203,63 @@ def test_staging_compaction_and_retirement(tmp_path):
     assert out["segments_written"] == 0 and len(out["unchanged_inputs"]) == 1 and out["retirement_candidates"] == []
 
 
+def to_embedded_form(store: Store) -> int:
+    """Rewrite every catalogue of a store into the section 5 form: a header with embedded ``parts`` (binds as objects),
+    no ``parts_table``, no ``binds_common``, no informative fields, and no sidecar left beside it."""
+    n = 0
+    for sha in list(store.segments()):
+        parts = store.catalogue_parts(sha)
+        header = {k: v for k, v in store.segments()[sha].items()
+                  if k not in ("parts_table", "binds_common", "parts_count", "row_groups")}
+        header["parts"] = [{k: p[k] for k in ("part_id", "document_id", "rows", "row_start", "anchor", "binds", "cluster",
+                                               "content_digest")} for p in parts]
+        head = store.root / "segments" / f"{sha}.json"
+        side = store.root / "segments" / f"{sha}.parts.parquet"
+        os.chmod(head, 0o644)
+        head.write_text(json.dumps(header, ensure_ascii=False), encoding="utf-8")
+        os.chmod(side, 0o644)
+        side.unlink()
+        n += 1
+    store.refresh()
+    return n
+
+
+def test_a_reader_accepts_both_catalogue_forms_including_for_relocation(tmp_path):
+    # contract 3.3 section 6.2: a reader MUST accept both catalogue forms, including for retired-segment relocation (6.1)
+    docs = [doc(i, country=c, month=m) for i, (c, m) in enumerate([("ar", "2026-12"), ("mx", "2026-12"), ("ar", "2026-11")] * 2)]
+    store, spec, intake, receipt, frozen = build(tmp_path / "s", docs, staging=True)
+    before = read_tokens(store, "s1")
+    staging = compaction.candidates(store, "tokens", "text")
+    compaction.compact(store, "tokens", "text")
+    header_form = {sha: store.catalogue_parts(sha) for sha in store.segments()}
+    locations = store.location_index()
+    assert to_embedded_form(store) == len(header_form)
+    embedded = Store(store.root)
+    assert not list((embedded.root / "segments").glob("*.parts.parquet"))
+    assert {sha: embedded.catalogue_parts(sha) for sha in embedded.segments()} == header_form   # same content, other form
+    assert embedded.location_index() == locations
+    embedded.retire(staging, decision="TEST-RETIRE-EMBEDDED", actor="test")
+    assert read_tokens(embedded, "s1") == before == expected_tokens(docs)      # parts relocated through embedded catalogues
+    assert verify.verify_state(embedded, "s1")["ok"]
+    with pytest.raises(StoreError):                          # relocation still refuses to retire a part's only location
+        embedded.retire([s for s in embedded.segments() if s not in staging and embedded.available(s)][:1],
+                        decision="TEST-RETIRE-EMBEDDED-2", actor="test")
+
+
+def test_location_lookups_check_the_parts_table_hash(tmp_path):
+    # contract 3.3 section 6.2: parts_table.sha256 is checked before any use of the table, location lookups included
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    seg = next(s for s, h in store.segments().items() if h["layer"] == "text")
+    assert store.segments()[seg]["parts_table"]["file"] == f"{seg}.parts.parquet"
+    path = store.root / "segments" / f"{seg}.parts.parquet"
+    os.chmod(path, 0o644)
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    path.write_bytes(bytes(data))
+    with pytest.raises(StoreError, match="does not match"):
+        Store(store.root).location_index()
+
+
 def test_fail_closed_validation(tmp_path):
     spec = S.load(SPEC)
     store = Store(tmp_path / "s", create=True)

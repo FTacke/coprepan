@@ -52,8 +52,11 @@ def compact(store: Store, table: str, layer: str, *, inputs: Iterable[str] | Non
     # group the parts by (columns, cluster); a part held by several inputs is taken once
     groups: dict[tuple[tuple[str, ...], str], list[tuple[str, dict[str, Any]]]] = {}
     seen: set[str] = set()
+    counts: dict[str, int] = {}       # parts per input, counted from the catalogue (parts_count is informative, section 6.2)
     for s in inputs:
-        for p in store.catalogue_parts(s):
+        catalogue = store.catalogue_parts(s)
+        counts[s] = len(catalogue)
+        for p in catalogue:
             if p["part_id"] in seen:
                 continue
             seen.add(p["part_id"])
@@ -64,7 +67,7 @@ def compact(store: Store, table: str, layer: str, *, inputs: Iterable[str] | Non
         sources = {s for s, _p in members}
         if len(sources) == 1:
             only = next(iter(sources))
-            if store.segments()[only]["parts_count"] == len(members):
+            if counts[only] == len(members):
                 unchanged.append(only)
                 continue
         slices = []

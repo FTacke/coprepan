@@ -52,7 +52,7 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 
 | Scope | Rating | Basis |
 |---|---|---|
-| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `b84685d25`), vectors 30/30; every 3.3 rule implemented. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
+| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `d0cdde412`, with the §6.2 catalogue-form clarification; §3.1), vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
 | Native integration, full stock | **PASS** | producer adapter on the write-once layer objects and registers; full build of 29,633 members (§4) |
 | Equivalence with the analysis export | **PASS** | byte-equal for all 3,895 bundle documents (§4) |
 | Incremental scenarios (items 5–13) | **PARTIAL** | chain end state equal to the full build. Late documents, revisions, compaction and retirement pass. Withdrawal gap for rows of other documents (open point §14.6). A correction in a later intake and an `undated` member do not occur in the pinned data (synthetic tests only) (§5) |
@@ -67,9 +67,12 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 ## 3. Contract state and conformance
 
 - **Vendored:**
-  - draft text 3.3 at CO.RA.PAN `b84685d25`, including its §4.2 json-text correction;
-  - `CONTRACT.md` blob `55bb3c7c`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
-  - bundle digest `af7b52a94e7b733aac2518a65540e0ce995f9f7de60eec1696aa1414f699a02c`;
+  - draft text 3.3 at CO.RA.PAN `d0cdde412`, including its §4.2 json-text correction and its §6.2 catalogue-form
+    clarification (§3.1);
+  - `CONTRACT.md` blob `09929a56`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
+  - bundle digest `776c543834735d7ec1088e033fbb99c5f5723b174ca3631fa12836d41abcf120`. The qualification of §4–§8 ran
+    under the earlier 3.3 pin `b84685d25` (bundle `af7b52a9…a02c`). The two texts differ only in §6.2, and no data,
+    identity or written form changed;
   - pinned in `config/crosscorpus/contract_pins.json` with every earlier revision under `previous_revisions`.
 - **Status:** `IMPLEMENTED_NOT_ADOPTED` (`src/coprepan/csd/__init__.py`).
 - **Path through the revisions** in this run: 2 → 3 → 3.1 → 3.2 → 3.2 (SUBSET kind) → 3.3, each vendored verbatim and each
@@ -85,6 +88,38 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 - **Rev-4 proposal** (input recorded by CO.RA.PAN, not adopted): `corpus_scoped` tables with `GROUPS.parquet`;
   `on_withdrawal` per table; `table_changes` in `csd-delta-source/v1`. Text and vectors in
   `docs/crosscorpus/CSD_REV4_PROPOSAL_*`.
+
+### 3.1 §6.2 re-vendoring (2026-12-15)
+
+- **Trigger.** CO.RA.PAN named our catalogue form in 3.3 §6.2 and asked us to check the field names against `store.py`.
+  - They matched.
+  - Two rules were missing from the text: the `binds_common` hoisting rule, and that `row_groups` may be null.
+  - CO.RA.PAN took both into `d0cdde412`, together with "follow `parts_table.file`, check `parts_table.sha256` before any
+    use, location lookups included" and "a reader MUST accept both forms, including for relocation (§6.1)".
+- **Deviations found on our side, and reported to CO.RA.PAN before the fix:**
+  1. Our reader did not accept the §5 embedded-parts form.
+  2. `location_index` read the parts table without checking its hash.
+  3. The reader built the table's path itself instead of following `parts_table.file`.
+  4. Compaction required the informative `parts_count`.
+- **Fix:**
+  - `Store._catalogue_rows` reads both forms, follows `file` and checks the hash on every read (no cache). Both
+    `catalogue_parts` and `location_index` go through it.
+  - Compaction counts parts from the catalogue.
+  - The writer is unchanged.
+- **Tests:**
+  - `test_a_reader_accepts_both_catalogue_forms_including_for_relocation`: every catalogue is rewritten to the embedded
+    form and its sidecar removed. Content and locations are equal to the header form; retirement relocates, the tokens
+    read equal and `verify_state` passes; a sole location is still refused.
+  - `test_location_lookups_check_the_parts_table_hash`.
+- **Measured on the session stores with the new reader** (location index, all sidecars hashed):
+
+  | Store | Segments | Part ids | Location index |
+  |---|---:|---:|---:|
+  | `full` | 792 | 416,655 | 8.59 s |
+  | `replay` | 138 | 386,974 | 1.84 s |
+  | `lc_replay` | 960 | 386,974 | 2.64 s |
+
+  There is no timing from before the change, so no comparison is claimed.
 
 ## 4. Native integration and full stock (measured)
 
@@ -251,6 +286,8 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
     its `main`.
   - Their closing statement: no contract change from the last round; 3.3 stays the vendored, unadopted text on both sides
     until the operators decide.
+  - Afterwards, the §6.2 clarification (§3.1). CO.RA.PAN recorded that we did not conform until our fix, and will update
+    the record once told that it has landed.
 - **Studies:** described in §8. Their two text points (epoch file names, SEGMENTS deduplication) went into 3.3.
 
 ## 12. Files, checks and what was touched
@@ -270,7 +307,8 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
   - installed offline from a wheelhouse into an environment of their own (`scripts/csd_dev_env.py`);
   - the shared interpreter was not changed;
   - R 4.6.0 with duckdb 2.0.0 (already installed; not changed).
-- **Last test run:** `test_csd_store` + `test_csd_vectors` + `test_repository_contract`: 190 passed.
+- **Last test run** (after the §6.2 re-vendoring): `test_csd_store` + `test_csd_vectors` + `test_repository_contract`:
+  192 passed.
 - **Moved, deleted or overwritten:**
   - in the repository: nothing outside the files listed;
   - in the workspace: nothing; it was only read;

@@ -20,10 +20,10 @@ Section 6 lists what is still to come.
 
 | Question | Answer |
 |---|---|
-| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `b84685d25`, with the §4.2 json-text correction; bundle sha256 `af7b52a94e7b733aac2518a65540e0ce995f9f7de60eec1696aa1414f699a02c`). Vendored on 2026-12-15, replacing 3.2 (`e3dc2e8d8`). CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
+| Contract | `crosscorpus-scientific-dataset/v1`, **draft text revision 3.3, vector set 3** (CO.RA.PAN commit `d0cdde412`, with the §4.2 json-text correction and the §6.2 catalogue-form clarification; bundle sha256 `776c543834735d7ec1088e033fbb99c5f5723b174ca3631fa12836d41abcf120`). 3.3 was first vendored on 2026-12-15 at `b84685d25` (bundle `af7b52a9…a02c`), replacing 3.2 (`e3dc2e8d8`). It was re-vendored the same day at `d0cdde412`: only the §6.2 text changed, the data did not. CO.PRE.PAN status: `IMPLEMENTED_NOT_ADOPTED`. Manifests carry `contract_revision: 3`. |
 | States and 3.3 | The states named here were frozen before 3.3 was vendored. Their manifests lack `layers.<l>.admission_status` and `table`; read `status` and the tables' layer lists instead. Our `csd_layers` does this. |
 | Branch | `arch/crosscorpus-dataset`, latest pushed commit. |
-| Catalogue form | §6.2: `segments/<sha>.json` (header, hoisted binds) plus `segments/<sha>.parts.parquet`. |
+| Catalogue form | §6.2: `segments/<sha>.json` (header with `parts_table {file, sha256, rows}` and `binds_common`) plus `segments/<sha>.parts.parquet`. The field names are those of the 3.3 §6.2 clarification. |
 | Stores | Qualification stores in a session scratch area on this machine. They are **not durable** and not a shared location. The paths are in the message that announces this handover. Treat them as read-only; copy a state if you need it to persist. |
 
 ### 1.1 States you can read

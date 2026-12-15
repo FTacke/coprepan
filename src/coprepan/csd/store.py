@@ -8,6 +8,8 @@ Layout below the store root (the same paths as the CO.RA.PAN prototype, so one r
     segments/<sha256>.json                  catalogue header (section 6.2 form): segment-level fields, hoisted binds
     segments/<sha256>.parts.parquet         catalogue parts table: part_id, document_id, content_digest, rows, row_start, anchor,
                                             binds (the non-hoisted rest, canonical JSON), cluster
+                                            (this writer's form; the reader also accepts a header with embedded ``parts``,
+                                            section 5 -- contract 3.3 section 6.2: a reader accepts both forms)
     REGISTRY.jsonl                          append-only, hash-chained events of the open epoch; sealed epochs under
                                             registry/epoch-<k>.jsonl (section 6.4: SEAL closes epoch k, EPOCH_OPEN opens k+1)
     INTAKES.jsonl                           one receipt per intake
@@ -205,18 +207,31 @@ class Store:
                     self._segments[header["segment"]] = header
         return self._segments
 
-    def catalogue_parts(self, sha: str) -> list[dict[str, Any]]:
-        """The parts of one segment, binds restored (hoisted + rest)."""
+    def _catalogue_rows(self, sha: str, columns: list[str] | None = None) -> list[dict[str, Any]]:
+        """The raw catalogue rows of one segment, in either form of section 6.2 (3.3): a header with embedded ``parts``
+        (section 5; binds are objects), or a header with ``parts_table`` (``file`` beside the header, checked against its
+        ``sha256`` before any use, location lookups included; binds are canonical text of the non-hoisted rest)."""
+        header = self.segments()[sha]
+        if "parts" in header:
+            rows = [dict(p) for p in header["parts"]]
+            return [{k: r.get(k) for k in columns} for r in rows] if columns else rows
         import pyarrow.parquet as pq
 
-        header = self.segments()[sha]
-        path = self.root / "segments" / f"{sha}.parts.parquet"
-        if sha256_file(path) != header["parts_table"]["sha256"]:
+        table = header.get("parts_table")
+        if not isinstance(table, dict) or not table.get("file") or not table.get("sha256"):
+            raise StoreError(f"catalogue of {sha} has neither parts nor a parts_table")
+        path = self.root / "segments" / Path(table["file"]).name
+        if not path.is_file() or sha256_file(path) != table["sha256"]:      # on every read, never cached
             raise StoreError(f"catalogue parts table of {sha} does not match its header")
-        common = header.get("binds_common") or {}
+        return pq.read_table(path, columns=columns).to_pylist()
+
+    def catalogue_parts(self, sha: str) -> list[dict[str, Any]]:
+        """The parts of one segment, binds restored: ``binds_common`` merged with each part's own binds (both forms)."""
+        common = self.segments()[sha].get("binds_common") or {}
         out = []
-        for row in pq.read_table(path).to_pylist():
-            row["binds"] = {**common, **json.loads(row["binds"])}
+        for row in self._catalogue_rows(sha):
+            own = row.get("binds") or {}
+            row["binds"] = {**common, **(json.loads(own) if isinstance(own, str) else own)}
             out.append(row)
         return out
 
@@ -226,15 +241,11 @@ class Store:
     def location_index(self) -> dict[str, list[tuple[int, str, int, int]]]:
         """part_id -> [(seq, segment, row_start, rows)], every location (available or not), oldest first."""
         if self._locations is None:
-            import pyarrow.parquet as pq
-
             loc: dict[str, list[tuple[int, str, int, int]]] = {}
             for header in sorted(self.segments().values(), key=lambda h: h["seq"]):
-                t = pq.read_table(self.root / "segments" / f"{header['segment']}.parts.parquet",
-                                  columns=["part_id", "row_start", "rows"])
-                for pid, start, rows in zip(t.column("part_id").to_pylist(), t.column("row_start").to_pylist(),
-                                            t.column("rows").to_pylist()):
-                    loc.setdefault(pid, []).append((header["seq"], header["segment"], start, rows))
+                for r in self._catalogue_rows(header["segment"], columns=["part_id", "row_start", "rows"]):
+                    loc.setdefault(r["part_id"], []).append((header["seq"], header["segment"], int(r["row_start"]),
+                                                             int(r["rows"])))
             self._locations = loc
         return self._locations
 

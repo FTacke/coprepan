@@ -2,7 +2,7 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `b84685d25`, which includes the §4.2 json-text correction), vector set 3.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `d0cdde412`, which includes the §4.2 json-text correction and the §6.2 catalogue-form clarification; bundle sha256 `776c543834735d7ec1088e033fbb99c5f5723b174ca3631fa12836d41abcf120`), vector set 3.
   - **Revision 3.2 (packages):**
     - a package's `data/` is a full single-release store;
     - a package's materialised segments are named `DERIVED_SEGMENT`;
@@ -93,8 +93,17 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
   - **cluster-pure:** one-shot or large intakes;
   - **staging (`mixed`):** small intakes. Later, `compaction.compact` makes cluster-pure segments, and `Store.retire` moves the
     inputs aside under a recorded decision.
-- **Catalogue.** A JSON header plus a Parquet part table, with binds common to all parts hoisted into the header (§6.2). No
-  source memo is written.
+- **Catalogue.** The writer uses a JSON header plus a Parquet part table, with binds common to all parts hoisted into the header (§6.2). No
+  source memo is written. Since the 3.3 §6.2 clarification (CO.RA.PAN `d0cdde412`, 2026-12-15) the field names are the
+  contract's:
+  - the header has `parts_table {file, sha256, rows}` and `binds_common`;
+  - `parts_count` and `row_groups` are informative only; no reader uses them (compaction counts parts from the catalogue).
+
+  The reader accepts both forms, including for relocation after retirement:
+  - the §5 header with embedded `parts`;
+  - the header-plus-table form. It follows `parts_table.file` and checks `parts_table.sha256` on every read, location lookups included.
+
+  Tests: `test_a_reader_accepts_both_catalogue_forms_including_for_relocation` and `test_location_lookups_check_the_parts_table_hash`.
 - **Registers:**
   - `REGISTRY.jsonl`: hash-chained, in epochs;
   - `INTAKES.jsonl`: one receipt per intake;

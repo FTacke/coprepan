@@ -13,6 +13,9 @@ no part, and readers refuse working states unless they opt in. Agreed in princip
 - §4.2 (correction, 2026-12-15): a `json` column holds compact JSON text with the delivery's key order, not canonical text.
   Byte equivalence (§9.1) needs that order; identities are canonical. Readers compare `json` values parsed, never as text.
   Found by the Studies reader: the same part id holds `{"MID":65,"LOW":28}` in one store and `{"LOW":28,"MID":65}` in another.
+- §6.2 (clarification, 2026-12-15): the header-plus-Parquet catalogue form now names its fields (`parts_table`,
+  `binds_common`, per-part `binds`). Readers MUST accept both catalogue forms. Found by the Studies reader on a CO.RA.PAN
+  store with retired segments.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -262,7 +265,20 @@ memo came to about 77 % of the live segment bytes on CO.PRE.PAN's panel. Hence:
 
 - a catalogue MAY be stored as a JSON header (segment-level fields) plus a Parquet table of its parts. Bind values that are
   constant across a segment's parts are hoisted into the header. The content is the same as in §5; the form is not part of
-  the identities.
+  the identities. (3.3, field names as CO.PRE.PAN writes them.) The header has no `parts`. Instead it has:
+  - `parts_table`: `{file, sha256, rows}`, with `file` = `<sha256>.parts.parquet` beside the header, checked against
+    `sha256` before use;
+  - `binds_common`: the hoisted bind values. A key goes into `binds_common` only if EVERY part of the segment has it,
+    with an identical `canonical` value;
+  - optional, informative fields (`parts_count`, `row_groups`) MAY be present and MAY be `null`. A reader MUST NOT
+    require them.
+
+  The Parquet table has one row per part, in segment order: `part_id` (string), `document_id` (string),
+  `content_digest` (string), `rows` (int64), `row_start` (int64), `anchor` (string, nullable), `binds` (string),
+  `cluster` (string). Its `binds` is `canonical` (§3.1) of the part's binds minus the keys in `binds_common`, and `{}`
+  when none is left. So no key appears in both. A part's `binds` is `binds_common` merged with its row's `binds`. A reader
+  follows `parts_table.file` and MUST check `parts_table.sha256` before any use of the table, including location
+  lookups. A reader MUST accept both catalogue forms, including for retired-segment relocation (§6.1).
 - the source memo is OPTIONAL. It MAY be compacted (latest entry per key) or dropped. It is never needed for correctness, only
   for intake speed.
 
