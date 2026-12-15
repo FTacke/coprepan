@@ -338,6 +338,29 @@ The bundle bytes and digest are unchanged; the joint status file lives at the ca
 - **R4.9 (new):** canonical binding-file order.
 - **Not adopted:** there was no unilateral adoption.
 
+**Addendum 2: revision-4 vectors and the R4.2 reader gate (after the first publication).**
+
+CO.RA.PAN committed its candidate vector file at its canonical home (`52ee197cb`). Our review:
+- its copies of our eight R4.5 cases are verbatim (checked by script);
+- the named vectors still need data, and R4.2/R4.4 must sit in every read path before adoption (agreed by CO.RA.PAN).
+
+R4.10 (sealed epochs at `provenance/registry/epoch-<kkkk>.jsonl` in store and package; fail closed) is agreed in principle. No
+CO.PRE.PAN store has rotated, so the store path changes on adoption without migration.
+
+At CO.RA.PAN's request, CO.PRE.PAN drafted the R4.2 and R4.9 inputs as data in
+`docs/crosscorpus/csd_rev4_groups_vectors.json`:
+- nine GROUPS cases, two of them accept controls;
+- one binding-order case.
+
+Drafting them found the same gap in our own reader: it refused only a GROUPS digest mismatch and a duplicate key.
+- **The fix:** `release.groups_problems` now applies every R4.2 rule in `check_release`, and with it in the views, verify and
+  the package. `freeze` sorts group keys for every caller.
+- **Order rule from revision 4 only:** Studies' `full-1` (Phase II writer) has GROUPS in delivery order. Checked read-only,
+  it stays readable at revision 3.
+- **Measured:** the gate passes on `full-1`, `q4` and `q13`; the new check costs 0.01 s.
+- **Tests:** 248 passed.
+- **Commits:** branch `245127c` and `e111dee`.
+
 ### 7.3 Reader compatibility
 
 A state of revision 4 records `contract_revision: 4`, and a reader of 3.3 refuses an unknown revision on all three read paths
@@ -384,7 +407,7 @@ test is `test_a_revision_3_reader_never_passes_a_later_revision`.
   - changed: CPD-0061, `CSD_REVISION_4_PROPOSAL_2026-12-15.md`, `CSD_PRESS_CONTINUOUS_OPERATION_2026-12-15.md` (§9), and
     `docs/STATUS.md`.
 - **Test run (last):** `test_csd_store`, `test_csd_vectors`, `test_csd_work_index` and `test_repository_contract`: **238
-  passed** (28.6 s).
+  passed** (28.6 s) at the first publication; **248 passed** (34.8 s) after addendum 2 (§7.1).
 
 ## 10. What remains (no technical work)
 
