@@ -113,6 +113,24 @@ reader's **default** differs today: CO.PRE.PAN's development reader refuses by d
 activation on. CO.PRE.PAN's position: the contract need not fix the default before activation; at activation the default is
 refusal.
 
+## R4.8 Copy identity is a file identity
+
+Found by CO.PRE.PAN and confirmed by CO.RA.PAN on 2026-12-15 (both implementations had the gap; both fixed it the same way:
+CO.PRE.PAN `ac4233a`, CO.RA.PAN `4079989e0`). A byte copy of a store (backup, restore, duplicated directory, mtimes kept) carries
+`COPY_ID`, the evidence register and any seal. Size and mtime cannot tell it from the original, so evidence of one physical copy
+counted for another. Proposed text:
+
+> `COPY_ID` names one physical copy. The copy state binds it to the identity of the file that holds it: the file system's
+> volume and file identity, or the resolved path where the file system gives no file identity. Size and mtime are not a copy
+> identity. A copy whose `COPY_ID` file no longer has the bound identity is **inherited**: no evidence under that id counts on
+> it, and its read qualification is `UNVERIFIED`. The next verification on it sets the inherited id aside (it is kept, not
+> deleted), assigns a new `COPY_ID`, binds it, and re-establishes fixity for every object from the bytes. A move that keeps the
+> file identity keeps the copy. A copy without a binding is bound by its next verification; a store must be bound before it
+> is copied, since a copy taken earlier cannot be told from its original. The binding is copy state and never payload (§10).
+
+Measured: CO.PRE.PAN, first verification of a byte copy of a 29,633-member state: 134 objects, 467 MB re-hashed, 10.4 s from
+the OS cache. CO.RA.PAN, a 3,593-member shadow release: 1,111 objects, 1.79 GB, 21.2 s; next run 0.8 s.
+
 ## R4.6 Conformance vectors
 
 Proposed vectors for the canonical home's `VECTORS.json`:
@@ -126,6 +144,10 @@ Proposed vectors for the canonical home's `VECTORS.json`:
   - `group-bound-but-not-listed` (refuse; 3.3 freeze already does this);
 - for R4.4:
   - `relation-target-not-member` (refuse).
+- for R4.8 (supported by CO.RA.PAN):
+  - `evidence-from-byte-copy` (refuse: the reader treats a byte copy carrying the original's `COPY_ID` and evidence as
+    `UNVERIFIED`); CO.PRE.PAN `test_a_byte_copy_of_a_verified_store_is_not_verified`, CO.RA.PAN
+    `test_evidence_carried_by_a_byte_copy_is_not_evidence_of_the_copy`.
 
 CO.RA.PAN will run the eight reference cases and the R4.2/R4.4 refusals against its own verify and reader once it has the
 `GROUPS` and references checks as a development candidate (no date promised). Changes come as comments on this text, not as a

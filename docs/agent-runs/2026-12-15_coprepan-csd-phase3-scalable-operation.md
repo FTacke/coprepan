@@ -196,6 +196,8 @@ EQUAL including `relations` (2.1); unit tests compare against the pickle builder
 - **Revision 4:** `docs/crosscorpus/CSD_REVISION_4_PROPOSAL_2026-12-15.md`, vectors `csd_rev4_reference_vectors.json`. CO.RA.PAN's
   review (2026-12-15): R4.1, R4.2 (with uniqueness and row count, now implemented), R4.4, R4.5 (a)–(d) and reader compatibility
   accepted; R4.3 deferred by both; open point R4.5.1 open only for CO.PRE.PAN fetch/work ids; R4.7 read qualification added;
+  R4.8 copy identity as a file identity added after CO.RA.PAN confirmed the byte-copy gap in its own implementation and fixed
+  it the same way (`4079989e0`), with the vector `evidence-from-byte-copy`;
   CO.RA.PAN will run the vectors later (no date). **Nothing adopted on either side.**
 - Press extensions implemented as candidates outside the 3.3 spec digest: `GROUPS` uniqueness, declared references, reference
   findings in verify.
