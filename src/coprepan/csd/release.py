@@ -329,7 +329,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         "document_id": list(documents), "doc_order": list(range(len(documents))), "cluster": [cluster_of[d] for d in documents]},
         pa.schema([("document_id", s), ("doc_order", pa.int64()), ("cluster", s)]))
     if groups:
-        flat = [(t, g) for t, keys in sorted(groups.items()) for g in keys]
+        flat = [(t, g) for t, keys in sorted(groups.items()) for g in sorted(keys)]       # R4.2(b): (table, group_key) order
         # proposed extension (corpus_scoped tables): a fourth binding entry, checked like the others
         files["GROUPS"] = _write_parquet(target / "GROUPS.parquet", {"table": [t for t, _g in flat], "group_key": [g for _t, g in flat]},
                                                  pa.schema([("table", s), ("group_key", s)]))
@@ -488,12 +488,75 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         order = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]
         if membership_sha256(order) != man.get("membership_sha256"):
             problems.append(f"{state_id}: DOCUMENTS.parquet does not give membership_sha256")
-        if "GROUPS.parquet" in entries:         # revision 4 candidate, R4.2: (table, key) unique
-            g = pq.read_table(d / "GROUPS.parquet").to_pylist()
-            if len({(r["table"], r["group_key"]) for r in g}) != len(g):
-                problems.append(f"{state_id}: GROUPS.parquet lists a (table, group_key) twice")
+        has_groups = "GROUPS.parquet" in entries
+        rows = pq.read_table(d / "GROUPS.parquet").to_pylist() if has_groups else []
+        problems += [f"{state_id}: {p}" for p in groups_problems(
+            revision=revision, manifest_groups=man.get("groups") or {}, has_groups_entry=has_groups,
+            rows=[(r["table"], r["group_key"]) for r in rows], bound=_bound_group_keys(store, d, man))]
     problems += [f"{state_id}: {p}" for p in store.check_head(man["registry_head"])]
     return problems
+
+
+def groups_problems(*, revision: int, manifest_groups: Mapping[str, int], has_groups_entry: bool,
+                    rows: Sequence[tuple[str, str]], bound: Mapping[str, set[str]]) -> list[str]:
+    """Revision 4 candidate, R4.2 (and R4.1): the ``GROUPS`` entry of a state, after its digest and row count held.
+
+    ``rows`` are its ``(table, group_key)`` rows as stored, ``manifest_groups`` the manifest's ``groups`` (rows per table),
+    ``bound`` the group keys the binding binds per ``corpus_scoped`` table. Refused:
+    - a manifest that names groups without a ``GROUPS`` entry, or the reverse, or other row counts per table;
+    - a ``(table, group_key)`` listed twice;
+    - rows that are not in ``(table, group_key)`` code-point order, in a state of revision 4 or later (R4.2(b) is a rule of
+      revision 4; states of revision 3 written in delivery order stay readable);
+    - a bound group that ``GROUPS`` does not list.
+    The candidate vectors in ``docs/crosscorpus/csd_rev4_groups_vectors.json`` run through this function."""
+    problems: list[str] = []
+    named = {t: int(n) for t, n in manifest_groups.items() if int(n)}
+    if named and not has_groups_entry:
+        return ["GROUPS_ENTRY_MISSING: the manifest names groups but binds no GROUPS entry"]
+    if has_groups_entry and not named and rows:
+        return ["GROUPS_NOT_NAMED: a GROUPS entry is bound but the manifest names no groups"]
+    counts: dict[str, int] = {}
+    for t, _k in rows:
+        counts[t] = counts.get(t, 0) + 1
+    if counts != named:
+        problems.append(f"GROUPS_COUNT_MISMATCH: GROUPS has {counts}, the manifest names {named}")
+    if len(set(rows)) != len(rows):
+        problems.append("GROUPS_DUPLICATE_KEY: GROUPS lists a (table, group_key) twice")
+    if revision >= 4 and list(rows) != sorted(rows):
+        problems.append("GROUPS_UNORDERED: GROUPS is not in (table, group_key) order")
+    listed: dict[str, set[str]] = {}
+    for t, k in rows:
+        listed.setdefault(t, set()).add(k)
+    for t, keys in sorted(bound.items()):
+        missing = sorted(keys - listed.get(t, set()))
+        if missing:
+            problems.append(f"GROUP_BOUND_NOT_LISTED: {t}: {len(missing)} bound group(s) not in GROUPS, e.g. {missing[0]}")
+    return problems
+
+
+def _bound_group_keys(store: Store, d: Path, man: Mapping[str, Any]) -> dict[str, set[str]]:
+    """The group keys a state binds per ``corpus_scoped`` table: from ``PARTS`` for a PARTIAL segment, from the segment's
+    catalogue for an ALL segment (the same selection as :func:`binding_of`). Only the corpus-scoped segments are read."""
+    import pyarrow.parquet as pq
+
+    scoped = {t for t, v in (man.get("tables") or {}).items() if v.get("kind") == "corpus_scoped"}
+    if not scoped:
+        return {}
+    bound: dict[str, set[str]] = {}
+    partial: dict[str, set[str]] = {}
+    for r in pq.read_table(d / "PARTS.parquet", columns=["table", "segment", "document_id"]).to_pylist():
+        if r["table"] in scoped:
+            partial.setdefault(r["segment"], set()).add(r["document_id"])
+    for s in pq.read_table(d / "SEGMENTS.parquet").to_pylist():
+        if s["table"] not in scoped:
+            continue
+        if s["mode"] == "ALL":
+            keys = {p["document_id"] for p in store.catalogue_parts(s["segment"])
+                    if str(p["binds"]["layer_version"]) == s["layer_version"] and p["binds"]["status"] == s["status"]}
+        else:
+            keys = partial.get(s["segment"], set())
+        bound.setdefault(s["table"], set()).update(keys)
+    return bound
 
 
 def binding_of(store: Store, state_id: str) -> tuple[list[str], dict[str, str], dict[tuple[str, str, str], str], dict[str, list[str]]]:
@@ -536,4 +599,5 @@ def assemble(pairs: Iterable[tuple[tuple[str, str, str], str]]) -> dict[tuple[st
     return out
 
 
-__all__ = ["freeze", "manifest", "recorded_manifests", "check_release", "binding_of", "assemble", "FreezeRefused", "KINDS"]
+__all__ = ["freeze", "manifest", "recorded_manifests", "check_release", "groups_problems", "binding_of", "assemble",
+           "FreezeRefused", "KINDS"]

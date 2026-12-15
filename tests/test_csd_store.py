@@ -1016,6 +1016,50 @@ def test_a_group_key_listed_twice_is_refused(tmp_path):
     R.freeze(store, spec, state_id="g2", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
              binding=intake.binding, groups={"decisions": ["run-1"]})
     assert R.check_release(store, "g2") == []
+    # the reader gate sees the group keys the binding binds, and the GROUPS rows in (table, group_key) order
+    man = R.manifest(store, "g2")
+    assert R._bound_group_keys(store, store.release_dir("g2"), man) == {"decisions": {"run-1"}}
+
+
+REV4_GROUPS_VECTORS = CONTRACT_DIR.parents[1] / "docs" / "crosscorpus" / "csd_rev4_groups_vectors.json"
+
+
+def _rev4_groups_cases():
+    return json.loads(REV4_GROUPS_VECTORS.read_text(encoding="utf-8"))["groups_cases"]
+
+
+@pytest.mark.parametrize("case", _rev4_groups_cases(), ids=lambda c: c["id"])
+def test_the_rev4_groups_vectors_give_their_verdict_in_the_reader_rule(tmp_path, case):
+    """The revision-4 candidate vectors for R4.2 (drafted for both implementations) run through the reader's own rules:
+    the binding-file check for a digest case, otherwise ``groups_problems``, which ``check_release`` -- and so every read
+    path (views, verify, package) -- applies."""
+    import pyarrow as pa
+
+    rows = [tuple(r) for r in case["rows"]]
+    if "entry" in case:
+        s = pa.string()
+        R._write_parquet(tmp_path / "GROUPS.parquet", {"table": [t for t, _k in rows], "group_key": [k for _t, k in rows]},
+                         pa.schema([("table", s), ("group_key", s)]))
+        problem = R.check_binding_file(tmp_path, "GROUPS.parquet", {"file": "GROUPS.parquet", **case["entry"]})
+        assert (problem is None) == (case["expect"] == "accept")
+        return
+    problems = R.groups_problems(revision=case["contract_revision"], manifest_groups=case["manifest_groups"],
+                                 has_groups_entry=case["has_groups_entry"], rows=rows,
+                                 bound={t: set(v) for t, v in case["bound"].items()})
+    if case["expect"] == "accept":
+        assert problems == []
+    else:
+        assert problems and any(p.startswith(case["finding"] + ":") for p in problems), problems
+
+
+def test_the_rev4_binding_order_vector_is_the_writers_order(tmp_path):
+    """R4.9 candidate vector: both input orders give the expected PARTS and SEGMENTS order. The writer itself is held to it by
+    ``test_the_binding_files_do_not_depend_on_the_bindings_order``."""
+    case = json.loads(REV4_GROUPS_VECTORS.read_text(encoding="utf-8"))["binding_order_cases"][0]
+    cols = case["parts_columns"]
+    key = lambda r: tuple(r[cols.index(c)] for c in case["parts_order_key"])           # noqa: E731
+    assert sorted(case["input_a"], key=key) == sorted(case["input_b"], key=key) == case["expected_parts"]
+    assert sorted(case["segments_input"]) == case["expected_segments"]
 
 
 def test_physically_minimised_package(tmp_path):

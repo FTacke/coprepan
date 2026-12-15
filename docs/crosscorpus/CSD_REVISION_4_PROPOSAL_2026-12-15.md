@@ -32,7 +32,19 @@ table without `GROUPS`, or the reverse, is refused. CO.PRE.PAN already writes an
 makes it mandatory when a `corpus_scoped` table is bound.
 
 (b) **Order.** The rows are ordered by `(table, group_key)` in code-point order, so that the digest does not depend on the
-order of delivery. CO.PRE.PAN's incremental writer does this; the Phase II writer kept the order of delivery.
+order of delivery. A reader refuses unordered rows only in a state of revision 4 or later. CO.PRE.PAN's Phase II writer kept
+the order of delivery, so states of revision 3 such as Studies' `full-1` stay readable. CO.PRE.PAN's incremental writer
+sorted the keys from the start; since 2026-12-15 `freeze` sorts them for every caller.
+
+(c) **Reader gate (CO.PRE.PAN, 2026-12-15).** `release.groups_problems` holds every R4.2 rule. `check_release` applies it, and
+so do all read paths: views, verify and package. The rules:
+- the manifest's `groups` and the `GROUPS` entry exist together, with the same rows per table;
+- no duplicate keys;
+- the order of (b), from revision 4;
+- every bound group of a `corpus_scoped` table is listed.
+
+Before this, the reader refused only a digest mismatch and a duplicate key; a missing entry or a bound but unlisted group was
+caught only at the freeze. On the real states (`full-1`, `q4`, `q13`) the gate passes and the check costs 0.01 s.
 
 ## R4.3 Table-level deltas
 
@@ -182,6 +194,16 @@ CO.RA.PAN's results (its candidate checker `rev4.py`):
 - the eight reference cases match;
 - the five `groups-*` cases and `relation-target-not-member` are refused;
 - `unknown-contract-revision` is refused in all three read paths.
+
+**R4.2 and R4.9 inputs as data (CO.PRE.PAN, 2026-12-15):** `docs/crosscorpus/csd_rev4_groups_vectors.json`, drafted at
+CO.RA.PAN's request so that both checkers run the same data:
+- nine GROUPS cases: seven refusals and two accept controls, `groups-valid` and `groups-unordered-revision-3`;
+- one binding-order case.
+
+They use rows and manifest fields, not Parquet bytes. A digest case writes the rows in each implementation's own format and
+checks them against a wrong entry. CO.PRE.PAN runs them through its reader rule
+(`test_the_rev4_groups_vectors_give_their_verdict_in_the_reader_rule`, `test_the_rev4_binding_order_vector_is_the_writers_order`).
+Differences go into the candidate vector file at the canonical home.
 
 Reviewed by CO.PRE.PAN, with two points to settle before adoption:
 - The named vectors are descriptions. To become conformance vectors they need inputs and expected verdicts as data, as the
