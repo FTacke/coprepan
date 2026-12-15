@@ -27,6 +27,7 @@ run keeps what it appended.
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import json
 import os
 import time
@@ -36,9 +37,12 @@ from . import release as R
 from .identity import bound_part_id, canonical, content_digest, line_sha256, sha256_file
 from .store import Store, utc_now
 
-VERIFIER = "coprepan-csd-verify/2"
+VERIFIER = "coprepan-csd-verify/3"          # /3: one read per object for fixity and content (P5); the verification seal
 ROTATION_BUCKETS = 16
 MAX_AGE_DAYS = 90
+SINGLE_READ_MAX_BYTES = 1 << 30              # an object larger than this is hashed streaming and read again for content
+SEAL_SCHEMA = "coprepan-csd-verification-seal/1"
+SEAL_MAX_AGE_DAYS = 7                        # how old a seal a reader accepts by default (CO.RA.PAN SC III: 7-day content check age)
 
 
 class _Evidence:
@@ -102,7 +106,8 @@ def record_equivalence(store: Store, digests: Iterable[str], *, source: str, met
 
 
 def verify_state(store: Store, state_id: str, *, content: bool = True, full: bool = False, buckets: int = ROTATION_BUCKETS,
-                 max_age_days: float = MAX_AGE_DAYS) -> dict[str, Any]:
+                 max_age_days: float = MAX_AGE_DAYS, single_read_max_bytes: int = SINGLE_READ_MAX_BYTES,
+                 references: Iterable[dict[str, Any]] | None = None) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
@@ -174,73 +179,90 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     out["referential"] = {"ok": not ref_problems, "problems": ref_problems[:20], "parts": len(bound),
                           "relocated_parts": relocated, "withdrawn_parts": len(withdrawn_parts)}
 
-    # fixity (copy-bound, incremental, rotating)
+    # fixity (copy-bound, incremental, rotating) and content (keyed on content digest; never inferred from fixity), segment by
+    # segment in ONE pass (P5): an object that needs both is read once -- its bytes are hashed and the same buffer is parsed for
+    # the content check. Only an object above ``single_read_max_bytes`` (memory) is read twice, and that is counted.
+    import pyarrow as pa
+
     run_no = ev.runs
     new_rows: list[dict[str, Any]] = []
     fix = {"objects": len(by_seg), "checked": 0, "reused": 0, "rotated": 0, "failed": 0, "bytes_read": 0}
     fixity_ok: dict[str, bool] = {}
+    con = {"parts": len(bound), "checked": 0, "reused": 0, "failed": 0, "segments_read": 0, "bytes_read": 0, "not_read": 0,
+           "read_once_with_fixity": 0, "read_twice": 0}
+    con_problems: list[str] = []
+    types = store.types()
+    stats: dict[str, tuple[int, int]] = {}
     for seg in sorted(by_seg):
         path = store.object_path(seg)
         st = os.stat(path)
+        stats[seg] = (st.st_size, st.st_mtime_ns)
+        pids = by_seg[seg]
+        todo = [pid for pid in pids if full or ev.content.get(bound[pid]["content_digest"], {}).get("result") != "OK"] if content else []
         e = ev.fixity.get(seg)
         rotate = buckets > 0 and int(seg[:8], 16) % buckets == run_no % buckets
         fresh = (not full and e is not None and e["result"] == "OK" and e["size"] == st.st_size and e["mtime_ns"] == st.st_mtime_ns
                  and _age_days(e["verified_utc"]) <= max_age_days)
+        buffer = None
         if fresh and not rotate:
             fix["reused"] += 1
             fixity_ok[seg] = True
+        else:
+            fix["rotated"] += bool(fresh and rotate)
+            fix["checked"] += 1
+            fix["bytes_read"] += st.st_size
+            if todo and st.st_size <= single_read_max_bytes:
+                buffer = path.read_bytes()
+                ok = hashlib.sha256(buffer).hexdigest() == seg
+            else:
+                ok = sha256_file(path) == seg
+            fixity_ok[seg] = ok
+            fix["failed"] += not ok
+            new_rows.append({"statement": "fixity", "object": seg, "copy": store.copy_id, "size": st.st_size, "mtime_ns": st.st_mtime_ns,
+                             "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
+        if not content:
             continue
-        fix["rotated"] += bool(fresh and rotate)
-        fix["checked"] += 1
-        fix["bytes_read"] += st.st_size
-        ok = sha256_file(path) == seg
-        fixity_ok[seg] = ok
-        fix["failed"] += not ok
-        new_rows.append({"statement": "fixity", "object": seg, "copy": store.copy_id, "size": st.st_size, "mtime_ns": st.st_mtime_ns,
-                         "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
+        con["reused"] += len(pids) - len(todo)
+        if not todo:
+            continue
+        if not fixity_ok.get(seg):                          # an object that failed fixity is not read for content
+            con["not_read"] += len(todo)
+            continue
+        try:
+            if buffer is not None:
+                table = pq.read_table(pa.BufferReader(buffer))
+                con["read_once_with_fixity"] += 1
+            else:
+                table = pq.read_table(path)
+                con["segments_read"] += 1
+                con["bytes_read"] += st.st_size
+                con["read_twice"] += int(not (fresh and not rotate))       # hashed and read again (above the memory bound)
+        except Exception as error:  # noqa: BLE001 -- unreadable is a finding
+            con_problems.append(f"segment {seg}: unreadable ({type(error).__name__})")
+            con["failed"] += len(todo)
+            continue
+        buffer = None
+        header = store.segments()[seg]
+        tags = types.get(header["table"], {})
+        locs = {p["part_id"]: p for p in store.catalogue_parts(seg)}
+        for pid in todo:
+            p, key = locs[pid], bound[pid]["document_id"]
+            rows = table.slice(p["row_start"], p["rows"]).to_pylist()
+            ok = all(r["part_id"] == pid and r["document_id"] == key for r in rows) and \
+                [r["row_ix"] for r in rows] == list(range(len(rows)))
+            if ok:
+                decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags.get(c) in ("json", None) else r[c])
+                            for c in header["columns"]} for r in rows]
+                digest = content_digest(key, header["layer"], header["columns"], decoded)
+                ok = digest == p["content_digest"] and bound_part_id(digest, p["binds"], p.get("anchor")) == pid
+            con["checked"] += 1
+            con["failed"] += not ok
+            if not ok:
+                con_problems.append(f"{pid}: content does not give its digest / part id")
+            new_rows.append({"statement": "content", "content_digest": p["content_digest"], "object": seg, "copy": store.copy_id,
+                             "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
     out["fixity"] = {"ok": fix["failed"] == 0, **fix,
                      "problems": [f"segment {s}: bytes do not hash to its id" for s, ok in sorted(fixity_ok.items()) if not ok][:20]}
-
-    # content (keyed on content digest; never inferred from fixity)
-    con = {"parts": len(bound), "checked": 0, "reused": 0, "failed": 0, "segments_read": 0, "bytes_read": 0, "not_read": 0}
-    con_problems: list[str] = []
-    types = store.types()
-    if content:
-        for seg, pids in sorted(by_seg.items()):
-            todo = [pid for pid in pids if full or ev.content.get(bound[pid]["content_digest"], {}).get("result") != "OK"]
-            con["reused"] += len(pids) - len(todo)
-            if not todo:
-                continue
-            if not fixity_ok.get(seg):                      # an object that failed fixity is not read for content
-                con["not_read"] += len(todo)
-                continue
-            try:
-                table = pq.read_table(store.object_path(seg))
-            except Exception as error:  # noqa: BLE001 -- unreadable is a finding
-                con_problems.append(f"segment {seg}: unreadable ({type(error).__name__})")
-                con["failed"] += len(todo)
-                continue
-            con["segments_read"] += 1
-            con["bytes_read"] += store.segments()[seg]["bytes"]
-            header = store.segments()[seg]
-            tags = types.get(header["table"], {})
-            locs = {p["part_id"]: p for p in store.catalogue_parts(seg)}
-            for pid in todo:
-                p, key = locs[pid], bound[pid]["document_id"]
-                rows = table.slice(p["row_start"], p["rows"]).to_pylist()
-                ok = all(r["part_id"] == pid and r["document_id"] == key for r in rows) and \
-                    [r["row_ix"] for r in rows] == list(range(len(rows)))
-                if ok:
-                    decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags.get(c) in ("json", None) else r[c])
-                                for c in header["columns"]} for r in rows]
-                    digest = content_digest(key, header["layer"], header["columns"], decoded)
-                    ok = digest == p["content_digest"] and bound_part_id(digest, p["binds"], p.get("anchor")) == pid
-                con["checked"] += 1
-                con["failed"] += not ok
-                if not ok:
-                    con_problems.append(f"{pid}: content does not give its digest / part id")
-                new_rows.append({"statement": "content", "content_digest": p["content_digest"], "object": seg,
-                                 "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
     out["content"] = {"ok": not con_problems and con["not_read"] == 0, **con, "problems": con_problems[:20],
                       "coverage": round((con["reused"] + con["checked"] - con["failed"]) / len(bound), 6) if bound else 1.0}
     eq = sum(1 for p in bound.values() if any(e["result"] == "OK" for e in ev.equivalence.get(p["content_digest"], [])))
@@ -248,12 +270,83 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
                           "note": "evidence that a part's rows equal a source; recorded by qualifications"}
     new_rows.append({"statement": "run", "state": state_id, "copy": store.copy_id, "run": run_no, "verified_utc": utc_now(),
                      "verifier": VERIFIER})
-    ev.append(new_rows)
     failed = any(not out[k]["ok"] for k in ("registry", "referential", "fixity")) or (content and not out["content"]["ok"])
-    out["outcome"] = "FAIL" if failed else ("WITHDRAWN_PARTS" if withdrawn_parts else "PASS")
+    refs_ok = True
+    if references:                         # revision-4 candidate: no bound row names a withdrawn document in a declared column
+        from .withdrawal import reference_findings
+
+        found = reference_findings(store, state_id, references)
+        out["references"] = {"ok": found["ok"], "findings": len(found["findings"]), "rows_read": found["rows_read"],
+                             "examples": found["findings"][:5]}
+        refs_ok = found["ok"]
+    out["outcome"] = "FAIL" if failed else ("WITHDRAWN_PARTS" if withdrawn_parts else
+                                            "WITHDRAWN_REFERENCES" if not refs_ok else "PASS")
     out["ok"] = out["outcome"] == "PASS"
+    seal_path = _seal_path(store, state_id)
+    if not failed and content:
+        # the verification seal: what a reader checks before it opens the state (check_seal) -- this copy, this manifest, the
+        # outcome, and per object and catalogue the size and mtime it had when it was verified (a stat, not a re-hash)
+        seal = {"schema": SEAL_SCHEMA, "state": state_id, "copy": store.copy_id, "verifier": VERIFIER, "outcome": out["outcome"],
+                "verified_utc": utc_now(), "manifest_sha256": sha256_file(d / "CSD_RELEASE.json"),
+                "objects": {s: list(v) for s, v in sorted(stats.items())},
+                "catalogues": {s: _catalogue_files(store, s) for s in sorted(by_seg)}}
+        seal_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = seal_path.with_suffix(".tmp")
+        tmp.write_text(canonical(seal) + "\n", encoding="utf-8", newline="\n")
+        os.replace(tmp, seal_path)
+        new_rows.append({"statement": "seal", "state": state_id, "copy": store.copy_id, "seal_sha256": sha256_file(seal_path),
+                         "outcome": out["outcome"], "verified_utc": seal["verified_utc"], "verifier": VERIFIER})
+        out["seal"] = str(seal_path.name)
+    elif seal_path.exists():
+        # a failed (or content-less) run withdraws an earlier seal: negative evidence is never stale-but-fresh
+        os.replace(seal_path, seal_path.with_suffix(f".withdrawn-{run_no}.json"))
+        new_rows.append({"statement": "seal_withdrawn", "state": state_id, "copy": store.copy_id, "run": run_no,
+                         "verified_utc": utc_now(), "verifier": VERIFIER})
+    ev.append(new_rows)
     out["seconds"] = round(time.perf_counter() - started, 3)
     return out
 
 
-__all__ = ["verify_state", "record_equivalence", "VERIFIER"]
+def _seal_path(store: Store, state_id: str):
+    return store.evidence_path.parent / "seals" / f"{state_id}.json"
+
+
+def _catalogue_files(store: Store, segment: str) -> list[Any]:
+    """The header's SHA-256 and the parts table's size and mtime (its hash is checked on every read anyway)."""
+    header = store.root / "segments" / f"{segment}.json"
+    table = store.root / "segments" / f"{segment}.parts.parquet"
+    ts = os.stat(table) if table.exists() else None
+    return [sha256_file(header) if header.exists() else None, [ts.st_size, ts.st_mtime_ns] if ts else None]
+
+
+def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False) -> list[str]:
+    """What stands between a reader and a VERIFIED reading of ``state_id`` on this copy; ``[]`` means none. No object is re-hashed:
+    the seal of the last passing verification must name this copy and this manifest, be younger than ``max_age_days``, and every
+    verified object and catalogue must still have the size, mtime (and header digest) it had then. Missing, stale or negative
+    evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly."""
+    path = _seal_path(store, state_id)
+    if not path.exists():
+        return [f"{state_id}: no verification seal on copy {store.copy_id} (run verify)"]
+    seal = json.loads(path.read_text(encoding="utf-8"))
+    problems = []
+    if seal.get("schema") != SEAL_SCHEMA or seal.get("copy") != store.copy_id or seal.get("state") != state_id:
+        return [f"{state_id}: the seal is not this copy's seal of this state"]
+    if seal["outcome"] != "PASS" and not (accept_withdrawn_parts and seal["outcome"] == "WITHDRAWN_PARTS"):
+        problems.append(f"{state_id}: sealed with outcome {seal['outcome']}")
+    if _age_days(seal["verified_utc"]) > max_age_days:
+        problems.append(f"{state_id}: verified {seal['verified_utc']}, older than {max_age_days} days")
+    manifest = store.release_dir(state_id) / "CSD_RELEASE.json"
+    if not manifest.exists() or sha256_file(manifest) != seal["manifest_sha256"]:
+        problems.append(f"{state_id}: the manifest is not the one verified")
+    for seg, (size, mtime) in seal["objects"].items():
+        p = store.object_path(seg)
+        st = os.stat(p) if p.exists() else None
+        if st is None or st.st_size != size or st.st_mtime_ns != mtime:
+            problems.append(f"segment {seg}: changed or missing since its verification")
+    for seg, (header_sha, table_stat) in seal["catalogues"].items():
+        if _catalogue_files(store, seg) != [header_sha, table_stat]:
+            problems.append(f"catalogue of {seg}: changed since its verification")
+    return problems
+
+
+__all__ = ["verify_state", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS"]

@@ -23,13 +23,18 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 **Scientific dataset (CSD), 2026-12-15, branch `arch/crosscorpus-dataset` only.**
 - **Status:** `IMPLEMENTED` on that branch, `NOT_VALIDATED` as a gate, `INACTIVE`.
 - **What exists:** CO.PRE.PAN's own implementation of the joint draft contract `crosscorpus-scientific-dataset/v1` (text
-  3.3, not adopted in either repository).
+  3.3). Since 2026-12-15, text 3.3 and the CSD stack are **taken over locally** (CPD-0061). They are not jointly adopted;
+  the pin status is `DRAFT`.
+- **Phase III (2026-12-15):** an incremental intake (`csd/press_incremental.py`, work index `csd/work_index.py`). It reads
+  only the ledger bytes after a verified cursor, the packs of the new fetches, and the relation subjects and groups that
+  changed. Its equivalence with the Phase II reference and its costs are in
+  `docs/agent-runs/2026-12-15_coprepan-csd-phase3-scalable-operation.md`.
 - **What was measured:** it was qualified on a pinned real data state, in scratch stores outside the workspace. A full build
   of 29,633 documents was byte-equal with the 2026-12-10 analysis export. An 8-state incremental chain ended identical to
   the full build. Compaction, retirement, withdrawal and packaging were tested on isolated copies. Its evidence:
   `docs/crosscorpus/CSD_PRESS_QUALIFICATION_2026-12-14.md`.
-- **What does not exist:** no release exists, nothing runs in production, no store exists in the workspace, and no decision
-  was taken. It is not on `main`.
+- **What does not exist:** no release exists, nothing runs in production, and no store exists in the workspace. No decision
+  activates anything (CPD-0061 is a local take-over only). It is not on `main`.
 
 **Current state of scientific processing (2026-12-10, Session_E; CPD-0060, building on Session_D's CPD-0059). This paragraph is
 the current one; the next ones are history.** `scientific-processing/3` processes the closed runs of a running acquisition: each run

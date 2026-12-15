@@ -126,6 +126,7 @@ Registry and rules: [`docs/decisions/README.md`](../decisions/README.md).
 | [CPD-0058](../decisions/CPD-0058_reservation-content-quality-6-test-and-metadata-repairs.md) | Reserved documents; the `/6` test; `section-map/2`; second metadata control | `ACTIVE_WITH_VALIDATION_DEBT` |
 | [CPD-0059](../decisions/CPD-0059_adaptive-quarterly-intake-and-parallel-processing.md) | Adaptive quarterly intake `intake-controller/5` (target words per country; limits over any 24 h) and `exchange/v1` for processing in parallel | `ACTIVE_WITH_VALIDATION_DEBT` (offline only until the wave has run) |
 | [CPD-0060](../decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md) | Processing closed runs during acquisition (`scientific-processing/3`); the scientific stock; `typed-projection/2`; the `/6` outcome | `ACTIVE_WITH_VALIDATION_DEBT` (`/6` not qualified; production proof pending) |
+| [CPD-0061](../decisions/CPD-0061_csd-contract-3-3-and-stack-local-take-over.md) | Local take-over of CSD contract text 3.3 and the CSD stack pins (PyArrow 26.0.1, DuckDB 2.0.1); nothing activated | `ACTIVE_WITH_VALIDATION_DEBT` (joint pin DRAFT; no operator decision on productive use) |
 
 ## 3. Component specifications — active
 

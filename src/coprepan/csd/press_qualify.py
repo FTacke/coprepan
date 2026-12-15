@@ -34,7 +34,8 @@ def query_digests(store_root: Path | str, state_id: str, queries: Path | str, *,
     from . import views
 
     t0 = time.perf_counter()
-    con = views.connect(Path(store_root), state_id, reduced_reading=reduced_reading, allow_working_state=True)
+    con = views.connect(Path(store_root), state_id, reduced_reading=reduced_reading, allow_working_state=True,
+                        verification="unverified")             # a qualification reads development states explicitly
     opened = round(time.perf_counter() - t0, 3)
     results: dict[str, Any] = {}
     for block in Path(queries).read_text(encoding="utf-8").split("-- name: ")[1:]:
@@ -61,7 +62,7 @@ def bundle_equivalence(store_root: Path | str, state_id: str, bundle: Path | str
     bundle = Path(bundle)
     rel = json.loads((bundle / "release.json").read_text(encoding="utf-8"))
     store = Store(store_root)
-    con = views.connect(store.root, state_id, allow_working_state=True)
+    con = views.connect(store.root, state_id, allow_working_state=True, verification="unverified")
     man = json.loads((store.release_dir(state_id) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
     types = man["types"]
     order = [json.loads(line)["document_id"] for line in open(bundle / "documents.jsonl", encoding="utf-8")]
@@ -176,7 +177,7 @@ def revise_layer(store_root: Path | str, state_id: str, new_state: str, *, table
     if meta_cols:
         from . import views
 
-        con = views.connect(store.root, state_id, allow_working_state=True)
+        con = views.connect(store.root, state_id, allow_working_state=True, verification="unverified")
         cols = ", ".join(f'"{c}"' for c in meta_cols)
         for row in con.execute(f"SELECT document_id, {cols} FROM documents").fetchall():
             if row[0] in merged:

@@ -39,8 +39,16 @@ def flip(path, offset):
     path.write_bytes(bytes(b))
 
 
+def read(root, verification):
+    try:
+        con = views.connect(root, STATE, allow_working_state=True, verification=verification)
+        return {"opened": True, "tokens": con.execute("SELECT count(*) FROM tokens").fetchone()[0]}
+    except Exception as e:                                                       # noqa: BLE001
+        return {"opened": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
 def run(root):
-    out = {}
+    out = {"reader_gated": read(root, "require")}       # the default: the seal of the clean copy, checked against what is there now
     try:
         r = verify.verify_state(Store(root), STATE, full=True)
         out["verify"] = {"outcome": r["outcome"], "failed_classes": [k for k in ("release", "registry", "referential", "fixity", "content")
@@ -48,12 +56,7 @@ def run(root):
                          "first_problems": [p for k in ("release", "registry", "referential", "fixity", "content") for p in r.get(k, {}).get("problems", [])][:2]}
     except Exception as e:                                                       # noqa: BLE001 -- recorded, not hidden
         out["verify"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
-    try:
-        con = views.connect(root, STATE, allow_working_state=True)
-        n = con.execute("SELECT count(*) FROM tokens").fetchone()[0]
-        out["reader"] = {"opened": True, "tokens": n}
-    except Exception as e:                                                       # noqa: BLE001
-        out["reader"] = {"opened": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+    out["reader_unverified_opt_in"] = read(root, "unverified")    # Phase II's reader: no evidence consulted
     return out
 
 
@@ -146,6 +149,9 @@ CASES = [("control (unchanged copy)", None), ("segment object missing", case_mis
 results = []
 for i, (name, fn) in enumerate(CASES):
     root = fresh(f"f{i:02d}")
+    sealed = verify.verify_state(Store(root), STATE, full=True)          # the clean copy verified (and sealed) before the damage
+    if not sealed["ok"]:
+        raise SystemExit(f"the clean copy does not verify: {sealed['outcome']}")
     if fn:
         fn(root)
     t0 = time.perf_counter()

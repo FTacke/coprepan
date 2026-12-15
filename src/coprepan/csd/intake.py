@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from . import types as T
 from .identity import DigestBuilder, bound_part_id
@@ -104,7 +104,8 @@ class SegmentWriter:
 
 class Intake:
     def __init__(self, store: Store, spec: CorpusSpec, *, intake_id: str, staging: bool = False, row_group_rows: int = 1_000_000,
-                 rows_per_segment: int | None = None, check_types: bool = True, max_buffer_bytes: int = 1536 << 20):
+                 rows_per_segment: int | None = None, check_types: bool = True, max_buffer_bytes: int = 1536 << 20,
+                 part_lookup: Callable[[str], bool] | None = None):
         self.store, self.spec, self.intake_id, self.staging = store, spec, intake_id, staging
         self.max_buffer_bytes = max_buffer_bytes      # all open segment writers together (Arrow bytes), section 4 of the docs
         self.buffered_total = 0
@@ -122,7 +123,11 @@ class Intake:
         self.started_utc = utc_now()
         self.types = store.types()
         self.check_types = check_types
-        self.store.location_index()       # load once: the reuse test is a lookup
+        # the reuse test is a lookup: either the store's location index (loaded once, every catalogue read) or a lookup the
+        # caller keeps (the incremental work index: only new segments are read; press_incremental)
+        self.part_lookup = part_lookup
+        if part_lookup is None:
+            self.store.location_index()
         self.withdrawn = set(store.withdrawn())   # section 6.3: refused from a new source and from a delta (freeze checks the latter)
 
     def _refuse_withdrawn(self, document_id: str) -> None:
@@ -270,7 +275,7 @@ class Intake:
         digest = builder.hexdigest()
         pid = bound_part_id(digest, binds, anchor)
         self.binding[(table.name, layer, key)] = pid
-        if pid in self.written_here or self.store.has_part(pid):
+        if pid in self.written_here or (self.part_lookup(pid) if self.part_lookup else self.store.has_part(pid)):
             self.stats["parts_reused"] += 1
             self.stats["rows_reused"] += len(clean)
             return pid

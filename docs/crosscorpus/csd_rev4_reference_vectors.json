@@ -1,0 +1,32 @@
+{
+  "schema": "coprepan-csd-rev4-candidate-vectors/1",
+  "status": "PROPOSAL (revision-4 candidate of crosscorpus-scientific-dataset/v1); not part of the vendored bundle; for review by the canonical home",
+  "note": "Each case builds a synthetic store with documents d1..dn (dN may name a target in relations.target_document_id), freezes s1 with `members`, withdraws `withdrawn` (contract 6.3), freezes s2 with `members_after` (each with the target it names then), and verifies s2 with the declared `references`. `expect` is the verification outcome of s2; `findings` the number of bound rows naming a withdrawn document.",
+  "cases": [
+    {"id": "ref-stale-relation", "members": {"d1": null, "d2": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": "d1"},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"}],
+     "expect": "WITHDRAWN_REFERENCES", "findings": 1},
+    {"id": "ref-recomputed", "members": {"d1": null, "d2": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": null},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"}],
+     "expect": "PASS", "findings": 0},
+    {"id": "ref-nulled", "members": {"d1": null, "d2": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": "NULL"},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "null"}],
+     "expect": "PASS", "findings": 0},
+    {"id": "ref-row-removed", "members": {"d1": null, "d2": "d1", "d3": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": null, "d3": null},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "remove_row"}],
+     "expect": "PASS", "findings": 0},
+    {"id": "ref-two-stale", "members": {"d1": null, "d2": "d1", "d3": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": "d1", "d3": "d1"},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"}],
+     "expect": "WITHDRAWN_REFERENCES", "findings": 2},
+    {"id": "ref-target-not-withdrawn", "members": {"d1": null, "d2": "d1", "d3": null}, "withdrawn": ["d3"], "members_after": {"d1": null, "d2": "d1"},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"}],
+     "expect": "PASS", "findings": 0},
+    {"id": "ref-undeclared-is-not-checked", "members": {"d1": null, "d2": "d1"}, "withdrawn": ["d1"], "members_after": {"d2": "d1"},
+     "references": [],
+     "expect": "PASS", "findings": 0,
+     "comment": "without a declaration the reference is invisible to verification -- the reason the declaration must be complete and checked by the canonical home"},
+    {"id": "ref-unknown-rule-refused", "members": {"d1": null}, "withdrawn": [], "members_after": {"d1": null},
+     "references": [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "filter"}],
+     "expect": "REFUSED_DECLARATION", "findings": 0}
+  ]
+}

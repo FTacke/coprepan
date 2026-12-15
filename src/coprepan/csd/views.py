@@ -204,10 +204,26 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
 
 def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | None = None, memory_limit: str | None = None,
             reduced_reading: bool = False, spec_sha256: str | None = None, whole_release: bool = False,
-            allow_working_state: bool = False):
+            allow_working_state: bool = False, verification: str = "require", max_seal_age_days: float | None = None):
+    """Open a state for scientific reading. ``verification="require"`` (the default): the state must carry this copy's
+    verification seal (``verify.check_seal``: the last passing verification, young enough, nothing changed since) -- missing,
+    stale or negative evidence refuses, and no object is re-hashed here. ``verification="unverified"`` is the explicit opt-in to
+    a reading without that evidence (development, a qualification); the connection then says so in the view ``csd_access``."""
     import duckdb
 
+    from . import verify as _verify
+
+    if verification not in ("require", "unverified"):
+        raise ValueError(f"verification={verification!r}: 'require' or 'unverified'")
     store = Store(store_root)
+    status = "UNVERIFIED_BY_OPT_IN"
+    if verification == "require":
+        problems = _verify.check_seal(store, state_id, accept_withdrawn_parts=reduced_reading,
+                                      **({"max_age_days": max_seal_age_days} if max_seal_age_days is not None else {}))
+        if problems:
+            raise StoreError("not verified on this copy -- " + "; ".join(problems[:5]) +
+                             " (run verify, or open with verification='unverified' explicitly)")
+        status = "VERIFIED"
     con = con or duckdb.connect()
     if threads:
         con.execute(f"SET threads={int(threads)}")
@@ -216,6 +232,8 @@ def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | N
     for stmt in view_sql(store, state_id, reduced_reading=reduced_reading, spec_sha256=spec_sha256,
                          whole_release=whole_release, allow_working_state=allow_working_state):
         con.execute(stmt)
+    con.execute(f"CREATE OR REPLACE VIEW csd_access AS SELECT {_lit(state_id)} AS state, {_lit(status)} AS verification, "
+                f"{_lit(store.copy_id or '')} AS copy")
     return con
 
 

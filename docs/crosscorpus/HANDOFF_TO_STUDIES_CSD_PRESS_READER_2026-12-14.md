@@ -100,6 +100,10 @@ Layer statuses are labels of this working specification, taken from the reposito
 ## 4. Readers and queries
 
 - **Python:** `coprepan.csd.views.connect(store_root, state, allow_working_state=True)` and `view_sql(..., root_placeholder="${PACKAGE}")`.
+  **Change of 2026-12-15 (Phase III, branch only):** `connect` now also requires a current verification seal of the state on
+  this copy. Either run `verify` on the copy first, or open with `verification="unverified"` as a second explicit opt-in:
+  `connect(store_root, state, allow_working_state=True, verification="unverified")`. `view_sql` and R packages are
+  unchanged; the seal gate is in the Python `connect` only. Details: `CSD_PRESS_CONTINUOUS_OPERATION_2026-12-15.md` §5.1.
 - **R:** `scripts/csd_press_queries.R <views.sql> <root> <queries.sql> <out.json>`; R 4.6.0, duckdb 2.0.0, DBI, jsonlite.
 - **Queries:** `scripts/csd_press_queries.sql`, nine named queries. The digest rule: each result row as `to_json`, joined by
   newlines in result order, SHA-256 computed inside DuckDB.

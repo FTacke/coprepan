@@ -115,10 +115,15 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
            decision: str | None = None, package_derivation: Mapping[str, Any] | None = None,
-           spec_change: Mapping[str, Any] | None = None) -> dict[str, Any]:
+           spec_change: Mapping[str, Any] | None = None, catalogue=None, locate=None) -> dict[str, Any]:
+    """``catalogue`` (segment -> its parts, binds restored) and ``locate`` (part id -> (segment, row_start, rows) of the newest
+    available location) default to the store's own readers, which read the catalogue of every segment the binding touches. A
+    caller that keeps them (the incremental work index, ``press_incremental``) passes its own; the checks are the same."""
     import pyarrow as pa
 
     started = time.perf_counter()
+    catalogue = catalogue or store.catalogue_parts
+    locate = locate or store.current_location
     if kind not in KINDS:
         raise FreezeRefused(f"kind {kind!r}")
     if kind == "release":
@@ -163,7 +168,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         elif key not in members:
             problems.append(f"{table}/{layer}: {key} is bound but not a member")
         try:
-            seg, _start, _rows = store.current_location(pid)
+            seg, _start, _rows = locate(pid)
         except StoreError as error:
             problems.append(str(error))
             continue
@@ -173,7 +178,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     entry: dict[str, dict[str, Any]] = {}
     seg_parts_count: dict[str, int] = {}
     for seg in by_segment:
-        parts = store.catalogue_parts(seg)
+        parts = catalogue(seg)
         seg_parts_count[seg] = len(parts)
         wanted = {pid for _t, _l, _k, pid in by_segment[seg]}
         for p in parts:

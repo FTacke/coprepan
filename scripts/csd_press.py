@@ -54,6 +54,23 @@ def main(argv=None) -> int:
     p.add_argument("--staging", action="store_true")
     p.add_argument("--cut-lines", type=int, default=None)
     p.add_argument("--limit", type=int, default=None)
+    p = sub.add_parser("increment", help="one working state from what the ledger gained since the work index's head (no full scan)")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--ledger", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, required=True, help="the work index (SQLite), regenerable, beside the store")
+    p.add_argument("--state", required=True)
+    p.add_argument("--workdir", type=Path, help="with --cut-lines: where the ledger prefix is written")
+    p.add_argument("--cut-lines", type=int, default=None)
+    p.add_argument("--full-check", action="store_true", help="hash every block of the processed ledger prefix")
+    p.add_argument("--crash-after-freeze", action="store_true", help=argparse.SUPPRESS)
+    p = sub.add_parser("reconcile", help="the control: every ledger block hashed, the index's head compared with the store")
+    p.add_argument("--ledger", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, required=True)
+    p = sub.add_parser("compaction-due", help="measured compaction criteria per (table, layer); reports only, compacts nothing")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--state", default=None)
     p = sub.add_parser("verify")
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", required=True)
@@ -147,10 +164,76 @@ def main(argv=None) -> int:
                                       progress=lambda x: print(json.dumps(x), file=sys.stderr, flush=True))
         print(json.dumps(out, indent=1, sort_keys=True))
         return 0
+    if a.command == "increment":
+        from coprepan.csd import press_incremental
+
+        ledger = cut_ledger(a.ledger, a.cut_lines, a.workdir) if a.cut_lines else a.ledger
+        io0 = _io_counters()
+        out = press_incremental.build_increment(runtime=a.runtime, ledger=ledger, store_root=a.store, index_path=a.index,
+                                                state_id=a.state, full_check=a.full_check, crash_after_freeze=a.crash_after_freeze,
+                                                progress=lambda x: print(json.dumps(x), file=sys.stderr, flush=True))
+        io1 = _io_counters()
+        out["process"] = {"peak_working_set_bytes": _peak_memory(),
+                          **({"read_bytes": io1[0] - io0[0], "write_bytes": io1[1] - io0[1]} if io0 and io1 else {})}
+        print(json.dumps(out, indent=1, sort_keys=True))
+        return 0
+    if a.command == "compaction-due":
+        from coprepan.csd import compaction
+
+        print(json.dumps(compaction.due(Store(a.store), state_id=a.state), indent=1))
+        return 0
+    if a.command == "reconcile":
+        from coprepan.csd import press_incremental
+
+        print(json.dumps(press_incremental.rebuild_check(ledger=a.ledger, store_root=a.store, index_path=a.index), indent=1))
+        return 0
     if a.command == "verify":
         print(json.dumps(verify.verify_state(Store(a.store), a.state, full=a.full), indent=1))
         return 0
     return 2
+
+
+def _peak_memory() -> int | None:
+    """Peak working set of this process (Windows; None elsewhere)."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class PMC(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t), ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+    pmc = PMC()
+    pmc.cb = ctypes.sizeof(PMC)
+    k32, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+    ok = psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
+    return int(pmc.PeakWorkingSetSize) if ok else None
+
+
+def _io_counters() -> tuple[int, int] | None:
+    """(bytes read, bytes written) by this process so far (Windows; None elsewhere) -- every file, the OS cache included."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    class IOC(ctypes.Structure):
+        _fields_ = [(n, ctypes.c_ulonglong) for n in ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                                                      "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+    from ctypes import wintypes
+
+    c = IOC()
+    k32 = ctypes.WinDLL("kernel32")
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetProcessIoCounters.argtypes = [wintypes.HANDLE, ctypes.POINTER(IOC)]
+    if not k32.GetProcessIoCounters(k32.GetCurrentProcess(), ctypes.byref(c)):
+        return None
+    return int(c.ReadTransferCount), int(c.WriteTransferCount)
 
 
 if __name__ == "__main__":

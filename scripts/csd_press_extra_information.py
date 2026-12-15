@@ -6,7 +6,7 @@ from pathlib import Path
 from coprepan.csd import views
 
 store, state, bundle = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
-con = views.connect(store, state, allow_working_state=True)
+con = views.connect(store, state, allow_working_state=True, verification="unverified")
 out = {"state": state, "bundle_release": json.loads((bundle / "release.json").read_text(encoding="utf-8")).get("release_id"),
        "tables": {}}
 state_tables = [r[0] for r in con.execute(

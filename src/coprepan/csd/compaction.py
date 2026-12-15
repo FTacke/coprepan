@@ -29,6 +29,52 @@ def _write(store: Store, table, schema, row_groups_rows: int):
     return path, max(1, -(-len(table) // max(row_groups_rows, 1)))
 
 
+# When compaction is due: measured per (table, layer), outside any intake (an intake only appends staging segments). The
+# thresholds are a PROPOSAL (Phase III report §5; no operator decision): a regular, on-demand run compacts a (table, layer) when
+# one criterion is met. Compaction keeps part ids and every frozen state readable; retiring the inputs is a separate decision and
+# never removes a last copy (Store.retire refuses).
+POLICY_PROPOSAL = {"min_staging_segments": 64, "min_staging_bytes": 512 << 20, "max_staging_age_hours": 7 * 24,
+                   "max_partial_rows": 50_000}
+
+
+def due(store: Store, *, state_id: str | None = None, policy: dict[str, Any] | None = None, now: str | None = None) -> dict[str, Any]:
+    """Per (table, layer): staging segments, their bytes, the oldest one's age, and -- for ``state_id`` -- how many parts its
+    binding lists one by one (PARTIAL segments: the cost compaction removes); and which criterion, if any, makes it due."""
+    import datetime as dt
+
+    policy = {**POLICY_PROPOSAL, **(policy or {})}
+    now_dt = dt.datetime.fromisoformat((now or dt.datetime.now(dt.timezone.utc).isoformat()).replace("Z", "+00:00"))
+    partial: dict[tuple[str, str], int] = {}
+    if state_id:
+        import pyarrow.parquet as pq
+
+        for r in pq.read_table(store.release_dir(state_id) / "PARTS.parquet", columns=["table", "layer"]).to_pylist():
+            partial[(r["table"], r["layer"])] = partial.get((r["table"], r["layer"]), 0) + 1
+    groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for sha, h in store.segments().items():
+        if h["cluster"] != MIXED or not store.available(sha):
+            continue
+        g = groups.setdefault((h["table"], h["layer"]), {"staging_segments": 0, "staging_bytes": 0, "oldest_utc": None})
+        g["staging_segments"] += 1
+        g["staging_bytes"] += int(h["bytes"])
+        if g["oldest_utc"] is None or h["written_utc"] < g["oldest_utc"]:
+            g["oldest_utc"] = h["written_utc"]
+    out = []
+    for key in sorted(set(groups) | set(partial)):
+        g = groups.get(key, {"staging_segments": 0, "staging_bytes": 0, "oldest_utc": None})
+        age_h = ((now_dt - dt.datetime.fromisoformat(g["oldest_utc"].replace("Z", "+00:00"))).total_seconds() / 3600
+                 if g["oldest_utc"] else 0.0)
+        why = [name for name, hit in (
+            ("staging_segments", g["staging_segments"] >= policy["min_staging_segments"]),
+            ("staging_bytes", g["staging_bytes"] >= policy["min_staging_bytes"]),
+            ("staging_age", g["staging_segments"] >= 2 and age_h >= policy["max_staging_age_hours"]),
+            ("partial_rows", partial.get(key, 0) >= policy["max_partial_rows"])) if hit]
+        out.append({"table": key[0], "layer": key[1], **g, "oldest_age_hours": round(age_h, 2), "partial_rows": partial.get(key, 0),
+                    "due": bool(why) and g["staging_segments"] >= 1, "because": why})
+    return {"policy": policy, "policy_status": "PROPOSAL", "state": state_id, "pairs": out,
+            "due_pairs": sum(1 for r in out if r["due"])}
+
+
 def candidates(store: Store, table: str, layer: str) -> list[str]:
     """The available staging segments of one (table, layer)."""
     return [s for s, h in sorted(store.segments().items(), key=lambda kv: kv[1]["seq"])

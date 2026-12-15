@@ -418,5 +418,15 @@ def relation_rows(relations: list[Mapping[str, Any]], members: set[str]) -> dict
     return out
 
 
+# The columns of the press tables that hold a CSD document id of another document, and what a withdrawal does to them
+# (revision-4 candidate, carried outside CORPUS_SPEC.json until adopted so that the 3.3 specification digest stays unchanged;
+# ``withdrawal.reference_findings`` checks them, ``press_incremental`` applies them). Work ids, fetch ids and addresses in
+# ``decisions`` and ``documents.provenance`` are not document ids of the corpus; whether a withdrawal reaches them is open (rev 4).
+REFERENCES = [
+    {"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"},
+    {"table": "exclusions", "layer": "exclusion", "column": "document_version_id", "rule": "null"},
+    {"table": "exclusions", "layer": "exclusion", "column": "detail", "path": ["newer"], "rule": "null"},
+]
+
 __all__ = ["spec_json", "types_json", "load_spec", "document_input", "PressDocument", "decision_groups", "exclusion_groups",
-           "ReuseState", "relation_rows", "SPEC_NAME", "LAYER_NOTES"]
+           "ReuseState", "relation_rows", "SPEC_NAME", "LAYER_NOTES", "REFERENCES"]

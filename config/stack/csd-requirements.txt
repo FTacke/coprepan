@@ -1,5 +1,6 @@
 # Scientific dataset (crosscorpus-scientific-dataset/v1) -- the two libraries of the CSD implementation in src/coprepan/csd/.
-# STATUS: CANDIDATE, NOT ADOPTED (no CPD decision). Not a runtime dependency of the package; only src/coprepan/csd/ imports them.
+# STATUS: taken over locally by CPD-0061 (2026-12-15; unchanged pins), not jointly adopted, not activated. Not a runtime dependency
+# of the package; only src/coprepan/csd/ imports them.
 # Installed with hash checking, offline, from a wheelhouse into an environment of its own (scripts/csd_dev_env.py), never into the
 # shared interpreter. The pins are the ones CO.RA.PAN's prototype uses (its handover 2, section 5; same SHA-256).
 # Platform: CPython 3.12, win_amd64. Another platform needs its own wheels and hashes, recorded here.

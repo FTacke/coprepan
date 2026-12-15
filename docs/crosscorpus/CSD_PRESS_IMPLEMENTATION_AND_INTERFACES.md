@@ -137,6 +137,11 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 - **Opening.** Python: `views.connect(store_root, state_id)`. R: execute `views.sql` of a package after replacing `${PACKAGE}`,
   or generate the statements with `views.view_sql(store, state, root_placeholder=...)`. The release check runs first; on any
   mismatch there is nothing to read.
+- **Verification gate (Phase III, 2026-12-15).** `connect` now requires by default a current verification seal of the
+  state on this copy (`verification="require"`): written by a successful `verify` with content checks, at most 7 days old
+  (PROPOSAL), with every bound object and catalogue unchanged in size and mtime. Without it `connect` refuses. A development
+  reader opts in with `views.connect(store_root, state_id, verification="unverified")`; the view `csd_access` records the
+  mode. See `CSD_PRESS_CONTINUOUS_OPERATION_2026-12-15.md` section 5.1.
 - **Per table `T`:**
   - `T` is the consumer view: the base layer LEFT JOIN its stand-off layers on `document_id` and the anchor, plus
     `_csd_document_id`, `_csd_row_ix` and `_csd_doc_order`. The view is not sorted; order by `_csd_doc_order, _csd_row_ix`.
