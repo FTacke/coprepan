@@ -140,9 +140,11 @@ counted for another. Proposed text:
 > Limits: (1) a copy taken before the store was bound cannot be told from its original; (2) where the file system gives no
 > file identity and the resolved path stands in for it, a restore to the **same path** cannot be detected.
 
-Implementations differ only where the text allows: CO.PRE.PAN's reader refuses `UNBOUND` by default (strict) and exposes the
-status in `csd_access.copy_binding`; CO.RA.PAN's reader accepts the evidence of an `UNBOUND` copy and reports
-`copy_binding: UNBOUND`.
+Both readers are now strict. They refuse the evidence of an `UNBOUND` copy unless the reader declares an opt-in, which is
+recorded. CO.PRE.PAN's reader exposes the status in `csd_access.copy_binding`. CO.RA.PAN made its reader strict on
+2026-12-15 (opt-in `accept_unbound_copy`, recorded in `opt_ins`; its candidate vector `unbound-copy-strict`, commit
+`52ee197cb`); before that it accepted such evidence and reported `copy_binding: UNBOUND`. Both implementations rotate
+verification every 7 days (CO.RA.PAN `config/csd_verification_policy.json`; CO.PRE.PAN D6 of the activation guide).
 
 Measured: CO.PRE.PAN, first verification of a byte copy of a 29,633-member state: 134 objects, 467 MB re-hashed, 10.4 s from
 the OS cache. CO.RA.PAN, a 3,593-member shadow release: 1,111 objects, 1.79 GB, 21.2 s; next run 0.8 s.
@@ -167,9 +169,29 @@ Proposed vectors for the canonical home's `VECTORS.json`:
   - `moved-on-same-volume` (accept: the copy and its evidence stay valid), so that a reader which always refuses cannot pass
     (proposed by CO.RA.PAN; CO.PRE.PAN's test covers it in the same test function).
 
-CO.RA.PAN will run the eight reference cases and the R4.2/R4.4 refusals against its own verify and reader once it has the
-`GROUPS` and references checks as a development candidate (no date promised). Changes come as comments on this text, not as a
-competing draft.
+Changes come as comments on this text, not as a competing draft.
+
+**Candidate vector file (2026-12-15):** CO.RA.PAN keeps the candidates at its canonical home in
+`docs/crosscorpus/CSD_REV4_CANDIDATE_VECTORS.json` (commit `52ee197cb`). That file is not `conformance/VECTORS.json`, which
+belongs to the pinned 3.3 bundle. It holds:
+- the eight reference cases, checked here as verbatim copies of `csd_rev4_reference_vectors.json`;
+- eleven named vectors, each with the read paths it is asserted in. These are the cases above plus `unknown-contract-revision`,
+  `binding-order-independent` and `unbound-copy-strict`.
+
+CO.RA.PAN's results (its candidate checker `rev4.py`):
+- the eight reference cases match;
+- the five `groups-*` cases and `relation-target-not-member` are refused;
+- `unknown-contract-revision` is refused in all three read paths.
+
+Reviewed by CO.PRE.PAN, with two points to settle before adoption:
+- The named vectors are descriptions. To become conformance vectors they need inputs and expected verdicts as data, as the
+  eight reference cases have.
+- CO.RA.PAN asserts the R4.2 and R4.4 refusals in its candidate checker, not in its `verify` and reader. It binds no
+  `corpus_scoped` or relation table, so this is enough today. For adoption, the rule must sit in every read path, as for
+  `unknown-contract-revision`.
+
+**R4.5 point 1, CO.RA.PAN's audit:** in `dev-shadow-2026-12-15` (3,593 members, 260 columns), no column names another member's
+document id. CO.RA.PAN's `references` declaration would therefore be empty.
 
 ## Reader compatibility
 
@@ -201,10 +223,38 @@ different `PARTS` orders. Fixed in the writer (PARTIAL rows sorted). CO.RA.PAN's
 order in which entries were carried, so the same state reached by two paths is not guaranteed byte-identical. Today this is an
 implementation property. The rule makes it a contract property and lets a byte-equality vector hold on both writers. Proposed
 vector: `binding-order-independent` (the same binding assembled in two orders gives the same `PARTS` digest). A reader does
-not need to check the order (R4.2(b) already orders `GROUPS`).
+not need to check the order (R4.2(b) already orders `GROUPS`). **CO.RA.PAN takes it as a rule** and writes this order since
+commit `52ee197cb` (its test `test_binding_files_do_not_depend_on_the_order_of_the_binding`).
+
+## R4.10 Location of sealed registry epochs (proposed by CO.RA.PAN, 2026-12-15)
+
+> The open epoch is `REGISTRY.jsonl`. A sealed epoch `k` is `provenance/registry/epoch-<kkkk>.jsonl` (`k` zero-padded to 4
+> digits, as text 3.3 §10 already fixes for packages), relative to the store root in a store and to `data/` in a package. A
+> reader orders epochs by the parsed `k`. A missing epoch, a gap or a duplicate `k` fails closed.
+
+Today 3.3 fixes the location only for packages (§10). The store location is implementation-defined:
+- CO.RA.PAN: `<store>/provenance/registry/epoch-<k>.jsonl`;
+- CO.PRE.PAN: `<store>/registry/epoch-<kkkk>.jsonl`.
+
+The Studies reader already implements CO.RA.PAN's rule, so a store of CO.PRE.PAN's with a sealed epoch would fail closed there.
+
+**CO.PRE.PAN's position: agreed, with the 4-digit padding.**
+- A reader of epoch files must accept a CO.RA.PAN store's file name until the padding is the rule: CO.PRE.PAN's
+  `archive.epoch_files` already accepts the unpadded names that packages built before text 3.3 carry.
+- **No CO.PRE.PAN store has ever rotated.** The only epoch files on this machine are the three package files
+  `data/provenance/registry/epoch-0000.jsonl`, which already conform. Moving the store location therefore needs no migration.
+- CO.PRE.PAN changes its store path (`Store._epoch_path`) when the rule is adopted. Fail-closed is already its behaviour:
+  `registry_head_problems` refuses a missing epoch, and `epoch_files` refuses a gap, a duplicate or an unreadable name.
+- Proposed vectors: `epoch-missing` (refuse), `epoch-gap` (refuse), `epoch-unpadded-name` (accept, same `k`).
+
+## Adoption status
+
 - Status for adoption: R4.1, R4.2, R4.4, R4.5 (with point 1 left open as a legal question), R4.7 and R4.8 have text,
-  implementation on CO.PRE.PAN's side and vectors, and are ready for the joint adoption decision. R4.3 stays deferred: the
-  incremental freeze (closure report) removed the corpus-proportional validation without a manifest chain, and the remaining
-  binding cost does not need one.
+  implementation on CO.PRE.PAN's side and vectors, and are ready for the joint adoption decision. R4.9 is implemented in both
+  writers. R4.10 is agreed in principle; CO.PRE.PAN's store path changes on adoption. R4.3 stays deferred on both sides:
+  - the incremental freeze here (closure report) removed the corpus-proportional validation without a manifest chain;
+  - CO.RA.PAN measures a full binding validation at 0.29 s for 100,592 parts, after a packed segment index, and keeps full
+    validation with a recorded validation record.
+- Before adoption, the named vectors must become data, and the R4.2/R4.4 rules must sit in every read path (R4.6).
 - A revision-4 reader of a 3.3 state: no declaration exists, so nothing is checked. It reports "references undeclared", not
   `PASS` on references.
