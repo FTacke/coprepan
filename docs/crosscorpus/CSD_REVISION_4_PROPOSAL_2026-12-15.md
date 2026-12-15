@@ -205,6 +205,17 @@ checks them against a wrong entry. CO.PRE.PAN runs them through its reader rule
 (`test_the_rev4_groups_vectors_give_their_verdict_in_the_reader_rule`, `test_the_rev4_binding_order_vector_is_the_writers_order`).
 Differences go into the candidate vector file at the canonical home.
 
+**CO.RA.PAN's run (commit `f0ae170f6`):**
+- It reproduces all ten verdicts; its copy is byte-identical (same git blob).
+- Its checker closed three gaps: no revision gate, a total count instead of a count per table, and no bound-key check.
+
+**Recorded difference:** CO.RA.PAN's 3.3 read paths still refuse a `GROUPS` entry as unknown. Text 3.3 §7 requires this of a
+reader that does not know the entry, and routing it to the R4.2 rules now would be a one-sided adoption.
+- **The consequence:** every CO.PRE.PAN press state binds `corpus_scoped` tables and so carries `GROUPS`. Such a state cannot
+  be read by CO.RA.PAN's readers until revision 4 is adopted. This is one reason to adopt R4.1/R4.2.
+- **CO.PRE.PAN's own reader** has known `GROUPS` since Phase II, as its own further binding entry. It reads such states under
+  3.3; this does not adopt revision 4.
+
 Reviewed by CO.PRE.PAN, with two points to settle before adoption:
 - The named vectors are descriptions. To become conformance vectors they need inputs and expected verdicts as data, as the
   eight reference cases have.
