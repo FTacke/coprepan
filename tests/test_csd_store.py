@@ -257,6 +257,23 @@ def test_a_reader_accepts_both_catalogue_forms_including_for_relocation(tmp_path
         Store(embedded.root).location_index()
 
 
+def test_other_store_and_manifest_formats_are_refused(tmp_path, monkeypatch):
+    # contract 3.3 sections 6/7: format = crosscorpus-scientific-dataset/v1 in STORE.json and CSD_RELEASE.json; any other
+    # value is refused (pre-v1 development stores are no conformance test)
+    store, *_ = build(tmp_path / "s", [doc(1)])
+    assert R.manifest(store, "s1")["format"] == store.info["format"] == "crosscorpus-scientific-dataset/v1"
+    assert not R.check_release(store, "s1")
+    real = R.manifest
+    monkeypatch.setattr(R, "manifest", lambda st, sid: {**real(st, sid), "format": "corapan-csd/v0-prototype"})
+    assert any("manifest format" in p for p in R.check_release(store, "s1"))
+    monkeypatch.undo()
+    meta = store.root / "STORE.json"
+    os.chmod(meta, 0o644)
+    meta.write_text(json.dumps({**store.info, "format": "corapan-csd/v0-prototype"}), encoding="utf-8")
+    with pytest.raises(StoreError, match="format"):
+        Store(store.root)
+
+
 def test_location_lookups_check_the_parts_table_hash(tmp_path):
     # contract 3.3 section 6.2: parts_table.sha256 is checked before any use of the table, location lookups included
     store, *_ = build(tmp_path / "s", [doc(1), doc(2)])

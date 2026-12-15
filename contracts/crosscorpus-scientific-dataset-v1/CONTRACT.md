@@ -16,6 +16,10 @@ no part, and readers refuse working states unless they opt in. Agreed in princip
 - §6.2 (clarification, 2026-12-15): the header-plus-Parquet catalogue form now names its fields (`parts_table`,
   `binds_common`, per-part `binds`). Readers MUST accept both catalogue forms. Found by the Studies reader on a CO.RA.PAN
   store with retired segments.
+- §5 / §6 / §7 (clarification, 2026-12-15): the v1 `format` value `crosscorpus-scientific-dataset/v1` is named for
+  `STORE.json` and `CSD_RELEASE.json`, and any other value is refused. Development stores written before it are pre-v1:
+  readable by their own corpus, labelled, and no conformance test. `seq` (store-wide, in registry order) and `row_start`
+  are required in a v1 store. Found by CO.PRE.PAN's cross-check of two CO.RA.PAN Phase I stores.
 
 Revision 3.2 settles two differences that the two implementations and the Studies reader found:
 - §10: the package's `data/` is a **full store** holding one release (`STORE.json`, `releases/<id>/`, its own chain with
@@ -216,7 +220,9 @@ Segments are of two kinds:
 
 Each segment has a catalogue `segments/<sha256>.json`: `{segment, seq, table, layer, columns, rows, bytes, cluster, intake,
 written_utc, compacted_from?, parts: [{part_id, document_id, rows, row_start, anchor, binds, cluster, content_digest}]}`.
-`seq` orders the segments of a store.
+`seq` orders the segments of a store: an integer, unique in the store and increasing in the order of the segments' registry
+events (`SEGMENT`, `COMPACTED_SEGMENT`, `DERIVED_SEGMENT`). It is required in a v1 store. `row_start` is required in every
+part entry of a v1 store; it equals the cumulative `rows` of the segment's earlier parts.
 
 (Revision 3) `content_digest` is the part's content digest (§3.2). A catalogue entry is valid only if
 `part_id = bound_part_id(content_digest, binds, anchor)` (§3.3). This gives content identity apart from the binding: evidence
@@ -227,7 +233,7 @@ about the rows (equivalence with a source, §9.2) carries over to a re-binding o
 
 | File | Content |
 |---|---|
-| `STORE.json` | format, creation time |
+| `STORE.json` | `format` = `crosscorpus-scientific-dataset/v1`, creation time; OPTIONAL `implementation` (informative). A reader MUST refuse any other format. It MAY read development stores of its own corpus written before this value was named, under their named pre-v1 values and labelled pre-v1. Such stores are not v1 stores and are no test of v1 conformance |
 | `TYPES.json` | the type registry (§4) |
 | `REGISTRY.jsonl` | append-only, hash-chained (`previous_line_sha256` = SHA-256 of the previous line's bytes without the newline): `SEGMENT`, `COMPACTED_SEGMENT`, `DERIVED_SEGMENT` (revision 3.2: a package's materialised segment, §9.3, with `derived_from`), `RETIRE`, `WITHDRAW` and `RELEASE` events, and OPTIONAL `TYPES` events (a change of the type registry); per epoch (§6.4). A verifier checks the chain of every event; it MUST NOT refuse an event that this list names |
 | `EVIDENCE.jsonl` | (revision 3, OPTIONAL) append-only, hash-chained verification evidence (§9.2); copy state: never part of a package payload (§10) |
@@ -363,7 +369,7 @@ before revision 3.3, stays valid.
 
 `releases/<release_id>/`:
 
-- `CSD_RELEASE.json`: format, corpus, release id, `freeze_kind`, previous release, corpus specification name and SHA-256,
+- `CSD_RELEASE.json`: format (`crosscorpus-scientific-dataset/v1`; other values as for `STORE.json`, §6), corpus, release id, `freeze_kind`, previous release, corpus specification name and SHA-256,
   source provenance, documents, per table (kind, base, anchor, columns, layers, serialisation profile, key order, line ending,
   schema constant, the source content SHA-256 of release-wide tables), per layer (versions, status, inputs, scope), the
   binding files with their SHA-256, segment and intake statistics, and timings.

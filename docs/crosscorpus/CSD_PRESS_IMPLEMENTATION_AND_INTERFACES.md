@@ -2,7 +2,7 @@
 
 **Status: IMPLEMENTED ON A BRANCH, NOT ADOPTED, NOT ACTIVE.**
 - **Branch:** `arch/crosscorpus-dataset`. No merge to `main`.
-- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `d0cdde412`, which includes the §4.2 json-text correction and the §6.2 catalogue-form clarification; bundle sha256 `776c543834735d7ec1088e033fbb99c5f5723b174ca3631fa12836d41abcf120`), vector set 3.
+- **Contract:** `crosscorpus-scientific-dataset/v1` DRAFT, text revision 3.3 (CO.RA.PAN commit `3eda709fe`, which includes the §4.2 json-text correction, the §6.2 catalogue-form clarification and the §5/§6/§7 clarification of format value, `seq` and `row_start`; bundle sha256 `b8b0d0eefca3008714cfe8aafa4aa77da104236311d05b4dfa0af7290d885f39`), vector set 3. Both `STORE.json` and `CSD_RELEASE.json` carry `format = crosscorpus-scientific-dataset/v1`, and the reader refuses any other value in either file. This implementation has no pre-v1 stores of its own, so it reads none.
   - **Revision 3.2 (packages):**
     - a package's `data/` is a full single-release store;
     - a package's materialised segments are named `DERIVED_SEGMENT`;

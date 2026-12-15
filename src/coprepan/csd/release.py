@@ -318,6 +318,8 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
         return [f"{state_id}: CSD_RELEASE.json is not the manifest the registry recorded"]
     man = manifest(store, state_id)
     problems: list[str] = []
+    if man.get("format") != FORMAT:          # sections 6/7 (3.3): any other manifest format is refused
+        return [f"{state_id}: manifest format {man.get('format')!r}, expected {FORMAT}"]
     revision = man.get("contract_revision")
     if revision not in READABLE_REVISIONS:
         return [f"{state_id}: contract revision {revision!r} is unknown to this reader"]

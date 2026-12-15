@@ -52,7 +52,7 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 
 | Scope | Rating | Basis |
 |---|---|---|
-| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `d0cdde412`, with the §6.2 catalogue-form clarification; §3.1), vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
+| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `3eda709fe`, with the §6.2 catalogue-form and §5/§6/§7 format/`seq` clarifications; §3.1), vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
 | Native integration, full stock | **PASS** | producer adapter on the write-once layer objects and registers; full build of 29,633 members (§4) |
 | Equivalence with the analysis export | **PASS** | byte-equal for all 3,895 bundle documents (§4) |
 | Incremental scenarios (items 5–13) | **PARTIAL** | chain end state equal to the full build. Late documents, revisions, compaction and retirement pass. Withdrawal gap for rows of other documents (open point §14.6). A correction in a later intake and an `undated` member do not occur in the pinned data (synthetic tests only) (§5) |
@@ -67,10 +67,10 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 ## 3. Contract state and conformance
 
 - **Vendored:**
-  - draft text 3.3 at CO.RA.PAN `d0cdde412`, including its §4.2 json-text correction and its §6.2 catalogue-form
-    clarification (§3.1);
-  - `CONTRACT.md` blob `09929a56`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
-  - bundle digest `776c543834735d7ec1088e033fbb99c5f5723b174ca3631fa12836d41abcf120`. The qualification of §4–§8 ran
+  - draft text 3.3 at CO.RA.PAN `3eda709fe`, including its §4.2 json-text correction, its §6.2 catalogue-form
+    clarification and its §5/§6/§7 format/`seq`/`row_start` clarification (§3.1);
+  - `CONTRACT.md` blob `55799dcc`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
+  - bundle digest `b8b0d0eefca3008714cfe8aafa4aa77da104236311d05b4dfa0af7290d885f39`. The qualification of §4–§8 ran
     under the earlier 3.3 pin `b84685d25` (bundle `af7b52a9…a02c`). The two texts differ only in §6.2, and no data,
     identity or written form changed;
   - pinned in `config/crosscorpus/contract_pins.json` with every earlier revision under `previous_revisions`.
@@ -136,6 +136,19 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
   - Release reading was not reached (refusal 4), so no relocation counts compare with Studies'.
   - Fix from it: refusals 2 and 3 now raise a `StoreError` instead of crashing (asserted in the both-forms test).
   - A v1 embedded-form store from CO.RA.PAN is requested to complete the check.
+- **Second re-vendoring, at `3eda709fe`.** The cross-check led to this clarification:
+  - format = `crosscorpus-scientific-dataset/v1` in `STORE.json` and `CSD_RELEASE.json`, and any other value is refused;
+    pre-v1 development stores are no conformance test;
+  - `seq` is required, unique and increasing in registry-event order;
+  - `row_start` is required.
+
+  On our side:
+  - the writer already met all of it;
+  - the reader checked only the store format, and now refuses another manifest format as well (`check_release`; test
+    `test_other_store_and_manifest_formats_are_refused`);
+  - measured on our four session stores (`full` 792, `replay` 138, `lc_replay` 960, `cb_replay` 921 segment events):
+    `seq` is present, unique and increasing in registry order, and equal between event and header; no header lacks an
+    event.
 
 ## 4. Native integration and full stock (measured)
 
@@ -323,8 +336,8 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
   - installed offline from a wheelhouse into an environment of their own (`scripts/csd_dev_env.py`);
   - the shared interpreter was not changed;
   - R 4.6.0 with duckdb 2.0.0 (already installed; not changed).
-- **Last test run** (after the §6.2 re-vendoring): `test_csd_store` + `test_csd_vectors` + `test_repository_contract`:
-  192 passed.
+- **Last test run** (after the re-vendoring at `3eda709fe`): `test_csd_store` + `test_csd_vectors` +
+  `test_repository_contract`: 193 passed.
 - **Moved, deleted or overwritten:**
   - in the repository: nothing outside the files listed;
   - in the workspace: nothing; it was only read;
