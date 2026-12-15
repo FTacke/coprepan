@@ -198,6 +198,10 @@ EQUAL including `relations` (2.1); unit tests compare against the pickle builder
   accepted; R4.3 deferred by both; open point R4.5.1 open only for CO.PRE.PAN fetch/work ids; R4.7 read qualification added;
   R4.8 copy identity as a file identity added after CO.RA.PAN confirmed the byte-copy gap in its own implementation and fixed
   it the same way (`4079989e0`), with the vector `evidence-from-byte-copy`;
+  CO.RA.PAN's review of R4.8 taken in (`d0544cb`): readers MUST expose the binding status (`BOUND` / `UNBOUND` /
+  `INHERITED`; ours: `csd_access.copy_binding`, also `NO_COPY_ID`) and MAY refuse `UNBOUND` (ours does; CO.RA.PAN reports
+  it); a move or a same-file directory stays the same copy; the binding lives with `COPY_ID` in the evidence root, outside a
+  package's `data/`; the same-path restore limit of the path fallback is named; vector `moved-on-same-volume` (accept);
   CO.RA.PAN will run the vectors later (no date). **Nothing adopted on either side.**
 - Press extensions implemented as candidates outside the 3.3 spec digest: `GROUPS` uniqueness, declared references, reference
   findings in verify.
@@ -251,8 +255,8 @@ recorded decision. None done. The native layers stay protected and complete.
 ## 12. Files, checks and what was touched
 
 - **Branch commits of phase III:** `fec53ac` (implementation), then one commit with the late-decision rule, the memory fix,
-  the copy binding, `GROUPS` uniqueness, the per-step I/O probe, the evidence and this report (its hash is in the session's
-  final message).
+  the copy binding, `GROUPS` uniqueness, the per-step I/O probe, the evidence and this report (`ac4233a`); `09ad810` (R4.8
+  text); `d0544cb` (R4.8 review: the reader exposes the copy binding status; tests 215 passed).
 - **New:** `src/coprepan/csd/work_index.py`, `src/coprepan/csd/press_incremental.py`, `tests/test_csd_work_index.py`,
   `docs/decisions/CPD-0061_…`, `docs/crosscorpus/CSD_PRESS_CONTINUOUS_OPERATION_2026-12-15.md`,
   `docs/crosscorpus/CSD_REVISION_4_PROPOSAL_2026-12-15.md`, `docs/crosscorpus/csd_rev4_reference_vectors.json`,
