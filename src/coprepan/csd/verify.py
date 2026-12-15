@@ -141,6 +141,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     withdrawn_docs = store.withdrawn()
     ref_problems, withdrawn_parts, relocated = [], [], 0
     bound: dict[str, dict[str, Any]] = {}                   # part id -> catalogue entry
+    bound_keys: dict[tuple[str, str, str], str] = {}        # (table, layer, key) -> part id: the binding, for R4.4 / R4.5
     by_seg: dict[str, list[str]] = {}
     for s in pq.read_table(d / "SEGMENTS.parquet").to_pylist():
         sha = s["segment"]
@@ -175,6 +176,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
                 continue
             relocated += current != sha
             bound[p["part_id"]] = p
+            bound_keys[(s["table"], s["layer"], p["document_id"])] = p["part_id"]
             by_seg.setdefault(current, []).append(p["part_id"])
     for pid in partial.get("", ()):
         ref_problems.append(f"{pid}: listed without a segment")
@@ -277,15 +279,36 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     new_rows.append({"statement": "run", "state": state_id, "copy": store.copy_id, "run": run_no, "verified_utc": utc_now(),
                      "verifier": VERIFIER, "copy_binding": binding["action"],
                      **({"inherited_from": binding["from"]} if "from" in binding else {})})
-    failed = any(not out[k]["ok"] for k in ("registry", "referential", "fixity")) or (content and not out["content"]["ok"])
-    refs_ok = True
-    if references:                         # revision-4 candidate: no bound row names a withdrawn document in a declared column
-        from .withdrawal import reference_findings
+    # text 4.0, section 15.3 (R4.4): every target of a bound release-scope relation row is a member (or a withdrawn document,
+    # which is R4.5): the verification fails otherwise. Section 15.4 (R4.5): no bound row names a withdrawn document in a
+    # declared column; the declaration is the frozen specification's (``references`` overrides it, for a qualification run).
+    from . import relations as RL
 
-        found = reference_findings(store, state_id, references)
-        out["references"] = {"ok": found["ok"], "findings": len(found["findings"]), "rows_read": found["rows_read"],
-                             "examples": found["findings"][:5]}
+    facts = RL.frozen_facts(store, state_id)
+    relations_ok = True
+    from .release import manifest as _manifest
+
+    if facts["relations"] and (_manifest(store, state_id).get("package_derivation") or {}).get("kind") == "SUBSET":
+        # section 10: a SUBSET package is a selection of the release, another dataset; a relation row of a kept member may name
+        # a member that was left out, so R4.4 (every target is a member of the state) is a rule of whole states, not of selections
+        out["relations"] = {"ok": True, "findings": 0, "skipped": "SUBSET package: a selection of the release (section 10)"}
+    elif facts["relations"]:
+        members = {r["document_id"] for r in pq.read_table(d / "DOCUMENTS.parquet", columns=["document_id"]).to_pylist()}
+        rel = RL.relation_target_findings(store, state_id, binding=bound_keys, members=members, withdrawn=withdrawn_docs, facts=facts)
+        out["relations"] = {"ok": rel["ok"], "findings": len(rel["findings"]), "rows_read": rel["rows_read"],
+                            "examples": rel["findings"][:5]}
+        relations_ok = rel["ok"]
+    failed = (any(not out[k]["ok"] for k in ("registry", "referential", "fixity")) or (content and not out["content"]["ok"])
+              or not relations_ok)
+    refs_ok = True
+    declared = list(references) if references else facts["references"]
+    if declared:
+        found = RL.reference_findings(store, state_id, declared, binding=bound_keys, withdrawn=withdrawn_docs)
+        out["references"] = {"declared": len(declared), "ok": found["ok"], "findings": len(found["findings"]),
+                             "rows_read": found["rows_read"], "examples": found["findings"][:5]}
         refs_ok = found["ok"]
+    else:                                  # section 15.4(c): not checked, and it says so; never a pass on references
+        out["references"] = {"declared": 0, "status": RL.UNDECLARED, "note": "references undeclared; no claim about references"}
     out["outcome"] = "FAIL" if failed else ("WITHDRAWN_PARTS" if withdrawn_parts else
                                             "WITHDRAWN_REFERENCES" if not refs_ok else "PASS")
     out["ok"] = out["outcome"] == "PASS"
@@ -341,7 +364,7 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     problems = []
     if seal.get("schema") != SEAL_SCHEMA or seal.get("copy") != store.copy_id or seal.get("state") != state_id:
         return [f"{state_id}: the seal is not this copy's seal of this state"]
-    if seal["outcome"] != "PASS" and not (accept_withdrawn_parts and seal["outcome"] == "WITHDRAWN_PARTS"):
+    if seal["outcome"] != "PASS" and not (accept_withdrawn_parts and seal["outcome"] in ("WITHDRAWN_PARTS", "WITHDRAWN_REFERENCES")):
         problems.append(f"{state_id}: sealed with outcome {seal['outcome']}")
     if _age_days(seal["verified_utc"]) > max_age_days:
         problems.append(f"{state_id}: verified {seal['verified_utc']}, older than {max_age_days} days")

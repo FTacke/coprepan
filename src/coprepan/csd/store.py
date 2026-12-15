@@ -11,7 +11,7 @@ Layout below the store root (the same paths as the CO.RA.PAN prototype, so one r
                                             (this writer's form; the reader also accepts a header with embedded ``parts``,
                                             section 5 -- contract 3.3 section 6.2: a reader accepts both forms)
     REGISTRY.jsonl                          append-only, hash-chained events of the open epoch; sealed epochs under
-                                            registry/epoch-<k>.jsonl (section 6.4: SEAL closes epoch k, EPOCH_OPEN opens k+1)
+                                            provenance/registry/epoch-<kkkk>.jsonl (section 6.4, text 4.0 R4.10: SEAL closes epoch k, EPOCH_OPEN opens k+1)
     INTAKES.jsonl                           one receipt per intake
     COPY_ID                                 identity of this physical copy (section 6, revision 3); evidence is bound to it
     EVIDENCE.jsonl                          hash-chained verification evidence (section 9.2)
@@ -35,7 +35,7 @@ from typing import Any, Iterable, Iterator, Mapping
 import uuid
 
 from . import CONTRACT_REVISION
-from .identity import canonical, line_sha256, registry_head_problems, sha256_bytes, sha256_file
+from .identity import canonical, epoch_files, line_sha256, registry_head_problems, sha256_bytes, sha256_file
 
 FORMAT = "crosscorpus-scientific-dataset/v1"
 IMPLEMENTATION = "coprepan-csd/0.2"
@@ -446,13 +446,31 @@ class Store:
             lines = handle.read().splitlines()
         return lines[-1] if lines else None
 
+    def _sealed_files(self) -> list[Path]:
+        """The sealed epoch files in epoch order (text 4.0, R4.10): ``provenance/registry/epoch-<kkkk>.jsonl`` under the store
+        root, the same relative path as in a package's ``data/``. A missing epoch, a gap, a duplicate ``k`` or a file at the
+        pre-4.0 location ``registry/`` fails closed (no store of this implementation had rotated before 4.0).
+
+        A package's ``data/`` is the exception, found by the file section 10 puts in it (``provenance/CSD_RELEASE.json``): there
+        ``provenance/registry/epoch-<kkkk>.jsonl`` is the SOURCE store's registry prefix (section 10), not epochs of the payload's
+        own chain, which is a single open epoch (``data/REGISTRY.jsonl``). Text 4.0 R4.10 and section 10 name the same relative
+        path for the two; this is how this implementation keeps them apart (reported to CO.RA.PAN as a point for the next text)."""
+        if (self.root / "provenance" / "CSD_RELEASE.json").is_file():
+            return []
+        files, problems = epoch_files(self.root / "provenance" / "registry")
+        legacy = self.root / "registry"
+        if legacy.is_dir() and any(legacy.glob("epoch-*.jsonl")):
+            problems.append("sealed epochs lie at registry/, the location before text 4.0; the location is provenance/registry/")
+        if problems:
+            raise StoreError("registry epochs: " + "; ".join(problems))
+        return files
+
     def _epoch(self) -> int:
         """The open epoch's number: the count of sealed epoch files (epoch 0 is the first)."""
-        d = self.root / "registry"
-        return len(list(d.glob("epoch-*.jsonl"))) if d.exists() else 0
+        return len(self._sealed_files())
 
     def _sealed_path(self, k: int) -> Path:
-        return self.root / "registry" / f"epoch-{k:04d}.jsonl"
+        return self.root / "provenance" / "registry" / f"epoch-{k:04d}.jsonl"
 
     def append_registry(self, event: Mapping[str, Any]) -> str:
         """Append one event to the open epoch. The first line of an epoch has ``previous_line_sha256: null`` (section 6.4)."""
@@ -477,16 +495,14 @@ class Store:
 
     def registry_epochs(self) -> list[list[bytes]]:
         """The lines (without newlines) of every epoch, sealed ones first, the open one last."""
-        out = []
-        for k in range(self._epoch()):
-            out.append(self._sealed_path(k).read_bytes().splitlines())
+        out = [f.read_bytes().splitlines() for f in self._sealed_files()]
         path = self._registry_path()
         out.append(path.read_bytes().splitlines() if path.exists() else [])
         return out
 
     def seal_epoch(self, *, reason: str) -> dict[str, Any]:
         """Rotation (section 6.4): ``{"event": "SEAL", "epoch": k}`` closes epoch k, whose file moves to
-        ``registry/epoch-<k>.jsonl``; epoch k+1 opens with ``{"event": "EPOCH_OPEN", "epoch": k+1, "sealed_head": <head of k
+        ``provenance/registry/epoch-<kkkk>.jsonl``; epoch k+1 opens with ``{"event": "EPOCH_OPEN", "epoch": k+1, "sealed_head": <head of k
         including the SEAL line>}`` and ``previous_line_sha256: null``. A head recorded before the seal stays checkable."""
         k = self._epoch()
         self.append_registry({"event": "SEAL", "epoch": k, "reason": reason})
@@ -500,16 +516,22 @@ class Store:
 
     def check_registry(self) -> list[str]:
         """The whole registry is an unbroken chain of epochs: the current head is a state of it (section 6.4)."""
-        head = self.registry_head()
-        if head["lines"] == 0 and head["epoch"] == 0:
-            return []
-        return registry_head_problems(self.registry_epochs(), head)
+        try:
+            head = self.registry_head()
+            if head["lines"] == 0 and head["epoch"] == 0:
+                return []
+            return registry_head_problems(self.registry_epochs(), head)
+        except StoreError as error:                       # R4.10: a missing or doubled epoch is a finding, never a crash
+            return [str(error)]
 
     def check_head(self, head: Mapping[str, Any]) -> list[str]:
         """A recorded head is a state of this registry (section 6.4), also after later seals."""
         if head.get("lines", 0) == 0 and head.get("epoch", 0) == 0:
             return []
-        return registry_head_problems(self.registry_epochs(), head)
+        try:
+            return registry_head_problems(self.registry_epochs(), head)
+        except StoreError as error:
+            return [str(error)]
 
     def registry_prefix(self, head: Mapping[str, Any]) -> list[list[bytes]]:
         """The epochs up to ``head``, the last one cut at it -- what a package carries (section 10)."""
@@ -557,7 +579,7 @@ class Store:
             elif rel[0] == "retired":
                 out["retired_files"] += 1
                 out["retired_bytes"] += size
-            elif rel[0] in ("REGISTRY.jsonl", "INTAKES.jsonl", "EVIDENCE.jsonl", "TYPES.json", "STORE.json", "registry"):
+            elif rel[0] in ("REGISTRY.jsonl", "INTAKES.jsonl", "EVIDENCE.jsonl", "TYPES.json", "STORE.json", "registry", "provenance"):
                 out["register_bytes"] += size
             else:
                 out["other_bytes"] += size

@@ -5,17 +5,29 @@ productive activation is not authorised. This guide lists what an operator does 
 of the cycle means. The measured figures are in the closing report
 `docs/agent-runs/2026-12-15_coprepan-csd-phase3-closure.md`.
 
+## 0. Clean baseline (cross-corpus decision of 2026-12-15, CPD-0062)
+
+The activation starts from a **clean baseline**: no earlier development release is migrated or preserved, and **`full-1` is a
+temporary development stock**, not a predecessor. The binding release history begins **without a predecessor release**.
+Scientific processing results (ledger, native stock) stay fully preserved. Storage integration and controlled cleanup are
+coordinated separately; nothing is deleted or migrated by this guide or by any tool of this branch. Consequences:
+
+- the first productive store is built fresh from the ledger and native stock; there is no chain to continue from `full-1`;
+- the press spec declares `references` (text 4.0, R4.5; `press.REFERENCES`: relations / reuse / `target_document_id` →
+  `recompute`) **from the first state**, so its sha never changes later and no `spec_change` is needed;
+- D7 (backup) applies to the new store only; the holding copy of `full-1` is not backed up as a release.
+
 ## 1. Decisions needed before activation (operator; none is taken here)
 
 | # | Decision | Proposal from this work |
 |---|---|---|
 | D1 | Activation of the continuous CSD intake | — |
 | D2 | Productive store location and its storage class (in CO.PRE.PAN's own namespace; Session D owns storage decisions) | — (open; the interim holding copy of `full-1` is not such a location) |
-| D3 | Joint adoption of contract 3.3 (CPD-0061, part (b)) | **done**: adopted jointly on 2026-12-15 (CPD-0061, CO.RA.PAN D209 `987a87b75`), not activated |
+| D3 | Joint adoption of the contract | **done**: text 3.3 (CPD-0061, CO.RA.PAN D209 `987a87b75`) and text 4.0 (CPD-0062, CO.RA.PAN D211 `3c1c190a6`), both adopted jointly on 2026-12-15, not activated. R4.3 deferred; R4.5 point 1 (legal reach of a withdrawal) open |
 | D4 | Compaction thresholds | 64 staging segments, 512 MiB, 168 h, 50,000 PARTIAL rows per (table, layer); one run a day, outside the intake |
 | D5 | Lifecycle: the last N working states kept | N = 8, plus releases, pins, recovery states |
 | D6 | Seal age for a qualified read | 7 days |
-| D7 | Backup rhythm of the store | one controlled copy (`copy-store`) a day to the backup role, verified there |
+| D7 | Backup rhythm of the (new, baseline) store | one controlled copy (`copy-store`) a day to the backup role, verified there |
 
 ## 2. The jobs to schedule (after D1–D7)
 

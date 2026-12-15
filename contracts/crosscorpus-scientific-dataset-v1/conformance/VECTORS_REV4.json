@@ -1,0 +1,759 @@
+{
+ "schema": "crosscorpus-scientific-dataset-vectors/v1",
+ "revision": 4,
+ "note": "Vector set 4: the data vectors of revision 4. VECTORS.json (revision 3) is unchanged and still applies. The reference cases (R4.5) are CO.PRE.PAN's csd_rev4_reference_vectors.json (their commit 31bca60) verbatim; the groups cases and the binding order case (R4.2, R4.9) are CO.PRE.PAN's csd_rev4_groups_vectors.json (their commit e111dee7a) verbatim. An independent implementation MUST reproduce every verdict. Finding codes are worded per implementation; the verdict and the rule must match.",
+ "reference_cases": [
+  {
+   "id": "ref-stale-relation",
+   "members": {
+    "d1": null,
+    "d2": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": "d1"
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "recompute"
+    }
+   ],
+   "expect": "WITHDRAWN_REFERENCES",
+   "findings": 1
+  },
+  {
+   "id": "ref-recomputed",
+   "members": {
+    "d1": null,
+    "d2": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": null
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "recompute"
+    }
+   ],
+   "expect": "PASS",
+   "findings": 0
+  },
+  {
+   "id": "ref-nulled",
+   "members": {
+    "d1": null,
+    "d2": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": "NULL"
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "null"
+    }
+   ],
+   "expect": "PASS",
+   "findings": 0
+  },
+  {
+   "id": "ref-row-removed",
+   "members": {
+    "d1": null,
+    "d2": "d1",
+    "d3": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": null,
+    "d3": null
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "remove_row"
+    }
+   ],
+   "expect": "PASS",
+   "findings": 0
+  },
+  {
+   "id": "ref-two-stale",
+   "members": {
+    "d1": null,
+    "d2": "d1",
+    "d3": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": "d1",
+    "d3": "d1"
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "recompute"
+    }
+   ],
+   "expect": "WITHDRAWN_REFERENCES",
+   "findings": 2
+  },
+  {
+   "id": "ref-target-not-withdrawn",
+   "members": {
+    "d1": null,
+    "d2": "d1",
+    "d3": null
+   },
+   "withdrawn": [
+    "d3"
+   ],
+   "members_after": {
+    "d1": null,
+    "d2": "d1"
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "recompute"
+    }
+   ],
+   "expect": "PASS",
+   "findings": 0
+  },
+  {
+   "id": "ref-undeclared-is-not-checked",
+   "members": {
+    "d1": null,
+    "d2": "d1"
+   },
+   "withdrawn": [
+    "d1"
+   ],
+   "members_after": {
+    "d2": "d1"
+   },
+   "references": [],
+   "expect": "PASS",
+   "findings": 0,
+   "comment": "without a declaration the reference is invisible to verification -- the reason the declaration must be complete and checked by the canonical home"
+  },
+  {
+   "id": "ref-unknown-rule-refused",
+   "members": {
+    "d1": null
+   },
+   "withdrawn": [],
+   "members_after": {
+    "d1": null
+   },
+   "references": [
+    {
+     "table": "relations",
+     "layer": "reuse",
+     "column": "target_document_id",
+     "rule": "filter"
+    }
+   ],
+   "expect": "REFUSED_DECLARATION",
+   "findings": 0
+  }
+ ],
+ "groups_cases": [
+  {
+   "id": "groups-valid",
+   "point": "R4.2",
+   "expect": "accept",
+   "finding": null,
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 2,
+    "outlets": 1
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ],
+    [
+     "decisions",
+     "run-2"
+    ],
+    [
+     "outlets",
+     "o-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ],
+    "outlets": [
+     "o-1"
+    ]
+   }
+  },
+  {
+   "id": "groups-digest-mismatch",
+   "point": "R4.2(a)",
+   "expect": "refuse",
+   "finding": "BINDING_DIGEST_MISMATCH",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 2
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ],
+    [
+     "decisions",
+     "run-2"
+    ]
+   ],
+   "entry": {
+    "rows": 2,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ]
+   }
+  },
+  {
+   "id": "groups-entry-missing-while-groups-declared",
+   "point": "R4.2(a)",
+   "expect": "refuse",
+   "finding": "GROUPS_ENTRY_MISSING",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 2
+   },
+   "has_groups_entry": false,
+   "rows": [],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ]
+   }
+  },
+  {
+   "id": "groups-not-named",
+   "point": "R4.2(a)",
+   "expect": "refuse",
+   "finding": "GROUPS_NOT_NAMED",
+   "contract_revision": 4,
+   "manifest_groups": {},
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1"
+    ]
+   }
+  },
+  {
+   "id": "groups-count-mismatch",
+   "point": "R4.2(a)",
+   "expect": "refuse",
+   "finding": "GROUPS_COUNT_MISMATCH",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 3
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ],
+    [
+     "decisions",
+     "run-2"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ]
+   }
+  },
+  {
+   "id": "groups-duplicate-key",
+   "point": "R4.2(a)",
+   "expect": "refuse",
+   "finding": "GROUPS_DUPLICATE_KEY",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 2
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ],
+    [
+     "decisions",
+     "run-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1"
+    ]
+   }
+  },
+  {
+   "id": "groups-unordered",
+   "point": "R4.2(b)",
+   "expect": "refuse",
+   "finding": "GROUPS_UNORDERED",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 2,
+    "outlets": 1
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "outlets",
+     "o-1"
+    ],
+    [
+     "decisions",
+     "run-2"
+    ],
+    [
+     "decisions",
+     "run-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ],
+    "outlets": [
+     "o-1"
+    ]
+   }
+  },
+  {
+   "id": "groups-unordered-revision-3",
+   "point": "R4.2(b) applies from revision 4",
+   "expect": "accept",
+   "finding": null,
+   "note": "a state of revision 3 written in delivery order (CO.PRE.PAN's Phase II writer, e.g. Studies' full-1) stays readable",
+   "contract_revision": 3,
+   "manifest_groups": {
+    "decisions": 2,
+    "outlets": 1
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "outlets",
+     "o-1"
+    ],
+    [
+     "decisions",
+     "run-2"
+    ],
+    [
+     "decisions",
+     "run-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-2"
+    ],
+    "outlets": [
+     "o-1"
+    ]
+   }
+  },
+  {
+   "id": "group-bound-but-not-listed",
+   "point": "R4.1 / R4.2",
+   "expect": "refuse",
+   "finding": "GROUP_BOUND_NOT_LISTED",
+   "contract_revision": 4,
+   "manifest_groups": {
+    "decisions": 1
+   },
+   "has_groups_entry": true,
+   "rows": [
+    [
+     "decisions",
+     "run-1"
+    ]
+   ],
+   "bound": {
+    "decisions": [
+     "run-1",
+     "run-9"
+    ]
+   }
+  }
+ ],
+ "binding_order_cases": [
+  {
+   "id": "binding-order-independent",
+   "point": "R4.9",
+   "expect": "the same rows in the same order from both input orders",
+   "how_to_run": "Write the binding of both inputs (all four parts bound from PARTIAL segments) with the writer under test. Both must give PARTS rows in expected_parts order and SEGMENTS rows in expected_segments order (the order of their key columns; other columns are the writer's), hence the same PARTS and SEGMENTS digests within one writer.",
+   "parts_columns": [
+    "table",
+    "layer",
+    "segment",
+    "document_id",
+    "part_id"
+   ],
+   "input_a": [
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-1",
+     "p-b1"
+    ],
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-2",
+     "p-a2"
+    ],
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-0",
+     "p-b0"
+    ],
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-1",
+     "p-a1"
+    ]
+   ],
+   "input_b": [
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-1",
+     "p-a1"
+    ],
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-0",
+     "p-b0"
+    ],
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-2",
+     "p-a2"
+    ],
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-1",
+     "p-b1"
+    ]
+   ],
+   "expected_parts": [
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-1",
+     "p-a1"
+    ],
+    [
+     "decisions",
+     "decision",
+     "seg-a",
+     "run-2",
+     "p-a2"
+    ],
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-0",
+     "p-b0"
+    ],
+    [
+     "tokens",
+     "token",
+     "seg-b",
+     "doc-1",
+     "p-b1"
+    ]
+   ],
+   "parts_order_key": [
+    "segment",
+    "table",
+    "layer",
+    "document_id"
+   ],
+   "segments_order_key": [
+    "segment",
+    "layer_version",
+    "status"
+   ],
+   "segments_input": [
+    [
+     "seg-b",
+     "2",
+     "ACCEPTED"
+    ],
+    [
+     "seg-a",
+     "1",
+     "ACCEPTED"
+    ],
+    [
+     "seg-a",
+     "1",
+     "ACCEPTED_WITH_LIMITATION"
+    ]
+   ],
+   "expected_segments": [
+    [
+     "seg-a",
+     "1",
+     "ACCEPTED"
+    ],
+    [
+     "seg-a",
+     "1",
+     "ACCEPTED_WITH_LIMITATION"
+    ],
+    [
+     "seg-b",
+     "2",
+     "ACCEPTED"
+    ]
+   ]
+  }
+ ],
+ "relation_target_cases": [
+  {
+   "id": "relation-target-not-member",
+   "rule": "R4.4",
+   "expect": "refuse",
+   "members": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "release_scope_rows": [
+    {
+     "document_id": "d3",
+     "target_document_id": "d9"
+    }
+   ],
+   "finding": "RELATION_TARGET_NOT_MEMBER",
+   "note": "d9 is no member and no withdrawn document"
+  },
+  {
+   "id": "relation-target-member",
+   "rule": "R4.4",
+   "expect": "accept",
+   "members": [
+    "d1",
+    "d2"
+   ],
+   "release_scope_rows": [
+    {
+     "document_id": "d2",
+     "target_document_id": "d1"
+    },
+    {
+     "document_id": "d1",
+     "target_document_id": null
+    }
+   ]
+  },
+  {
+   "id": "relation-target-withdrawn-is-r4.5",
+   "rule": "R4.4/R4.5",
+   "expect": "accept as R4.4; refuse as WITHDRAWN_REFERENCES",
+   "members": [
+    "d2"
+   ],
+   "withdrawn": [
+    "d1"
+   ],
+   "release_scope_rows": [
+    {
+     "document_id": "d2",
+     "target_document_id": "d1"
+    }
+   ],
+   "note": "a withdrawn target is the R4.5 finding and is not counted twice"
+  }
+ ],
+ "reader_cases": [
+  {
+   "id": "unknown-contract-revision",
+   "rule": "§7",
+   "manifest": {
+    "contract_revision": 5
+   },
+   "expect": "refuse",
+   "paths": [
+    "view/connect",
+    "verify",
+    "read qualification"
+   ],
+   "note": "a reader refuses in every path, never in one only"
+  },
+  {
+   "id": "known-contract-revision-4",
+   "rule": "§7",
+   "manifest": {
+    "contract_revision": 4
+   },
+   "expect": "accept",
+   "paths": [
+    "view/connect",
+    "verify",
+    "read qualification"
+   ]
+  },
+  {
+   "id": "references-undeclared",
+   "rule": "R4.5",
+   "state": "a state whose CORPUS_SPEC.json has no references",
+   "expect": "accept",
+   "result": {
+    "references": {
+     "declared": false
+    }
+   },
+   "note": "reports 'references undeclared'; never a pass on references"
+  },
+  {
+   "id": "withdrawn-references-never-pass",
+   "rule": "R4.5(c)",
+   "expect": "verify verdict WITHDRAWN_REFERENCES, reader refuses",
+   "note": "unless the caller names a reduced reading, which is recorded in the result"
+  }
+ ],
+ "copy_cases": [
+  {
+   "id": "evidence-from-byte-copy",
+   "rule": "R4.8",
+   "expect": "refuse",
+   "procedure": "verify a store, byte-copy it with COPY_ID and EVIDENCE, qualify the copy",
+   "result": "UNVERIFIED (INHERITED)"
+  },
+  {
+   "id": "moved-on-same-volume",
+   "rule": "R4.8",
+   "expect": "accept",
+   "procedure": "verify a store, rename it on the same volume, qualify",
+   "result": "QUALIFIED (BOUND)"
+  },
+  {
+   "id": "unbound-copy-strict",
+   "rule": "R4.8",
+   "expect": "refuse unless declared opt-in",
+   "procedure": "evidence on a copy with no binding",
+   "result": "UNBOUND; counts only with the recorded opt-in"
+  }
+ ],
+ "epoch_cases": [
+  {
+   "id": "epoch-missing",
+   "rule": "R4.10",
+   "files": [
+    "epoch-0000.jsonl",
+    "epoch-0002.jsonl"
+   ],
+   "expect": "refuse",
+   "note": "epoch 1 is missing"
+  },
+  {
+   "id": "epoch-gap",
+   "rule": "R4.10",
+   "files": [
+    "epoch-0001.jsonl"
+   ],
+   "expect": "refuse",
+   "note": "epoch 0 is missing: a gap before the first"
+  },
+  {
+   "id": "epoch-duplicate",
+   "rule": "R4.10",
+   "files": [
+    "epoch-0001.jsonl",
+    "epoch-1.jsonl"
+   ],
+   "expect": "refuse",
+   "note": "one k, two names"
+  },
+  {
+   "id": "epoch-unpadded-name",
+   "rule": "R4.10",
+   "files": [
+    "epoch-0000.jsonl",
+    "epoch-1.jsonl"
+   ],
+   "expect": "accept",
+   "note": "same k, accepted"
+  }
+ ]
+}

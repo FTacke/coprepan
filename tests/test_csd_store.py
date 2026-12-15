@@ -1284,19 +1284,121 @@ def _child_env():
     return {**os.environ, "PYTHONPATH": src + os.pathsep + os.environ.get("PYTHONPATH", "")}
 
 
-def test_a_revision_3_reader_never_passes_a_later_revision(tmp_path, monkeypatch):
-    """Reader compatibility (revision-4 proposal): a state that declares revision-4 semantics records contract revision 4; a
-    3.3 reader and verifier refuse it -- they never claim PASS for rules they do not know."""
+def test_a_reader_never_passes_an_unknown_contract_revision_in_any_path(tmp_path, monkeypatch):
+    """Text 4.0, section 7 and vectors ``unknown-contract-revision`` / ``known-contract-revision-4``: revision 4 is known, so a
+    state that records it is read; revision 5 is not, and the check, the verification and the view all refuse it -- no path
+    passes what another refuses."""
     store, spec, *_ = build(tmp_path / "s", [doc(1)])
     documents, cluster_of, binding, groups = R.binding_of(store, "s1")
-    monkeypatch.setattr(R, "CONTRACT_REVISION", 4)
-    R.freeze(store, spec, state_id="s4", kind="working_state", documents=documents, cluster_of=cluster_of, binding=binding)
-    monkeypatch.undo()
-    assert any("unknown to this reader" in p for p in R.check_release(store, "s4"))
-    out = verify.verify_state(store, "s4")
-    assert not out["ok"] and out["outcome"] != "PASS"
+    for revision, known in ((4, True), (5, False)):
+        monkeypatch.setattr(R, "CONTRACT_REVISION", revision)
+        R.freeze(store, spec, state_id=f"s{revision}", kind="working_state", documents=documents, cluster_of=cluster_of,
+                 binding=binding)
+        monkeypatch.undo()
+        unknown = [p for p in R.check_release(store, f"s{revision}") if "unknown to this reader" in p]
+        assert bool(unknown) != known
+        out = verify.verify_state(store, f"s{revision}")
+        assert (out["outcome"] == "PASS") == known and out["ok"] == known
+        if known:
+            views.connect(store.root, f"s{revision}", allow_working_state=True, verification="unverified")
+        else:
+            with pytest.raises(StoreError):
+                views.connect(store.root, f"s{revision}", allow_working_state=True, verification="unverified")
+            seal_problems = verify.check_seal(store, f"s{revision}")
+            assert seal_problems                                   # the qualification path refuses it too: no seal was written
+
+
+REV4_BUNDLE = json.loads((CONTRACT_DIR / "conformance" / "VECTORS_REV4.json").read_text(encoding="utf-8"))
+SPEC_REFS = [{"table": "relations", "layer": "reuse", "column": "target_document_id", "rule": "recompute"}]
+
+
+def test_rev4_vector_bundle_carries_our_drafted_cases_verbatim():
+    """The bundle's reference and groups cases are the ones CO.PRE.PAN drafted (docs/crosscorpus), not edited on the way."""
+    docs = Path(__file__).resolve().parents[1] / "docs" / "crosscorpus"
+    ours = json.loads((docs / "csd_rev4_reference_vectors.json").read_text(encoding="utf-8"))["cases"]
+    mine = json.loads((docs / "csd_rev4_groups_vectors.json").read_text(encoding="utf-8"))
+    assert REV4_BUNDLE["reference_cases"] == ours
+    assert REV4_BUNDLE["groups_cases"] == mine["groups_cases"]
+    assert REV4_BUNDLE["binding_order_cases"] == mine["binding_order_cases"]
+
+
+@pytest.mark.parametrize("case", REV4_BUNDLE["relation_target_cases"], ids=lambda c: c["id"])
+def test_rev4_relation_target_cases(case):
+    from coprepan.csd import relations
+
+    rows = [(r["document_id"], r["target_document_id"]) for r in case["release_scope_rows"]]
+    found = relations.relation_target_problems(rows, case["members"], case.get("withdrawn", ()))
+    if case["expect"] == "refuse":
+        assert found and all(case["finding"] in f for f in found)
+    else:                                                    # a withdrawn target is no R4.4 finding (it is R4.5's)
+        assert found == []
+
+
+@pytest.mark.parametrize("case", REV4_BUNDLE["epoch_cases"], ids=lambda c: c["id"])
+def test_rev4_epoch_cases(case):
+    from coprepan.csd.identity import epoch_names
+
+    names, problems = epoch_names(case["files"])
+    assert bool(problems) == (case["expect"] == "refuse")
+    if case["expect"] == "accept":
+        assert names == ["epoch-0000.jsonl", "epoch-1.jsonl"]            # in epoch order of the parsed k, not by name
+
+
+def test_a_store_refuses_a_missing_or_duplicate_sealed_epoch_and_the_legacy_location(tmp_path):
+    store, *_ = build(tmp_path / "s", [doc(1)])
+    reg = store.root / "provenance" / "registry"
+    reg.mkdir(parents=True, exist_ok=True)
+    (reg / "epoch-0002.jsonl").write_text("", encoding="utf-8")
     with pytest.raises(StoreError):
-        views.connect(store.root, "s4", allow_working_state=True, verification="unverified")
+        Store(store.root).registry_epochs()
+    (reg / "epoch-0002.jsonl").unlink()
+    legacy = store.root / "registry"
+    legacy.mkdir(exist_ok=True)
+    (legacy / "epoch-0000.jsonl").write_text("", encoding="utf-8")
+    assert any("registry" in p for p in Store(store.root).check_registry())
+
+
+def test_declared_references_are_frozen_in_the_spec_and_the_reader_applies_them(tmp_path, monkeypatch):
+    """R4.5(a)-(c): a spec that declares ``references`` records revision 4; the reader takes the declaration from the state, so
+    it refuses a withdrawn reference without the caller naming one, and an undeclared state is never claimed to pass."""
+    from coprepan.csd import relations, withdrawal as W
+
+    a, b = doc(1), doc(2, target="x:doc:0001:v:aaa")
+    store, spec, *_ = build(tmp_path / "plain", [a, b])
+    assert R.manifest(store, "s1")["contract_revision"] == 3                                 # nothing declared: revision 3
+    assert relations.reader_references(store, "s1")["status"] == "UNDECLARED"
+    assert verify.verify_state(store, "s1")["references"]["status"] == "UNDECLARED"           # reports it, never a pass
+    monkeypatch.setitem(SPEC, "references", SPEC_REFS)
+    store, spec, *_ = build(tmp_path / "declared", [a, b])
+    assert R.manifest(store, "s1")["contract_revision"] == 4 and R.check_release(store, "s1") == []
+    assert verify.verify_state(store, "s1")["references"]["declared"] == 1
+    W.withdraw(store, [a[0]], decision="test-decision", basis="test basis", actor="test")
+    intake = Intake(store, spec, intake_id="in-s2")
+    intake.add_document(*b)
+    intake.close()
+    R.freeze(store, spec, state_id="s2", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding, previous="s1")
+    out = verify.verify_state(store, "s2")                                                    # no references= argument
+    assert out["outcome"] == "WITHDRAWN_REFERENCES" and out["references"]["findings"] == 1
+    with pytest.raises(StoreError, match="WITHDRAWN_REFERENCES"):
+        views.connect(store.root, "s2", allow_working_state=True, verification="unverified")
+    reduced = relations.reader_references(store, "s2", reduced_reading=True)
+    assert reduced["status"] == relations.REDUCED and len(reduced["findings"]) == 1
+    with pytest.raises(StoreError):                                                           # and never packaged
+        archive.package(store, spec, "s2", tmp_path / "pkg", cleared=None, external=False, contract_dir=CONTRACT_DIR)
+    # a state that declares references but records revision 3 is refused
+    man_path = store.release_dir("s1") / "CSD_RELEASE.json"
+    os.chmod(man_path, 0o644)
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    man["contract_revision"] = 3
+    man_path.write_text(json.dumps(man), encoding="utf-8")
+    assert R.check_release(store, "s1")
+
+
+@pytest.mark.parametrize("bad", [{"rule": "filter"}, {"column": "no_such_column"}, {"table": "no_such_table"}, {"layer": "doc"}])
+def test_an_invalid_references_declaration_is_refused(bad):
+    with pytest.raises(Exception):
+        S.load({**SPEC, "references": [{**SPEC_REFS[0], **bad}]})
 
 
 def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):

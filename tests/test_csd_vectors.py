@@ -16,17 +16,24 @@ from coprepan.csd.identity import (bound_part_id, canonical, catalogue_entry_pro
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "contracts" / "crosscorpus-scientific-dataset-v1"
 VECTORS = json.loads((BUNDLE / "conformance" / "VECTORS.json").read_text(encoding="utf-8"))
+VECTORS_REV4 = json.loads((BUNDLE / "conformance" / "VECTORS_REV4.json").read_text(encoding="utf-8"))
+ADOPTED_DIGEST = "7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33"      # text 4.0, CO.RA.PAN 3c1c190a6 (D211)
 
 
 def test_the_vendored_bundle_is_the_pinned_one():
     pins = json.loads((ROOT / "config" / "crosscorpus" / "contract_pins.json").read_text(encoding="utf-8"))
     pin = pins["contracts"][CONTRACT]
     assert pin["taken_from_commit"] == CONTRACT_COMMIT
-    assert pin["revision"] == CONTRACT_REVISION == VECTORS["revision"]
+    assert pin["revision"] == VECTORS_REV4["revision"] == 4          # the revision of the text; vector set 4 adds VECTORS_REV4.json
+    assert pin["vector_set"] == 4 and pin["files"] == 3
+    assert VECTORS["revision"] == CONTRACT_REVISION == 3             # the revision a manifest records by default (section 7)
     from coprepan.release_contract import bundle_digest
 
-    assert bundle_digest(BUNDLE) == pin["bundle_sha256"]
+    assert bundle_digest(BUNDLE) == pin["bundle_sha256"] == ADOPTED_DIGEST
     assert VECTORS["contract"] == CONTRACT
+    assert pin["status"] == "ADOPTED" and pin["joint_adoption"]["activated"] is False
+    # the text 3.3 bundle stays named as the previous revision, unchanged
+    assert pin["previous_revisions"][0]["bundle_sha256"] == "38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398"
 
 
 @pytest.mark.parametrize("case", VECTORS["canonical"], ids=lambda c: c["canonical"][:24])

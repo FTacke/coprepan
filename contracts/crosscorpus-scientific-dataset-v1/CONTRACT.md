@@ -1,6 +1,8 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Status: DRAFT (revision 3.3) — PROPOSAL, prepared for joint adoption. NOT ADOPTED, NOT ACTIVE in either repository.**
+**Revision 4 (text 4.0). The adoption status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`. NOT ACTIVATED.**
+
+Revision 4 (2026-12-15, CSD Phase III closure) adds §15. It takes the points R4.1, R4.2, R4.4, R4.5, R4.7, R4.8, R4.9 and R4.10 of CO.PRE.PAN's proposal (`CSD_REVISION_4_PROPOSAL_2026-12-15.md`, their branch `arch/crosscorpus-dataset`); **R4.3 (table-level deltas, a binding by reference) is deferred** on both sides (§14 point 9). Vector set 4 is `conformance/VECTORS_REV4.json`; `VECTORS.json` (revision 3) is unchanged. A state records `contract_revision: 4` only if it uses a rule of §15 that changes a verdict (a `references` declaration); every other state keeps `3` and stays readable by a revision-3 reader unless it carries `GROUPS` (§15.8). Adoption of the text is not activation: neither repository may activate it without its own operator decision, and neither may change the other's code.
 
 Revision 3.3 (text only; vector set 3 unchanged):
 - §3.3 / §3.5: a layer's scientific identity, instrument, payload version, admission status and validation status are kept
@@ -329,6 +331,7 @@ Three different things that MUST NOT be confused:
 - A registry MAY rotate. Epoch `k` is sealed by a last line `{"event": "SEAL", "epoch": k}`. Epoch `k + 1` opens with
   `{"event": "EPOCH_OPEN", "epoch": k + 1, "sealed_head": <head of epoch k including its SEAL line>}`, whose
   `previous_line_sha256` is `null`.
+- (Revision 4, R4.10) The open epoch is `REGISTRY.jsonl`. A sealed epoch `k` is `provenance/registry/epoch-<kkkk>.jsonl` (`k` zero-padded to 4 digits), relative to the store root in a store and to `data/` in a package (§10). A reader orders epochs by the parsed `k` and accepts an unpadded name; a missing epoch, a gap or a duplicate `k` fails closed.
 - A head is a state of the registry iff:
   - every epoch up to its own is an unbroken chain;
   - every opening names the true sealed head;
@@ -394,7 +397,7 @@ types of the **bound columns only**: `{table: {column: type}}`). `CSD_RELEASE.js
 
 | Field | Definition |
 |---|---|
-| `contract_revision` | (form fixed in revision 3.2) the integer revision the release was written for, here `3`; text revisions 3.x do not change it. A reader MUST refuse an unknown revision |
+| `contract_revision` | (form fixed in revision 3.2) the integer revision the release was written for: `3`, or `4` for a state that uses a verdict-changing rule of §15 (a `references` declaration); text revisions 3.x and 4.x do not change it. A reader MUST refuse an unknown revision, in every read path (view, verification, read qualification) |
 | `corpus_spec.sha256` | SHA-256 of the canonical JSON (§3.1) of the specification (existing field); `corpus_spec_file_sha256`: of the file bytes |
 | `types_sha256` | SHA-256 of the canonical JSON of the bound types (independent of the file's formatting); `types_file_sha256`: of the file bytes |
 | `membership_sha256` | SHA-256 of the canonical JSON of the list of document ids in reading order (`DOCUMENTS.doc_order`) |
@@ -406,7 +409,7 @@ are informative:
 
 | Key | Definition |
 |---|---|
-| `binding` | `{SEGMENTS: {file, rows, sha256}, PARTS: {…}, DOCUMENTS: {…}}`: the three binding files of the release directory, each with its row count and file SHA-256. Further binding files MAY be named in the same form (e.g. `GROUPS` for `corpus_scoped` tables, §14 point 6, revision 4). Before reading any binding file, a reader MUST check its SHA-256 and row count. It MUST check every entry, MUST refuse a release with an entry it does not know, and MUST refuse a v1 release without `binding` |
+| `binding` | `{SEGMENTS: {file, rows, sha256}, PARTS: {…}, DOCUMENTS: {…}}`: the three binding files of the release directory, each with its row count and file SHA-256. Further binding files MAY be named in the same form; from revision 4 `GROUPS` is a named entry (§15, R4.2). Before reading any binding file, a reader MUST check its SHA-256 and row count. It MUST check every entry, MUST refuse a release with an entry it does not know, and MUST refuse a v1 release without `binding` |
 | `tables` | `{table: {kind, base, anchor, columns, layers, …}}`. A table's document column is the `doc_column` of that table in the release's `CORPUS_SPEC.json` (§11). The manifest MAY repeat it as `tables[t].doc_column`; if it does, both MUST be equal |
 | `layers` | `{layer: {versions, admission_status, inputs, scope, …}}`. `versions` is the sorted list of the binding (payload) versions bound in the release. `status` MAY repeat `admission_status`. The §3.5 metadata is optional |
 | `freeze_kind`, `release_id`, `corpus`, `previous_release` | as named above |
@@ -543,10 +546,13 @@ operator question.
                         "status": "PRODUCTION|ACCEPTED_WITH_LIMITATION|PROVISIONAL",
                         "pins": ["<documents column>", ...], "on_document_layers": ["<layer>", ...],
                         "inputs": ["<layer>", ...], "scope": "document|release"}},
+ "references": [{"table": "...", "layer": "...", "column": "...", "path": ["..."], "rule": "recompute|null|remove_row"}],
  "documents_table": "documents", "cluster": ["<documents column>", ...], "cluster_null": "unknown",
  "size": "<documents column>|null",
  "size_per_segment": 0, "compact_tables": ["..."], "meta": ["..."]}
 ```
+
+(Revision 4) `kind` may also be `corpus_scoped` with a `group_column` (§15, R4.1). `references` is optional; it declares every column holding a document id of the corpus and the rule that applies when that document is withdrawn (§15, R4.5). Adding or changing a `references` declaration is a specification change in the sense of §5.
 
 (Revision 3.1, made explicit after CO.PRE.PAN's reproduction of the reader vector) Two defaults the reader vector relies on:
 - every column of a table that is neither listed in a stand-off layer nor matched by a `layer_patterns` entry belongs to the
@@ -607,7 +613,7 @@ delta source.
 `conformance/VECTORS.json` (`revision` = the contract revision) holds the identity vectors: canonical JSON, content digests,
 bound ids, including Unicode, floats, nested values and nulls. From revision 3 it also holds catalogue entries (valid and
 refused), `membership_sha256`, `types_sha256`, registry heads across a seal (valid and refused), and a reader vector (source
-rows and the expected `T_for_documents` results). An independent implementation MUST reproduce every vector. The prototype's test
+rows and the expected `T_for_documents` results). An independent implementation MUST reproduce every vector. (Revision 4) `conformance/VECTORS_REV4.json` holds the data vectors of §15: the eight reference cases (R4.5), the nine groups cases and the binding order case (R4.2, R4.9), the relation-target cases (R4.4), the reader cases (unknown revision, references undeclared), the copy cases (R4.8) and the epoch cases (R4.10). The prototype's test
 `tests/test_scientific_dataset_prototype_v1.py` checks the vectors and the behaviour (§4, §7, §8, §9) on a synthetic corpus.
 
 ## 14. Open points (for adoption)
@@ -625,7 +631,7 @@ rows and the expected `T_for_documents` results). An independent implementation 
 4. LinguRep / Text+ and DSpace SAF profile details are operator questions.
 5. A shared library (pinned, vendored) versus two implementations of this text. CO.PRE.PAN prefers model (b): contract plus
    vectors, vendored verbatim; a library only later.
-6. (Proposed by CO.PRE.PAN, reply to handover 4) `corpus_scoped` tables with a `group_column` (run-level ledger decisions,
+6. **Closed in revision 4** (§15, R4.1, R4.2, R4.5). (Proposed by CO.PRE.PAN, reply to handover 4) `corpus_scoped` tables with a `group_column` (run-level ledger decisions,
    exclusions, outlets; `GROUPS.parquet`). CO.RA.PAN needs none today. Proposal: an OPTIONAL table kind in revision 4, specified
    by CO.PRE.PAN with vectors. A reader that does not know the kind MUST refuse the release, not skip the table.
    CO.PRE.PAN's text proposal and vectors (2026-12-14, their commit b18a4cb) cover points 6 and 7. They define
@@ -633,8 +639,102 @@ rows and the expected `T_for_documents` results). An independent implementation 
    document. Open for revision 4: the withdrawal rule for such rows must be declared in the corpus specification before
    any withdrawal, so that verification can check it. A row whose content derives from the withdrawn document is dropped
    or recomputed; nulling the reference is not enough.
-7. (Proposed by CO.PRE.PAN) A table-level delta for release-wide tables, e.g. text-reuse relations of existing documents that
+7. **Deferred** (R4.3, point 9). (Proposed by CO.PRE.PAN) A table-level delta for release-wide tables, e.g. text-reuse relations of existing documents that
    change when new texts arrive. Proposal: revision 4, as a `release_wide` table bound per group (its own parts), so a delta
    replaces only the changed groups.
 8. Licence, distribution target and access level of external packages: operator decisions in each corpus. Until they are
    made, no package leaves either store (CO.PRE.PAN: none until decided).
+9. **R4.3, table-level deltas (a binding by reference), is deferred on both sides.** The binding of a complete state is O(members);
+   CO.RA.PAN measures a full binding validation at 0.29 s for 100,592 parts, so the cost is not yet a problem. Condition for a
+   return: retirement must keep a referenced binding readable, or the reference is refused. Nothing in §15 depends on it.
+10. **R4.5 point 1 stays open as a legal question**: identifiers that are not document ids of the corpus (fetch ids, work ids,
+    addresses in `decisions` and `documents.provenance`) can still point to a withdrawn text. CO.RA.PAN's `document_id` is the
+    recording id, so the point does not split for it; its audit of a 3,593-member release found no column naming another member.
+
+## 15. Revision 4 rules
+
+Written 2026-12-15 from CO.PRE.PAN's proposal and CO.RA.PAN's review. The numbering R4.n is the point list agreed by both sessions.
+
+### 15.1 `corpus_scoped` tables (R4.1)
+
+A table of kind `corpus_scoped` holds facts about the corpus state, not about one member document. Its parts are keyed by a
+**group key** (the value of `group_column`, e.g. an acquisition run or an outlet), which sits in the document slot of a part. A group
+is bound like a document's part; the rules of §8 apply with "group" for "document". A group key is never a member, and a group part
+never carries a document pin or an `on:` reading. A reader exposes the table without document order and without the
+`_for_documents` macro. A delta (§6) may carry, restate or drop a group. A dropped group is not "withdrawn": withdrawal (§6.3)
+concerns documents.
+
+### 15.2 The `GROUPS` binding entry (R4.2)
+
+(a) **Digest.** The binding entry `GROUPS {file, rows, sha256}` lists `(table, group_key)`. It is checked like `SEGMENTS`, `PARTS` and
+`DOCUMENTS` before any read: SHA-256 and row count. `(table, group_key)` is unique; a duplicate is refused. A manifest whose `groups`
+(rows per `corpus_scoped` table) names a table without `GROUPS`, or the reverse, is refused, as is a `GROUPS` entry whose rows per
+table differ from `groups`. The entry is mandatory when a `corpus_scoped` table is bound.
+
+(b) **Order.** The rows are ordered by `(table, group_key)` in code-point order, so that the digest does not depend on the order of
+delivery. A reader refuses unordered rows only in a state of revision 4 or later: states of revision 3 with unordered rows stay readable.
+
+(c) **Every read path.** The rules of (a) and (b), and that every bound group of a `corpus_scoped` table is listed, hold in every
+regular read path: view/connect, verification and read qualification. A reader that refuses in one path and passes in another is
+non-conformant. Vectors: `groups_cases`.
+
+### 15.3 Relations to members (R4.4)
+
+A `release_wide` table whose layer has `scope: "release"` (text reuse) is a function of the **membership** of the state. A row may name
+another member (`target_document_id`). A state restates a subject's part whenever the membership changes a pair of that subject. Every
+target named by a bound row is a member of the same state; otherwise verification fails (`RELATION_TARGET_NOT_MEMBER`). A target that
+is a withdrawn document is the case of §15.4, not counted twice.
+
+### 15.4 References to withdrawn documents (R4.5)
+
+After a withdrawal of document A (§6.3), a later state may still bind B's part whose row names A. A logical filter in a reader does not
+help: an archive package carries B's bytes to the outside.
+
+(a) **Declaration.** The corpus specification declares every column (and JSON path) that holds a document id of the corpus
+(`references`, §11), with a rule per reference, declared before any withdrawal: `recompute` (the producer restates the referring part
+without the withdrawn document), `null` (the value becomes null and the row stays) or `remove_row` (the row is dropped). Any other
+value refuses the specification.
+
+(b) **Machine check.** A state or a package passes only if no bound row names a withdrawn document in a declared column or path.
+Verification reports the findings per column (`WITHDRAWN_REFERENCES`, never `PASS`), and a reader refuses such a state unless the
+caller declares a reduced reading. A declared reduced reading may apply `null` and `remove_row` logically in views; it is named in the
+reader call and recorded in its result. A package or an archive is never built from such a state.
+
+(c) **Undeclared.** A state without a `references` declaration is not checked; its result says "references undeclared" and never
+claims a pass on references.
+
+(d) **Withdrawal itself** stays as in §6.3. The next state of the producer applies the rules; a frozen state from before the withdrawal
+keeps failing closed. Vectors: `reference_cases`.
+
+### 15.5 Read qualification (R4.7)
+
+Before a scientific read, a reader qualifies the state on its copy from the copy-bound evidence alone, without opening a segment or
+hashing a payload, as one of `QUALIFIED`, `STALE`, `UNVERIFIED` or `FAILED`. Missing, stale or negative evidence means refusal,
+unless the caller opts in explicitly; the opt-in is recorded in the reader's result. The carrier of the evidence is left to the
+implementation. The contract does not fix the reader's default before activation; at activation the default is refusal.
+
+### 15.6 Copy identity (R4.8)
+
+`COPY_ID` names one physical copy. The copy state binds it to the identity of the file that holds it: the file system's volume and
+file identity, or the resolved path where the file system gives no file identity. Size and mtime are not a copy identity. A copy whose
+`COPY_ID` file no longer has the bound identity is **inherited**: no evidence under that id counts on it, and its read qualification
+is `UNVERIFIED`. The next verification sets the inherited id aside (kept, not deleted), assigns a new `COPY_ID`, binds it, and
+re-establishes fixity for every object from the bytes. A move that keeps the file identity keeps the copy. A copy without a binding is
+bound by its next verification; a reader MUST expose the binding status (`BOUND`, `UNBOUND` or `INHERITED`) and MAY refuse `UNBOUND`
+in a strict mode. The binding is copy state and never payload; where the copy state lies outside the store (a package's `data/`, §10)
+it is kept in that outside evidence root. Limits: a copy taken before the store was bound cannot be told from its original; where the
+resolved path stands in for a file identity, a restore to the same path cannot be detected. Vectors: `copy_cases`.
+
+### 15.7 Canonical order of the binding files (R4.9)
+
+The rows of `PARTS` are ordered by `(segment, table, layer, document_id)` and those of `SEGMENTS` by `(segment, layer_version,
+status)`, in code-point order. The same binding then gives the same bytes whatever path produced it. A reader does not need to check
+the order of these two files (the order of `GROUPS` is checked, §15.2).
+
+### 15.8 Compatibility
+
+A revision-3 reader reads a revision-4 state only if it records `3`. A state that declares `references` (or uses any other rule of
+this section that changes a verdict) records `contract_revision: 4`; a revision-3 reader refuses a revision it does not know (§7), so
+it never claims `PASS` for withdrawal semantics it does not know. A revision-4 reader of a revision-3 state checks nothing about
+references and reports "references undeclared". A state binding `corpus_scoped` tables carries `GROUPS`, which a reader that does not
+know the entry refuses (§7).

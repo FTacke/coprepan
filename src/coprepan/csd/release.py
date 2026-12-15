@@ -18,7 +18,7 @@ import os
 import time
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import CONTRACT_REVISION, READABLE_REVISIONS
+from . import CONTRACT_REVISION, CONTRACT_REVISION_REFERENCES, READABLE_REVISIONS
 from .identity import canonical, membership_sha256, sha256_bytes, sha256_file, types_sha256
 from .spec import CorpusSpec
 from .store import FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
@@ -343,7 +343,9 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         os.chmod(target / name, 0o444)
     head = store.registry_head()
     manifest = {
-        "format": FORMAT, "contract_revision": CONTRACT_REVISION, "implementation": IMPLEMENTATION, "corpus": spec.corpus,
+        # section 7 / 15.8: 4 for a state whose specification declares references (the rule of revision 4 that changes a verdict)
+        "format": FORMAT, "contract_revision": CONTRACT_REVISION_REFERENCES if spec.references else CONTRACT_REVISION,
+        "implementation": IMPLEMENTATION, "corpus": spec.corpus,
         "release_id": state_id, "freeze_kind": kind, "decision": decision, "previous_release": previous,
         "corpus_spec": {"name": spec.name, "sha256": spec.sha256()}, "corpus_spec_file_sha256": spec_file_sha,
         "types_sha256": types_sha256(bound_types), "types_file_sha256": types_file_sha, "types": bound_types,
@@ -483,6 +485,17 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
             problems.append(f"{state_id}: CORPUS_SPEC.json is not the specification the release names")
         if not types_path.exists() or types_sha256(json.loads(types_path.read_text(encoding="utf-8"))) != man.get("types_sha256"):
             problems.append(f"{state_id}: TYPES.json does not match types_sha256")
+        from .relations import frozen_facts                      # section 15.4(a) / 15.8: a declaration is valid and says revision 4
+
+        try:
+            facts = frozen_facts(store, state_id)
+        except ValueError:
+            problems.append(f"{state_id}: CORPUS_SPEC.json is not JSON")
+        else:
+            problems += [f"{state_id}: {p}" for p in facts["problems"]]
+            if facts["references"] and revision < CONTRACT_REVISION_REFERENCES:
+                problems.append(f"{state_id}: declares references but records contract_revision {revision}; "
+                                f"{CONTRACT_REVISION_REFERENCES} is expected (section 15.8)")
     if not problems:
         docs = pq.read_table(d / "DOCUMENTS.parquet").to_pylist()
         order = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]

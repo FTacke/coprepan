@@ -87,6 +87,9 @@ class LayerSpec:
 # not implemented here, so a declared instrument version is refused rather than left out of the identity
 LAYER_KEYS = ("version", "status", "pins", "on_document_layers", "inputs", "scope")
 METADATA_KEYS = ("area", "scientific_id", "role", "instrument", "validation")
+# text 4.0 section 15.4 (R4.5): what a withdrawal does to a column that holds a document id of the corpus, declared in advance
+REFERENCE_RULES = ("recompute", "null", "remove_row")
+REFERENCE_KEYS = ("table", "layer", "column", "path", "rule")
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,13 @@ class CorpusSpec:
             if t.name == name:
                 return t
         raise SpecError(f"no table {name!r} in {self.name}")
+
+    @property
+    def references(self) -> tuple[dict[str, Any], ...]:
+        """The declared references (section 15.4(a)): ``{table, layer, column, path, rule}`` each, in declaration order. Empty when
+        the specification declares none (a state then reports "references undeclared", never a pass on references)."""
+        return tuple({"table": r["table"], "layer": r["layer"], "column": r["column"], "path": list(r.get("path") or []),
+                      "rule": r["rule"]} for r in (self.raw.get("references") or ()))
 
     def sha256(self) -> str:
         return sha256_bytes(canonical(self.raw).encode("utf-8"))
@@ -153,6 +163,12 @@ class CorpusSpec:
             if t["base"] not in (t.get("layers") or {}):
                 raise SpecError(f"{t['name']}: leaving out layers needs the explicit form (base columns listed)")
             t["layers"] = {k: v for k, v in t["layers"].items() if k not in drop}
+        if raw.get("references"):                      # a reference into a left-out layer has nothing to check in this release
+            kept_refs = [r for r in raw["references"] if r["layer"] not in drop]
+            if kept_refs:
+                raw["references"] = kept_refs
+            else:
+                del raw["references"]
         raw["layers"] = {k: v for k, v in raw["layers"].items() if k not in drop}
         raw["name"] = f"{raw['name']}+without={','.join(drop)}"
         return load(raw)
@@ -239,11 +255,44 @@ def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None 
     docs = spec.table(spec.documents_table)
     if docs.kind != "release_wide":
         raise SpecError("the documents table is release_wide")
+    _check_references(spec, raw.get("references"))
     for layer in spec.layers.values():
         for other in layer.on_document_layers:
             if spec.layers.get(other) is None or seen_layers.get(other) != spec.documents_table:
                 raise SpecError(f"{layer.name}: on_document_layers names {other!r}, which is no layer of the documents table")
     return spec
+
+
+def _check_references(spec: CorpusSpec, references: Any) -> None:
+    """Section 15.4(a): ``references`` is optional; each entry names a column of a layer of the specification and a rule of
+    ``REFERENCE_RULES``. Any other rule, an unknown key, a table, layer or column the specification does not have, a non-string
+    path step, or the same (table, layer, column, path) declared twice refuses the specification."""
+    if references is None:
+        return
+    if not isinstance(references, list):
+        raise SpecError("references is a list")
+    seen: set[tuple[Any, ...]] = set()
+    for r in references:
+        if not isinstance(r, Mapping) or set(r) - set(REFERENCE_KEYS):
+            raise SpecError(f"reference {r!r}: an object with {REFERENCE_KEYS}")
+        if r.get("rule") not in REFERENCE_RULES:
+            raise SpecError(f"reference {dict(r)}: rule is one of {REFERENCE_RULES}")
+        for key in ("table", "layer", "column"):
+            if not isinstance(r.get(key), str) or not r[key]:
+                raise SpecError(f"reference {dict(r)}: {key} is a non-empty string")
+        path = r.get("path") or []
+        if not isinstance(path, list) or not all(isinstance(s, str) and s for s in path):
+            raise SpecError(f"reference {dict(r)}: path is a list of non-empty strings")
+        try:
+            table = spec.table(r["table"])
+        except SpecError:
+            raise SpecError(f"reference {dict(r)}: the specification has no table {r['table']!r}") from None
+        if r["layer"] not in table.layers or r["column"] not in table.layers[r["layer"]]:
+            raise SpecError(f"reference {dict(r)}: {r['table']}/{r['layer']} has no column {r['column']!r}")
+        key = (r["table"], r["layer"], r["column"], tuple(path))
+        if key in seen:
+            raise SpecError(f"reference {dict(r)} is declared twice")
+        seen.add(key)
 
 
 def load_file(path) -> CorpusSpec:

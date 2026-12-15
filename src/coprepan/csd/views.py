@@ -99,6 +99,11 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
                              f"specification's {spec_doc[table]!r} (section 7)")
         doc_column[table] = col
     withdrawn_docs = store.withdrawn()
+    # text 4.0 section 15.4 (R4.5): a declared reference to a withdrawn document refuses the reading unless the caller names a
+    # reduced reading; the result records which (csd_references). Undeclared: no claim about references, and it says so.
+    from . import relations as _relations
+
+    references = _relations.reader_references(store, state_id, reduced_reading=reduced_reading, withdrawn=withdrawn_docs)
     missing: list[tuple[str, str, str, str]] = []
 
     def path(p: Path) -> str:
@@ -112,6 +117,14 @@ def view_sql(store: Store, state_id: str, *, root_placeholder: str | None = None
     if (d / "GROUPS.parquet").exists():
         sql.append(f"CREATE OR REPLACE TABLE csd_groups AS SELECT * FROM read_parquet({path(d / 'GROUPS.parquet')})")
     sql.append(layers_sql(man))
+    sql.append(f"CREATE OR REPLACE VIEW csd_references AS SELECT {_lit(references['status'])} AS status, "
+               f"{int(references['declared'])} AS declared, {len(references['findings'])} AS findings, "
+               f"{'true' if reduced_reading else 'false'} AS reduced_reading")
+    if references["findings"]:
+        values = ", ".join(f"({_lit(f['table'])}, {_lit(f['layer'])}, {_lit(f['column'])}, {_lit(f['rule'])}, {_lit(f['key'])}, "
+                           f"{_lit(f['part_id'])}, {_lit(f['value'])})" for f in references["findings"])
+        sql.append("CREATE OR REPLACE TABLE csd_reference_findings AS SELECT * FROM (VALUES " + values +
+                   ") v(\"table\", layer, \"column\", rule, document_id, part_id, value)")
     files: dict[tuple[str, str], dict[str, list[str]]] = {}
     relocated: list[tuple[str, str, str]] = []
     partial: dict[str, set[str]] | None = None

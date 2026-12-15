@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Any, Iterable, Mapping, Sequence
 
 PART_PREFIX = "csd-part/v1"
@@ -117,6 +118,36 @@ def registry_head_problems(epochs: Sequence[Sequence[bytes]], head: Mapping[str,
     return []
 
 
+_EPOCH_NAME = re.compile(r"epoch-([0-9]+)\.jsonl")
+
+
+def epoch_names(names: Iterable[str]) -> tuple[list[str], list[str]]:
+    """Section 6.4 (text 4.0, R4.10): the sealed epoch files of a registry, ``epoch-<kkkk>.jsonl`` (``k`` zero-padded to 4
+    digits; an unpadded name is accepted), put in epoch order by the parsed ``k``, never by name. A name that is not an epoch
+    number, a ``k`` given twice, or epochs that do not run 0..n without a gap fail closed. Returns the names in epoch order and
+    the problems."""
+    by_k: dict[int, list[str]] = {}
+    problems: list[str] = []
+    for name in sorted(names):
+        m = _EPOCH_NAME.fullmatch(name)
+        if m is None:
+            problems.append(f"{name}: not an epoch file name")
+            continue
+        by_k.setdefault(int(m.group(1)), []).append(name)
+    problems += [f"epoch {k} given twice ({', '.join(v)})" for k, v in sorted(by_k.items()) if len(v) > 1]
+    if by_k and sorted(by_k) != list(range(max(by_k) + 1)):
+        problems.append(f"epochs are not 0..{max(by_k)} without a gap")
+    return [v[0] for _k, v in sorted(by_k.items())], problems
+
+
+def epoch_files(directory) -> tuple[list[Any], list[str]]:
+    """:func:`epoch_names` over a directory: the files in epoch order, and the problems."""
+    if not directory.is_dir():
+        return [], []
+    names, problems = epoch_names(p.name for p in directory.glob("epoch-*.jsonl"))
+    return [directory / n for n in names], problems
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -130,4 +161,5 @@ def sha256_file(path, block: int = 1 << 20) -> str:
 
 
 __all__ = ["canonical", "content_digest", "DigestBuilder", "bound_part_id", "membership_sha256", "types_sha256",
-           "catalogue_entry_problems", "line_sha256", "registry_head_problems", "sha256_bytes", "sha256_file", "PART_ID_LENGTH"]
+           "catalogue_entry_problems", "line_sha256", "registry_head_problems", "epoch_names", "epoch_files", "sha256_bytes",
+           "sha256_file", "PART_ID_LENGTH"]

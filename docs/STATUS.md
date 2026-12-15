@@ -24,7 +24,10 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **Status:** `IMPLEMENTED` on that branch, `NOT_VALIDATED` as a gate, `INACTIVE`.
 - **What exists:** CO.PRE.PAN's own implementation of the joint draft contract `crosscorpus-scientific-dataset/v1` (text
   3.3). Since 2026-12-15, text 3.3 and the CSD stack are taken over locally (CPD-0061) and **adopted jointly, not
-  activated**: CO.RA.PAN's operator record is D209. The pin status is `ADOPTED`. Validation debt stays open (nothing frozen
+  activated**: CO.RA.PAN's operator record is D209. The pin status is `ADOPTED`. Text 4.0 (R4.1–R4.10 except the deferred
+  R4.3) is adopted jointly the same way (CPD-0062, D211, digest `7150c214…`) and integrated in every reader, verification and
+  qualification path; R4.5 point 1 stays open. Clean baseline: development releases incl. `full-1` are temporary, the
+  release history starts without a predecessor, nothing is migrated or deleted yet. Validation debt stays open (nothing frozen
   in production, no gate validation, S8 open).
 - **Phase III (2026-12-15):** an incremental intake (`csd/press_incremental.py`, work index `csd/work_index.py`). It reads
   only the ledger bytes after a verified cursor, the packs of the new fetches, and the relation subjects and groups that

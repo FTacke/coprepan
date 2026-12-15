@@ -1,6 +1,11 @@
 # `crosscorpus-scientific-dataset/v1` — revision 4: CO.PRE.PAN's proposal text (2026-12-15)
 
-**Status:** PROPOSAL. This is CO.PRE.PAN's text for the joint revision 4, written against the point list agreed with
+**Update 2026-12-15: text 4.0 is adopted jointly (CPD-0062 here, D211 at CO.RA.PAN, bundle digest `7150c214…`), not activated.
+The points are implemented in the readers (R4.10 at `provenance/registry/` in the store; R4.4 skipped for SUBSET packages, an
+interpretation to be confirmed; a package payload store has no sealed epochs of its own). R4.3 stays deferred, R4.5 point 1
+stays open. The text below is the historical proposal.**
+
+**Status (at writing):** PROPOSAL. This is CO.PRE.PAN's text for the joint revision 4, written against the point list agreed with
 CO.RA.PAN's Dataset session on 2026-12-15. That session had no draft and no numbering of its own and added points R4.2(b) and
 R4.5(c). It is not part of the vendored bundle and does not change 3.3. The canonical home (CO.RA.PAN) takes, reworks or refuses
 each point. **Nothing here is adopted.** Adoption is a joint act of both operators (CPD-0061, "Not decided here").

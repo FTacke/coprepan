@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from . import release as R
-from .identity import canonical, registry_head_problems, sha256_bytes, sha256_file
+from .identity import canonical, epoch_files, registry_head_problems, sha256_bytes, sha256_file     # epoch_files: R4.10, shared
 from .spec import CorpusSpec
 from .store import Store, StoreError, utc_now
 from .views import view_sql
@@ -46,23 +46,6 @@ def _write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
-
-
-def epoch_files(directory: Path) -> tuple[list[Path], list[str]]:
-    """Section 10 (text 3.3): ``epoch-<kkkk>.jsonl``, ordered by the parsed ``k``, never by name; the unpadded names of packages
-    built before 3.3 are accepted. Returns the files in epoch order and the problems (a gap, a duplicate, an unreadable name)."""
-    by_k: dict[int, list[Path]] = {}
-    problems = []
-    for p in directory.glob("epoch-*.jsonl") if directory.is_dir() else ():
-        k = p.name[len("epoch-"):-len(".jsonl")]
-        if not k.isdigit():
-            problems.append(f"{p.name}: not an epoch number")
-            continue
-        by_k.setdefault(int(k), []).append(p)
-    problems += [f"epoch {k} given twice ({', '.join(sorted(x.name for x in v))})" for k, v in sorted(by_k.items()) if len(v) > 1]
-    if by_k and sorted(by_k) != list(range(max(by_k) + 1)):
-        problems.append(f"epochs are not 0..{max(by_k)} without a gap")
-    return [v[0] for _k, v in sorted(by_k.items())], problems
 
 
 def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared: Iterable[str] | None, external: bool,
@@ -82,6 +65,11 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
     problems = R.check_release(store, state_id, spec_sha256=spec.sha256())
     if problems:
         raise StoreError("package refused: " + "; ".join(problems[:5]))
+    # text 4.0 section 15.4(b) (R4.5): a package carries bytes to the outside, so it is never built from a state whose bound
+    # rows name a withdrawn document in a declared column (WithdrawnReferences is raised; no reduced reading applies here)
+    from .relations import reader_references
+
+    reader_references(store, state_id, reduced_reading=False)
     man = R.manifest(store, state_id)
     if external and man["freeze_kind"] != "release":
         # section 6.5 (text 3.3): a working state is never handed to a consumer; only an internal package of it is allowed
