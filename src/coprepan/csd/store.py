@@ -154,6 +154,15 @@ class Store:
                     " this copy is not verified; verify gives it its own id")
         return None
 
+    def copy_binding_status(self) -> str:
+        """``BOUND``, ``UNBOUND`` (no binding yet: a copy cannot be told from its original), ``INHERITED`` (the id was carried
+        over from another physical copy) or ``NO_COPY_ID`` -- what a reader exposes (revision-4 candidate R4.8)."""
+        if self.copy_id is None:
+            return "NO_COPY_ID"
+        if not (self.copy_state / COPY_BINDING).exists():
+            return "UNBOUND"
+        return "BOUND" if self.copy_binding_problem() is None else "INHERITED"
+
     def bind_copy(self) -> dict[str, Any]:
         """The copy-state step that runs before any verification: a copy without an id gets one; an unbound id is bound to this
         physical copy; an id carried over from another copy is set aside (``COPY_ID.inherited-<id>``) and replaced by a new one,

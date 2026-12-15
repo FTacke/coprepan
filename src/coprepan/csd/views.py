@@ -233,7 +233,7 @@ def connect(store_root: Path | str, state_id: str, *, con=None, threads: int | N
                          whole_release=whole_release, allow_working_state=allow_working_state):
         con.execute(stmt)
     con.execute(f"CREATE OR REPLACE VIEW csd_access AS SELECT {_lit(state_id)} AS state, {_lit(status)} AS verification, "
-                f"{_lit(store.copy_id or '')} AS copy")
+                f"{_lit(store.copy_id or '')} AS copy, {_lit(store.copy_binding_status())} AS copy_binding")
     return con
 
 

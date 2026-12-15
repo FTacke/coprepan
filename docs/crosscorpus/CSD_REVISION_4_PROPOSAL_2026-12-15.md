@@ -124,9 +124,25 @@ counted for another. Proposed text:
 > volume and file identity, or the resolved path where the file system gives no file identity. Size and mtime are not a copy
 > identity. A copy whose `COPY_ID` file no longer has the bound identity is **inherited**: no evidence under that id counts on
 > it, and its read qualification is `UNVERIFIED`. The next verification on it sets the inherited id aside (it is kept, not
-> deleted), assigns a new `COPY_ID`, binds it, and re-establishes fixity for every object from the bytes. A move that keeps the
-> file identity keeps the copy. A copy without a binding is bound by its next verification; a store must be bound before it
-> is copied, since a copy taken earlier cannot be told from its original. The binding is copy state and never payload (§10).
+> deleted), assigns a new `COPY_ID`, binds it, and re-establishes fixity for every object from the bytes.
+>
+> A move that keeps the file identity keeps the copy, and so does a hard-linked or otherwise same-file directory: a new path
+> is not a new copy; only a new file identity is.
+>
+> A copy without a binding is bound by its next verification. A reader **MUST** expose the binding status of the copy it
+> reads (`BOUND`, `UNBOUND` or `INHERITED`) and **MAY** refuse `UNBOUND` in a strict mode; it cannot bind the copy itself and
+> cannot tell an unbound copy from its original. A store must be bound before it is copied.
+>
+> The binding lives with `COPY_ID` in the copy's evidence root and is bound to that file. Where the copy state lies outside
+> the store (a package's `data/` is payload only, §10), the binding is in that outside evidence root, never in `data/`. The
+> binding is copy state and never payload.
+>
+> Limits: (1) a copy taken before the store was bound cannot be told from its original; (2) where the file system gives no
+> file identity and the resolved path stands in for it, a restore to the **same path** cannot be detected.
+
+Implementations differ only where the text allows: CO.PRE.PAN's reader refuses `UNBOUND` by default (strict) and exposes the
+status in `csd_access.copy_binding`; CO.RA.PAN's reader accepts the evidence of an `UNBOUND` copy and reports
+`copy_binding: UNBOUND`.
 
 Measured: CO.PRE.PAN, first verification of a byte copy of a 29,633-member state: 134 objects, 467 MB re-hashed, 10.4 s from
 the OS cache. CO.RA.PAN, a 3,593-member shadow release: 1,111 objects, 1.79 GB, 21.2 s; next run 0.8 s.
@@ -147,7 +163,9 @@ Proposed vectors for the canonical home's `VECTORS.json`:
 - for R4.8 (supported by CO.RA.PAN):
   - `evidence-from-byte-copy` (refuse: the reader treats a byte copy carrying the original's `COPY_ID` and evidence as
     `UNVERIFIED`); CO.PRE.PAN `test_a_byte_copy_of_a_verified_store_is_not_verified`, CO.RA.PAN
-    `test_evidence_carried_by_a_byte_copy_is_not_evidence_of_the_copy`.
+    `test_evidence_carried_by_a_byte_copy_is_not_evidence_of_the_copy`;
+  - `moved-on-same-volume` (accept: the copy and its evidence stay valid), so that a reader which always refuses cannot pass
+    (proposed by CO.RA.PAN; CO.PRE.PAN's test covers it in the same test function).
 
 CO.RA.PAN will run the eight reference cases and the R4.2/R4.4 refusals against its own verify and reader once it has the
 `GROUPS` and references checks as a development candidate (no date promised). Changes come as comments on this text, not as a

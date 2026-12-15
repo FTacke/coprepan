@@ -914,6 +914,8 @@ def test_a_byte_copy_of_a_verified_store_is_not_verified(tmp_path):
     assert "carried over from another physical copy" in copy.copy_binding_problem()
     with pytest.raises(StoreError, match="carried over"):
         views.connect(copy_root, "s1", allow_working_state=True)
+    opted = views.connect(copy_root, "s1", allow_working_state=True, verification="unverified")     # the status is exposed
+    assert opted.execute("SELECT verification, copy_binding FROM csd_access").fetchone() == ("UNVERIFIED_BY_OPT_IN", "INHERITED")
     res = verify.verify_state(copy, "s1", buckets=0)
     assert res["copy_binding"]["action"] == "replaced_inherited" and res["copy_binding"]["from"] == store.copy_id
     assert res["copy"] != store.copy_id and res["ok"]
@@ -922,11 +924,16 @@ def test_a_byte_copy_of_a_verified_store_is_not_verified(tmp_path):
     assert res["fixity"]["reused"] == 0 and res["fixity"]["checked"] == res["fixity"]["objects"] > 0
     assert (copy_root / f"COPY_ID.inherited-{store.copy_id}").exists()        # set aside, not deleted
     con = views.connect(copy_root, "s1", allow_working_state=True)
-    assert con.execute("SELECT copy FROM csd_access").fetchone()[0] == res["copy"]
+    assert con.execute("SELECT copy, copy_binding FROM csd_access").fetchone() == (res["copy"], "BOUND")
     assert verify.check_seal(Store(store.root), "s1") == []                     # the original is untouched
     moved = tmp_path / "moved"                                                  # a move on the same volume is the same copy
     os.replace(copy_root, moved)
-    assert Store(moved).copy_binding_problem() is None
+    assert Store(moved).copy_binding_problem() is None and Store(moved).copy_binding_status() == "BOUND"
+    assert views.connect(moved, "s1", allow_working_state=True) is not None                     # moved: still verified
+    os.remove(moved / "COPY_ID.binding.json")                                                  # a store without a binding
+    assert Store(moved).copy_binding_status() == "UNBOUND"
+    with pytest.raises(StoreError, match="not bound"):                                         # our reader is strict
+        views.connect(moved, "s1", allow_working_state=True)
 
 
 def test_a_group_key_listed_twice_is_refused(tmp_path):
