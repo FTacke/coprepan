@@ -52,7 +52,7 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 
 | Scope | Rating | Basis |
 |---|---|---|
-| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `7295f1012`, with the §6.2, §5/§6/§7, §6.1 and §7 clarifications; §3.1). The unmodified reader reproduces a CO.RA.PAN v1 store exactly, vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
+| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `6e1beef88`, with the §6.2, §5/§6/§7, §6.1 and §7 clarifications; §3.1). The unmodified reader reproduces a CO.RA.PAN v1 store exactly, vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
 | Native integration, full stock | **PASS** | producer adapter on the write-once layer objects and registers; full build of 29,633 members (§4) |
 | Equivalence with the analysis export | **PASS** | byte-equal for all 3,895 bundle documents (§4) |
 | Incremental scenarios (items 5–13) | **PARTIAL** | chain end state equal to the full build. Late documents, revisions, compaction and retirement pass. Withdrawal gap for rows of other documents (open point §14.6). A correction in a later intake and an `undated` member do not occur in the pinned data (synthetic tests only) (§5) |
@@ -67,14 +67,14 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 ## 3. Contract state and conformance
 
 - **Vendored:**
-  - draft text 3.3 at CO.RA.PAN `7295f1012`, including:
+  - draft text 3.3 at CO.RA.PAN `6e1beef88`, including:
     - its §4.2 json-text correction;
     - its §6.2 catalogue-form clarification;
     - its §5/§6/§7 format/`seq`/`row_start` clarification;
     - its §6.1 `compacted_from` clarification;
     - its §7 naming of manifest keys (§3.1);
-  - `CONTRACT.md` blob `2fe8f02e`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
-  - bundle digest `cd3eb9f40a9b68db069ccdd7a2451f7e4c81c5a73801694746c92f30cdc97a2f`.
+  - `CONTRACT.md` blob `a46e4be8`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
+  - bundle digest `38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398`.
   - The qualification of §4–§8 ran under the earlier 3.3 pin `b84685d25` (bundle `af7b52a9…a02c`).
     - The later texts clarify §5, §6, §6.1, §6.2 and §7.
     - No data and no identity changed.
@@ -213,6 +213,14 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
     differences, including relocated parts (70,258 / 0) and the per-table rows equal to CO.RA.PAN's figures;
   - working states are refused without opt-in;
   - open and count took 7.09 s and 3.32 s for the two releases.
+  - CO.RA.PAN recorded this as the final cross-check, PASS (their run report §18).
+- **Fifth re-vendoring, at `6e1beef88`** (§7: further binding entries MAY be named in the same form, e.g. `GROUPS`; a
+  reader checks every entry and refuses a release with an entry it does not know).
+  - Our reader knows `SEGMENTS`, `PARTS`, `DOCUMENTS` and `GROUPS`, and now refuses any other entry; before this it
+    accepted unknown entries silently. `test_section_7_manifest_keys` asserts it.
+  - 195 tests passed; the 28 own states still pass `check_release`.
+- **State on both sides:** text 3.3 at `6e1beef88`, implemented by both writers and readers. It stays NOT ADOPTED until
+  the operators decide.
 
 ## 4. Native integration and full stock (measured)
 
@@ -400,7 +408,7 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
   - installed offline from a wheelhouse into an environment of their own (`scripts/csd_dev_env.py`);
   - the shared interpreter was not changed;
   - R 4.6.0 with duckdb 2.0.0 (already installed; not changed).
-- **Last test run** (after the re-vendoring at `7295f1012`): `test_csd_store` + `test_csd_vectors` +
+- **Last test run** (after the re-vendoring at `6e1beef88`): `test_csd_store` + `test_csd_vectors` +
   `test_repository_contract`: 195 passed.
 - **Moved, deleted or overwritten:**
   - in the repository: nothing outside the files listed;
