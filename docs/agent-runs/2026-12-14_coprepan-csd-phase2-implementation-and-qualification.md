@@ -52,7 +52,7 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 
 | Scope | Rating | Basis |
 |---|---|---|
-| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `3eda709fe`, with the §6.2 catalogue-form and §5/§6/§7 format/`seq` clarifications; §3.1), vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
+| Contract state and conformance | **PASS** | text 3.3 vendored (CO.RA.PAN `b8e5b68cb`, with the §6.2 catalogue-form, §5/§6/§7 format/`seq` and §6.1 `compacted_from` clarifications; §3.1), vectors 30/30; every 3.3 rule implemented. The reader accepts both catalogue forms. One exception, `binds.instrument`: refused when a spec declares an instrument version, and this corpus declares none (§3) |
 | Native integration, full stock | **PASS** | producer adapter on the write-once layer objects and registers; full build of 29,633 members (§4) |
 | Equivalence with the analysis export | **PASS** | byte-equal for all 3,895 bundle documents (§4) |
 | Incremental scenarios (items 5–13) | **PARTIAL** | chain end state equal to the full build. Late documents, revisions, compaction and retirement pass. Withdrawal gap for rows of other documents (open point §14.6). A correction in a later intake and an `undated` member do not occur in the pinned data (synthetic tests only) (§5) |
@@ -67,10 +67,10 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
 ## 3. Contract state and conformance
 
 - **Vendored:**
-  - draft text 3.3 at CO.RA.PAN `3eda709fe`, including its §4.2 json-text correction, its §6.2 catalogue-form
-    clarification and its §5/§6/§7 format/`seq`/`row_start` clarification (§3.1);
-  - `CONTRACT.md` blob `55799dcc`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
-  - bundle digest `b8b0d0eefca3008714cfe8aafa4aa77da104236311d05b4dfa0af7290d885f39`. The qualification of §4–§8 ran
+  - draft text 3.3 at CO.RA.PAN `b8e5b68cb`, including its §4.2 json-text correction, its §6.2 catalogue-form
+    clarification, its §5/§6/§7 format/`seq`/`row_start` clarification and its §6.1 `compacted_from` clarification (§3.1);
+  - `CONTRACT.md` blob `1b2fce35`, `VECTORS.json` blob `39b8d351` (set 3, unchanged);
+  - bundle digest `c8ea9fd031ee74484629d0b88c84ed6bfae693a3bdc8fa22b2194848a78e93af`. The qualification of §4–§8 ran
     under the earlier 3.3 pin `b84685d25` (bundle `af7b52a9…a02c`). The two texts differ only in §6.2, and no data,
     identity or written form changed;
   - pinned in `config/crosscorpus/contract_pins.json` with every earlier revision under `previous_revisions`.
@@ -149,6 +149,37 @@ The operator brief "CO.PRE.PAN_v3 – CSD Phase II: Independent Implementation &
   - measured on our four session stores (`full` 792, `replay` 138, `lc_replay` 960, `cb_replay` 921 segment events):
     `seq` is present, unique and increasing in registry order, and equal between event and header; no header lacks an
     event.
+- **Cross-check on a CO.RA.PAN v1 store** (`v1_1207b`: 1,687 files, 2,529,664,645 bytes, as CO.RA.PAN stated; embedded
+  form; a weekly replay into 6 working states and a release, then compaction of 415 inputs into 48 outputs, retirement
+  of all 415, and a second release). Read only, on a copy; the copy was unchanged afterwards.
+  - **Store level, unmodified reader:**
+    - format accepted;
+    - 816 segments, 401 available;
+    - location index 96,752 part ids and 167,010 locations, 0.23 s.
+  - **Release level, unmodified reader:** all 8 states refused with "the manifest names no binding_files". The reason is a
+    manifest field name that the contract does not fix:
+    - CO.RA.PAN writes `binding {NAME: {file, rows, sha256}}`, we write `binding_files {file: sha256}`;
+    - CO.RA.PAN's `tables[t]` carry no `doc_column`, which our view uses;
+    - `layers[l].version` vs our `versions` (informative `csd_layers` only).
+
+    Before this check, the missing field crashed with a KeyError; it is now a clean refusal (`check_release`,
+    `binding_of`).
+  - **With a script-only mapping of those two names** (`binding` → `binding_files`; `doc_column` := `document_id`), our
+    reader reproduces CO.RA.PAN's figures exactly:
+    - all 16 tables, row counts equal in both releases (for example `tokens` 28,109,220, `lexical_tokens` 28,147,098,
+      `verbal_complex_members` 5,016,755);
+    - relocated parts: 70,258 in the continuous release, 0 in `dev-v1-after-compaction`;
+    - every working state is refused without opt-in.
+
+    Opening and counting took 7.36 s and 3.48 s.
+  - The manifest field names are proposed to CO.RA.PAN for §7. Until the text fixes them, the product reader stays as it
+    is.
+- **Third re-vendoring, at `b8e5b68cb`** (§6.1: `compacted_from` names exactly the inputs that contributed a part; an
+  unchanged input is in none; being named does not make a segment retirable).
+  - Our compaction already met this: `compacted_from = sorted(sources of that output's parts)`.
+  - Measured on `lc_replay`: 783 outputs, 2,547 entries, 121 distinct inputs, 0 named without a contributed part.
+  - New test `test_compacted_from_names_exactly_the_contributing_inputs`: a run of changed and unchanged inputs; the
+    unchanged inputs are named nowhere and stay non-retirable.
 
 ## 4. Native integration and full stock (measured)
 
@@ -336,8 +367,8 @@ proposal D207, not the invariants of `crosscorpus-storage/v1`.
   - installed offline from a wheelhouse into an environment of their own (`scripts/csd_dev_env.py`);
   - the shared interpreter was not changed;
   - R 4.6.0 with duckdb 2.0.0 (already installed; not changed).
-- **Last test run** (after the re-vendoring at `3eda709fe`): `test_csd_store` + `test_csd_vectors` +
-  `test_repository_contract`: 193 passed.
+- **Last test run** (after the re-vendoring at `b8e5b68cb`): `test_csd_store` + `test_csd_vectors` +
+  `test_repository_contract`: 194 passed.
 - **Moved, deleted or overwritten:**
   - in the repository: nothing outside the files listed;
   - in the workspace: nothing; it was only read;
