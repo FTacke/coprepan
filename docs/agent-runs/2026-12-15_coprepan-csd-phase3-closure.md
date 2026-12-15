@@ -1,7 +1,8 @@
 # 2026-12-15 — CO.PRE.PAN CSD phase III closure: scalability and operational readiness (session `COPREPAN_Dataset_Korrespondenz`)
 
 ```text
-Status:              PARTIAL — the technical scope is PASS (§3–§8, §11–§13); 3.3 adopted jointly (§10, addendum §7.1);
+Status:              PARTIAL — the technical scope is PASS (§3–§8, §11–§13); 3.3 and 4.0 adopted jointly (§10, addenda
+                     §7.1 and 3); R4.3 deferred, R4.5 point 1 open;
                      BLOCKED (external) only for the approved storage location of full-1 (§9); nothing activated; no
                      technical work remains
 run_started_at:      2026-12-15T11:48:28+01:00 (arrival of the closure brief)
@@ -420,6 +421,48 @@ test is `test_a_revision_3_reader_never_passes_a_later_revision`.
 4. **Scientific decisions:** S8 (native layer retention); the press verbal-complex rule; the legal reach of withdrawal.
 5. **Productive proofs:** the first productive cycle against the live ledger, and a verified restore from the backup medium.
    Both come after D1, D2 and D7.
+
+## 10a. Addendum 3 — text 4.0 adopted jointly, rules integrated, clean baseline (operator brief of 2026-12-15)
+
+**Authorisation.** The operator authorised the joint adoption of text 4.0 in the brief of this date. Earlier in the session the
+agent had declined to adopt revision 4 ("up to readiness"), asked, and was authorised.
+
+**Adoption (CPD-0062).** Bundle taken byte for byte from CO.RA.PAN `3c1c190a61b113c839be16e6c2bb7285cbbd2efd` (D211):
+`CONTRACT.md` `b02dcde1`, `VECTORS.json` `39b8d351` (unchanged), `VECTORS_REV4.json` `16ebcdaa`; digest
+`7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33`. The pin is `ADOPTED`, `revision` 4, `vector_set` 4,
+`activated: false`; 3.3 (`38a5128e…`) is `previous_revisions[0]`. The earlier digest `cdf736a6…` is void. The diff to the
+previous candidate was checked: only the two agreed sentences.
+
+**Integrated in `src/coprepan/csd/`** (new module `relations.py`; changes in `identity`, `store`, `spec`, `release`, `verify`,
+`views`, `archive`, `withdrawal`): revision semantics (3 or 4; 5 refused in `check_release`, verify, connect, `check_seal`);
+R4.2/R4.9 groups; R4.4 relation targets (FAIL, no seal); R4.5 declared references (frozen in the spec, checked by verify, by
+the reader itself because an old PASS seal survives a withdrawal, never packaged, "undeclared" is never a pass); R4.8 copy
+binding; R4.10 sealed epochs at `provenance/registry/epoch-<kkkk>.jsonl`, ordered by parsed k, fail-closed.
+
+**Conformance qualification (measured).**
+- `VECTORS_REV4.json` through the implementation as tests: reference cases (8, bundle equals our drafted file), groups cases
+  (9), binding order (1), relation target cases (3), epoch cases (4), reader cases (unknown revision 5 refused in four paths;
+  revision 4 accepted; references undeclared; withdrawn references never pass, with a spec-declared reference through verify,
+  connect, reduced reading and `package`), copy cases (3: covered by `test_a_byte_copy_of_a_verified_store_is_not_verified`
+  and `test_the_controlled_copy_never_carries_copy_state_and_verifies_itself`; not separate new tests). Plus spec declaration
+  tests (invalid rule, column, table, layer refused; revision 4 recorded; revision 3 with references refused).
+- `test_csd_store`, `test_csd_vectors`, `test_csd_work_index`, `test_repository_contract`: **264 tests, all passing** after
+  the CPD-0062 header fix (one failure, a missing section in the new record, was fixed).
+- **Read-only on real stock** (the preserved copy of `full-1`; no verify, no writer, nothing written): the three states
+  `full-1`, `full-1-core-subset`, `full-1-ner-all` — revision 3, 29,633 documents, `check_release` no problems, **R4.4: 2,552
+  relation rows read, no finding**, references undeclared, registry check clean. 12.4 s for the first state, 3.5 s each for
+  the others. The real states were not verified under the new rules (verify writes evidence).
+- The full `tests/` run was started and **had not finished when this addendum was written**; its result is not claimed.
+
+**Clean baseline.** Dev releases incl. `full-1` are temporary; the release history starts without a predecessor; scientific
+results stay preserved; storage integration and cleanup are coordinated separately. Done here: the activation guide (§0, D3,
+D7), CPD-0062, the holding README (not preserved). **Not done, not authorised:** any migration, deletion, activation,
+merge. `references` in the press spec are to be declared at the baseline start (no `spec_change` then).
+
+**Open for CO.RA.PAN (interpretations, not requests to change their code):** (1) §10 package prefix versus R4.10 store epochs
+at the same path (resolved here by the package payload marker `CSD_RELEASE.json`); (2) R4.4 skipped for SUBSET packages.
+**Studies** reported on its side (commit `620d7ea`, not merged): its reader applies text 4.0, reads `full-1` as QUALIFIED/BOUND
+from the evidence register and does not read the seal file (a proposal), so the register alone decides.
 
 ## 11. Closing states
 
