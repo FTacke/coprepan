@@ -23,8 +23,9 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 **Scientific dataset (CSD), 2026-12-15, branch `arch/crosscorpus-dataset` only.**
 - **Status:** `IMPLEMENTED` on that branch, `NOT_VALIDATED` as a gate, `INACTIVE`.
 - **What exists:** CO.PRE.PAN's own implementation of the joint draft contract `crosscorpus-scientific-dataset/v1` (text
-  3.3). Since 2026-12-15, text 3.3 and the CSD stack are **taken over locally** (CPD-0061). They are not jointly adopted;
-  the pin status is `DRAFT`.
+  3.3). Since 2026-12-15, text 3.3 and the CSD stack are taken over locally (CPD-0061) and **adopted jointly, not
+  activated**: CO.RA.PAN's operator record is D209. The pin status is `ADOPTED`. Validation debt stays open (nothing frozen
+  in production, no gate validation, S8 open).
 - **Phase III (2026-12-15):** an incremental intake (`csd/press_incremental.py`, work index `csd/work_index.py`). It reads
   only the ledger bytes after a verified cursor, the packs of the new fetches, and the relation subjects and groups that
   changed. Its equivalence with the Phase II reference and its costs are in

@@ -25,7 +25,8 @@ equivalence test and the tense bridge.
 
 ### 1b. The joint scientific dataset contract `crosscorpus-scientific-dataset/v1` (added 2026-12-15; branch `arch/crosscorpus-dataset`)
 
-**Status: DRAFT text 3.3, not adopted in either repository, not active, no decision.** Canonical home: CO.RA.PAN. A
+**Status: text 3.3 adopted jointly on 2026-12-15 (CPD-0061 here, D209 at CO.RA.PAN), not activated; validation debt
+open.** The contract text itself still carries its pinned "DRAFT" header line until the next text revision. Canonical home: CO.RA.PAN. A
 verbatim pinned copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md);
 CO.PRE.PAN's own implementation is in `src/coprepan/csd/`.
 

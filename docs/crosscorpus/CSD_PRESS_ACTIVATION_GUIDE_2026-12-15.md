@@ -11,7 +11,7 @@ of the cycle means. The measured figures are in the closing report
 |---|---|---|
 | D1 | Activation of the continuous CSD intake | — |
 | D2 | Productive store location and its storage class (in CO.PRE.PAN's own namespace; Session D owns storage decisions) | — (open; the interim holding copy of `full-1` is not such a location) |
-| D3 | Joint adoption of contract 3.3 (CPD-0061, part (b)) | adopted by CO.PRE.PAN, awaiting CO.RA.PAN's operator record |
+| D3 | Joint adoption of contract 3.3 (CPD-0061, part (b)) | **done**: adopted jointly on 2026-12-15 (CPD-0061, CO.RA.PAN D209 `987a87b75`), not activated |
 | D4 | Compaction thresholds | 64 staging segments, 512 MiB, 168 h, 50,000 PARTIAL rows per (table, layer); one run a day, outside the intake |
 | D5 | Lifecycle: the last N working states kept | N = 8, plus releases, pins, recovery states |
 | D6 | Seal age for a qualified read | 7 days |

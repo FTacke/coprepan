@@ -4,17 +4,17 @@
 |---|---|
 | Date | 2026-12-15 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| Adoption state | **taken locally; the joint adoption is pending (adopted by CO.PRE.PAN, awaiting CO.RA.PAN operator record).** The pin keeps the status `DRAFT`. CO.RA.PAN records its own local, development-only adoption; see "Status in four parts" |
+| Adoption state | **adopted jointly, not activated** (2026-12-15). Both operator records exist: this record and CO.RA.PAN's D209 (`ADOPTED_JOINTLY_NOT_ACTIVATED`, commit `987a87b75`). The pin status is `ADOPTED`. See "Status in four parts" and "Amendment: joint adoption" |
 | What is active | the vendored bundle at CO.RA.PAN `6e1beef88e9983e0e0989fa933ed5ae5a4b6c48d` as the text this repository's CSD implementation (`src/coprepan/csd/`) follows, and the two library pins of `config/stack/csd-requirements.txt` as the CSD stack. **Not active:** any productive use. That covers a scheduled intake, the 15-minute rhythm, a migration, a release under the contract and any replacement of the native export. Every state built stays a `working_state` labelled as development |
 | Decided by | the commissioned agent of the session of 2026-12-15 (CSD Phase III), under the operator's brief for that phase. The brief's §2 authorises the coordinated take-over of 3.3 and of the stack (PyArrow 26.0.1, DuckDB Python 2.0.1) **if the preflight confirms both unchanged**, with the take-over and the exact pins documented under the repository's rules. Subject to the operator's review. **It binds CO.PRE.PAN only** |
 | Kind | architecture · cross-corpus contract · stack |
 | Scope | the CSD implementation on branch `arch/crosscorpus-dataset` and its development states |
 | Builds on / amends / supersedes | builds on CPD-0008, CPD-0047 (the release contract's local take-over, which this record mirrors), CPD-0049 (the NLP instrument whose output the CSD carries), CPD-0060 (the processing ledger the press intake reads); supersedes nothing |
-| Does not change | the bundle (never edited here); the joint status (`DRAFT`); the release contract `crosscorpus-release/v1` and its pin; the native export and the native layer objects (kept in full; retention unchanged); every scientific rule, gate and threshold; Session D's processing (scope, schedule, ledger); anything in CO.RA.PAN |
+| Does not change | the bundle (never edited here; the "Status: DRAFT" header line inside `CONTRACT.md` is pinned text and is corrected only by the next text revision); the release contract `crosscorpus-release/v1` and its pin; the native export and the native layer objects (kept in full; retention unchanged); every scientific rule, gate and threshold; Session D's processing (scope, schedule, ledger); anything in CO.RA.PAN |
 | Run report | `docs/agent-runs/2026-12-15_coprepan-csd-phase3-scalable-operation.md` |
 | Evidence | the preflight below; `tests/test_csd_vectors.py` and `tests/test_csd_store.py` against the pinned bundle; the Phase II run report `docs/agent-runs/2026-12-14_coprepan-csd-phase2-implementation-and-qualification.md` §3.1 (cross-checks against CO.RA.PAN's v1 store) |
 
-Validation debt: the readers were qualified on development stores only (Phase II and Phase III). No state has been frozen as a release, and the joint adoption is open. Listed in `docs/STATUS.md`.
+Validation debt: the readers were qualified on development stores only (Phase II and Phase III). No state has been frozen as a release, there is no gate validation of the CSD build, and S8 is open. Listed in `docs/STATUS.md`.
 
 ## Adoption record (local)
 
@@ -34,9 +34,9 @@ its own adoption. The four parts are therefore kept apart, in the wording agreed
 
 | Part | Status |
 |---|---|
-| (a) Local take-over | **done** on both sides. CO.PRE.PAN: this record. CO.RA.PAN: its development-only decision on its branch `arch/scientific-dataset-release-2026-12-14`, status `ADOPTED_FOR_DEVELOPMENT_ONLY` (its number is provisional; it is cited here as a local record, never as a joint one) |
-| (b) Joint status | **adopted by CO.PRE.PAN, awaiting CO.RA.PAN operator record.** The pin keeps `DRAFT` until both operators' records exist. Text, bundle digest and stack are the same on both sides (preflight above, re-checked at the closure) |
-| (c) Validation debt | **open**: the readers are qualified on development stores only, and no release has been frozen under the contract on either side |
+| (a) Local take-over | **done** on both sides. CO.PRE.PAN: this record (`src/coprepan/csd/`). CO.RA.PAN: `src/corapan_playground/scientific_dataset/` on its branch `arch/scientific-dataset-release-2026-12-14` |
+| (b) Joint status | **ADOPTED** (2026-12-15): both operator records exist, this record and CO.RA.PAN's D209 (`docs/decisions/2026-12-15_D209_csd_contract_3_3_joint_adoption_and_stack.md`, commit `987a87b75`, status `ADOPTED_JOINTLY_NOT_ACTIVATED`). The joint status file is `docs/crosscorpus/CSD_V1_ADOPTION.json` at the canonical home, outside the bundle. Text, bundle digest and stack are the same on both sides. The pin status is `ADOPTED` |
+| (c) Validation debt | **open on both sides.** CO.PRE.PAN: nothing frozen under the contract in production, no gate validation of the CSD build, S8 open. CO.RA.PAN: no release frozen under the contract in production; readers and release path qualified on development stores and shadow releases only (D209) |
 | (d) Productive activation | **not activated** on either side; not authorised |
 
 Reader compatibility with revision-4 withdrawal semantics: a reader of text 3.3 does not know the declared reference rules
@@ -58,7 +58,7 @@ Phase II (2026-12-14/15) built CO.PRE.PAN's own implementation of the contract a
 
 ## Decision
 
-1. CO.PRE.PAN works against text revision 3.3 at `38a5128e…3dce398`. The pin (`config/crosscorpus/contract_pins.json`) names this record as `local_adoption` and keeps the status `DRAFT`.
+1. CO.PRE.PAN works against text revision 3.3 at `38a5128e…3dce398`. The pin (`config/crosscorpus/contract_pins.json`) names this record as `local_adoption`. Its status was `DRAFT` until the joint adoption, and is `ADOPTED` since (amendment below).
 2. The CSD stack is the two pins above. `config/stack/csd-requirements.txt` names this record; the pins are unchanged.
 3. Only a `working_state`, labelled as development, may be frozen under it. A `release` stays refused until a release decision exists (contract §6.5). CO.PRE.PAN has none and none is authorised.
 4. A later text revision (3.4 or 4) is a new decision, never a silent re-vendoring.
@@ -73,8 +73,21 @@ Phase II (2026-12-14/15) built CO.PRE.PAN's own implementation of the contract a
 - The pin file and the stack file name CPD-0061. The tests are unchanged.
 - No productive path changes.
 
+## Amendment: joint adoption (Phase III closure, 2026-12-15)
+
+The Phase III closure brief (§10) asks for the 3.3 adoption to be completed with CO.RA.PAN. CO.RA.PAN's operator authorised
+the joint adoption in its own closure brief (§10). D209, its operator record, was pushed as commit
+`987a87b757b02d68d7747b2ea53b2a1dc80f2607` on `arch/scientific-dataset-release-2026-12-14`. It was read here through git
+only and cites this record as CO.PRE.PAN's. With both records in place:
+- the pin's status becomes `ADOPTED` (`config/crosscorpus/contract_pins.json`), with `joint_adoption` naming both records;
+- the bundle, its blobs and its digest are unchanged; the joint status lives outside the bundle;
+- activation is not part of the adoption: (d) stays "not activated", and every state built stays a development
+  `working_state`; a `release` stays refused until a release decision exists.
+
+The alternative "adopt jointly now" above was not possible when this record was first written, because neither brief
+authorised it then.
+
 ## Not decided here
 
-- The joint adoption and the pin status `ADOPTED`.
 - Revision 4: `corpus_scoped` tables, `GROUPS`, table-level deltas, corpus-wide relations and declared withdrawal semantics. It is being prepared jointly (`docs/crosscorpus/CSD_REVISION_4_PROPOSAL_2026-12-15.md`).
 - Productive activation, the 15-minute rhythm, migration, any release, and the decommissioning of native artefacts (S8 open).

@@ -18,7 +18,8 @@
       "local_adoption": "CPD-0047"
     },
     "crosscorpus-scientific-dataset/v1": {
-      "status": "DRAFT",
+      "status": "ADOPTED",
+      "joint_adoption": {"date": "2026-12-15", "coprepan_record": "CPD-0061", "corapan_record": "D209", "corapan_commit": "987a87b757b02d68d7747b2ea53b2a1dc80f2607", "joint_status_file": "docs/crosscorpus/CSD_V1_ADOPTION.json (canonical home, outside the bundle)", "activated": false},
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-scientific-dataset-v1",
       "bundle_sha256": "38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398",
@@ -30,7 +31,7 @@
       "files": 2,
       "local_implementation": "src/coprepan/csd/",
       "local_adoption": "CPD-0061",
-      "note": "Vendored verbatim (CSD phase II, 2026-12-14). Taken over LOCALLY on 2026-12-15 by CPD-0061 after a preflight found the text and the stack unchanged; NOT jointly adopted (status DRAFT); only development working states are built under it, nothing productive is active. Checked by tests/test_csd_vectors.py."
+      "note": "Vendored verbatim (CSD phase II, 2026-12-14). Taken over locally on 2026-12-15 by CPD-0061 after a preflight found the text and the stack unchanged; adopted JOINTLY the same day (CPD-0061 and CO.RA.PAN D209), NOT activated: only development working states are built under it, nothing productive is active. The 'Status: DRAFT' line inside CONTRACT.md is pinned text, corrected only by the next text revision. Checked by tests/test_csd_vectors.py."
     },
     "crosscorpus-storage/v1": {
       "status": "IN_FORCE",
