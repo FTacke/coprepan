@@ -452,7 +452,14 @@ binding; R4.10 sealed epochs at `provenance/registry/epoch-<kkkk>.jsonl`, ordere
   `full-1`, `full-1-core-subset`, `full-1-ner-all` — revision 3, 29,633 documents, `check_release` no problems, **R4.4: 2,552
   relation rows read, no finding**, references undeclared, registry check clean. 12.4 s for the first state, 3.5 s each for
   the others. The real states were not verified under the new rules (verify writes evidence).
-- The full `tests/` run was started and **had not finished when this addendum was written**; its result is not claimed.
+- **Full `tests/` suite (result added 2026-12-16):** **2,672 passed, 15 skipped, 0 failed** (848 s). The skips are environmental
+  or registry-state (candidate tools not installed, no symlink permission, already-applied proposals). Timing: the run was
+  started on the worktree before `CPD-0062` and the documentation edits of this addendum were written, so its collection did
+  not include `test_decision_record_header[CPD-0062]`. That test failed once on the first version of the record (missing
+  `## Context`, `## Decision`, `## Alternatives considered`, `## Not decided here`); after the fix the four-file run
+  (`test_csd_store`, `test_csd_vectors`, `test_csd_work_index`, `test_repository_contract`) passed, and
+  `test_repository_contract` alone passed (140). The full suite was **not** re-run on commit `659c8c8` itself; the code,
+  tests and bundle were unchanged by the later documentation edits.
 
 **Clean baseline.** Dev releases incl. `full-1` are temporary; the release history starts without a predecessor; scientific
 results stay preserved; storage integration and cleanup are coordinated separately. Done here: the activation guide (§0, D3,
