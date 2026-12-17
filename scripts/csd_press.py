@@ -115,11 +115,15 @@ def main(argv=None) -> int:
     p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
     p.add_argument("--date", default=None, help=argparse.SUPPRESS)
     p = sub.add_parser("preserve", help="the local-first PRESERVATION step: the newest verified backup copy is copied (copy-store: "
-                                        "own copy id, full verification) to <to-root>/<date>/store with PRESERVE_VERIFIED.json, "
+                                        "own copy id, own bounded and resumable verification) to <to-root>/<date>/store with "
+                                        "PRESERVE_VERIFIED.json, "
                                         "unless that date is already preserved; yields to the share windows and CO.RA.PAN's share state")
     p.add_argument("--backup-root", type=Path, required=True, help="the CSD directory of the BACKUP role (the source: its newest verified copy)")
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory on PRESERVATION (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified preserved copies kept (never the newest removed)")
+    p.add_argument("--verify-max-minutes", type=float, default=None,
+                   help="the budget of the copy's verification on the share (default 40); a stop keeps the staging and its evidence "
+                        "and the next run continues the verification without copying again")
     p.add_argument("--protection-window", action="append", default=None, metavar="DAYS@HH:MM-HH:MM",
                    help="share protection window (repeatable; replaces the default mon-fri@08:00-11:30, Europe/Berlin)")
     p.add_argument("--ignore-windows", action="store_true",
@@ -453,7 +457,9 @@ def _preserve_command(a, parser) -> int:
     try:
         out = preserve.run_preserve(a.backup_root, a.to_root, keep=a.keep, hold=hold, max_bytes_per_second=budget["max_bytes_per_second"],
                                     max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
-                                    on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None)
+                                    on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None,
+                                    verify_max_minutes=a.verify_max_minutes if a.verify_max_minutes is not None
+                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT)
     except StoreError as error:                                  # an unusable root: nothing done
         print(json.dumps({"event": "preserve", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
         return 3

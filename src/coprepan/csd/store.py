@@ -334,10 +334,16 @@ class Store:
     def has_part(self, part_id: str) -> bool:
         return part_id in self.location_index()
 
-    def current_location(self, part_id: str) -> tuple[str, int, int]:
-        """(segment, row_start, rows) of the newest AVAILABLE segment holding the part; fail closed when there is none."""
+    def available_segments(self) -> set[str]:
+        """The catalogued segments whose object is in service (``available``): one look per SEGMENT, for a caller that resolves
+        many parts at once (``current_location(..., available=)``) -- on a network share a look per part is the cost."""
+        return {sha for sha in self.segments() if self.available(sha)}
+
+    def current_location(self, part_id: str, *, available: set[str] | None = None) -> tuple[str, int, int]:
+        """(segment, row_start, rows) of the newest AVAILABLE segment holding the part; fail closed when there is none.
+        ``available``: the set of ``available_segments()`` taken by the caller for this pass (otherwise one look per location)."""
         for seq, sha, start, rows in reversed(self.location_index().get(part_id, [])):
-            if self.available(sha):
+            if (sha in available) if available is not None else self.available(sha):
                 return sha, start, rows
         raise StoreError(f"part {part_id}: no available location (retired without another copy, withdrawn or missing)")
 

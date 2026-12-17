@@ -86,9 +86,10 @@ def column_values(store: Store, binding: Mapping[tuple[str, str, str], str], wan
     import pyarrow.parquet as pq
 
     by_segment: dict[str, list[tuple[str, str, str, str, int, int]]] = defaultdict(list)
+    available = store.available_segments()                 # one look per object, not per part (a round trip each on a share)
     for (table, layer, key), pid in sorted(binding.items()):
         if (table, layer) in wanted:
-            seg, start, rows = store.current_location(pid)
+            seg, start, rows = store.current_location(pid, available=available)
             by_segment[seg].append((table, layer, key, pid, start, rows))
     for seg in sorted(by_segment):
         values = pq.read_table(store.object_path(seg), columns=[column]).column(column).to_pylist()

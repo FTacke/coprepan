@@ -163,10 +163,16 @@ The protection copy of the store is built once, locally, and moved on; it is nev
 2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` takes the newest dated BACKUP copy that has that record,
    checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
    file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into
-   `<to-root>/.staging-<date>-<token>/store`. The new copy gets **its own** `COPY_ID` and its own copy-bound evidence from the
-   full verification; after that the staging directory is renamed once to `<to-root>/<date>/` and carries
-   `PRESERVE_VERIFIED.json` (the source copy's id and the new copy's own id, which must differ). The only reads from the share
-   are that verification.
+   `<to-root>/.staging-<date>-<token>/store` (copy only). Then the new copy is verified **on the share** (`_verify_copy`,
+   since 2026-12-17, see item 7): (a) its payload is the BACKUP copy's — the same files with the same sizes, and the SHA-256 of
+   every file that is not content-addressed (catalogues, release files, registers); (b) every frozen state is verified on this
+   copy with `verify_state(full=False)`: the copy starts without evidence (copy state is never copied), so the first state hashes
+   every object it binds and checks the content of every part; a later state reuses only **this copy's** fixity evidence (same
+   object, size, mtime) and content evidence (by content digest) and does the rest; (c) every content-addressed file that no
+   state's seal covers is hashed against its name. The new copy gets **its own** `COPY_ID` and its own copy-bound evidence and
+   seals; after that the staging directory is renamed once to `<to-root>/<date>/` and carries `PRESERVE_VERIFIED.json` (the
+   source copy's id and the new copy's own id, which must differ; per state the outcome and whether it was verified now or by
+   the seal of an earlier attempt; the comparison; `attempts`). The only reads from the share are that verification.
 3. **Pending protection job.** Until step 2 has succeeded the verified BACKUP copy is documented as `PENDING_PRESERVATION`
    ("D: only") in `<backup root>/preserve_state.json` and in `csd_press.py preserve-status`: attempts, last outcome and reason.
    **Full protection of a date exists only when both copies are verified.** A bounded, monitored backlog of D:-only state is
@@ -178,8 +184,16 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    degraded, slow, recovering) and the share gate's persisted back-off; the same checks run between files while it copies. It is
    paced to the policy's `backup.max_bytes_per_second` and stops at its `max_minutes`; a stop removes the half-written staging
    and leaves the pending job standing (exit 3). One run at a time (`.preserve.lock`).
-5. **Restart and integrity.** An own staging leftover (owner marker) of a dead run is removed on the next attempt, or promoted
-   by the rename when it already holds the verified record of this date; a foreign staging directory is never touched; a dated
+5. **Restart and integrity.** An own staging leftover (owner marker) of a dead run is promoted by the rename when it already
+   holds the verified record of this date; when it is a transfer of the same date from the same BACKUP copy without a record
+   (a verification that was stopped or killed, or a transfer cut off), its payload is compared with the BACKUP copy (item 2a)
+   and, if equal, **its verification is resumed without a second transfer** — states that already carry a passing seal of
+   this copy are not verified again, and the evidence appended so far counts; otherwise it is removed and the copy is made
+   afresh. The verification is bounded: it re-reads the hold between objects and has its own budget (`--verify-max-minutes`,
+   default 40; with the transfer's policy budget of 90 min inside the task's 2 h 30); a stop keeps the staging (marker
+   `VERIFY_STOPPED`, outcome `STOPPED_TIME_BUDGET` / `STOPPED_HELD` with `resumable`, exit 3) and the pending job. A kill
+   leaves the lock of a dead process, which the next run takes over (host, pid, process start time), and the staging, which it
+   resumes. A foreign staging directory is never touched; a dated
    directory without a record is reported and never overwritten (`BLOCKED_UNRECORDED_PRESENT`); a copy that failed its
    verification is kept as `.failed-<date>-<token>` for a person and blocks that date. A date with `PRESERVE_VERIFIED.json`
    is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (7) verified preserved copies, never the
@@ -198,6 +212,29 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    `outage_spool`, `canary_evidence`) and need no exclusion. The operator tools `storage_contract.py migration-inventory` and
    `migration-verify` inventory whatever root they are given and are not role-aware: a run of them on the PRESERVATION root
    would list `csd/`. Tests: `tests/test_csd_preservation_exclusion.py`.
+
+7. **Why the verification on the share was rebuilt (2026-12-17).** The first scheduled run (12:00) copied the BACKUP copy
+   (112 payload files, 527,105,395 bytes) to the staging in 5.5 min and was killed at 14:30 by the task limit inside
+   `verify_state(base-1, full=True)` on the share; no evidence row had been written (they were appended at the end of a
+   state). *Measured* on a local scratch copy of the BACKUP copy (operations counted per phase): one full verification of
+   base-1 made **388,589** file-system metadata calls, **388,316** of them in the referential pass, where
+   `store.current_location()` looked at the object of every one of the **386,884** parts (`available()` = `Path.is_file()`);
+   another 1,432 came from the relation check (R4.4), which did the same per relation part. All other phases together made
+   ~270 calls and read ~0.8 GB (objects 462.8 MB, catalogues). *Measured* on the share (read-only probe of the staging,
+   2026-12-17): one stat costs **63-78 ms**. So the per-part look alone costs ~7.5 h per state over the share; the run could
+   not finish base-1 and the next run would have removed the staging, copied again and been killed again. The fix: one look
+   per object and pass (`Store.available_segments()`, `current_location(..., available=)`; in `verify` and in
+   `relations.column_values`), evidence appended object by object (1 MiB write buffer), `stop` with outcome `INCOMPLETE`
+   (no verdict, no seal; `VERIFIER` and the seal schema are unchanged: every evidence row still states a check that happened),
+   and the bounded, resumable `_verify_copy` of items 2 and 5. *Measured* after the fix on a fresh local copy, all three
+   states: 532 opens, 258 parquet reads, 35 evidence appends and ~870 stats (5,075 measured before the relation check was
+   changed too, of which 4,296 were its per-part looks, now 3 x 29); base-1 hashes all 27 objects it binds and checks
+   all 386,884 parts (469 s locally under concurrent load; 341 s in the BACKUP verification), base-2 and
+   `coprepan-csd-2026-12-17.001` reuse this copy's evidence (6 s each locally). *Estimated* over the share (70 ms per
+   metadata call, ~6 MB/s): ~2-3 min of round trips, ~1.7 GB read (~5 min), 161 MB of evidence written (~0.5 min), ~6 min CPU:
+   about **15 min** (assumption-bound; the budget of 40 min leaves room, and a stop is resumed). Other per-part lookups remain
+   in paths that do not run on the share copy today (`views.connect`, `archive`, `press_qualify`, `restate`); a reader that
+   opens a copy over the share would meet the same cost.
 
 The long-term roles of PRESERVATION and BACKUP are unchanged; only the order in which the copies are made and moved is.
 Task: `COPREPAN_CSDPreserve` (`scripts/install_csd_tasks.ps1`, Monday to Friday 12:00; prepared, not registered). Tests:

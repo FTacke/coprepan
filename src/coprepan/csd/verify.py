@@ -21,7 +21,9 @@ Evidence lives in ``EVIDENCE.jsonl``: append-only and hash-chained. Fixity evide
 object's size and mtime are unchanged and the evidence is younger than ``max_age_days``; a deterministic rotation re-hashes 1/B
 of the objects on every run regardless (bucket = first 8 hex digits of the address mod B), so every object is re-hashed at least
 once every B runs. Negative evidence is recorded and never counts as fresh; another copy's evidence never counts; an interrupted
-run keeps what it appended.
+run keeps what it appended: the evidence of each object is appended as soon as the object is done, so a run that is killed or
+stopped by its caller (``stop``: outcome ``INCOMPLETE``, no verdict, no seal) loses at most the object in hand, and the next
+incremental run (``full=False``) continues from there.
 """
 
 from __future__ import annotations
@@ -31,7 +33,7 @@ import hashlib
 import json
 import os
 import time
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from . import release as R
 from .identity import bound_part_id, canonical, content_digest, line_sha256, sha256_file
@@ -43,6 +45,8 @@ MAX_AGE_DAYS = 90
 SINGLE_READ_MAX_BYTES = 1 << 30              # an object larger than this is hashed streaming and read again for content
 SEAL_SCHEMA = "coprepan-csd-verification-seal/1"
 SEAL_MAX_AGE_DAYS = 7                        # how old a seal a reader accepts by default (CO.RA.PAN SC III: 7-day content check age)
+APPEND_BUFFER_BYTES = 1 << 20
+INCOMPLETE = "INCOMPLETE"                    # the outcome of a run its caller stopped (``stop``): no verdict, no seal
 
 
 class _Evidence:
@@ -82,7 +86,9 @@ class _Evidence:
                         self.runs += 1
 
     def append(self, rows: Iterable[dict[str, Any]]) -> None:
-        with open(self.path, "a", encoding="utf-8", newline="\n") as handle:
+        # one large buffer: a full verification appends hundreds of thousands of rows, and on a network share every small
+        # write is a round trip
+        with open(self.path, "a", encoding="utf-8", newline="\n", buffering=APPEND_BUFFER_BYTES) as handle:
             for r in rows:
                 line = canonical({**r, "previous_line_sha256": None if self.last is None else line_sha256(self.last)})
                 handle.write(line + "\n")
@@ -107,9 +113,14 @@ def record_equivalence(store: Store, digests: Iterable[str], *, source: str, met
 
 def verify_state(store: Store, state_id: str, *, content: bool = True, full: bool = False, buckets: int = ROTATION_BUCKETS,
                  max_age_days: float = MAX_AGE_DAYS, single_read_max_bytes: int = SINGLE_READ_MAX_BYTES,
-                 references: Iterable[dict[str, Any]] | None = None, report_objects: bool = False) -> dict[str, Any]:
+                 references: Iterable[dict[str, Any]] | None = None, report_objects: bool = False,
+                 stop: Callable[[], str | None] | None = None) -> dict[str, Any]:
     """``report_objects``: list in ``fixity.ok_objects`` the objects whose bytes this run hashed and found equal to their id
-    (a caller that would otherwise hash them again -- the package verifier -- relies on it; P5)."""
+    (a caller that would otherwise hash them again -- the package verifier -- relies on it; P5).
+
+    ``stop``: asked before each object; a non-empty answer (the reason) ends the run there. The evidence of the objects done is
+    kept (it was appended object by object), but the run gives no verdict: outcome ``INCOMPLETE`` (``ok`` false), no seal is
+    written and an earlier seal is left as it is -- unless a failure was already found, which makes it ``FAIL`` as always."""
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
@@ -143,12 +154,16 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     bound: dict[str, dict[str, Any]] = {}                   # part id -> catalogue entry
     bound_keys: dict[tuple[str, str, str], str] = {}        # (table, layer, key) -> part id: the binding, for R4.4 / R4.5
     by_seg: dict[str, list[str]] = {}
+    # one look at each object for the whole pass, not one per part: a state binds hundreds of thousands of parts, and on a
+    # network share each look is a round trip (measured 2026-12-17: ~70 ms on PRESERVATION; the per-part look made a full
+    # verification of base-1 there take hours)
+    available = store.available_segments()
     for s in pq.read_table(d / "SEGMENTS.parquet").to_pylist():
         sha = s["segment"]
         if sha not in store.segments():
             ref_problems.append(f"segment {sha}: not catalogued")
             continue
-        if not store.available(sha):
+        if sha not in available:
             if sha in withdrawn_segments and store.quarantine_path(sha).is_file():
                 pass
             elif sha in retired_events and store.retired_path(sha).is_file():
@@ -170,7 +185,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
                 withdrawn_parts.append(p["part_id"])
                 continue
             try:
-                current, _a, _b = store.current_location(p["part_id"])
+                current, _a, _b = store.current_location(p["part_id"], available=available)
             except Exception as error:  # noqa: BLE001 -- a missing location is a finding, never a crash
                 ref_problems.append(str(error))
                 continue
@@ -198,7 +213,15 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     con_problems: list[str] = []
     types = store.types()
     stats: dict[str, tuple[int, int]] = {}
+    stopped: str | None = None
     for seg in sorted(by_seg):
+        if new_rows:                      # the evidence of the objects done so far: kept, whatever ends this run
+            ev.append(new_rows)
+            new_rows.clear()
+        if stop is not None:
+            stopped = stop()
+            if stopped:
+                break
         path = store.object_path(seg)
         st = os.stat(path)
         stats[seg] = (st.st_size, st.st_mtime_ns)
@@ -278,7 +301,27 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
                           "note": "evidence that a part's rows equal a source; recorded by qualifications"}
     new_rows.append({"statement": "run", "state": state_id, "copy": store.copy_id, "run": run_no, "verified_utc": utc_now(),
                      "verifier": VERIFIER, "copy_binding": binding["action"],
-                     **({"inherited_from": binding["from"]} if "from" in binding else {})})
+                     **({"inherited_from": binding["from"]} if "from" in binding else {}),
+                     **({"stopped": str(stopped)[:300]} if stopped else {})})
+    seal_path = _seal_path(store, state_id)
+    if stopped:
+        # stopped by the caller before every object was done: the evidence appended so far stands (each row is a check that
+        # happened), but there is no verdict -- no seal, and the coverage above is partial. A failure already found is a FAIL.
+        found = fix["failed"] > 0 or con["failed"] > 0 or not out["registry"]["ok"] or not out["referential"]["ok"]
+        done = len(fixity_ok)
+        out["fixity"].update(ok=False, incomplete=True, objects_done=done)
+        out["content"].update(ok=False, incomplete=True)
+        out["stopped"] = str(stopped)
+        out["references"] = {"status": "NOT_CHECKED", "note": "the run was stopped before the relation and reference checks"}
+        out["outcome"] = "FAIL" if found else INCOMPLETE
+        out["ok"] = False
+        if found and seal_path.exists():
+            os.replace(seal_path, seal_path.with_suffix(f".withdrawn-{run_no}.json"))
+            new_rows.append({"statement": "seal_withdrawn", "state": state_id, "copy": store.copy_id, "run": run_no,
+                             "verified_utc": utc_now(), "verifier": VERIFIER})
+        ev.append(new_rows)
+        out["seconds"] = round(time.perf_counter() - started, 3)
+        return out
     # text 4.0, section 15.3 (R4.4): every target of a bound release-scope relation row is a member (or a withdrawn document,
     # which is R4.5): the verification fails otherwise. Section 15.4 (R4.5): no bound row names a withdrawn document in a
     # declared column; the declaration is the frozen specification's (``references`` overrides it, for a qualification run).
@@ -312,7 +355,6 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     out["outcome"] = "FAIL" if failed else ("WITHDRAWN_PARTS" if withdrawn_parts else
                                             "WITHDRAWN_REFERENCES" if not refs_ok else "PASS")
     out["ok"] = out["outcome"] == "PASS"
-    seal_path = _seal_path(store, state_id)
     if not failed and content:
         # the verification seal: what a reader checks before it opens the state (check_seal) -- this copy, this manifest, the
         # outcome, and per object and catalogue the size and mtime it had when it was verified (a stat, not a re-hash)
@@ -382,4 +424,4 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     return problems
 
 
-__all__ = ["verify_state", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS"]
+__all__ = ["verify_state", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS", "INCOMPLETE"]

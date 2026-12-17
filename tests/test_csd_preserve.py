@@ -15,10 +15,11 @@ import pytest
 pytest.importorskip("pyarrow")
 pytest.importorskip("duckdb")
 
-from test_csd_store import _csd_press_cli, build, doc  # noqa: E402
+from test_csd_store import SPEC, _csd_press_cli, build, doc  # noqa: E402
 
 from coprepan import resource_policy as RP  # noqa: E402
-from coprepan.csd import backup, copying, lock_recovery, preserve, verify, views  # noqa: E402
+from coprepan.csd import backup, copying, lock_recovery, preserve, release as R, spec as S, verify, views  # noqa: E402
+from coprepan.csd.intake import Intake  # noqa: E402
 from coprepan.csd.store import Store, StoreError  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -404,3 +405,229 @@ def test_binding_a_copy_survives_a_path_that_cannot_be_resolved(tmp_path, monkey
     identity = store._copy_identity()
     assert identity["path"] == os.path.abspath(store.root / "COPY_ID") and identity["ino"]
     assert store.copy_binding_problem() is None
+
+
+# --- the verification of the PRESERVATION copy over a share: bounded, resumable, one look per object (2026-12-17) -----------
+
+
+def two_states(root: Path, n: int = 3) -> Store:
+    """A store with two frozen states: s1 (n documents), s2 = s1 plus one late document in an older month (new objects)."""
+    store, *_ = build(root, [doc(i) for i in range(1, n + 1)] + [doc(n + 1, country="mx", month="2026-11")])
+    spec = S.load(SPEC)
+    documents, cluster_of, binding, groups = R.binding_of(store, "s1")
+    intake = Intake(store, spec, intake_id="in-s2", staging=True)
+    intake.add_document(*doc(n + 2, month="2026-10"))
+    intake.close()
+    R.freeze(store, spec, state_id="s2", kind="working_state", documents=documents + intake.order,
+             cluster_of={**cluster_of, **intake.cluster_of}, binding={**binding, **intake.binding}, previous="s1")
+    return Store(root)
+
+
+def evidence(store: Store) -> list[dict]:
+    return [json.loads(x) for x in store.evidence_path.read_text(encoding="utf-8").splitlines()] if store.evidence_path.exists() else []
+
+
+def fresh_copy(store: Store, dst: Path) -> Store:
+    copying.copy_store(store.root, dst, verify_copy=False)
+    return Store(dst)
+
+
+def test_verification_looks_at_each_object_once_per_pass_never_once_per_part(tmp_path, monkeypatch):
+    """The cause of the 2026-12-17 failure on the share: the referential pass looked at the object of every PART (``available``:
+    one stat each, ~70 ms over the share; ~387,000 parts in base-1), and so did the relation check (R4.4) for every relation part.
+    Now one look per object and pass, however many parts."""
+    store, *_ = build(tmp_path / "s", [doc(1)] + [doc(i, target=doc(1)[0]) for i in range(2, 41)])
+    objects = {str(store.object_path(s)) for s in store.segments()}
+    parts = sum(len(store.catalogue_parts(s)) for s in store.segments())
+    looks = []
+    real_is_file, real_stat = Path.is_file, os.stat
+
+    def is_file(self):
+        if str(self) in objects:
+            looks.append(str(self))
+        return real_is_file(self)
+
+    def stat(path, *a, **k):
+        if str(path) in objects:
+            looks.append(str(path))
+        return real_stat(path, *a, **k)
+
+    monkeypatch.setattr(Path, "is_file", is_file)
+    monkeypatch.setattr(os, "stat", stat)
+    out = verify.verify_state(Store(store.root), "s1", full=True)
+    assert out["ok"] and out["referential"]["parts"] == parts > 10 * len(objects) and out["relations"]["rows_read"] >= 39
+    # availability in the referential pass and in the relation check (is_file = a stat each), and the fixity stat
+    assert len(looks) <= 6 * len(objects), (len(looks), len(objects), parts)
+
+
+def test_a_stopped_verification_keeps_its_evidence_gives_no_verdict_and_the_next_run_continues(tmp_path):
+    store = two_states(tmp_path / "s")
+    assert verify.verify_state(store, "s1", full=True)["ok"]
+    seal = verify._seal_path(store, "s1")
+    sealed = seal.read_bytes()
+    copy = fresh_copy(store, tmp_path / "copy")
+    asked = {"n": 0}
+
+    def stop_after_two():
+        asked["n"] += 1
+        return "budget spent (test)" if asked["n"] > 2 else None
+
+    out = verify.verify_state(copy, "s1", full=False, stop=stop_after_two)
+    assert out["outcome"] == verify.INCOMPLETE and out["ok"] is False and out["stopped"] == "budget spent (test)"
+    assert out["fixity"]["incomplete"] and out["fixity"]["ok"] is False and out["fixity"]["objects_done"] == 2
+    assert out["content"]["ok"] is False and out["fixity"]["objects"] > 2 and "seal" not in out
+    assert not verify._seal_path(copy, "s1").exists() and verify.check_seal(copy, "s1")        # no verdict: no seal
+    rows = evidence(copy)
+    assert sum(r["statement"] == "fixity" for r in rows) == 2 and all(r["copy"] == copy.copy_id for r in rows if "copy" in r)
+    assert [r.get("stopped") for r in rows if r["statement"] == "run"] == ["budget spent (test)"]
+    again = verify.verify_state(Store(copy.root), "s1", full=False)
+    assert again["ok"] and again["fixity"]["reused"] + again["fixity"]["rotated"] >= 1      # the evidence done is not redone
+    assert again["fixity"]["checked"] + again["fixity"]["reused"] == again["fixity"]["objects"]
+    assert again["content"]["coverage"] == 1.0 and verify.check_seal(Store(copy.root), "s1") == []
+    # a stop never withdraws an earlier seal: it is no negative evidence (the source store's seal stays as it was)
+    out = verify.verify_state(store, "s1", full=True, stop=lambda: "stopped at once")
+    assert out["outcome"] == verify.INCOMPLETE and seal.read_bytes() == sealed
+
+
+def test_the_incremental_verification_of_a_fresh_copy_hashes_every_object_and_refuses_a_corrupted_byte(tmp_path):
+    """On a copy without evidence (copy state is never copied) ``full=False`` hashes every object of the first state and checks
+    every part's content; a later state reuses only THIS copy's evidence. One changed byte fails it."""
+    store = two_states(tmp_path / "s")
+    copy = fresh_copy(store, tmp_path / "copy")
+    s1 = verify.verify_state(copy, "s1", full=False)
+    assert s1["ok"] and s1["fixity"]["checked"] == s1["fixity"]["objects"] and s1["fixity"]["reused"] == 0
+    assert s1["content"]["checked"] == s1["content"]["parts"] and s1["content"]["reused"] == 0
+    s2 = verify.verify_state(copy, "s2", full=False)
+    assert s2["ok"] and s2["fixity"]["checked"] >= 1 and s2["fixity"]["checked"] + s2["fixity"]["reused"] == s2["fixity"]["objects"]
+    assert s2["content"]["checked"] >= 1 and s2["content"]["coverage"] == 1.0
+    bad = fresh_copy(store, tmp_path / "bad")
+    s1_objects = sorted(json.loads(verify._seal_path(copy, "s1").read_text(encoding="utf-8"))["objects"])
+    victim = bad.object_path(s1_objects[0])                                    # an object s1 binds
+    os.chmod(victim, 0o644)
+    data = bytearray(victim.read_bytes())
+    data[len(data) // 2] ^= 0x01                                              # one bit, same size
+    victim.write_bytes(bytes(data))
+    out = verify.verify_state(bad, "s1", full=False)
+    assert not out["ok"] and out["outcome"] == "FAIL" and out["fixity"]["failed"] == 1
+    assert any(victim.stem in p for p in out["fixity"]["problems"]) and not verify._seal_path(bad, "s1").exists()
+
+
+def two_state_world(tmp_path):
+    store = two_states(tmp_path / "work")
+    backup_root = tmp_path / "d_backup" / "csd"
+    backup_root.parent.mkdir()
+    assert backup.run_backup(store.root, backup_root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+    (tmp_path / "share").mkdir()
+    return {"store": store, "backup": backup_root, "to": tmp_path / "share" / "csd", "tmp": tmp_path}
+
+
+def dead_lock(to: Path) -> None:
+    (to / preserve.LOCK).write_text(json.dumps({"created_by": preserve.CREATED_BY, "pid": 2147480000, "host": lock_recovery.this_host(),
+                                                "process_started": 1}), encoding="utf-8")
+
+
+def test_a_verification_out_of_time_keeps_the_staging_and_the_next_run_finishes_it_without_a_second_transfer(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    calls = counting_copy(monkeypatch)
+    out = run(w, verify_max_minutes=1e-9)
+    assert out["outcome"] == "STOPPED_TIME_BUDGET" and preserve.EXIT_CODES[out["outcome"]] == 3 and out["resumable"] is True
+    assert len(calls) == 1 and not (w["to"] / "2026-12-17").exists()
+    stage = w["to"] / out["staging_left"]
+    marker = json.loads((stage / preserve.OWNER).read_text(encoding="utf-8"))
+    assert marker["state"] == "VERIFY_STOPPED" and marker["verify_attempts"] == 1 and "time budget" in marker["stopped"]
+    assert not (w["to"] / preserve.LOCK).exists()
+    job = json.loads((w["backup"] / preserve.STATE).read_text(encoding="utf-8"))["pending"]
+    assert job["state"] == "PENDING_PRESERVATION" and job["last_outcome"] == "STOPPED_TIME_BUDGET"
+    done = run(w)
+    assert done["outcome"] == "PRESERVED" and len(calls) == 1 and done["resumed_verification_of"] == stage.name   # no second copy
+    rec = preserve.read_record(w["to"] / "2026-12-17")
+    assert rec and rec["verification"]["attempts"] == 2 and rec["verification"]["resumed_from"] == stage.name
+    assert rec["verification"]["compare"]["ok"] and rec["verification"]["compare"]["hashed_files"] > 0
+    assert sorted(rec["verified"]) == ["s1", "s2"] and all(v["ok"] for v in rec["verified"].values())
+    copy = Store(w["to"] / "2026-12-17" / "store")
+    assert rec["copy_id"] == copy.copy_id != rec["source_backup_copy_id"] and copy.copy_binding_status() == "BOUND"
+    assert all(verify.check_seal(copy, s) == [] for s in ("s1", "s2")) and not list(w["to"].glob(".staging-*"))
+
+
+class Killed(BaseException):
+    """Stands in for the task scheduler ending the process: nothing after it runs in the killed run."""
+
+
+def test_a_kill_during_the_verification_resumes_from_the_copied_staging(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    calls = counting_copy(monkeypatch)
+    real = verify.verify_state
+
+    def killed_in_s2(store, state, **kw):
+        if state == "s2":
+            raise Killed()
+        return real(store, state, **kw)
+
+    monkeypatch.setattr(verify, "verify_state", killed_in_s2)
+    with pytest.raises(Killed):
+        run(w)
+    monkeypatch.setattr(verify, "verify_state", real)
+    dead_lock(w["to"])                                       # a killed run leaves its lock behind (here released by finally)
+    stage = next(w["to"].glob(".staging-2026-12-17-*"))
+    assert json.loads((stage / preserve.OWNER).read_text(encoding="utf-8"))["state"] == "VERIFYING"
+    assert verify.check_seal(Store(stage / "store"), "s1") == []            # s1 was verified before the kill
+    done = run(w)
+    assert done["outcome"] == "PRESERVED" and len(calls) == 1 and not (w["to"] / preserve.LOCK).exists()
+    rec = done["record"]
+    assert rec["verified"]["s1"]["basis"].startswith("the passing seal of an earlier attempt") and rec["verified"]["s2"]["basis"] == "verified now"
+    fx = rec["verified"]["s2"]["fixity"]
+    assert fx["reused"] + fx["rotated"] >= 1                                    # this copy's own evidence of s1 counts for s2
+
+
+def test_a_leftover_copied_before_the_kill_is_resumed_only_when_its_bytes_are_the_backup_copy(tmp_path, monkeypatch):
+    """The situation of 2026-12-17: the transfer finished, the copy got its COPY_ID, the run was killed in the verification while
+    the marker still said COPYING. The next run proves the payload equal to the BACKUP copy and verifies it; a leftover whose
+    payload differs is removed and copied afresh."""
+    w = two_state_world(tmp_path)
+    src = w["backup"] / "2026-12-17" / "store"
+    w["to"].mkdir()
+    stage = w["to"] / ".staging-2026-12-17-fee733dc"
+    stage.mkdir()
+    (stage / preserve.OWNER).write_text(json.dumps({"created_by": preserve.CREATED_BY, "date": "2026-12-17", "state": "COPYING",
+                                                    "source_backup_copy_id": Store(src).copy_id, "pid": 2147480000, "host": "x",
+                                                    "started_utc": "2026-12-17T11:00:01Z"}), encoding="utf-8")
+    copying.copy_store(src, stage / "store", verify_copy=False)
+    assigned = Store(stage / "store").bind_copy()["copy"]
+    dead_lock(w["to"])
+    calls = counting_copy(monkeypatch)
+    done = run(w)
+    assert done["outcome"] == "PRESERVED" and calls == [] and done["resumed_verification_of"] == stage.name
+    assert done["record"]["copy_id"] == assigned and done["resume_check"]["ok"]
+    # the same leftover with one changed byte in a catalogue (same size): not the BACKUP copy, so removed and copied afresh
+    second = tmp_path / "share2" / "csd"
+    second.mkdir(parents=True)
+    stage2 = second / stage.name
+    shutil.copytree(w["to"] / "2026-12-17", stage2, copy_function=shutil.copyfile)
+    os.remove(stage2 / preserve.RECORD)
+    header = sorted((stage2 / "store" / "segments").glob("*.json"))[0]
+    os.chmod(header, 0o644)
+    text = header.read_bytes()
+    header.write_bytes(text.replace(b'"', b"'", 1) if text.count(b'"') else text + b" ")
+    again = preserve.run_preserve(w["backup"], second, require_other_volume=False)
+    assert again["outcome"] == "PRESERVED" and len(calls) == 1 and "resumed_verification_of" not in again
+    assert [r["dir"] for r in again["staging"]["removed"]] == [stage2.name] and not again["resume_check"]["ok"]
+    assert any("bytes differ" in p for p in again["resume_check"]["problems"])
+
+
+def test_a_corrupted_byte_on_the_preservation_copy_fails_its_verification(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real = copying.copy_store
+
+    def copy_then_rot(source, destination, **kw):
+        out = real(source, destination, **kw)
+        victim = sorted((Path(destination) / "objects").rglob("*.parquet"))[-1]
+        os.chmod(victim, 0o644)
+        data = bytearray(victim.read_bytes())
+        data[-100] ^= 0x01
+        victim.write_bytes(bytes(data))
+        return out
+
+    monkeypatch.setattr(copying, "copy_store", copy_then_rot)
+    out = run(w)
+    assert out["outcome"] == "VERIFY_FAILED" and len(list(w["to"].glob(".failed-2026-12-17-*"))) == 1
+    assert not (w["to"] / "2026-12-17").exists()
