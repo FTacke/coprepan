@@ -20,7 +20,7 @@ import uuid
 from typing import Any, Callable, Mapping, Sequence
 
 from . import types as T
-from .identity import DigestBuilder, bound_part_id
+from .identity import DigestBuilder, bound_part_id, canonical
 from .spec import CorpusSpec, TableSpec
 from .store import Store, StoreError, utc_now
 
@@ -206,6 +206,46 @@ class Intake:
             base_rows = [{} for _ in rows]
         return self._part(table, layer, document_id, rows, base_rows=base_rows, merged=merged, doc_parts=doc_parts,
                           anchor=anchor_part, cluster=cluster)
+
+    def restate_part(self, table_name: str, layer: str, key: str, rows: list[Mapping[str, Any]], *, entry: Mapping[str, Any],
+                     cluster: str) -> str:
+        """One stored part bound again under this intake's specification, in which only the layer's admission status differs from
+        the status the part was bound under -- a declared status change (``restate``), never an instrument run. ``entry`` is the
+        part's catalogue entry: its version, pins, document-level readings and anchor are kept. The rows, read back from its
+        segment, must give its content digest, and the binds this specification gives must be the entry's but for the status;
+        otherwise the part is refused before anything is written. Returns the new part id."""
+        self._refuse_withdrawn(key)
+        table = self.spec.table(table_name)
+        lspec = self.spec.layers[layer]
+        columns = table.layer_columns(layer)
+        builder = DigestBuilder(key, layer, columns)
+        for row in rows:
+            if set(row) != set(columns):
+                raise IntakeRefused(f"{key}: {table_name}/{layer}: the rows read back are not the layer's columns")
+            builder.add(row)
+        if builder.hexdigest() != entry["content_digest"]:
+            raise IntakeRefused(f"{key}: {table_name}/{layer}: the rows read back do not give the part's content digest")
+        old = dict(entry["binds"])
+        merged = {p: old.get(p) for p in lspec.pins}
+        if "meta" in lspec.version:
+            merged[lspec.version["meta"]] = old.get("layer_version")
+        doc_parts = {o: old.get(f"on:{o}") for o in lspec.on_document_layers}
+        version = lspec.version["constant"] if "constant" in lspec.version else merged[lspec.version["meta"]]
+        would = {"layer_version": version, "status": lspec.status, **{p: merged[p] for p in lspec.pins},
+                 **{f"on:{o}": doc_parts[o] for o in lspec.on_document_layers}}
+        if canonical(would) != canonical({**old, "status": lspec.status}):
+            raise IntakeRefused(f"{key}: {table_name}/{layer}: the specification binds it otherwise than by its status")
+        if layer == table.base:
+            base_rows = rows
+        elif table.anchor:
+            base_rows = [{c: r[c] for c in table.anchor} for r in rows]
+        else:
+            base_rows = [{} for _ in rows]
+        pid = self._part(table, layer, key, rows, base_rows=base_rows, merged=merged, doc_parts=doc_parts,
+                         anchor=entry.get("anchor"), cluster=cluster)
+        if pid != bound_part_id(entry["content_digest"], would, entry.get("anchor")):
+            raise IntakeRefused(f"{key}: {table_name}/{layer}: the new part is not the old content under the new status")
+        return pid
 
     def forget(self, document_id: str) -> None:
         """Take a document delivered in this intake out of its binding again (a newer version of the same work arrived later in

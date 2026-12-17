@@ -245,6 +245,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         head = idx.get("head")
         adopt = None
         begun = idx.begun()
+        if begun and begun.get("kind") == "restate":   # a declared status change is resumed by its own step, never adopted here
+            raise WorkIndexError(f"a status restatement to {begun['state_id']} was begun and did not commit; rerun it "
+                                 "(csd_press restate-status) before the next intake")
         if begun:                                  # a crash after the journal was begun: was the state frozen?
             if begun["state_id"] in store.states():
                 adopt = begun["state_id"]

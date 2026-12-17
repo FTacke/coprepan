@@ -405,11 +405,21 @@ class WorkIndex:
 
     # --- the journal ------------------------------------------------------------------------------------------------------------
     def begun(self) -> dict[str, Any] | None:
-        row = self.db.execute("SELECT intake_no, state_id, cursor_from FROM journal WHERE status='BEGUN' ORDER BY intake_no DESC").fetchone()
-        return {"intake_no": row[0], "state_id": row[1], "cursor_from": row[2]} if row else None
+        """The newest begun entry; ``kind`` is added when the entry was begun with one (``restate``: a declared status change,
+        resumed only by ``restate.restate_status``; an intake's entry has none)."""
+        row = self.db.execute("SELECT intake_no, state_id, cursor_from, detail FROM journal WHERE status='BEGUN' "
+                              "ORDER BY intake_no DESC").fetchone()
+        if not row:
+            return None
+        out = {"intake_no": row[0], "state_id": row[1], "cursor_from": row[2]}
+        kind = (json.loads(row[3]) if row[3] else {}).get("kind")
+        if kind:
+            out["kind"] = kind
+        return out
 
-    def journal_begin(self, state_id: str, cursor_from: int) -> int:
-        cur = self.db.execute("INSERT INTO journal(state_id, status, cursor_from) VALUES (?, 'BEGUN', ?)", (state_id, cursor_from))
+    def journal_begin(self, state_id: str, cursor_from: int, *, kind: str | None = None) -> int:
+        cur = self.db.execute("INSERT INTO journal(state_id, status, cursor_from, detail) VALUES (?, 'BEGUN', ?, ?)",
+                              (state_id, cursor_from, json.dumps({"kind": kind}) if kind else None))
         return int(cur.lastrowid)
 
     def journal_end(self, intake_no: int, status: str, cursor_to: int | None, detail: Mapping[str, Any] | None = None) -> None:

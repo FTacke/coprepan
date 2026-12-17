@@ -111,5 +111,6 @@ test_scientific_processing_schedule.py # CPD-0057: the operating schedule (a tic
 test_csd_vectors.py          # every conformance vector reproduced by our own identities; the vendored bundle is the pinned one (standard library only)
 test_csd_store.py            # intake, freeze, reader, delta, compaction, retirement, verification, registry rotation, minimised package (skipped without the CANDIDATE pins pyarrow/duckdb)
 test_csd_work_index.py       # work index: ledger cursor and prefix check, text-reuse/2 index equivalence, head binding, journal, transactions, schema
+test_csd_restate.py          # declared admission-status change (CPD-0063): only the named layers re-bound, rows byte-identical, release freeze accepts, the next intake carries, interruption safe, refusals (skipped without the CANDIDATE pins)
 test_csd_preservation_exclusion.py # the csd/ directory of the PRESERVATION root is no preserved object: not listed, hashed, copied or counted by the primary backup (tree listing, baseline, incremental run, FULL run)
 test_csd_preserve.py         # local-first PRESERVATION of the CSD protection copy: the verified backup copy is transferred once, own copy id, windows, sibling state, staging, retention, pending job and backlog (skipped without the CANDIDATE pins)

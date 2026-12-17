@@ -64,11 +64,12 @@ is reproduced from the vectors by CO.PRE.PAN's own code (`tests/test_csd_vectors
 | `press` | §11 (corpus part) | CO.PRE.PAN's corpus specification and the per-document row producer on the native objects |
 | `press_build` | — | builds a working state from a pinned ledger: incremental, with a work-directory memo |
 | `press_qualify` | §9 | byte equivalence against an analysis export bundle |
+| `restate` | §3.3, §6.5 | a declared admission-status change of named layers: parts re-bound, rows byte-identical (proven), `spec_change`, the work index's head moved (CPD-0063) |
 | `copying` | §9.2 | `copy_store`: the controlled copy without copy state; the new copy gets its own `COPY_ID` and is verified in full |
 | `backup` | — | the daily verified copy on D: (`BACKUP_VERIFIED.json`, retention by count) |
 | `preserve` | — | the local-first transfer of that verified copy to PRESERVATION (`PRESERVE_VERIFIED.json`), the pending protection job and the backlog status (§5.1) |
 
-Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `sizes`, `backup`, `preserve`, `preserve-status`). Development environment:
+Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `restate-status`, `sizes`, `backup`, `preserve`, `preserve-status`). Development environment:
 `scripts/csd_dev_env.py` (see §8).
 
 ## 3. Data model (`coprepan-press-csd/1-dev`)
@@ -79,20 +80,38 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 
 | Table | Kind | Base layer | Stand-off layers | Anchor |
 |---|---|---|---|---|
-| `documents` | release_wide | `document` (the analysis export's document row) | `provenance`, `core`, `publication_date`, `metadata` (PROVISIONAL), `extraction`, `nlp` | — |
+| `documents` | release_wide | `document` (the analysis export's document row) | `provenance`, `core`, `publication_date`, `metadata` (ACCEPTED_WITH_LIMITATION since CPD-0063), `extraction`, `nlp` | — |
 | `units` | per_document | `unit` | `block` (extracted block, raw text), `unit_text` (normalised text, spans, normalisation record) | `unit_id` |
 | `sentences` | per_document | `sentence` | — | `sentence_id` |
 | `tokens` | per_document | `token` | `ner` | `token_id` |
-| `relations` | release_wide | `reuse` (`text-reuse/2`, PROVISIONAL, scope release) | — | — |
+| `relations` | release_wide | `reuse` (`text-reuse/2`, ACCEPTED_WITH_LIMITATION since CPD-0063, scope release) | — | — |
 | `decisions` | corpus_scoped (proposed) | `decision`: every ledger row | — | group `run_id` |
 | `exclusions` | corpus_scoped (proposed) | `exclusion`: why an annotated fetch is not a member | — | group `run_id` |
 | `outlets` | corpus_scoped (proposed) | `outlet`: registry rows | — | group `outlet_id` |
 
 - **Pins.** `nlp_fingerprint` and `extraction_payload_sha256` bind every NLP-derived part to its native object.
   `metadata_fingerprint` binds the metadata layer.
-- **Statuses.** Layer statuses are labels of this working spec: `ACCEPTED_WITH_LIMITATION`, or `PROVISIONAL` for
-  editorial metadata and text reuse. `PRODUCTION` is used nowhere: CO.PRE.PAN has no production stack. A `release` freeze
-  refuses `PROVISIONAL`.
+- **Statuses.** A layer's status is its admission status (§3.3/§3.5, `binds.status`): what a release may bind. Every layer of
+  the press spec is `ACCEPTED_WITH_LIMITATION`. Editorial metadata and text reuse were `PROVISIONAL` until the operator
+  raised them on 2026-12-17 ([CPD-0063](../decisions/CPD-0063_csd-metadata-and-reuse-accepted-with-limitation.md)); their
+  limitations are recorded in `press.LAYER_NOTES`. `PRODUCTION` is used nowhere: CO.PRE.PAN has no production stack. A
+  `release` freeze refuses `PROVISIONAL`.
+  - **Decoupled from the ledger label.** The processing ledger writes `"status": "PROVISIONAL"` into a row's `metadata` entry
+    (the enrichment's state at processing time). That label is write-once evidence and stays, also in the `decisions` rows that
+    copy it. The admission status is set by a decision, never derived from the ledger.
+  - **A status change is a step of its own:** `csd_press restate-status --store <store> --index <work index> --state <new id>
+    --layer <l> [--layer <l>] --status <STATUS> --decision <ref>` (`restate.restate_status`). Under the writer lock it re-binds
+    every bound part of the named layers from the work index's head under the new status: the rows are read back and must give
+    the old content digest, and the binds must be the old ones but for the status. No row is recomputed. The new working
+    state is frozen with a declared `spec_change`; the index's head and validation record move to it in one transaction, so the
+    next `increment` continues and carries without a rebuild. The command then proves the rows byte-identical per layer
+    (`restate.layer_rows_digest` over both states' stored cells). It is crash-safe like an intake: the journal entry, of kind
+    `restate`, is committed first. An interruption before the freeze leaves the head unchanged and is redone, with parts
+    already written found again. A state frozen but not committed is adopted only if it is exactly the recomputed one. An
+    intake refuses to run while a restatement is begun. Refused: no decision reference, an unknown status, a layer that
+    already has it, a layer other parts depend on by identity (a base layer with stand-off layers, a layer named in
+    `on_document_layers`), layers of `corpus_scoped` tables, and a result that is not the code's specification
+    (`press.spec_json`).
 - **Base-layer rows.** They are made by the same functions as the analysis export: `scientific_processing.export_candidates`
   selects, `analysis_export.export_bundle` makes the rows. Equivalence holds by construction and is checked byte for byte
   (`press_qualify`).

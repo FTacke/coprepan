@@ -8,8 +8,8 @@ checked against the digest the ledger row names -- and turns each document into 
   ``analysis_export.export_bundle`` makes the rows), one document at a time: equivalence by construction, checked against the
   export of 2026-12-10;
 * what the export drops is kept in stand-off layers: the extracted blocks with their raw text, the normalised unit texts, the
-  NER sub-layer, the extraction and NLP records, CORE, the publication-date decision, editorial metadata (PROVISIONAL), the
-  processing provenance;
+  NER sub-layer, the extraction and NLP records, CORE, the publication-date decision, editorial metadata (ACCEPTED_WITH_LIMITATION
+  since CPD-0063; PROVISIONAL before), the processing provenance;
 * corpus-state tables (proposed kind ``corpus_scoped``): every ledger row (``decisions``), why an annotated fetch is not a member
   (``exclusions``), the outlet registry rows (``outlets``);
 * ``relations``: ``text-reuse/2`` among the members of a state, incremental (see :class:`ReuseState`), one part per subject
@@ -18,8 +18,8 @@ checked against the digest the ledger row names -- and turns each document into 
 Nothing is computed by a model; nothing in the workspace is written.
 
 Document = ``document_version_id`` (contract section 2). The press ``document_id`` (the work) is ``editorial_id``.
-Cluster = ``country_id`` + ``publication_month`` (``undated`` its own value). Layer statuses are the labels of this working spec,
-taken from the repository's records (not decisions): see ``LAYER_NOTES``.
+Cluster = ``country_id`` + ``publication_month`` (``undated`` its own value). Layer statuses are the admission statuses of this
+spec, taken from the repository's records and, for metadata and reuse, from the operator decision CPD-0063: see ``LAYER_NOTES``.
 """
 
 from __future__ import annotations
@@ -78,9 +78,17 @@ OUTLET = ["city", "city_state", "corpus_id", "country_id", "display_name", "outl
 LAYER_NOTES = {
     "PRODUCTION": "nothing: CO.PRE.PAN has no production stack (docs/STATUS.md section 4)",
     "ACCEPTED_WITH_LIMITATION": "instruments of the ACTIVE scope scientific-processing/3 (CPD-0060) and its adopted rules (content-quality/5, "
-                                "operator 2026-12-09; quarter-scope/1); the NLP layer with the open reproducibility deficit S8",
-    "PROVISIONAL": "editorial-metadata/3 (the ledger labels it PROVISIONAL) and text-reuse/2 (CANDIDATE, CPD-0040)",
+                                "operator 2026-12-09; quarter-scope/1); the NLP layer with the open reproducibility deficit S8; "
+                                "since CPD-0063 (operator, 2026-12-17) also editorial-metadata/3 and text-reuse/2, with their "
+                                "limitations (metadata: section labels and agency credit not usable, CPD-0060; reuse: CANDIDATE "
+                                "instrument, CPD-0040, precision qualified for near_identical/contained only)",
+    "PROVISIONAL": "nothing since CPD-0063 (before: editorial-metadata/3 and text-reuse/2)",
 }
+# The status of a layer here is its CSD admission status (contract section 3.3/3.5: ``binds.status``, what a release may bind),
+# decided for the dataset. It is decoupled from the label the processing ledger writes into a row's ``metadata`` entry
+# (``scientific_processing``: ``"status": "PROVISIONAL"``, the enrichment's state at processing time): the ledger is
+# write-once evidence and keeps its label; the admission status is changed only by a decision and a declared restatement
+# (``restate.restate_status``), never by reading the ledger.
 
 
 def _layer(version, status, **kw):
@@ -116,7 +124,7 @@ def spec_json() -> dict[str, Any]:
             "provenance": _layer({"meta": "scope_version"}, awl),
             "core": _layer({"meta": "core_ruleset"}, awl),
             "publication_date": _layer({"meta": "pd_rule"}, awl),
-            "metadata": _layer({"meta": "m_version"}, "PROVISIONAL", pins=["metadata_fingerprint"]),
+            "metadata": _layer({"meta": "m_version"}, awl, pins=["metadata_fingerprint"]),             # CPD-0063
             "extraction": _layer({"constant": "article_html/0.4.2"}, awl, pins=["extraction_payload_sha256"]),
             "nlp": _layer({"meta": "nlp_version"}, awl, pins=["nlp_fingerprint"]),
             "unit": _layer(projection, awl, pins=nlp_pins),
@@ -125,7 +133,7 @@ def spec_json() -> dict[str, Any]:
             "sentence": _layer(projection, awl, pins=nlp_pins),
             "token": _layer(projection, awl, pins=nlp_pins),
             "ner": _layer({"constant": "coprepan-nlp/1:ner"}, awl, pins=nlp_pins),
-            "reuse": _layer({"constant": "text-reuse/2"}, "PROVISIONAL", scope="release", inputs=["block"]),
+            "reuse": _layer({"constant": "text-reuse/2"}, awl, scope="release", inputs=["block"]),      # CPD-0063
             "decision": _layer({"constant": "scientific-processing-ledger/1"}, awl),
             "exclusion": _layer({"constant": "coprepan-csd-exclusions/1"}, awl, scope="release"),
             "outlet": _layer({"constant": "outlet-registry-row/1"}, awl, scope="release"),
