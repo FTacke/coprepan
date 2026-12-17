@@ -1,0 +1,61 @@
+{
+  "schema": "coprepan-intake-authorization/v1",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "authorization_id": "DIA-2026-12-17-2",
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-17",
+  "issued_to": "Claude Code (commissioned agent, Claude Sonnet 5.5, session of 2026-12-17)",
+  "valid_until": "2026-12-19",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "source": {
+    "commission": "CO.PRE.PAN_v3 – Source Qualification, Adaptive Repair & Targeted Intake (agent session of 2026-12-17)",
+    "received": "2026-12-17",
+    "what_this_record_is": "the agent's transcription of the operator's commission of 2026-12-17 for exactly one targeted intake wave of at most 24 hours under intake-controller/5 (CPD-0059). It adds no permission to the commission and is not a permanent acquisition. The operator's brief sets the whole run's budget at 8,000 transport requests including qualification and re-qualification; 224 were made by the qualification (waves qa-1 48, qa-2 53, qr-1 123), so this wave is capped at 7,700 transport requests and the rolling 24-hour window at 8,000, counted from every fetch record of the workspace.",
+    "clauses": [
+      "Nach erfolgreicher Qualifikation Vorbereitung und Start (innerhalb der Autorisierung) einer gezielten Erhebungswelle.",
+      "Gesamtbudget des gesamten Runs: maximal 8.000 Transport-Requests einschließlich Qualifikation und Nachqualifikation. Die Erhebungswelle: maximal 24 Stunden.",
+      "Einbeziehen: neu qualifizierte und bereits produktive Quellen. Priorisieren nach Länderdefizit, Quellenkonzentration und Veröffentlichungsmonat; Ziel 2 Mio. BODY-Wörter je Land; Oktober/November 2026 öffnen, soweit innerhalb des autorisierten Q4-Scopes möglich; keine unnötige Erhebung für bereits gut versorgte Länder.",
+      "Qualifikationsartikel werden nicht erneut abgerufen. Eingefrorene Wellenpläne beibehalten; keine Live-Manipulation eines laufenden Plans oder seiner Zustandsdateien; Reparaturen während einer Welle nur über sichere, qualifizierte Betriebswege, sonst nach sauberem Disarm.",
+      "Keine Umgehung von Zugriffssperren, robots.txt, Paywalls, Rate Limits oder bestehenden Holds. Alle bestehenden engeren Schutzgrenzen gelten unverändert.",
+      "Nutzung der etablierten schubweisen wissenschaftlichen Verarbeitung und der aktuellen CSD-Arbeitsstand-Architektur; vertragskonforme Preservation und Provenienz; keine einseitige Änderung von Speicherverträgen; keine unqualifizierten Ergebnisse in den freigegebenen Bestand."
+    ]
+  },
+  "conditions": [
+    "exactly one wave: one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off; the start also requires a fresh scientific stock, a clean workspace, an empty spool and a clean tree at origin/main",
+    "at most the 81 outlets of the plan, in 20 countries; channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
+    "left out of the plan on purpose: cr_la_nacion and co_el_nuevo_siglo (scientific holds of the source-hold register: their documents are not counted, so collecting them spends budget for nothing); cu_cibercuba, cu_diario_de_cuba, mx_chiapas_paralelo and pr_claridad (exile-founded, weekly or movement-aligned, syndication risk: whether such titles belong to the corpus is the operator's judgement, CPD-0019, and is not decided by this record); bo_la_razon, ni_la_prensa, sv_la_prensa_grafica (access controls); bo_opinion (bot challenge), hn_criterio, ni_despacho_505, py_noticias_cde (rate limited): access holds from earlier answers in the workspace, found by the start gate of 2026-12-17, which stopped the first start of this plan before any request; cu_5_de_septiembre, cu_periodico26, pa_panama_24_horas, ve_analitica (blocked, never asked)",
+    "the quarter scope quarter-scope/1: only articles of 2026-Q4 by their original publication date in the outlet's local time; earlier, future and undated candidates are not requested; date clarification only where discovery evidence makes the quarter plausible, bounded per outlet and cycle",
+    "in any 24 hours at most 8,000 transport requests (qualification and intake together), 500 per outlet and 550 per origin, 400 item requests per outlet and 450 per origin, 60 item requests per outlet and hour, counted from every fetch record of the workspace so that neither midnight, a restart nor another authorisation adds allowance; at most 7,700 transport requests in the whole wave; the budgets are ceilings, not targets",
+    "one publisher request at a time; at least 10 seconds per origin or a stricter crawl delay; robots rules, publisher requirements, access holds and retry rules as implemented; no way around any of them",
+    "the allocation is steered by the versioned stock files of scientific processing towards 2,000,000 qualified BODY words per country and quarter; a country near or above its target is asked for less, not for nothing; the stock is read, never written, by the acquisition",
+    "preservation, promotion, verification and the backup follow the storage contract and the resource policy as implemented; CO.RA.PAN has priority; no request is made while the controller's own gates (share, pause, quiet window where they apply) say no",
+    "the wave ends by its deadline: cleanly disarmed, read back in the file, in HEAD and on origin/main; a wave that cannot show this ends as not disarmed, never as done"
+  ],
+  "intake": {
+    "intake_id": "in7-20261218-24h",
+    "plan": "config/intake/plans/in7-20261218-24h.json",
+    "plan_sha256": "d22e1469b254afb05bdb6d613004a175f122c8372778e01844c2dee40bf4198a",
+    "ceilings": {
+      "duration_seconds": 86400,
+      "item_requests_per_origin": 450,
+      "item_requests_per_outlet": 400,
+      "item_requests_per_outlet_hour": 60,
+      "requests_per_window": 8000,
+      "total_requests": 7700,
+      "transport_requests_per_origin": 550,
+      "transport_requests_per_outlet": 500
+    },
+    "excluded_outlets": [
+      "bo_opinion",
+      "cl_the_clinic",
+      "co_el_nuevo_siglo",
+      "cr_la_nacion",
+      "hn_criterio",
+      "ni_despacho_505",
+      "py_noticias_cde"
+    ]
+  }
+}
