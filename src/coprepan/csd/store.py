@@ -556,7 +556,8 @@ class Store:
 
     def states(self) -> list[str]:
         d = self.root / "releases"
-        return sorted(p.name for p in d.iterdir() if (p / "CSD_RELEASE.json").exists()) if d.exists() else []
+        # a name starting with a dot is never a state: an interrupted freeze set aside (release.set_aside_unfinished)
+        return sorted(p.name for p in d.iterdir() if not p.name.startswith(".") and (p / "CSD_RELEASE.json").exists()) if d.exists() else []
 
     def sizes(self) -> dict[str, int]:
         """Bytes and files by class (measured on disk, never estimated)."""

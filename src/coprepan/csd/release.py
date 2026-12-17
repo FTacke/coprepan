@@ -158,6 +158,10 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
             raise FreezeRefused("decision and readings.release_decision.id differ")
         decision = rd["id"]
     target = store.release_dir(state_id)
+    if target.exists() and state_id not in recorded_manifests(store):
+        # an earlier freeze of this id stopped before its RELEASE event (killed, crashed, disk error): the id was never registered,
+        # so freezing it again does not freeze an id twice (section 7). Its directory is set aside, never deleted.
+        set_aside_unfinished(store, state_id)
     if target.exists() or state_id in store.states():
         raise FreezeRefused(f"{state_id} is already frozen in this store (section 7)")
     if previous is not None and previous not in store.states() and package_derivation is None:
@@ -372,6 +376,25 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
                            "registry_head": head, "membership_sha256": manifest["membership_sha256"]})
     # the validation record (not in the manifest: an incremental and a full freeze of the same binding write the same bytes)
     return {**manifest, "manifest_sha256": sha, "freeze_validation": validation}
+
+
+def set_aside_unfinished(store: Store, state_id: str) -> dict[str, Any]:
+    """Move the directory of an UNREGISTERED freeze of ``state_id`` (no RELEASE event in the registry: the freeze stopped between its
+    first write and its last) to ``releases/.abandoned-<id>-<utc>`` beside a small record of why, so that the id can be frozen again
+    (addendum 2026-12-17 item 4B: an interrupted freeze continues without manual repair). Runs only under the store's writer lock (every
+    caller of :func:`freeze` holds it); nothing is deleted. A registered id is refused: a frozen release is never moved."""
+    if state_id in recorded_manifests(store):
+        raise FreezeRefused(f"{state_id} is registered: a frozen release is never set aside")
+    target = store.release_dir(state_id)
+    stamp = utc_now().replace(":", "").replace("-", "").replace(".", "")[:15]
+    aside = target.parent / f".abandoned-{state_id}-{stamp}"
+    files = sorted(p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file())
+    record = {"format": "coprepan-csd-abandoned-freeze/v1", "state_id": state_id, "set_aside_utc": utc_now(), "moved_to": aside.name,
+              "had_manifest": (target / "CSD_RELEASE.json").exists(), "files": files,
+              "reason": "a freeze of this id stopped before its RELEASE event; the id was never registered and is frozen again"}
+    os.replace(target, aside)
+    (target.parent / f"{aside.name}.json").write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return record
 
 
 def manifest(store: Store, state_id: str) -> dict[str, Any]:

@@ -634,6 +634,40 @@ def test_release_frozen_from_a_working_state(tmp_path):
     assert verify.verify_state(store, "r1")["ok"]
 
 
+def test_an_interrupted_release_freeze_is_set_aside_and_frozen_again(tmp_path):
+    """Addendum 2026-12-17 item 4B: a freeze that stopped before its RELEASE event (with or without its manifest) leaves a directory
+    whose id was never registered. The next freeze of that id sets it aside (never deleted) and freezes; a registered id is never moved."""
+    raw = json.loads(json.dumps(SPEC))
+    raw["layers"]["meta"]["status"] = "ACCEPTED_WITH_LIMITATION"
+    spec = S.load(raw)
+    store = Store(tmp_path / "s", create=True)
+    store.register_types(TYPES, source="test")
+    intake = Intake(store, spec, intake_id="in-w1")
+    for dvid, tables in [doc(1), doc(2)]:
+        intake.add_document(dvid, tables)
+    intake.close()
+    R.freeze(store, spec, state_id="w1", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+             binding=intake.binding)
+    decision = {"id": "TEST-REL-1", "by": "test", "at": "2026-12-17"}
+    for with_manifest in (False, True):
+        rid = f"r-{int(with_manifest)}"
+        partial = store.release_dir(rid)
+        partial.mkdir(parents=True)
+        (partial / "CORPUS_SPEC.json").write_text("{}", encoding="utf-8")               # the freeze's first write
+        if with_manifest:
+            (partial / "CSD_RELEASE.json").write_text('{"release_id": "%s"}' % rid, encoding="utf-8")   # its manifest, no event
+        assert rid not in R.recorded_manifests(store)
+        R.freeze_release(store, spec, from_state="w1", release_id=rid, decision=decision)
+        assert rid in R.recorded_manifests(store) and verify.verify_state(store, rid)["ok"]
+        aside = [p for p in (store.root / "releases").iterdir() if p.name.startswith(f".abandoned-{rid}-")]
+        assert len([p for p in aside if p.is_dir()]) == 1 and len([p for p in aside if p.suffix == ".json"]) == 1
+        assert all(not s.startswith(".") for s in Store(store.root).states())
+    with pytest.raises(R.FreezeRefused):                                                  # a registered release is never set aside
+        R.set_aside_unfinished(store, "r-1")
+    with pytest.raises(R.FreezeRefused):                                                  # and never frozen twice
+        R.freeze_release(store, spec, from_state="w1", release_id="r-1", decision=decision)
+
+
 def test_on_document_layer_binding(tmp_path):
     """A stand-off part computed on a document-level reading names that reading: another CORE reading gives another part."""
     spec = S.load(SPEC)
