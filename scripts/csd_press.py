@@ -8,6 +8,7 @@
     python scripts/csd_press.py freeze --store <dir> --from-state <id> --release-id <id> --decision-id <id> --by <name> [--at <iso>]
                                        [--members <file>]
     python scripts/csd_press.py sizes --store <dir>
+    python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep 7]
 
 Development tooling of a NOT ADOPTED contract (crosscorpus-scientific-dataset/v1, draft revision 3): it writes only below --store and
 --workdir, reads the workspace and the bundle, never writes them, and freezes ``working_state`` only. Needs the CANDIDATE pins
@@ -26,7 +27,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from coprepan.csd import press_build, verify  # noqa: E402
-from coprepan.csd.store import Store  # noqa: E402
+from coprepan.csd.store import Store, StoreError  # noqa: E402
 
 
 def cut_ledger(ledger: Path, lines: int, workdir: Path) -> Path:
@@ -45,6 +46,8 @@ def cut_ledger(ledger: Path, lines: int, workdir: Path) -> Path:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--log", type=Path, default=None,
+                        help="under the windowless interpreter of a scheduled task (no stdout): append output and errors here")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("build")
     p.add_argument("--runtime", type=Path, required=True)
@@ -83,6 +86,7 @@ def main(argv=None) -> int:
                                            "outside any intake; retires nothing")
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", default=None, help="the head state, for the PARTIAL-rows criterion")
+    p.add_argument("--index", type=Path, default=None, help="without --state: the work index whose head is that state")
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("lifecycle", help="the working-state lifecycle plan (keeps releases, pins, recovery states, the last N); "
                                          "removes nothing")
@@ -95,6 +99,13 @@ def main(argv=None) -> int:
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--to", type=Path, required=True, help="a directory that does not exist yet")
     p.add_argument("--state", action="append", default=None, help="states to verify on the copy (default: all)")
+    p = sub.add_parser("backup", help="the daily controlled backup (D7): copy-store into <to-root>/<local date>/store unless today's "
+                                      "copy is already verified, a record beside it only once verified, then the verified copies "
+                                      "beyond the newest --keep removed (receipted in <to-root>/backup_log.jsonl)")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--to-root", type=Path, required=True, help="the CSD directory of the BACKUP role (its parent must exist)")
+    p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
+    p.add_argument("--date", default=None, help=argparse.SUPPRESS)
     p = sub.add_parser("cycle", help="ONE cycle of the continuous intake (lock check, intake, verify, reports); prepared, never "
                                      "scheduled by this code")
     p.add_argument("--runtime", type=Path, required=True)
@@ -145,6 +156,12 @@ def main(argv=None) -> int:
     p.add_argument("--include-corpus-scoped", action="store_true", help="carry the corpus_scoped tables too")
     p.add_argument("--selection-decision", help="the recorded decision that chose a SUBSET's members/tables (section 10)")
     a = parser.parse_args(argv)
+    if a.log and (sys.stdout is None or sys.stderr is None):
+        from datetime import datetime
+
+        a.log.parent.mkdir(parents=True, exist_ok=True)
+        sys.stdout = sys.stderr = a.log.open("a", encoding="utf-8", newline="\n")
+        print(f"--- {datetime.now().astimezone().isoformat(timespec='seconds')} csd_press {a.command}", flush=True)
     if a.command == "package":
         from coprepan.csd import archive, release as R, spec as S
 
@@ -270,6 +287,18 @@ def main(argv=None) -> int:
         out = copying.copy_store(a.store, a.to, states=a.state)
         print(json.dumps(out, indent=1))
         return 0 if out["ok"] else 1
+    if a.command == "backup":
+        from coprepan.csd import backup
+
+        if a.keep < 1:
+            parser.error("--keep must be at least 1")
+        try:
+            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date)
+        except StoreError as error:                              # an unreachable or forbidden backup root: nothing done
+            print(json.dumps({"event": "backup", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+            return 3
+        print(json.dumps(out, indent=1, default=str))
+        return backup.EXIT_CODES.get(out["outcome"], 1)
     if a.command == "lifecycle":
         import sqlite3
 
@@ -277,10 +306,10 @@ def main(argv=None) -> int:
 
         recovery = []
         if a.index and a.index.exists():
+            head = _index_head(a.index)
+            recovery += [head] if head else []
             db = sqlite3.connect(f"file:{a.index.as_posix()}?mode=ro", uri=True)
             try:
-                head = db.execute("SELECT value FROM meta WHERE key='head'").fetchone()
-                recovery += [json.loads(head[0])["state"]] if head else []
                 recovery += [s for (s,) in db.execute("SELECT state_id FROM journal WHERE status='BEGUN'")]
             finally:
                 db.close()
@@ -290,9 +319,10 @@ def main(argv=None) -> int:
     if a.command == "compact-due":
         from coprepan.csd import compaction
 
+        state = a.state or (_index_head(a.index) if a.index and a.index.exists() else None)
         store = Store(a.store)
         with store.writer("csd_press compact-due"):
-            out = compaction.run_due(store, state_id=a.state, dry_run=a.dry_run)
+            out = compaction.run_due(store, state_id=state, dry_run=a.dry_run)
         print(json.dumps(out, indent=1))
         return 0
     if a.command == "compaction-due":
@@ -309,6 +339,18 @@ def main(argv=None) -> int:
         print(json.dumps(verify.verify_state(Store(a.store), a.state, full=a.full), indent=1))
         return 0
     return 2
+
+
+def _index_head(index: Path) -> str | None:
+    """The head state of a work index (read only), or ``None``."""
+    import sqlite3
+
+    db = sqlite3.connect(f"file:{index.as_posix()}?mode=ro", uri=True)
+    try:
+        head = db.execute("SELECT value FROM meta WHERE key='head'").fetchone()
+    finally:
+        db.close()
+    return json.loads(head[0])["state"] if head else None
 
 
 def _peak_memory() -> tuple[int, int] | None:

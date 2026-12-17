@@ -961,6 +961,114 @@ def test_the_controlled_copy_never_carries_copy_state_and_verifies_itself(tmp_pa
     assert back["ok"] and back["copy_id"] not in (store.copy_id, out["copy_id"])
 
 
+def _csd_press_cli():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("csd_press_under_test", Path(__file__).resolve().parents[1] / "scripts" / "csd_press.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _backup_log(root: Path) -> list[dict]:
+    return [json.loads(x) for x in (root / "backup_log.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def test_the_daily_backup_copies_and_verifies_once_a_day(tmp_path, capsys):
+    """D7: the first run of a day copies (copy-store, fully verified) and records the verification beside the copy; a second run
+    the same day is a no-op. Driven through the CLI for the exit codes."""
+    from coprepan.csd import backup
+
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    root = tmp_path / "backup" / "csd"
+    (tmp_path / "backup").mkdir()
+    cli = _csd_press_cli()
+    argv = ["backup", "--store", str(store.root), "--to-root", str(root), "--keep", "3", "--date", "2026-12-17"]
+    assert cli.main(argv) == 0
+    first = json.loads(capsys.readouterr().out)
+    assert first["outcome"] == "COPIED" and first["copy"]["ok"] and first["copy"]["verified"]["s1"]["ok"]
+    record = json.loads((root / "2026-12-17" / backup.RECORD).read_text(encoding="utf-8"))
+    assert record["ok"] is True and record["copy_id"] == first["copy"]["copy_id"] and record["date"] == "2026-12-17"
+    assert (root / "2026-12-17" / "store" / "COPY_ID").exists()          # the copy holds its own id; the record is outside it
+    assert not (root / "2026-12-17" / "store" / backup.RECORD).exists()
+    before = sorted(p.name for p in root.rglob("*"))
+    assert cli.main(argv) == 0
+    second = json.loads(capsys.readouterr().out)
+    assert second["outcome"] == "ALREADY_VERIFIED" and "copy" not in second
+    assert sorted(p.name for p in root.rglob("*")) == before            # nothing copied, nothing removed
+    assert [e["outcome"] for e in _backup_log(root)] == ["COPIED", "ALREADY_VERIFIED"]
+    assert not (store.root / ".writer.lock").exists() and not (store.root / "backup_log.jsonl").exists()
+    # never inside the preservation BACKUP root (its marker: nothing in it is deleted by a tool)
+    preservation_backup = tmp_path / "preservation-backup"
+    preservation_backup.mkdir()
+    (preservation_backup / "BACKUP_ROOT.json").write_text("{}", encoding="utf-8")
+    refused = ["backup", "--store", str(store.root), "--to-root", str(preservation_backup / "csd"), "--date", "2026-12-17"]
+    assert cli.main(refused) == 3
+    assert json.loads(capsys.readouterr().out)["outcome"] == "REFUSED" and not (preservation_backup / "csd").exists()
+
+
+def test_the_daily_backup_keeps_the_newest_verified_copies_and_nothing_else_is_touched(tmp_path):
+    from coprepan.csd import backup
+
+    store, *_ = build(tmp_path / "s", [doc(1)])
+    root = tmp_path / "csd"
+    root.mkdir()
+    (root / "notes").mkdir()                                            # not a date: never touched
+    (root / "notes" / "keep.txt").write_text("a person's file", encoding="utf-8")
+    (root / "2026-13-01").mkdir()                                       # looks like a date, is none
+    (root / "2026-11-30").mkdir()                                       # an interrupted copy: no record
+    (root / "2026-11-30" / "store").mkdir()
+    (root / "2026-11-30" / "store" / "partial.bin").write_bytes(b"x")
+    days = ["2026-12-01", "2026-12-02", "2026-12-03"]
+    for day in days:                                                    # up to keep verified copies: nothing removed
+        out = backup.run_backup(store.root, root, keep=3, today=day)
+        assert out["outcome"] == "COPIED" and out["retention"]["removed"] == []
+    (root / "2026-12-01" / "operator-note.txt").write_text("hands off", encoding="utf-8")   # more than copy + record
+    for day in ("2026-12-04", "2026-12-05"):
+        out = backup.run_backup(store.root, root, keep=3, today=day)
+        assert out["outcome"] == "COPIED"
+    ret = out["retention"]
+    assert ret["verified"][:3] == ["2026-12-05", "2026-12-04", "2026-12-03"]
+    assert [r["dir"] for r in ret["removed"]] == ["2026-12-02"] and ret["removed"][0]["outcome"] == "REMOVED"
+    assert ret["removed"][0]["bytes"] > 0 and ret["removed"][0]["files"] > 0
+    assert [k["dir"] for k in ret["kept_back"]] == ["2026-12-01"]
+    assert sorted(p.name for p in root.iterdir()) == ["2026-11-30", "2026-12-01", "2026-12-03", "2026-12-04", "2026-12-05",
+                                                      "2026-13-01", "backup_log.jsonl", "notes"]
+    assert ret["unverified"] == ["2026-11-30"] and set(ret["foreign"]) == {"2026-13-01", "notes"}
+    assert (root / "notes" / "keep.txt").exists() and (root / "2026-11-30" / "store" / "partial.bin").exists()
+    receipts = [e for e in _backup_log(root) if e["event"] == "remove"]
+    assert len(receipts) == 1 and receipts[0]["dir"] == "2026-12-02" and receipts[0]["bytes"] == ret["removed"][0]["bytes"]
+    assert "D7 retention" in receipts[0]["why"] and receipts[0]["record"]["date"] == "2026-12-02"
+    with pytest.raises(ValueError):
+        backup.run_backup(store.root, root, keep=0, today="2026-12-06")
+
+
+def test_a_failed_backup_verification_leaves_no_record_and_prunes_nothing(tmp_path, monkeypatch):
+    from coprepan.csd import backup
+
+    store, *_ = build(tmp_path / "s", [doc(1)])
+    root = tmp_path / "csd"
+    root.mkdir()
+    for day in ("2026-12-01", "2026-12-02"):
+        assert backup.run_backup(store.root, root, keep=1, today=day)["outcome"] == "COPIED"
+    assert sorted(p.name for p in root.iterdir() if p.is_dir()) == ["2026-12-02"]           # keep=1 removed the older one
+    monkeypatch.setattr(verify, "verify_state", lambda *a, **k: {"ok": False, "outcome": "INJECTED_FAILURE"})
+    out = backup.run_backup(store.root, root, keep=1, today="2026-12-03")
+    assert out["outcome"] == "VERIFY_FAILED" and backup.EXIT_CODES[out["outcome"]] == 1
+    assert not (root / "2026-12-03" / backup.RECORD).exists() and (root / "2026-12-03" / "store").is_dir()
+    assert "skipped" in out["retention"] and (root / "2026-12-02" / backup.RECORD).exists()
+    monkeypatch.undo()
+    again = backup.run_backup(store.root, root, keep=1, today="2026-12-03")                  # a failed run is no retry licence
+    assert again["outcome"] == "BLOCKED_UNVERIFIED_PRESENT" and backup.EXIT_CODES[again["outcome"]] == 3
+    assert (root / "2026-12-02").exists() and (root / "2026-12-03" / "store").exists()
+    nxt = backup.run_backup(store.root, root, keep=1, today="2026-12-04")
+    assert nxt["outcome"] == "COPIED" and [r["dir"] for r in nxt["retention"]["removed"]] == ["2026-12-02"]
+    assert nxt["retention"]["unverified"] == ["2026-12-03"]                                  # left for a person
+    with store.writer("an intake"):                                                           # a live writer: nothing copied
+        held = backup.run_backup(store.root, root, keep=1, today="2026-12-05")
+    assert held["outcome"] == "BLOCKED_LOCK" and not (root / "2026-12-05").exists()
+
+
 def test_a_byte_copy_of_a_verified_store_is_not_verified(tmp_path):
     """Evidence is valid for one physical copy: a byte copy (backup, restore, duplicate; sizes and mtimes kept) carries COPY_ID
     and the seal, but not the identity of the file that holds the id -- the reader refuses it; verify on the copy sets the
