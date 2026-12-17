@@ -54,6 +54,38 @@ cookie/refresh gate: entering it would be circumvention), `ve_analitica` (Cloudf
    held against every same-host link those pages named (`tests/test_qa_candidate_rules.py`).
 4. **Access controls are recorded, not repaired**: `bo_la_razon`, `ni_la_prensa`, `sv_la_prensa_grafica`, one address of `cu_diario_de_cuba`, one of `cr_el_mundo`.
 
+## Result of the re-qualification `qr-1` (`acq1-20261217T181459777865Z-5db34a67c289`, `DOA-2026-12-17-2`)
+
+123 transport requests (48 item, 75 other): 118 answered 200, 1 answered 301, 2 answered 403, 1 answered 404; 21 requests were refused by the driver's own rules
+(6 budget, 12 `channel_disabled`, 2 access control, 1 robots unreachable). Qualification in all: **224 of the 936** requests granted, **224 of the 8,000** of the run.
+Extraction and the publication-date decision below were run offline, from the preserved bytes, with `article_html/0.4.2` and `publication-date/1`
+(**measured**, 6 pages per outlet, so a sample, not a yield).
+
+| Outlet | Items | Body words per article (min – max) | Publication date | State |
+|---|---:|---|---|---|
+| `cr_crhoy` | 6 | 348 – 843 | JSON-LD or Open Graph, all 2026-12 | **qualified**: the news sitemap carries a publication date for each of its 229 entries |
+| `cr_delfino_cr` | 6 | 372 – 1,103 | JSON-LD, 2026-12-17 | **qualified**: sitemap, news sitemap and listing; 323 candidates qualified by the allow rule |
+| `cr_el_mundo` | 6 | 571 – 938 | JSON-LD, 2026-12-17 | **qualified**: sitemap index (197 child sitemaps, partly 1,000 entries each) and listing; `page/2` stays held (403) |
+| `uy_el_telegrafo` | 6 | 463 – 1,544 | Open Graph; the six pages of 2026/10 all state 2026-10-31 (month right, day unproven) | **qualified**: archive listings; the sitemap index named by robots.txt answers 404 (disabled) |
+| `cr_el_observador` | 0 | – | – | **listing route read, items not verified**: 58 candidates qualified by the allow rule were first listed by the two deep-page channels disabled afterwards, so the driver refused them (`channel_disabled`); articles new in the intake are listed by the first-page channel and can be requested |
+| `uy_diario_cambio` | 0 | – | – | **listing route read, items not verified**: same cause (118 candidates) |
+| `cu_cibercuba` | 6 | 239 – 481 | JSON-LD, **2007** (the undated sitemap pages named the outlet's old stock; the quarter scope would not request them) | technically qualified; **special stratum**, not in the intake |
+| `mx_chiapas_paralelo` | 6 | 230 – 2,899 | Open Graph, 2026-12 | technically qualified; **special stratum**, not in the intake |
+| `pr_claridad` | 6 | 227 – 2,266 | JSON-LD, mixed (two pages of 2025/05, one of 2026-11) | technically qualified; **special stratum**, not in the intake |
+| `pr_es_noticia` | 6 | 139 – 869 | Open Graph, **2025** (undated wp-sitemap pages named old stock) | **qualified** through its current listing; the sitemap's child documents carry no date, the quarter scope decides what is asked |
+| `cu_diario_de_cuba` | 0 | – | – | **blocked**: the sitemap answers the same Cloudflare challenge (403); both addresses are held, nothing else is asked |
+
+Findings of the wave: (1) a channel that is disabled after its candidates were first listed leaves those candidates unrequestable (`channel_disabled`); the disabling is right for the
+dead and duplicate channels, but it means the six sample pages of `cr_el_observador` and `uy_diario_cambio` could not be drawn — these two stay in the plan on the strength of the
+listing, the allow rule and the other outlets of the same CMS family, and their first fetched articles are the check (`scientific processing`'s admission labels).
+(2) Undated sitemap entries bring old stock into a canary (it has no quarter scope); the intake's quarter scope does not request it.
+(3) Per outlet 14 requests are the most one canary can make with this driver (8 non-item, 6 item); the grant of 18 per outlet was never the binding limit.
+
+Qualified for the intake (existing criteria, regular channels): `mx_noroeste`, `sv_diario_el_mundo`, `bo_lostiempos`, `cr_crhoy`, `cr_delfino_cr`, `cr_el_mundo`, `uy_el_telegrafo`,
+`pr_es_noticia`, and, listing-only with items not yet verified, `cr_el_observador`, `uy_diario_cambio`: **10 outlets** (regional titles among them, by the registry attribute: `mx_noroeste` Sinaloa,
+`uy_el_telegrafo` Paysandú, `uy_diario_cambio` Salto, `pr_es_noticia` Ponce). Still blocked by an access control: `bo_la_razon`, `ni_la_prensa`, `sv_la_prensa_grafica`,
+`cu_diario_de_cuba`; never asked: `cu_5_de_septiembre`, `cu_periodico26`, `pa_panama_24_horas`, `ve_analitica`.
+
 ## Special strata
 
 `pr_claridad` (weekly, movement-aligned), `cu_cibercuba` (exile-founded, aggregation risk), `mx_chiapas_paralelo` (syndication risk) and `cu_diario_de_cuba` (exile-founded) are

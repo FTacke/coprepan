@@ -1,0 +1,138 @@
+"""A plan of intake-controller/5 derived from an earlier plan and from the evaluations of qualification canaries. No request.
+
+    python scripts/derive_intake_plan.py --base config/intake/plans/<base>.json --intake-id <id> --out config/intake/plans/<id>.json \
+        --evaluation <evaluate_canary_run output> [--evaluation ...] --add <outlet_id> [--add ...] [--drop <outlet_id> ...] \
+        --total-requests N --requests-per-window N [...]
+
+What it keeps: every outlet of the base plan with its channels, allowance and rule version, unless it is dropped. What it adds: the named
+outlets, each with the channels of the registry that a qualification evaluation shows parsed (a channel that answered 404, 403 or was never
+read is not polled), the poll class of ``intake.channel_class`` from what the evaluation measured, the version of the outlet's candidate rule
+and the default allowance. What it changes: the budget (explicit arguments over the base plan's) and the identity. It validates the result
+against the registry and the policy in force; the holds are validated again at the start. Nothing here is a measurement of yield.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY / "src"))
+
+from coprepan import candidate_filter, intake, policy as policy_module, registry  # noqa: E402
+from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
+
+BUDGET_ARGUMENTS = ("duration_seconds", "total_requests", "requests_per_window", "item_requests_per_outlet", "item_requests_per_outlet_hour",
+                    "item_requests_per_origin", "transport_requests_per_outlet", "transport_requests_per_origin", "items_per_outlet_cycle",
+                    "backlog_items_per_outlet_cycle")
+
+
+def channel_evidence(evaluations: list[dict]) -> dict[str, dict]:
+    """channel_id -> what the latest evaluation that read it measured: entries, formats, outcome."""
+    seen: dict[str, dict] = {}
+    for evaluation in evaluations:
+        for outlet in evaluation["outlets"].values():
+            for channel_id, channel in outlet["channels"].items():
+                inputs = channel.get("inputs") or []
+                parsed = [i for i in inputs if i.get("outcome") == "PARSED"]
+                seen[channel_id] = {"parsed": bool(parsed), "entries": max((i["entries"] for i in parsed), default=0),
+                                    "formats": sorted({i["format"] for i in parsed if i.get("format")}), "run_id": evaluation["run_id"]}
+    return seen
+
+
+def crawl_delays(evaluations: list[dict]) -> dict[str, int | None]:
+    delays: dict[str, int | None] = {}
+    for evaluation in evaluations:
+        for outlet_id, outlet in evaluation["outlets"].items():
+            delays[outlet_id] = outlet.get("robots_crawl_delay_seconds")
+    return delays
+
+
+def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budget: intake.IntakeBudget, rules: dict, delays: dict) -> dict | None:
+    outlet_id = registered["outlet_id"]
+    channels = []
+    for channel in registered["channels"]:
+        shown = evidence.get(channel["channel_id"])
+        if not shown or not shown["parsed"] or channel["channel_id"] in policy["disabled_channels"]:
+            continue
+        description = {"channel_id": channel["channel_id"], "kind": channel["kind"], "formats": shown["formats"], "entries_last": shown["entries"]}
+        poll_class = intake.channel_class(description)
+        channels.append({"channel_id": channel["channel_id"], "entries_last": shown["entries"], "kind": channel["kind"], "poll_class": poll_class,
+                         "poll_seconds": intake.POLL_SECONDS[poll_class], "url": channel["url_history"][-1]["url"]})
+    if not channels:
+        return None
+    small = [c for c in channels if c["entries_last"] <= intake.BULK_ENTRIES]
+    dropped = [c["channel_id"] for c in channels if c not in small] if small else []
+    channels = small or channels
+    rule = rules.get(outlet_id)
+    return {"allowance": intake.default_allowance(budget), "bulk_channels_not_polled": dropped, "candidate_rule": rule["version"] if rule else None,
+            "channels": sorted(channels, key=lambda c: c["channel_id"]), "country_id": outlet_id.split("_", 1)[0], "outlet_id": outlet_id,
+            "robots_crawl_delay_seconds_observed": delays.get(outlet_id), "tier": "A", "web_origins": list(registered["web_origins"])}
+
+
+def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict], add: list[str], drop: list[str], overrides: dict[str, int],
+           registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str) -> dict:
+    budget_record = {**base["budget"], **{k: v for k, v in overrides.items() if v is not None}}
+    budget = intake.IntakeBudget(**budget_record)
+    evidence, delays = channel_evidence(evaluations), crawl_delays(evaluations)
+    kept = [o for o in base["outlets"] if o["outlet_id"] not in set(drop)]
+    for outlet in kept:                                                          # the allowances stay within the (possibly smaller) budget
+        outlet["allowance"] = {key: min(value, intake.default_allowance(budget)[key]) for key, value in outlet["allowance"].items()}
+    present = {o["outlet_id"] for o in kept}
+    added, left_out = [], {}
+    for outlet_id in add:
+        if outlet_id in present:
+            raise SystemExit(f"{outlet_id} is in the base plan already")
+        entry = outlet_entry(registry_document.resolve(outlet_id), evidence, policy, budget, rules, delays)
+        if entry is None:
+            left_out[outlet_id] = "no channel that a qualification evaluation shows parsed"
+            continue
+        added.append(entry)
+    outlets = sorted(kept + added, key=lambda o: o["outlet_id"])
+    return {"schema": intake.PLAN_SCHEMA, "intake_id": intake_id, "controller": base["controller"], "budget": budget.as_record(),
+            "poll_seconds_by_class": dict(intake.POLL_SECONDS), "policy_version": policy["policy_version"],
+            "derived_from": {"plan": base_path, "plan_file_sha256": base_sha256, "registry_sha256": registry_sha256,
+                             "outlets_added": {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in added},
+                             "outlets_dropped": sorted(drop), "qualification_runs": sorted({e["run_id"] for e in evaluations})},
+            "left_out": dict(sorted({**base.get("left_out", {}), **left_out}.items())),
+            "totals": {"outlets": len(outlets), "channels": sum(len(o["channels"]) for o in outlets),
+                       "countries": sorted({o["country_id"] for o in outlets}),
+                       "tier_a": sum(o["tier"] == "A" for o in outlets), "tier_b": sum(o["tier"] == "B" for o in outlets)},
+            "outlets": outlets}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--base", type=Path, required=True)
+    parser.add_argument("--intake-id", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--evaluation", type=Path, action="append", default=[])
+    parser.add_argument("--add", action="append", default=[])
+    parser.add_argument("--drop", action="append", default=[])
+    parser.add_argument("--repository", type=Path, default=REPOSITORY)
+    for name in BUDGET_ARGUMENTS:
+        parser.add_argument("--" + name.replace("_", "-"), type=int, dest=name)
+    arguments = parser.parse_args(argv)
+    config = arguments.repository / "config"
+    base_bytes = arguments.base.read_bytes()
+    base = json.loads(base_bytes.decode("utf-8"))
+    registry_bytes = (config / "outlet_registry.json").read_bytes()
+    registry_document = registry.load_registry(config / "outlet_registry.json")
+    loaded_policy = policy_module.load_policy()
+    evaluations = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.evaluation]
+    plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
+                  overrides={name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}, registry_document=registry_document, policy=loaded_policy,
+                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes))
+    intake.validate_plan(plan, registry_document, loaded_policy, {})
+    if arguments.out.exists():
+        raise SystemExit(f"{arguments.out.name} exists: a plan is written once")
+    arguments.out.write_bytes(record_json(plan))
+    print(json.dumps({"plan": arguments.out.as_posix(), "plan_sha256": sha256_bytes(record_json(plan)), "totals": plan["totals"],
+                      "outlets_added": plan["derived_from"]["outlets_added"], "left_out": plan["left_out"]}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
