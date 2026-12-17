@@ -18,6 +18,7 @@ DISABLED_BY_THE_WAVES = {
     "cr_crhoy:ch:rss_001": "404",
     "mx_noroeste:ch:rss_r003": "404",
     "uy_el_telegrafo:ch:section_page_r001": "301 on a deep page",
+    "uy_el_telegrafo:ch:sitemap_index_q001": "404 in qr-1 (named by robots.txt, answers 404)",
     "cr_el_observador:ch:section_page_r001": "deep page: the first page's articles",
     "cr_el_observador:ch:section_page_r002": "deep page: the first page's articles",
     "pr_es_noticia:ch:section_page_r001": "deep page: the first page's articles",

@@ -1,0 +1,68 @@
+"""The plan of the targeted intake in6-20261218-24h: derived from in5 and the qualification evaluations, validated, and the authorization names it by digest.
+
+Offline: reads tracked files only.
+"""
+from __future__ import annotations
+
+import datetime
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from coprepan import candidate_filter, intake, policy as P, registry as R
+from coprepan.canonical import record_json, sha256_bytes
+
+CHECKOUT = Path(__file__).resolve().parents[1]
+PLAN = CHECKOUT / "config" / "intake" / "plans" / "in6-20261218-24h.json"
+RECORD = CHECKOUT / "config" / "intake" / "authorizations" / "2026-12-17_24h-targeted-wave.json"
+BASE = CHECKOUT / "config" / "intake" / "plans" / "in5-20261214-72h.json"
+EVALUATIONS = sorted((CHECKOUT / "docs" / "intake" / "qualification").glob("qa_evaluation_acq1-20261217T*.json"))
+SPECIAL_STRATA = {"cu_cibercuba", "cu_diario_de_cuba", "mx_chiapas_paralelo", "pr_claridad"}
+BLOCKED = {"bo_la_razon", "ni_la_prensa", "sv_la_prensa_grafica", "cu_5_de_septiembre", "cu_periodico26", "pa_panama_24_horas", "ve_analitica"}
+HELD_SCIENTIFICALLY = {"cr_la_nacion", "co_el_nuevo_siglo"}
+
+
+def _script():
+    spec = importlib.util.spec_from_file_location("derive_intake_plan", CHECKOUT / "scripts" / "derive_intake_plan.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_plan_is_valid_against_the_registry_and_the_policy_and_leaves_out_what_the_record_says():
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    intake.validate_plan(plan, R.load_registry(CHECKOUT / "config" / "outlet_registry.json"), P.load_policy(), {})
+    ids = {o["outlet_id"] for o in plan["outlets"]}
+    assert not ids & (SPECIAL_STRATA | BLOCKED | HELD_SCIENTIFICALLY)
+    assert {"cr_crhoy", "cr_delfino_cr", "cr_el_mundo", "cr_el_observador", "mx_noroeste", "sv_diario_el_mundo", "uy_el_telegrafo"} <= ids
+    assert plan["controller"] == intake.CONTROLLER_5 and plan["budget"]["duration_seconds"] == 86400
+    assert plan["budget"]["total_requests"] + 224 <= 8000 and plan["budget"]["requests_per_window"] == 8000     # 224: the qualification's transport requests
+
+
+def test_deriving_again_gives_the_same_plan_and_the_record_names_its_digest():
+    plan_bytes = PLAN.read_bytes()
+    plan = json.loads(plan_bytes.decode("utf-8"))
+    assert record_json(plan) == plan_bytes
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    intake.check_authorization(record, plan, plan_path="config/intake/plans/in6-20261218-24h.json", policy_version=plan["policy_version"],
+                               today=datetime.date(2026, 12, 17))
+    module = _script()
+    base_bytes = BASE.read_bytes()
+    base = json.loads(base_bytes.decode("utf-8"))
+    registry_bytes = (CHECKOUT / "config" / "outlet_registry.json").read_bytes()
+    again = module.derive(
+        base, base_path="config/intake/plans/in5-20261214-72h.json", intake_id=plan["intake_id"],
+        evaluations=[json.loads(path.read_text(encoding="utf-8")) for path in EVALUATIONS],
+        add=list(plan["derived_from"]["outlets_added"]) , drop=plan["derived_from"]["outlets_dropped"],
+        overrides={name: plan["budget"].get(name) for name in module.BUDGET_ARGUMENTS},
+        registry_document=R.load_registry(CHECKOUT / "config" / "outlet_registry.json"), policy=P.load_policy(), rules=candidate_filter.load_rules(),
+        registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes))
+    assert again["outlets"] == plan["outlets"] and again["budget"] == plan["budget"] and again["totals"] == plan["totals"]
+
+
+def test_a_channel_that_was_not_shown_parsed_is_not_polled():
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    channels = {c["channel_id"] for o in plan["outlets"] for c in o["channels"]}
+    assert "uy_el_telegrafo:ch:sitemap_index_q001" not in channels and "cr_crhoy:ch:rss_001" not in channels and "mx_noroeste:ch:rss_r003" not in channels

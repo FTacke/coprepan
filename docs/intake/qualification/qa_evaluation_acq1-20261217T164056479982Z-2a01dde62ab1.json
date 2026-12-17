@@ -1,0 +1,1179 @@
+{
+  "outlets": {
+    "bo_la_razon": {
+      "access_classes_observed": {
+        "bot_challenge": 4
+      },
+      "candidate_decisions": {},
+      "channels": {
+        "bo_la_razon:ch:rss_003": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://larazon.bo/feed/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "bo_la_razon:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://larazon.bo/categoria/lr-article/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "bo_la_razon:ch:section_page_r002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://larazon.bo/lr-article/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "bo_la_razon:ch:sitemap_index_001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://larazon.bo/sitemap_index.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:access_control_observed": 4
+      },
+      "requests_answered": {},
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_NOT_EVALUATED": 4
+      }
+    },
+    "cr_crhoy": {
+      "access_classes_observed": {},
+      "candidate_decisions": {},
+      "channels": {
+        "cr_crhoy:ch:rss_001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://crhoy.com:443/feed/",
+              "redirect_hops": 0,
+              "status": 404,
+              "url": "https://www.crhoy.com/feed/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_404"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_crhoy:ch:sitemap_index_001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://crhoy.com/sitemap.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_crhoy:ch:sitemap_index_002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://www.crhoy.com/sitemap.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_crhoy:ch:sitemap_q001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://crhoy.com/sitemaps/sitemap-news.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 3
+      },
+      "requests_answered": {
+        "channel_document:404": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1
+      }
+    },
+    "cr_delfino_cr": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 115,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_delfino_cr:ch:section_page_r001": {
+          "candidates_listed": 71,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://delfino.cr/hoy?pagina=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=2"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/hoy?pagina=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=3"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://delfino.cr/hoy?pagina=4",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=4"
+            }
+          ],
+          "entries": 275,
+          "entry_problems": {
+            "off_origin": 15
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 92,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 92,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_delfino_cr:ch:section_page_r002": {
+          "candidates_listed": 71,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://delfino.cr/hoy?pagina=16",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=16"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/hoy?pagina=17",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=17"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://delfino.cr/hoy?pagina=18",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=18"
+            }
+          ],
+          "entries": 275,
+          "entry_problems": {
+            "off_origin": 15
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 92,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 92,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 6
+      }
+    },
+    "cr_el_mundo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 29,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_el_mundo:ch:section_page_r001": {
+          "candidates_listed": 31,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elmundo.cr/costa-rica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/costa-rica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elmundo.cr/costa-rica/page/2/",
+              "redirect_hops": 0,
+              "status": 403,
+              "url": "https://elmundo.cr/costa-rica/page/2/"
+            }
+          ],
+          "entries": 120,
+          "entry_problems": {
+            "not_http": 2,
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 120,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_403"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "channel_document:403": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 2
+      }
+    },
+    "cu_diario_de_cuba": {
+      "access_classes_observed": {},
+      "candidate_decisions": {},
+      "channels": {
+        "cu_diario_de_cuba:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariodecuba.com/cuba",
+              "redirect_hops": 0,
+              "status": 403,
+              "url": "https://diariodecuba.com/cuba"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_403"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:403": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1
+      }
+    },
+    "mx_noroeste": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 18,
+        "QUALIFIED:no_rule_rejects": 32,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "mx_noroeste:ch:rss_r001": {
+          "candidates_listed": 20,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.noroeste.com.mx/rss/culiacan.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.noroeste.com.mx/rss/culiacan.xml"
+            }
+          ],
+          "entries": 20,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 20,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 1,
+          "items_requested": 1
+        },
+        "mx_noroeste:ch:rss_r002": {
+          "candidates_listed": 20,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.noroeste.com.mx/rss/mazatlan.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.noroeste.com.mx/rss/mazatlan.xml"
+            }
+          ],
+          "entries": 20,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 20,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        },
+        "mx_noroeste:ch:rss_r003": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.noroeste.com.mx/rss/portada.xml",
+              "redirect_hops": 0,
+              "status": 404,
+              "url": "https://www.noroeste.com.mx/rss/portada.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_404"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "mx_noroeste:ch:section_page_r001": {
+          "candidates_listed": 19,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.noroeste.com.mx/culiacan",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.noroeste.com.mx/culiacan"
+            }
+          ],
+          "entries": 37,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 37,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "final_url": "https://www.noroeste.com.mx/mazatlan/suena-dhana-con-ser-doctora-y-pide-a-los-reyes-magos-que-su-tio-vuelva-a-casa-RO1272224",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/mazatlan/suena-dhana-con-ser-doctora-y-pide-a-los-reyes-magos-que-su-tio-vuelva-a-casa-RO1272224"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "final_url": "https://www.noroeste.com.mx/mazatlan/espera-sector-restaurantero-mejorar-sus-ventas-durante-diciembre-tras-un-ano-complicado-IR1272198",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/mazatlan/espera-sector-restaurantero-mejorar-sus-ventas-durante-diciembre-tras-un-ano-complicado-IR1272198"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "final_url": "https://www.noroeste.com.mx/mazatlan/arranca-la-temporada-de-avistamiento-de-ballenas-jorobadas-en-mazatlan-GZ1272194",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/mazatlan/arranca-la-temporada-de-avistamiento-de-ballenas-jorobadas-en-mazatlan-GZ1272194"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r001",
+          "final_url": "https://www.noroeste.com.mx/culiacan/envivo-este-miercoles-a-detalle-privan-de-la-libertad-a-trabajador-de-almacen-del-imss-en-culiacan-MY1272195",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/culiacan/envivo-este-miercoles-a-detalle-privan-de-la-libertad-a-trabajador-de-almacen-del-imss-en-culiacan-MY1272195"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "final_url": "https://www.noroeste.com.mx/mazatlan/entregan-al-comedor-san-francisco-de-asis-el-reconocimiento-ernesto-galarza-2026-IO1272193",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/mazatlan/entregan-al-comedor-san-francisco-de-asis-el-reconocimiento-ernesto-galarza-2026-IO1272193"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "final_url": "https://www.noroeste.com.mx/mazatlan/inauguraran-este-viernes-la-villa-navidena-2026-en-el-parque-central-de-mazatlan-KG1272175",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.noroeste.com.mx/mazatlan/inauguraran-este-viernes-la-villa-navidena-2026-en-el-parque-central-de-mazatlan-KG1272175"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "channel_document:404": 1,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.67,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "ni_la_prensa": {
+      "access_classes_observed": {
+        "bot_challenge": 2
+      },
+      "candidate_decisions": {},
+      "channels": {
+        "ni_la_prensa:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://www.laprensani.com/2026/10/13/nacionales"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "ni_la_prensa:ch:section_page_r002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://www.laprensani.com/2026/11/11/nacionales"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:access_control_observed": 2
+      },
+      "requests_answered": {},
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_NOT_EVALUATED": 2
+      }
+    },
+    "sv_diario_el_mundo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(nacionales|el-mundo|economia|politica)/[a-z0-9]+(-[a-z0-9]+)+/?$": 127,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 11,
+        "REJECTED:outlet: path_prefix /nosotros": 1,
+        "REJECTED:outlet: path_prefix /search": 1
+      },
+      "channels": {
+        "sv_diario_el_mundo:ch:section_page_r001": {
+          "candidates_listed": 57,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diario.elmundo.sv/nacionales",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diario.elmundo.sv/nacionales"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diario.elmundo.sv/nacionales?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diario.elmundo.sv/nacionales?page=2"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diario.elmundo.sv/nacionales?page=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diario.elmundo.sv/nacionales?page=3"
+            }
+          ],
+          "entries": 281,
+          "entry_problems": {
+            "off_origin": 66
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 93,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 94,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 94,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/racha-de-accidentes-de-transito-dejan-al-menos-ocho-lesionados-en-las-ultimas-horas-2",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/racha-de-accidentes-de-transito-dejan-al-menos-ocho-lesionados-en-las-ultimas-horas-2"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/gobierno-salvadoreno-expresa-condolencias-por-soldados-muertos-en-haiti-y-anuncia-otro-fondo-de-1-millon-para-sus-familias",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/gobierno-salvadoreno-expresa-condolencias-por-soldados-muertos-en-haiti-y-anuncia-otro-fondo-de-1-millon-para-sus-familias"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/bomberos-controlan-incendio-en-un-establecimiento-de-ilobasco",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/bomberos-controlan-incendio-en-un-establecimiento-de-ilobasco"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/villatoro-afirma-que-pandilleros-que-cumplan-condenas-seran-recapturados-por-pertenecer-a-organizaciones-terroristas",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/villatoro-afirma-que-pandilleros-que-cumplan-condenas-seran-recapturados-por-pertenecer-a-organizaciones-terroristas"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/la-ampliacion-de-los-chorros-terminaria-en-2027-segun-el-mop",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/la-ampliacion-de-los-chorros-terminaria-en-2027-segun-el-mop"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "final_url": "https://diario.elmundo.sv/nacionales/pronostican-altas-temperaturas-y-rafagas-de-viento-de-hasta-55-km-h-este-jueves",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diario.elmundo.sv/nacionales/pronostican-altas-temperaturas-y-rafagas-de-viento-de-hasta-55-km-h-este-jueves"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 9
+      }
+    },
+    "uy_el_telegrafo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 256,
+        "REJECTED:generic: is_a_registered_channel_document": 3,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "uy_el_telegrafo:ch:archive_r001": {
+          "candidates_listed": 171,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/archivo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/archivo/"
+            }
+          ],
+          "entries": 223,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 7
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 223,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_telegrafo:ch:archive_r002": {
+          "candidates_listed": 83,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/2026/10/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.eltelegrafo.com/2026/10/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.eltelegrafo.com/2026/10/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/page/3/"
+            }
+          ],
+          "entries": 436,
+          "entry_problems": {
+            "not_http": 9,
+            "off_origin": 35
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 150,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_telegrafo:ch:archive_r003": {
+          "candidates_listed": 67,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/2026/11/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/11/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.eltelegrafo.com/2026/11/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/11/page/2/"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://www.eltelegrafo.com/2026/11/page/3/"
+            }
+          ],
+          "entries": 285,
+          "entry_problems": {
+            "not_http": 6,
+            "off_origin": 19
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 142,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_telegrafo:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/2026/11/page/26/",
+              "redirect_hops": 0,
+              "status": 301,
+              "url": "https://www.eltelegrafo.com/2026/11/page/26/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_301"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "channel_document:301": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 10.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    }
+  },
+  "run_id": "acq1-20261217T164056479982Z-2a01dde62ab1",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 12,
+    "items_requested": 12,
+    "outlets": 9,
+    "outlets_with_2xx_items": 2
+  }
+}

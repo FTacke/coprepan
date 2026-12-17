@@ -1,0 +1,2296 @@
+{
+  "outlets": {
+    "cr_crhoy": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:no_rule_rejects": 400
+      },
+      "channels": {
+        "cr_crhoy:ch:sitemap_index_001": {
+          "candidates_listed": 400,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://crhoy.com/sitemaps/sitemap-index.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://crhoy.com/sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://crhoy.com/sitemaps/sitemap-news.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://crhoy.com/sitemaps/sitemap-news.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://crhoy.com/sitemaps/sitemap-latest.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://crhoy.com/sitemaps/sitemap-latest.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://crhoy.com/sitemaps/sitemap-12.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://crhoy.com/sitemaps/sitemap-12.xml"
+            }
+          ],
+          "entries": 20775,
+          "entry_problems": {
+            "candidate_budget_exhausted": 19775
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 15,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 227,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 2001,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 18532,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 1,
+          "items_requested": 1
+        },
+        "cr_crhoy:ch:sitemap_index_002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "robots_unreachable",
+              "url": "https://www.crhoy.com/sitemap.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DEFERRED: robots_unreachable"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_crhoy:ch:sitemap_q001": {
+          "candidates_listed": 200,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://crhoy.com/sitemaps/sitemap-news.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://crhoy.com/sitemaps/sitemap-news.xml"
+            }
+          ],
+          "entries": 229,
+          "entry_problems": {
+            "candidate_budget_exhausted": 29
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 229,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_index_001",
+          "final_url": "https://crhoy.com/mundo/video-pablito-el-mono-arana-prematuro-que-enternece-con-su-peluche/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/mundo/video-pablito-el-mono-arana-prematuro-que-enternece-con-su-peluche/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_q001",
+          "final_url": "https://crhoy.com/nacionales/sindicato-policial-exige-investigar-fuga-en-migracion-y-cuestiona-fiesta-navidena/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/nacionales/sindicato-policial-exige-investigar-fuga-en-migracion-y-cuestiona-fiesta-navidena/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_q001",
+          "final_url": "https://crhoy.com/mundo/francia-reporta-embarazos-no-deseados-en-usuarias-de-mounjaro/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/mundo/francia-reporta-embarazos-no-deseados-en-usuarias-de-mounjaro/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_q001",
+          "final_url": "https://crhoy.com/economia/subastas-de-ganado-deberan-inscribirse-ante-la-sugef/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/economia/subastas-de-ganado-deberan-inscribirse-ante-la-sugef/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_q001",
+          "final_url": "https://crhoy.com/deportes/estadio-de-los-dallas-cowboys-albergara-la-final-de-la-copa-oro-2027/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/deportes/estadio-de-los-dallas-cowboys-albergara-la-final-de-la-copa-oro-2027/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_crhoy:ch:sitemap_q001",
+          "final_url": "https://crhoy.com/nacionales/gobierno-de-chaves-consulto-a-procuraduria-si-un-funcionario-con-inmunidad-puede-ser-allanado/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://crhoy.com/nacionales/gobierno-de-chaves-consulto-a-procuraduria-si-un-funcionario-con-inmunidad-puede-ser-allanado/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:robots_unreachable": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 5,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.83,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11,
+        "ROBOTS_UNREACHABLE": 1
+      }
+    },
+    "cr_delfino_cr": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:no_rule_rejects": 10,
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$": 323,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 2,
+        "REJECTED:outlet: path_prefix /autor": 7,
+        "REJECTED:outlet: path_prefix /ayuda": 1,
+        "REJECTED:outlet: path_prefix /cultura-colectiva": 1,
+        "REJECTED:outlet: path_prefix /la-jornada": 1,
+        "REJECTED:outlet: path_prefix /opinion": 1,
+        "REJECTED:outlet: path_prefix /sostenibilidad": 1,
+        "REJECTED:outlet: path_prefix /super-reporte": 1,
+        "REJECTED:outlet: path_prefix /tema": 32
+      },
+      "channels": {
+        "cr_delfino_cr:ch:section_page_r001": {
+          "candidates_listed": 53,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://delfino.cr/hoy?pagina=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=2"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/hoy?pagina=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/hoy?pagina=3"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://delfino.cr/hoy?pagina=4"
+            }
+          ],
+          "entries": 182,
+          "entry_problems": {
+            "off_origin": 10
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 3,
+          "items_requested": 3
+        },
+        "cr_delfino_cr:ch:section_page_r002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://delfino.cr/hoy?pagina=16"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_delfino_cr:ch:sitemap_index_q001": {
+          "candidates_listed": 299,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://delfino.cr/sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/sitemaps/news.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/sitemaps/news.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/sitemaps/posts/2017.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/sitemaps/posts/2017.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://delfino.cr/sitemaps/posts/2018.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/sitemaps/posts/2018.xml"
+            }
+          ],
+          "entries": 2324,
+          "entry_problems": {
+            "candidate_budget_exhausted": 2013
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 12,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 99,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 154,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 2059,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_delfino_cr:ch:sitemap_q001": {
+          "candidates_listed": 99,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://delfino.cr/sitemaps/news.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://delfino.cr/sitemaps/news.xml"
+            }
+          ],
+          "entries": 99,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 99,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 3,
+          "items_requested": 3
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "final_url": "https://delfino.cr/2026/12/bac-es-reconocido-por-la-bolsa-nacional-de-valores-gracias-a-su-desempeno-bursatil-y-su-solida-estrategia-de-inversiones",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/bac-es-reconocido-por-la-bolsa-nacional-de-valores-gracias-a-su-desempeno-bursatil-y-su-solida-estrategia-de-inversiones"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "final_url": "https://delfino.cr/2026/12/bridgestone-recibe-nuevos-reconocimientos-por-su-excelencia-operativa-y-gestion-preventiva-en-salud-ocupacional",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/bridgestone-recibe-nuevos-reconocimientos-por-su-excelencia-operativa-y-gestion-preventiva-en-salud-ocupacional"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "final_url": "https://delfino.cr/2026/12/cerrar-el-ano-con-orden-financiero-cinco-decisiones-para-comenzar-el-2027-con-mayor-tranquilidad-economica",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/cerrar-el-ano-con-orden-financiero-cinco-decisiones-para-comenzar-el-2027-con-mayor-tranquilidad-economica"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:section_page_r001",
+          "final_url": "https://delfino.cr/2026/12/supen-oficializa-reglas-de-nueva-modalidad-del-rop-que-mantendra-estable-el-monto-de-la-pension",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/supen-oficializa-reglas-de-nueva-modalidad-del-rop-que-mantendra-estable-el-monto-de-la-pension"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:section_page_r001",
+          "final_url": "https://delfino.cr/2026/12/peajes-de-las-rutas-32-y-florencio-del-castillo-no-cobraran-durante-navidad-y-ano-nuevo",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/peajes-de-las-rutas-32-y-florencio-del-castillo-no-cobraran-durante-navidad-y-ano-nuevo"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_delfino_cr:ch:section_page_r001",
+          "final_url": "https://delfino.cr/2026/12/costa-rica-amplia-por-un-ano-permiso-migratorio-a-deportados-de-estados-unidos-y-les-ofrecera-carne",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://delfino.cr/2026/12/costa-rica-amplia-por-un-ano-permiso-migratorio-a-deportados-de-estados-unidos-y-les-ofrecera-carne"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 2
+      },
+      "requests_answered": {
+        "channel_document:200": 7,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 13
+      }
+    },
+    "cr_el_mundo": {
+      "access_classes_observed": {
+        "forbidden": 1
+      },
+      "candidate_decisions": {
+        "QUALIFIED:no_rule_rejects": 1,
+        "QUALIFIED:outlet: allow_pattern ^/(costa-rica|economia-y-negocios|deportes|mundo|municipales|opinion|tendencias|cultura|cienciaytecnologia)/[a-z0-9]+(-[a-z0-9]+){2,}/?$": 217,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 12,
+        "REJECTED:outlet: path_prefix /author": 3,
+        "REJECTED:outlet: path_prefix /featured": 1
+      },
+      "channels": {
+        "cr_el_mundo:ch:section_page_r001": {
+          "candidates_listed": 32,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elmundo.cr/costa-rica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/costa-rica/"
+            },
+            {
+              "outcome": "access_control_observed",
+              "url": "https://elmundo.cr/costa-rica/page/2/"
+            }
+          ],
+          "entries": 120,
+          "entry_problems": {
+            "not_http": 2,
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 120,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        },
+        "cr_el_mundo:ch:sitemap_index_q001": {
+          "candidates_listed": 213,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elmundo.cr/sitemap_index.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/sitemap_index.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elmundo.cr/post-sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/post-sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elmundo.cr/post-sitemap117.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/post-sitemap117.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elmundo.cr/post-sitemap116.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elmundo.cr/post-sitemap116.xml"
+            }
+          ],
+          "entries": 2678,
+          "entry_problems": {
+            "candidate_budget_exhausted": 2268
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 197,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 1001,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 480,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 1000,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/economia-y-negocios/nelipak-healthcare-packaging-inaugura-su-nueva-planta-de-manufactura-en-grecia/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/economia-y-negocios/nelipak-healthcare-packaging-inaugura-su-nueva-planta-de-manufactura-en-grecia/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/costa-rica/pais-cierra-el-ano-con-un-total-de-330-nuevos-medicos-especialistas-y-subespecialistas-un-7-mas-que-el-ano-anterior/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/costa-rica/pais-cierra-el-ano-con-un-total-de-330-nuevos-medicos-especialistas-y-subespecialistas-un-7-mas-que-el-ano-anterior/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/economia-y-negocios/banco-popular-impulsa-la-innovacion-en-las-pymes-con-nuevas-soluciones-para-recibir-pagos-y-hacer-crecer-sus-negocios/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/economia-y-negocios/banco-popular-impulsa-la-innovacion-en-las-pymes-con-nuevas-soluciones-para-recibir-pagos-y-hacer-crecer-sus-negocios/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/costa-rica/mora-denuncia-que-el-consejo-universitario-ucr-presiona-por-reembolso-de-tiquetes-de-albanese-sin-seguir-el-debido-proceso/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/costa-rica/mora-denuncia-que-el-consejo-universitario-ucr-presiona-por-reembolso-de-tiquetes-de-albanese-sin-seguir-el-debido-proceso/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/deportes/saprissa-busca-suspender-en-la-mesa-a-washington-ortega/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/deportes/saprissa-busca-suspender-en-la-mesa-a-washington-ortega/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "final_url": "https://elmundo.cr/costa-rica/alvaro-ramirez-esta-fraccion-de-liberacion-nacional-no-tiene-un-solo-caso-de-violencia-politica-ni-de-acoso-sexual/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elmundo.cr/costa-rica/alvaro-ramirez-esta-fraccion-de-liberacion-nacional-no-tiene-un-solo-caso-de-violencia-politica-ni-de-acoso-sexual/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:access_control_observed": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 5,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.83,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11,
+        "ROBOTS_NOT_EVALUATED": 1
+      }
+    },
+    "cr_el_observador": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 58,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 2,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /newsletter": 1,
+        "REJECTED:outlet: path_prefix /seccion": 29
+      },
+      "channels": {
+        "cr_el_observador:ch:section_page_q001": {
+          "candidates_listed": 91,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://observador.cr/seccion/actualidad/todo-politica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://observador.cr/seccion/actualidad/todo-politica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://observador.cr/seccion/actualidad/todo-politica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://observador.cr/seccion/actualidad/todo-politica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://observador.cr/seccion/actualidad/todo-politica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://observador.cr/seccion/actualidad/todo-politica/page/3/"
+            }
+          ],
+          "entries": 696,
+          "entry_problems": {
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 232,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 232,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 232,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "item:channel_disabled": 6
+      },
+      "requests_answered": {
+        "channel_document:200": 3
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 3,
+        "ROBOTS_NOT_EVALUATED": 6
+      }
+    },
+    "cu_cibercuba": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:no_rule_rejects": 200,
+        "QUALIFIED:outlet: allow_pattern ^/noticias/20[0-9]{2}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+/?$": 184,
+        "REJECTED:generic: channel_document_extension .xml": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 16,
+        "REJECTED:outlet: path_prefix /archivo": 13,
+        "REJECTED:outlet: path_prefix /tags": 396
+      },
+      "channels": {
+        "cu_cibercuba:ch:archive_r001": {
+          "candidates_listed": 32,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.cibercuba.com/archivo/2026/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/archivo/2026/"
+            }
+          ],
+          "entries": 44,
+          "entry_problems": {
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 44,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cu_cibercuba:ch:archive_r002": {
+          "candidates_listed": 343,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.cibercuba.com/archivo/2026/10/03/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/archivo/2026/10/03/"
+            }
+          ],
+          "entries": 592,
+          "entry_problems": {
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 592,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cu_cibercuba:ch:archive_r003": {
+          "candidates_listed": 360,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.cibercuba.com/archivo/2026/11/01/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/archivo/2026/11/01/"
+            }
+          ],
+          "entries": 577,
+          "entry_problems": {
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 577,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cu_cibercuba:ch:sitemap_index_q001": {
+          "candidates_listed": 201,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.cibercuba.com/sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.cibercuba.com/sitemap.xml?page=1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/sitemap.xml?page=1"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.cibercuba.com/sitemap.xml?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/sitemap.xml?page=2"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.cibercuba.com/sitemap.xml?page=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.cibercuba.com/sitemap.xml?page=3"
+            }
+          ],
+          "entries": 2010,
+          "entry_problems": {
+            "candidate_budget_exhausted": 1299
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 510,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 500,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 500,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 500,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/homenajes_en_cuba_por_centenario_de_compay_segundo",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/homenajes_en_cuba_por_centenario_de_compay_segundo"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/declaran_a_botica_francesa_monumento_nacional",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/declaran_a_botica_francesa_monumento_nacional"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/2007/06/26/fallecio-el-actor-cubano-rene-de-la-cruz",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/2007/06/26/fallecio-el-actor-cubano-rene-de-la-cruz"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/2007/11/15/convertiran-en-simbolico-punto-de-la-geografia-occidental-cubana",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/2007/11/15/convertiran-en-simbolico-punto-de-la-geografia-occidental-cubana"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/crece_nuevo_hotel_en_la_habana_el_nh_parque_central_torre",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/crece_nuevo_hotel_en_la_habana_el_nh_parque_central_torre"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "final_url": "https://www.cibercuba.com/noticias/espacio_para_la_cocina_mediterranea_en_capital_cubana",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.cibercuba.com/noticias/espacio_para_la_cocina_mediterranea_en_capital_cubana"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 7,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 13
+      }
+    },
+    "cu_diario_de_cuba": {
+      "access_classes_observed": {
+        "bot_challenge": 1
+      },
+      "candidate_decisions": {},
+      "channels": {
+        "cu_diario_de_cuba:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "access_control_observed",
+              "url": "https://diariodecuba.com/cuba"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: access_control_observed"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cu_diario_de_cuba:ch:sitemap_index_q001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariodecuba.com/sitemap.xml",
+              "redirect_hops": 0,
+              "status": 403,
+              "url": "https://diariodecuba.com/sitemap.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_403"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:access_control_observed": 1
+      },
+      "requests_answered": {
+        "channel_document:403": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1,
+        "ROBOTS_NOT_EVALUATED": 1
+      }
+    },
+    "mx_chiapas_paralelo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:no_rule_rejects": 62,
+        "QUALIFIED:outlet: allow_pattern ^/noticias(/[a-z0-9-]+)?/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$": 96,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 14,
+        "REJECTED:outlet: path_prefix /acerca-de-chiapas-paralelo": 5,
+        "REJECTED:outlet: path_prefix /chiapas/page": 4,
+        "REJECTED:outlet: path_prefix /secciones": 16
+      },
+      "channels": {
+        "mx_chiapas_paralelo:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://www.chiapasparalelo.com/chiapas/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 3,
+          "items_requested": 3
+        },
+        "mx_chiapas_paralelo:ch:section_page_r003": {
+          "candidates_listed": 50,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.chiapasparalelo.com/secciones/noticias/page/4/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/secciones/noticias/page/4/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.chiapasparalelo.com/secciones/noticias/page/5/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/secciones/noticias/page/5/"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://www.chiapasparalelo.com/secciones/noticias/page/6/"
+            }
+          ],
+          "entries": 256,
+          "entry_problems": {
+            "not_http": 18,
+            "off_origin": 20
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 128,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 128,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "mx_chiapas_paralelo:ch:sitemap_index_q001": {
+          "candidates_listed": 116,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.chiapasparalelo.com/sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.chiapasparalelo.com/sitemap-index-1.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/sitemap-index-1.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.chiapasparalelo.com/image-sitemap-index-1.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/image-sitemap-index-1.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.chiapasparalelo.com/video-sitemap-1.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/video-sitemap-1.xml"
+            }
+          ],
+          "entries": 214,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 3,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 26,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 48,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 137,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "mx_chiapas_paralelo:ch:sitemap_q001": {
+          "candidates_listed": 5,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.chiapasparalelo.com/news-sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.chiapasparalelo.com/news-sitemap.xml"
+            }
+          ],
+          "entries": 5,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 5,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 3,
+          "items_requested": 3
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r001",
+          "final_url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/familias-desplazadas-de-nueva-palestina-ocosingo-dan-un-voto-de-confianza-al-gobierno-de-chiapas-quien-se-compromete-que-el-15-de-marzo-para-presentar-opciones-de-reubicacion/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/familias-desplazadas-de-nueva-palestina-ocosingo-dan-un-voto-de-confianza-al-gobierno-de-chiapas-quien-se-compromete-que-el-15-de-marzo-para-presentar-opciones-de-reubicacion/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "final_url": "https://www.chiapasparalelo.com/noticias/2026/12/agradecer-respirar-y-confiar/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/noticias/2026/12/agradecer-respirar-y-confiar/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "final_url": "https://www.chiapasparalelo.com/opinion/2026/12/las-huellas-de-un-viaje/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/opinion/2026/12/las-huellas-de-un-viaje/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r001",
+          "final_url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/pobladores-de-la-region-selva-reclaman-consulta-sobre-autopista-san-cristobal-palenque/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/pobladores-de-la-region-selva-reclaman-consulta-sobre-autopista-san-cristobal-palenque/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "final_url": "https://www.chiapasparalelo.com/opinion/invitados/2026/12/incomodo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/opinion/invitados/2026/12/incomodo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r001",
+          "final_url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/autopista-palenque-ocosingo-suma-ya-237-hectareas-de-selva-devastadas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.chiapasparalelo.com/noticias/chiapas/2026/12/autopista-palenque-ocosingo-suma-ya-237-hectareas-de-selva-devastadas/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 2
+      },
+      "requests_answered": {
+        "channel_document:200": 7,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 13
+      }
+    },
+    "pr_claridad": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 3,
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){2,}/?$": 39,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 2,
+        "REJECTED:outlet: path_prefix /author": 7,
+        "REJECTED:outlet: path_prefix /category": 8,
+        "REJECTED:outlet: path_prefix /privacy-policy": 1,
+        "REJECTED:outlet: path_prefix /suscribete": 1
+      },
+      "channels": {
+        "pr_claridad:ch:section_page_r001": {
+          "candidates_listed": 47,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://claridadpuertorico.com/category/nacion/noticias/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/noticias/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://claridadpuertorico.com/category/nacion/noticias/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/noticias/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://claridadpuertorico.com/category/nacion/noticias/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/noticias/page/3/"
+            }
+          ],
+          "entries": 396,
+          "entry_problems": {
+            "no_link": 3,
+            "off_origin": 33
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        },
+        "pr_claridad:ch:section_page_r002": {
+          "candidates_listed": 45,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/page/3/"
+            }
+          ],
+          "entries": 396,
+          "entry_problems": {
+            "no_link": 3,
+            "off_origin": 33
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 132,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/en-rojo-2/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/en-rojo-2/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/trabajando-con-archivos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/trabajando-con-archivos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/haz-tu-donativo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/haz-tu-donativo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/la-doctrina-mari-bras-y-el-nuevo-proyecto-de-autodeterminacion-de-velazquez-y-ocasio-cortez/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/la-doctrina-mari-bras-y-el-nuevo-proyecto-de-autodeterminacion-de-velazquez-y-ocasio-cortez/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/asamblea-de-victoria-ciudadana-el-pais-que-nos-urge/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/asamblea-de-victoria-ciudadana-el-pais-que-nos-urge/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "final_url": "https://claridadpuertorico.com/en-camino-a-los-100-de-juan-mari-bras/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://claridadpuertorico.com/en-camino-a-los-100-de-juan-mari-bras/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 12
+      }
+    },
+    "pr_es_noticia": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){2,}/?$": 267,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: path_prefix /author": 2,
+        "REJECTED:outlet: path_prefix /category": 28
+      },
+      "channels": {
+        "pr_es_noticia:ch:section_page_r002": {
+          "candidates_listed": 97,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://esnoticiapr.com/category/blog/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/category/blog/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://esnoticiapr.com/category/blog/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/category/blog/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://esnoticiapr.com/category/blog/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/category/blog/page/3/"
+            }
+          ],
+          "entries": 704,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 42
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 233,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 235,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 236,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "pr_es_noticia:ch:sitemap_index_q001": {
+          "candidates_listed": 200,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://esnoticiapr.com/wp-sitemap.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/wp-sitemap.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://esnoticiapr.com/wp-sitemap-posts-post-1.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/wp-sitemap-posts-post-1.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://esnoticiapr.com/wp-sitemap-posts-post-2.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/wp-sitemap-posts-post-2.xml"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://esnoticiapr.com/wp-sitemap-posts-post-3.xml",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://esnoticiapr.com/wp-sitemap-posts-post-3.xml"
+            }
+          ],
+          "entries": 6011,
+          "entry_problems": {
+            "candidate_budget_exhausted": 5800
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 11,
+              "format": "sitemap_index",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 2000,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 2000,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 2000,
+              "format": "sitemap_urlset",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/mujer-resulta-herida-de-bala-tras-intervencion-de-transito-en-manati/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/mujer-resulta-herida-de-bala-tras-intervencion-de-transito-en-manati/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/ristra-de-heridos-con-pirotecnia-en-despedida-de-ano/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/ristra-de-heridos-con-pirotecnia-en-despedida-de-ano/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/camara-de-representantes-rinde-homenaje-a-luis-a-ferre-con-conversatorio-en-su-honor/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/camara-de-representantes-rinde-homenaje-a-luis-a-ferre-con-conversatorio-en-su-honor/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/policia-identifica-a-victimas-de-fatal-regateo-en-dorado/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/policia-identifica-a-victimas-de-fatal-regateo-en-dorado/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/identifican-involucrados-en-accidente-fatal-en-toa-alta/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/identifican-involucrados-en-accidente-fatal-en-toa-alta/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "final_url": "https://esnoticiapr.com/policia-investiga-asesinato-en-residencial-de-yauco/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://esnoticiapr.com/policia-investiga-asesinato-en-residencial-de-yauco/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 7,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 13
+      }
+    },
+    "uy_diario_cambio": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 118,
+        "REJECTED:generic: is_a_registered_channel_document": 4,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 7,
+        "REJECTED:outlet: path_prefix /contacto": 1,
+        "REJECTED:outlet: path_prefix /index.php": 70,
+        "REJECTED:outlet: path_prefix /search": 1,
+        "REJECTED:outlet: path_prefix /taxonomy": 3
+      },
+      "channels": {
+        "uy_diario_cambio:ch:section_page_q001": {
+          "candidates_listed": 69,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariocambio.com.uy/locales",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/locales"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diariocambio.com.uy/locales?page=1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/locales?page=1"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diariocambio.com.uy/locales?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/locales?page=2"
+            }
+          ],
+          "entries": 212,
+          "entry_problems": {
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_diario_cambio:ch:section_page_q002": {
+          "candidates_listed": 75,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariocambio.com.uy/policiales",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/policiales"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diariocambio.com.uy/policiales?page=1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/policiales?page=1"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diariocambio.com.uy/policiales?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/policiales?page=2"
+            }
+          ],
+          "entries": 212,
+          "entry_problems": {
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_diario_cambio:ch:section_page_q003": {
+          "candidates_listed": 49,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariocambio.com.uy/politica",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariocambio.com.uy/politica"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://diariocambio.com.uy/politica?page=1"
+            }
+          ],
+          "entries": 70,
+          "entry_problems": {
+            "off_origin": 4
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1,
+        "item:channel_disabled": 6
+      },
+      "requests_answered": {
+        "channel_document:200": 7
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_NOT_EVALUATED": 6,
+        "ROBOTS_UNAVAILABLE": 7
+      }
+    },
+    "uy_el_telegrafo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$": 81,
+        "REJECTED:generic: is_a_registered_channel_document": 3,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 147,
+        "REJECTED:outlet: path_prefix /categoria": 28
+      },
+      "channels": {
+        "uy_el_telegrafo:ch:archive_r001": {
+          "candidates_listed": 171,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/archivo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/archivo/"
+            }
+          ],
+          "entries": 223,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 7
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 223,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_telegrafo:ch:archive_r002": {
+          "candidates_listed": 83,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/2026/10/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.eltelegrafo.com/2026/10/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.eltelegrafo.com/2026/10/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/10/page/3/"
+            }
+          ],
+          "entries": 436,
+          "entry_problems": {
+            "not_http": 9,
+            "off_origin": 35
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 150,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        },
+        "uy_el_telegrafo:ch:archive_r003": {
+          "candidates_listed": 67,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/2026/11/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/11/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.eltelegrafo.com/2026/11/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.eltelegrafo.com/2026/11/page/2/"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://www.eltelegrafo.com/2026/11/page/3/"
+            }
+          ],
+          "entries": 285,
+          "entry_problems": {
+            "not_http": 6,
+            "off_origin": 19
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 142,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_telegrafo:ch:sitemap_index_q001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.eltelegrafo.com/sitemap_index.xml",
+              "redirect_hops": 0,
+              "status": 404,
+              "url": "https://www.eltelegrafo.com/sitemap_index.xml"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "http_404"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/una-fecha-simbolica-refleja-la-realidad-argentina/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/una-fecha-simbolica-refleja-la-realidad-argentina/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/leon-xiv-omnibus-sin-guarda-y-minibuses-no-habilitados-no-podran-ingresar-al-pais/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/leon-xiv-omnibus-sin-guarda-y-minibuses-no-habilitados-no-podran-ingresar-al-pais/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/fuerza-aerea-prohibe-vuelos-de-drones-durante-la-visita-papal/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/fuerza-aerea-prohibe-vuelos-de-drones-durante-la-visita-papal/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/con-mas-de-100-participantes-quedaron-inauguradas-en-paysandu-las-xv-jornadas-de-pediatria-del-litoral/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/con-mas-de-100-participantes-quedaron-inauguradas-en-paysandu-las-xv-jornadas-de-pediatria-del-litoral/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/combustibles-no-aumentaran-en-noviembre/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/combustibles-no-aumentaran-en-noviembre/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "final_url": "https://www.eltelegrafo.com/2026/10/antel-arena-cerrara-2026-con-ganancias-superiores-a-los-dos-millones-de-dolares/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.eltelegrafo.com/2026/10/antel-arena-cerrara-2026-con-ganancias-superiores-a-los-dos-millones-de-dolares/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "channel_document:404": 1,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 2.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 10.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 13
+      }
+    }
+  },
+  "run_id": "acq1-20261217T181459777865Z-5db34a67c289",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 48,
+    "items_requested": 48,
+    "outlets": 11,
+    "outlets_with_2xx_items": 8
+  }
+}
