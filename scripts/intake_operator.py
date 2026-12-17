@@ -318,8 +318,8 @@ def other_intake_running(runtime: Path) -> str | None:
 
 
 def command_start(arguments, repository: Path, run, today=None, register=register_task) -> int:
-    from coprepan import (canary, canary_driver, exchange, freeze, intake, outage_spool, policy, preservation_target, quarter, recovery,
-                          registry, storage_roots)
+    from coprepan import (canary, canary_driver, exchange, freeze, incremental_check, intake, outage_spool, policy, preservation_target,
+                          quarter, recovery, registry, storage_roots)
     from coprepan.canonical import record_json, sha256_bytes, write_bytes_exclusive
 
     day = today or datetime.now().astimezone().date()
@@ -352,7 +352,11 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             intake.validate_plan(plan, environment.registry, environment.policy, holds)
         except (intake.IntakeStopped, registry.UnregisteredOutlet) as refusal:
             raise Stop(f"the plan cannot be run as things are: {refusal}") from refusal
-        diagnosis = recovery.diagnose(roles["RUNTIME"])
+        # The same check the intake makes between its cycles (CPD-0037): what is new since the last verified point plus a rotating
+        # audit; the whole-workspace diagnosis (about an hour on the runtime workspace) when there is no valid check state, the last
+        # full audit is older than a week, or the incremental check meets anything it does not classify.
+        diagnosis, _ = incremental_check.checkpoint(roles["RUNTIME"], None)
+        print(f"Workspace check: {diagnosis['classification']} ({diagnosis.get('check', {}).get('mode', 'full')}).", flush=True)
         if diagnosis["classification"] != recovery.CLEAN:
             raise Stop(f"the workspace is {diagnosis['classification']}, not CLEAN")
         if plan["controller"] == intake.CONTROLLER_5:        # steered by the stock: it starts only with a current one
