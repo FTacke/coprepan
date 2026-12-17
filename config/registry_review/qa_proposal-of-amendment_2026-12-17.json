@@ -1,0 +1,48 @@
+{
+  "schema": "coprepan-registry-amendment/v1",
+  "gate": "O-11",
+  "prepared_on": "2026-12-17",
+  "record_stem": "qa",
+  "purpose": "additive channels for bo_lostiempos, each named by the outlet's own preserved pages (source qualification of 2026-12-17); nothing is removed or reordered",
+  "amendments": [
+    {
+      "outlet_id": "bo_lostiempos",
+      "reason": "the registered rss channel answered 404 in both earlier waves, the registered sitemap is a channel of kind unknown (never selected) on an origin that is not registered, and the only section listing is a tag page; the outlet's own robots.txt names its sitemap, and its own preserved page links its latest-news listing",
+      "add_web_origins": [
+        "https://lostiempos.com"
+      ],
+      "url_rules": null,
+      "add_channels": [
+        {
+          "channel_id": "bo_lostiempos:ch:sitemap_q001",
+          "kind": "sitemap",
+          "url": "https://lostiempos.com/sitemap.xml",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "bo_lostiempos:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://www.lostiempos.com/ultimas-noticias",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "evidence": [
+        {
+          "claim": "https://www.lostiempos.com/robots.txt names `Sitemap: https://lostiempos.com/sitemap.xml`, states `Crawl-delay: 10`, and does not disallow /ultimas-noticias (it disallows /admin/, /user/, /search/, /*?q= and a few more)",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace packs pk1-bo_lostiempos-20261009-000 and pk1-bo_lostiempos-20261114-000, fetches ft1:114d1fb5d427ae80 and ft1:a427bbdb667ac9162fd9653c6c6d31ce921fc863c0428b31718dfc16dceb09f2"
+        },
+        {
+          "claim": "the preserved listing page https://www.lostiempos.com/etiqueta/pagina-siete links /ultimas-noticias (the outlet's own latest-news listing) and dated article paths of the form /<section>/<YYYYMMDD>/<slug>",
+          "how": "links read offline from the stored page; no request",
+          "source": "workspace packs pk1-bo_lostiempos-20261009-000 and -20261114-000, fetches ft1:f6048434e10ef6d1 and ft1:8ad437b9a71db3a0"
+        },
+        {
+          "claim": "the registered channel bo_lostiempos:ch:rss_001 (https://www.lostiempos.com/rss.xml) answered a 186-byte non-feed document in both waves",
+          "how": "stored answers read offline; the existing channel is left as it is (the amendment adds, it removes nothing)",
+          "source": "workspace packs pk1-bo_lostiempos-20261009-000 and -20261114-000, fetches ft1:4a70a6eb2be299d1 and ft1:1fb48ae7a4902fc3; docs/intake/qualification/qa_offline_diagnosis_2026-12-17.md"
+        }
+      ]
+    }
+  ]
+}

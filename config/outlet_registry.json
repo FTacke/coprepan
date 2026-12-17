@@ -1281,6 +1281,94 @@
           ]
         },
         {
+          "channel_id": "bo_la_razon:ch:rss_003",
+          "kind": "rss",
+          "legacy_observed": {
+            "consecutive_empty_runs": 0,
+            "consecutive_fail_runs": 0,
+            "created_at": "2026-06-13 13:05:46.232969",
+            "discovered_by": "html_head",
+            "error_message": null,
+            "feed_score": 39,
+            "id": 351,
+            "is_active": 0,
+            "last_attempt_at": null,
+            "last_crawled_at": null,
+            "last_discovery_at": "2026-06-13 14:11:09.051938",
+            "last_error_at": null,
+            "last_fail_reason": "INACTIVE (no usable output, score=39); HTTP 200 OK",
+            "last_status": null,
+            "last_success_at": null,
+            "priority": 10,
+            "source_id": 5,
+            "status": "technically_empty",
+            "type": "rss",
+            "updated_at": "2026-06-13 14:11:09.051938",
+            "url": "https://larazon.bo/feed/"
+          },
+          "url_history": [
+            {
+              "url": "https://larazon.bo/feed/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_razon:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://larazon.bo/categoria/lr-article/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_razon:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://larazon.bo/lr-article/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_razon:ch:rss_004",
+          "kind": "rss",
+          "legacy_observed": {
+            "consecutive_empty_runs": 0,
+            "consecutive_fail_runs": 0,
+            "created_at": "2026-06-13 13:05:46.232969",
+            "discovered_by": "html_head",
+            "error_message": null,
+            "feed_score": 39,
+            "id": 352,
+            "is_active": 0,
+            "last_attempt_at": null,
+            "last_crawled_at": null,
+            "last_discovery_at": "2026-06-13 14:11:09.756618",
+            "last_error_at": null,
+            "last_fail_reason": "INACTIVE (no usable output, score=39); HTTP 200 OK",
+            "last_status": null,
+            "last_success_at": null,
+            "priority": 10,
+            "source_id": 5,
+            "status": "technically_empty",
+            "type": "rss",
+            "updated_at": "2026-06-13 14:11:09.756618",
+            "url": "https://larazon.bo/comments/feed/"
+          },
+          "url_history": [
+            {
+              "url": "https://larazon.bo/comments/feed/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
           "channel_id": "bo_la_razon:ch:sitemap_index_002",
           "kind": "sitemap_index",
           "legacy_observed": {
@@ -1411,72 +1499,6 @@
               "valid_from": "unknown"
             }
           ]
-        },
-        {
-          "channel_id": "bo_la_razon:ch:rss_003",
-          "kind": "rss",
-          "legacy_observed": {
-            "consecutive_empty_runs": 0,
-            "consecutive_fail_runs": 0,
-            "created_at": "2026-06-13 13:05:46.232969",
-            "discovered_by": "html_head",
-            "error_message": null,
-            "feed_score": 39,
-            "id": 351,
-            "is_active": 0,
-            "last_attempt_at": null,
-            "last_crawled_at": null,
-            "last_discovery_at": "2026-06-13 14:11:09.051938",
-            "last_error_at": null,
-            "last_fail_reason": "INACTIVE (no usable output, score=39); HTTP 200 OK",
-            "last_status": null,
-            "last_success_at": null,
-            "priority": 10,
-            "source_id": 5,
-            "status": "technically_empty",
-            "type": "rss",
-            "updated_at": "2026-06-13 14:11:09.051938",
-            "url": "https://larazon.bo/feed/"
-          },
-          "url_history": [
-            {
-              "url": "https://larazon.bo/feed/",
-              "valid_from": "unknown"
-            }
-          ]
-        },
-        {
-          "channel_id": "bo_la_razon:ch:rss_004",
-          "kind": "rss",
-          "legacy_observed": {
-            "consecutive_empty_runs": 0,
-            "consecutive_fail_runs": 0,
-            "created_at": "2026-06-13 13:05:46.232969",
-            "discovered_by": "html_head",
-            "error_message": null,
-            "feed_score": 39,
-            "id": 352,
-            "is_active": 0,
-            "last_attempt_at": null,
-            "last_crawled_at": null,
-            "last_discovery_at": "2026-06-13 14:11:09.756618",
-            "last_error_at": null,
-            "last_fail_reason": "INACTIVE (no usable output, score=39); HTTP 200 OK",
-            "last_status": null,
-            "last_success_at": null,
-            "priority": 10,
-            "source_id": 5,
-            "status": "technically_empty",
-            "type": "rss",
-            "updated_at": "2026-06-13 14:11:09.756618",
-            "url": "https://larazon.bo/comments/feed/"
-          },
-          "url_history": [
-            {
-              "url": "https://larazon.bo/comments/feed/",
-              "valid_from": "unknown"
-            }
-          ]
         }
       ],
       "city": "unknown",
@@ -1519,19 +1541,20 @@
       "outlet_id": "bo_la_razon",
       "outlet_type": "unknown",
       "region": "unknown",
-      "registration_status": "proposed",
+      "registration_status": "registered",
       "review_notes": [],
-      "same_outlet_basis": "unknown",
+      "same_outlet_basis": "not_applicable",
       "scope": "unknown",
-      "timezone": "unknown",
+      "timezone": "America/La_Paz",
       "url_rules": {
         "significant_query_params": [],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "proposed"
+        "version": "bo_la_razon-url-rules/v1"
       },
       "web_origins": [
-        "https://www.la-razon.com"
+        "https://www.la-razon.com",
+        "https://larazon.bo"
       ]
     },
     {
@@ -1613,6 +1636,28 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "bo_lostiempos:ch:sitemap_q001",
+          "kind": "sitemap",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lostiempos.com/sitemap.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_lostiempos:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.lostiempos.com/ultimas-noticias",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -1667,7 +1712,8 @@
         "version": "bo_lostiempos-url-rules/v1"
       },
       "web_origins": [
-        "https://www.lostiempos.com"
+        "https://www.lostiempos.com",
+        "https://lostiempos.com"
       ]
     },
     {
@@ -4394,6 +4440,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cr_delfino_cr:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://delfino.cr/hoy?pagina=2",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://delfino.cr/hoy?pagina=16",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "Delfino.cr",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_delfino_cr",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_delfino_cr-url-rules/v1"
+      },
+      "web_origins": [
+        "https://delfino.cr"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cr_diario_extra:ch:sitemap_index_001",
           "kind": "sitemap_index",
           "legacy_observed": {
@@ -4579,6 +4683,111 @@
       },
       "web_origins": [
         "https://www.diarioextra.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cr_el_mundo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elmundo.cr/costa-rica/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "El Mundo CR",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_el_mundo",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_el_mundo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elmundo.cr"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cr_el_observador:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://observador.cr/seccion/todo-politica/page/114/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cr_el_observador:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://observador.cr/seccion/actualidad/todo-politica/page/625/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "El Observador CR",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_el_observador",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_el_observador-url-rules/v1"
+      },
+      "web_origins": [
+        "https://observador.cr"
       ]
     },
     {
@@ -4860,6 +5069,75 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cu_cibercuba:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.cibercuba.com/archivo/2026/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_cibercuba:ch:archive_r002",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.cibercuba.com/archivo/2026/10/03/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_cibercuba:ch:archive_r003",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.cibercuba.com/archivo/2026/11/01/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "CiberCuba",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_cibercuba",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_cibercuba-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.cibercuba.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cu_cubanet:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -4912,6 +5190,53 @@
       },
       "web_origins": [
         "https://www.cubanet.org"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cu_diario_de_cuba:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariodecuba.com/cuba",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "Diario de Cuba",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_diario_de_cuba",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_diario_de_cuba-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariodecuba.com"
       ]
     },
     {
@@ -9869,6 +10194,75 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chiapasparalelo.com/chiapas/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chiapasparalelo.com/chiapas/page/2/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chiapasparalelo.com/secciones/noticias/page/4/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Chiapas Paralelo",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_chiapas_paralelo",
+      "outlet_type": "unknown",
+      "region": "Chiapas",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_chiapas_paralelo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.chiapasparalelo.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_el_siglo_de_torreon:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -10874,6 +11268,86 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_noroeste:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.noroeste.com.mx/rss/culiacan.xml",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_noroeste:ch:rss_r002",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.noroeste.com.mx/rss/mazatlan.xml",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_noroeste:ch:rss_r003",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.noroeste.com.mx/rss/portada.xml",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_noroeste:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.noroeste.com.mx/culiacan",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Noroeste",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_noroeste",
+      "outlet_type": "unknown",
+      "region": "Sinaloa (Culiacán, Mazatlán)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mazatlan",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_noroeste-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.noroeste.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_articulo66:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -11283,7 +11757,30 @@
     },
     {
       "access_model": "unknown",
-      "channels": [],
+      "channels": [
+        {
+          "channel_id": "ni_la_prensa:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.laprensani.com/2026/10/13/nacionales",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_la_prensa:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.laprensani.com/2026/11/11/nacionales",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
       "city": "unknown",
       "country_id": "ni",
       "display_names": [
@@ -11324,19 +11821,20 @@
       "outlet_id": "ni_la_prensa",
       "outlet_type": "unknown",
       "region": "unknown",
-      "registration_status": "proposed",
+      "registration_status": "registered",
       "review_notes": [],
-      "same_outlet_basis": "unknown",
-      "scope": "unknown",
-      "timezone": "unknown",
+      "same_outlet_basis": "not_applicable",
+      "scope": "national",
+      "timezone": "America/Managua",
       "url_rules": {
         "significant_query_params": [],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "proposed"
+        "version": "ni_la_prensa-url-rules/v1"
       },
       "web_origins": [
-        "https://www.laprensa.com.ni"
+        "https://www.laprensa.com.ni",
+        "https://www.laprensani.com"
       ]
     },
     {
@@ -14570,6 +15068,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "pr_claridad:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://claridadpuertorico.com/category/nacion/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pr_claridad:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://claridadpuertorico.com/category/nacion/ultimasnoticas/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Claridad",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_claridad",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_claridad-url-rules/v1"
+      },
+      "web_origins": [
+        "https://claridadpuertorico.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "pr_el_nuevo_dia:ch:sitemap_index_001",
           "kind": "sitemap_index",
           "legacy_observed": {
@@ -14722,6 +15278,64 @@
       },
       "web_origins": [
         "https://www.elnuevodia.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_es_noticia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://esnoticiapr.com/blog/page/172/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pr_es_noticia:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://esnoticiapr.com/category/blog/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Es Noticia PR",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_es_noticia",
+      "outlet_type": "unknown",
+      "region": "Ponce and the south of Puerto Rico",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_es_noticia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://esnoticiapr.com"
       ]
     },
     {
@@ -16614,7 +17228,41 @@
     },
     {
       "access_model": "unknown",
-      "channels": [],
+      "channels": [
+        {
+          "channel_id": "sv_la_prensa_grafica:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.laprensagrafica.com/seccion/elsalvador",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_la_prensa_grafica:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.laprensagrafica.com/gobierno-de-el-salvador-t302750",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_la_prensa_grafica:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.laprensagrafica.com/seccion/cultura",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
       "city": "unknown",
       "country_id": "sv",
       "display_names": [
@@ -16655,19 +17303,77 @@
       "outlet_id": "sv_la_prensa_grafica",
       "outlet_type": "unknown",
       "region": "unknown",
-      "registration_status": "proposed",
+      "registration_status": "registered",
       "review_notes": [],
-      "same_outlet_basis": "unknown",
+      "same_outlet_basis": "not_applicable",
       "scope": "unknown",
-      "timezone": "unknown",
+      "timezone": "America/El_Salvador",
       "url_rules": {
         "significant_query_params": [],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "proposed"
+        "version": "sv_la_prensa_grafica-url-rules/v1"
       },
       "web_origins": [
         "https://www.laprensagrafica.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariocambio.com.uy/locales?page=14",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariocambio.com.uy/index.php/rurales?page=2",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Diario Cambio",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_diario_cambio",
+      "outlet_type": "unknown",
+      "region": "Salto",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_diario_cambio-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariocambio.com.uy"
       ]
     },
     {
@@ -17160,6 +17866,86 @@
       },
       "web_origins": [
         "https://www.elpais.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eltelegrafo.com/archivo/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eltelegrafo.com/2026/10/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r003",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eltelegrafo.com/2026/11/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eltelegrafo.com/2026/11/page/26/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "El Telégrafo (Paysandú)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_el_telegrafo",
+      "outlet_type": "unknown",
+      "region": "Paysandú",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_el_telegrafo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.eltelegrafo.com"
       ]
     },
     {
