@@ -52,12 +52,20 @@ consumed programmatically in full (all 102 records with every field, 203 routes,
 two files were compared structurally: 102 record headings equal the 102 research ids, all 203 route URLs occur in the Markdown,
 the priority of each heading equals the JSON. This is a structural check, not a proof that every sentence agrees.
 
-## 4. Reconciliation with the repository (measured: 26 build-time checks plus one git check, mismatches: none)
+## 4. Reconciliation with the repository (measured: 39 checks in four groups plus one git check, mismatches: none)
+
+**Corrected in the closing session (§14).** The first version typed the numbers of the 2026-12-17 baseline into the checks, so a second
+research file or a legitimate registry change would have failed the build. The checks are now four groups: `FILE_INTERNAL` (11: each
+research file against its own declared summary, counts measured, nothing typed in), `FROZEN_BASELINE` (20: the claims of the 2026-12-17 file
+about the repository, with their expected numbers in `inputs.json` `frozen_baselines`, pinned to the evidence files as they were; if a pinned
+file legitimately changes later the affected check reports `DRIFT`, not an error, and a wrong claim against unchanged evidence is still a
+`MISMATCH`), `INVARIANT` (2: nothing is authorised), `OBSERVED_NOW` (6: today's repository, no expectation). Only `MISMATCH` fails. The
+list below describes what the frozen and internal checks say; the numbers are those of the 2026-12-17 baseline.
 
 Builder `scripts/build_discovery_portfolio.py` reads the research file and the repository's own evidence and checks: 145 distinct
 hypotheses; registry 126 outlets, 114 registered; disposition of each hypothesis equals `qualification_dispositions_2026-10-09.json`;
 registration state equals the registry (19 not in the registry); IN5 plan has 77 outlets and `in_wave_plan` equals membership;
-37 registered outlets are not in the plan; stock totals (15,397,848 counted BODY words, 29,634 documents, 72 outlets with words,
+37 registered outlets are absent from the IN5 plan (what is evidenced: absence from that plan, earlier plans were not examined); stock totals (15,397,848 counted BODY words, 29,634 documents, 72 outlets with words,
 monthly 2,499,248 / 3,618,198 / 9,280,402) and every per-outlet word count equal the scientific result of 2026-12-14; the two scientific holds
 equal `config/monitoring/source_holds.json`; the 17 October access holds equal the readiness hold list; `known_status` of each record equals its hypothesis; 203 routes
 with 203 distinct URLs and `registry_url_match` equal to presence in a registry channel; no "new" source shares an origin host or a
@@ -70,7 +78,7 @@ them are held by a **URL** (`held_urls`), not by an origin. The check, not the r
 
 ## 5. The inventory (what it contains)
 
-`config/source_discovery/portfolio/portfolio_inventory_2026-12-17.1.json`, deduplicated by stable entry keys
+`config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json` (version `.1`, the first build, stays as history; `.2` carries the corrections of §14; all counts below are unchanged between the two), deduplicated by stable entry keys
 (`research:<id>`, `hypothesis:<outlet_id>`, `route:<sha1>`), each with an `entry_hash`.
 
 **Research records by finding class (102):** NEW_SOURCE 32 (30 candidates plus the two deferred elTOQUE and 20minutos),
@@ -93,7 +101,7 @@ research's own reason, next step and limitations kept verbatim (German) with the
 
 ## 6. Findings that change the picture
 
-1. **37 registered outlets were never in a plan:** 17 carry an October access hold, 16 are covered by research records, **4 are covered by
+1. **37 registered outlets are absent from the IN5 plan** (the first version of this report said "never in a plan", which is not evidenced: earlier plans were not examined): 17 carry an October access hold, 16 are covered by research records, **4 are covered by
    neither** (`cu_5_de_septiembre`, `cu_periodico26`, `pa_panama_24_horas`, `ve_analitica`): tranche `Q6`, the cheapest additions (no registration needed), still without any research in the file.
 2. **The report's D3 list is only partly backed by its own evidence.** Of its nine "date archive" entries, only PE-R01, EC-R01, DO-R01 and UY-R01 have a
    route with a date in its address; PA-R01, AR-R01, SV-R01 and PR-R01 have paginated listings or feeds only, and the route of GT-R01 labelled
@@ -101,13 +109,13 @@ research's own reason, next step and limitations kept verbatim (German) with the
 3. **October/November gap without a dated route:** of the eight countries with the lowest October plus November share (MX 18.9 %, AR 19.7 %, PY 26.0 %, UY 27.7 %, CL 31.9 %, VE 35.5 %, CO 35.7 %, BO 35.8 % — measured, stock of 2026-12-14), **MX, AR, PY, CL, VE and CO have no route with a date in its address in the research evidence**; for them October and November are reachable only through listings or feeds, or need a research increment. Costa Rica has no stock and therefore no share.
 4. **Concentration limits what route work can do:** more routes of Montevideo Portal (98 % of Uruguay), Confidencial (78.8 % of Nicaragua), 14ymedio (54.7 % of Cuba) and El Universal (100 % of Mexico; October share 1.3 %) improve months at best, never outlet balance. They are marked `ADD_ROUTES_CONCENTRATION_LIMITED` and ordered last in their panel.
 5. **Publisher independence is mostly open:** nine groups documented by the research (La Nación/Grupo Nación; Diario Extra/Grupo Extra; Correo del Sur and El Potosí/Editora del Sur; Primera Hora and El Nuevo Día/GFR Media; La Prensa and El Heraldo HN/OPSA; …) are counted once; for 54 records independence is open per the research's own wording and for 8 of the 32 new sources the research says nothing. Five open relations are listed (`relations_open`), among them Diario Cambio vs El Telégrafo (UY) and the La Jornada Maya brand, whose parent's origin is under an October access hold (no inference).
-6. **56 records carry a special-profile tag** (weekly, university-supported, broadcast origin, state or party organ, exile or abroad-based publisher, investigative, regional, syndication risk, …). They are never counted as general daily news and are not in Panel A.
+6. **42 records carry a special-profile tag** (weekly, university-supported, broadcast origin, state or party organ, exile or abroad-based publisher, investigative, bilingual editions, syndication risk, …); the first version counted 56 because it also tagged regional titles (corrected, §15). Tags of a separate editorial stratum are never counted as general daily news; identity flags (domain change, publisher abroad) are noted but do not exclude. **Regional general dailies are ordinary candidates** (23 records carry `REGIONAL`, 4 `NATIONAL`, 75 `NOT_ESTABLISHED`): see §14.
 7. **Candidate rules:** 80 records need a candidate rule. None is written: `config/candidate_rules.json` forbids guessing a rule from an assumed URL structure; a rule is written from preserved listing bytes after Stage S2.
 8. **Three route hosts differ from their outlet's origin** (a CDN host for El Mundo ES, `grupoanimal.mx` for Animal Político, an `api.` host for ABC Color): they need the identity gate first.
 
 ## 7. The qualification program (proposal; nothing authorised)
 
-`config/source_discovery/portfolio/qualification_program_2026-12-17.1.json`. **Stage ladder:** S0 offline desk (identity, imprint, group, hold cross-check, registration or channel proposal, URL-class exclusions, rule request) → S1 authorization and policy state → S2 live channel qualification → S3 live item sample → S4 offline evaluation with Session_E (qualified BODY words per request, reuse, months) → S5 operator decision. Only S2 and S3 touch the network. **Gates:** `G_REG`, `G_LIVE`, `G_BACKFILL`, `G_HOLD`, `G_SCI`, `G_RULE`, `G_IDENT`. **Stop rules:** any 401/403/429/CAPTCHA/bot challenge/paywall stops the path and is recorded as a hold; no alternative path; no retry only to use a budget.
+`config/source_discovery/portfolio/qualification_program_2026-12-17.2.json`. **Stage ladder:** S0 offline desk (identity, imprint, group, hold cross-check, registration or channel proposal, URL-class exclusions, rule request) → S1 authorization and policy state → S2 live channel qualification → S3 live item sample → S4 offline evaluation with Session_E (qualified BODY words per request, reuse, months) → S5 operator decision. Only S2 and S3 touch the network. **Gates:** `G_REG`, `G_LIVE`, `G_BACKFILL`, `G_HOLD`, `G_SCI`, `G_RULE`, `G_IDENT`. **Stop rules:** any 401/403/429/CAPTCHA/bot challenge/paywall stops the path and is recorded as a hold; no alternative path; no retry only to use a budget.
 
 **Request cap:** taken from a sourced precedent, `DOA-2026-11-14-2` (≤ 18 requests per outlet including robots and redirects, ≤ 8 article requests). It is proposed for reuse and is an **upper bound for drafting, not a forecast**; the operator sets the real cap.
 
@@ -120,7 +128,7 @@ research's own reason, next step and limitations kept verbatim (German) with the
 | Q3B breadth B | D | 11 | P1/P2 and special strata of the three |
 | Q4 dated archives | D | 3 | PE-R01, EC-R01, DO-R01 (plus UY-R01 from Panel A); needs `G_BACKFILL` |
 | Q5 breadth, other countries | D | 30 | ordered by country attainment |
-| Q6 registered, never researched | D | 4 | see finding 1 |
+| Q6 registered, absent from the IN5 plan, not researched | D | 4 | see finding 1 |
 | H hold respected | hold owner | 9 | no probe, no alternative path |
 | X deferred | operator | 3 | UY-R08 LARED21, CU-R08 elTOQUE, ES-R03 20minutos |
 
@@ -142,32 +150,73 @@ research's own reason, next step and limitations kept verbatim (German) with the
 ## 10. Files, tests, tree
 
 **Created:** `config/source_discovery/research/` (1 file, verbatim), `docs/corpus_supply/research/` (1 file verbatim, 1 generated), `config/source_discovery/portfolio/` (`inputs.json`, `reviews_2026-12-17.json`, generated inventory and program), `scripts/build_discovery_portfolio.py`, `tests/test_discovery_portfolio.py`, this report.
-**Changed:** `docs/STATUS.md` (one dated paragraph, branch only), `docs/architecture/INDEX.md` (one row), `docs/architecture/TERMINOLOGY_AND_NAMING.md` (§33, new vocabulary), `docs/corpus_supply/INDEX.md` (one note), `tests/suites/foundation_contract.txt` (one line).
+**Changed:** `docs/STATUS.md` (one dated paragraph), `docs/architecture/INDEX.md` (one row), `docs/architecture/TERMINOLOGY_AND_NAMING.md` (§33, new vocabulary), `docs/corpus_supply/INDEX.md` (one note), `tests/suites/foundation_contract.txt` (one line).
 **Moved, deleted, overwritten:** the two root files are copied, not moved; they are deleted from the root of the main checkout after the commit and a repeat byte comparison (see the closing states). Nothing else deleted or overwritten. No historical artefact, hold, registry entry, policy, plan or evidence file was edited.
-**Tests:** `python -m pytest tests/test_discovery_portfolio.py` → 10 passed (measured 2026-12-17). The wider suite result is in §11.
+**Tests:** `python -m pytest tests/test_discovery_portfolio.py` → 14 passed (measured 2026-12-17, after the corrections of §14). The wider suite result is in §11.
 **Tree classification:** every changed or untracked entry above is *committed* on the branch; nothing is left untracked or ignored.
 
 ## 11. Checks
 
-- `python -m pytest tests/test_discovery_portfolio.py tests/test_repository_contract.py`: 152 passed.
-- `python -m pytest --suite foundation_contract tests` (the suite that now includes the new test): **2611 passed, 18 skipped, 0 failed** in 842 s (measured 2026-12-17). The skips are existing ones (e.g. `pyarrow` not installed for three CSD tests; applied registration proposals). An earlier run with `-x` stopped at the build-time check R19 (see §4) and was repeated in full after the fix.
+- `python -m pytest tests/test_discovery_portfolio.py tests/test_repository_contract.py`: 156 passed (closing session).
+- `python -m pytest --suite foundation_contract tests` (the suite that now includes the new test): **2615 passed, 18 skipped, 0 failed** in 630 s (measured 2026-12-17, closing session, after the corrections; the first run before them was 2611 passed). The skips are existing ones (e.g. `pyarrow` not installed for three CSD tests; applied registration proposals). An earlier run with `-x` stopped at the build-time check R19 (see §4) and was repeated in full after the fix.
 - `python scripts/build_discovery_portfolio.py --check`: outputs equal a rebuild.
 - No test wrote a tracked file; the full suite ran before the final report edits.
 
 ## 12. Closing states (five different facts)
 
-- **Report published on `main`: NO.** The operator brief limits commits and pushes to the work branch and forbids a merge into `main` during parallel work; `scripts/publish_run_report.py publish` would add a commit to `main`. AGENTS §16 asks for that publication; the explicit brief was followed and the publication is left for the operator's word (one command, `--status PASS`).
-- **Changes committed:** yes, branch `discovery/2026-12-17-source-portfolio`, commit `d7f41ce` (this final report text in the commit after it).
-- **Merged into `main`:** no.
-- **Pushed:** the branch to `origin`: yes. `main`: no, not touched.
-- **Worktree removed:** no, kept: the branch is not in `main` and the report is not on `main`, so `scripts/worktree_closure.py remove` would refuse.
+First delivery (brief 1) left the work on the branch; the second operator brief of the same day (closing session, §14) asked for the
+coordinated integration after a conflict check. The states below are the final ones.
+
+- **Report published on `main`: yes**, with `scripts/publish_run_report.py publish ... --status PASS` (documentation-only commit); the
+  published copy is updated with `--update` if the final state differs.
+- **Changes committed:** yes, on branch `discovery/2026-12-17-source-portfolio` (first delivery `d7f41ce`, `18950d1`; closing session in the commit after them; `git log` has the hashes).
+- **Merged into `main`:** yes, by a non-fast-forward merge of the branch after a conflict check: the only commit that `main` gained meanwhile (`a856172`, CSD preserve) touches `src/coprepan/csd/`, `scripts/csd_press.py`, `tests/test_csd_preserve.py` and one CSD document, none of which this branch changes; no parallel session was working in the main checkout.
+- **Pushed:** `main` and the branch to `origin`: yes (the pushed `main` contains exactly the local commits that were reviewed: the CSD commit a856172 already on `origin/main`, this merge and the report publication).
+- **Worktree removed:** with `scripts/worktree_closure.py remove` as the last act; the result is in the operator report.
 - **Root copies:** the two research files were removed from the root of the main checkout only after the committed blobs were proven byte-identical to them (`git hash-object` and `cmp`, both files); `git status` of the main checkout is clean again.
 
 ## 13. Recommended next run (exactly one)
 
 **Offline S0 desk review of Panel A and Panel B (22 outlets) by Session_D**: identity, imprint and publisher group from the publishers' own pages as far as passive sources allow, registration proposals for the 14 unregistered entries drafted in the existing proposal format (unknown attributes left unknown), the four Q6 outlets reviewed, hold cross-check, and a draft authorization for the first capped live qualification. No network, no registration applied; the live step follows only on the operator's authorization.
 
-## 14. Operator report
+## 14. Closing session: corrections and handover for the next day
+
+Same day, same branch, same limits (no research, no S0 round, no registration change, no request, no hold lifted, no acquisition planning).
+
+**Corrections made, each tested (`tests/test_discovery_portfolio.py`, 14 tests):**
+1. **Incremental extension is real now.** The builder separated frozen from dynamic checks (§4). A second research file is appended to
+   `inputs.json` with its sha256; it is checked against its own declared summary, not against typed-in numbers; a record it re-issues
+   unchanged keeps its `entry_hash` (provenance is not content); a changed record is the only one reviewed again; a record the review layer
+   does not assign yet waits in tranche `U_NEW_RESEARCH_UNASSIGNED` (no live candidate, no cap, `review_state NEEDS_TRANCHE_REVIEW`);
+   outputs are versioned by `output_version` (now `2026-12-17.2`; `.1` kept as history; `--delta <old inventory>` lists what changed).
+   Test: a synthetic second file with one updated record (extra route) and one new record is processed; exactly the new record, its route and
+   the extra route are added and exactly the updated record changed; a file that misstates its own summary is caught; a legitimately changed
+   registry (one registration state, one added outlet) gives `DRIFT` and a drift list, not an error; a wrong claim against unchanged evidence is a `MISMATCH`.
+   Not covered: a later file whose schema differs from the first; a route address shared by two records is keyed with the record id (not exercised).
+2. **Unsupported statement corrected.** "37 registered outlets were never in a plan" is replaced by what is evidenced: absent from the IN5 plan
+   (earlier plans were not examined). Changed in the builder (tranche Q6 title), the generated files, the report and the terminology table.
+3. **Regional general dailies are wanted and admissible.** `REGIONAL_PRESS` and `BILINGUAL_REGIONAL` are removed from the special-profile
+   vocabulary and from all records (14 records were tagged regional only). Regional orientation is a structured attribute on every record
+   (`profile_proposal.regional_orientation`: `scope` `REGIONAL`/`NATIONAL`/`NOT_ESTABLISHED`, `geographic_base`, `basis`,
+   `proposed_registry_attributes` {scope, region}, `separate_stratum: false`) and on every program entry (`regional_scope`), so statistics can
+   filter or stratify by it. 23 records `REGIONAL`, 4 `NATIONAL` (profile text says supra-regional or nationwide), 75 `NOT_ESTABLISHED` (never read as national).
+   Values come from the profile text of the record and are proposals for the registry attributes `scope` and `region`, to be confirmed at S0; all 126
+   registry outlets still have `scope` and `region` unknown. Consistency checked: portfolio, profile proposals, balance (a regional record is never
+   `supplementary` and loses no priority; decisions, tranches, sequence and balance values of all 102 records are identical between `.1` and `.2`),
+   Panel A rule (regional dailies included; it said "special profiles excluded", which contradicted UY-R01/UY-R03 being in it), program table
+   (`scope` column), STATUS.md and the terminology table. Other particularities stay flagged (weekly, broadcast origin, party or state organ,
+   movement, non-profit, community, syndication risk, bilingual editions, …); `BILINGUAL_EDITIONS` (CR-R09, ES-R01, MX-R05) is a language-identification flag only.
+
+**Handover (short).**
+- State: the offline portfolio is complete and reproducible; nothing is live. Inventory and program `2026-12-17.2` in `config/source_discovery/portfolio/`.
+- To continue without repeating research: append the new research file to `inputs.json`, raise `output_version`, run
+  `python scripts/build_discovery_portfolio.py --write`, then `--delta <previous inventory>`; assign new records to tranches in a new review layer.
+- Next run (one): offline S0 desk review of Panels A and B (22 outlets) and the four Q6 outlets by Session_D, including filling the regional
+  attributes; then, only on the operator's authorization, the first capped live qualification.
+- Open for the operator: first-live authorization and its cap; handling of the quarter end for October/November; whether special strata
+  (broadcast, party, exile, movement) enter the corpus; a research increment for MX, AR, PY, CL, VE, CO (no dated route evidenced).
+
+## 15. Operator report
 
 1. **Result:** the research is transferred byte-identical and pinned; all 145 known hypotheses, 102 research records and 203 routes are reconciled with the repository (26 build-time checks and one git check, no mismatch) and carried once, each with a finding class, state, decision, next step and approvals; a qualification program in nine tranches with stage ladder, gates and stop rules is ready.
 2. **Status:** PASS for the offline scope. It does not claim that any route works, any new source qualifies, any yield, or any authorization.

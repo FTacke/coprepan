@@ -5,7 +5,7 @@ Joins the research inventory of 2026-12-17 (passive research, RESEARCH_ONLY) wit
 evidence (registry, dispositions, October readiness, IN5 plan, scientific stock, holds) and writes
 
 * ``config/source_discovery/portfolio/portfolio_inventory_<version>.json``  -- the deduplicated, prioritised
-  candidate inventory: the 145 known hypotheses (ledger), the research records and their routes, each with
+  candidate inventory: the known hypotheses (ledger), the research records and their routes, each with
   a finding class, a qualification state, a decision, the next step and the approvals it needs;
 * ``config/source_discovery/portfolio/qualification_program_<version>.json`` -- the ordered live-qualification
   program (tranches, stage ladder, gates, request caps taken from a precedent);
@@ -42,6 +42,8 @@ SCHEMA_INVENTORY = "coprepan-discovery-portfolio/v1"
 SCHEMA_PROGRAM = "coprepan-discovery-qualification-program/v1"
 RULES_VERSION = "discovery-portfolio-rules/1"
 BALANCE_RULE = "balance-ordinal/1"
+UNASSIGNED_TRANCHE = "U_NEW_RESEARCH_UNASSIGNED"
+REGIONAL_SCOPES = ("REGIONAL", "NATIONAL", "NOT_ESTABLISHED")
 
 # --- closed vocabularies --------------------------------------------------------------------------------
 FINDING_CLASSES = ("NEW_SOURCE", "REDISCOVERY", "CHANNEL_ADDITION", "SCIENTIFIC_PROBLEM", "ACCESS_HOLD")
@@ -150,7 +152,8 @@ def canon(obj: Any) -> str:
 
 
 def entry_hash(obj: Any) -> str:
-    body = {k: v for k, v in obj.items() if k != "entry_hash"}
+    # provenance (which files carried the record) is not content: a record re-issued unchanged keeps its hash and its review
+    body = {k: v for k, v in obj.items() if k not in ("entry_hash", "research_revisions")}
     return hashlib.sha256(canon(body).encode("utf-8")).hexdigest()[:16]
 
 
@@ -165,6 +168,7 @@ def load_research(inputs: dict) -> dict:
     countries: dict[str, dict] = {}
     revisions: dict[str, list[str]] = defaultdict(list)
     meta: list[dict] = []
+    by_file: dict[str, dict] = {}
     for spec in inputs["research_files"]:
         rel = spec["file"]
         digest = sha256_file(rel)
@@ -174,19 +178,23 @@ def load_research(inputs: dict) -> dict:
         meta.append({"file": rel, "sha256": digest, "date": doc.get("date"), "status": doc.get("status"),
                      "baseline_commit": doc["baseline"]["commit"], "stock_snapshot_id": doc["baseline"]["stock_snapshot_id"],
                      "wave": doc["baseline"]["wave"], "research_summary_declared": doc["research_summary"]})
+        f_hyp: dict[str, dict] = {}
+        f_rec: dict[str, dict] = {}
         for c in doc["countries"]:
             cid = c["country_id"]
             countries[cid] = {k: v for k, v in c.items() if k not in ("baseline_outlets", "research_candidates")}
             for b in c["baseline_outlets"]:
                 hypotheses[b["outlet_id"]] = dict(b, country_id=cid)
+                f_hyp[b["outlet_id"]] = dict(b, country_id=cid)
             for r in c["research_candidates"]:
-                if r["research_id"] in records:
-                    revisions[r["research_id"]].append(rel)
+                # a later file supersedes an earlier one only for the record it carries (same research_id)
                 records[r["research_id"]] = r
+                f_rec[r["research_id"]] = r
                 revisions[r["research_id"]].append(rel)
-        review = doc.get("recommended_review_batches", [])
-        meta[-1]["recommended_review_batches"] = review
-    return {"records": records, "hypotheses": hypotheses, "countries": countries, "meta": meta,
+        by_file[rel] = {"hypotheses": f_hyp, "records": f_rec, "declared": doc["research_summary"],
+                        "baseline": doc["baseline"], "n_countries": len(doc["countries"])}
+        meta[-1]["recommended_review_batches"] = doc.get("recommended_review_batches", [])
+    return {"records": records, "hypotheses": hypotheses, "countries": countries, "meta": meta, "by_file": by_file,
             "revisions": dict(revisions), "baseline": read_json(inputs["research_files"][-1]["file"])["baseline"]}
 
 
@@ -200,105 +208,183 @@ def load_repo(inputs: dict) -> dict:
     holds = read_json(ev["scientific_holds"])["holds"]
     ready = read_json(ev["october_readiness"])
     return {"registry": outlets, "dispositions": disp, "plan": {o["outlet_id"]: o for o in plan["outlets"]},
-            "stock": stock, "holds": holds, "readiness": ready, "paths": ev}
+            "stock": stock, "holds": holds, "readiness": ready, "paths": ev,
+            "evidence_sha": {k: sha256_file(v) for k, v in ev.items()}}
 
 
 # --- reconciliation -------------------------------------------------------------------------------------
-def reconcile(res: dict, repo: dict) -> dict:
+def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
+    """Checks in four groups; only a MISMATCH fails the build.
+
+    * FILE_INTERNAL  -- each research file against its own declared summary (counts are measured, never typed in here);
+    * FROZEN_BASELINE -- claims about the repository at the time of a research file (expected numbers live in
+      inputs.json ``frozen_baselines``). If the pinned evidence file has legitimately changed since, a difference
+      is reported as DRIFT, not as an error;
+    * INVARIANT -- always true: nothing is authorized for requests;
+    * OBSERVED_NOW -- what the repository says today (no expectation); ATTENTION marks a finding to review.
+    """
     checks: list[dict] = []
+    sha_now = repo["evidence_sha"]
 
-    def add(cid: str, claim: str, expected: Any, observed: Any) -> None:
-        checks.append({"id": cid, "claim": claim, "expected": expected, "observed": observed,
-                       "result": "PASS" if expected == observed else "MISMATCH"})
+    def add(cid: str, group: str, claim: str, expected: Any, observed: Any, depends: tuple = (), pins: dict | None = None,
+            source: str | None = None) -> None:
+        if expected is None and group == "OBSERVED_NOW":
+            result = "OBSERVED"
+        elif expected == observed:
+            result = "PASS"
+        elif group == "FROZEN_BASELINE" and pins is not None and any(pins.get(k) != sha_now.get(k) for k in depends):
+            result = "DRIFT"
+        elif group == "OBSERVED_NOW":
+            result = "ATTENTION"
+        else:
+            result = "MISMATCH"
+        checks.append({"id": cid, "group": group, "claim": claim, "expected": expected, "observed": observed,
+                       "result": result, "source": source})
 
-    hyp, rec = res["hypotheses"], res["records"]
-    base = res["baseline"]
     reg = repo["registry"]
-    add("R01", "research file lists 145 distinct known hypotheses", 145, len(hyp))
-    add("R02", "registry holds 126 outlets", 126, len(reg))
-    add("R03", "114 registry outlets are registered", 114,
-        sum(1 for o in reg.values() if o.get("registration_status") == "registered"))
-    add("R04", "the dispositions file has one entry per known hypothesis", sorted(hyp), sorted(repo["dispositions"]))
-    bad_disp = sorted(i for i, h in hyp.items() if repo["dispositions"].get(i, {}).get("disposition") != h["disposition"])
-    add("R05", "baseline disposition of each hypothesis equals the dispositions file", [], bad_disp)
-    in_reg = {i for i in hyp if i in reg}
-    bad_reg = sorted(i for i, h in hyp.items()
-                     if (h["registration"] == "not_in_registry") != (i not in reg)
-                     or (i in reg and h["registration"] != reg[i].get("registration_status")))
-    add("R06", "baseline registration state equals the registry (126 in, 19 not in)", [], bad_reg)
-    add("R07", "19 hypotheses are not in the registry", 19, len(hyp) - len(in_reg))
-    add("R08", "IN5 plan lists 77 outlets", 77, len(repo["plan"]))
-    bad_plan = sorted(i for i, h in hyp.items() if bool(h["in_wave_plan"]) != (i in repo["plan"]))
-    add("R09", "in_wave_plan equals membership in the IN5 plan", [], bad_plan)
-    add("R10", "37 registered outlets are not in the IN5 plan", 37,
-        sum(1 for i, h in hyp.items() if h["registration"] == "registered" and i not in repo["plan"]))
-    st = repo["stock"]
-    add("R11", "stock: counted BODY words", base["observed_totals"]["stock_body_words"], st["total_body_words"])
-    add("R12", "stock: documents", base["observed_totals"]["stock_documents"], st["total_documents"])
-    add("R13", "stock: outlets with words", base["observed_totals"]["stock_outlets_positive"], st["outlets_with_words"])
-    add("R14", "stock: months", base["observed_totals"]["stock_months"], st["month_words_total"])
-    bad_stock = sorted(i for i, h in hyp.items()
-                       if (h["stock"] or {}).get("body_words", 0) != st["outlets"].get(i, {}).get("body_words", 0))
-    add("R15", "per-outlet counted BODY words equal the stock result", [], bad_stock)
-    hold_ids = sorted(h["outlet_id"] for h in repo["holds"])
-    seen_holds = sorted(i for i, h in hyp.items() if h["scientific_hold"])
-    add("R16", "scientific holds of the baseline equal config/monitoring/source_holds.json", hold_ids, seen_holds)
-    held_hosts = ({host_of(u) for u in repo["readiness"]["held_origins"]}
-                  | {host_of(u) for u in repo["readiness"]["held_urls"]})
-    held_ids = set(repo["readiness"]["holds"])
-    bad_held = sorted(i for i, h in hyp.items()
-                      if bool(h["oct_held"]) != (i in held_ids)
-                      or (h["oct_held"] and not ({host_of(o) for o in h["origins"]} & held_hosts)))
-    add("R17", "October access-hold flags equal the hold list of the readiness file, and each held outlet's origin host is a held origin or carries a held URL", [], bad_held)
-    add("R18", "17 outlets carry an October access hold", 17, sum(1 for h in hyp.values() if h["oct_held"]))
-    # R19 (the research's git blob ids of nine files at main b9eb43d) is not a build-time check: those files may change legitimately
-    # later and the derived outputs must not depend on them. It was verified once, with git, and is recorded in the run report.
-    bad_known = []
-    for r in rec.values():
-        ref = r.get("baseline_ref")
-        ks = r.get("known_status")
-        if ref is None:
-            if ks is not None:
+    # --- FILE_INTERNAL: every research file against its own declared summary
+    for n, (rel, f) in enumerate(res["by_file"].items(), 1):
+        d, rec, hyp = f["declared"], f["records"], f["hypotheses"]
+        routes_f = [t for r in rec.values() for t in r["route_candidates"]]
+        counted = {
+            "research_records": len(rec),
+            "new_outlet_hypotheses": sum(1 for r in rec.values() if r["disposition"] == "new_outlet"),
+            "distinct_countries": f["n_countries"],
+            "by_disposition": dict(Counter(r["disposition"] for r in rec.values())),
+            "by_priority": dict(Counter(r["priority"] for r in rec.values())),
+            "route_objects_by_confidence": dict(Counter(t["confidence"] for t in routes_f)),
+            "distinct_exact_route_urls": len({t["url"] for t in routes_f}),
+            "candidates_with_route_objects": sum(1 for r in rec.values() if r["route_candidates"]),
+            "previously_known_hypotheses_in_research_records": sum(1 for r in rec.values() if r.get("baseline_ref")),
+        }
+        for k, v in counted.items():
+            if k in d:
+                add(f"I{n}:{k}", "FILE_INTERNAL", f"{rel}: declared '{k}' equals the records it carries", d[k], v, source=rel)
+        bad_known = []
+        for r in rec.values():
+            ref, ks = r.get("baseline_ref"), r.get("known_status")
+            if ref is None:
+                if ks is not None:
+                    bad_known.append(r["research_id"])
+                continue
+            h = hyp.get(ref)
+            if h is None or ks is None or ks["registration"] != h["registration"] or ks["disposition"] != h["disposition"]:
                 bad_known.append(r["research_id"])
+        add(f"I{n}:known_status", "FILE_INTERNAL", f"{rel}: known_status of each record equals its baseline hypothesis in the same file",
+            [], sorted(bad_known), source=rel)
+        names = {re.sub(r"\W+", "", h["name"].lower()): i for i, h in hyp.items()}
+        dup_names = sorted(f"{r['research_id']}:{r['name']}" for r in rec.values()
+                           if r.get("existing_outlet_id") is None and re.sub(r"\W+", "", r["name"].lower()) in names
+                           and names[re.sub(r"\W+", "", r["name"].lower())].split("_")[0] == r["country_id"])
+        add(f"I{n}:new_names", "FILE_INTERNAL", f"{rel}: no 'new' source has the name of a known hypothesis of its own country",
+            [], dup_names, source=rel)
+
+    # --- FROZEN_BASELINE: claims about the repository at the time of a research file
+    for spec in inputs.get("frozen_baselines", []):
+        rel = spec["research_file"]
+        f = res["by_file"].get(rel)
+        if f is None:
             continue
-        h = hyp.get(ref)
-        if h is None or ks is None or ks["registration"] != h["registration"] or ks["disposition"] != h["disposition"]:
-            bad_known.append(r["research_id"])
-    add("R20", "known_status of each research record equals its baseline hypothesis", [], sorted(bad_known))
-    add("R21", "102 research records, 30 'new_outlet', 70 with a baseline hypothesis", [102, 30, 70],
-        [len(rec), sum(1 for r in rec.values() if r["disposition"] == "new_outlet"),
-         sum(1 for r in rec.values() if r.get("baseline_ref"))])
-    routes = [(r["research_id"], t) for r in rec.values() for t in r["route_candidates"]]
-    add("R22", "203 route objects with 203 distinct urls", [203, 203], [len(routes), len({t["url"] for _, t in routes})])
-    reg_urls = defaultdict(set)
-    for o in reg.values():
-        for ch in o.get("channels", []):
-            for u in ch.get("url_history", []):
-                reg_urls[u["url"]].add(o["outlet_id"])
-    bad_match = sorted(f"{rid}:{t['url']}" for rid, t in routes
-                       if bool(t.get("registry_url_match")) != (t["url"] in reg_urls))
-    add("R23", "registry_url_match of each route equals presence of the url in a registry channel", [], bad_match)
-    new_hosts = {}
-    for r in rec.values():
-        if r.get("existing_outlet_id") is None:
-            new_hosts[r["research_id"]] = host_of(r["origin"])
-    known_hosts = defaultdict(set)
-    for i, h in hyp.items():
-        for o in h["origins"]:
-            known_hosts[host_of(o)].add(i)
+        pins, exp = spec["evidence_pins"], spec["expected"]
+        hyp, rec, base = f["hypotheses"], f["records"], f["baseline"]
+
+        def fadd(cid, claim, expected, observed, depends=()):
+            add(cid, "FROZEN_BASELINE", claim, expected, observed, tuple(depends), pins, source=rel)
+
+        fadd("R01", "known hypotheses of the file", exp["hypotheses"], len(hyp))
+        fadd("R02", "registry outlets at the baseline", exp["registry_outlets"], len(reg), ["registry"])
+        fadd("R03", "registered registry outlets at the baseline", exp["registered_outlets"],
+             sum(1 for o in reg.values() if o.get("registration_status") == "registered"), ["registry"])
+        fadd("R04", "the dispositions file has one entry per known hypothesis", sorted(hyp), sorted(repo["dispositions"]), ["dispositions"])
+        bad_disp = sorted(i for i, h in hyp.items() if repo["dispositions"].get(i, {}).get("disposition") != h["disposition"])
+        fadd("R05", "baseline disposition of each hypothesis equals the dispositions file", [], bad_disp, ["dispositions"])
+        in_reg = {i for i in hyp if i in reg}
+        bad_reg = sorted(i for i, h in hyp.items()
+                         if (h["registration"] == "not_in_registry") != (i not in reg)
+                         or (i in reg and h["registration"] != reg[i].get("registration_status")))
+        fadd("R06", "baseline registration state equals the registry", [], bad_reg, ["registry"])
+        fadd("R07", "hypotheses not in the registry", exp["hypotheses_not_in_registry"], len(hyp) - len(in_reg), ["registry"])
+        fadd("R08", "outlets in the IN5 plan", exp["wave_plan_outlets"], len(repo["plan"]), ["wave_plan"])
+        bad_plan = sorted(i for i, h in hyp.items() if bool(h["in_wave_plan"]) != (i in repo["plan"]))
+        fadd("R09", "in_wave_plan equals membership in the IN5 plan", [], bad_plan, ["wave_plan"])
+        fadd("R10", "registered hypotheses absent from the IN5 plan (absence in that plan only; earlier plans are not examined)",
+             exp["registered_not_in_wave_plan"],
+             sum(1 for i, h in hyp.items() if h["registration"] == "registered" and i not in repo["plan"]), ["wave_plan", "registry"])
+        st = repo["stock"]
+        fadd("R11", "stock: counted BODY words", base["observed_totals"]["stock_body_words"], st["total_body_words"], ["stock"])
+        fadd("R12", "stock: documents", base["observed_totals"]["stock_documents"], st["total_documents"], ["stock"])
+        fadd("R13", "stock: outlets with words", base["observed_totals"]["stock_outlets_positive"], st["outlets_with_words"], ["stock"])
+        fadd("R14", "stock: months", base["observed_totals"]["stock_months"], st["month_words_total"], ["stock"])
+        bad_stock = sorted(i for i, h in hyp.items()
+                           if (h["stock"] or {}).get("body_words", 0) != st["outlets"].get(i, {}).get("body_words", 0))
+        fadd("R15", "per-outlet counted BODY words equal the stock result", [], bad_stock, ["stock"])
+        hold_ids = sorted(h["outlet_id"] for h in repo["holds"])
+        seen_holds = sorted(i for i, h in hyp.items() if h["scientific_hold"])
+        fadd("R16", "scientific holds of the baseline equal config/monitoring/source_holds.json", hold_ids, seen_holds, ["scientific_holds"])
+        held_hosts = ({host_of(u) for u in repo["readiness"]["held_origins"]}
+                      | {host_of(u) for u in repo["readiness"]["held_urls"]})
+        held_ids = set(repo["readiness"]["holds"])
+        bad_held = sorted(i for i, h in hyp.items()
+                          if bool(h["oct_held"]) != (i in held_ids)
+                          or (h["oct_held"] and not ({host_of(o) for o in h["origins"]} & held_hosts)))
+        fadd("R17", "October access-hold flags equal the hold list of the readiness file, and each held outlet's origin host is a held origin or carries a held URL",
+             [], bad_held, ["october_readiness"])
+        fadd("R18", "outlets with an October access hold", exp["october_held_outlets"], sum(1 for h in hyp.values() if h["oct_held"]), ["october_readiness"])
+        reg_urls = defaultdict(set)
+        for o in reg.values():
+            for ch in o.get("channels", []):
+                for u in ch.get("url_history", []):
+                    reg_urls[u["url"]].add(o["outlet_id"])
+        bad_match = sorted(f"{rid}:{t['url']}" for rid, r in rec.items() for t in r["route_candidates"]
+                           if bool(t.get("registry_url_match")) != (t["url"] in reg_urls))
+        fadd("R23", "registry_url_match of each route equals presence of the url in a registry channel", [], bad_match, ["registry"])
+        known_hosts = defaultdict(set)
+        for i, h in hyp.items():
+            for o in h["origins"]:
+                known_hosts[host_of(o)].add(i)
+        for i, o in reg.items():
+            for origin in o.get("origins", []) or []:
+                known_hosts[host_of(origin)].add(i)
+        collisions = sorted(f"{rid}:{host_of(r['origin'])}" for rid, r in rec.items()
+                            if r.get("existing_outlet_id") is None and host_of(r["origin"]) in known_hosts)
+        fadd("R24", "no 'new' source shares an origin host with a known hypothesis or registry outlet", [], collisions, ["registry"])
+
+    # --- INVARIANT: nothing is authorized, in any file, merged state
+    add("V01", "INVARIANT", "no research record is authorized for requests", 0,
+        sum(1 for r in res["records"].values() if r["request_authorized"]))
+    add("V02", "INVARIANT", "no route is authorized for requests", 0,
+        sum(1 for r in res["records"].values() for t in r["route_candidates"] if t["request_authorized"]))
+
+    # --- OBSERVED_NOW: the repository today, no expectation
+    st = repo["stock"]
+    add("D01", "OBSERVED_NOW", "registry outlets now", None, len(reg))
+    add("D02", "OBSERVED_NOW", "registered registry outlets now", None,
+        sum(1 for o in reg.values() if o.get("registration_status") == "registered"))
+    add("D03", "OBSERVED_NOW", "outlets in the IN5 plan now", None, len(repo["plan"]))
+    add("D04", "OBSERVED_NOW", "stock now: counted BODY words / documents / outlets with words", None,
+        [st["total_body_words"], st["total_documents"], st["outlets_with_words"]])
+    add("D05", "OBSERVED_NOW", "scientific holds now", None, len(repo["holds"]))
+    hyp_all = res["hypotheses"]
+    new_hosts = {r["research_id"]: host_of(r["origin"]) for r in res["records"].values() if r.get("existing_outlet_id") is None}
+    reg_hosts = defaultdict(set)
     for i, o in reg.items():
         for origin in o.get("origins", []) or []:
-            known_hosts[host_of(origin)].add(i)
-    collisions = sorted(f"{rid}:{h}" for rid, h in new_hosts.items() if h in known_hosts)
-    add("R24", "no 'new' source shares an origin host with a known hypothesis or registry outlet", [], collisions)
-    names = {re.sub(r"\W+", "", h["name"].lower()): i for i, h in hyp.items()}
-    dup_names = sorted(f"{r['research_id']}:{r['name']}" for r in rec.values()
-                       if r.get("existing_outlet_id") is None and re.sub(r"\W+", "", r["name"].lower()) in names
-                       and names[re.sub(r"\W+", "", r["name"].lower())].split("_")[0] == r["country_id"])
-    add("R25", "no 'new' source has the name of a known hypothesis of its own country", [], dup_names)
-    add("R26", "no research record is authorized for requests", 0, sum(1 for r in rec.values() if r["request_authorized"]))
-    add("R27", "no route is authorized for requests", 0, sum(1 for _, t in routes if t["request_authorized"]))
-    return {"checks": checks, "mismatches": [c["id"] for c in checks if c["result"] != "PASS"]}
+            reg_hosts[host_of(origin)].add(i)
+    add("D06", "OBSERVED_NOW", "a research record without an outlet id now shares its origin host with a registry outlet (reclassify it)", [],
+        sorted(f"{rid}:{h}" for rid, h in new_hosts.items() if h in reg_hosts))
+    # drift since the research baseline (information: legitimate changes after the research file)
+    drift = {
+        "registration_changed": sorted(i for i, h in hyp_all.items()
+                                       if (reg[i].get("registration_status") if i in reg else "not_in_registry") != h["registration"]),
+        "plan_membership_changed": sorted(i for i, h in hyp_all.items() if bool(h["in_wave_plan"]) != (i in repo["plan"])),
+        "scientific_hold_changed": sorted(set(i for i, h in hyp_all.items() if h["scientific_hold"])
+                                          ^ {h["outlet_id"] for h in repo["holds"]}),
+        "registry_outlets_unknown_to_the_research": sorted(set(reg) - set(hyp_all)),
+    }
+    return {"checks": checks, "mismatches": [c["id"] for c in checks if c["result"] == "MISMATCH"],
+            "drift": [c["id"] for c in checks if c["result"] == "DRIFT"],
+            "attention": [c["id"] for c in checks if c["result"] == "ATTENTION"],
+            "drift_since_baseline": drift}
 
 
 # --- classification -------------------------------------------------------------------------------------
@@ -353,10 +439,13 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             if rid in tranche_of:
                 raise SystemExit(f"{rid} appears in two tranches: {tranche_of[rid]} and {tr['id']}")
             tranche_of[rid] = tr["id"]
-    missing = sorted(set(rec) - set(tranche_of))
     unknown = sorted(set(tranche_of) - set(rec))
-    if missing or unknown:
-        raise SystemExit(f"tranche assignment incomplete: missing {missing}, unknown {unknown}")
+    if unknown:
+        raise SystemExit(f"the review layer assigns research ids the research files do not carry: {unknown}")
+    # a record of a later research file that the review layer does not assign yet is carried, unreviewed, in a visible tranche
+    unassigned = sorted(set(rec) - set(tranche_of))
+    for rid in unassigned:
+        tranche_of[rid] = UNASSIGNED_TRANCHE
     also = review.get("also_in_tranches", {})
 
     # group lookup by research id and outlet id
@@ -445,6 +534,9 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             use, needs = classify_route(t, decision)
             rk = "route:" + hashlib.sha1(t["url"].encode("utf-8")).hexdigest()[:12]
             if rk in route_keys_seen:
+                # the same address under a second research record: the key then carries the record id
+                rk = "route:" + hashlib.sha1((rid + "|" + t["url"]).encode("utf-8")).hexdigest()[:12]
+            if rk in route_keys_seen:
                 raise SystemExit(f"duplicate route key {rk} for {t['url']}")
             route_keys_seen.add(rk)
             h = host_of(t["url"])
@@ -502,7 +594,15 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
         sp = tags.get(rid, [])
         supplement = bool(set(sp) & {"WEEKLY", "INVESTIGATIVE_OR_LONGFORM", "BROADCAST_ORIGIN", "STATE_OR_PARTY_ORGAN",
                                      "NEWS_MAGAZINE", "OFFICIAL_COMMUNICATION_PORTAL", "COMMUNITY_OR_COLLECTIVE",
-                                     "NONPROFIT", "MOVEMENT_ALIGNED", "INSTITUTION_LINKED_OPEN", "BILINGUAL_REGIONAL"})
+                                     "NONPROFIT", "MOVEMENT_ALIGNED", "INSTITUTION_LINKED_OPEN"})
+        # regional orientation is a filterable attribute, never a supplementary stratum and never a reason for a lower balance value
+        ro = review.get("regional_orientation", {}).get(rid)
+        regional = {"scope": ro["scope"] if ro else "NOT_ESTABLISHED",
+                    "geographic_base": ro["geographic_base"] if ro else None,
+                    "basis": ro["basis"] if ro else "the research text does not say",
+                    "proposed_registry_attributes": {"scope": {"REGIONAL": "regional", "NATIONAL": "national"}.get(ro["scope"]) if ro else None,
+                                                     "region": ro["geographic_base"] if ro else None},
+                    "separate_stratum": False, "status": "PROPOSAL_FROM_RESEARCH_TEXT_TO_CONFIRM_AT_S0"}
         adds_outlet = state in ("PROPOSED_IDENTITY_OR_CHANNEL_OPEN", "HYPOTHESIS_NOT_IN_REGISTRY", "NEW_UNREGISTERED",
                                 "REGISTERED_NOT_YET_YIELDING")
         comp = {"country_class": r["country_research_intensity"], "adds_outlet_to_country_stock": adds_outlet,
@@ -556,9 +656,11 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "stock_body_words": words if r.get("existing_outlet_id") else None,
             "profile_proposal": {
                 "profile_text_de": r["profile"], "special_profile": sp, "publisher_group": grp,
+                "regional_orientation": regional,
                 "independence_status": indep, "group_peers_with_stock": peers_with_stock,
                 "ownership_note_de": own, "scope_check_de": r["editorial_scope_note"],
-                "registry_attributes_to_leave_unknown": ["access_model", "city", "medium", "outlet_group", "outlet_type", "region", "scope", "timezone"]
+                "registry_attributes_to_leave_unknown": [a for a in ("access_model", "city", "medium", "outlet_group", "outlet_type", "region", "scope", "timezone")
+                                                         if not (ro and a in ("region", "scope") and regional["proposed_registry_attributes"][a])]
                 if not r.get("existing_outlet_id") or reg_state == "proposed" else [],
                 "status": "PROPOSAL_FROM_RESEARCH_NOT_A_REGISTRY_RECORD",
             },
@@ -567,7 +669,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
                         "note": "ordinal reading of the components, not a measurement and not a forecast"},
             "candidate_rule_needed": bool(needs_rule and decision not in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES")),
             "route_keys": route_keys,
-            "review_state": "REVIEWED_RULES_PLUS_MANUAL_NOTE" if manual else "REVIEWED_RULE_DERIVED",
+            "review_state": ("NEEDS_TRANCHE_REVIEW" if tranche == UNASSIGNED_TRANCHE
+                             else "REVIEWED_RULES_PLUS_MANUAL_NOTE" if manual else "REVIEWED_RULE_DERIVED"),
             "manual_note": manual,
             "research_reason_de": r["reason"], "research_next_step_de": r["qualification_next"],
             "research_limitations_de": r["limitations"], "research_oct_nov_de": r["oct_nov_evidence"],
@@ -707,7 +810,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
                    "repository_evidence": {k: {"file": v, "sha256": sha256_file(v)} for k, v in repo["paths"].items()}},
         "vocabularies": {"finding_class": FINDING_CLASSES, "qualification_state": STATES, "decision": DECISIONS,
                          "ledger_status": LEDGER_STATUSES, "approvals": APPROVALS,
-                         "special_profile": review["special_profile_vocabulary"]},
+                         "special_profile": review["special_profile_vocabulary"],
+                         "regional_orientation": {"values": list(REGIONAL_SCOPES), "rule": review["regional_orientation_note"]}},
         "incremental_use": "A later research file is appended to inputs.json; entries are joined by entry_key. "
                            "An entry whose entry_hash is unchanged needs no new review; --delta lists added, changed and removed entries.",
     }
@@ -738,6 +842,7 @@ def build_program(inv: dict, review: dict) -> dict:
                 "decision": x["decision"], "finding_class": x["finding_class"], "state": x["qualification_state"],
                 "balance_value": x["balance"]["value"], "approvals_needed": x["approvals_needed"],
                 "special_profile": x["profile_proposal"]["special_profile"],
+                "regional_scope": x["profile_proposal"]["regional_orientation"]["scope"],
                 "independence_status": x["profile_proposal"]["independence_status"],
                 "live_candidate": live, "route_count": len(x["route_keys"]),
                 "request_cap_proposed": cap if live else 0,
@@ -760,10 +865,28 @@ def build_program(inv: dict, review: dict) -> dict:
                            "approvals_needed": ["G_IDENT", "G_LIVE"] + (["G_RULE"] if e["october_not_ready_reason"] == "LISTING_NEEDS_RULE" else []),
                            "live_candidate": True, "request_cap_proposed": cap})
     tranches.append({"tranche": "Q6_REGISTERED_NOT_RESEARCHED", "order": 9, "owner": "Session_D",
-                     "title": "Registered outlets that were never in a wave plan and are not in the research records",
+                     "title": "Registered outlets absent from the IN5 plan (earlier plans were not examined) and not in the research records",
                      "rule": "already registered, no access hold, no scientific hold: the cheapest additions to the outlet base; ordered by country attainment; they need an offline desk review (their research gap) before any live step",
                      "entries": q6_entries, "entry_count": len(q6_entries), "live_candidates": len(q6_entries),
                      "request_cap_total_proposed": cap * len(q6_entries)})
+    unassigned_ids = inv["by_tranche"].get(UNASSIGNED_TRANCHE, [])
+    if unassigned_ids:
+        entries = []
+        for n, rid in enumerate(unassigned_ids, 1):
+            x = recs[rid]
+            seq += 1
+            entries.append({"program_seq": seq, "sequence_in_tranche": n, "entry_key": x["entry_key"], "research_id": rid,
+                            "country_id": x["country_id"], "name": x["name"], "decision": x["decision"],
+                            "finding_class": x["finding_class"], "state": x["qualification_state"],
+                            "balance_value": x["balance"]["value"], "approvals_needed": x["approvals_needed"],
+                            "special_profile": x["profile_proposal"]["special_profile"],
+                "regional_scope": x["profile_proposal"]["regional_orientation"]["scope"],
+                            "independence_status": x["profile_proposal"]["independence_status"],
+                            "live_candidate": False, "route_count": len(x["route_keys"]), "request_cap_proposed": 0})
+        tranches.append({"tranche": UNASSIGNED_TRANCHE, "order": 99, "owner": "Session_Discovery",
+                         "title": "Records of a later research file that the review layer has not assigned to a tranche",
+                         "rule": "derived by rule only; no live candidate and no cap until a reviewer assigns a tranche in a review layer",
+                         "entries": entries, "entry_count": len(entries), "live_candidates": 0, "request_cap_total_proposed": 0})
     live_first = [e for t in tranches if t["tranche"] in ("Q1_PANEL_A", "Q3_PANEL_B") for e in t["entries"]]
     return {
         "schema": SCHEMA_PROGRAM, "version": VERSION, "rules_version": RULES_VERSION,
@@ -818,10 +941,19 @@ def build_markdown(inv: dict, prog: dict, recon: dict) -> str:
     lines = [f"# Source discovery portfolio and qualification program {VERSION}", "",
              "**Generated** by `scripts/build_discovery_portfolio.py`; do not edit. Status: **RESEARCH_ONLY, NOT_REGISTERED, NOT_ACTIVATED, NOT_LIVE_VALIDATED**. "
              "A reading aid over `config/source_discovery/portfolio/`; the JSON files are the records. Nothing here is a registration, an authorization or a measurement of an outlet. "
-             "Source of the entries: the research file of 2026-12-17 (`docs/corpus_supply/research/`), whose routes are hypotheses taken from passive research.", "",
+             "Source of the entries: the research files pinned in `config/source_discovery/portfolio/inputs.json` (`docs/corpus_supply/research/`), whose routes are hypotheses taken from passive research. "
+             "`scope` is the regional orientation (regional, national, not_established): a filterable attribute, not a stratum and not a priority factor; `special profile` lists the other editorial particularities.", "",
              "## 1. Reconciliation with the repository", "",
-             f"{len(recon['checks'])} checks, mismatches: {recon['mismatches'] or 'none'}.", "",
-             md_table(["id", "claim", "result"], [[c["id"], c["claim"], c["result"]] for c in recon["checks"]]), "",
+             f"{len(recon['checks'])} checks in four groups. Mismatches: {recon['mismatches'] or 'none'}; drift (a pinned evidence file legitimately changed since the research baseline): "
+             f"{recon['drift'] or 'none'}; attention: {recon['attention'] or 'none'}. Only a mismatch fails the build. "
+             "FROZEN_BASELINE checks compare a research file's claims with the repository evidence pinned at its baseline; FILE_INTERNAL checks compare each research file with its own declared summary; "
+             "INVARIANT checks are always true; OBSERVED_NOW lines record what the repository says today.", "",
+             md_table(["id", "group", "claim", "expected", "observed", "result"],
+                      [[c["id"], c["group"], c["claim"], c["expected"] if c["expected"] is not None else "-",
+                        c["observed"] if len(json.dumps(c["observed"])) < 60 else f"({len(c['observed'])} items)" if isinstance(c["observed"], list) else "...",
+                        c["result"]] for c in recon["checks"]]), "",
+             "Changes since the research baseline (information, not errors): "
+             + "; ".join(f"{k} {len(v)}" for k, v in recon["drift_since_baseline"].items()) + ". The lists are in the inventory JSON.", "",
              "## 2. Counts", ""]
     fc = Counter(x["finding_class"] for x in recs)
     dc = Counter(x["decision"] for x in recs)
@@ -848,9 +980,10 @@ def build_markdown(inv: dict, prog: dict, recon: dict) -> str:
             lines += [md_table(["seq", "outlet", "country", "October reason", "approvals"],
                                [[e["sequence_in_tranche"], e["outlet_id"], e["country_id"], e["october_not_ready_reason"] or "-", ", ".join(e["approvals_needed"])] for e in t["entries"]]), ""]
         else:
-            lines += [md_table(["seq", "id", "name", "cc", "decision", "state", "balance", "profile tags", "approvals"],
+            lines += [md_table(["seq", "id", "name", "cc", "decision", "state", "balance", "scope", "special profile", "approvals"],
                                [[e["sequence_in_tranche"], e["research_id"], e["name"], e["country_id"], e["decision"], e["state"],
-                                 e["balance_value"], ", ".join(e["special_profile"]) or "-", ", ".join(e["approvals_needed"])] for e in t["entries"]]), ""]
+                                 e["balance_value"], e["regional_scope"].lower(), ", ".join(e["special_profile"]) or "-",
+                                 ", ".join(e["approvals_needed"])] for e in t["entries"]]), ""]
     lines += ["## 5. Gates", "", md_table(["gate", "meaning"], [[k, v] for k, v in APPROVALS.items()]), "",
               "## 6. Continuing without repeating the research", "",
               "Append a new research file to `config/source_discovery/portfolio/inputs.json` (sha256 pinned), run `python scripts/build_discovery_portfolio.py --write`, "
@@ -860,12 +993,14 @@ def build_markdown(inv: dict, prog: dict, recon: dict) -> str:
 
 
 # --- main -----------------------------------------------------------------------------------------------
-def produce() -> dict[str, str]:
-    inputs = read_json(INPUTS)
+def produce(inputs_path: str | None = None) -> dict[str, str]:
+    global VERSION
+    inputs = read_json(inputs_path or INPUTS)
+    VERSION = inputs.get("output_version", VERSION)
     res = load_research(inputs)
     repo = load_repo(inputs)
     review = read_json(inputs["review_layers"][-1])
-    recon = reconcile(res, repo)
+    recon = reconcile(res, repo, inputs)
     inv, _ = build(res, repo, review)
     inv["reconciliation"] = recon
     prog = build_program(inv, review)
@@ -904,8 +1039,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--write", action="store_true", help="write the three outputs")
     g.add_argument("--check", action="store_true", help="fail if the committed outputs differ from a rebuild")
     g.add_argument("--delta", metavar="OLD_INVENTORY", help="list added, changed and removed entries against an older inventory")
+    ap.add_argument("--inputs", default=None, help="an inputs manifest other than the committed one (tests, dry runs)")
     args = ap.parse_args(argv)
-    out = produce()
+    out = produce(args.inputs)
     if args.write:
         for rel, text in out.items():
             p = ROOT / rel

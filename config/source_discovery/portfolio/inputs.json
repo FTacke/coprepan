@@ -1,6 +1,7 @@
 {
  "schema": "coprepan-discovery-portfolio-inputs/v1",
- "note": "The inputs of scripts/build_discovery_portfolio.py, in the order they are read. A research file is appended here when it arrives; a later file supersedes an earlier one only for the records it carries (same research_id), and an entry that no later file carries stays with its last state. Research files are pinned by sha256 and never edited; a review layer is hand-authored and versioned by its name.",
+ "note": "The inputs of scripts/build_discovery_portfolio.py, in the order they are read. A research file is appended to research_files when it arrives (sha256 pinned, never edited); a later file supersedes an earlier one only for the records it carries (same research_id), and an entry that no later file carries stays with its last state. output_version names the three generated outputs and is raised when a file is appended or a review layer changes; the previous outputs stay as history. A review layer is hand-authored; a record it does not assign to a tranche is carried in tranche U_NEW_RESEARCH_UNASSIGNED (review_state NEEDS_TRANCHE_REVIEW) until it does. frozen_baselines holds the historic claims of ONE research file about the repository at its baseline, pinned to the evidence files as they were; if such a file legitimately changes later, the affected check reports DRIFT, not an error. A later research file adds no frozen baseline: it is checked against its own declared summary and the dynamic checks.",
+ "output_version": "2026-12-17.2",
  "research_files": [
   {
    "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
@@ -23,5 +24,31 @@
   "access_holds": "config/source_discovery/access_holds_2026-10-10.json",
   "acquisition_policy": "config/acquisition_policy.json",
   "candidate_rules": "config/candidate_rules.json"
- }
+ },
+ "frozen_baselines": [
+  {
+   "research_file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+   "evidence_pins": {
+    "registry": "ca36ae7d2de44dc883f90872770e91fcdf42e02d830fadf18c37bcc12e192ea4",
+    "dispositions": "e71a730cc3e47e5757aac1d7ec79d487ffd0492e1f7972778a7105f4aa83e2e7",
+    "october_readiness": "fd1512a03e0a7542a034632509c038a74f3ac8f33c139940dfa28613184a787e",
+    "wave_plan": "b71fd6bff35db7ff80b34e405bfa2d3c2374e2c88b5ab5c418348f655c106498",
+    "stock": "e386cc42147313122b302aed56b76769ad134346d2c2a7e27cd4666a7f89a704",
+    "scientific_holds": "bc2446c011bf372adb5965080c730e23f3908271378f38e7b696dcf44f11f999",
+    "access_holds": "9d9d869531ac84c323e6b23acecd8618dc2c68f72479d83c04852dd33acf0a44",
+    "acquisition_policy": "97ce2395580f8b4f0d62b772f5f5956ece23f5d241487aeabc8d3d95c8dfaee2",
+    "candidate_rules": "81b6b58b985315d6711b8147adcdd4977e1185b34b4d8449a7324a6d95dc1663"
+   },
+   "pinned_at": "2026-12-17, main b9eb43d (the evidence files as the 2026-12-17 reconciliation read them)",
+   "expected": {
+    "hypotheses": 145,
+    "registry_outlets": 126,
+    "registered_outlets": 114,
+    "hypotheses_not_in_registry": 19,
+    "wave_plan_outlets": 77,
+    "registered_not_in_wave_plan": 37,
+    "october_held_outlets": 17
+   }
+  }
+ ]
 }
