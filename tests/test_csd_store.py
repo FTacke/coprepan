@@ -1395,6 +1395,19 @@ def test_declared_references_are_frozen_in_the_spec_and_the_reader_applies_them(
     assert R.check_release(store, "s1")
 
 
+def test_the_press_spec_declares_its_references_from_the_first_state():
+    """Text 4.0 (CPD-0062), contract section 11 and 15.4(a): CO.PRE.PAN's clean baseline starts with ``references`` in the spec."""
+    from coprepan.csd import press
+
+    raw = press.spec_json()
+    assert raw["references"] == press.REFERENCES                          # the key, in declaration order
+    spec = press.load_spec()                                              # S.load checks that every table, layer and column exists
+    assert [(r["table"], r["layer"], r["column"], r["path"], r["rule"]) for r in spec.references] == [
+        ("relations", "reuse", "target_document_id", [], "recompute"),
+        ("exclusions", "exclusion", "document_version_id", [], "null"),
+        ("exclusions", "exclusion", "detail", ["newer"], "null")]
+
+
 @pytest.mark.parametrize("bad", [{"rule": "filter"}, {"column": "no_such_column"}, {"table": "no_such_table"}, {"layer": "doc"}])
 def test_an_invalid_references_declaration_is_refused(bad):
     with pytest.raises(Exception):

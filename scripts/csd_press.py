@@ -5,6 +5,8 @@
     python scripts/csd_press.py verify --store <dir> --state <id> [--full]
     python scripts/csd_press.py equivalence --store <dir> --state <id> --bundle <analysis bundle dir> [--record]
     python scripts/csd_press.py refreeze --store <dir> --state <id> --as <new id>
+    python scripts/csd_press.py freeze --store <dir> --from-state <id> --release-id <id> --decision-id <id> --by <name> [--at <iso>]
+                                       [--members <file>]
     python scripts/csd_press.py sizes --store <dir>
 
 Development tooling of a NOT ADOPTED contract (crosscorpus-scientific-dataset/v1, draft revision 3): it writes only below --store and
@@ -116,6 +118,15 @@ def main(argv=None) -> int:
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--state", required=True)
     p.add_argument("--as", dest="new_state", required=True)
+    p = sub.add_parser("freeze", help="a RELEASE frozen from a verified working state under a recorded release decision (section 6.5); "
+                                      "adds no part; never scheduled")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--from-state", required=True, help="the verified working state the release binds (its previous_release)")
+    p.add_argument("--release-id", required=True)
+    p.add_argument("--decision-id", default=None)
+    p.add_argument("--by", default=None)
+    p.add_argument("--at", default=None, help="the decision's time (default: now, local time, ISO 8601)")
+    p.add_argument("--members", type=Path, default=None, help="file with one document id per line (default: every member)")
     p = sub.add_parser("sizes")
     p.add_argument("--store", type=Path, required=True)
     p = sub.add_parser("views-sql")
@@ -183,6 +194,24 @@ def main(argv=None) -> int:
                                "state": a.state, "manifest_sha256": sha256_file(store.release_dir(a.state) / "CSD_RELEASE.json"),
                                "contract_revision": old.get("contract_revision")}},
                            readings=old.get("readings"))
+        print(json.dumps({k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
+                                               "types_sha256", "registry_head", "statistics", "seconds")}, indent=1))
+        return 0
+    if a.command == "freeze":
+        from datetime import datetime
+
+        from coprepan.csd import press, release as R
+
+        if not a.decision_id or not a.by:
+            parser.error("freeze needs --decision-id and --by (a release is frozen only under a recorded release decision)")
+        members = None
+        if a.members:
+            members = [x.strip() for x in a.members.read_text(encoding="utf-8").splitlines() if x.strip()]
+        decision = {"id": a.decision_id, "by": a.by, "at": a.at or datetime.now().astimezone().isoformat(timespec="seconds")}
+        store = Store(a.store)
+        with store.writer("csd_press freeze"):
+            out = R.freeze_release(store, press.load_spec(), from_state=a.from_state, release_id=a.release_id, decision=decision,
+                                   members=members)
         print(json.dumps({k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
                                                "types_sha256", "registry_head", "statistics", "seconds")}, indent=1))
         return 0

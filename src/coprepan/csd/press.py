@@ -134,6 +134,7 @@ def spec_json() -> dict[str, Any]:
         "size": "tokens_total", "rows_per_segment": 4_000_000,
         "compact_tables": ["relations", "decisions", "exclusions", "outlets"],
         "meta": ["scope_version", "core_ruleset", "pd_rule", "m_version", "nlp_version"],
+        "references": [dict(r) for r in REFERENCES],      # text 4.0, section 15.4(a): declared before any withdrawal, in this order
     }
 
 
@@ -419,7 +420,8 @@ def relation_rows(relations: list[Mapping[str, Any]], members: set[str]) -> dict
 
 
 # The columns of the press tables that hold a CSD document id of another document, and what a withdrawal does to them
-# (revision-4 candidate, carried outside CORPUS_SPEC.json until adopted so that the 3.3 specification digest stays unchanged;
+# (text 4.0, adopted jointly 2026-12-15, CPD-0062: ``spec_json`` declares them as ``references`` in CORPUS_SPEC.json from the
+# first state of the clean baseline, so the specification sha never changes later; contract section 11 and 15.4(a);
 # ``withdrawal.reference_findings`` checks them, ``press_incremental`` applies them). Work ids, fetch ids and addresses in
 # ``decisions`` and ``documents.provenance`` are not document ids of the corpus; whether a withdrawal reaches them is open (rev 4).
 REFERENCES = [
