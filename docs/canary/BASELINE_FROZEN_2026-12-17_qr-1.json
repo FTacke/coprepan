@@ -1,0 +1,530 @@
+{
+  "blocking": [],
+  "canary": {
+    "access_control_classifier": "access-control/4",
+    "authorization": {
+      "authorization_id": "DOA-2026-12-17-2",
+      "authorization_sha256": "d9fbf13a0ba80490fd9e625c74782b8261412c52079920353c02dc96e9e55922",
+      "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+      "issued_to": "Claude Code agent (Claude Sonnet 5.5), agent session of 2026-12-17 in this repository",
+      "mode": "DELEGATED_OPERATOR_AUTHORIZATION",
+      "preservation": "deferred_local",
+      "record": "config/operator_authorizations/2026-12-17_requalification.json",
+      "wave": "qr-1"
+    },
+    "crawler_page": {
+      "crawler_page_sha256": "391d83160862efa92b492a4792ac76878333fe455ff56ad25fbc1e9554571dc7",
+      "public_check_utc": "2026-10-08T14:12:42Z",
+      "receipt": "DEPLOY_RECEIPT_2026-10-08b.json",
+      "receipt_sha256": "408e22626baeca3847628aa51de7b08fc63aff8d54a6268d0c979ccc267a8385",
+      "site_url": "https://coprepan.hispanistica.com/"
+    },
+    "driver": {
+      "admission_ruleset": "admission-technical/1",
+      "budget": {
+        "channels_per_outlet": 4,
+        "discovery_max_bytes": 4194304,
+        "discovery_max_candidates": 200,
+        "discovery_max_depth": 2,
+        "discovery_max_documents": 4,
+        "expansion_requests_reserved_per_outlet": 3,
+        "item_requests_per_outlet": 6,
+        "item_requests_total": 66,
+        "other_requests_per_outlet": 8,
+        "outlets": 11
+      },
+      "budget_accounting": "per transport call; a redirect hop that no longer fits is not followed; the budget is that of the frozen baseline",
+      "candidate_budget_order": "candidate-budget-order/1",
+      "channel_selection": "channel-selection/2: one channel of each kind in the order rss, atom, sitemap, sitemap_index, archive, section_page, then more of those kinds; within a kind a channel whose path declares news first, then registry order; never a disabled channel or a URL pattern with a placeholder; what a listing channel (archive, section_page) lists is requested only under an outlet allow rule",
+      "driver": "canary-driver/8",
+      "expansion_order": "expansion-order/2",
+      "extractor": "baseline_html/0.1.0",
+      "extractor_lifecycle": "EXPERIMENTAL",
+      "fetch_limits": {
+        "backoff_base_seconds": 60,
+        "backoff_max_seconds": 3600,
+        "max_attempts": 1,
+        "max_body_bytes": 8388608,
+        "max_redirects": 3,
+        "timeout_seconds": 30,
+        "total_seconds": 120
+      },
+      "hard_item_request_ceiling": 100,
+      "item_selection": "item-selection/1: in a wave with deferred preservation (a qualification), only pages never fetched before; first those this run's channels listed with a date (newest first), then those listed undated in this run, then the rest (most recently listed first). Otherwise the planner's order (oldest due first)",
+      "numbered_pagination": "numbered-pagination/1",
+      "outlets": {
+        "cr_crhoy": [
+          "cr_crhoy:ch:sitemap_q001",
+          "cr_crhoy:ch:sitemap_index_001",
+          "cr_crhoy:ch:sitemap_index_002"
+        ],
+        "cr_delfino_cr": [
+          "cr_delfino_cr:ch:sitemap_q001",
+          "cr_delfino_cr:ch:sitemap_index_q001",
+          "cr_delfino_cr:ch:section_page_r001",
+          "cr_delfino_cr:ch:section_page_r002"
+        ],
+        "cr_el_mundo": [
+          "cr_el_mundo:ch:sitemap_index_q001",
+          "cr_el_mundo:ch:section_page_r001"
+        ],
+        "cr_el_observador": [
+          "cr_el_observador:ch:section_page_q001"
+        ],
+        "cu_cibercuba": [
+          "cu_cibercuba:ch:sitemap_index_q001",
+          "cu_cibercuba:ch:archive_r001",
+          "cu_cibercuba:ch:archive_r002",
+          "cu_cibercuba:ch:archive_r003"
+        ],
+        "cu_diario_de_cuba": [
+          "cu_diario_de_cuba:ch:sitemap_index_q001",
+          "cu_diario_de_cuba:ch:section_page_r001"
+        ],
+        "mx_chiapas_paralelo": [
+          "mx_chiapas_paralelo:ch:sitemap_q001",
+          "mx_chiapas_paralelo:ch:sitemap_index_q001",
+          "mx_chiapas_paralelo:ch:section_page_r003",
+          "mx_chiapas_paralelo:ch:section_page_r001"
+        ],
+        "pr_claridad": [
+          "pr_claridad:ch:section_page_r001",
+          "pr_claridad:ch:section_page_r002"
+        ],
+        "pr_es_noticia": [
+          "pr_es_noticia:ch:sitemap_index_q001",
+          "pr_es_noticia:ch:section_page_r002"
+        ],
+        "uy_diario_cambio": [
+          "uy_diario_cambio:ch:section_page_q001",
+          "uy_diario_cambio:ch:section_page_q002",
+          "uy_diario_cambio:ch:section_page_q003"
+        ],
+        "uy_el_telegrafo": [
+          "uy_el_telegrafo:ch:sitemap_index_q001",
+          "uy_el_telegrafo:ch:archive_r001",
+          "uy_el_telegrafo:ch:archive_r002",
+          "uy_el_telegrafo:ch:archive_r003"
+        ]
+      },
+      "spool_policy": {
+        "max_spool_bytes": 10737418240,
+        "min_free_bytes": 21474836480
+      },
+      "stages": [
+        "A_probe",
+        "B_discovery",
+        "C_item_fetch",
+        "D_preserve",
+        "E_derive"
+      ],
+      "workspace_check": "incremental-check/1: between stages, what is new since the last verified point and a rotating audit; the full recovery.diagnose without a valid check state, after any finding, and weekly"
+    },
+    "outlets": {
+      "cr_crhoy": {
+        "record_sha256": "8970b7c851271166bca08a4c06b08a7eec8827f584585ea67db0cdbb1afb7f8b",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cr_crhoy-url-rules/v1"
+        }
+      },
+      "cr_delfino_cr": {
+        "record_sha256": "13fc934afc4ccefc63fcebc53e0361da1fbe7544947711499c66bd0d1ba75e0f",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cr_delfino_cr-url-rules/v1"
+        }
+      },
+      "cr_el_mundo": {
+        "record_sha256": "08fbcb74191ef4a965082a5310de35e526a9d182d21fb4ea52caa98f6ef2646e",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cr_el_mundo-url-rules/v1"
+        }
+      },
+      "cr_el_observador": {
+        "record_sha256": "0f185c49dc0f609f525702d561bd261c9d0d8c7ea2b3ac8ec21393a4875f5b82",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cr_el_observador-url-rules/v1"
+        }
+      },
+      "cu_cibercuba": {
+        "record_sha256": "6520c572cb8bcd134fc1cf5644844b65d0cd17c049382031049098cbb276dec0",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cu_cibercuba-url-rules/v1"
+        }
+      },
+      "cu_diario_de_cuba": {
+        "record_sha256": "d44d841b95802ed3197df361986467634e2d40e11018c97c674307effaeb811d",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "cu_diario_de_cuba-url-rules/v1"
+        }
+      },
+      "mx_chiapas_paralelo": {
+        "record_sha256": "cad57ed05801ed4776a01dd0c3292d7b3f50fd763f1658677f61d20783cf712e",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "mx_chiapas_paralelo-url-rules/v1"
+        }
+      },
+      "pr_claridad": {
+        "record_sha256": "f9ad3e0825990898a14eadee022f80db4474058cd4405e7a99deed5f627b53d7",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "pr_claridad-url-rules/v1"
+        }
+      },
+      "pr_es_noticia": {
+        "record_sha256": "07555354780b8331ea01e91f396e58d479d912a60b119068b13fb4a7c487246c",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "pr_es_noticia-url-rules/v1"
+        }
+      },
+      "uy_diario_cambio": {
+        "record_sha256": "e981973c308642399b71935d70735bbf62ec72de5269b622d881a8bc0a72db45",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "uy_diario_cambio-url-rules/v1"
+        }
+      },
+      "uy_el_telegrafo": {
+        "record_sha256": "9143a25a0b897a5fe623912dfbf6c2040e571e24d1ea4b51a76ef4b0aa3e6807",
+        "url_rules": {
+          "significant_query_params": [],
+          "strip_path_prefixes": [],
+          "strip_path_suffixes": [],
+          "version": "uy_el_telegrafo-url-rules/v1"
+        }
+      }
+    },
+    "research_tdm": {
+      "decided_in": "CPD-0017",
+      "research_tdm_policy_sha256": "df3d48c3a1587c4909835c818733275396389fe7fbc97c36d4775e6ecc7c63ae",
+      "research_tdm_policy_version": "SCIENTIFIC_TDM_POLICY_V1",
+      "robots_decision_semantics": "robots-decision/3",
+      "robots_mode": "research_tdm_override"
+    },
+    "robots_parser": "robots-parser/3",
+    "schemas": [
+      "coprepan-acquisition-policy/v3",
+      "coprepan-acquisition-run-result/v2",
+      "coprepan-acquisition-run/v1",
+      "coprepan-admission-label/v2",
+      "coprepan-candidate-qualification/v2",
+      "coprepan-candidate-rules/v1",
+      "coprepan-capacity-model/v1",
+      "coprepan-crawler-identity/v1",
+      "coprepan-discovery-candidate/v1",
+      "coprepan-discovery-event/v2",
+      "coprepan-discovery-input/v2",
+      "coprepan-document-identity/v1",
+      "coprepan-document-observation/v1",
+      "coprepan-document-relation/v1",
+      "coprepan-document-version/v1",
+      "coprepan-extraction-evaluation/v1",
+      "coprepan-extraction-reference/v1",
+      "coprepan-extraction-review-case/v1",
+      "coprepan-extraction-sample/v1",
+      "coprepan-extraction/v1",
+      "coprepan-fetch-id/v1",
+      "coprepan-fetch-record/v1",
+      "coprepan-layer-fingerprint/v1",
+      "coprepan-layer-manifest/v1",
+      "coprepan-ledger-record/v2",
+      "coprepan-legacy-freeze-listing/v1",
+      "coprepan-legacy-freeze-manifest/v1",
+      "coprepan-outlet-registry/v1",
+      "coprepan-pack-index/v1",
+      "coprepan-pack/v1",
+      "coprepan-preservation-deferred-readiness/v1",
+      "coprepan-preservation-manifest/v1",
+      "coprepan-preservation-readiness/v1",
+      "coprepan-preservation-target/v1",
+      "coprepan-request-log/v2",
+      "coprepan-schedule-policy/v1",
+      "coprepan-url-key/v1",
+      "coprepan-workspace-diagnosis/v1"
+    ],
+    "storage_contract_sha256": "49a3ca88c084eee26e40caa1dd987155bf8062c99c81d8cb734a7990a8afb036",
+    "storage_target": {
+      "mode": "deferred_local",
+      "target_id": null
+    }
+  },
+  "candidate_rules": {
+    "path": "config/candidate_rules.json",
+    "sha256": "f982813c3444b717c5537be4216d25e79695059986b71b4045ffa5fcbfebaae0",
+    "size_bytes": 7061
+  },
+  "code": {
+    "commit": "689664976e22e24b39b828cbc57400dc658e8e9f",
+    "package_version": "0.3.0"
+  },
+  "components": {
+    "admission_ruleset": "admission-technical/1",
+    "candidate_filter": "candidate-filter-generic/3",
+    "channel_health": "channel-health/1",
+    "channel_parser": "channel-parser/6",
+    "extractor": "baseline_html/0.1.0",
+    "extractor_lifecycle": "EXPERIMENTAL",
+    "fetch_planner": "fetch-planner/1",
+    "fetcher": "http-fetcher/1",
+    "head_scan": "head-scan/1",
+    "pack_writer": "pack-writer/1",
+    "package": "0.3.0",
+    "preservation_policy": "preservation/v1",
+    "robots_parser": "robots-parser/3",
+    "url_key_ruleset": "coprepan-url-key/v1"
+  },
+  "configuration": [
+    {
+      "path": "config/storage_targets.yml",
+      "sha256": "0f4a425d59cbeba40e026d2dfee162de7ad7b89501fd6d585586dae71337b932",
+      "size_bytes": 2109
+    },
+    {
+      "path": "config/legacy_country_codes.json",
+      "sha256": "f763eedc84b1101b48f71e7e2853a4839666429cfbaf114ff353584931ae20b9",
+      "size_bytes": 911
+    },
+    {
+      "path": "config/resource_policy.json",
+      "sha256": "71297fee6b27ccd36670466b04ef961d830ecfb0babcaafe41bc8f8519134221",
+      "size_bytes": 4987
+    }
+  ],
+  "crawler_identity": {
+    "identity": {
+      "operator": {
+        "contact_email": "felix.tacke@uni-marburg.de",
+        "contact_url": "https://coprepan.hispanistica.com/crawler/",
+        "crawler_name": "PanhispanicMediaResearchBot",
+        "organisation": "Marburg University"
+      },
+      "schema": "coprepan-crawler-identity/v1",
+      "scope": "external",
+      "software": {
+        "fetcher": "http-fetcher/1",
+        "name": "coprepan",
+        "version": "0.3.0"
+      },
+      "user_agent": "PanhispanicMediaResearchBot/0.3.0 (+https://coprepan.hispanistica.com/crawler/; felix.tacke@uni-marburg.de)"
+    },
+    "path": "config/crawler_identity.json",
+    "sha256": "eac100f9f93795757dee0edada607e9bdde6db3702196a1d0b1df365bb869528",
+    "size_bytes": 911,
+    "state": "configured"
+  },
+  "created_at": "2026-12-17T18:14:57.241692Z",
+  "decisions": {
+    "CPD-0001": "7cab83211fbd56249310b8fcc37f7b2c6de28ee7b876a3198f97d32f605f5bdb",
+    "CPD-0002": "22b148c51d4af0f8db8864d28ea7e74625673c7b2a4cff8a987a2f5ea22cf0a6",
+    "CPD-0003": "6c2d286b349e9ca0224aa4031f97db23ef341229d08ce1cfa7f9fa7e096a1203",
+    "CPD-0004": "44f0159b1cf06902ab7a67cb230e05f737f95c611419a4709e2a26ac4de8cf5f",
+    "CPD-0005": "7ca5ef029af08e9017663a22f8522800ba5e82d0a86011df636d618d7a756f40",
+    "CPD-0006": "4ea61efc906db5c78a418003d2d7d98ef77ef4d442e5b34cb691cb7b75702b7c",
+    "CPD-0007": "54f52fa332c9136c11decac83aa323a665e433902f0b90d4fed0b1dd5aa2be2f",
+    "CPD-0008": "6452afd14489fdead1887b9e2d9e1e7c2624eb20bcd29129014bd4ec27dd6b54",
+    "CPD-0009": "dcbbc216f076253090fea51c5601e39f1bf1704d4a23e9bb2e8dcb1566c37278",
+    "CPD-0010": "d534085aa62f82bd7817c66e53a3b5da1e0dfd333feb4c31c257f2444d64dc52",
+    "CPD-0011": "98810b4b26ef27ac34e4a841a4023648f12cabadad78a6d874201b9ae623fa03",
+    "CPD-0012": "965a3ae2f558c97eed7695dc01d1c6f61a68d083945e58ca5acb502401b84a94",
+    "CPD-0013": "683e4a72ee34bc0d5b2a6ca53c595c65d3acde91d7faf2344e487eaf3f7d84c2",
+    "CPD-0014": "4be0a45d85b96b998dab626c1380437bc9cb77f5bb39abbb4290cc2af18882c9",
+    "CPD-0015": "64a5c5ef6c9f26946b8d62ed928802edd4064bcee0e85283dd59c724264bb725",
+    "CPD-0016": "fbe7260854d27d69b99f1f1ad58bc6563e4fad96d5aaf3c18eb59ad1a5826813",
+    "CPD-0017": "ab9ca6d3e748feebf86f74f85074742428a296f07e618c163e9df79b4e24b368",
+    "CPD-0018": "72933cc4af1bcf4c5b8f7b03cd6b9928b90a7d0cb17bcf6fdd94ae369f616d96",
+    "CPD-0019": "bd2260cdfc92a1333a358a5d401f807c5b38745beb26d09217c6655aacd522f5",
+    "CPD-0020": "0c23bcd51bada3e71668e947ed580271af29dae48725fe78695b763ac0292b45",
+    "CPD-0021": "6e50126cb9a30422a3d58b896aeb31076922c32512f16e6d7972caa9a438e212",
+    "CPD-0022": "08e42a5ca431e880cc9b1bb3b61811336a9003c30a32951de12c07f09d718003",
+    "CPD-0023": "29d511d1bd191b002f27cff5289a5efce173f02f4e15c3120a776ee4906aa249",
+    "CPD-0024": "49119029d08177cf2ca32f5a235f51cb3193979cab004649c9bfbea251bd2dec",
+    "CPD-0025": "ae12da3880b1a329922b976c5574382894365becde21f5898084a9b976a87079",
+    "CPD-0026": "ef28d415bff9912c096acf2cc31a57f32d15bfdb83bad708403958fbbf2df3b0",
+    "CPD-0027": "144cdb2fd3736ee66a359602a946a404866272961d14df9fd3f89758dd3f8f17",
+    "CPD-0028": "1d464c50d14467a6aac78a7fdbe7b15e13b13039499241668ff2a959e27afb81",
+    "CPD-0029": "3476073a4e577c48700f650961c8f6244603500ed9955abce1b9a68077188f6b",
+    "CPD-0030": "acb7940e57932368a976f6a4a8aca21499ac63c85cb230861c37c4444047d614",
+    "CPD-0031": "616b2c05785537e9d09334537b6a6fd6c142353e1af9b7e26ce4fcda28bee5f9",
+    "CPD-0032": "b35f073ab07db0f63f21371345b5bab40d12a821b6524219297ecbe8137cec99",
+    "CPD-0033": "48a186ab177cd8eab5b8f0803517d900ab552c6aa56c056010deed5ed279cb84",
+    "CPD-0034": "0d0a01ec3c3e982db7b0505a35c84dd510c789eee2ddb3136da16e027760dcec",
+    "CPD-0035": "b22c113bc6830ee45951eb7bfba3873bc170e9d7c347def639b5d63037ae6a0d",
+    "CPD-0036": "225b70c63fc833eb9435ed09e288c0f09e0d0b52c9c6534e797ad3d4e721da5e",
+    "CPD-0037": "7e081d2cafc2893a49d56434defe66a8626999e95e1b8d44648817642453cd56",
+    "CPD-0038": "7ca68e64863bb4b4554c727263b243dff761024ff1c864731327b0254fec8b73",
+    "CPD-0039": "728afb87ab1d741e2e5dde6b4a46a0130e2c847c29325cd33d05e294218313cd",
+    "CPD-0040": "66d540e47db8051a1197d64e4c5a025a169ba33893815f5073bd34adfe26be1c",
+    "CPD-0041": "c595601be7ba80e2bbcd9dcec8a89505eb7b47f475410cd8c84fc7a47ceee424",
+    "CPD-0042": "d475d9f96200b0cd2892197700b04788697c25fee9bf1788a9995176bcf795b3",
+    "CPD-0043": "ba2fd734e752172e47acb18d6914919ca61aef6d5b540e7d502c2f8fd4dd04b1",
+    "CPD-0044": "00a7e61711e92a349d6ec4af868942afc34d6eb1d18bfc28533f9c51470687ee",
+    "CPD-0045": "86de779fdc0be2ed575214c2a57f61920121a27227aaf73600ab43fe22c9cff6",
+    "CPD-0046": "4850cf8669f56fa2bad02cbc7bdab43869cacb98439eac2fa18ae3d45242f109",
+    "CPD-0047": "9233abcd7ae98ec5da75e6cd0b0a7cf929cbdc9fbc5a4ff94ca69843eca0d08e",
+    "CPD-0048": "f6012ae28e740e3116e855dbf82a4730365dd924368689d88b46e48cf3b8bb85",
+    "CPD-0049": "3997fb73ca08c1e3adc07a3f7129d88de9187faecfbc5faa428a11c63777fbc3",
+    "CPD-0050": "ac9098d0aa217debdf0679a3ba0dc87aa5024b4f502bb66939f43871c231bdda",
+    "CPD-0051": "3291eee8fe324c915b1b0fa711915c8808fa28aa282e31ff4e514bd6e962e408",
+    "CPD-0052": "a31621f76b968003293f244e3ad047c72dd7be052390e13de9c4bc85164d0255",
+    "CPD-0053": "4efba9b425fe881e696d70c967f17836d62ba6038624230d6cc87a2ba92e4f1f",
+    "CPD-0054": "8013a3c44d78f38514419eecf7f67b98a5a6f38bb4240933f8de592bd6940390",
+    "CPD-0055": "d43d92283e0b4e133e3d941fe02ee0f0ec88e0343eb8c6dd480df3319282560a",
+    "CPD-0056": "a236aaf957f5121192b945c015494873dec70e8a8780d6eb41739114df619f06",
+    "CPD-0057": "7fa802d7ef1a2203e8e42bdebe9ce7b211f3ed2e29b25b142c289eb5289e20aa",
+    "CPD-0058": "493edd012a7092628519dcd5847a5abdfd0236308ca97efc5d95d777cabbfb61",
+    "CPD-0059": "9b4a11e206278d0fb3b9a4b040471a33dbbce1b42b7751cefd49e426e501102c",
+    "CPD-0060": "abc6288f5fbde1a30434a261b94f3c88691ed1146a81da82865c25aa89691fb3",
+    "CPD-0061": "76601256992a0dbda1723b4cf9d51295dd753de6b4a0a80d7100970668738f9c",
+    "CPD-0062": "1e79f7afc64ce2c5ba9d56e875b7c58aa559836bf6e1239b65632f70f43b5d67",
+    "CPD-0063": "5a91e848711a8f1a18c9463ff60b2b7f5ad903bf5524f4a50bbd91740ea6752d"
+  },
+  "freeze": {
+    "confirmed_at": "2026-12-17T18:14:57.411516Z",
+    "confirms": "c165cccf5236be18c91198a54927c70b94ba02372ba7fc5b4d31ed362e5f06b7",
+    "operator": "Claude Code agent (Claude Sonnet 5.5), agent session of 2026-12-17 in this repository under DOA-2026-12-17-2 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN))"
+  },
+  "manifest_sha256": "c165cccf5236be18c91198a54927c70b94ba02372ba7fc5b4d31ed362e5f06b7",
+  "operator": "Claude Code agent (Claude Sonnet 5.5), agent session of 2026-12-17 in this repository under DOA-2026-12-17-2 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN))",
+  "policy": {
+    "external_acquisition": "enabled",
+    "path": "config/acquisition_policy.json",
+    "policy_version": "canary/2026-10-10.1",
+    "sha256": "0dfb795604fef93c8dff84f30ceec0d61fa27b78372514db780ed2f02c0a57bf",
+    "size_bytes": 4046,
+    "status": "DECIDED"
+  },
+  "registry": {
+    "channels": 500,
+    "outlets": 137,
+    "path": "config/outlet_registry.json",
+    "proposed": 9,
+    "registered": 128,
+    "schema": "coprepan-outlet-registry/v1",
+    "sha256": "ee6c218fc3a87279794a968c0017333b3a26995af808bf2af289483d0b5bcbd8",
+    "size_bytes": 666159
+  },
+  "schedule_policy": {
+    "path": "config/schedule_policy.json",
+    "sha256": "179a2a9181bf965daac1ed1a2f88b088316c02c65f0be6dd8288078fe7623764",
+    "size_bytes": 1494,
+    "version": "canary/2026-10-08.1"
+  },
+  "schema": "coprepan-acquisition-baseline/v1",
+  "schemas": [
+    "coprepan-acquisition-policy/v3",
+    "coprepan-acquisition-run-result/v2",
+    "coprepan-acquisition-run/v1",
+    "coprepan-admission-label/v2",
+    "coprepan-candidate-qualification/v2",
+    "coprepan-candidate-rules/v1",
+    "coprepan-capacity-model/v1",
+    "coprepan-crawler-identity/v1",
+    "coprepan-discovery-candidate/v1",
+    "coprepan-discovery-event/v2",
+    "coprepan-discovery-input/v2",
+    "coprepan-document-identity/v1",
+    "coprepan-document-observation/v1",
+    "coprepan-document-relation/v1",
+    "coprepan-document-version/v1",
+    "coprepan-extraction-evaluation/v1",
+    "coprepan-extraction-reference/v1",
+    "coprepan-extraction-review-case/v1",
+    "coprepan-extraction-sample/v1",
+    "coprepan-extraction/v1",
+    "coprepan-fetch-id/v1",
+    "coprepan-fetch-record/v1",
+    "coprepan-layer-fingerprint/v1",
+    "coprepan-layer-manifest/v1",
+    "coprepan-ledger-record/v2",
+    "coprepan-legacy-freeze-listing/v1",
+    "coprepan-legacy-freeze-manifest/v1",
+    "coprepan-outlet-registry/v1",
+    "coprepan-pack-index/v1",
+    "coprepan-pack/v1",
+    "coprepan-preservation-deferred-readiness/v1",
+    "coprepan-preservation-manifest/v1",
+    "coprepan-preservation-readiness/v1",
+    "coprepan-preservation-target/v1",
+    "coprepan-request-log/v2",
+    "coprepan-schedule-policy/v1",
+    "coprepan-url-key/v1",
+    "coprepan-workspace-diagnosis/v1"
+  ],
+  "scope": "canary",
+  "state": "FROZEN",
+  "storage_target": {
+    "checked_at": "2026-12-17T18:14:57.240685Z",
+    "checks": [
+      {
+        "check": "runtime_workspace_usable",
+        "detail": "absolute, not a filesystem root, not inside the checkout",
+        "status": "PASS"
+      },
+      {
+        "check": "runtime_free_space",
+        "detail": "104216211456 bytes free, 21474836480 required",
+        "status": "PASS"
+      },
+      {
+        "check": "preservation_target_not_contacted",
+        "detail": "deferred: promotion is a later, separately gated step",
+        "status": "INFO"
+      }
+    ],
+    "free_bytes": 104216211456,
+    "mode": "deferred_local",
+    "note": "the preservation target is not contacted; the packs stay PRESERVATION_PENDING in the runtime workspace",
+    "required_free_bytes": 21474836480,
+    "schema": "coprepan-preservation-deferred-readiness/v1",
+    "status": "DEFERRED_LOCAL",
+    "target_id": null
+  },
+  "test_baseline": {
+    "fixtures": [
+      {
+        "path": "tests/fixtures/canary/MANIFEST.json",
+        "sha256": "c210c3623e0b5bb274ec2ecc19a38c3311d58a9e77b7912ed88074143bab9b12",
+        "size_bytes": 629
+      },
+      {
+        "path": "tests/fixtures/discovery/MANIFEST.json",
+        "sha256": "98641f572e93ffb2a7e244013f831b53175743ed9f3df6475fdf2e2fa1cea0af",
+        "size_bytes": 1180
+      },
+      {
+        "path": "tests/fixtures/qualification/MANIFEST.json",
+        "sha256": "e9566a8020790754f5a765899f9e1fcff2514baa721481dd9c8bfc5baaee3dd3",
+        "size_bytes": 1427
+      }
+    ],
+    "passed": 2630,
+    "suite": "python -m pytest"
+  }
+}
