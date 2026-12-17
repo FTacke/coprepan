@@ -5,7 +5,7 @@ Status:              PASS for the offline scope (transfer, reconciliation, inven
                      the live qualification is NOT done and NOT authorised (by the brief)
 run_started_at:      not read from a clock at the start; first clock reading 2026-12-17T14:01:36+01:00 is the last one taken
                      before this report was written, not the true end
-run_ended_at:        see the last commit time of the branch
+run_ended_at:        last clock reading after the push of the work commit (see the branch)
 timezone:            Europe/Berlin
 Kind:                diagnosis + implementation of a not-activated offline tool + documentation (no production activation)
 EXTERNAL_API_USAGE = NONE
@@ -156,7 +156,12 @@ research's own reason, next step and limitations kept verbatim (German) with the
 
 ## 12. Closing states (five different facts)
 
-To be completed in the final update of this report after the commit, the push and the removal of the root copies.
+- **Report published on `main`: NO.** The operator brief limits commits and pushes to the work branch and forbids a merge into `main` during parallel work; `scripts/publish_run_report.py publish` would add a commit to `main`. AGENTS §16 asks for that publication; the explicit brief was followed and the publication is left for the operator's word (one command, `--status PASS`).
+- **Changes committed:** yes, branch `discovery/2026-12-17-source-portfolio`, commit `d7f41ce` (this final report text in the commit after it).
+- **Merged into `main`:** no.
+- **Pushed:** the branch to `origin`: yes. `main`: no, not touched.
+- **Worktree removed:** no, kept: the branch is not in `main` and the report is not on `main`, so `scripts/worktree_closure.py remove` would refuse.
+- **Root copies:** the two research files were removed from the root of the main checkout only after the committed blobs were proven byte-identical to them (`git hash-object` and `cmp`, both files); `git status` of the main checkout is clean again.
 
 ## 13. Recommended next run (exactly one)
 
