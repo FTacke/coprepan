@@ -1,4 +1,4 @@
-"""The plan of the targeted intake in6-20261218-24h: derived from in5 and the qualification evaluations, validated, and the authorization names it by digest.
+"""The plan of the targeted intake in7-20261218-24h: derived from in5 and the qualification evaluations, validated, and the authorization names it by digest.
 
 Offline: reads tracked files only.
 """
@@ -15,8 +15,8 @@ from coprepan import candidate_filter, intake, policy as P, registry as R
 from coprepan.canonical import record_json, sha256_bytes
 
 CHECKOUT = Path(__file__).resolve().parents[1]
-PLAN = CHECKOUT / "config" / "intake" / "plans" / "in6-20261218-24h.json"
-RECORD = CHECKOUT / "config" / "intake" / "authorizations" / "2026-12-17_24h-targeted-wave.json"
+PLAN = CHECKOUT / "config" / "intake" / "plans" / "in7-20261218-24h.json"
+RECORD = CHECKOUT / "config" / "intake" / "authorizations" / "2026-12-17_24h-targeted-wave-2.json"
 BASE = CHECKOUT / "config" / "intake" / "plans" / "in5-20261214-72h.json"
 EVALUATIONS = sorted((CHECKOUT / "docs" / "intake" / "qualification").glob("qa_evaluation_acq1-20261217T*.json"))
 SPECIAL_STRATA = {"cu_cibercuba", "cu_diario_de_cuba", "mx_chiapas_paralelo", "pr_claridad"}
@@ -46,7 +46,7 @@ def test_deriving_again_gives_the_same_plan_and_the_record_names_its_digest():
     plan = json.loads(plan_bytes.decode("utf-8"))
     assert record_json(plan) == plan_bytes
     record = json.loads(RECORD.read_text(encoding="utf-8"))
-    intake.check_authorization(record, plan, plan_path="config/intake/plans/in6-20261218-24h.json", policy_version=plan["policy_version"],
+    intake.check_authorization(record, plan, plan_path="config/intake/plans/in7-20261218-24h.json", policy_version=plan["policy_version"],
                                today=datetime.date(2026, 12, 17))
     module = _script()
     base_bytes = BASE.read_bytes()
