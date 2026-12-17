@@ -1,0 +1,66 @@
+{
+  "fetch_records": 46,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 9,
+  "pending_pack_and_index_bytes": 1011692,
+  "received_body_bytes": 868474,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 19.946286,
+    "median": 9.167128,
+    "n": 46,
+    "p90": 10.023867
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_la_razon": {
+        "item": 0,
+        "other": 1
+      },
+      "cr_crhoy": {
+        "item": 0,
+        "other": 5
+      },
+      "cr_delfino_cr": {
+        "item": 0,
+        "other": 7
+      },
+      "cr_el_mundo": {
+        "item": 0,
+        "other": 3
+      },
+      "cu_diario_de_cuba": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_noroeste": {
+        "item": 6,
+        "other": 5
+      },
+      "ni_la_prensa": {
+        "item": 0,
+        "other": 1
+      },
+      "sv_diario_el_mundo": {
+        "item": 6,
+        "other": 4
+      },
+      "uy_el_telegrafo": {
+        "item": 0,
+        "other": 8
+      }
+    },
+    "item": 12,
+    "other": 36,
+    "total": 48
+  },
+  "response_classes": {
+    "200": 39,
+    "301": 1,
+    "403": 4,
+    "404": 2
+  },
+  "run_id": "acq1-20261217T164056479982Z-2a01dde62ab1",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
