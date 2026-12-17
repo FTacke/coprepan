@@ -4460,6 +4460,39 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://delfino.cr/sitemap.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "kind": "sitemap",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://delfino.cr/sitemaps/news.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://delfino.cr/hoy",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -4698,6 +4731,17 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "cr_el_mundo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elmundo.cr/sitemap_index.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -4754,6 +4798,17 @@
             {
               "url": "https://observador.cr/seccion/actualidad/todo-politica/page/625/",
               "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cr_el_observador:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://observador.cr/seccion/actualidad/todo-politica/",
+              "valid_from": "2026-12-17"
             }
           ]
         }
@@ -5100,6 +5155,17 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.cibercuba.com/sitemap.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -5203,6 +5269,17 @@
             {
               "url": "https://diariodecuba.com/cuba",
               "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_diario_de_cuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariodecuba.com/sitemap.xml",
+              "valid_from": "2026-12-17"
             }
           ]
         }
@@ -10223,6 +10300,28 @@
             {
               "url": "https://www.chiapasparalelo.com/secciones/noticias/page/4/",
               "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chiapasparalelo.com/sitemap.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "kind": "sitemap",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chiapasparalelo.com/news-sitemap.xml",
+              "valid_from": "2026-12-17"
             }
           ]
         }
@@ -15304,6 +15403,17 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://esnoticiapr.com/wp-sitemap.xml",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -17342,6 +17452,39 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariocambio.com.uy/locales",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariocambio.com.uy/policiales",
+              "valid_from": "2026-12-17"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariocambio.com.uy/politica",
+              "valid_from": "2026-12-17"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -17912,6 +18055,17 @@
             {
               "url": "https://www.eltelegrafo.com/2026/11/page/26/",
               "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eltelegrafo.com/sitemap_index.xml",
+              "valid_from": "2026-12-17"
             }
           ]
         }

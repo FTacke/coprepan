@@ -33,9 +33,18 @@
   },
   "disabled_outlets": [],
   "disabled_channels": [
+    "bo_lostiempos:ch:rss_001",
+    "cr_crhoy:ch:rss_001",
+    "cr_el_observador:ch:section_page_r001",
+    "cr_el_observador:ch:section_page_r002",
     "hn_proceso_digital:ch:rss_comments_feed",
     "hn_proceso_digital:ch:sitemap_news",
     "mx_la_jornada:ch:atom_r001",
+    "mx_noroeste:ch:rss_r003",
+    "pr_es_noticia:ch:section_page_r001",
+    "uy_diario_cambio:ch:section_page_r001",
+    "uy_diario_cambio:ch:section_page_r002",
+    "uy_el_telegrafo:ch:section_page_r001",
     "ve_efecto_cocuyo:ch:rss_comments_feed"
   ],
   "opt_outs": [],

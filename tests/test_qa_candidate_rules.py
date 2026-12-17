@@ -50,6 +50,71 @@ def test_the_rules_qualify_the_articles_the_preserved_pages_named_and_none_of_th
     assert rules["version"] == f"{outlet_id}-candidate-rules/v1" and len(rules["allow_path_patterns"]) == 1
 
 
+@pytest.mark.parametrize("outlet_id, origin, articles, navigation", [
+    # qa-1 (acq1-20261217T164056479982Z-2a01dde62ab1): links the preserved listing pages of the wave named
+    ("cr_delfino_cr", "https://delfino.cr",
+     ["/2026/12/nogui-acosta-culpa-a-ambientalistas-por-cierre-de-fincas-bananeras",
+      "/2026/12/karen-chan-sanchez-asume-como-viceministra-de-comercio-exterior",
+      "/2026/12/tec-publicara-resultados-de-admision-este-17-de-diciembre"],
+     ["/", "/hoy", "/hoy?pagina=2", "/hoy?pagina=16", "/opinion", "/sostenibilidad", "/ayuda", "/tema/ambiente", "/tema/nogui-acosta", "/autor/diego",
+      "/cultura-colectiva", "/la-jornada", "/super-reporte"]),
+    ("cr_el_mundo", "https://elmundo.cr",
+     ["/costa-rica/salvador-padilla-entrega-al-oij-pruebas-sobre-presunto-narcogobierno/",
+      "/deportes/saprissa-busca-suspender-en-la-mesa-a-washington-ortega/",
+      "/economia-y-negocios/banco-popular-impulsa-la-innovacion-en-las-pymes-con-nuevas-soluciones-para-recibir-pagos-y-hacer-crecer-sus-negocios/"],
+     ["/", "/costa-rica/", "/costa-rica/page/2/", "/costa-rica/page/5937/", "/costa-rica/feed/", "/feed/", "/author/edmundoai/", "/featured/",
+      "/economia-y-negocios/", "/deportes/", "/mundo/", "/opinion/", "/ciencia-de-datos-para-todos/"]),
+    ("uy_el_telegrafo", "https://www.eltelegrafo.com",
+     ["/2026/12/ministra-de-salud-publica-nunca-pudo-explicar-por-que-rebajo-la-sancion/",
+      "/2026/10/fuerza-aerea-prohibe-vuelos-de-drones-durante-la-visita-papal/",
+      "/2026/10/que-ver-monica-o-my-darling-en-netflix/"],
+     ["/", "/archivo/", "/2017/03/", "/2026/10/", "/2026/10/page/2/", "/2026/11/page/26/", "/wp-json/wp/v2/pages/44156",
+      "/categoria/paysandu/55-semana-de-la-cerveza/"]),
+])
+def test_the_rules_of_qa_1_qualify_the_articles_the_preserved_pages_named_and_none_of_their_navigation(outlet_id, origin, articles, navigation):
+    rules = candidate_filter.load_rules()[outlet_id]
+    assert [_decide(outlet_id, origin, path) for path in articles] == ["QUALIFIED"] * len(articles)
+    assert "QUALIFIED" not in {_decide(outlet_id, origin, path) for path in navigation}
+    assert rules["version"] == f"{outlet_id}-candidate-rules/v1" and len(rules["allow_path_patterns"]) == 1
+
+
+@pytest.mark.parametrize("outlet_id, origin, articles, navigation", [
+    # qa-2 (acq1-20261217T172142133931Z-0ee900555b11): links the preserved listing pages of the wave named
+    ("cr_el_observador", "https://observador.cr",
+     ["/por-que-cuando-los-derechos-funcionan-no-se-ven/", "/cierre-total-de-ruta-32-y-vias-paralelas-provoca-largas-presas/",
+      "/costa-rica-no-necesita-una-computadora-cuantica-para-hacer-computacion-cuantica/"],
+     ["/", "/feed/", "/comments/feed/", "/newsletter/", "/seccion/actualidad/", "/seccion/actualidad/todo-politica/",
+      "/seccion/actualidad/todo-politica/page/625/", "/author/mercedes-aguero/", "/seccion/elobservadorcr/lente-comercial/"]),
+    ("cu_cibercuba", "https://www.cibercuba.com",
+     ["/noticias/2026-10-03-u1-e209363-s27061-nid341778-habana-cadaver-al-sol-basura-abandono-rodean",
+      "/noticias/2026-11-01-u1-e13-s27061-nid344461-habana-reporta-168-circuitos-afectados-apagones-al"],
+     ["/", "/archivo/2026/", "/archivo/2026/10/03/", "/tags/apagones-en-la-habana", "/s/cocinacubana/recetas"]),
+    ("mx_chiapas_paralelo", "https://www.chiapasparalelo.com",
+     ["/noticias/chiapas/2026/12/familias-desplazadas-de-nueva-palestina-ocosingo-dan-un-voto-de-confianza-al-gobierno-de-chiapas/",
+      "/noticias/2026/10/desarrollo-para-quien-lanzan-campana-en-oaxaca-por-una-reflexion-colectiva-por-la-llegada-de-megaproyectos-a-co/",
+      "/noticias/nacional/2026/11/organizaciones-denuncian-ante-la-cidh-impunidad-en-el-96-de-los-casos/"],
+     ["/", "/chiapas/", "/chiapas/page/2/", "/secciones/noticias/page/4/", "/acerca-de-chiapas-paralelo/"]),
+    ("pr_claridad", "https://claridadpuertorico.com",
+     ["/municipios-en-manos-de-ice/", "/en-camino-a-los-100-de-juan-mari-bras/", "/la-doctrina-mari-bras-y-el-nuevo-proyecto-de-autodeterminacion-de-velazquez-y-ocasio-cortez/"],
+     ["/", "/category/nacion/noticias/", "/category/nacion/noticias/page/2/", "/category/nacion/ultimasnoticas/", "/blog-page-restro-2/", "/en-lucha-2/",
+      "/author/redaccion-de-claridad/", "/privacy-policy/", "/anunciate-en-claridad/", "/suscribete/", "/deportes-2/", "/wp-json/wp/v2/categories/9"]),
+    ("pr_es_noticia", "https://esnoticiapr.com",
+     ["/asesinan-hombre-con-multiples-balazos/", "/todo-listo-en-ponce-para-el-salsa-fest/",
+      "/gobernadora-firma-medidas-para-combatir-el-rezago-academico-y-dar-continuidad-a-servicios-municipales/"],
+     ["/", "/blog/", "/category/blog/", "/category/blog/page/2/", "/category/ponce-bajo-la-lupa/", "/category/blog/feed/", "/feed/", "/comments/feed/",
+      "/llms.txt", "/author/alex-david/"]),
+    ("uy_diario_cambio", "https://diariocambio.com.uy",
+     ["/latidos-purificador-de-agua-oscuras-y-mas", "/baby-futbol-la-16a-fecha-en-categoria-13-anos", "/jefatura-de-policia-salto-tendra-un-nuevo-sub-jefe"],
+     ["/", "/locales", "/rurales", "/policiales", "/politica", "/contacto", "/funebres", "/search", "/index.php/rurales",
+      "/index.php/la-chn-inicia-la-semana-con-fuerte-dinamismo-comercial"]),
+])
+def test_the_rules_of_qa_2_qualify_the_articles_the_preserved_pages_named_and_none_of_their_navigation(outlet_id, origin, articles, navigation):
+    rules = candidate_filter.load_rules()[outlet_id]
+    assert [_decide(outlet_id, origin, path) for path in articles] == ["QUALIFIED"] * len(articles)
+    assert "QUALIFIED" not in {_decide(outlet_id, origin, path) for path in navigation}
+    assert rules["version"] == f"{outlet_id}-candidate-rules/v1" and len(rules["allow_path_patterns"]) == 1
+
+
 def test_the_rules_of_2026_12_17_leave_the_two_earlier_entries_as_they_were():
     rules = candidate_filter.load_rules()
     assert {"hn_criterio", "pr_noticel", "sv_diario_el_mundo", "bo_lostiempos"} <= set(rules)

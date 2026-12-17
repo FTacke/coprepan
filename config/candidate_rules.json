@@ -1,6 +1,6 @@
 {
   "schema": "coprepan-candidate-rules/v1",
-  "note": "Per-outlet URL rules for candidate qualification (src/coprepan/candidate_filter.py). The legacy system had no per-outlet URL rule that could be carried over, and none may be guessed from how an outlet is assumed to structure its URLs. An entry is added by review, per registered outlet, with a version: {\"<outlet_id>\": {\"version\": \"…\", \"reject_path_prefixes\": [], \"reject_path_patterns\": [], \"allow_path_patterns\": []}}. The two entries of 2026-10-09 were written from the listing pages preserved in wave C1 (run acq1-20261009T151252138498Z-114b77603c1f) and checked against every link those pages named; the review is in docs/agent-runs/2026-10-09_autonomous-acquisition-recovery-and-three-wave-execution.md. The two entries of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) were written the same way from the listing pages preserved in the waves of 2026-10-09 and 2026-11-14 (packs pk1-sv_diario_el_mundo-20261009-000 / -20261114-000, pk1-bo_lostiempos-20261009-000 / -20261114-000, fetch ids in docs/intake/qualification/qa_offline_diagnosis_2026-12-17.md and the test tests/test_qa_candidate_rules.py) and checked against every same-host link those pages named; the dated lostiempos pattern does not decide which month an article belongs to (the quarter scope and the publication date do).",
+  "note": "Per-outlet URL rules for candidate qualification (src/coprepan/candidate_filter.py). The legacy system had no per-outlet URL rule that could be carried over, and none may be guessed from how an outlet is assumed to structure its URLs. An entry is added by review, per registered outlet, with a version: {\"<outlet_id>\": {\"version\": \"…\", \"reject_path_prefixes\": [], \"reject_path_patterns\": [], \"allow_path_patterns\": []}}. The two entries of 2026-10-09 were written from the listing pages preserved in wave C1 (run acq1-20261009T151252138498Z-114b77603c1f) and checked against every link those pages named; the review is in docs/agent-runs/2026-10-09_autonomous-acquisition-recovery-and-three-wave-execution.md. The two entries of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) were written the same way from the listing pages preserved in the waves of 2026-10-09 and 2026-11-14 (packs pk1-sv_diario_el_mundo-20261009-000 / -20261114-000, pk1-bo_lostiempos-20261009-000 / -20261114-000, fetch ids in docs/intake/qualification/qa_offline_diagnosis_2026-12-17.md and the test tests/test_qa_candidate_rules.py) and checked against every same-host link those pages named; the dated lostiempos pattern does not decide which month an article belongs to (the quarter scope and the publication date do). The three entries of 2026-12-17 (cr_delfino_cr, cr_el_mundo, uy_el_telegrafo) were written from the listing pages preserved by the qualification wave qa-1 (run acq1-20261217T164056479982Z-2a01dde62ab1, packs pk1-cr_delfino_cr-20261217-000, pk1-cr_el_mundo-20261217-000, pk1-uy_el_telegrafo-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py). The six entries of 2026-12-17 (cr_el_observador, cu_cibercuba, mx_chiapas_paralelo, pr_claridad, pr_es_noticia, uy_diario_cambio) were written from the listing pages preserved by the qualification wave qa-2 (run acq1-20261217T172142133931Z-0ee900555b11, packs pk1-<outlet>-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py).",
   "outlets": {
     "hn_criterio": {
       "version": "hn_criterio-candidate-rules/v1",
@@ -56,6 +56,140 @@
       "reject_path_patterns": [],
       "allow_path_patterns": [
         "^(/[a-z0-9-]+){1,3}/20[0-9]{6}/[a-z0-9-]+/?$"
+      ]
+    },
+    "cr_delfino_cr": {
+      "version": "cr_delfino_cr-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/hoy",
+        "/tema",
+        "/autor",
+        "/ayuda",
+        "/opinion",
+        "/sostenibilidad",
+        "/cultura-colectiva",
+        "/la-jornada",
+        "/super-reporte",
+        "/api",
+        "/admin",
+        "/vista-previa"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$"
+      ]
+    },
+    "cr_el_mundo": {
+      "version": "cr_el_mundo-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/author",
+        "/feed",
+        "/featured"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/(costa-rica|economia-y-negocios|deportes|mundo|municipales|opinion|tendencias|cultura|cienciaytecnologia)/[a-z0-9]+(-[a-z0-9]+){2,}/?$"
+      ]
+    },
+    "uy_el_telegrafo": {
+      "version": "uy_el_telegrafo-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/wp-json",
+        "/wp-admin",
+        "/author",
+        "/categoria"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$"
+      ]
+    },
+    "cr_el_observador": {
+      "version": "cr_el_observador-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/seccion",
+        "/author",
+        "/feed",
+        "/comments",
+        "/newsletter",
+        "/xmlrpc"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/[a-z0-9]+(-[a-z0-9]+){3,}/?$"
+      ]
+    },
+    "cu_cibercuba": {
+      "version": "cu_cibercuba-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/tags",
+        "/archivo",
+        "/s/cocinacubana"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/noticias/20[0-9]{2}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+/?$"
+      ]
+    },
+    "mx_chiapas_paralelo": {
+      "version": "mx_chiapas_paralelo-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/acerca-de-chiapas-paralelo",
+        "/secciones",
+        "/chiapas/page",
+        "/wp-admin",
+        "/wp-json"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/noticias(/[a-z0-9-]+)?/20[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+)+/?$"
+      ]
+    },
+    "pr_claridad": {
+      "version": "pr_claridad-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/blog-page-restro-2",
+        "/en-lucha-2",
+        "/privacy-policy",
+        "/anunciate-en-claridad",
+        "/suscribete",
+        "/wp-json",
+        "/xmlrpc"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/[a-z0-9]+(-[a-z0-9]+){2,}/?$"
+      ]
+    },
+    "pr_es_noticia": {
+      "version": "pr_es_noticia-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/blog",
+        "/feed",
+        "/comments",
+        "/llms",
+        "/xmlrpc"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/[a-z0-9]+(-[a-z0-9]+){2,}/?$"
+      ]
+    },
+    "uy_diario_cambio": {
+      "version": "uy_diario_cambio-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/index.php",
+        "/taxonomy",
+        "/search",
+        "/contacto"
+      ],
+      "reject_path_patterns": [],
+      "allow_path_patterns": [
+        "^/[a-z0-9]+(-[a-z0-9]+){3,}/?$"
       ]
     }
   }

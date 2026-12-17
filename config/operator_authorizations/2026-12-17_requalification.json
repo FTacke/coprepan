@@ -1,0 +1,100 @@
+{
+  "schema": "coprepan-operator-authorization/v1",
+  "authorization_id": "DOA-2026-12-17-2",
+  "kind": "DELEGATED_OPERATOR_AUTHORIZATION",
+  "issued_on": "2026-12-17",
+  "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+  "issued_to": "Claude Code agent (Claude Sonnet 5.5), agent session of 2026-12-17 in this repository",
+  "source": {
+    "form": "Written brief given by the operator in the agent session on 2026-12-17, titled 'CO.PRE.PAN_v3 – Source Qualification, Adaptive Repair & Targeted Intake', sections 3 and 4 (autonomous repair and re-qualification; the authorization frame). The clauses are quoted, not paraphrased. This record is written by the commissioned agent from that brief: it is the agent's transcription of the operator's commission, not a document signed by the operator, and it grants nothing the brief does not. It is the SECOND record of the run: the capped re-qualification after concrete technical repairs, for the outlets whose first qualification (DOA-2026-12-17-1, waves qa-1 and qa-2, 101 transport requests) showed a repairable cause that the repairs of 2026-12-17 (registry amendment qr1, allow rules, disabled dead and duplicate channels; docs/intake/qualification/qa_repairs_2026-12-17.md) remove: cr_crhoy (dead feed first: sitemaps never reached), cr_delfino_cr, cr_el_mundo, uy_el_telegrafo, cr_el_observador, cu_cibercuba, mx_chiapas_paralelo, pr_claridad, pr_es_noticia, uy_diario_cambio (listings read, no allow rule: nothing requested) and cu_diario_de_cuba (the one listing held for that address; its robots-named sitemap is a different address). Not in the wave: the outlets that were productive (mx_noroeste, sv_diario_el_mundo, bo_lostiempos), and the outlets an access control stops (bo_la_razon and ni_la_prensa: a bot challenge on the robots address holds the origin; sv_la_prensa_grafica: 403 on every registered channel and a Disallow for this client): they are not asked again. Both records together stay within 936 transport requests, and with the later intake within 8,000 for the whole run.",
+    "authorising_clauses": [
+      "Für die erste Quellenqualifikation: maximal 18 Requests je Outlet; nach einer konkreten technischen Reparatur bei Bedarf eine weitere gedeckelte Nachqualifikation mit maximal 18 Requests je Outlet; insgesamt höchstens 936 Requests für die 26 Kandidaten einschließlich Nachqualifikation.",
+      "Alle bestehenden engeren Schutzgrenzen gelten unverändert. Keine Nachqualifikation zur Umgehung eines Schutzmechanismus.",
+      "Diese Vorgaben sind der gewünschte Operator-Scope. Erstelle und verwende die erforderlichen kanonischen Autorisierungen und Freigabeobjekte. Falls eine verbindliche Regel eine gesonderte persönliche Freigabe verlangt, respektiere dieses Gate.",
+      "Bearbeite zunächst Panel A, Panel B und die vier Q6-Outlets (insgesamt 26 Kandidaten). Prüfe RSS, Sitemaps, News-Sitemaps, Ressortlisten, Pagination und Archivzugänge. Bereite erforderliche Registrierungen vor und setze sie im Rahmen der geltenden Freigabeverfahren um.",
+      "Keine Umgehung von Zugriffssperren, robots.txt, Paywalls, Rate Limits oder bestehenden Holds. Solche Befunde dokumentieren und respektieren.",
+      "Gesamtbudget des gesamten Runs: maximal 8.000 Transport-Requests einschließlich Qualifikation und Nachqualifikation."
+    ]
+  },
+  "valid_until": "2026-12-20",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "actions_authorized": [
+    "turn external_acquisition on for exactly one canary of the wave and off again",
+    "run the tests on the arming commit, build the canary baseline of that commit and freeze it by its digest under this record",
+    "make the requests the canary driver makes for the wave's outlets within the wave's limits: robots files, at most four registered channel documents per outlet and what they name, at most six item pages per outlet, at most 18 transport requests per outlet",
+    "keep every received answer sealed and PRESERVATION_PENDING in the runtime workspace (deferred preservation, CPD-0036); verify, measure, commit and push the evidence",
+    "later, on a weekday and within every gate of shared storage, promote exactly the packs this wave left pending (canary_driver preserve-deferred)"
+  ],
+  "not_authorized": [
+    "any outlet outside the wave; any outlet whose origin or channels are held (bo_la_razon, ni_la_prensa, sv_la_prensa_grafica, cu_5_de_septiembre, cu_periodico26, pa_panama_24_horas, ve_analitica)",
+    "any request to an origin or a URL under a hold, and any way around a bot challenge, a captcha, a paywall, a login, a robots decision, a crawl delay or a rate limit; no second origin of a held publisher is used to reach what its held origin withholds",
+    "any request beyond the wave's limits; a second canary of the wave; an automatic extension of budget or time",
+    "any publisher request after 2026-12-20 23:59 Europe/Berlin",
+    "a 24-hour intake, a scheduler, a repeated acquisition, production activation, a change of the acquisition policy other than the switch (the intake wave needs its own intake authorization record)",
+    "any change to a frozen baseline, a receipt, an earlier authorisation record or a decision record of the past; any claim of a human confirmation"
+  ],
+  "holds_in_force": [
+    "every hold the driver derives from a preserved or pending answer of any run (access-hold-scope/1) at the time of the run",
+    "the source-hold register config/monitoring/source_holds.json (co_el_nuevo_siglo, cr_la_nacion: scientific holds, not acquisition holds)",
+    "the research-TDM override of CPD-0017 applies as it is in the policy in force; this record does not widen it"
+  ],
+  "technical_gates": [
+    "clean working tree and HEAD equal to origin/main before arming",
+    "this record tracked, touched by exactly one commit, unmodified and pushed",
+    "every outlet of the wave registered (with channels, URL rules and time zone)",
+    "the full test suite passes on the arming commit",
+    "the baseline is READY_TO_FREEZE with nothing blocking, pins this record's id and digest, the wave and its deferred preservation, and is frozen once per wave",
+    "the canary's budget is capped by the wave's limits (CPD-0024, CPD-0036); a wave is at most 24 outlets (CPD-0025)",
+    "the policy's pace: at least ten seconds between requests to one origin, a stated crawl delay as the binding minimum, one attempt per request, one request at a time",
+    "preflight READY with O-3 passed by the local workspace report only",
+    "verification after the run: local read-back and fixity, pending equals received, extraction reproducible without network, receipt re-derived, budget respected",
+    "disarming read back in the file, in HEAD and on origin/main"
+  ],
+  "stop_conditions": [
+    "any technical gate not met",
+    "the canary is not exactly the wave's outlets, or a limit of its budget exceeds the wave's",
+    "the policy version is not one this record names, or the record is out of date",
+    "the wave already has a frozen baseline",
+    "a measurable impairment of CO.RA.PAN's production (its observation of the share degraded or recovering, or the operator's PAUSE_IO): no further wave is started",
+    "the window ends: no wave is started that could not end before 2026-12-20 23:59 Europe/Berlin",
+    "a refusal by the agent environment's own permission layer: recorded, not worked around"
+  ],
+  "disarming": "After a wave's canary, whatever its outcome, external_acquisition is set to disabled, committed and pushed, and the state is read back from the file, HEAD and origin/main. A run that cannot show this ends as not disarmed, never as done.",
+  "decisions": [
+    "one wave of 11 outlets: 11 x 18 = 198 transport requests at most; with the 101 of the first qualification the qualification stays far below the 936 of the brief",
+    "per outlet: six item requests, twelve other requests (robots, channels, expansions), four channels; listing channels are read and preserved, and what they list is requested only under the allow rules written from the preserved listing bytes",
+    "preservation is deferred and local (PRESERVATION_PENDING in the runtime workspace); promotion is a separate, gated step on a weekday",
+    "run at below-normal process priority, CO.RA.PAN's advisory read before the wave"
+  ],
+  "waves": [
+    {
+      "label": "qr-1",
+      "outlets": [
+        "cr_crhoy",
+        "cr_delfino_cr",
+        "cr_el_mundo",
+        "cr_el_observador",
+        "cu_cibercuba",
+        "cu_diario_de_cuba",
+        "mx_chiapas_paralelo",
+        "pr_claridad",
+        "pr_es_noticia",
+        "uy_diario_cambio",
+        "uy_el_telegrafo"
+      ],
+      "registration": null,
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 66,
+        "item_requests_per_outlet": 6,
+        "other_requests_per_outlet": 12,
+        "total_requests_ceiling": 198,
+        "channels_per_outlet": 4
+      },
+      "note": "capped re-qualification after the repairs of 2026-12-17: each of these outlets is asked a second time, once, after a concrete technical cause was found and removed"
+    }
+  ]
+}
