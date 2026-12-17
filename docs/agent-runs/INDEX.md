@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-17_coprepan-discovery-source-portfolio.md](2026-12-17_coprepan-discovery-source-portfolio.md) | 2026-12-17 — CO.PRE.PAN discovery: source portfolio and qualification preparation (session `Coprepan_Discovery`) | PASS | `main` @ `67c17a231` | 2026-12-17 14:59 |
 | [2026-12-15_coprepan-csd-phase3-scalable-operation.md](2026-12-15_coprepan-csd-phase3-scalable-operation.md) | 2026-12-15 — CO.PRE.PAN CSD phase III: scalable continuous operation and storage integration (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `508c5ff51` | 2026-12-15 10:48 |
 | [2026-12-15_coprepan-csd-phase3-closure.md](2026-12-15_coprepan-csd-phase3-closure.md) | 2026-12-15 — CO.PRE.PAN CSD phase III closure: scalability and operational readiness (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `fbe7da6f2` | 2026-12-16 13:48 |
 | [2026-12-14_coprepan-csd-phase2-implementation-and-qualification.md](2026-12-14_coprepan-csd-phase2-implementation-and-qualification.md) | 2026-12-14 — CO.PRE.PAN CSD phase II: own implementation, storage integration and qualification (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `6d747a002` | 2026-12-15 03:22 |
