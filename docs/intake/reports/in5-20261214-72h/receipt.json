@@ -1,0 +1,110 @@
+{
+  "baseline": {
+    "authorization": {
+      "authorization_id": "DIA-2026-12-10-1",
+      "intake_id": "in5-20261214-72h",
+      "issued_by": "Felix Tacke (operator)",
+      "issued_to": "Claude Code (commissioned agent, Session_D)",
+      "mode": "DELEGATED_INTAKE_AUTHORIZATION",
+      "record": "config/intake/authorizations/2026-12-10_72h-adaptive-wave.json",
+      "record_sha256": "61713e428d1ebece0c948f79148f76e21fbff4f207a42dcee534edf489e51fe2"
+    },
+    "file": "docs/intake/BASELINE_FROZEN_2026-12-11_in5-20261214-72h.json",
+    "manifest_sha256": "d7cbbadc83ffed7ba128e147474dc3ac22b4c9a690aa1bf4fcfa6c17b7ba3595",
+    "pinned_commit": "1cb3e578d46e0a805c19dc591fce72e5dcb34d6a",
+    "plan": "config/intake/plans/in5-20261214-72h.json",
+    "preflight": "READY",
+    "tests_passed": 2546
+  },
+  "controller": "intake-controller/5",
+  "cycles": 64,
+  "deadline_at_utc": "2026-12-14T08:41:36.897879Z",
+  "errors": 0,
+  "fetch_records": 42884,
+  "finalized_at_utc": "2026-12-14T14:10:12.588044Z",
+  "holds_that_arose": {
+    "bo_opinion": "an origin of the outlet is held",
+    "hn_criterio": "an origin of the outlet is held",
+    "https://criterio.hn": "rate_limited",
+    "https://despacho505.com": "rate_limited",
+    "https://noticiascde.com.py": "rate_limited",
+    "https://www.opinion.com.bo": "bot_challenge",
+    "ni_despacho_505": "an origin of the outlet is held",
+    "py_noticias_cde": "an origin of the outlet is held"
+  },
+  "intake_id": "in5-20261214-72h",
+  "item_pages_2xx": 37141,
+  "outcome": "PARTIAL",
+  "outlets_with_item_pages": 74,
+  "plan_sha256": "b71fd6bff35db7ff80b34e405bfa2d3c2374e2c88b5ab5c418348f655c106498",
+  "requests": {
+    "item": 38662,
+    "other": 6355,
+    "total": 45017
+  },
+  "response_classes": {
+    "200": 42481,
+    "301": 77,
+    "302": 3,
+    "308": 210,
+    "403": 1,
+    "404": 50,
+    "429": 3,
+    "502": 2,
+    "503": 1,
+    "failed:body_limit_exceeded": 21,
+    "failed:connection_error": 1,
+    "failed:redirect_limit_exceeded": 4,
+    "failed:timeout": 30
+  },
+  "restarts": 0,
+  "runs": 64,
+  "schema": "coprepan-intake-receipt/v1",
+  "started_at_utc": "2026-12-11T08:41:36.897879Z",
+  "stopped_because": null,
+  "verification": {
+    "checks": [
+      {
+        "check": "nothing_left_open",
+        "detail": "0 open packs with content",
+        "status": "PASS"
+      },
+      {
+        "check": "every_answer_is_raw_preserved",
+        "detail": "42828 RAW_PRESERVED of 42828 answers with a body",
+        "status": "PASS"
+      },
+      {
+        "check": "preservation_readback_and_fixity",
+        "detail": "42828 bodies read back from the workspace copies that hash to the root's manifests (the masters are re-hashed on the root by the recovery diagnosis); ['pk1-pe_diario_uno-20261213-001: NotPreserved']",
+        "status": "FAIL"
+      },
+      {
+        "check": "raw_preserved_matches_verified_bytes",
+        "detail": "42828 of 42828 RAW_PRESERVED answers have verified preserved bytes",
+        "status": "PASS"
+      },
+      {
+        "check": "recovery_diagnosis",
+        "detail": "CLEAN; masters of this intake re-hashed on the root: 4221; identity tables: self-consistency (the rebuild against the root is the separate audit)",
+        "status": "PASS"
+      },
+      {
+        "check": "budget_respected",
+        "detail": "45017 requests of 60000 in all; the most in any 24 h 17489 of 20000; transport calls of one outlet 750 of 900; transport calls of one origin 750 of 1000; item requests of one outlet 717 of 720; item requests of one origin 717 of 800",
+        "status": "PASS"
+      },
+      {
+        "check": "every_run_is_delivered",
+        "detail": "64 of 64 runs published as units; without one: none",
+        "status": "PASS"
+      },
+      {
+        "check": "no_request_after_the_deadline",
+        "detail": "0 requests started at or after 2026-12-14T08:41:36.897879Z",
+        "status": "PASS"
+      }
+    ],
+    "status": "FAIL"
+  }
+}
