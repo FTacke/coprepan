@@ -64,8 +64,11 @@ is reproduced from the vectors by CO.PRE.PAN's own code (`tests/test_csd_vectors
 | `press` | §11 (corpus part) | CO.PRE.PAN's corpus specification and the per-document row producer on the native objects |
 | `press_build` | — | builds a working state from a pinned ledger: incremental, with a work-directory memo |
 | `press_qualify` | §9 | byte equivalence against an analysis export bundle |
+| `copying` | §9.2 | `copy_store`: the controlled copy without copy state; the new copy gets its own `COPY_ID` and is verified in full |
+| `backup` | — | the daily verified copy on D: (`BACKUP_VERIFIED.json`, retention by count) |
+| `preserve` | — | the local-first transfer of that verified copy to PRESERVATION (`PRESERVE_VERIFIED.json`), the pending protection job and the backlog status (§5.1) |
 
-Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `sizes`). Development environment:
+Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `sizes`, `backup`, `preserve`, `preserve-status`). Development environment:
 `scripts/csd_dev_env.py` (see §8).
 
 ## 3. Data model (`coprepan-press-csd/1-dev`)
@@ -131,6 +134,41 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 | Verification | `verify.verify_state` with copy-bound evidence and a rotation | no schedule |
 | Withdrawal | `withdrawal.withdraw(store, documents, decision=, basis=, actor=, selector=)` | only on a recorded decision with its legal basis; none exists |
 | Packaging | `archive.package(..., cleared=, external=)` | external packages need a licence and target decision (open point 8); none leaves the store |
+
+### 5.1 Local-first protection copies (operator decision of 2026-12-17, both corpora)
+
+The protection copy of the store is built once, locally, and moved on; it is never built a second time from the working store.
+
+1. **BACKUP (D:, local).** `csd_press.py backup` makes the day's copy with `copy_store`, verifies it in full and writes
+   `BACKUP_VERIFIED.json` (22:20). This is the only packaging step.
+2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` takes the newest dated BACKUP copy that has that record,
+   checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
+   file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into
+   `<to-root>/.staging-<date>-<token>/store`. The new copy gets **its own** `COPY_ID` and its own copy-bound evidence from the
+   full verification; after that the staging directory is renamed once to `<to-root>/<date>/` and carries
+   `PRESERVE_VERIFIED.json` (the source copy's id and the new copy's own id, which must differ). The only reads from the share
+   are that verification.
+3. **Pending protection job.** Until step 2 has succeeded the verified BACKUP copy is documented as `PENDING_PRESERVATION`
+   ("D: only") in `<backup root>/preserve_state.json` and in `csd_press.py preserve-status`: attempts, last outcome and reason.
+   **Full protection of a date exists only when both copies are verified.** A bounded, monitored backlog of D:-only state is
+   accepted; `preserve-status` warns when the oldest unpreserved verified copy is older than `pending.max_age_hours` of
+   `config/resource_policy.json` (72 h; `--backlog-hours` overrides) and exits 1.
+4. **Reuse of the existing mechanisms.** The transfer starts only outside the share-protection window (default Monday to Friday
+   08:00-11:30, Europe/Berlin; `--protection-window`), the policy's calendar and quiet windows (`--ignore-windows` is the
+   operator's explicit order), the pause file, CO.RA.PAN's observation of the share (`COPREPAN_SIBLING_PRESERVATION_STATE`:
+   degraded, slow, recovering) and the share gate's persisted back-off; the same checks run between files while it copies. It is
+   paced to the policy's `backup.max_bytes_per_second` and stops at its `max_minutes`; a stop removes the half-written staging
+   and leaves the pending job standing (exit 3). One run at a time (`.preserve.lock`).
+5. **Restart and integrity.** An own staging leftover (owner marker) of a dead run is removed on the next attempt, or promoted
+   by the rename when it already holds the verified record of this date; a foreign staging directory is never touched; a dated
+   directory without a record is reported and never overwritten (`BLOCKED_UNRECORDED_PRESENT`); a copy that failed its
+   verification is kept as `.failed-<date>-<token>` for a person and blocks that date. A date with `PRESERVE_VERIFIED.json`
+   is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (7) verified preserved copies, never the
+   newest, an unrecorded directory or one that holds more than the copy, its record and the owner marker.
+
+The long-term roles of PRESERVATION and BACKUP are unchanged; only the order in which the copies are made and moved is.
+Task: `COPREPAN_CSDPreserve` (`scripts/install_csd_tasks.ps1`, Monday to Friday 12:00; prepared, not registered). Tests:
+`tests/test_csd_preserve.py`.
 
 ## 6. Reader interface (for consumers, Studies included)
 

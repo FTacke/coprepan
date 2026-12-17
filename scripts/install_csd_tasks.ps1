@@ -4,7 +4,7 @@
     Dataset (CSD) press (scripts/csd_press.py). This script never runs by itself; registering is the operator's act (D1).
 
 .DESCRIPTION
-    Five tasks, each running `pythonw.exe scripts\csd_press.py --log <status>\<task>.log <command> ...` from the CSD
+    Six tasks, each running `pythonw.exe scripts\csd_press.py --log <status>\<task>.log <command> ...` from the CSD
     environment (<parent of the checkout>\envs\corapan_csd_v1, the pinned pyarrow/duckdb; refused if missing), as the
     interactive user with RunLevel Limited (no elevation), MultipleInstances IgnoreNew. No secret is placed in a task.
 
@@ -23,6 +23,9 @@
     COPREPAN_CSDCompact    compact-due --index <index>      daily 20:50                               1 h 20 min
     COPREPAN_CSDBackup     backup --to-root <CsdBackupRoot> daily 22:20                               2 h 50 min
                            --keep 7
+    COPREPAN_CSDPreserve   preserve --backup-root           Mon-Fri 12:00                             2 h 30 min
+                           <CsdBackupRoot> --to-root
+                           <CsdPreservationRoot> --keep 7
     COPREPAN_CSDReconcile  reconcile                        weekly Wednesday 19:50                    1 h
     COPREPAN_CSDLifecycle  lifecycle --keep-last 8          weekly Thursday 19:50                     30 min
 
@@ -47,17 +50,40 @@
     * The daily and weekly tasks do NOT start when available after a missed slot: a catch-up after a boot could fall into a
       quiet window. A missed backup day is visible in <CsdBackupRoot>\backup_log.jsonl; the cycle does start when available.
     * Reconcile and lifecycle are read-only and remove nothing (weekly, weekdays: no CO.PRE.PAN maintenance at the weekend).
+    Local-first PRESERVATION (operator decision of 2026-12-17, both corpora): the protection copy is built ONCE, locally, by
+    COPREPAN_CSDBackup (22:20, verified, BACKUP_VERIFIED.json); COPREPAN_CSDPreserve then transfers THAT verified copy to
+    PRESERVATION (copy-store of the copy: its own COPY_ID and evidence, verified in full; PRESERVE_VERIFIED.json) instead of
+    building a second copy from the working store. Until it has run, the verified copy is a PENDING PROTECTION JOB (D: only):
+    full protection exists only when both copies are verified (`csd_press.py preserve-status` shows it; a backlog older than
+    pending.max_age_hours = 72 h of config/resource_policy.json is a warning).
+    * Why Mon-Fri 12:00: the backup holds D: from 22:20 to 01:10 at the latest and the night windows run 01:15-07:45 (daily),
+      03:15-04:30 and Sunday 02:15-07:00, so a night slot would either overlap the backup or fall into a window; 07:45-08:00 is
+      too short to transfer anything; Mon-Fri 08:00-11:30 is the share protection window (COPREPAN_PreservationBackup from 08:00,
+      its 90-minute budget). 12:00 is the first slot after it, 30 minutes of margin, outside every quiet window, and the
+      calendar of CPD-0035 (no CO.PRE.PAN share maintenance at the weekend, when CO.RA.PAN processes its large holdings) is
+      honoured by the trigger itself: a Friday-night copy is preserved on Monday (about 62 h, inside the 72 h bound).
+    * The command re-checks the windows, the pause file, CO.RA.PAN's share state (COPREPAN_SIBLING_PRESERVATION_STATE) and the
+      share gate before it touches the share and between files, paces the transfer to the policy's backup byte rate (2 MiB/s)
+      and stops at the policy's minutes (90; 30 while the share is slow but usable). A hold ends the run with exit 3, removes
+      the half-written staging and leaves the pending job standing.
+    * Limit 2 h 30 min: the copy phase is capped at 90 minutes by the policy (about 0.7 GB at 2 MiB/s is about 6 minutes), the
+      verification reads the new copy once from the share (about 0.7 GB at 6-10 MB/s is a few minutes; allowed up to an hour),
+      retention removes at most one older copy. Not measured on the productive share yet.
     The durations are NOT measured on the productive store yet: the limits are scenario assumptions to revisit after the
     first week of csd_cycle_log.jsonl and backup_log.jsonl.
 
     Exit codes of the commands (Last Result): 0 OK; 1 FAILED / VERIFY_FAILED / COPY_FAILED; 3 blocked (a person may act);
     2 a usage error.
 
-.PARAMETER Install    Register all five tasks (idempotent: replaces tasks of the same names).
-.PARAMETER Uninstall  Remove all five tasks.
+.PARAMETER Install    Register all six tasks (idempotent: replaces tasks of the same names).
+.PARAMETER Uninstall  Remove all six tasks.
 .PARAMETER Status     Print state, last result and next run of each task (the default).
 .PARAMETER Plan       Print what -Install would register (executable, arguments, trigger); registers nothing.
 .PARAMETER CsdBackupRoot  With -Install or -Plan: the existing directory that receives the dated CSD copies (D7).
+.PARAMETER CsdPreservationRoot  With -Install or -Plan: the directory on PRESERVATION that receives the preserved CSD copies.
+    It must lie under COPREPAN_PRESERVATION_ROOT (refused otherwise, and refused inside COPREPAN_BACKUP_ROOT or on the volume of
+    the CSD backup root); default <COPREPAN_PRESERVATION_ROOT>\csd (CPD-0014: the share is the interim primary PRESERVATION).
+    Only its parent has to exist; the first run creates it.
 #>
 [CmdletBinding()]
 param(
@@ -65,13 +91,14 @@ param(
     [switch]$Uninstall,
     [switch]$Status,
     [switch]$Plan,
-    [string]$CsdBackupRoot
+    [string]$CsdBackupRoot,
+    [string]$CsdPreservationRoot
 )
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Script = Join-Path $RepoRoot 'scripts\csd_press.py'
-$Names = @('COPREPAN_CSDCycle', 'COPREPAN_CSDCompact', 'COPREPAN_CSDBackup', 'COPREPAN_CSDReconcile', 'COPREPAN_CSDLifecycle')
+$Names = @('COPREPAN_CSDCycle', 'COPREPAN_CSDCompact', 'COPREPAN_CSDBackup', 'COPREPAN_CSDPreserve', 'COPREPAN_CSDReconcile', 'COPREPAN_CSDLifecycle')
 $CycleOffsetMinutes = 12          # :12 :27 :42 :57 -- 8 minutes after Session D's tick (:04 :19 :34 :49)
 
 function Get-CsdPythonW {
@@ -114,6 +141,25 @@ function Get-TaskPlan {
     if ([IO.Path]::GetPathRoot($toRoot) -eq [IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $ws).ProviderPath)) {
         throw "-CsdBackupRoot ($toRoot) is on the workspace's volume: a copy there is no backup; refused"
     }
+    $preservationRoot = Get-Root $envValues 'COPREPAN_PRESERVATION_ROOT'
+    $preservationRootPath = $preservationRoot.TrimEnd('\')              # lexical: a DFS share path is never resolved (WinError 1326)
+    if (-not $CsdPreservationRoot) { $CsdPreservationRoot = Join-Path $preservationRootPath 'csd' }
+    $toPreserve = $CsdPreservationRoot.TrimEnd('\')
+    if (-not $toPreserve.StartsWith($preservationRootPath + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "-CsdPreservationRoot ($toPreserve) does not lie under COPREPAN_PRESERVATION_ROOT ($preservationRootPath): refused"
+    }
+    if ($toPreserve.StartsWith($backupRoot.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "-CsdPreservationRoot ($toPreserve) lies inside COPREPAN_BACKUP_ROOT, which takes no CSD copies: refused"
+    }
+    if (-not (Test-Path -LiteralPath (Split-Path -Parent $toPreserve) -PathType Container)) {
+        throw "the parent of -CsdPreservationRoot ($toPreserve) is unreachable: refused"
+    }
+    if ($toRoot.StartsWith($preservationRootPath + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "-CsdBackupRoot ($toRoot) lies under COPREPAN_PRESERVATION_ROOT: the BACKUP copy is local, not on the share: refused"
+    }
+    if ([IO.Path]::GetPathRoot($toRoot) -eq [IO.Path]::GetPathRoot($toPreserve)) {
+        throw "-CsdPreservationRoot ($toPreserve) is on the volume of the CSD backup root: that is no second copy; refused"
+    }
     $store = Join-Path $ws 'csd\store'
     $index = Join-Path $ws 'csd\index.sqlite'
     $statusDir = Join-Path $ws 'csd\status'
@@ -132,6 +178,9 @@ function Get-TaskPlan {
         @{ Name = 'COPREPAN_CSDBackup'; Limit = (New-TimeSpan -Hours 2 -Minutes 50); CatchUp = $false
            Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --keep 7"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(22).AddMinutes(20)); When = 'daily 22:20' },
+        @{ Name = 'COPREPAN_CSDPreserve'; Limit = (New-TimeSpan -Hours 2 -Minutes 30); CatchUp = $false
+           Args = (Head 'COPREPAN_CSDPreserve') + " preserve --backup-root $(Q $toRoot) --to-root $(Q $toPreserve) --keep 7"
+           Trigger = (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At $today.AddHours(12)); When = 'Mon-Fri 12:00' },
         @{ Name = 'COPREPAN_CSDReconcile'; Limit = (New-TimeSpan -Hours 1); CatchUp = $false
            Args = (Head 'COPREPAN_CSDReconcile') + " reconcile --ledger $(Q $ledger) --store $(Q $store) --index $(Q $index)"
            Trigger = (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Wednesday -At $today.AddHours(19).AddMinutes(50)); When = 'weekly Wednesday 19:50' },

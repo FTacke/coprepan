@@ -9,6 +9,12 @@
                                        [--members <file>]
     python scripts/csd_press.py sizes --store <dir>
     python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep 7]
+    python scripts/csd_press.py preserve --backup-root <backup role>/csd --to-root <PRESERVATION>/csd [--keep 7]
+    python scripts/csd_press.py preserve-status --backup-root <backup role>/csd [--to-root <PRESERVATION>/csd --check-share]
+
+``preserve`` is the local-first step: the newest VERIFIED backup copy is transferred to PRESERVATION (copy-store of the copy, own
+copy id, own verification) instead of building a second copy from the working store; ``preserve-status`` shows the pending
+protection job and the backlog. Exit codes: 0 done, 1 failed, 3 blocked/held (a person or the next window may act).
 
 Development tooling of a NOT ADOPTED contract (crosscorpus-scientific-dataset/v1, draft revision 3): it writes only below --store and
 --workdir, reads the workspace and the bundle, never writes them, and freezes ``working_state`` only. Needs the CANDIDATE pins
@@ -106,6 +112,28 @@ def main(argv=None) -> int:
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory of the BACKUP role (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
     p.add_argument("--date", default=None, help=argparse.SUPPRESS)
+    p = sub.add_parser("preserve", help="the local-first PRESERVATION step: the newest verified backup copy is copied (copy-store: "
+                                        "own copy id, full verification) to <to-root>/<date>/store with PRESERVE_VERIFIED.json, "
+                                        "unless that date is already preserved; yields to the share windows and CO.RA.PAN's share state")
+    p.add_argument("--backup-root", type=Path, required=True, help="the CSD directory of the BACKUP role (the source: its newest verified copy)")
+    p.add_argument("--to-root", type=Path, required=True, help="the CSD directory on PRESERVATION (its parent must exist)")
+    p.add_argument("--keep", type=int, default=7, help="verified preserved copies kept (never the newest removed)")
+    p.add_argument("--protection-window", action="append", default=None, metavar="DAYS@HH:MM-HH:MM",
+                   help="share protection window (repeatable; replaces the default mon-fri@08:00-11:30, Europe/Berlin)")
+    p.add_argument("--ignore-windows", action="store_true",
+                   help="the operator's order to run outside the maintenance calendar and the quiet windows (the protection window, "
+                        "the pause file, CO.RA.PAN's observation and the share gate still hold)")
+    p.add_argument("--workstation-checkout", type=Path, default=None, help="where .env and the sibling state are read (default: this checkout)")
+    p.add_argument("--now", default=None, help=argparse.SUPPRESS)
+    p.add_argument("--allow-same-volume", action="store_true", help=argparse.SUPPRESS)
+    p = sub.add_parser("preserve-status", help="newest verified backup, newest preserved copy, the pending protection job and the backlog")
+    p.add_argument("--backup-root", type=Path, required=True)
+    p.add_argument("--to-root", type=Path, default=None)
+    p.add_argument("--check-share", action="store_true", help="list the PRESERVATION directory (a few small records) instead of trusting "
+                                                              "the local record of the last preserved copy")
+    p.add_argument("--backlog-hours", type=float, default=None, help="warn when the oldest unpreserved verified copy is older "
+                                                                     "(default: pending.max_age_hours of config/resource_policy.json)")
+    p.add_argument("--now", default=None, help=argparse.SUPPRESS)
     p = sub.add_parser("cycle", help="ONE cycle of the continuous intake (lock check, intake, verify, reports); prepared, never "
                                      "scheduled by this code")
     p.add_argument("--runtime", type=Path, required=True)
@@ -302,6 +330,8 @@ def main(argv=None) -> int:
             return 3
         print(json.dumps(out, indent=1, default=str))
         return backup.EXIT_CODES.get(out["outcome"], 1)
+    if a.command in ("preserve", "preserve-status"):
+        return _preserve_command(a, parser)
     if a.command == "lifecycle":
         import sqlite3
 
@@ -342,6 +372,67 @@ def main(argv=None) -> int:
         print(json.dumps(verify.verify_state(Store(a.store), a.state, full=a.full), indent=1))
         return 0
     return 2
+
+
+def _lexically_inside(path: Path, root: Path) -> bool:
+    """Share paths are compared lexically (never ``resolve()``: a DFS path resolves to a backend the workstation has no logon for)."""
+    import os
+
+    a, b = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(root))
+    return a == b or a.startswith(b.rstrip("\\/") + os.sep)
+
+
+def _preserve_command(a, parser) -> int:
+    from datetime import datetime, timezone
+
+    from coprepan import resource_policy as R
+    from coprepan import storage_roots
+    from coprepan.csd import preserve
+
+    checkout = Path(__file__).resolve().parents[1]
+    policy = R.load_policy(R.default_policy_path(checkout))
+    now = datetime.fromisoformat(a.now).astimezone(timezone.utc) if a.now else None
+    if a.command == "preserve-status":
+        hours = a.backlog_hours if a.backlog_hours is not None else policy.pending_max_age_hours
+        out = preserve.status(a.backup_root, a.to_root, now=now, backlog_hours=hours, check_share=a.check_share)
+        print(json.dumps(out, indent=1, default=str))
+        return preserve.STATUS_EXIT[out["protection"]]
+    if a.keep < 1:
+        parser.error("--keep must be at least 1")
+    env = storage_roots.workstation_environment(a.workstation_checkout or checkout)
+    preservation, backup_role = env.get("COPREPAN_PRESERVATION_ROOT", "").strip(), env.get("COPREPAN_BACKUP_ROOT", "").strip()
+    refusal = None
+    if preservation and not _lexically_inside(a.to_root, Path(preservation)):
+        refusal = f"{a.to_root} does not lie under COPREPAN_PRESERVATION_ROOT: the PRESERVATION copy goes to the PRESERVATION role"
+    elif preservation and _lexically_inside(a.backup_root, Path(preservation)):
+        refusal = f"{a.backup_root} lies under COPREPAN_PRESERVATION_ROOT: the BACKUP copy is local, not on the share"
+    elif backup_role and (_lexically_inside(a.to_root, Path(backup_role)) or _lexically_inside(a.backup_root, Path(backup_role))):
+        refusal = "COPREPAN_BACKUP_ROOT is the backup of PRESERVATION and takes no CSD copies"
+    if refusal:
+        print(json.dumps({"event": "preserve", "outcome": "REFUSED", "blocker": refusal}, indent=1))
+        return 3
+    windows = [preserve.parse_window(w) for w in a.protection_window] if a.protection_window else None
+    runtime = Path(env["COPREPAN_WORKSPACE_ROOT"]) if env.get("COPREPAN_WORKSPACE_ROOT", "").strip() and \
+        Path(env["COPREPAN_WORKSPACE_ROOT"]).is_dir() else None
+    gate = R.ShareGate(runtime, policy, env=env) if runtime is not None else None
+
+    def clock():
+        return now or datetime.now(timezone.utc)
+
+    def hold():
+        return preserve.share_hold(policy, runtime, env, clock(), windows=windows, ignore_windows=a.ignore_windows, gate=gate)
+
+    budget = preserve.budgets(policy, clock(), env)
+    try:
+        out = preserve.run_preserve(a.backup_root, a.to_root, keep=a.keep, hold=hold, max_bytes_per_second=budget["max_bytes_per_second"],
+                                    max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
+                                    on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None)
+    except StoreError as error:                                  # an unusable root: nothing done
+        print(json.dumps({"event": "preserve", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+        return 3
+    out["budget"] = budget
+    print(json.dumps(out, indent=1, default=str))
+    return preserve.EXIT_CODES.get(out["outcome"], 1)
 
 
 def _index_head(index: Path) -> str | None:

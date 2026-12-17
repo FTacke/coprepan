@@ -125,7 +125,13 @@ class Store:
     def _copy_identity(self) -> dict[str, Any]:
         path = self.copy_state / "COPY_ID"
         st = os.stat(path)
-        return {"dev": int(st.st_dev), "ino": int(st.st_ino), "path": str(path.resolve())}
+        try:
+            resolved = str(path.resolve())
+        except OSError:
+            # a DFS share path can resolve to a backend server this workstation holds no credential for (WinError 1326): the
+            # binding then names the path as given. Volume and file index stay the identity wherever the file system gives them.
+            resolved = os.path.abspath(path)
+        return {"dev": int(st.st_dev), "ino": int(st.st_ino), "path": resolved}
 
     def _write_copy_binding(self) -> None:
         tmp = self.copy_state / f"{COPY_BINDING}.tmp"
