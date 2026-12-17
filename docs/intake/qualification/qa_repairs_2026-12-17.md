@@ -91,3 +91,7 @@ Qualified for the intake (existing criteria, regular channels): `mx_noroeste`, `
 `pr_claridad` (weekly, movement-aligned), `cu_cibercuba` (exile-founded, aggregation risk), `mx_chiapas_paralelo` (syndication risk) and `cu_diario_de_cuba` (exile-founded) are
 qualified **technically** only. No scientific criterion is extended to them: whether such titles belong to the corpus is not decided by this run, and they are kept out of the
 targeted intake wave until the operator has decided (see the run report).
+
+## First start of the intake: stopped by the holds gate
+
+The first `intake_operator.py start` of `in6-20261218-24h` (85 outlets) stopped before any request: `bo_opinion:ch:rss_r001: held (bot_challenge)`. Reading every preserved answer of the workspace showed 37 holds; four outlets of the base plan `in5` are covered by them: `bo_opinion` (bot challenge), `hn_criterio`, `ni_despacho_505`, `py_noticias_cde` (rate limited). The plan was derived from `in5` without checking the holds again, which the start gate does. These outlets were dropped (no way around a hold, no second address); the plan `in6` (never started) was derived again with 81 outlets and the authorization `DIA-2026-12-17-1` regenerated for its digest. `derive_intake_plan.py` validates against registry and policy, the holds are validated by the start.
