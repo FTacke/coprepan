@@ -66,6 +66,7 @@ test_deferred_preservation.py # a canary whose preservation is deferred (CPD-003
 test_channel_selection.py     # channel-selection/2 (CPD-0036): kind order kept, a news-declared channel first within its kind, no URL pattern with a placeholder, deterministic
 test_qualification_wave.py    # canary-driver/7 (CPD-0036, amended after wave wq-1): stage B reads every selected channel; a qualification wave requests the newest pages its own channels list (item-selection/1); the weekend evaluation keeps its four dimensions apart
 test_source_qualification.py # the inventory after qualification, the intake-readiness configuration and the access-restriction review are what their builder gives; a stage claims no more than the evidence; no held origin is in an intake (CPD-0025, CPD-0026)
+test_discovery_portfolio.py   # the discovery portfolio of 2026-12-17: transferred research byte-identical, 145 hypotheses / 102 records / 203 routes each carried once, a hold or scientific review never given a live route, nothing authorised, the outputs are what the builder gives
 
 # The bounded, timed intake (CPD-0029)
 test_intake.py               # the intake controller offline: the plan, hourly polls, what is asked first, every budget, the binding deadline, restart, stop, permission withdrawn, target away, holds, the finalizer
