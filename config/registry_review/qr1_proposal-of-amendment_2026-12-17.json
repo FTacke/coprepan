@@ -1,0 +1,233 @@
+{
+  "amendments": [
+    {
+      "add_channels": [
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://delfino.cr/sitemap.xml",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "kind": "sitemap",
+          "url": "https://delfino.cr/sitemaps/news.xml",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://delfino.cr/hoy",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://delfino.cr/ robots.txt names `Sitemap: https://delfino.cr/sitemap.xml` and `Sitemap: https://delfino.cr/sitemaps/news.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-cr_delfino_cr-20261217-000"
+        },
+        {
+          "claim": "the preserved listing pages `/hoy?pagina=N` link `/hoy` (their own first page); /hoy is not disallowed by robots.txt (it disallows /api/, /health, /_next/, /admin/, /vista-previa/)",
+          "how": "links read offline from the stored pages; no request",
+          "source": "workspace pack pk1-cr_delfino_cr-20261217-000; run acq1-20261217T164056479982Z-2a01dde62ab1"
+        }
+      ],
+      "outlet_id": "cr_delfino_cr",
+      "reason": "the two registered channels are deep pages of one listing and the listing needs an allow rule; the outlet's own robots.txt names its sitemap and its news sitemap, and its own preserved pages link the listing's first page",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cr_el_mundo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://elmundo.cr/sitemap_index.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://elmundo.cr/ robots.txt names `Sitemap: https://elmundo.cr/sitemap_index.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-cr_el_mundo-20261217-000"
+        }
+      ],
+      "outlet_id": "cr_el_mundo",
+      "reason": "the one registered channel is a listing whose second page answered 403; the outlet's own robots.txt names its sitemap index",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "uy_el_telegrafo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://www.eltelegrafo.com/sitemap_index.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://www.eltelegrafo.com/ robots.txt names `Sitemap: https://www.eltelegrafo.com/sitemap_index.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-uy_el_telegrafo-20261217-000"
+        }
+      ],
+      "outlet_id": "uy_el_telegrafo",
+      "reason": "the registered channels are archive pages and one deep page that answers 301; the outlet's own robots.txt names its sitemap index",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cu_diario_de_cuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://diariodecuba.com/sitemap.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://diariodecuba.com/ robots.txt names `Sitemap: https://diariodecuba.com/sitemap.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-cu_diario_de_cuba-20261217-000"
+        }
+      ],
+      "outlet_id": "cu_diario_de_cuba",
+      "reason": "the one registered channel (a section listing) answered a Cloudflare challenge page (held for that address, not worked around); the outlet's own robots.txt names its sitemap, a different address that answers for itself",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://www.cibercuba.com/sitemap.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://www.cibercuba.com/ robots.txt names `Sitemap: https://www.cibercuba.com/sitemap.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-cu_cibercuba-20261217-000"
+        }
+      ],
+      "outlet_id": "cu_cibercuba",
+      "reason": "only dated day-archive pages are registered; the outlet's own robots.txt names its sitemap",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://www.chiapasparalelo.com/sitemap.xml",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "kind": "sitemap",
+          "url": "https://www.chiapasparalelo.com/news-sitemap.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://www.chiapasparalelo.com/ robots.txt names `Sitemap: https://www.chiapasparalelo.com/sitemap.xml` and `Sitemap: https://www.chiapasparalelo.com/news-sitemap.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-mx_chiapas_paralelo-20261217-000"
+        }
+      ],
+      "outlet_id": "mx_chiapas_paralelo",
+      "reason": "only listing pages are registered; the outlet's own robots.txt names its sitemap and its news sitemap",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "url": "https://esnoticiapr.com/wp-sitemap.xml",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "https://esnoticiapr.com/ robots.txt names `Sitemap: https://esnoticiapr.com/wp-sitemap.xml`",
+          "how": "read offline from the robots.txt answer stored in the runtime workspace; no request",
+          "source": "workspace pack pk1-pr_es_noticia-20261217-000"
+        }
+      ],
+      "outlet_id": "pr_es_noticia",
+      "reason": "the registered listing pages are deep pages; the outlet's own robots.txt names its sitemap",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cr_el_observador:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://observador.cr/seccion/actualidad/todo-politica/",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the preserved listing pages link `/seccion/actualidad/todo-politica/` (the first page of the section); robots.txt allows `/` for `User-agent: *`",
+          "how": "links and robots.txt read offline from the stored pages; no request",
+          "source": "workspace pack pk1-cr_el_observador-20261217-000; run acq1-20261217T172142133931Z-0ee900555b11"
+        }
+      ],
+      "outlet_id": "cr_el_observador",
+      "reason": "both registered listing channels are deep pages that answer with the same articles as the first page (51 to 55 of 55 links identical across pages 114, 115, 116, 625, 626, 627); the first page of the section is linked by the outlet's own preserved pages",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://diariocambio.com.uy/locales",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q002",
+          "kind": "section_page",
+          "url": "https://diariocambio.com.uy/policiales",
+          "valid_from": "2026-12-17"
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q003",
+          "kind": "section_page",
+          "url": "https://diariocambio.com.uy/politica",
+          "valid_from": "2026-12-17"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the preserved listing pages link /locales, /policiales and /politica (the sections' first pages); the robots.txt answer was a plain 403 (a robots file that is not available, RFC 9309 section 2.3.1.3: nothing is held by it)",
+          "how": "links read offline from the stored pages; no request",
+          "source": "workspace pack pk1-uy_diario_cambio-20261217-000; run acq1-20261217T172142133931Z-0ee900555b11"
+        }
+      ],
+      "outlet_id": "uy_diario_cambio",
+      "reason": "both registered listing channels are deep pages (`?page=14`, `index.php/rurales?page=2`) whose articles overlap 60 % across pages; the section listings' first pages are linked by the outlet's own preserved pages",
+      "url_rules": null
+    }
+  ],
+  "gate": "O-11",
+  "prepared_on": "2026-12-17",
+  "purpose": "additive channels, each named by the outlet's own robots.txt or its own preserved pages (source qualification of 2026-12-17, repair after the waves qa-1 and qa-2); nothing is removed or reordered",
+  "record_stem": "qr1",
+  "schema": "coprepan-registry-amendment/v1"
+}

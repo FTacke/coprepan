@@ -175,7 +175,7 @@ def test_the_repository_as_committed_is_pre_freeze_and_says_why():
     assert m["state"] == "PRE_FREEZE" and m["schema"] == "coprepan-acquisition-baseline/v1"
     assert [reason.split(":")[0] for reason in m["blocking"]] == (["O-1"] if m["policy"]["external_acquisition"] == "disabled" else []) + ["O-3", "O-4"]
     assert m["schedule_policy"]["version"].startswith("canary/") and m["components"]["extractor_lifecycle"] == "EXPERIMENTAL"
-    assert (m["registry"]["outlets"], m["registry"]["registered"], m["registry"]["proposed"], m["registry"]["channels"]) == (137, 128, 9, 486)
+    assert (m["registry"]["outlets"], m["registry"]["registered"], m["registry"]["proposed"], m["registry"]["channels"]) == (137, 128, 9, 500)
     assert m["policy"]["status"] == "DECIDED" and m["policy"]["external_acquisition"] in ("enabled", "disabled")   # decided; armed only for the canary
     assert m["crawler_identity"]["state"] == "configured" and m["crawler_identity"]["identity"]["operator"]["crawler_name"] == "PanhispanicMediaResearchBot"
     assert m["storage_target"] == {"status": "not_configured"} and m["code"]["commit"] == COMMIT
@@ -335,7 +335,7 @@ def test_the_package_recommends_and_registers_nothing():
     assert REGISTRY.read_bytes() == before and review["status"].startswith("RECOMMENDATION_ONLY")
     registry = R.load_registry(REGISTRY)
     assert sum(o["registration_status"] == "registered" for o in registry.outlets.values()) == 128   # by a registration record, not by the package
-    assert (review["summary"]["outlets"], review["summary"]["channels"]) == (137, 486)
+    assert (review["summary"]["outlets"], review["summary"]["channels"]) == (137, 500)
 
 
 # Outlets that were never in the legacy system: those a registration record marks as new (wave C: 9; the qualification of 2026-10-09: 35; the source qualification of 2026-12-17: 11).
@@ -385,7 +385,7 @@ def test_channel_ids_are_unique_and_well_formed():
 
     review = json.loads(PACKAGE.read_text(encoding="utf-8"))
     ids = [channel["recommended_channel_id"] for entry in review["outlets"] for channel in entry["channels"]]
-    assert len(ids) == len(set(ids)) == 486 and all(is_channel_id(value) for value in ids)
+    assert len(ids) == len(set(ids)) == 500 and all(is_channel_id(value) for value in ids)
     assert all(len(value.split(":ch:")[1]) <= 60 for value in ids)
 
 

@@ -3156,12 +3156,14 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 2,
+      "channel_count": 5,
       "channel_kinds": {
-        "section_page": 2
+        "section_page": 3,
+        "sitemap": 1,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 2
+        "None": 5
       },
       "channels": [
         {
@@ -3187,6 +3189,42 @@
           "notes": [],
           "recommended_channel_id": "cr_delfino_cr:ch:section_page_hoy_pagina_16",
           "url": "https://delfino.cr/hoy?pagina=16"
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_delfino_cr:ch:sitemap_index_main",
+          "url": "https://delfino.cr/sitemap.xml"
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:sitemap_q001",
+          "kind": "sitemap",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_delfino_cr:ch:sitemap_news",
+          "url": "https://delfino.cr/sitemaps/news.xml"
+        },
+        {
+          "channel_id": "cr_delfino_cr:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_delfino_cr:ch:section_page_hoy",
+          "url": "https://delfino.cr/hoy"
         }
       ],
       "country_id": "cr",
@@ -3312,12 +3350,13 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 1,
+      "channel_count": 2,
       "channel_kinds": {
-        "section_page": 1
+        "section_page": 1,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 1
+        "None": 2
       },
       "channels": [
         {
@@ -3331,6 +3370,18 @@
           "notes": [],
           "recommended_channel_id": "cr_el_mundo_cr:ch:section_page_costa_rica",
           "url": "https://elmundo.cr/costa-rica/"
+        },
+        {
+          "channel_id": "cr_el_mundo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_el_mundo_cr:ch:sitemap_index_root",
+          "url": "https://elmundo.cr/sitemap_index.xml"
         }
       ],
       "country_id": "cr",
@@ -3362,12 +3413,12 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 2,
+      "channel_count": 3,
       "channel_kinds": {
-        "section_page": 2
+        "section_page": 3
       },
       "channel_legacy_statuses": {
-        "None": 2
+        "None": 3
       },
       "channels": [
         {
@@ -3393,6 +3444,18 @@
           "notes": [],
           "recommended_channel_id": "cr_el_observador_cr:ch:section_page_seccion_actualidad_todo_politic_3fde3483",
           "url": "https://observador.cr/seccion/actualidad/todo-politica/page/625/"
+        },
+        {
+          "channel_id": "cr_el_observador:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_el_observador_cr:ch:section_page_seccion_actualidad_todo_politica",
+          "url": "https://observador.cr/seccion/actualidad/todo-politica/"
         }
       ],
       "country_id": "cr",
@@ -3632,12 +3695,13 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 3,
+      "channel_count": 4,
       "channel_kinds": {
-        "archive": 3
+        "archive": 3,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 3
+        "None": 4
       },
       "channels": [
         {
@@ -3675,6 +3739,18 @@
           "notes": [],
           "recommended_channel_id": "cu_cibercuba:ch:archive_archivo_2026_11_01",
           "url": "https://www.cibercuba.com/archivo/2026/11/01/"
+        },
+        {
+          "channel_id": "cu_cibercuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_cibercuba:ch:sitemap_index_main",
+          "url": "https://www.cibercuba.com/sitemap.xml"
         }
       ],
       "country_id": "cu",
@@ -3767,12 +3843,13 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 1,
+      "channel_count": 2,
       "channel_kinds": {
-        "section_page": 1
+        "section_page": 1,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 1
+        "None": 2
       },
       "channels": [
         {
@@ -3786,6 +3863,18 @@
           "notes": [],
           "recommended_channel_id": "cu_diario_de_cuba:ch:section_page_cuba",
           "url": "https://diariodecuba.com/cuba"
+        },
+        {
+          "channel_id": "cu_diario_de_cuba:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_diario_de_cuba:ch:sitemap_index_main",
+          "url": "https://diariodecuba.com/sitemap.xml"
         }
       ],
       "country_id": "cu",
@@ -6858,12 +6947,14 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 3,
+      "channel_count": 5,
       "channel_kinds": {
-        "section_page": 3
+        "section_page": 3,
+        "sitemap": 1,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 3
+        "None": 5
       },
       "channels": [
         {
@@ -6901,6 +6992,30 @@
           "notes": [],
           "recommended_channel_id": "mx_chiapas_paralelo:ch:section_page_secciones_noticias_page_4",
           "url": "https://www.chiapasparalelo.com/secciones/noticias/page/4/"
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_chiapas_paralelo:ch:sitemap_index_main",
+          "url": "https://www.chiapasparalelo.com/sitemap.xml"
+        },
+        {
+          "channel_id": "mx_chiapas_paralelo:ch:sitemap_q001",
+          "kind": "sitemap",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_chiapas_paralelo:ch:sitemap_news_sitemap",
+          "url": "https://www.chiapasparalelo.com/news-sitemap.xml"
         }
       ],
       "country_id": "mx",
@@ -9857,12 +9972,13 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 2,
+      "channel_count": 3,
       "channel_kinds": {
-        "section_page": 2
+        "section_page": 2,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 2
+        "None": 3
       },
       "channels": [
         {
@@ -9888,6 +10004,18 @@
           "notes": [],
           "recommended_channel_id": "pr_es_noticia_pr:ch:section_page_category_blog",
           "url": "https://esnoticiapr.com/category/blog/"
+        },
+        {
+          "channel_id": "pr_es_noticia:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "pr_es_noticia_pr:ch:sitemap_index_wp_sitemap",
+          "url": "https://esnoticiapr.com/wp-sitemap.xml"
         }
       ],
       "country_id": "pr",
@@ -11053,12 +11181,12 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 2,
+      "channel_count": 5,
       "channel_kinds": {
-        "section_page": 2
+        "section_page": 5
       },
       "channel_legacy_statuses": {
-        "None": 2
+        "None": 5
       },
       "channels": [
         {
@@ -11084,6 +11212,42 @@
           "notes": [],
           "recommended_channel_id": "uy_diario_cambio:ch:section_page_index_php_rurales_page_2",
           "url": "https://diariocambio.com.uy/index.php/rurales?page=2"
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_cambio:ch:section_page_locales",
+          "url": "https://diariocambio.com.uy/locales"
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_cambio:ch:section_page_policiales",
+          "url": "https://diariocambio.com.uy/policiales"
+        },
+        {
+          "channel_id": "uy_diario_cambio:ch:section_page_q003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_cambio:ch:section_page_politica",
+          "url": "https://diariocambio.com.uy/politica"
         }
       ],
       "country_id": "uy",
@@ -11363,13 +11527,14 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 4,
+      "channel_count": 5,
       "channel_kinds": {
         "archive": 3,
-        "section_page": 1
+        "section_page": 1,
+        "sitemap_index": 1
       },
       "channel_legacy_statuses": {
-        "None": 4
+        "None": 5
       },
       "channels": [
         {
@@ -11419,6 +11584,18 @@
           "notes": [],
           "recommended_channel_id": "uy_el_telegrafo_paysandu:ch:section_page_2026_11_page_26",
           "url": "https://www.eltelegrafo.com/2026/11/page/26/"
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:sitemap_index_q001",
+          "kind": "sitemap_index",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_telegrafo_paysandu:ch:sitemap_index_root",
+          "url": "https://www.eltelegrafo.com/sitemap_index.xml"
         }
       ],
       "country_id": "uy",
@@ -12480,7 +12657,7 @@
       ]
     }
   ],
-  "registry_sha256": "3cd7bf46bb883f6fc4bd8d8d32796a28e763ad644612fd405c3b69c84e50f5aa",
+  "registry_sha256": "ee6c218fc3a87279794a968c0017333b3a26995af808bf2af289483d0b5bcbd8",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -12510,7 +12687,7 @@
       "no_channel_was_active_in_legacy": 101,
       "origin_is_plain_http": 1
     },
-    "channels": 486,
+    "channels": 500,
     "ids_changed_by_the_convention": 27,
     "outlets": 137,
     "review_cases": 1

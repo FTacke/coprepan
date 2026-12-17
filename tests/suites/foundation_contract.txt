@@ -59,6 +59,7 @@ test_source_structures.py    # feed families, the candidate budget keeps the new
 test_source_expansion.py     # the qualification overview is the join of its inputs; outlets new to the registry enter only by an applied proposal; the operator's tool accepts a confirmation from a person at a terminal only
 test_qa_registration_proposal.py  # the registration proposal of the first source qualification (2026-12-17): well formed, no held outlet, only evidenced own-host channels, validates in memory against registry, policy and rules
 test_qa_candidate_rules.py  # the allow rules of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) qualify the articles the preserved listing pages named and none of their navigation
+test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: dead and duplicate channels disabled, robots-named sitemaps registered, the first read is a sitemap where the feed is dead
 
 # The operator's canary workflow, whole procedure against a temporary repository (CPD-0021)
 test_block_heredocs_hook.py  # the hook of AGENTS.md section 5: heredocs and here-strings refused, ordinary commands pass, wired for both shells, grants nothing

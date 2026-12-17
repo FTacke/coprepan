@@ -2,7 +2,7 @@
 
 **Status: GENERATED — a recommendation for human review. It registers nothing.** Produced by
 `python -m coprepan.registry_review` from `config/outlet_registry.json`
-(SHA-256 `3cd7bf46bb883f6fc4bd8d8d32796a28e763ad644612fd405c3b69c84e50f5aa`); a test fails if this page and the registry drift apart.
+(SHA-256 `ee6c218fc3a87279794a968c0017333b3a26995af808bf2af289483d0b5bcbd8`); a test fails if this page and the registry drift apart.
 What the reviewer decides: [`INDEX.md`](INDEX.md) §16–§17. Full data per outlet and channel:
 [`config/registry_review/outlet_review_package.json`](../../config/registry_review/outlet_review_package.json).
 
@@ -10,7 +10,7 @@ What the reviewer decides: [`INDEX.md`](INDEX.md) §16–§17. Full data per out
 
 | Quantity | Value |
 |---|---|
-| outlets / channels | 137 / 486 |
+| outlets / channels | 137 / 500 |
 | ids that change under the proposed convention | 27 |
 | cases that need a judgement | 1 |
 | action `CHECK_CHANNEL_ATTRIBUTION` | 5 |
@@ -158,16 +158,16 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `co_el_pais` | El País | https://www.elpais.com.co | 16 rss, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`legacy_code_is_not_ascii` |
 | `co_semana` | Semana | https://www.semana.com | 1 rss, 1 sitemap, 4 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_crhoy` | CRHoy | https://www.crhoy.com<br>https://crhoy.com | 1 rss, 1 sitemap, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `cr_delfino_cr` | Delfino.cr | https://delfino.cr | 2 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cr_delfino_cr` | Delfino.cr | https://delfino.cr | 3 section_page, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_diario_extra` | Diario Extra | https://www.diarioextra.com | 2 rss, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
-| `cr_el_mundo_cr` | El Mundo CR | https://elmundo.cr | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
-| `cr_el_observador_cr` | El Observador CR | https://observador.cr | 2 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
+| `cr_el_mundo_cr` | El Mundo CR | https://elmundo.cr | 1 section_page, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
+| `cr_el_observador_cr` | El Observador CR | https://observador.cr | 3 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `cr_la_nacion` | La Nación | https://www.nacion.com | 2 rss, 2 sitemap | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
 | `cu_14ymedio` | 14ymedio | https://www.14ymedio.com | 1 rss, 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_5_de_septiembre` | 5 de Septiembre | https://www.5septiembre.cu<br>https://5septiembre.cu | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `cu_cibercuba` | CiberCuba | https://www.cibercuba.com | 3 archive | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cu_cibercuba` | CiberCuba | https://www.cibercuba.com | 3 archive, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_cubanet` | CubaNet | https://www.cubanet.org | 1 archive, 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `cu_diario_de_cuba` | Diario de Cuba | https://diariodecuba.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cu_diario_de_cuba` | Diario de Cuba | https://diariodecuba.com | 1 section_page, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_granma` | Granma | https://www.granma.cu | none | `FIND_CHANNELS_OR_LEAVE_UNREGISTERED` | `no_channel` |
 | `cu_havana_times` | Havana Times | https://havanatimesenespanol.org | 4 rss, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `cu_juventud_rebelde` | Juventud Rebelde | https://www.juventudrebelde.cu | 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
@@ -207,7 +207,7 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `hn_proceso_digital` | Proceso Digital | https://proceso.hn | 4 rss, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
 | `hn_radio_progreso` | Radio Progreso | https://radioprogresohn.net<br>https://www.radioprogresohn.net | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `mx_animal_politico` | Animal Politico | https://www.animalpolitico.com<br>https://animalpolitico.com<br>+ http://www.animalpolitico.com | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `mx_chiapas_paralelo` | Chiapas Paralelo | https://www.chiapasparalelo.com | 3 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `mx_chiapas_paralelo` | Chiapas Paralelo | https://www.chiapasparalelo.com | 3 section_page, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `mx_el_siglo_de_torreon` | El Siglo de Torreon | https://www.elsiglodetorreon.com.mx | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `mx_el_universal` | El Universal | https://www.eluniversal.com.mx | 5 rss, 15 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
 | `mx_la_jornada` | La Jornada | https://www.jornada.com.mx | 2 atom, 3 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
@@ -239,7 +239,7 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `pe_peru21` | Perú21 | https://peru21.pe | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `pr_claridad` | Claridad | https://claridadpuertorico.com | 2 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `pr_el_nuevo_dia` | El Nuevo Día | https://www.elnuevodia.com | 3 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `pr_es_noticia_pr` | Es Noticia PR | https://esnoticiapr.com | 2 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
+| `pr_es_noticia_pr` | Es Noticia PR | https://esnoticiapr.com | 2 section_page, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `pr_metro_puerto_rico` | Metro Puerto Rico | https://www.metro.pr | 4 rss, 1 section_page, 1 sitemap, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `pr_noticel` | NotiCel | https://noticel.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `pr_primera_hora` | Primera Hora | https://www.primerahora.com | 3 sitemap_index | `CHECK_CHANNEL_ATTRIBUTION` | `no_channel_was_active_in_legacy`<br>`channels_on_the_origin_of_another_outlet` |
@@ -252,10 +252,10 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `sv_diario_el_mundo` | Diario El Mundo | https://diario.elmundo.sv | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `sv_el_diario_de_hoy` | El Diario de Hoy | https://www.elsalvador.com | 3 rss, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
 | `sv_la_prensa_grafica` | La Prensa Gráfica | https://www.laprensagrafica.com | 3 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
-| `uy_diario_cambio` | Diario Cambio | https://diariocambio.com.uy | 2 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `uy_diario_cambio` | Diario Cambio | https://diariocambio.com.uy | 5 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `uy_el_observador` | El Observador | https://www.elobservador.com.uy | 1 section_page, 3 sitemap, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `uy_el_pais` | El País | https://www.elpais.com.uy | 1 rss, 2 sitemap_index, 3 unknown | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy`<br>`channels_of_unknown_type` |
-| `uy_el_telegrafo_paysandu` | El Telégrafo (Paysandú) | https://www.eltelegrafo.com | 3 archive, 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
+| `uy_el_telegrafo_paysandu` | El Telégrafo (Paysandú) | https://www.eltelegrafo.com | 3 archive, 1 section_page, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `uy_la_diaria` | La diaria | https://ladiaria.com.uy | 1 rss, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `uy_la_republica` | La República | https://www.lr21.com.uy | none | `FIND_CHANNELS_OR_LEAVE_UNREGISTERED` | `id_spelling_differs_from_the_convention`<br>`legacy_code_is_not_ascii`<br>`no_channel` |
 | `uy_montevideo_portal` | Montevideo Portal | https://www.montevideo.com.uy | 2 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
