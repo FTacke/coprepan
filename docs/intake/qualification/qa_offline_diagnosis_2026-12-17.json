@@ -1,0 +1,122 @@
+{
+  "schema": "coprepan-qualification-offline-diagnosis/v1",
+  "prepared_on": "2026-12-17",
+  "basis": "Offline reading of already preserved evidence only (request log, packs, scientific stock history 20261217T144931Z, processing log, in5-20261214-72h plan/state, weekend matrix). No request was made. Counts are MEASURED from those stores on 2026-12-17 unless marked otherwise.",
+  "repair_classes": {
+    "a": "fix offline (rule/adapter/config draft from preserved bytes), live check only as part of the normal first qualification",
+    "b": "technical repair known, needs a capped live requalification (<= 18 transport requests per outlet)",
+    "c": "blocked or unsuitable under the current policy: access control, rights reservation, robots answer the policy defers on; documented, not circumvented"
+  },
+  "outlets": [
+    {
+      "outlet_id": "cr_crhoy",
+      "cause_class": "DEAD_FEED_FIRST_PLUS_BUDGET_EXHAUSTED",
+      "evidence": "Three runs (2026-10-09, 11-14, 11-15): the only fetch that succeeded was https://www.crhoy.com/feed/ -> HTTP 404 (3x). The two registered sitemap channels were DENIED canary_budget_exhausted and were never requested. 0 items ever requested. robots.txt = Allow all.",
+      "robots_sitemaps": ["https://crhoy.com/sitemap.xml", "https://crhoy.com/sitemaps/sitemap-news.xml"],
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "b",
+      "repair": "Disable the dead feed channel, order the news sitemap first, requalify the two robots-declared sitemaps."
+    },
+    {
+      "outlet_id": "bo_lostiempos",
+      "cause_class": "DEAD_RSS_AND_WRONG_LISTING_NO_RULE",
+      "evidence": "rss.xml -> 404 (2026-10-09, 11-14). The only other channel is the tag listing /etiqueta/pagina-siete (links are /taxonomy/term/..., 0 article-shaped links with a date in the path on the tag page itself, 34 article-like links of which dated shapes /actualidad/<section>/<YYYYMMDD>/<slug> appear on the section pages). robots: Crawl-delay 10 (binding, within the 60 s limit), Disallow /search/, /*?q=. 0 items requested.",
+      "robots_sitemaps": ["https://lostiempos.com/sitemap.xml"],
+      "date_source": "Article URL carries the publication date (/<section>/<YYYYMMDD>/<slug>) - usable offline as a date source.",
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "b",
+      "repair": "Drop the dead RSS and the tag listing; qualify /ultimas-noticias (listing) and the robots-declared sitemap.xml; allow rule from the dated URL shape, written from preserved listing bytes."
+    },
+    {
+      "outlet_id": "sv_diario_el_mundo",
+      "cause_class": "LISTING_WITHOUT_ALLOW_RULE",
+      "evidence": "Listing https://diario.elmundo.sv/nacionales and ?page=2, ?page=3 answered 200 and differ (pagination works). Article links /nacionales/<slug> (14 of 19 on page 2), /el-mundo/<slug>, /economia/<slug>; no date or id in the URL; no <time>/datePublished/article:published_time on the listing. No Sitemap line in robots. Readiness reason LISTING_NEEDS_RULE. 0 items requested.",
+      "robots_sitemaps": [],
+      "date_source": "NOT_ESTABLISHED on the listing; must come from the article page (to be measured on the item sample).",
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "a",
+      "repair": "Draft allow rule from the preserved listing (section/slug path shape), then live item sample to establish date and extraction; no source-specific code needed if the generic date extractors find the article date."
+    },
+    {
+      "outlet_id": "cu_5_de_septiembre",
+      "cause_class": "ROBOTS_ANSWER_NOT_PARSEABLE_POLICY_DEFERS",
+      "evidence": "robots.txt: www host answers 302 to the apex host; the followed answer (31,621 bytes) is the HTML home page, not a robots file; 2026-11-14 the request failed (timeout). Policy robots.on_parse_error = defer, on_unreachable = defer. All requests DEFERRED (robots_parse_error / robots_unreachable).",
+      "robots_sitemaps": [],
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "c",
+      "repair": "Not repairable by the qualification: the deferral is the policy's answer to a robots URL that returns an HTML page. Changing robots.on_parse_error is a policy decision of the operator, not a technical repair. The redirect (www -> apex) is a separate, known and legitimate fix (redirect-origin amendment), but it would still end in the same parse error.",
+      "operator_decision": "How an origin whose /robots.txt answers with an HTML page (no robots file at all) is to be treated (policy robots.on_parse_error)."
+    },
+    {
+      "outlet_id": "cu_periodico26",
+      "cause_class": "ROBOTS_ANSWER_NOT_PARSEABLE_POLICY_DEFERS",
+      "evidence": "robots.txt: http://www.periodico26.cu answers 302 to the apex host; the followed answer (17,472 bytes, 2026-11-14) is the Joomla home page (HTML), not a robots file; one earlier request failed. All requests DEFERRED.",
+      "robots_sitemaps": [],
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "c",
+      "repair": "Same as cu_5_de_septiembre.",
+      "operator_decision": "Same decision as cu_5_de_septiembre."
+    },
+    {
+      "outlet_id": "pa_panama_24_horas",
+      "cause_class": "BOT_CHALLENGE_AT_ROBOTS_URL",
+      "evidence": "robots.txt (2026-10-09 and 11-14) answers a 1,496-byte interstitial: meta refresh plus a script that sets a cookie (dhd2=...) and reloads - a client-side access gate. No robots file is obtained. All requests DEFERRED.",
+      "robots_sitemaps": [],
+      "stock": "0 documents (MEASURED)",
+      "repair_class": "c",
+      "repair": "Passing the gate would mean executing the origin's challenge script and presenting its cookie. That is access-control circumvention and is not done. Documented as blocked.",
+      "operator_decision": "none required; revisit only if the origin removes the gate."
+    },
+    {
+      "outlet_id": "ve_analitica",
+      "cause_class": "ACCESS_CONTROL_AND_RIGHTS_RESERVATION_APPEARED",
+      "evidence": "2026-10-09..11: feed 200 (25x, 12 items per answer, pubDate 2026-10-10), 22 items fetched 200. 2026-11-15: https://www.analitica.com/feed answers a Cloudflare 'Attention Required' page (2,265 bytes; one 403 in the log), and robots.txt was replaced by a Cloudflare-managed file: 'Content-Signal: search=yes,ai-train=no,use=reference', an express reservation of rights under Art. 4 DSM Directive 2019/790, Allow: / for *, many named AI-training crawlers disallowed. Earlier robots (2026-10) listed Sitemap: https://www.analitica.com/sitemap.xml.",
+      "robots_sitemaps": ["https://www.analitica.com/sitemap.xml (2026-10 robots; not in the 2026-11-15 robots)"],
+      "stock": "0 documents (MEASURED); 22 October item pages are preserved but are not in the scientific stock.",
+      "repair_class": "c",
+      "repair": "The challenge page is an access control and is not passed. The ai-train=no reservation is a rights statement the operator has to weigh (the corpus is a research corpus, not a model-training set, but this is not for the qualification to decide). Preserved October pages stay as evidence.",
+      "operator_decision": "Whether the 2026-11-15 content-signal reservation changes the standing of this origin, and whether the 22 pages fetched before it are processed."
+    },
+    {
+      "outlet_id": "cu_14ymedio",
+      "cause_class": "PRODUCTIVE_CONCENTRATION_AND_MONTH_BALANCE",
+      "evidence": "Stock 2026-Q4: 415 documents (Oct 75 / 56,769 words; Nov 161 / 97,797; Dec 155 / 106,807). One RSS channel (148 entries per answer). 72 h wave: 377 item pages. 24 documents DONE_NOT_CORE.",
+      "repair_class": "a",
+      "repair": "No repair needed. The Cuba share is limited by one outlet (54.7 % in the portfolio); the remedy is the other Cuban candidates (Diario de Cuba, CiberCuba), not more requests to 14ymedio."
+    },
+    {
+      "outlet_id": "mx_el_universal",
+      "cause_class": "PRODUCTIVE_SINGLE_OUTLET_COUNTRY_AND_DATE_HOLDS",
+      "evidence": "Stock 1,063 documents (Oct 14 / 6,941 words; Nov 174 / 95,221; Dec 806 / 438,375) = 100 % of the Mexico stock. 24 documents HELD_PUBLICATION_DATE, 45 DONE_NOT_CORE. Channels: Arc sitemaps and an Arc news feed. 72 h wave: 1,048 item pages.",
+      "repair_class": "b",
+      "repair": "Mexico needs other outlets (Noroeste, Chiapas Paralelo) and an October/November backfill route; the date holds are a Session E matter."
+    },
+    {
+      "outlet_id": "ni_nicaragua_investiga",
+      "cause_class": "PRODUCTIVE_LOW_VOLUME_FEED",
+      "evidence": "Stock 63 documents (Nov 14 / 5,625 words; Dec 49 / 20,547; no October). WordPress /feed/ holds 13 entries; 72 h wave: 50 item pages (about 17 per day, i.e. the feed's own capacity).",
+      "repair_class": "b",
+      "repair": "A deeper WordPress route (sitemap/paged feed) would raise the volume; not evidenced in the preserved bytes, to be tried once under the cap. La Prensa NI (registry 'proposed') is the second Nicaraguan source."
+    },
+    {
+      "outlet_id": "pr_metro_puerto_rico",
+      "cause_class": "PRODUCTIVE_NO_REPAIR_NEEDED",
+      "evidence": "Stock 700 documents (Oct 112 / 50,272; Nov 153 / 55,054; Dec 365 / 144,066). Channels: Arc google-news feed and Arc latest sitemap. 72 h wave: 587 item pages; 70 documents DONE_NOT_CORE (short items).",
+      "repair_class": "a",
+      "repair": "None; Puerto Rico's balance is helped by NotiCel, Claridad, Es Noticia."
+    },
+    {
+      "outlet_id": "pr_noticel",
+      "cause_class": "PRODUCTIVE_LOW_YIELD_LISTING",
+      "evidence": "Stock 72 documents (Nov 19 / 9,897 words; Dec 52 / 31,040; no October). One listing channel (/category/ultima-hora/, 700 entries) with candidate rules pr_noticel-candidate-rules/v1; 72 h wave: 63 item pages of an allowance of 720.",
+      "repair_class": "a",
+      "repair": "Read the candidate rule against the preserved listing to find why only 63 of 700 listed entries were requested; fix the rule or add listing pagination; then a capped live check."
+    }
+  ],
+  "parent_decisions": [
+    "cu_5_de_septiembre / cu_periodico26: operator decision on robots.on_parse_error (HTML answer at /robots.txt). Until then both stay DEFERRED.",
+    "ve_analitica: operator decision on the 2026-11-15 content-signal reservation and the Cloudflare gate.",
+    "pa_panama_24_horas: blocked by a client-side access gate; no decision needed."
+  ],
+  "not_a_claim": "This diagnosis reads stored bytes only. It does not claim any outlet is reachable or productive today."
+}

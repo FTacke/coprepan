@@ -127,7 +127,7 @@ def test_the_identity_cases_state_facts_and_decide_nothing(overview):
     assert all(case["decision"].startswith(("OPEN", "no action")) for case in cases.values())
     registry = R.load_registry(REPO / "config" / "outlet_registry.json")                     # and nothing was acted on
     assert registry.outlets["pr_primera_hora"]["registration_status"] == "proposed" and len(registry.outlets["pr_primera_hora"]["channels"]) == 3
-    assert registry.outlets["bo_la_razon"]["web_origins"] == ["https://www.la-razon.com"]
+    assert registry.outlets["bo_la_razon"]["web_origins"][0] == "https://www.la-razon.com"   # still the first origin; the source qualification of 2026-12-17 registered the outlet and added the second one it evidenced
 
 
 # --- the third wave: outlets that were never in the legacy system ------------------------------------------

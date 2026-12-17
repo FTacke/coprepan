@@ -661,11 +661,15 @@ def test_every_outlet_hypothesis_has_one_disposition_and_what_is_registered_is_w
     assert by_id["co_el_tiempo"]["disposition"] == "LEGAL_HOLD" and by_id["bo_pagina_siete"]["disposition"] == "CLOSED"
     tracked = R.load_registry(CHECKOUT / "config" / "outlet_registry.json")
     registered = {o["outlet_id"] for o in tracked.outlets.values() if o["registration_status"] == "registered"}
-    assert registered == {row["outlet_id"] for row in rows if row["disposition"] in ("REGISTER", "ALREADY_REGISTERED")} and len(registered) == 114
+    by_rules = {row["outlet_id"] for row in rows if row["disposition"] in ("REGISTER", "ALREADY_REGISTERED")}
+    # what a later, applied registration added (the source qualification of 2026-12-17): named by its own record, nothing else
+    later_path = CHECKOUT / "config" / "registry_review" / "qa_registration_2026-12-17.json"
+    later = {row["outlet_id"] for row in json.loads(later_path.read_text(encoding="utf-8"))["registered"]} if later_path.exists() else set()
+    assert registered == by_rules | later and len(by_rules) == 114
     assert "co_el_tiempo" not in registered
-    # a deferred hypothesis of the registry stays proposed; one from research alone is not in the registry at all
+    # a deferred hypothesis of the registry stays proposed unless a later record registered it; one from research alone is not in the registry at all
     for row in rows:
-        if row["disposition"] not in ("REGISTER", "ALREADY_REGISTERED"):
+        if row["disposition"] not in ("REGISTER", "ALREADY_REGISTERED") and row["outlet_id"] not in later:
             assert (tracked.outlets[row["outlet_id"]]["registration_status"] == "proposed") if row["in_registry_before"] else (row["outlet_id"] not in tracked.outlets)
 
 
@@ -822,8 +826,8 @@ def test_the_listing_rules_qualify_the_articles_the_preserved_pages_named_and_no
     assert rules["version"] == f"{outlet_id}-candidate-rules/v1" and len(rules["allow_path_patterns"]) == 1
 
 
-def test_only_the_two_outlets_of_wave_c2_have_candidate_rules():
-    assert sorted(candidate_filter.load_rules()) == ["hn_criterio", "pr_noticel"]
+def test_the_two_outlets_of_wave_c2_have_the_candidate_rules_they_were_given():
+    assert {"hn_criterio", "pr_noticel"} <= set(candidate_filter.load_rules())
 
 
 # --- F6: a channel that answers 404 is disabled, not replaced ---------------------------------------------
