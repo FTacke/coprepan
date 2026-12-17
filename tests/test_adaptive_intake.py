@@ -125,7 +125,8 @@ def test_a_line_processing_is_writing_neither_stops_the_intake_nor_is_it_repaire
     root = b.workspace.root
     others = {root / "scientific" / "processing.jsonl": b'{"fetch_id": "x"}\n{"fetch_id": "half',
               root / "work" / "session" / "census.jsonl": b'{"a": 1}\r\n',
-              root / "review" / "package" / "cases.jsonl": b"not a record\n"}
+              root / "review" / "package" / "cases.jsonl": b"not a record\n",
+              root / "csd" / "status" / "csd_cycle_log.jsonl": b'{"at": "2026-12-17T09:42:02Z", "outcome": "OK"}\r\n'}
     for path, data in others.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)

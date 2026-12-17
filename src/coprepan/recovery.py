@@ -32,10 +32,11 @@ CLEAN, RESUMABLE, NEEDS_REPAIR, DAMAGED = "CLEAN", "INCOMPLETE_RESUMABLE", "NEED
 _HELD = ("FETCHED", "RAW_VERIFIED", "PRESERVATION_PENDING", "RAW_PRESERVED")
 
 
-#: Directories of a workspace that are not the acquisition's record: scientific processing's own tables (it appends to them
+#: Directories of a workspace that are not the acquisition's record: scientific processing's own tables and the CSD working state (csd/: its cycle log
+#: is written with Windows line endings by another writer; found 2026-12-17, when it made a clean workspace DAMAGED) (it appends to them
 #: while an intake runs, CPD-0060), the working files of sessions and review packages. The acquisition neither checks them --
 #: a line caught half-written would stop it -- nor repairs them, which would cut another writer's row.
-NOT_THE_ACQUISITIONS = ("scientific", "work", "review")
+NOT_THE_ACQUISITIONS = ("scientific", "work", "review", "csd")
 
 
 def _tables(root: Path) -> list[Path]:
