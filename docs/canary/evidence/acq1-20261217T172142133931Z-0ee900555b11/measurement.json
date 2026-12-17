@@ -1,0 +1,62 @@
+{
+  "fetch_records": 53,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 8,
+  "pending_pack_and_index_bytes": 1315642,
+  "received_body_bytes": 1163332,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 11.555315,
+    "median": 9.018552,
+    "n": 53,
+    "p90": 10.055898
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_lostiempos": {
+        "item": 6,
+        "other": 5
+      },
+      "cr_el_observador": {
+        "item": 0,
+        "other": 7
+      },
+      "cu_cibercuba": {
+        "item": 0,
+        "other": 4
+      },
+      "mx_chiapas_paralelo": {
+        "item": 0,
+        "other": 8
+      },
+      "pr_claridad": {
+        "item": 0,
+        "other": 7
+      },
+      "pr_es_noticia": {
+        "item": 0,
+        "other": 5
+      },
+      "sv_la_prensa_grafica": {
+        "item": 0,
+        "other": 4
+      },
+      "uy_diario_cambio": {
+        "item": 0,
+        "other": 7
+      }
+    },
+    "item": 6,
+    "other": 47,
+    "total": 53
+  },
+  "response_classes": {
+    "200": 47,
+    "403": 4,
+    "404": 1,
+    "failed:connection_error": 1
+  },
+  "run_id": "acq1-20261217T172142133931Z-0ee900555b11",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
