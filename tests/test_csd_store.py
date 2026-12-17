@@ -1004,6 +1004,27 @@ def _csd_press_cli():
     return module
 
 
+def test_the_freeze_command_leaves_out_provisional_layers_on_request(tmp_path, monkeypatch, capsys):
+    """A release refuses PROVISIONAL layers; ``freeze --without-layer`` leaves them out (section 3.5) as the release's declared
+    specification change (the first binding CO.PRE.PAN release, 2026-12-17: editorial metadata and text reuse are PROVISIONAL)."""
+    from coprepan.csd import press
+
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    monkeypatch.setattr(press, "load_spec", lambda: S.load(SPEC))
+    assert S.load(SPEC).layers["meta"].status == "PROVISIONAL"
+    cli = _csd_press_cli()
+    base = ["freeze", "--store", str(store.root), "--from-state", "s1", "--decision-id", "TEST-REL", "--by", "test"]
+    with pytest.raises(R.FreezeRefused):
+        cli.main(base + ["--release-id", "r1"])
+    assert "r1" not in R.recorded_manifests(store)
+    assert cli.main(base + ["--release-id", "r1", "--without-layer", "meta"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    man = R.manifest(store, "r1")
+    assert out["release_id"] == "r1" and man["freeze_kind"] == "release" and "meta" not in man["layers"]
+    assert man["provenance"]["spec_change"]["reason"].startswith("the release leaves out layer(s) meta")
+    assert verify.verify_state(store, "r1")["ok"]
+
+
 def _backup_log(root: Path) -> list[dict]:
     return [json.loads(x) for x in (root / "backup_log.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
 

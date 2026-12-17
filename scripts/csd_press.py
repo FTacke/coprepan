@@ -138,6 +138,9 @@ def main(argv=None) -> int:
     p.add_argument("--by", default=None)
     p.add_argument("--at", default=None, help="the decision's time (default: now, local time, ISO 8601)")
     p.add_argument("--members", type=Path, default=None, help="file with one document id per line (default: every member)")
+    p.add_argument("--without-layer", action="append", default=[], dest="without_layers",
+                   help="a stand-off layer the release leaves out (section 3.5; repeatable): a release refuses PROVISIONAL layers, "
+                        "and leaving them out is the release's declared specification change")
     p = sub.add_parser("sizes")
     p.add_argument("--store", type=Path, required=True)
     p = sub.add_parser("views-sql")
@@ -228,7 +231,7 @@ def main(argv=None) -> int:
         store = Store(a.store)
         with store.writer("csd_press freeze"):
             out = R.freeze_release(store, press.load_spec(), from_state=a.from_state, release_id=a.release_id, decision=decision,
-                                   members=members)
+                                   members=members, without_layers=a.without_layers)
         print(json.dumps({k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
                                                "types_sha256", "registry_head", "statistics", "seconds")}, indent=1))
         return 0
