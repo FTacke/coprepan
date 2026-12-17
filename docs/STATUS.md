@@ -45,6 +45,9 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 
   Nothing is activated; the activation guide is `docs/crosscorpus/CSD_PRESS_ACTIVATION_GUIDE_2026-12-15.md`. Report:
   `docs/agent-runs/2026-12-15_coprepan-csd-phase3-closure.md`.
+- **Layer statuses (2026-12-17, CPD-0063):** the operator raised `metadata` and `reuse` from `PROVISIONAL` to
+  `ACCEPTED_WITH_LIMITATION`. In the workspace store this was applied by `csd_press restate-status` as the working state
+  `base-2` (from `base-1`; rows byte-identical, `verify --full` PASS). The ledger's `PROVISIONAL` metadata label is unchanged.
 - **What was measured:** it was qualified on a pinned real data state, in scratch stores outside the workspace. A full build
   of 29,633 documents was byte-equal with the 2026-12-10 analysis export. An 8-state incremental chain ended identical to
   the full build. Compaction, retirement, withdrawal and packaging were tested on isolated copies. Its evidence:

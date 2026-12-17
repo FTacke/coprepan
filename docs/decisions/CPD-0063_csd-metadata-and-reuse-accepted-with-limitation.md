@@ -49,6 +49,21 @@ effect of an intake (`release.check_continuation`).
   previous state's specification (CO.RA.PAN's chain defect of 2026-12-14).
 - **Rewrite the ledger label to match:** rejected; the ledger is write-once evidence (AGENTS.md §10, §11).
 
+## Execution on the workspace store (2026-12-17, measured)
+
+`csd_press restate-status --state base-2 --layer metadata --layer reuse --status ACCEPTED_WITH_LIMITATION --decision CPD-0063`
+(commit `986529a`), 10:06:29–10:07:08 local time:
+
+| | |
+|---|---|
+| From | `base-1`, manifest `5577168e…cb7b8c`, spec `39d2263e…ebd0e2` |
+| To | working state `base-2`, manifest `e9edbe94935261eb3ac3f3bf7c4df0bd8e274ed4a7f609808ab6258e73768991`, spec `406ef444ee6736960c0c9e5c675158893f30606df316cf0e8b98505c62481ede` (the code's `press.spec_json`) |
+| Re-bound | `metadata` 29,633 parts / 29,633 rows, `reuse` 1,432 parts / 2,552 rows; 31,065 new parts in 2 staging segments (4,544,556 bytes); 355,819 parts unchanged; 386,884 bound |
+| Rows | identical: `metadata` rows digest `e0f51cc5…0c7a51`, `reuse` `177a1e08…ba494d`, the same in both states |
+| Freeze | full validation of 386,884 entries (the specification changed, nothing carried); 10.9 s; restatement 35.7 s in all |
+| Index | head `base-2`, validation record under the new spec; the stored head binding equals `base-2`'s binding files and is proven; journal entry 2 `COMMITTED` (kind `restate`) |
+| Verify | `verify --full` of `base-2`: `PASS` (27 objects, 386,884 parts, 2,552 relation rows, 3 declared references, 0 findings), 281.6 s, seal `base-2.json` |
+
 ## Not decided here
 
 - The release itself (its id, members, decision record) and its freeze: a separate step under its own release decision.
