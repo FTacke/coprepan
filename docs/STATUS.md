@@ -55,6 +55,11 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **What does not exist:** no release exists, nothing runs in production, and no store exists in the workspace. No decision
   activates anything (CPD-0061 is a local take-over only). It is not on `main`.
 
+**Source discovery portfolio, 2026-12-17, branch `discovery/2026-12-17-source-portfolio` only.**
+- **Status:** `IMPLEMENTED` offline on that branch (diagnosis and preparation), `NOT_VALIDATED` live, `INACTIVE`. **No request was made to any publisher; no registry, hold, policy or plan was changed.**
+- **What exists:** the passive research inventory of 2026-12-17 (145 known hypotheses, 102 research records, 203 routes) transferred unchanged and hash-pinned; a derived, deduplicated and prioritised candidate inventory with a finding class, state, decision, next step and approvals per entry (`config/source_discovery/portfolio/`); an ordered qualification program with stage ladder, gates and a request cap taken from a precedent; a builder (`scripts/build_discovery_portfolio.py`) that reconciles the research against the repository (26 checks) and continues incrementally by entry key. Report: `docs/agent-runs/2026-12-17_coprepan-discovery-source-portfolio.md`.
+- **What it does not claim:** that any route works, that any new source is eligible or independent, any expected yield (words are `NOT_YET_MEASURABLE`), or any authorization. Every live step needs the gates the program names.
+
 **Current state of scientific processing (2026-12-10, Session_E; CPD-0060, building on Session_D's CPD-0059). This paragraph is
 the current one; the next ones are history.** `scientific-processing/3` processes the closed runs of a running acquisition: each run
 is admitted by its `exchange/v1` unit file (verification `PASS`, authorised intake, every named pack sealed with the stated bytes

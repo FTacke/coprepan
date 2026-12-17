@@ -1,0 +1,27 @@
+{
+ "schema": "coprepan-discovery-portfolio-inputs/v1",
+ "note": "The inputs of scripts/build_discovery_portfolio.py, in the order they are read. A research file is appended here when it arrives; a later file supersedes an earlier one only for the records it carries (same research_id), and an entry that no later file carries stays with its last state. Research files are pinned by sha256 and never edited; a review layer is hand-authored and versioned by its name.",
+ "research_files": [
+  {
+   "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+   "sha256": "c41cb497abd274eea6ead6e363c9847604ded839870bec4f4d44b9698d9da1ac",
+   "companion": "docs/corpus_supply/research/CO.PRE.PAN_Source_Discovery_2026-12-17.md",
+   "companion_sha256": "9d59ee923cc0cd0798b93a7ed7aad97da96863b42ff2389b5c2e1fa9fecea631",
+   "origin": "operator-supplied research file of 2026-12-17 (passive research, third-party authored); status RESEARCH_ONLY, NOT_REGISTERED, NOT_LIVE_VALIDATED"
+  }
+ ],
+ "review_layers": [
+  "config/source_discovery/portfolio/reviews_2026-12-17.json"
+ ],
+ "repository_evidence": {
+  "registry": "config/outlet_registry.json",
+  "dispositions": "config/source_discovery/qualification_dispositions_2026-10-09.json",
+  "october_readiness": "config/intake/intake_readiness_2026-10-10.1.json",
+  "wave_plan": "config/intake/plans/in5-20261214-72h.json",
+  "stock": "docs/intake/validation/WAVE_IN5_SCIENTIFIC_RESULT_2026-12-14.json",
+  "scientific_holds": "config/monitoring/source_holds.json",
+  "access_holds": "config/source_discovery/access_holds_2026-10-10.json",
+  "acquisition_policy": "config/acquisition_policy.json",
+  "candidate_rules": "config/candidate_rules.json"
+ }
+}

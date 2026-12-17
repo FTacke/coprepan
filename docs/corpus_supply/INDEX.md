@@ -16,6 +16,10 @@ countries; the whole known stock of 145 outlet hypotheses has one disposition ea
 (`docs/STATUS.md` §5d–§5g). Still none: a supply snapshot, a target population per cell, a section-capture policy. This index
 stops at CPD-0020 (§20).
 
+*Status note 2026-12-17 (Session_Discovery):* the passive research inventory of 2026-12-17 and its derived candidate inventory
+and qualification program are in [`research/`](research/) and `config/source_discovery/portfolio/`
+(report: `docs/agent-runs/2026-12-17_coprepan-discovery-source-portfolio.md`). They prepare a live qualification and register nothing.
+
 Corpus supply answers: which outlets, in which countries, over which time, with which mix — and
 how that is monitored. Its aim is **coverage by design**: a transparent, controlled and
 documentable supply. It is *not* statistical representativeness of "the press of a country", which
