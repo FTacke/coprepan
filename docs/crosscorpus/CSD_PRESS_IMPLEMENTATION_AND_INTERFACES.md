@@ -166,6 +166,20 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (7) verified preserved copies, never the
    newest, an unrecorded directory or one that holds more than the copy, its record and the owner marker.
 
+6. **`csd/` is no preserved object (operator addendum 2, 2026-12-17).** The CSD copies live in `<COPREPAN_PRESERVATION_ROOT>/csd`,
+   inside the PRESERVATION root, but they are not preserved production objects: they have their own retention, their own
+   record (`PRESERVE_VERIFIED.json`) and the backup role takes no CSD copies. The backup of the PRESERVATION primary
+   (`primary_backup`, PRODUCTION holding) therefore does not enter the top-level `csd/` directory: not in the incremental
+   listing (`_primary_excluded`, so the copies are neither new objects, nor changed ones, nor `MISSING_ON_PRIMARY` when
+   retention removes one, and never a reason for a FULL authorisation), and not in the FULL run's baseline
+   (`primary_backup.baseline_of_primary`, which passes `PRIMARY_SKIPPED_DIRECTORIES` to `preservation_migration.baseline` and
+   `release_contract.tree_listing(skip_top_level=...)`; the directory is not even hashed). The migration's own baseline, its
+   verification and the LEGACY holding are unchanged. Other walkers of the PRESERVATION root list manifest areas only
+   (`preserved_index`, `preservation`, `preservation_target`) or walk the workspace (`recovery`, `incremental_check`,
+   `outage_spool`, `canary_evidence`) and need no exclusion. The operator tools `storage_contract.py migration-inventory` and
+   `migration-verify` inventory whatever root they are given and are not role-aware: a run of them on the PRESERVATION root
+   would list `csd/`. Tests: `tests/test_csd_preservation_exclusion.py`.
+
 The long-term roles of PRESERVATION and BACKUP are unchanged; only the order in which the copies are made and moved is.
 Task: `COPREPAN_CSDPreserve` (`scripts/install_csd_tasks.ps1`, Monday to Friday 12:00; prepared, not registered). Tests:
 `tests/test_csd_preserve.py`.

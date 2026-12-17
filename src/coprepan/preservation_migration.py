@@ -108,9 +108,12 @@ def _excluded(path: str) -> bool:
     return path == preservation_target.MARKER_NAME or path.split("/", 1)[0] in EXCLUDED_DIRECTORIES
 
 
-def baseline(source: Path) -> dict[str, Any]:
-    """Step 1: the source's objects with the digest each must keep. The marker and evidence directories are not objects."""
-    listing = [entry for entry in release_contract.tree_listing(Path(source)) if not _excluded(entry["path"])]
+def baseline(source: Path, *, skip_top_level: Iterable[str] = ()) -> dict[str, Any]:
+    """Step 1: the source's objects with the digest each must keep. The marker and evidence directories are not objects.
+    ``skip_top_level``: top-level directories that are not visited at all (a migration passes none, so its semantics are
+    unchanged; the PRESERVATION primary's backup passes ``primary_backup.PRIMARY_SKIPPED_DIRECTORIES``)."""
+    listing = [entry for entry in release_contract.tree_listing(Path(source), skip_top_level=skip_top_level)
+               if not _excluded(entry["path"])]
     for entry in listing:
         entry["mtime_ns"] = os.stat(Path(source).joinpath(*entry["path"].split("/"))).st_mtime_ns
     marker = preservation_target.read_target(Path(source))

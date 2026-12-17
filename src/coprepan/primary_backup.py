@@ -377,8 +377,29 @@ class NeedsFullAuthorization(BackupError):
 _PROBE_PREFIX = ".coprepan_write_probe-"          # storage_roots' transient writability probe in the root: not an object
 
 
-def _primary_excluded(path: str) -> bool:
+#: Top-level directories of the PRODUCTION PRESERVATION primary that are not preserved production objects and are therefore
+#: neither listed, hashed, copied nor counted by this backup. ``csd`` holds the CSD protection copies that the local-first
+#: step transfers there (operator addendum 2 of 2026-12-17: build once on D:, verify as BACKUP, then transfer that copy to
+#: PRESERVATION). They are pruned by their own retention and verified by their own record (``PRESERVE_VERIFIED.json``);
+#: listed here they would be copied into the backup root (which takes no CSD copies), reported as ``MISSING_ON_PRIMARY`` when
+#: pruned, and could force a FULL authorisation. The LEGACY primary has no such directory and excludes nothing.
+PRIMARY_SKIPPED_DIRECTORIES = ("csd",)
+
+
+def _legacy_primary_excluded(path: str) -> bool:
     return M._excluded(path) or path.rsplit("/", 1)[-1].startswith(_PROBE_PREFIX)
+
+
+def _primary_excluded(path: str) -> bool:
+    """The PRODUCTION primary's exclusions: the migration's (marker, ``_migration``, probe directory), the probe files and the
+    top-level ``csd/`` directory (``path`` is a file path, or a directory path with a trailing ``/``)."""
+    return _legacy_primary_excluded(path) or path.split("/", 1)[0] in PRIMARY_SKIPPED_DIRECTORIES and "/" in path
+
+
+def baseline_of_primary(primary: Path, *, holding: str = "PRODUCTION") -> dict[str, Any]:
+    """``preservation_migration.baseline`` of the primary of ``holding`` (the FULL run's step 1), without the directories
+    the PRODUCTION primary does not preserve as objects (:data:`PRIMARY_SKIPPED_DIRECTORIES`)."""
+    return M.baseline(primary, skip_top_level=PRIMARY_SKIPPED_DIRECTORIES if holding == "PRODUCTION" else ())
 
 
 def load_evidence(root: Path) -> dict[str, dict[str, Any]]:
@@ -516,7 +537,7 @@ def run_incremental(primary: Path, root: Path, *, scratch: Path, limits: Mapping
     if len(evidence) < int(previous.get("objects") or 0):
         raise NeedsFullAuthorization(f"the backup journal holds evidence for {len(evidence)} objects, the verified receipt for "
                                      f"{previous.get('objects')}: the basis is damaged; run --full on the operator's order")
-    listed, primary_temporaries = list_tree(primary, _primary_excluded)
+    listed, primary_temporaries = list_tree(primary, _primary_excluded if holding == "PRODUCTION" else _legacy_primary_excluded)
     on_backup, backup_temporaries = list_tree(root, _excluded)
     swept = _sweep_own_temporaries(root, backup_temporaries)
     counts: Counter[str] = Counter()

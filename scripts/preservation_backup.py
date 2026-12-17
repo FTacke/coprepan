@@ -121,7 +121,7 @@ def cmd_init_root(args) -> int:
 
 
 def _full(args, primary: Path, backup: Path, evidence: Path | None) -> tuple[dict, bool]:
-    base = M.baseline(primary)
+    base = B.baseline_of_primary(primary, holding=args.holding)    # without csd/: the CSD copies are no preserved objects (operator addendum 2, 2026-12-17)
     print(json.dumps({k: base[k] for k in ("taken_at", "source_target_id", "files", "bytes", "tree_sha256")}), flush=True)
     copied = B.copy(primary, backup, base, workers=args.workers, progress=lambda m: print(m, flush=True), holding=args.holding)
     print(json.dumps({k: v for k, v in copied.items() if k != "problems"}), flush=True)

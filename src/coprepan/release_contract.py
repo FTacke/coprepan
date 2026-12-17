@@ -326,17 +326,23 @@ def case_collisions(paths: Iterable[str]) -> list[str]:
     return collisions
 
 
-def tree_listing(root: Path) -> list[dict[str, Any]]:
+def tree_listing(root: Path, *, skip_top_level: Iterable[str] = ()) -> list[dict[str, Any]]:
     """``{path, sha256, size}`` of every regular file below ``root``, at any depth. The root's own
     name, empty directories, timestamps and listing order do not enter. Raises :class:`PathInvalid`
     for a name that is not a contract path — it is not skipped — and for a symbolic link, which is
     not a file of a tree.
+
+    ``skip_top_level``: names of directories directly below ``root`` that are not visited at all (not listed, not
+    hashed, not checked). Default: none -- every caller that does not name one sees the whole tree as before.
     """
     listing: list[dict[str, Any]] = []
+    skipped = frozenset(skip_top_level)
 
     def walk(directory: Path, prefix: str) -> None:
         with os.scandir(directory) as entries:
             for entry in sorted(entries, key=lambda item: item.name):
+                if not prefix and entry.name in skipped and entry.is_dir(follow_symlinks=False):
+                    continue
                 relative = f"{prefix}{entry.name}"
                 if not is_contract_path(relative):
                     raise PathInvalid(f"not a contract path: {relative!r}")
