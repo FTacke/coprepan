@@ -61,6 +61,7 @@ test_qa_registration_proposal.py  # the registration proposal of the first sourc
 test_qa_candidate_rules.py  # the allow rules of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) qualify the articles the preserved listing pages named and none of their navigation
 test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: dead and duplicate channels disabled, robots-named sitemaps registered, the first read is a sitemap where the feed is dead
 test_derive_intake_plan.py  # the plan of the targeted intake of 2026-12-18 derived from in5 and the qualification evaluations: valid, deterministic, named by its authorization record by digest, special strata and blocked outlets left out
+test_intake_tail_catch_up.py  # intake-controller/6 (prepared, not activated): the catch-up in the idle tail of a cycle, bounded by the time until the next cycle
 
 # The operator's canary workflow, whole procedure against a temporary repository (CPD-0021)
 test_block_heredocs_hook.py  # the hook of AGENTS.md section 5: heredocs and here-strings refused, ordinary commands pass, wired for both shells, grants nothing
