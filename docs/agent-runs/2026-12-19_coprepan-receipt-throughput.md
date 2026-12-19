@@ -1,8 +1,8 @@
 # 2026-12-19 — CO.PRE.PAN: receipt takeover and technical derivation of the intake controller /6, 10 to 20 times cheaper per pack (Session D)
 
 ```text
-Status:              PARTIAL. The optimisation is implemented, tested and measured offline on its branch and can be taken over as it stands. It is not merged, not activated, and has no
-                     production proof: that is by the brief ("merge and activation only after in8 is closed") and by the nature of the measure (the shared share, the real wave).
+Status:              PARTIAL. The optimisation is implemented, tested, measured offline and **merged into `main`** (after `in8` was closed early by the operator's order, finalised and disarmed:
+                     c376ace). It has no production proof yet: the next wave (`in9-20261220-48h`) is to be it, by the operator's order; the proof is the comparison with `in8` made in that wave's report.
                      It does not claim: that the backlog of a production wave stays near zero under it (expected from the measurements below, not measured in production); that the whole
                      controller process stays at its size (only the ledger view was measured: 16 to 50 MiB, section 7.4); that the share's marker reads (two fewer per pack) save the time counted for them.
 run_started_at:      2026-12-19 (Europe/Berlin), while `in8-20261219-72h` was running; first clock reading kept
@@ -96,11 +96,15 @@ needs 29 to 39 s to derive its packs: more than 40 times. The work in a wait nev
 
 Full suite on the branch (`python -m pytest -q --basetemp C:\Users\Felix Tacke\AppData\Local\Temp\...`): **2,866 passed, 20 skipped** (12 min 49 s; the 20 skips are the existing ones, none new); after that only the test of the measuring tool was added, run with the contract tests: 180 passed. The first full run had stopped on the rule that every test module belongs to a suite; the module was added to `tests/suites/foundation_contract.txt`. The wave's own test gate (full suite on its arming commit) is not touched by this branch.
 
+**Takeover run (2026-12-20, after the disarm of `in8`):** `origin/main` (disarm commit c376ace, one line of `config/acquisition_policy.json`) was merged into the branch and the full suite run again on that state: **2,868 passed, 19 skipped** (13 min 02 s; the new
+module's 30 tests included; one skip fewer than before, from a test that skips only while the wave's switch is set). After the later docs-only publication of the `in8` report on `main` (f87c70f) the contract tests and the new module were run again: 180 passed.
+Memory: section 7.4.
+
 ## 9. Activation prerequisites
 
-1. `in8-20261219-72h` finalised, disarmed and stopped (the wave's task runs the primary checkout; `main` must not move code before).
-2. The operator's decision to merge (a normal merge, no force) and the report's publication on `main` (`scripts/publish_run_report.py`; held back here so that `main` does not move while the wave is armed).
-3. A new plan and authorisation for the next wave (the controller id stays `intake-controller/6`; a pass's result is equal, its cost is not).
+1. `in8-20261219-72h` finalised, disarmed and stopped (the wave's task runs the primary checkout; `main` must not move code before): **done** (verification PASS 2026-12-19 23:35Z, disarm c376ace, worker stopped drained).
+2. The operator's decision to merge (a normal merge, no force) and the report's publication on `main`: **done** by the operator's order of 2026-12-19 ("Führe die bereits autorisierte Übernahme ... durch").
+3. A new plan and authorisation for the next wave (the controller id stays `intake-controller/6`; a pass's result is equal, its cost is not): `in9-20261220-48h` with `DIA-2026-12-19-2`.
 4. First production run: the measure `scripts/measure_async_gain.py` plus the `idle_work` counters of the state file decide the production proof.
 
 ## 10. Collaboration
@@ -110,9 +114,9 @@ implementation and the measurement. Session E was told, before this run, why `in
 
 ## 11. Closing facts
 
-* **Report published on `main`:** **not yet**: held back until `in8` is disarmed (the publication writes two files into the primary checkout and moves `main`'s ref while the wave's task runs from it).
-* **Committed on:** branch `perf/receipt-throughput-2026-12-19` (from `main` 9ba4869), explicit pathspecs, no `git add -A`.
-* **Merged into `main`:** no (by the brief).
-* **Pushed:** the branch is not pushed; `main` untouched.
-* **Worktree removed:** no; it stays until the report is published and the merge decided.
+* **Report published on `main`:** with `scripts/publish_run_report.py` after the merge (the publish commit carries this file).
+* **Committed on:** branch `perf/receipt-throughput-2026-12-19` (from `main` 9ba4869, then `origin/main` merged in twice), explicit pathspecs, no `git add -A`.
+* **Merged into `main`:** yes, a normal merge commit (no force), after the full suite on the merged state.
+* **Pushed:** `main` pushed together with the plan and authorisation of the next wave; the branch is not pushed.
+* **Worktree removed:** after the publication, with `scripts/worktree_closure.py remove`.
 * **Tree classification:** every changed or untracked entry of the worktree is committed; scratch files (`D:\ClaudeTmp\...`, `C:\Users\Felix Tacke\AppData\Local\Temp\rt_*`) stay outside git and are temporary.
