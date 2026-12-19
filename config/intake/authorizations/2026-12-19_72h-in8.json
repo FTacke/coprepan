@@ -1,0 +1,66 @@
+{
+  "schema": "coprepan-intake-authorization/v1",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "authorization_id": "DIA-2026-12-19-1",
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-19",
+  "issued_to": "Claude Code (commissioned agent, Claude Sonnet 5.5, Session_D of 2026-12-19)",
+  "valid_until": "2026-12-22",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "source": {
+    "commission": "CO.PRE.PAN_v3 – Abschluss der Acquisition-Readiness und 72-Stunden-Welle in8 als erster Produktionsnachweis des asynchronen Preservation-Workers, with the addendum 'vorgezogener Start von in8' (agent session of 2026-12-19)",
+    "received": "2026-12-19",
+    "what_this_record_is": "the agent's transcription of the operator's commission of 2026-12-19 and of its addendum of the same day for exactly one 72-hour wave under intake-controller/6 (CPD-0065) with an independent, supervised preservation worker (D-W5). It adds no permission to the commission and is not a permanent acquisition. The commission first named Monday 2026-12-21, about 10:00, after the regular backup; the addendum moved the start to the evening of 2026-12-19 provided every start condition can be met, with one authorised off-calendar storage maintenance (spool drain and backup) by a rule-conforming path, no gate bypass and no lasting change of protection rules.",
+    "clauses": [
+      "Start Montag 21.12.2026 nach erfolgreichem regulärem Backup, möglichst gegen 10 Uhr; per Addendum vorgezogen auf den Abend des 19.12.2026, sofern alle Startvoraussetzungen erfüllt werden können. Falls nicht, ist der konkrete zwingende Blocker zu benennen.",
+      "72 Stunden, maximal 60.000 Transport-Requests insgesamt und 20.000 pro 24 Stunden. Alle weiteren Schutzgrenzen entsprechend in5 unverändert.",
+      "Controller /6 mit unabhängigem, überwachtem Preservation-Worker für diese Welle freigegeben (D-W5). Eine dauerhafte, unbeaufsichtigte Aktivierung über diese Welle hinaus ist nicht autorisiert.",
+      "D-F1: vollständiges lokales Finalizer-Audit beibehalten.",
+      "Keine Holds aufheben, keine Zugangspolitik lockern. Bei einem nicht erfüllten Gate nicht starten; kein Gate-Bypass.",
+      "Eine einmalige außerplanmäßige Storage-Wartung einschließlich notwendiger Sicherungs- und Backup-Schritte ist autorisiert, sofern ein regelkonformer Ausführungspfad besteht; keine dauerhafte Änderung der Schutzregeln.",
+      "Die Aufnahme der Qualifikationsartikel ist keine Startvoraussetzung. fair_clarify_slots wird nicht aktiviert; die tatsächliche Allokation wird vermessen.",
+      "Keine Policy- oder Codeänderungen während der scharfgestellten Welle. Acquisition, Preservation, Backup und wissenschaftliche Verarbeitung sollen möglichst unabhängig voneinander laufen; dies ist im Produktionslauf ausdrücklich zu prüfen."
+    ]
+  },
+  "conditions": [
+    "exactly one wave: one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off; the start also requires a fresh scientific stock (now also for intake-controller/6), a clean workspace, an empty spool and a clean tree at origin/main; the full test suite passes on the arming commit",
+    "at most the 78 outlets of the plan, in 20 countries; channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
+    "left out of the plan on purpose: the access-held or scientifically held outlets bo_opinion, co_el_nuevo_siglo, cr_la_nacion, hn_criterio, ni_despacho_505, py_noticias_cde and cl_the_clinic as in the plan in7; and, for proven absence of yield (measured in in7: uy_ladiaria 120 item requests and es_el_mundo 53 with 0 words, mx_noroeste 21 item requests with 657 words; the cause is the access-class policy that this wave does not change), uy_ladiaria, es_el_mundo and mx_noroeste",
+    "the quarter scope quarter-scope/1: only articles of 2026-Q4 by their original publication date in the outlet's local time; earlier, future and undated candidates are not requested; date clarification only where discovery evidence makes the quarter plausible, bounded per outlet and cycle",
+    "in any 24 hours at most 20,000 transport requests (qualification and intake together); over the wave at most 60,000 transport requests, 900 per outlet and 1,000 per origin, 720 item requests per outlet and 800 per origin, 360 item requests per outlet and hour, counted from every fetch record of the workspace so that neither midnight, a restart nor a second process can move the limits",
+    "one publisher request at a time; at least 10 seconds per origin or a stricter crawl delay; robots rules, publisher requirements, access holds and retry rules as implemented; no way around any of them",
+    "the allocation is steered by the versioned stock files of scientific processing towards 2,000,000 qualified BODY words per country and quarter; a country near or above its target is asked for less, not for nothing; the stock is read, never written, by the acquisition",
+    "preservation, promotion, verification and the backup follow the storage contract and the resource policy as implemented; CO.RA.PAN has priority; no request is made while the controller's own gates (share, pause, quiet window where they apply) say no; the preservation worker is started before the first cycle and stopped after the drain",
+    "the wave ends by its deadline: cleanly disarmed, read back in the file, in HEAD and on origin/main; a wave that cannot show this ends as not disarmed, never as done"
+  ],
+  "intake": {
+    "intake_id": "in8-20261219-72h",
+    "plan": "config/intake/plans/in8-20261219-72h.json",
+    "plan_sha256": "65becaf7c829a17db95194cfe9bfc815f94292a4e542ccc1d95198dd7d05562e",
+    "ceilings": {
+      "duration_seconds": 259200,
+      "item_requests_per_origin": 800,
+      "item_requests_per_outlet": 720,
+      "item_requests_per_outlet_hour": 360,
+      "requests_per_window": 20000,
+      "total_requests": 60000,
+      "transport_requests_per_origin": 1000,
+      "transport_requests_per_outlet": 900
+    },
+    "excluded_outlets": [
+      "bo_opinion",
+      "cl_the_clinic",
+      "co_el_nuevo_siglo",
+      "cr_la_nacion",
+      "es_el_mundo",
+      "hn_criterio",
+      "mx_noroeste",
+      "ni_despacho_505",
+      "py_noticias_cde",
+      "uy_ladiaria"
+    ]
+  }
+}
