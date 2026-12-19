@@ -125,9 +125,57 @@ def timed_pass(work: Path, src: Path) -> dict:
             "derive_backlog": len(state.get("derive_backlog") or []), "ledger_replays": getattr(cache, "replays", None)}
 
 
+def _working_set() -> tuple[int, int]:
+    """``(working set, peak working set)`` of this process in bytes (Windows psapi; resource on POSIX)."""
+    import ctypes
+    import os
+
+    if os.name != "nt":
+        import resource
+
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        return peak, peak
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+    counters = Counters()
+    counters.cb = ctypes.sizeof(counters)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+    if not psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
+    return counters.WorkingSetSize, counters.PeakWorkingSetSize
+
+
+def memory_of_the_ledger_view(ledger_path: Path, src: Path) -> dict:
+    """What the writer's ledger view costs in memory: working set before and after the cache's first ``get`` (the one replay), after a
+    refresh over 1,000 appended records, and the peak. One process, one ledger: run it once per size."""
+    sys.path.insert(0, str(src))
+    from coprepan import core_pipeline  # noqa: PLC0415
+
+    before, _ = _working_set()
+    workspace = core_pipeline.Workspace(ledger_path.parent.parent)
+    cache = core_pipeline.LedgerCache(workspace)
+    ledger = cache.get()
+    after, peak = _working_set()
+    return {"ledger_file_mib": round(ledger_path.stat().st_size / 2**20, 1), "records": len(ledger), "subjects": len(ledger.states()),
+            "working_set_before_mib": round(before / 2**20, 1), "working_set_after_mib": round(after / 2**20, 1), "peak_working_set_mib": round(peak / 2**20, 1),
+            "view_cost_mib": round((after - before) / 2**20, 1), "replays": cache.replays}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
+    memory = sub.add_parser("memory", help="the working set of the writer's ledger view for one ledger file")
+    memory.add_argument("--ledger", type=Path, required=True, help="<workspace>/ledgers/preservation.jsonl (read only)")
+    memory.add_argument("--src", type=Path, default=REPO / "src")
     for name in ("prepare", "time", "compare"):
         p = sub.add_parser(name)
         p.add_argument("--work-dir", type=Path, required=True)
@@ -141,7 +189,9 @@ def main() -> int:
             p.add_argument("--grow", type=int, nargs="+", default=[1, 2, 4])
             p.add_argument("--baseline-src", type=Path, help="the src of the checkout to compare with (read only)")
     args = parser.parse_args()
-    if args.command == "prepare":
+    if args.command == "memory":
+        print(json.dumps(memory_of_the_ledger_view(args.ledger, args.src), indent=1))
+    elif args.command == "prepare":
         print(json.dumps(prepare(args.source_workspace, args.work_dir, args.packs, args.grow, args.src), indent=1))
     elif args.command == "time":
         print(json.dumps(timed_pass(args.work_dir, args.src), indent=1))

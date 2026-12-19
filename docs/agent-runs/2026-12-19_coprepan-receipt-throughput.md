@@ -3,8 +3,8 @@
 ```text
 Status:              PARTIAL. The optimisation is implemented, tested and measured offline on its branch and can be taken over as it stands. It is not merged, not activated, and has no
                      production proof: that is by the brief ("merge and activation only after in8 is closed") and by the nature of the measure (the shared share, the real wave).
-                     It does not claim: that the backlog of a production wave stays near zero under it (expected from the measurements below, not measured in production); that the memory of
-                     the controller process stays where it is (the ledger view was not measured); that the share's marker reads (two fewer per pack) save the time counted for them.
+                     It does not claim: that the backlog of a production wave stays near zero under it (expected from the measurements below, not measured in production); that the whole
+                     controller process stays at its size (only the ledger view was measured: 16 to 50 MiB, section 7.4); that the share's marker reads (two fewer per pack) save the time counted for them.
 run_started_at:      2026-12-19 (Europe/Berlin), while `in8-20261219-72h` was running; first clock reading kept
 run_ended_at:        2026-12-19, see the commit
 timezone:            Europe/Berlin
@@ -82,7 +82,11 @@ needs 29 to 39 s to derive its packs: more than 40 times. The work in a wait nev
    `pre_cycle_seconds` below 20 s, `idle_work` counters rising, units published within a cycle of their packs' receipts.
 2. The stand-in preservation root is local: the two marker reads per pack removed from the share path are counted, not measured.
 3. Only the ledger was grown synthetically; the identity and label tables are read once per pass and grow linearly (0.6 s and 0.7 s now).
-4. The memory of the ledger view in the controller process (which already holds about 8 GB) was not measured.
+4. **Memory of the ledger view** (measured 2026-12-19 after the order to take over, `scripts/measure_receipt_throughput.py memory`, one process per size, working set via psapi, copies of the production ledger and its
+   synthetic growth, read only): the view the cache keeps costs **16.3 MiB at 412,907 records (181 MiB file), 27.5 MiB at 824,537, 50.1 MiB at 1,649,075** (subjects 69,498 / 138,103 / 275,526): about 40 bytes a record, linear.
+   The transient peak of the replay that builds a view is 426 / 773 / 1,468 MiB (about 2.3 times the file) and is **the same as the old path's**: one plain `Ledger` replay with the baseline `src` peaks at 424.9 MiB and with this
+   branch at 425.2 MiB on the 181 MiB file. What changes: the old path made that peak once per pack (26 times in 24 packs, every one freed again), the new one once per process and once every 600 s for the full check,
+   during which the view and the checking replay exist together (the view's 16 to 50 MiB on top of the peak). The controller process holds about 8 GB; at the real ledger the standing cost is under 1 %, the peak under 6 %.
 5. The first pass of a new controller process replays the ledger once (3.3 s now, about 10 s at 1.65 million records).
 6. The `_holds_body` path of a 304 still reads the ledger records once per revalidated fetch.
 7. The measure works on `intake-controller/6`; the older controllers read as before.
