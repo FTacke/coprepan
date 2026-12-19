@@ -397,10 +397,18 @@ def pack_ids(workspace: core_pipeline.Workspace) -> list[str]:
     return sorted(found)
 
 
-def fetch_records(workspace: core_pipeline.Workspace) -> list[dict[str, Any]]:
-    """Every fetch record in the workspace's packs, read from the packs themselves."""
+def pack_ids_in_scope(workspace: core_pipeline.Workspace, outlet_ids: Sequence[str], first_day: str, last_day: str) -> list[str]:
+    """The packs whose **name** says they can hold a record of these outlets from ``first_day`` to ``last_day`` (UTC days, ``YYYYMMDD``,
+    both included): a pack is named for its outlet and for the UTC day of the requests it holds. A listing of names, no read of any
+    pack. Never narrower than the packs that hold such records; a superset when another run of the same outlet and day shares a pack."""
+    wanted = set(outlet_ids)
+    return [i for i in pack_ids(workspace) if pack.pack_outlet(i) in wanted and first_day <= i.rsplit("-", 2)[-2] <= last_day]
+
+
+def fetch_records(workspace: core_pipeline.Workspace, only: Sequence[str] | None = None) -> list[dict[str, Any]]:
+    """Every fetch record in the workspace's packs (or in the packs ``only`` names), read from the packs themselves."""
     records = []
-    for identifier in pack_ids(workspace):
+    for identifier in (pack_ids(workspace) if only is None else sorted(only)):
         sealed = workspace.packs / f"{identifier}.warc.gz"
         path = sealed if sealed.exists() else workspace.packs / f"{identifier}.warc.gz.open"
         for entry in pack.scan(path, identifier):
@@ -1009,7 +1017,7 @@ def preserve_deferred(stored: Mapping[str, Any], *, environment: Mapping[str, st
         out["held_because"] = f"the backup of the primary is not current: {backup['level']}"
         out["still_pending"] = waiting
         return out
-    gate = R.ShareGate(runtime, policy_, env=environment)
+    gate = R.ShareGate(runtime, policy_, env=environment, clock=lambda: now)   # the gate judges the same instant as the calendar, not the wall clock
     root = gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=environment), transfer=True)
     held = R.transfer_held(root)
     if held:

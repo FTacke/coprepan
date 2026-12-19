@@ -109,6 +109,9 @@ def load_environment(repository: Path, *, need_preservation: bool = False):
         schedule_policy=schedule.load_schedule_policy(repository / "config" / "schedule_policy.json"),
         candidate_rules=candidate_filter.load_rules(repository / "config" / "candidate_rules.json"),
         preservation_root=gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=storage_roots.workstation_environment()), transfer=True),
+        # intake-controller/6: the controller only READS the root (derivation of a pack the worker preserved); a read is not a transfer, so
+        # PAUSE_IO / the quiet window / a slow share do not hold it, only the persisted back-off and a degraded share do.
+        read_root=gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=storage_roots.workstation_environment()), transfer=False),
         spool_root=(lambda: roles["SPOOL"]) if roles.get("SPOOL") is not None else None, spool_policy=canary_driver.CANARY_SPOOL,
         resource_policy=resources)
     if workstation.get("COPREPAN_BACKUP_ROOT"):                # where a running backup holds its lock (never read from or written to here)

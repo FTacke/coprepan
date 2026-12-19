@@ -73,7 +73,9 @@ def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budg
 
 
 def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict], add: list[str], drop: list[str], overrides: dict[str, int],
-           registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str) -> dict:
+           registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str, controller: str | None = None) -> dict:
+    """``controller``: the plan's controller if it is not the base plan's (CPD-0065: ``intake-controller/6``, the worker architecture). A plan
+    written with it needs its own authorisation record, which names the plan by digest."""
     budget_record = {**base["budget"], **{k: v for k, v in overrides.items() if v is not None}}
     budget = intake.IntakeBudget(**budget_record)
     evidence, delays = channel_evidence(evaluations), crawl_delays(evaluations)
@@ -91,7 +93,7 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
             continue
         added.append(entry)
     outlets = sorted(kept + added, key=lambda o: o["outlet_id"])
-    return {"schema": intake.PLAN_SCHEMA, "intake_id": intake_id, "controller": base["controller"], "budget": budget.as_record(),
+    return {"schema": intake.PLAN_SCHEMA, "intake_id": intake_id, "controller": controller or base["controller"], "budget": budget.as_record(),
             "poll_seconds_by_class": dict(intake.POLL_SECONDS), "policy_version": policy["policy_version"],
             "derived_from": {"plan": base_path, "plan_file_sha256": base_sha256, "registry_sha256": registry_sha256,
                              "outlets_added": {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in added},
@@ -112,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--add", action="append", default=[])
     parser.add_argument("--drop", action="append", default=[])
     parser.add_argument("--repository", type=Path, default=REPOSITORY)
+    parser.add_argument("--controller", choices=intake.ADAPTIVE_CONTROLLERS, default=None, help="the plan's controller if not the base plan's")
     for name in BUDGET_ARGUMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=int, dest=name)
     arguments = parser.parse_args(argv)
@@ -124,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     evaluations = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.evaluation]
     plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
                   overrides={name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}, registry_document=registry_document, policy=loaded_policy,
-                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes))
+                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller)
     intake.validate_plan(plan, registry_document, loaded_policy, {})
     if arguments.out.exists():
         raise SystemExit(f"{arguments.out.name} exists: a plan is written once")

@@ -219,6 +219,21 @@ def test_the_promotion_preserves_what_was_pending_once_every_gate_permits(pendin
         D.preserve_deferred({**receipt, "preservation": "direct"}, environment=environment, now=MONDAY)
 
 
+TUESDAY_NIGHT = datetime(2026, 11, 17, 1, 0, tzinfo=timezone.utc)    # 02:00 in Berlin: inside CO.RA.PAN's quiet window 01:15-07:45
+
+
+def test_the_promotion_waits_in_the_quiet_window_whatever_the_wall_clock_says(pending_world, monkeypatch):
+    run, receipt, environment = pending_world
+    from coprepan import primary_backup
+    monkeypatch.setattr(primary_backup, "backup_health", lambda *a, **k: {"level": "OK"})
+    held = D.preserve_deferred(receipt, environment=environment, now=TUESDAY_NIGHT, registry_=run.registry)
+    assert held["attempted"] == 0 and "quiet window" in held["held_because"] and held["still_pending"]
+    policy = R.load_policy(R.default_policy_path(D.CHECKOUT))                  # the share gate itself answers with the window, on its injected clock
+    gate = R.ShareGate(run.workspace.root, policy, env=environment, clock=lambda: TUESDAY_NIGHT)
+    assert "quiet window" in gate.closed_because(transfer=True)
+    assert R.ShareGate(run.workspace.root, policy, env=environment, clock=lambda: MONDAY).closed_because(transfer=True) is None
+
+
 def test_the_promotion_waits_while_co_ra_pan_observes_the_share_slow(pending_world, monkeypatch):
     run, receipt, environment = pending_world
     from coprepan import primary_backup

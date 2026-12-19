@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from . import (acquisition, adaptive, canary_driver, candidate_filter, exchange, extraction, http_acquisition, intake as I,
-               pack, preservation, quarter, quarter_intake, schedule)
+               pack, preservation, preservation_worker, quarter, quarter_intake, schedule)
 from .canonical import sha256_file
 from .identity import format_instant
 
@@ -401,9 +401,14 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
     for outlet in reachable:
         identifier = outlet["outlet_id"]
         try:
-            preserved = canary_driver._preserve(env.workspace, sorted(packs_of[identifier]), env.preservation_root, env.spool_root,
-                                                env.spool_policy, env.clock)
-            canary_driver._derive(env.workspace, env.registry, env.preservation_root, preserved, extraction.BASELINE, env.clock)
+            if plan["controller"] == I.CONTROLLER_6:
+                # /6: seal and hand over; the share is the worker's. What this costs is the sealing (local): seconds, not a pack's
+                # two promotions and two re-reads on the share (in7-20261218-24h: 27 to 56 minutes a cycle).
+                preserved = preservation_worker.seal_for_worker(env.workspace, sorted(packs_of[identifier]), now=env.clock())
+            else:
+                preserved = canary_driver._preserve(env.workspace, sorted(packs_of[identifier]), env.preservation_root, env.spool_root,
+                                                    env.spool_policy, env.clock)
+                canary_driver._derive(env.workspace, env.registry, env.preservation_root, preserved, extraction.BASELINE, env.clock)
             for pack_id, result in preserved.items():
                 (waiting.discard if result["state"] == preservation.STATE_PRESERVED else waiting.add)(pack_id)
         except I._OUTLET_ERRORS as error:
@@ -444,10 +449,11 @@ def _selections(state_dir: Path) -> dict[tuple[str, str], dict[str, Any]]:
     return out
 
 
-def _packs_by_run(workspace: Any, run_ids: set[str]) -> dict[str, list[str]]:
-    """The packs that hold records of these runs, read from the packs themselves (after a process ended mid-cycle)."""
+def _packs_by_run(workspace: Any, run_ids: set[str], only: Sequence[str] | None = None) -> dict[str, list[str]]:
+    """The packs that hold records of these runs, read from the packs themselves (after a process ended mid-cycle). ``only``: the packs
+    that can hold them by name (outlet and UTC day), when the caller knows the intake's scope; otherwise every pack of the workspace."""
     out: dict[str, set[str]] = {run_id: set() for run_id in run_ids}
-    for identifier in canary_driver.pack_ids(workspace):
+    for identifier in (canary_driver.pack_ids(workspace) if only is None else sorted(only)):
         sealed = workspace.packs / f"{identifier}.warc.gz"
         path = sealed if sealed.exists() else workspace.packs / f"{identifier}.warc.gz.open"
         for entry in pack.scan(path, identifier):
@@ -457,15 +463,15 @@ def _packs_by_run(workspace: Any, run_ids: set[str]) -> dict[str, list[str]]:
     return {run_id: sorted(found) for run_id, found in out.items()}
 
 
-def reconcile_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any]) -> int:
+def reconcile_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], only: Sequence[str] | None = None) -> int:
     """Every run of the intake is either published or on the list of those still to be: restores what a process that ended
-    mid-cycle did not write down. Returns how many runs were restored."""
+    mid-cycle did not write down. Returns how many runs were restored. ``only``: see :func:`_packs_by_run`."""
     held = adaptive_state(state)
     runtime = env.workspace.root
     missing = {run_id for run_id in state["run_ids"] if not exchange.unit_path(runtime, plan["intake_id"], run_id).exists()}
     if not missing:
         return 0
-    found = _packs_by_run(env.workspace, missing)
+    found = _packs_by_run(env.workspace, missing, only)
     restored = 0
     for run_id in missing:
         known = set(held["unpublished"].get(run_id, []))
@@ -498,6 +504,7 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
     selections = _selections(state_dir)
     authorization = ((state.get("baseline") or {}).get("authorization") or {}).get("authorization_id") or "none-recorded"
     published = []
+    scanned: dict[str, list[dict[str, Any]]] = {}        # a sealed pack is write-once: read once per call, not once per run that touches it
     for run_id in candidates:
         if exchange.unit_path(runtime, plan["intake_id"], run_id).exists():
             del held["unpublished"][run_id]
@@ -509,10 +516,9 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
             if not sealed.exists():
                 sealed_all = False
                 break
-            for entry in pack.scan(sealed, identifier):
-                record = pack.read_fetch_record(sealed, entry)
-                if record["run_id"] == run_id:
-                    records.append((identifier, record))
+            if identifier not in scanned:
+                scanned[identifier] = [pack.read_fetch_record(sealed, entry) for entry in pack.scan(sealed, identifier)]
+            records += [(identifier, record) for record in scanned[identifier] if record["run_id"] == run_id]
         if not sealed_all:
             continue
         items = [(p, r) for p, r in records if r["fetch_kind"] == acquisition.FETCH_KIND_ITEM]

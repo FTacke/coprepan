@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-19_coprepan-async-preservation-intake-performance.md](2026-12-19_coprepan-async-preservation-intake-performance.md) | 2026-12-19 — CO.PRE.PAN asynchronous preservation and intake performance consolidation | PASS | `main` @ `3e1715fb2` | 2026-12-19 08:40 |
 | [2026-12-17_coprepan-source-qualification-adaptive-repair-targeted-intake.md](2026-12-17_coprepan-source-qualification-adaptive-repair-targeted-intake.md) | 2026-12-17 — CO.PRE.PAN source qualification, adaptive repair and targeted intake (`in7-20261218-24h`) | PARTIAL | `main` @ `dd1c38607` | 2026-12-19 03:04 |
 | [2026-12-17_coprepan-discovery-source-portfolio.md](2026-12-17_coprepan-discovery-source-portfolio.md) | 2026-12-17 — CO.PRE.PAN discovery: source portfolio and qualification preparation (session `Coprepan_Discovery`) | PASS | `main` @ `67c17a231` | 2026-12-17 14:59 |
 | [2026-12-15_coprepan-csd-phase3-scalable-operation.md](2026-12-15_coprepan-csd-phase3-scalable-operation.md) | 2026-12-15 — CO.PRE.PAN CSD phase III: scalable continuous operation and storage integration (session `COPREPAN_Dataset_Korrespondenz`) | PARTIAL | `arch/crosscorpus-dataset` @ `508c5ff51` | 2026-12-15 10:48 |
