@@ -19,6 +19,7 @@ before is deleted.
 |---|---|---|
 | ``CURRENT`` | publication date (or, as a documented fallback, the date in the URL path) in the current quarter, not in the future | yes |
 | ``EARLIER`` | published, or last modified, before the current quarter; or the URL path says so | never |
+| (month-only URL path, ``/2026/11/slug``) | a partial date: before the quarter -> ``EARLIER``; inside it and not after today -> ``UNKNOWN_PLAUSIBLE`` (basis ``url_path_month``, date to be confirmed on the fetched page); after today -> ``FUTURE`` | as the class |
 | ``FUTURE`` | the stated publication is later than now | not now |
 | ``UNKNOWN_PLAUSIBLE`` | no unambiguous date, but evidence that makes the current quarter plausible (contradictory publication dates one of which is current; a modification in the quarter; a listing that is new during the intake) | bounded, to clarify the date |
 | ``UNKNOWN`` | no date and no such evidence (an undated stock or archive) | never |
@@ -44,6 +45,8 @@ FUTURE_TOLERANCE = timedelta(hours=1)          # a publisher clock a little ahea
 _DATE_ONLY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # a date in the path: /2026/10/05/, /2026-10-05-, -20261005-, /20261005/ (never in the query, never a longer number)
 _PATH_DATE = re.compile(r"(?<![0-9])(20[2-3]\d)([/_-]?)(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?![0-9])")
+# a month in the path, delimited as segments: /2026/11/<slug> (a partial date: year and month, no day)
+_PATH_MONTH = re.compile(r"/(20[2-3]\d)[/_-](0[1-9]|1[0-2])(?=/)")
 
 
 @dataclass(frozen=True, order=True)
@@ -130,6 +133,15 @@ def url_path_date(url: str | None) -> date | None:
         return None
 
 
+def url_path_month(url: str | None) -> tuple[int, int] | None:
+    """The ``(year, month)`` written in the path of a URL without a day (a partial date), or ``None``. Only a path that has
+    no full day date; never read from the query."""
+    if not url or url_path_date(url) is not None:
+        return None
+    match = _PATH_MONTH.search(urlsplit(url).path)
+    return None if match is None else (int(match.group(1)), int(match.group(2)))
+
+
 @dataclass(frozen=True)
 class Classification:
     label: str                     # one of CLASSES
@@ -137,10 +149,14 @@ class Classification:
     day: date | None               # the publication day used, when one is
     instant: datetime | None       # the publication instant used, when it states a time
     quarter: str                   # the quarter of collection in force
+    month: str | None = None       # ``YYYY-MM`` of a partial (month-only) date, when that is the evidence
 
     def as_record(self) -> dict:
-        return {"rule": RULE, "class": self.label, "basis": self.basis, "date": self.day.isoformat() if self.day else None,
-                "instant": self.instant.isoformat() if self.instant else None, "quarter": self.quarter}
+        record = {"rule": RULE, "class": self.label, "basis": self.basis, "date": self.day.isoformat() if self.day else None,
+                  "instant": self.instant.isoformat() if self.instant else None, "quarter": self.quarter}
+        if self.month:
+            record["month"] = self.month
+        return record
 
 
 def _days(statements: Sequence[str], timezone_name: str | None) -> list[tuple[date, datetime | None]]:
@@ -192,10 +208,22 @@ def classify(*, published: Sequence[str], modified: Sequence[str], url: str | No
         if quarter_of(in_path) < current:
             return result(EARLIER, "url_path_date", in_path)
         return result(CURRENT, "url_path_date", in_path)
+    in_month = url_path_month(url)
+    if in_month is not None:
+        # A month alone is a partial date: it excludes (month before the quarter, or after today) but cannot admit; a month
+        # inside the quarter is only plausible, and the fetched page's own publication date decides.
+        first = date(in_month[0], in_month[1], 1)
+        label_month = f"{in_month[0]}-{in_month[1]:02d}"
+        if quarter_of(first) < current:
+            return Classification(EARLIER, "url_path_month", None, None, current.label, label_month)
+        if first > today:
+            return Classification(FUTURE, "url_path_month", None, None, current.label, label_month)
+        if quarter_of(first) == current:
+            return Classification(UNKNOWN_PLAUSIBLE, "url_path_month", None, None, current.label, label_month)
     if any(quarter_of(d) == current for d, _ in changed):
         return result(UNKNOWN_PLAUSIBLE, "modified_in_quarter")
     return result(UNKNOWN, "undated")
 
 
 __all__ = ["RULE", "CLASSES", "CURRENT", "EARLIER", "FUTURE", "UNKNOWN_PLAUSIBLE", "UNKNOWN", "Quarter", "Classification",
-           "quarter_of", "current_quarter", "local_date", "parse_date_statement", "url_path_date", "classify"]
+           "quarter_of", "current_quarter", "local_date", "parse_date_statement", "url_path_date", "url_path_month", "classify"]

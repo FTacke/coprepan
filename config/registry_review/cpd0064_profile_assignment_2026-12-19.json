@@ -1,0 +1,351 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Bolivianische nationale Zeitung' (national, not regional)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:BO-R01"
+        }
+      ],
+      "outlet_id": "bo_la_razon",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text 'Eigenstaendiges digitales Medium'; regional orientation NOT_ESTABLISHED; frequency not stated",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:CR-R03"
+        }
+      ],
+      "outlet_id": "cr_delfino_cr",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'nationale Digitalzeitung' (national, not regional)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:CR-R06"
+        }
+      ],
+      "outlet_id": "cr_el_mundo",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Nationales spanischsprachiges Digitalmedium' (national, not regional)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:CR-R04"
+        }
+      ],
+      "outlet_id": "cr_el_observador",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text names an independent digital Cuban newspaper; no statement on exile, frequency or regional reach",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research record cu_14ymedio"
+        }
+      ],
+      "outlet_id": "cu_14ymedio",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "no profile statement in the qualification records on exile, frequency or regional reach",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/registry_review/ (registry entry; no profile evidence)"
+        }
+      ],
+      "outlet_id": "cu_5_de_septiembre",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Digitales Nachrichtenportal ... gegruendet im Exil'; special_profile PUBLISHER_BASED_ABROAD; frequency and regional reach not stated",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:CU-R02"
+        }
+      ],
+      "outlet_id": "cu_cibercuba",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "scope check 'exile/transnational'; special_profile PUBLISHER_BASED_ABROAD, NONPROFIT; the hold remains untouched",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research record cu_cubanet"
+        }
+      ],
+      "outlet_id": "cu_cubanet",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "scope check 'exile/transnational; publisher seat and editorial country separate'; special_profile PUBLISHER_BASED_ABROAD",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:CU-R01"
+        }
+      ],
+      "outlet_id": "cu_diario_de_cuba",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "special_profile COMMUNITY_OR_COLLECTIVE, 'transnational'; exile not stated; left unverified",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research record cu_havanatimes"
+        }
+      ],
+      "outlet_id": "cu_havanatimes",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "special_profile INSTITUTION_LINKED_OPEN; no statement on exile or frequency; left unverified",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research record cu_juventud_rebelde"
+        }
+      ],
+      "outlet_id": "cu_juventud_rebelde",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "no profile statement in the qualification records on exile, frequency or regional reach",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/registry_review/ (registry entry; no profile evidence)"
+        }
+      ],
+      "outlet_id": "cu_periodico26",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "no profile statement in the qualification records on exile, frequency or regional reach",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/registry_review/ (registry entry; no profile evidence)"
+        }
+      ],
+      "outlet_id": "cu_trabajadores",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Regionale Digitalredaktion' (daily/general not stated); index shows own contributions and partner bylines; CPD-0064 item 3: admission per proven own-editorial material only (a constraint, not an admission)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:MX-R02; docs/decisions/CPD-0064"
+        }
+      ],
+      "outlet_id": "mx_chiapas_paralelo",
+      "profile": {
+        "admission_condition": "own_editorial_material_only",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Allgemeine spanischsprachige Regionalzeitung in Sinaloa' (general and regional; publication frequency not stated, so daily is not evidenced)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:MX-R01"
+        }
+      ],
+      "outlet_id": "mx_noroeste",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Ueberregionale nicaraguanische Tageszeitung' (supra-regional daily)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:NI-R01"
+        }
+      ],
+      "outlet_id": "ni_la_prensa",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Puerto-ricanische Wochenzeitung'; special_profile WEEKLY (a weekly is not a daily)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:PR-R03"
+        }
+      ],
+      "outlet_id": "pr_claridad",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "yes"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Regionalzeitung mit Redaktion in Ponce' (regional; frequency and general interest not stated)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:PR-R04"
+        }
+      ],
+      "outlet_id": "pr_es_noticia",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Nationale salvadorianische Zeitung mit allgemeiner Landesberichterstattung' (national)",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:SV-R02"
+        }
+      ],
+      "outlet_id": "sv_la_prensa_grafica",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'Regionale Tageszeitung aus Salto, lokale Politik, Gesellschaft und Agrarberichterstattung'",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:UY-R03"
+        }
+      ],
+      "outlet_id": "uy_diario_cambio",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "yes",
+        "weekly_press": "unverified"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "profile text: 'regionale Tageszeitung aus Paysandu, Lokal- und Nationalgeschehen'",
+          "how": "read offline from the tracked qualification evidence; no request",
+          "source": "config/source_discovery/portfolio/portfolio_inventory_2026-12-17.2.json research:UY-R01"
+        }
+      ],
+      "outlet_id": "uy_el_telegrafo",
+      "profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "yes",
+        "weekly_press": "unverified"
+      }
+    }
+  ],
+  "authority": "approved by Felix Tacke (operator; implementation approved by the coordinator brief of 2026-12-19); assignment 2026-12-19 prepared by an agent run (CPD-0064)",
+  "decision": "CPD-0064",
+  "gate": "O-11",
+  "not_a_claim": "a profile value is not scientific admission, not an ownership or independence statement; 'unverified' means the qualification records do not decide it; outlets without an entry are 'unverified' by default",
+  "prepared_on": "2026-12-19",
+  "purpose": "structural editorial profile of outlets (regional general daily, exile press, weekly, admission condition); metadata only, changes no rule, no admission, no hold",
+  "record_stem": "cpd0064",
+  "registry_sha256_after": "4027d6046a7540db54ce06157f56f8e774d66bb6aadb370343dc4e284bb5dc6c",
+  "registry_sha256_before": "ee6c218fc3a87279794a968c0017333b3a26995af808bf2af289483d0b5bcbd8",
+  "reviewed_on": "2026-12-19",
+  "schema": "coprepan-registry-profile-assignment/v1"
+}

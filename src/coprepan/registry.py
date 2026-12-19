@@ -47,7 +47,15 @@ _OUTLET_FIELDS = {
     "web_origins", "timezone", "same_outlet_basis", "url_rules", "channels", "legacy_aliases",
     "legacy_observed", "review_notes",
 }
-_OPTIONAL_OUTLET_FIELDS = {"orientation"}
+_OPTIONAL_OUTLET_FIELDS = {"orientation", "editorial_profile"}
+
+# CPD-0064: structural editorial profile of an outlet. Metadata for study selection; it changes no rule and is NOT an admission
+# record. Absent ``editorial_profile`` means every flag is ``unverified`` and the admission condition ``none_recorded``.
+PROFILE_FLAGS = ("yes", "no", "unverified")
+PROFILE_FLAG_FIELDS = ("regional_general_daily", "exile_press", "weekly_press")
+ADMISSION_CONDITIONS = ("none_recorded", "own_editorial_material_only")
+_PROFILE_FIELDS = set(PROFILE_FLAG_FIELDS) | {"admission_condition"}
+DEFAULT_PROFILE = {**{field: "unverified" for field in PROFILE_FLAG_FIELDS}, "admission_condition": "none_recorded"}
 _CHANNEL_FIELDS = {"channel_id", "kind", "url_history", "legacy_observed"}
 _ALIAS_FIELDS = {"country_code", "slug", "observed_in", "mapping_status"}
 _URL_RULE_FIELDS = {"version", "significant_query_params", "strip_path_prefixes", "strip_path_suffixes"}
@@ -76,6 +84,14 @@ class Registry:
             raise UnregisteredOutlet(f"{outlet_id} is {outlet['registration_status']}, not registered")
         return outlet
 
+    def outlet_profile(self, outlet_id: str) -> dict[str, str]:
+        """The editorial profile of a registered outlet (CPD-0064), every dimension stated; absent means ``unverified``."""
+        return profile_of(self.resolve(outlet_id))
+
+    def is_regional_general_daily(self, outlet_id: str) -> bool | None:
+        """Tri-state: ``True`` (yes), ``False`` (no), ``None`` (unverified). Never a guess."""
+        return {"yes": True, "no": False}.get(self.outlet_profile(outlet_id)["regional_general_daily"])
+
     def url_rules(self, outlet_id: str) -> OutletUrlRules:
         """The URL rules of a registered outlet, for the canonical URL key."""
         outlet = self.resolve(outlet_id)
@@ -99,6 +115,16 @@ class Registry:
             for outlet_id, outlet in self.outlets.items()
             if any(a["country_code"] == country_code and a["slug"] == slug for a in outlet["legacy_aliases"])
         )
+
+
+def profile_of(outlet: Mapping[str, Any]) -> dict[str, str]:
+    """The complete editorial profile of an outlet entry (defaults for a missing one)."""
+    return {**DEFAULT_PROFILE, **(outlet.get("editorial_profile") or {})}
+
+
+def profile_row(outlet: Mapping[str, Any]) -> dict[str, str]:
+    """A flat row for a later export. Not used by the pinned analysis/CSD outlets tables (their field sets are pinned)."""
+    return {"outlet_id": outlet["outlet_id"], **profile_of(outlet)}
 
 
 def propose_slug(name: str) -> str:
@@ -163,6 +189,13 @@ def _validate_outlet(outlet: Any) -> None:
     _one_of(name, outlet, "medium", MEDIA)
     for field in ("outlet_group", "city", "region", "scope", "same_outlet_basis"):
         _text(name, outlet, field)
+    if "editorial_profile" in outlet:
+        profile = outlet["editorial_profile"]
+        if not isinstance(profile, dict) or set(profile) != _PROFILE_FIELDS:
+            raise RegistryError(f"{name}: editorial_profile has exactly {sorted(_PROFILE_FIELDS)}")
+        for field in PROFILE_FLAG_FIELDS:
+            _one_of(name, profile, field, PROFILE_FLAGS)
+        _one_of(name, profile, "admission_condition", ADMISSION_CONDITIONS)
     if outlet["timezone"] != UNKNOWN and (
         not isinstance(outlet["timezone"], str) or _TIMEZONE.fullmatch(outlet["timezone"]) is None
     ):

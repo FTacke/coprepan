@@ -92,6 +92,54 @@ def _new_listing(row: Mapping[str, Any], started_at: datetime, first_poll_done: 
     return listed >= started_at and done is not None and listed > datetime.fromisoformat(done.replace("Z", "+00:00"))
 
 
+PLAUSIBLE_RANK = {"url_path_month": 0, "modified_in_quarter": 1, "published_contradictory": 2, "published_contradicts_url": 2,
+                  "new_listing": 3}
+
+
+def _evidence_rank(found: quarter.Classification, modified: list[str], timezone_name: str | None) -> tuple[int, float]:
+    """Order of the plausible candidates: dated evidence (a month in the URL, a modification inside the quarter) before a bare
+    new listing; within a rank the newer date first. A modification only ranks, it never becomes a publication date."""
+    rank = PLAUSIBLE_RANK.get(found.basis, len(PLAUSIBLE_RANK))
+    stamp = 0.0
+    if found.month:
+        stamp = datetime(int(found.month[:4]), int(found.month[5:7]), 1).timestamp()
+    elif found.basis == "modified_in_quarter":
+        for statement in modified:
+            value = quarter.parse_date_statement(statement)
+            day = quarter.local_date(value, timezone_name) if isinstance(value, datetime) else value
+            if day is not None:
+                stamp = max(stamp, datetime(day.year, day.month, day.day).timestamp())
+    return rank, stamp
+
+
+def fair_clarify_slots(counts: Mapping[str, int], slots: int, *, max_fraction: float = 0.5, min_each: int = 1) -> dict[str, int]:
+    """Spread ``slots`` clarification requests over outlets with ``counts`` waiting candidates (deterministic).
+
+    Every outlet with candidates first gets ``min_each`` (as far as slots last, outlets by id); no outlet gets more than
+    ``max_fraction`` of the slots (at least one) nor more than it has; the rest goes round-robin, the longest queue first.
+    A single outlet alone may take everything it has up to the cap only if others cannot use the slots (the cap yields when
+    nobody else has candidates)."""
+    out = {outlet: 0 for outlet, n in counts.items() if n > 0}
+    if slots <= 0 or not out:
+        return {outlet: 0 for outlet in counts}
+    cap = max(1, math.floor(slots * max_fraction)) if len(out) > 1 else slots
+    left = slots
+    for outlet in sorted(out):
+        give = min(min_each, counts[outlet], cap, left)
+        out[outlet] += give
+        left -= give
+    while left > 0:
+        open_ = [o for o in out if out[o] < min(counts[o], cap)]
+        if not open_:
+            break
+        for outlet in sorted(open_, key=lambda o: (-(counts[o] - out[o]), o)):
+            if left <= 0:
+                break
+            out[outlet] += 1
+            left -= 1
+    return {outlet: out.get(outlet, 0) for outlet in counts}
+
+
 def outlet_queue(candidates: Mapping[str, Mapping[str, Any]], histories: Mapping[str, list], index: DateIndex, *,
                  timezone_name: str | None, now: datetime, started_at: datetime, first_poll_done: Mapping[str, str],
                  channel_kinds: Mapping[str, str], new_window: timedelta = NEW_WINDOW) -> tuple[dict[str, list[Chosen]], Counter]:
@@ -132,7 +180,8 @@ def outlet_queue(candidates: Mapping[str, Mapping[str, Any]], histories: Mapping
             tiers[tier].append(((0, -stamp, identifier), Chosen(identifier, tier, found)))
         elif found.label == quarter.UNKNOWN_PLAUSIBLE:
             tier = NEW if listed_new and recent_change else CLARIFY
-            tiers[tier].append(((1, -_listed(row).timestamp(), identifier), Chosen(identifier, tier, found)))
+            rank, stamp = _evidence_rank(found, modified, timezone_name)
+            tiers[tier].append(((1, rank, -stamp, -_listed(row).timestamp(), identifier), Chosen(identifier, tier, found)))
     for pairs in tiers.values():
         pairs.sort(key=lambda pair: pair[0])
     return {tier: [chosen for _, chosen in pairs] for tier, pairs in tiers.items()}, classes
@@ -152,4 +201,4 @@ def blend(previous: float | None, observed: float, weight: float = 0.5) -> float
     return float(observed) if previous is None else (1 - weight) * previous + weight * float(observed)
 
 
-__all__ = ["NEW", "BACKLOG", "CLARIFY", "TIERS", "DateIndex", "Chosen", "outlet_queue", "cycle_budget", "blend", "CLARIFY_SHARE"]
+__all__ = ["NEW", "BACKLOG", "CLARIFY", "TIERS", "DateIndex", "Chosen", "outlet_queue", "cycle_budget", "blend", "CLARIFY_SHARE", "fair_clarify_slots"]

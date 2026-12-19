@@ -240,6 +240,30 @@ them only into temporary workspaces). Flagged for a separate decision, **not** d
   activation of the next intake; the sister corpus is told by the existing share signals, not by a new channel.
 * If the worker is dead or absent, a `/6` controller falls back to the bounded inline catch-up; a `/5` plan never uses the worker.
 
+### 8.1 Regular operation without VS Code (prepared 2026-12-19, nothing started, nothing registered)
+
+* `scripts/preservation_worker_supervisor.py start|supervise|stop|status`: the worker as a process of its own (detached, no console, `pythonw`
+  where there is one), one instance only (a second supervisor, or a worker whose supervisor died, is refused, exit 3), restarted after a crash
+  with a bounded backoff (10 s doubling to 300 s; given up after 8 falls in a row), its log under `work/preservation_worker/supervisor/`.
+  A standing STOP file is refused at start (a worker started under it would end at once) unless `--clear-stale-stop` and nothing is alive.
+* `scripts/install_preservation_worker_task.ps1` (`-Plan` default, `-Install`, `-Uninstall`, `-Status`): the logon task that would keep the
+  supervisor alive; **written, not run**; registering it is D-W5. It has no repeating trigger on purpose, so that a disarm is not undone.
+* `python scripts/preservation_worker.py readiness [--phase pre-arm|post-disarm] [--expect-task absent|present]`: PASS / FAIL / INFO per
+  prerequisite (worker and supervisor not running, no STOP file, inbox and receipts empty or accounted, roots and the RUNTIME floor, the
+  gates' state, the task, no process holding the workspace lock, no unfinished intake); local reads only, the share is never resolved.
+* **Arm, in this order:** `readiness --phase pre-arm` all PASS; `preservation_worker_supervisor.py start` (waits until the worker holds its
+  lock); `status` shows the worker alive; only then `intake_operator.py start` (the controller's first cycle).
+* **Disarm, in this order:** the controller drains (applies, derives, waits for `derive_backlog`) and finalizes PASS and is disarmed;
+  `preservation_worker_supervisor.py stop --intake ID --require-drained` (STOP file, wait for the end, confirm that no process holds a lock,
+  inbox and receipts empty, exit 2 otherwise; refused while the intake is not finalized); `readiness --phase post-disarm`. The worker is
+  stopped last: without it a `/6` controller only falls back to the inline catch-up, so nothing is lost either way.
+* Measuring the gain: `python scripts/measure_async_gain.py --intake ID` (offline, read-only) from the intake's own records: the wait before a
+  first request per cycle and its maximum without cycle 1, `pre_cycle_seconds`, the controller's promotions (ledger transitions without
+  `applied_from_receipt`), the worker's promotion seconds, the backlog at the end, the finalizer's `stage_seconds`, and the criteria of §9 as
+  PASS / FAIL / NOT_MEASURABLE. The in7 baseline it compares with (5,874 s, 15,708 s, "about 3 h") is the figures of §1, labelled; every one is an
+  argument. Session E's reader (criterion 6) stays NOT_MEASURABLE unless the operator states it.
+* A worker killed in the middle of a step now keeps what it had spent of its hourly budget (the status file is written after every pack).
+
 ## 9. Preparing the next production proof (not started)
 
 The next intake `in8` is derived from `in7` and names `intake-controller/6` (`scripts/derive_intake_plan.py --controller intake-controller/6`,

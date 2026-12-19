@@ -471,6 +471,10 @@ def _run_step(workspace: core_pipeline.Workspace, preservation_root: Callable[[]
             _spend(status, "catch_up_hour", 1)
         out["receipted"].append(identifier)
         out["seconds_by_pack"][identifier] = round(perf() - began_pack, 3)
+        # Persist after every pack: a worker killed mid-step must not forget what it already spent of the hourly budget (a restart
+        # would otherwise be allowed the same packs again). One small atomic local write against about 30 s of share I/O per pack.
+        status["refused"] = refused
+        _write_status(workspace, status)
         if pause_seconds:
             sleep(pause_seconds)
     out["seconds"] = round(perf() - clock_start, 3)

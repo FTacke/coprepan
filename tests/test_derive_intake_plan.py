@@ -57,7 +57,10 @@ def test_deriving_again_gives_the_same_plan_and_the_record_names_its_digest():
         evaluations=[json.loads(path.read_text(encoding="utf-8")) for path in EVALUATIONS],
         add=list(plan["derived_from"]["outlets_added"]) , drop=plan["derived_from"]["outlets_dropped"],
         overrides={name: plan["budget"].get(name) for name in module.BUDGET_ARGUMENTS},
-        registry_document=R.load_registry(CHECKOUT / "config" / "outlet_registry.json"), policy=P.load_policy(), rules=candidate_filter.load_rules(),
+        registry_document=R.load_registry(CHECKOUT / "config" / "outlet_registry.json"), policy=P.load_policy(),
+        # the rules in force when in7 was derived (byte copy of config/candidate_rules.json at 1ebff1f, sha256 f982813c…): the plan is
+        # frozen evidence, and a later rule (mx_noroeste, 2026-12-19) does not change how it was derived
+        rules=candidate_filter.load_rules(CHECKOUT / "tests" / "fixtures" / "derive" / "candidate_rules_in7_2026-12-18.json"),
         registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes))
     assert again["outlets"] == plan["outlets"] and again["budget"] == plan["budget"] and again["totals"] == plan["totals"]
 

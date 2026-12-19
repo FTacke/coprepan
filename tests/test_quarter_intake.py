@@ -4,7 +4,7 @@ outlets (test_intake_interleaved's bench), a clock that does not wait."""
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 
 import pytest
@@ -163,6 +163,67 @@ def test_the_cycle_budget_arithmetic():
     assert QI.cycle_budget(total=100, used=99, cycles_left=3, polls_per_cycle=10, new_per_cycle=10, new_due=0) == 0
     assert QI.cycle_budget(total=8000, used=7000, cycles_left=1, polls_per_cycle=100, new_per_cycle=100, new_due=50) == 850
     assert QI.blend(None, 10) == 10 and QI.blend(10, 20) == 15
+
+
+SEL_NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+SEL_START = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+
+
+def _select(urls, modified=None, kinds=None, listed="2026-12-18T10:00:00Z"):
+    """The queue of one outlet from synthetic candidates (id -> url); ``modified``: id -> lastmod statements."""
+    rows = {k: {"fetch_url": u, "first_listed_at": listed, "first_channel_id": "ch"} for k, u in urls.items()}
+    index = QI.DateIndex()
+    index.modified = {k: list(v) for k, v in (modified or {}).items()}
+    return QI.outlet_queue(rows, {}, index, timezone_name="America/Montevideo", now=SEL_NOW, started_at=SEL_START,
+                           first_poll_done={"ch": "2026-12-18T09:00:00Z"}, channel_kinds=kinds or {"ch": "archive"}, new_window=timedelta(0))
+
+
+def test_archive_items_with_a_month_in_the_quarter_are_clarified_but_an_archive_is_never_upgraded_blanket():
+    urls = {f"a{i:02d}": f"https://t.test/2026/{11 if i % 2 else 10}/slug-{i}" for i in range(21)}
+    urls.update({"old": "https://t.test/2026/08/old", "bare": "https://t.test/nota-sin-fecha"})
+    tiers, met = _select(urls)
+    ids = [c.candidate_id for c in tiers[QI.CLARIFY]]
+    assert len(ids) == 21 and "old" not in ids and "bare" not in ids
+    assert all(c.classification.basis == "url_path_month" for c in tiers[QI.CLARIFY])
+    assert [c.classification.month for c in tiers[QI.CLARIFY]][:2] == ["2026-11", "2026-11"]        # newer month first
+    assert met["EARLIER"] == 1 and met["UNKNOWN"] == 1 and not tiers[QI.NEW] and not tiers[QI.BACKLOG]
+
+
+def test_a_month_candidate_is_never_current_so_the_fetched_date_must_still_decide():
+    tiers, _ = _select({"a": "https://t.test/2026/11/x"})
+    assert not tiers[QI.BACKLOG] and not tiers[QI.NEW]
+    assert tiers[QI.CLARIFY][0].classification.label == QI.quarter.UNKNOWN_PLAUSIBLE
+    assert tiers[QI.CLARIFY][0].classification.day is None
+
+
+def test_sitemap_lastmod_ranks_plausible_candidates_but_is_never_a_publication_date():
+    urls = {"no_mod": "https://e.test/a", "mod_old": "https://e.test/b", "mod_dec": "https://e.test/c", "mod_oct": "https://e.test/d",
+            "month": "https://e.test/2026/12/e"}
+    modified = {"mod_old": ["2026-06-01"], "mod_dec": ["2026-12-15"], "mod_oct": ["2026-10-02T08:00:00Z"]}
+    tiers, met = _select(urls, modified, kinds={"ch": "sitemap_urlset"})
+    assert [c.candidate_id for c in tiers[QI.CLARIFY]] == ["month", "mod_dec", "mod_oct"]           # dated evidence first, newest first
+    assert [c.classification.basis for c in tiers[QI.CLARIFY]] == ["url_path_month", "modified_in_quarter", "modified_in_quarter"]
+    assert met["EARLIER"] == 1 and met["UNKNOWN"] == 1                                                 # no lastmod / old lastmod: not asked
+    assert not tiers[QI.BACKLOG]                                                                       # lastmod never makes CURRENT
+
+
+def test_a_new_listing_ranks_after_dated_evidence_and_sitemap_kinds_get_no_blanket_new_listing():
+    urls = {"listing": "https://e.test/blog/x", "dated": "https://e.test/2026/11/y"}
+    tiers, _ = _select(urls, kinds={"ch": "section_page"}, listed="2026-12-18T20:00:00Z")
+    assert [c.candidate_id for c in tiers[QI.CLARIFY]] == ["dated", "listing"]
+    tiers, met = _select({"listing": "https://e.test/blog/x"}, kinds={"ch": "sitemap_urlset"}, listed="2026-12-18T20:00:00Z")
+    assert met["UNKNOWN"] == 1 and not tiers[QI.CLARIFY]
+
+
+def test_fair_clarify_slots_give_a_minimum_and_cap_one_outlet():
+    got = QI.fair_clarify_slots({"big": 4000, "mid": 20, "small": 3, "none": 0}, 10, max_fraction=0.5, min_each=1)
+    assert sum(got.values()) == 10 and got["none"] == 0
+    assert got["big"] <= 5 and got["mid"] >= 1 and got["small"] >= 1
+    assert got == QI.fair_clarify_slots({"none": 0, "small": 3, "mid": 20, "big": 4000}, 10)           # deterministic
+    assert QI.fair_clarify_slots({"only": 50}, 6) == {"only": 6}                                       # alone: the cap yields
+    assert QI.fair_clarify_slots({"a": 1, "b": 1}, 10) == {"a": 1, "b": 1}                             # never more than waiting
+    assert QI.fair_clarify_slots({"a": 5, "b": 5, "c": 5}, 2, min_each=1) == {"a": 1, "b": 1, "c": 0}
+    assert QI.fair_clarify_slots({"a": 5}, 0) == {"a": 0} and QI.fair_clarify_slots({}, 5) == {}
 
 
 def test_a_4_plan_needs_its_transport_ceilings_and_keeps_2_and_3_records_unchanged():
