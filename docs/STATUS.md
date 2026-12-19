@@ -71,6 +71,13 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
   structural flag for regional general dailies and the exile-Cuban/weekly profile separation of CPD-0064 are decided but not implemented;
   the 70 qualification fetches are still `PRESERVATION_PENDING` (weekday, `preserve-deferred`, then Session E's unit builder).
 
+**Access-detection consolidation, 2026-12-19 (CPD-0067; second Session E run; nothing adopted).**
+- **Status:** diagnosis and development signals `IMPLEMENTED` offline (`src/coprepan/page_signals.py`, in no ruleset), `NOT_VALIDATED`, `INACTIVE`. **No request was made to any publisher** (the brief's 18 transport requests per outlet buy about one rendered page;
+  the offline scope was completed); no hold, adoption, unit, ledger or stock row changed.
+- **Result:** for `uy_ladiaria`, `es_el_mundo` and `mx_noroeste` the stored pages decide nothing beyond what `/5` already does (the expected additional CORE yield of a defensible offline rule is 0 documents); `/6` stays unqualified, `/7` a candidate.
+  The 17 false `paid_teaser` rejections of `es_el_mundo` have a narrow repair signal (REJECT → UNSURE only). The qualification import is approved in principle; its authorisation record waits for a form decision.
+  [`ACCESS_CONSOLIDATION_RESULT.md`](intake/quality/access_consolidation_2026-12-19/ACCESS_CONSOLIDATION_RESULT.md), [amendment 1](intake/qualification_import_design_amendment_1_2026-12-19.md).
+
 **Source requalification, 2026-12-19 (CPD-0066; development candidates only, nothing adopted).**
 - **Status:** candidates `IMPLEMENTED` and tested offline, `NOT_VALIDATED` as adoptions, `INACTIVE`. **No request was made to any publisher; no unit, ledger row or stock row was written.**
 - **What exists:** `article_html/0.4.3` (a candidate beside the adopted `0.4.2`: the repeated Drupal paragraph components of one article read whole; `body-templates/2`),

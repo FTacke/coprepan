@@ -36,3 +36,14 @@ The `DOA-2026-12-17-*` records authorise the requests, not scientific processing
 **Recommendation: yes, via an ordinary `DELEGATED_INTAKE_AUTHORIZATION` record naming the three runs once `qr-1` is fully promoted** — at most 66 articles of eleven outlets (18 now, 48 after `qr-1`) is small; the older canaries (before 2026-12-08) stay out, as that would be a backfill.
 
 Not asked: `metered_counts_as_free` (stays off — the evidence is against it); `/6` (stays unqualified: it rests on a live access check that cannot be repeated and no stored page can test it).
+
+## Update of the second run (2026-12-19, access detection consolidation, CPD-0067)
+
+D1 and D2 are unchanged: the new signals (betting advertorial, brand-content disclosure sentence, truncated tail) are development signals without an unexposed positive case and do not move L3.
+
+**D3 is narrower now.** The operator brief of the second run approves the admission of the three runs in principle, so the question "does the commission cover it" is answered. What remains is
+the form of the authorisation record (existing kind bent, or a new kind), `plan_sha256` and the `verification` evidence: [`qualification_import_design_amendment_1_2026-12-19.md`](../../qualification_import_design_amendment_1_2026-12-19.md) §2 (B1-B3). `qr-1` waits for the weekday `preserve-deferred` run.
+
+**D4 (new): a rendered live access observation for `uy_ladiaria`, `es_el_mundo`, `mx_noroeste`?** Not done under the brief: its limit of 18 transport requests per outlet buys about one rendered page (274 requests for 16 pages on 2026-12-07, 17.1 on average, 21 to 55 for a first load), and one page cannot show a meter or reader-state wall. If the observation is wanted, the operator has to set a budget that covers several pages per outlet and a design that reads a meter (repeated visits of one browser profile). **Recommendation: only for `uy_ladiaria`** (1,332 held documents; the others are 397 and 18, and the class statement of `es_el_mundo` is a constant) and only after the policy question is answered that an article readable within a free quota or after a free account counts (CPD-0057 section 4.6 says quota yes; `metered_counts_as_free` stays off today). Without it the three outlets stay `UNSURE`: the expected CORE gain of any offline rule is 0 documents ([result](../../quality/access_consolidation_2026-12-19/ACCESS_CONSOLIDATION_RESULT.md) section 6).
+
+Not an operator decision but open for Session D: M1 (publish trigger when a pack failed to derive) and M2 (stock freshness gate not applied to `intake-controller/6`), see the result section 5; for the Dataset/CSD sessions: a per-outlet extractor switch and a scope-version rule (result section 4).
