@@ -71,6 +71,14 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
   structural flag for regional general dailies and the exile-Cuban/weekly profile separation of CPD-0064 are decided but not implemented;
   the 70 qualification fetches are still `PRESERVATION_PENDING` (weekday, `preserve-deferred`, then Session E's unit builder).
 
+**Acquisition readiness, 2026-12-19 (Session D; offline work only; finding NOT READY).**
+- **Status:** `IMPLEMENTED` and tested offline, `INACTIVE`. Nothing was started, armed or registered; no publisher request; no hold, plan, authorisation or policy changed.
+- **What exists:** the preservation worker's supervised start and stop, a readiness check and a task installer (written, never run) and `scripts/measure_async_gain.py` (design §8.1); a worker fix (the hourly budget is
+  written after every pack); selection repairs (`url_path_month` and evidence ranking in `quarter*.py`, an allow rule for `mx_noroeste`); the outlet field `editorial_profile` of CPD-0064 (closed vocabulary; not in the pinned exchange or CSD tables);
+  `scripts/preserve_qualification_backlog.py` (a weekday step, not yet run). Full suite 2,824 passed, 20 skipped.
+- **Not done:** the plan `in8` is a draft ([`docs/intake/next_acquisition_plan_2026-12-19.md`](intake/next_acquisition_plan_2026-12-19.md)); no production proof of the worker; the selection effect is unmeasured;
+  the 70 qualification fetches are still pending. Run report: [`docs/agent-runs/2026-12-19_coprepan-acquisition-readiness-async-preservation.md`](agent-runs/2026-12-19_coprepan-acquisition-readiness-async-preservation.md).
+
 **Source requalification, 2026-12-19 (CPD-0066; development candidates only, nothing adopted).**
 - **Status:** candidates `IMPLEMENTED` and tested offline, `NOT_VALIDATED` as adoptions, `INACTIVE`. **No request was made to any publisher; no unit, ledger row or stock row was written.**
 - **What exists:** `article_html/0.4.3` (a candidate beside the adopted `0.4.2`: the repeated Drupal paragraph components of one article read whole; `body-templates/2`),

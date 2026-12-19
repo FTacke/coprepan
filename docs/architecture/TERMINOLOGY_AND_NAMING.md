@@ -247,6 +247,22 @@ Rules:
   and does not resolve; it becomes permanent when a reviewer registers it. The frozen value sets of
   the registry vocabularies are listed in [`docs/corpus_supply/INDEX.md`](../corpus_supply/INDEX.md) §4.
 
+### 5.5.1 Outlet `editorial_profile` (CPD-0064; added 2026-12-19)
+
+An optional object of an outlet registry entry; exactly these four keys, a closed vocabulary, an unknown value is refused.
+It is **metadata for study selection**: it changes no rule, admits nothing, lifts no hold and states no ownership or
+independence. An outlet without the object is `unverified` in every flag and `none_recorded`.
+
+| Key | Values | Meaning |
+|---|---|---|
+| `regional_general_daily` | `yes`, `no`, `unverified` | a regional general-interest daily newspaper (regularly admissible, CPD-0064 item 2; a study includes or excludes it by this flag) |
+| `exile_press` | `yes`, `no`, `unverified` | exile-founded or exile-based press (e.g. Cuban); a separate source profile, neither merged into nor excluded from the country's press population |
+| `weekly_press` | `yes`, `no`, `unverified` | a weekly; a separate source profile |
+| `admission_condition` | `none_recorded`, `own_editorial_material_only` | a constraint downstream stages can read; `own_editorial_material_only` (Chiapas Paralelo) = admission only per proven own-editorial material, never per outlet; **not** an admission claim |
+
+`no` is set only where the qualification record states it; `unverified` is the value wherever it does not decide. Assigned by a
+dated record `config/registry_review/*_profile_assignment_*.json` (`coprepan-registry-profile-assignment/v1`).
+
 ### 5.6 `provenance_class`
 
 | Value | Meaning |

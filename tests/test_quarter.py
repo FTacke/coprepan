@@ -66,3 +66,33 @@ def test_the_window_moves_by_itself_at_the_turn_of_the_quarter():
     assert c(published=["2026-12-31T20:00:00-03:00"], now=new_year).label == Q.EARLIER   # the ended quarter is not caught up
     assert c(published=["2027-01-01T00:10:00-03:00"], now=new_year).label == Q.CURRENT
     assert c(published=["2027-01-01T00:10:00-03:00"], now=new_year).quarter == "2027-Q1"
+
+
+def test_a_month_only_url_is_a_partial_date_that_can_make_plausible_but_never_admit():
+    got = c(url="https://x.test/2026/11/la-nota")
+    assert (got.label, got.basis, got.month, got.day) == (Q.UNKNOWN_PLAUSIBLE, "url_path_month", "2026-11", None)
+    assert got.as_record()["month"] == "2026-11"
+    assert c(url="https://x.test/2026-10/la-nota").label == Q.UNKNOWN_PLAUSIBLE
+    assert c(url="https://x.test/2026/12/la-nota").label == Q.UNKNOWN_PLAUSIBLE          # the current month (08 Dec)
+    assert Q.url_path_month("https://x.test/2026/11/la-nota") == (2026, 11)
+
+
+def test_a_month_outside_the_quarter_stays_excluded():
+    assert c(url="https://x.test/2026/09/la-nota").label == Q.EARLIER
+    assert c(url="https://x.test/2025/12/la-nota").label == Q.EARLIER
+    assert c(url="https://x.test/2027/01/la-nota").label == Q.FUTURE
+    assert c(url="https://x.test/2026/09/la-nota").basis == "url_path_month"
+
+
+def test_a_month_never_overrides_stronger_or_contradicting_evidence():
+    assert c(url="https://x.test/2026/11/la-nota", published=["2026-06-01"]).label == Q.EARLIER       # the statement decides
+    assert c(url="https://x.test/2026/11/la-nota", published=["2026-11-20"]).label == Q.CURRENT
+    assert c(url="https://x.test/2026/11/la-nota", modified=["2026-08-20"]).label == Q.EARLIER        # modified before the quarter
+    assert c(url="https://x.test/2026/11/05/la-nota").basis == "url_path_date"                          # a full day wins
+
+
+@pytest.mark.parametrize("url", ["https://x.test/2026/13/nota", "https://x.test/2026/1/nota", "https://x.test/nota?p=/2026/11/x",
+                                 "https://x.test/12026/11/nota", "https://x.test/2026/11", "https://x.test/seccion/nota"])
+def test_malformed_or_absent_months_stay_unknown(url):
+    assert Q.url_path_month(url) is None
+    assert c(url=url).label == Q.UNKNOWN

@@ -1511,6 +1511,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "BOL",
@@ -4505,6 +4511,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -4754,6 +4766,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -4823,6 +4841,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5050,6 +5074,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5097,6 +5127,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5178,6 +5214,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5236,6 +5278,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5294,6 +5342,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "yes",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -5586,6 +5640,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "CUB",
@@ -5678,6 +5738,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "CUB",
@@ -5803,6 +5869,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "CUB",
@@ -6094,6 +6166,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "CUB",
@@ -10336,6 +10414,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "own_editorial_material_only",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -11421,6 +11505,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -11890,6 +11980,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "NIC",
@@ -15199,6 +15295,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "yes"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -15426,6 +15528,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "unverified",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -17383,6 +17491,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "no",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [
         {
           "country_code": "SLV",
@@ -17497,6 +17611,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "yes",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
@@ -18080,6 +18200,12 @@
         }
       ],
       "editions": [],
+      "editorial_profile": {
+        "admission_condition": "none_recorded",
+        "exile_press": "unverified",
+        "regional_general_daily": "yes",
+        "weekly_press": "unverified"
+      },
       "legacy_aliases": [],
       "legacy_observed": {},
       "medium": "unknown",
