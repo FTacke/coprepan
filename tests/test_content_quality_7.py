@@ -50,6 +50,17 @@ def test_the_metered_policy_is_a_switch_that_is_off():
     assert wall["decision"] == Q.REJECT                                                       # a shown wall still rejects
 
 
+def test_a_brandvoice_address_of_the_known_host_is_sponsored_whatever_its_class():
+    brand = "https://www.nacion.com/brandvoice/un-banco-presenta/ABC123/story/"
+    free = access(declared_not_free=None, paywalled_parts=0)
+    assert Q.assess(good(), url=brand, ruleset=Q.RULESET_5, access=free)["decision"] == Q.ACCEPT       # /5 accepts it
+    seven = Q7.assess(good(), url=brand, access=free, platform="free")
+    assert seven["decision"] == Q.REJECT and "sponsored" in seven["reasons"]
+    other = "https://www.elmundo.es/brandvoice/un-banco-presenta/"
+    assert Q7.assess(good(), url=other, access=free)["decision"] == Q.ACCEPT                           # a table, not a word list
+    assert Q7.branded_content(None) is False and Q7.branded_content("https://www.nacion.com/el-pais/brandvoice-a-medias/") is False
+
+
 def test_without_a_class_the_decision_is_the_fifth_sets_and_the_candidate_is_in_no_default():
     for url in (NACION, OTHER):
         five = Q.assess(good(), url=url, ruleset=Q.RULESET_5, access=access())

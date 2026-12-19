@@ -1,0 +1,2726 @@
+{
+ "schema": "source-requalification-result/v1",
+ "package_id": "7f877aa2d2339d5e94deb2f5",
+ "reference_sha256": "7e27e54f541cf54c6de1e379a53031a80d59ea4fdc0fd84bc4809e213db2a97f",
+ "reference_not_human_gold": true,
+ "cases": 52,
+ "per_case": [
+  {
+   "case_id": "C001",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_visible",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 629,
+     "included_body_words": 629,
+     "missed_body_words": 0,
+     "contamination_words": 23,
+     "missed_spans": 0,
+     "machine_words": 652,
+     "recall": 1.0,
+     "contamination_share": 0.0352760736196319,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 629,
+     "included_body_words": 629,
+     "missed_body_words": 0,
+     "contamination_words": 23,
+     "missed_spans": 0,
+     "machine_words": 652,
+     "recall": 1.0,
+     "contamination_share": 0.0352760736196319,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "C002",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_visible",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 252,
+     "included_body_words": 252,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 252,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 252,
+     "included_body_words": 252,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 252,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C003",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 693,
+     "included_body_words": 693,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 697,
+     "recall": 1.0,
+     "contamination_share": 0.005738880918220947,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 693,
+     "included_body_words": 693,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 696,
+     "recall": 1.0,
+     "contamination_share": 0.004310344827586207,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C004",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_visible",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 345,
+     "included_body_words": 345,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 349,
+     "recall": 1.0,
+     "contamination_share": 0.011461318051575931,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 345,
+     "included_body_words": 345,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 349,
+     "recall": 1.0,
+     "contamination_share": 0.011461318051575931,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C005",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_visible",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 227,
+     "included_body_words": 227,
+     "missed_body_words": 0,
+     "contamination_words": 7,
+     "missed_spans": 0,
+     "machine_words": 234,
+     "recall": 1.0,
+     "contamination_share": 0.029914529914529916,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 227,
+     "included_body_words": 227,
+     "missed_body_words": 0,
+     "contamination_words": 7,
+     "missed_spans": 0,
+     "machine_words": 234,
+     "recall": 1.0,
+     "contamination_share": 0.029914529914529916,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C006",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_visible",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 164,
+     "included_body_words": 164,
+     "missed_body_words": 0,
+     "contamination_words": 18,
+     "missed_spans": 0,
+     "machine_words": 182,
+     "recall": 1.0,
+     "contamination_share": 0.0989010989010989,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 164,
+     "included_body_words": 164,
+     "missed_body_words": 0,
+     "contamination_words": 18,
+     "missed_spans": 0,
+     "machine_words": 182,
+     "recall": 1.0,
+     "contamination_share": 0.0989010989010989,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "register",
+   "platform_class": "register"
+  },
+  {
+   "case_id": "C007",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 1064,
+     "included_body_words": 1064,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 1064,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 1064,
+     "included_body_words": 1064,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 1064,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C008",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 423,
+     "included_body_words": 423,
+     "missed_body_words": 0,
+     "contamination_words": 1,
+     "missed_spans": 0,
+     "machine_words": 424,
+     "recall": 1.0,
+     "contamination_share": 0.0023584905660377358,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 423,
+     "included_body_words": 423,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 423,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C009",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 234,
+     "included_body_words": 234,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 234,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 234,
+     "included_body_words": 234,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 234,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C010",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 152,
+     "included_body_words": 152,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 152,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 152,
+     "included_body_words": 152,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 152,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C011",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 249,
+     "included_body_words": 249,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 249,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 249,
+     "included_body_words": 249,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 249,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C012",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 752,
+     "included_body_words": 752,
+     "missed_body_words": 0,
+     "contamination_words": 29,
+     "missed_spans": 0,
+     "machine_words": 781,
+     "recall": 1.0,
+     "contamination_share": 0.03713188220230474,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 752,
+     "included_body_words": 752,
+     "missed_body_words": 0,
+     "contamination_words": 29,
+     "missed_spans": 0,
+     "machine_words": 781,
+     "recall": 1.0,
+     "contamination_share": 0.03713188220230474,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C013",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 557,
+     "included_body_words": 557,
+     "missed_body_words": 0,
+     "contamination_words": 16,
+     "missed_spans": 0,
+     "machine_words": 573,
+     "recall": 1.0,
+     "contamination_share": 0.027923211169284468,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 557,
+     "included_body_words": 557,
+     "missed_body_words": 0,
+     "contamination_words": 15,
+     "missed_spans": 0,
+     "machine_words": 572,
+     "recall": 1.0,
+     "contamination_share": 0.026223776223776224,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C014",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 365,
+     "included_body_words": 365,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 365,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 365,
+     "included_body_words": 365,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 365,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C015",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 424,
+     "included_body_words": 424,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 428,
+     "recall": 1.0,
+     "contamination_share": 0.009345794392523364,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 424,
+     "included_body_words": 424,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 428,
+     "recall": 1.0,
+     "contamination_share": 0.009345794392523364,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "C016",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 475,
+     "included_body_words": 475,
+     "missed_body_words": 0,
+     "contamination_words": 5,
+     "missed_spans": 0,
+     "machine_words": 480,
+     "recall": 1.0,
+     "contamination_share": 0.010416666666666666,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 475,
+     "included_body_words": 475,
+     "missed_body_words": 0,
+     "contamination_words": 5,
+     "missed_spans": 0,
+     "machine_words": 480,
+     "recall": 1.0,
+     "contamination_share": 0.010416666666666666,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C017",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 147,
+     "included_body_words": 147,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 147,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 147,
+     "included_body_words": 147,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 147,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "register",
+   "platform_class": "register"
+  },
+  {
+   "case_id": "C018",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 762,
+     "included_body_words": 762,
+     "missed_body_words": 0,
+     "contamination_words": 5,
+     "missed_spans": 0,
+     "machine_words": 767,
+     "recall": 1.0,
+     "contamination_share": 0.00651890482398957,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 762,
+     "included_body_words": 762,
+     "missed_body_words": 0,
+     "contamination_words": 5,
+     "missed_spans": 0,
+     "machine_words": 767,
+     "recall": 1.0,
+     "contamination_share": 0.00651890482398957,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C019",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 780,
+     "included_body_words": 780,
+     "missed_body_words": 0,
+     "contamination_words": 24,
+     "missed_spans": 0,
+     "machine_words": 804,
+     "recall": 1.0,
+     "contamination_share": 0.029850746268656716,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 780,
+     "included_body_words": 780,
+     "missed_body_words": 0,
+     "contamination_words": 24,
+     "missed_spans": 0,
+     "machine_words": 804,
+     "recall": 1.0,
+     "contamination_share": 0.029850746268656716,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C020",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 845,
+     "included_body_words": 845,
+     "missed_body_words": 0,
+     "contamination_words": 10,
+     "missed_spans": 0,
+     "machine_words": 855,
+     "recall": 1.0,
+     "contamination_share": 0.011695906432748537,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 845,
+     "included_body_words": 845,
+     "missed_body_words": 0,
+     "contamination_words": 10,
+     "missed_spans": 0,
+     "machine_words": 855,
+     "recall": 1.0,
+     "contamination_share": 0.011695906432748537,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "C021",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 461,
+     "included_body_words": 461,
+     "missed_body_words": 0,
+     "contamination_words": 16,
+     "missed_spans": 0,
+     "machine_words": 477,
+     "recall": 1.0,
+     "contamination_share": 0.033542976939203356,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 461,
+     "included_body_words": 461,
+     "missed_body_words": 0,
+     "contamination_words": 16,
+     "missed_spans": 0,
+     "machine_words": 477,
+     "recall": 1.0,
+     "contamination_share": 0.033542976939203356,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "register",
+   "platform_class": "register"
+  },
+  {
+   "case_id": "C022",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 626,
+     "included_body_words": 626,
+     "missed_body_words": 0,
+     "contamination_words": 12,
+     "missed_spans": 0,
+     "machine_words": 638,
+     "recall": 1.0,
+     "contamination_share": 0.018808777429467086,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 626,
+     "included_body_words": 626,
+     "missed_body_words": 0,
+     "contamination_words": 12,
+     "missed_spans": 0,
+     "machine_words": 638,
+     "recall": 1.0,
+     "contamination_share": 0.018808777429467086,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "C023",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "unsure",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 493,
+     "included_body_words": 493,
+     "missed_body_words": 0,
+     "contamination_words": 147,
+     "missed_spans": 0,
+     "machine_words": 640,
+     "recall": 1.0,
+     "contamination_share": 0.2296875,
+     "failed": true,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 493,
+     "included_body_words": 490,
+     "missed_body_words": 3,
+     "contamination_words": 4,
+     "missed_spans": 1,
+     "machine_words": 494,
+     "recall": 0.9939148073022313,
+     "contamination_share": 0.008097165991902834,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C024",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "not_assessable",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 123,
+     "included_body_words": 123,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 123,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 123,
+     "included_body_words": 123,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 123,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C025",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 358,
+     "included_body_words": 358,
+     "missed_body_words": 0,
+     "contamination_words": 1,
+     "missed_spans": 0,
+     "machine_words": 359,
+     "recall": 1.0,
+     "contamination_share": 0.002785515320334262,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 358,
+     "included_body_words": 358,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 358,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C026",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 296,
+     "included_body_words": 296,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 296,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 296,
+     "included_body_words": 296,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 296,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C027",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "unsure",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 186,
+     "included_body_words": 186,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 186,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 186,
+     "included_body_words": 186,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 186,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "UNSURE",
+      "seven_reasons": [
+       "access_unclear"
+      ],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "metered",
+   "platform_class": "metered"
+  },
+  {
+   "case_id": "C028",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 810,
+     "included_body_words": 804,
+     "missed_body_words": 6,
+     "contamination_words": 39,
+     "missed_spans": 1,
+     "machine_words": 843,
+     "recall": 0.9925925925925926,
+     "contamination_share": 0.046263345195729534,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 810,
+     "included_body_words": 804,
+     "missed_body_words": 6,
+     "contamination_words": 39,
+     "missed_spans": 1,
+     "machine_words": 843,
+     "recall": 0.9925925925925926,
+     "contamination_share": 0.046263345195729534,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C029",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 332,
+     "included_body_words": 332,
+     "missed_body_words": 0,
+     "contamination_words": 1,
+     "missed_spans": 0,
+     "machine_words": 333,
+     "recall": 1.0,
+     "contamination_share": 0.003003003003003003,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 332,
+     "included_body_words": 332,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 332,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "free",
+   "platform_class": "free"
+  },
+  {
+   "case_id": "C030",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 1148,
+     "included_body_words": 1148,
+     "missed_body_words": 0,
+     "contamination_words": 50,
+     "missed_spans": 0,
+     "machine_words": 1198,
+     "recall": 1.0,
+     "contamination_share": 0.041736227045075125,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 1148,
+     "included_body_words": 1148,
+     "missed_body_words": 0,
+     "contamination_words": 50,
+     "missed_spans": 0,
+     "machine_words": 1198,
+     "recall": 1.0,
+     "contamination_share": 0.041736227045075125,
+     "failed": false,
+     "core": {
+      "five": "UNSURE",
+      "five_reasons": [
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "C031",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 65,
+     "included_body_words": 65,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 65,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 65,
+     "included_body_words": 65,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 65,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "registration_required",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "register",
+   "platform_class": "register"
+  },
+  {
+   "case_id": "C032",
+   "outlet_id": "cr_la_nacion",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 45,
+     "included_body_words": 45,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 48,
+     "recall": 1.0,
+     "contamination_share": 0.0625,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 45,
+     "included_body_words": 45,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 48,
+     "recall": 1.0,
+     "contamination_share": 0.0625,
+     "failed": false,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short",
+       "access_unclear"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short",
+       "platform_premium",
+       "access_unclear"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    }
+   },
+   "design": "premium",
+   "platform_class": "premium"
+  },
+  {
+   "case_id": "K001",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 272,
+     "included_body_words": 119,
+     "missed_body_words": 153,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 119,
+     "recall": 0.4375,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 272,
+     "included_body_words": 272,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 275,
+     "recall": 1.0,
+     "contamination_share": 0.01090909090909091,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K002",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 989,
+     "included_body_words": 708,
+     "missed_body_words": 281,
+     "contamination_words": 3,
+     "missed_spans": 2,
+     "machine_words": 711,
+     "recall": 0.7158746208291203,
+     "contamination_share": 0.004219409282700422,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 989,
+     "included_body_words": 989,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 992,
+     "recall": 1.0,
+     "contamination_share": 0.0030241935483870967,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K003",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 1019,
+     "included_body_words": 874,
+     "missed_body_words": 145,
+     "contamination_words": 3,
+     "missed_spans": 1,
+     "machine_words": 877,
+     "recall": 0.8577036310107949,
+     "contamination_share": 0.0034207525655644243,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 1019,
+     "included_body_words": 1019,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 1022,
+     "recall": 1.0,
+     "contamination_share": 0.0029354207436399216,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K004",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "no",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 776,
+     "included_body_words": 376,
+     "missed_body_words": 400,
+     "contamination_words": 19,
+     "missed_spans": 3,
+     "machine_words": 395,
+     "recall": 0.4845360824742268,
+     "contamination_share": 0.04810126582278481,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 776,
+     "included_body_words": 776,
+     "missed_body_words": 0,
+     "contamination_words": 37,
+     "missed_spans": 0,
+     "machine_words": 813,
+     "recall": 1.0,
+     "contamination_share": 0.04551045510455105,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K005",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 241,
+     "included_body_words": 170,
+     "missed_body_words": 71,
+     "contamination_words": 0,
+     "missed_spans": 1,
+     "machine_words": 170,
+     "recall": 0.7053941908713693,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 241,
+     "included_body_words": 241,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 241,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K006",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 609,
+     "included_body_words": 422,
+     "missed_body_words": 187,
+     "contamination_words": 2,
+     "missed_spans": 2,
+     "machine_words": 424,
+     "recall": 0.6929392446633826,
+     "contamination_share": 0.0047169811320754715,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 609,
+     "included_body_words": 609,
+     "missed_body_words": 0,
+     "contamination_words": 2,
+     "missed_spans": 0,
+     "machine_words": 611,
+     "recall": 1.0,
+     "contamination_share": 0.0032733224222585926,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K007",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 1204,
+     "included_body_words": 807,
+     "missed_body_words": 397,
+     "contamination_words": 18,
+     "missed_spans": 2,
+     "machine_words": 825,
+     "recall": 0.670265780730897,
+     "contamination_share": 0.02181818181818182,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 1204,
+     "included_body_words": 1204,
+     "missed_body_words": 0,
+     "contamination_words": 18,
+     "missed_spans": 0,
+     "machine_words": 1222,
+     "recall": 1.0,
+     "contamination_share": 0.014729950900163666,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K008",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 325,
+     "included_body_words": 179,
+     "missed_body_words": 146,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 179,
+     "recall": 0.5507692307692308,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 325,
+     "included_body_words": 325,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 325,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K009",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 386,
+     "included_body_words": 215,
+     "missed_body_words": 171,
+     "contamination_words": 0,
+     "missed_spans": 1,
+     "machine_words": 215,
+     "recall": 0.5569948186528497,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 386,
+     "included_body_words": 386,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 386,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K010",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 703,
+     "included_body_words": 360,
+     "missed_body_words": 343,
+     "contamination_words": 4,
+     "missed_spans": 2,
+     "machine_words": 364,
+     "recall": 0.5120910384068279,
+     "contamination_share": 0.01098901098901099,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 703,
+     "included_body_words": 703,
+     "missed_body_words": 0,
+     "contamination_words": 4,
+     "missed_spans": 0,
+     "machine_words": 707,
+     "recall": 1.0,
+     "contamination_share": 0.005657708628005658,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K011",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 673,
+     "included_body_words": 673,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 676,
+     "recall": 1.0,
+     "contamination_share": 0.004437869822485207,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 673,
+     "included_body_words": 673,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 676,
+     "recall": 1.0,
+     "contamination_share": 0.004437869822485207,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K012",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 434,
+     "included_body_words": 262,
+     "missed_body_words": 172,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 262,
+     "recall": 0.6036866359447005,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 434,
+     "included_body_words": 434,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 434,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K013",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 354,
+     "included_body_words": 160,
+     "missed_body_words": 194,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 160,
+     "recall": 0.4519774011299435,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 354,
+     "included_body_words": 354,
+     "missed_body_words": 0,
+     "contamination_words": 2,
+     "missed_spans": 0,
+     "machine_words": 356,
+     "recall": 1.0,
+     "contamination_share": 0.0056179775280898875,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K014",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 717,
+     "included_body_words": 652,
+     "missed_body_words": 65,
+     "contamination_words": 3,
+     "missed_spans": 1,
+     "machine_words": 655,
+     "recall": 0.9093444909344491,
+     "contamination_share": 0.004580152671755725,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 717,
+     "included_body_words": 717,
+     "missed_body_words": 0,
+     "contamination_words": 3,
+     "missed_spans": 0,
+     "machine_words": 720,
+     "recall": 1.0,
+     "contamination_share": 0.004166666666666667,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K015",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 386,
+     "included_body_words": 346,
+     "missed_body_words": 40,
+     "contamination_words": 0,
+     "missed_spans": 1,
+     "machine_words": 346,
+     "recall": 0.8963730569948186,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 386,
+     "included_body_words": 386,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 386,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K016",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 331,
+     "included_body_words": 141,
+     "missed_body_words": 190,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 141,
+     "recall": 0.4259818731117825,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 331,
+     "included_body_words": 331,
+     "missed_body_words": 0,
+     "contamination_words": 5,
+     "missed_spans": 0,
+     "machine_words": 336,
+     "recall": 1.0,
+     "contamination_share": 0.01488095238095238,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K017",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 1229,
+     "included_body_words": 881,
+     "missed_body_words": 348,
+     "contamination_words": 14,
+     "missed_spans": 2,
+     "machine_words": 895,
+     "recall": 0.7168429617575265,
+     "contamination_share": 0.01564245810055866,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 1229,
+     "included_body_words": 1229,
+     "missed_body_words": 0,
+     "contamination_words": 14,
+     "missed_spans": 0,
+     "machine_words": 1243,
+     "recall": 1.0,
+     "contamination_share": 0.011263073209975865,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K018",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "no",
+   "source_state": "truncated",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 487,
+     "included_body_words": 297,
+     "missed_body_words": 190,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 297,
+     "recall": 0.6098562628336756,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 487,
+     "included_body_words": 487,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 487,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K019",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 376,
+     "included_body_words": 177,
+     "missed_body_words": 199,
+     "contamination_words": 0,
+     "missed_spans": 2,
+     "machine_words": 177,
+     "recall": 0.47074468085106386,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 376,
+     "included_body_words": 376,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 376,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  },
+  {
+   "case_id": "K020",
+   "outlet_id": "co_el_nuevo_siglo",
+   "reference_core": "yes",
+   "source_state": "complete",
+   "systems": {
+    "baseline_0.4.2": {
+     "gold_body_words": 196,
+     "included_body_words": 134,
+     "missed_body_words": 62,
+     "contamination_words": 0,
+     "missed_spans": 1,
+     "machine_words": 134,
+     "recall": 0.6836734693877551,
+     "contamination_share": 0.0,
+     "failed": true,
+     "core": {
+      "five": "REJECT",
+      "five_reasons": [
+       "too_short"
+      ],
+      "seven": "REJECT",
+      "seven_reasons": [
+       "too_short"
+      ],
+      "seven_metered_free": "REJECT"
+     }
+    },
+    "candidate_0.4.3": {
+     "gold_body_words": 196,
+     "included_body_words": 196,
+     "missed_body_words": 0,
+     "contamination_words": 0,
+     "missed_spans": 0,
+     "machine_words": 196,
+     "recall": 1.0,
+     "contamination_share": 0.0,
+     "failed": false,
+     "core": {
+      "five": "ACCEPT",
+      "five_reasons": [],
+      "seven": "ACCEPT",
+      "seven_reasons": [],
+      "seven_metered_free": "ACCEPT"
+     }
+    }
+   },
+   "design": "all",
+   "platform_class": null
+  }
+ ],
+ "summary": {
+  "co_el_nuevo_siglo": {
+   "cases": 20,
+   "reference_core": {
+    "yes": 18,
+    "no": 2
+   },
+   "systems": {
+    "baseline_0.4.2": {
+     "word_recall": 0.6793371487144444,
+     "word_precision": 0.9913986537023186,
+     "gold_body_words": 11707,
+     "cases_with_gold_body": 20,
+     "failed_cases": 18,
+     "share_failed": 0.9
+    },
+    "candidate_0.4.3": {
+     "word_recall": 1.0,
+     "word_precision": 0.9917824466282616,
+     "gold_body_words": 11707,
+     "cases_with_gold_body": 20,
+     "failed_cases": 0,
+     "share_failed": 0.0
+    }
+   },
+   "core_confusion_machine_vs_reference": {
+    "five_on_0.4.3": {
+     "ACCEPT|no": 2,
+     "ACCEPT|yes": 18
+    },
+    "seven_on_0.4.3": {
+     "ACCEPT|no": 2,
+     "ACCEPT|yes": 18
+    },
+    "seven_metered_free_on_0.4.3": {
+     "ACCEPT|no": 2,
+     "ACCEPT|yes": 18
+    },
+    "five_production_on_0.4.2": {
+     "ACCEPT|no": 2,
+     "ACCEPT|yes": 15,
+     "REJECT|yes": 3
+    }
+   }
+  },
+  "cr_la_nacion": {
+   "cases": 32,
+   "reference_core": {
+    "no": 25,
+    "yes": 5,
+    "unsure": 2
+   },
+   "systems": {
+    "baseline_0.4.2": {
+     "word_recall": 0.9995856925838973,
+     "word_precision": 0.971869754951326,
+     "gold_body_words": 14482,
+     "cases_with_gold_body": 32,
+     "failed_cases": 1,
+     "share_failed": 0.03125
+    },
+    "candidate_0.4.3": {
+     "word_recall": 0.9993785388758458,
+     "word_precision": 0.9816196418882257,
+     "gold_body_words": 14482,
+     "cases_with_gold_body": 32,
+     "failed_cases": 0,
+     "share_failed": 0.0
+    }
+   },
+   "core_confusion_machine_vs_reference": {
+    "five_on_0.4.3": {
+     "ACCEPT|no": 5,
+     "ACCEPT|yes": 5,
+     "REJECT|no": 4,
+     "UNSURE|no": 16,
+     "UNSURE|unsure": 2
+    },
+    "seven_on_0.4.3": {
+     "ACCEPT|no": 5,
+     "ACCEPT|yes": 5,
+     "REJECT|no": 11,
+     "UNSURE|no": 9,
+     "UNSURE|unsure": 2
+    },
+    "seven_metered_free_on_0.4.3": {
+     "ACCEPT|no": 14,
+     "ACCEPT|unsure": 2,
+     "ACCEPT|yes": 5,
+     "REJECT|no": 11
+    },
+    "five_production_on_0.4.2": {
+     "ACCEPT|no": 5,
+     "ACCEPT|yes": 5,
+     "REJECT|no": 4,
+     "UNSURE|no": 16,
+     "UNSURE|unsure": 2
+    }
+   }
+  }
+ }
+}
