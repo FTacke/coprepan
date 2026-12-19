@@ -70,8 +70,8 @@ check `content-quality/6` and `/7` instead of a new variant, "complete text in t
 | check | result |
 |---|---|
 | new tests: `test_page_signals` 8 | pass |
-| `tests/test_repository_contract.py` | see the closing facts |
-| full suite on the merged tree | see the closing facts |
+| `tests/test_repository_contract.py` (with the registry, index, status rows and CPD-0067) | 148 passed |
+| full suite on the branch (from `main` 1ebff1f), no `-x` | 2740 passed, 20 skipped, 0 failed (11 min 59 s); no tracked file modified afterwards |
 
 ## 7. Closing facts
 
