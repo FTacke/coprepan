@@ -157,6 +157,8 @@ Cause: the finalizer opens every pack of the intake on the root. Repair: `_holds
   backup receipt `BACKUP_VERIFIED`; promotion is for a weekday outside the quiet windows (`canary_driver preserve-deferred`; 2026-12-19 is a Saturday: no maintenance).
 * **Qualification articles are not in the scientific stock**: the regular processing admits closed runs of authorised intakes only. They are preserved and are not fetched again; an import path is a Session E decision.
 
+Tests on the final branch (full suite, 2026-12-19 03:5x to 04:04, measured): 2,637 passed, 20 skipped, **1 failed**: `tests/test_deferred_preservation.py::test_the_promotion_preserves_what_was_pending_once_every_gate_permits`. The test fixes `now` to a Monday but the run fell inside the CO.RA.PAN night window (01:15 to 07:45) and the gate answered with the quiet window: a dependence on the real time of day, in a file and in code this run did not touch. It passed in every daytime run of this session; it was not re-run after 07:45 (unknown whether it passes then).
+
 ## 7. The redesign (prepared, not activated)
 
 `docs/intake/preservation_async_design_2026-12-18.md`; code in `src/coprepan/intake.py` (`intake-controller/6`: the cycle starts at once, at its start the catch-up only counts, the backlog is
