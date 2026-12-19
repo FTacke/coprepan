@@ -94,7 +94,9 @@ def materialise(arguments) -> int:
         stored = pack.read_fetch_record(path, entry)
         page = {"fetch_id": c["fetch_id"], "outlet_id": c["outlet_id"], "url": record["request"]["requested_url"],
                 "fetched_at": record["fetch_started_at"], "body_sha256": stored["body_sha256"]}
-        materials[c["fetch_id"]] = G.case_material(c["case_id"], page, _decoded(stored, pack.read_body(path, entry)), country_id=c["country_id"])
+        html = _decoded(stored, pack.read_body(path, entry))
+        c["platform_class"] = Q7.platform_access_class(html, page["url"])      # the package's source.html is sanitised: read it here
+        materials[c["fetch_id"]] = G.case_material(c["case_id"], page, html, country_id=c["country_id"])
     design = {"design": (DESIGN_DIR / "REQUALIFICATION_DESIGN.md").relative_to(REPOSITORY).as_posix(),
               "sample_design_sha256": hashlib.sha256(SAMPLE.read_bytes()).hexdigest()}
     manifest = G.write_package(Path(arguments.out_dir), kind="DIAGNOSTIC", cases=cases, materials=materials, design=design,
@@ -106,8 +108,7 @@ def materialise(arguments) -> int:
 
 def _platform_line(package: G.Package, cid: str) -> str | None:
     """One deterministic header line with the page's own platform access class (only for hosts of ``content_quality_7``)."""
-    html = package.source(cid).decode("utf-8")
-    kind = Q7.platform_access_class(html, package.cases[cid]["url"])
+    kind = next(c for c in package.design()["cases"] if c["case_id"] == cid).get("platform_class")
     if kind is None:
         return None
     return (f"platform.access_class: {kind} (the page's own field -- data layer, content restrictions and article tag agree; "
