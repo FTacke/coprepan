@@ -427,19 +427,22 @@ def packs_holding(workspace: core_pipeline.Workspace, fetch_ids: set[str]) -> li
     return held
 
 
-def pending_pack_ids(workspace: core_pipeline.Workspace) -> list[str]:
+def pending_pack_ids(workspace: core_pipeline.Workspace, *, ledger: Any = None) -> list[str]:
     """The sealed packs that hold a fetch still ``PRESERVATION_PENDING``, from the ledger alone (CPD-0035): the transition to
     that state names its pack (``details.pack_id``). Only a pending fetch whose transition names none -- a ledger older
     than that detail -- costs a scan, and then only of the packs. Before, every decision point of an intake read every
-    pack of the workspace end to end while anything was pending (2,204 packs, 388 MB, on 2026-11-14)."""
-    ledger = workspace.ledger()
-    pending = {subject for subject, held in ledger.states().items() if held == "PRESERVATION_PENDING"}
-    if not pending:
+    pack of the workspace end to end while anything was pending (2,204 packs, 388 MB, on 2026-11-14).
+
+    The ledger keeps the pending subjects and their packs as it replays (``Ledger.tracked``): a lookup, not a second pass over the
+    whole file as before (1.9 s of 412,000 records, twice per pass of the controller). ``ledger``: the writer's own, kept current
+    (``core_pipeline.LedgerCache``); left out, a fresh replay, as always."""
+    if ledger is None or getattr(ledger, "_track_state", None) != "PRESERVATION_PENDING":
+        ledger = workspace.ledger()                       # a ledger that does not keep the pending subjects is not trusted to answer
+    tracked = ledger.tracked()
+    if not tracked:
         return []
-    named: dict[str, str] = {}
-    for record in ledger.records():
-        if record.subject in pending and record.new_state == "PRESERVATION_PENDING" and isinstance(record.details.get("pack_id"), str):
-            named[record.subject] = record.details["pack_id"]
+    named = {subject: pack_id for subject, pack_id in tracked.items() if pack_id is not None}
+    pending = set(tracked)
     found = set(named.values())
     unnamed = pending - set(named)
     if unnamed:
@@ -761,23 +764,76 @@ def _preserve(workspace, identifiers, preservation_root, spool_root, spool_polic
     return out
 
 
-def _derive(workspace, registry_, preservation_root, preserved: Mapping[str, Any], extractor, clock) -> dict[str, Any]:
+class DerivationSession:
+    """What one pass of the writer reads once and then hands to every pack it derives: the ledger (the writer's own view, kept
+    current by ``core_pipeline.LedgerCache``, or a fresh replay), the identity tables, the admission label table and the target's
+    manifest cache. Per pack the controller used to open each of them again -- five replays of the ledger, two reads of the identity
+    tables, one of the label table and two reads of the target's identity marker on the share -- 5 to 9 s a pack on 2026-12-19, more
+    with every pack the workspace held. The three tables are append-only and written only through these objects while the session
+    lives (the writer lock is held by the caller), so what is held in memory is what is on disk; a session is one pass and is dropped
+    after it: a derivation by any other path (the inline fallback, the finalizer) reads its own."""
+
+    def __init__(self, workspace, *, ledger: Any = None, cache_resolver: Callable[[Path], Any] | None = None) -> None:
+        self.workspace = workspace
+        self.ledger = ledger if ledger is not None else workspace.ledger()
+        self._tables: Any = None
+        self._labels: Any = None
+        self._manifest_cache: Any = core_pipeline._RESOLVE
+        self._cache_resolver = cache_resolver or (lambda root: core_pipeline.content_index(workspace, root))
+
+    def reset_after_failure(self) -> None:
+        """A derivation that raised may have left the in-memory tables ahead of or behind the files: the next pack reads them again."""
+        self._tables = self._labels = None
+        self._manifest_cache = core_pipeline._RESOLVE
+
+    @property
+    def tables(self):
+        if self._tables is None:
+            self._tables = core_pipeline.IdentityTables(self.workspace.identity)
+        return self._tables
+
+    @property
+    def labels(self):
+        if self._labels is None:
+            self._labels = admission.label_table(self.workspace)
+        return self._labels
+
+    def manifest_cache(self, root: Path) -> Any:
+        if self._manifest_cache is core_pipeline._RESOLVE:
+            self._manifest_cache = self._cache_resolver(root)
+        return self._manifest_cache
+
+
+def _derive(workspace, registry_, preservation_root, preserved: Mapping[str, Any], extractor, clock, *, session: DerivationSession | None = None,
+            stop: Callable[[], bool] | None = None) -> dict[str, Any]:
     """Stage E, for RAW_PRESERVED packs only. A pack that is only pending is not read.
 
     ``preserved`` is what :func:`_preserve` returned in the same step: a ``RAW_PRESERVED`` pack's masters were re-read on the root
     past the client cache seconds before (``core_pipeline._confirm_preserved``), so its workspace copy, when it hashes to the
-    manifests' digests, is read instead of reading the share again (CPD-0033). Every other reader re-verifies on the root."""
+    manifests' digests, is read instead of reading the share again (CPD-0033). Every other reader re-verifies on the root.
+
+    ``session``: the ledger, tables and manifest cache of one pass of the controller, read once (see :class:`DerivationSession`); left
+    out, every pack reads its own, as always. ``stop``: a time budget of the caller, asked before each pack; the packs not reached are
+    answered ``{"skipped": "not reached"}`` and are the caller's to try again."""
     out: dict[str, Any] = {}
     root: Path | None = None
     for identifier, state in preserved.items():
         if state["state"] != preservation.STATE_PRESERVED:
             out[identifier] = {"skipped": "not RAW_PRESERVED: " + str(state["state"])}
             continue
+        if stop is not None and stop():
+            out[identifier] = {"skipped": "not reached"}
+            continue
         root = root or preservation_root()
+        shared: dict[str, Any] = {}
+        if session is not None:
+            shared = {"ledger": session.ledger, "tables": session.tables, "manifest_cache": session.manifest_cache(root)}
         results = core_pipeline.identify_and_extract(workspace, registry_, preservation_root=root, identifier=identifier,
-                                                     extractor=extractor, now=clock(), trust_local_copy=True)
+                                                     extractor=extractor, now=clock(), trust_local_copy=True, **shared)
+        if session is not None:
+            shared = {"tables": session.tables, "table": session.labels, "manifest_cache": session.manifest_cache(root)}
         labels = admission.label_pack(workspace, preservation_root=root, identifier=identifier, results=results,
-                                      extractor=extractor, labelled_at=format_instant(clock()), trust_local_copy=True)
+                                      extractor=extractor, labelled_at=format_instant(clock()), trust_local_copy=True, **shared)
         out[identifier] = {"documents": sum(1 for r in results if r.get("identity") == "assigned"),
                            "versions": sum(1 for r in results if r.get("document_version_id")),
                            "extracted": sum(1 for r in results if r.get("extraction_outcome") == "EXTRACTED"),

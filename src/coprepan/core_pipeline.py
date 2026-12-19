@@ -34,7 +34,7 @@ from .canonical import sha256_bytes
 from .document_identity import IdentityTables
 from .exclusive import writes_workspace
 from .identity import OffOriginError
-from .ledger import PRESERVATION, Ledger
+from .ledger import PRESERVATION, Ledger, LedgerError, LedgerTornTail
 from .registry import Registry
 from .storage_roots import StorageRefusal
 
@@ -75,11 +75,64 @@ class Workspace:
         return self.root / "layers"
 
     def ledger(self) -> Ledger:
-        return Ledger(self.ledger_path, PRESERVATION)
+        return Ledger(self.ledger_path, PRESERVATION, track_state="PRESERVATION_PENDING")
 
     def layer_store(self) -> layer_store.LayerStore:
         self.layers.mkdir(parents=True, exist_ok=True)
         return layer_store.LayerStore(self.layers)
+
+
+class LedgerViewChanged(LedgerError):
+    """The periodic replay of the whole ledger does not give what the writer's view holds: an earlier record was changed."""
+
+
+class LedgerCache:
+    """The writer's one ledger, read in full once and then extended by what is appended (``Ledger.refresh``), for a process that is
+    its workspace's only writer (CPD-0037: the intake controller). ``Workspace.ledger()`` replays all of the file at every call
+    (412,000 records, 1.5 to 3 s, on 2026-12-19); per pack the controller did that five times over, and the backlog of
+    ``in8-20261219-72h`` grew because of it. A reader that opens a fresh ledger gets exactly what it got before.
+
+    Nothing of the ledger's guarantees is given up: ``refresh`` checks every appended record against the one before it and against
+    the machine, a file that is shorter than it was read or does not continue the chain is refused, and **the whole file is
+    replayed again from scratch every ``verify_every_seconds``** and compared with this view (length, chain head): a record changed
+    behind the writer's back is found by that replay's own chain check or by the comparison, within that time and always at the
+    finalization (which opens a fresh ledger). One object is handed out, so that a transition made through it and a record
+    another ledger object of this process appended are both seen at the next ``get``."""
+
+    def __init__(self, workspace: "Workspace", *, verify_every_seconds: float = 600.0, monotonic: Callable[[], float] | None = None) -> None:
+        import time
+
+        self.workspace, self.verify_every_seconds = workspace, verify_every_seconds
+        self._monotonic = monotonic or time.monotonic
+        self._ledger: Ledger | None = None
+        self._verified_at = 0.0
+        self.replays, self.refreshes, self.resyncs = 0, 0, 0     # what it cost, for the measurement of the controller
+
+    def get(self) -> Ledger:
+        now = self._monotonic()
+        if self._ledger is not None:
+            try:
+                self._ledger.refresh()
+                self.refreshes += 1
+                if now - self._verified_at < self.verify_every_seconds:
+                    return self._ledger
+                fresh = self.workspace.ledger()                  # the periodic proof: the whole file again, from scratch
+                self.replays += 1
+                if (len(fresh), fresh._chain, fresh._size) != (len(self._ledger), self._ledger._chain, self._ledger._size):
+                    raise LedgerViewChanged(f"{self.workspace.ledger_path.name}: the writer's view ({len(self._ledger)} records) is not what "
+                                            f"the file replays to ({len(fresh)} records): the ledger changed behind the writer")
+                self._verified_at = now
+                return self._ledger
+            except (LedgerTornTail, LedgerViewChanged):
+                raise                                            # a half-written line is for ``recovery`` to repair, never to read past
+            except LedgerError:
+                self.resyncs += 1                                # the file was cut back (a repair) or replaced: what a fresh replay accepts stands
+        self._ledger, self._verified_at, self.replays = self.workspace.ledger(), now, self.replays + 1
+        return self._ledger
+
+    def forget(self) -> None:
+        """The next ``get`` replays the file again (after anything that moved or replaced the workspace's files)."""
+        self._ledger = None
 
 
 def recorded_replay_run(started_at: datetime, outlet_ids: Sequence[str], configuration: Mapping[str, Any]) -> AcquisitionRun:
@@ -196,12 +249,15 @@ def _pack_objects(workspace: Workspace, identifier: str, manifest: Mapping[str, 
     ]
 
 
-def _seal_and_mark_pending(workspace: Workspace, identifier: str, now: datetime):
+def _seal_and_mark_pending(workspace: Workspace, identifier: str, now: datetime, *, ledger: Ledger | None = None):
     """Seal the pack and bring its fetches to ``PRESERVATION_PENDING``. Needs no preservation root:
     whatever happens to the target afterwards, the pack is sealed, verified and honestly pending.
+
+    ``ledger``: the writer's own, current (``LedgerCache``): the controller sealed some 60 packs at the end of a cycle and read the
+    whole ledger for each of them; left out, a fresh replay, as always.
     """
     manifest = pack.seal(workspace.packs, identifier, sealed_at=now)
-    ledger = workspace.ledger()
+    ledger = ledger if ledger is not None else workspace.ledger()
     index = pack.read_index(workspace.packs, identifier)
     reconcile_ledger_with_pack(ledger, identifier, index, at=now)
     entries = [entry for entry in index if entry.body_sha256 is not None]
@@ -538,8 +594,14 @@ def identify_and_extract(
     read_only_layers: bool = False,
     skip_unpreserved: bool = False,
     trust_local_copy: bool = False,
+    ledger: Ledger | None = None,
+    tables: IdentityTables | None = None,
+    manifest_cache: Any = _RESOLVE,
 ) -> list[dict[str, Any]]:
     """Assign documents and versions for every fetched entry of a preserved pack.
+
+    ``ledger`` / ``tables``: the writer's own, already read, for a caller that derives many packs in one go (the intake controller:
+    one replay of the ledger and one read of the identity tables per pass, not per pack). Left out: read here, as always.
 
     Reads preserved bodies only (``open_preserved_pack``: the masters on the preservation root, re-hashed there; or, with
     ``trust_local_copy`` for a pack the caller has just preserved and verified on the root in the same step, CPD-0033,
@@ -553,8 +615,9 @@ def identify_and_extract(
     ``skip_unpreserved``: a fetch the ledger does not (yet) record as ``RAW_PRESERVED`` is left out
     instead of refused — the rebuild covers what is preserved and says nothing about the rest.
     """
-    preserved = open_preserved_pack(preservation_root, identifier, workspace=workspace, trust_local_copy=trust_local_copy)
-    ledger, tables = workspace.ledger(), IdentityTables(identity_directory or workspace.identity)
+    preserved = open_preserved_pack(preservation_root, identifier, workspace=workspace, trust_local_copy=trust_local_copy, cache=manifest_cache)
+    ledger = ledger if ledger is not None else workspace.ledger()
+    tables = tables if tables is not None else IdentityTables(identity_directory or workspace.identity)
     store = (workspace.layer_store() if workspace.layers.is_dir() else None) if read_only_layers else workspace.layer_store()
     rules = registry.url_rules(pack.pack_outlet(identifier))
     results = []

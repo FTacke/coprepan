@@ -231,13 +231,13 @@ def handover(workspace: core_pipeline.Workspace, identifier: str, manifest: Mapp
 
 
 @writes_workspace("seal packs for the preservation worker")
-def seal_for_worker(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *, now: datetime) -> dict[str, Any]:
+def seal_for_worker(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *, now: datetime, ledger: Any = None) -> dict[str, Any]:
     """What the controller does instead of promoting: seal each pack, bring its fetches to ``PRESERVATION_PENDING`` and hand it over,
     all local. No contact with the share. The result has the shape of ``canary_driver._preserve`` (every pack honestly pending, in the
     workspace). Repeatable at every point: sealing, each ledger transition and the hand-over recognise their own state."""
     out: dict[str, Any] = {}
     for identifier in identifiers:
-        manifest, _ledger, _fetch_ids = core_pipeline._seal_and_mark_pending(workspace, identifier, now)
+        manifest, _ledger, _fetch_ids = core_pipeline._seal_and_mark_pending(workspace, identifier, now, ledger=ledger)
         handover(workspace, identifier, manifest, now=now)
         out[identifier] = {"state": preservation.STATE_PENDING, "route": core_pipeline.ROUTE_WORKSPACE,
                            "pending_location": "WORKSPACE", "reason": "handed to the preservation worker"}
@@ -552,16 +552,19 @@ def _receipt_problem(workspace: core_pipeline.Workspace, receipt: Mapping[str, A
 
 @writes_workspace("apply preservation receipts")
 def apply_receipts(workspace: core_pipeline.Workspace, *, now: datetime, root: Path | None = None, limit: int | None = None,
-                   stop: Callable[[], bool] | None = None) -> dict[str, Any]:
+                   stop: Callable[[], bool] | None = None, ledger: Any = None) -> dict[str, Any]:
     """The ledger's one writer applies the worker's receipts: ``RAW_PRESERVED`` for every pack whose receipt matches (see
     :func:`_receipt_problem`), oldest first, at most ``limit``, and not after ``stop()`` says so (a time budget of the caller). Makes
     no contact with the share unless ``root`` is given for a manifest cross-check. Returns ``{"preserved": {pack_id: <the shape
     canary_driver._preserve returns>}, "rejected": {pack_id: why}}``; pass ``preserved`` to ``canary_driver._derive``. A receipt whose
     pack is already preserved (inline, by a fallback) is moved to ``applied/`` and not returned again; a receipt that does not match,
-    to ``rejected/``: never deleted, and its pack is back in :func:`queue`."""
+    to ``rejected/``: never deleted, and its pack is back in :func:`queue`.
+
+    ``ledger``: the writer's own, current (``core_pipeline.LedgerCache``): the controller applies many receipts a pass and read the whole
+    ledger for each pass's chunks; left out, a fresh replay, as always."""
     out: dict[str, Any] = {"preserved": {}, "rejected": {}, "already": [], "busy": []}
     directory = worker_directory(workspace) / RECEIPTS
-    ledger = workspace.ledger()
+    ledger = ledger if ledger is not None else workspace.ledger()
     for name in _names(directory):
         if (limit is not None and len(out["preserved"]) >= limit) or (stop is not None and stop()):
             break

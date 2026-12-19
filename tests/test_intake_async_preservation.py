@@ -241,14 +241,16 @@ def test_m1_a_pack_whose_derivation_only_now_succeeds_triggers_the_unit_publish_
     pack_id = "pk1-uy_example-20261201-000"
     monkeypatch.setattr(W, "apply_receipts", lambda *args, **kwargs: {"preserved": {}, "rejected": {}, "already": []})
     env = type("Env", (), {"clock": staticmethod(lambda: T0), "workspace": None})()
+    monkeypatch.setattr(I, "_live_ledger", lambda env_: None)                    # the stub has no workspace: no ledger, no tables are read
+    monkeypatch.setattr(D, "DerivationSession", lambda *args, **kwargs: None)
 
-    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved: [])                      # now it derives
+    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved, **kwargs: [])            # now it derives
     state = {"derive_backlog": [pack_id]}
     done = I._apply_and_derive(env, state)
     assert done["derived_late"] == [pack_id] and done["applied"] == [] and state["derive_backlog"] == []
     assert I.units_may_be_ready({"applied": len(done["applied"]), "derived_late": len(done["derived_late"])})
 
-    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved: list(preserved))         # it fails again
+    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved, **kwargs: list(preserved))   # it fails again
     state = {"derive_backlog": [pack_id]}
     again = I._apply_and_derive(env, state)
     assert again["derived_late"] == [] and state["derive_backlog"] == [pack_id]                       # kept for the next pass
