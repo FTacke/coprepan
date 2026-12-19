@@ -1,0 +1,309 @@
+{
+ "schema": "coprepan-source-requalification-sample/v1",
+ "seed_fresh": 20261219,
+ "seed_development": 20261220,
+ "frame": {
+  "cr_la_nacion": {
+   "ledger_documents": 1034,
+   "frame": 1034,
+   "excluded_holdout_run": 0,
+   "excluded_dev_or_control": 0,
+   "not_in_local_page_cache": 0,
+   "by_class": {
+    "premium": 238,
+    "metered": 721,
+    "register": 41,
+    "free": 34
+   }
+  },
+  "co_el_nuevo_siglo": {
+   "ledger_documents": 341,
+   "frame": 341,
+   "excluded_holdout_run": 0,
+   "excluded_dev_or_control": 0,
+   "not_in_local_page_cache": 0,
+   "by_class": {
+    "all": 341
+   }
+  }
+ },
+ "strata": {
+  "cr_la_nacion:free": {
+   "frame": 34,
+   "drawn": 10
+  },
+  "cr_la_nacion:metered": {
+   "frame": 721,
+   "drawn": 12
+  },
+  "cr_la_nacion:premium": {
+   "frame": 238,
+   "drawn": 6
+  },
+  "cr_la_nacion:register": {
+   "frame": 41,
+   "drawn": 4
+  },
+  "co_el_nuevo_siglo:all": {
+   "frame": 341,
+   "drawn": 20
+  }
+ },
+ "cr_la_nacion": {
+  "fresh": [
+   {
+    "fetch_id": "ft1:03ac6b936222c856aa0e1e802427edb2393fd6a1d2d5b6c3b40e454f2422647d",
+    "stratum": "premium"
+   },
+   {
+    "fetch_id": "ft1:1376eceef89212b87853e4937684e541805ae35bbc72a707f386e0a8925ec2b2",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:21ebad3a7d2d7ba6b10f15cc68fc1b2e5fce65b8ac6be46570ed9e6408ed2c15",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:26f06ff762cbf996b611115917abb4b41311b2a6c138f91ebe5055494208b984",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:2bfdc4d1fd44a0501095cd2185660aa207fe37cb746413a3036dd84b4d977dba",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:37624a8019f99fa716372dc5084dc339d543d481b0b6e621b7c6a69b573422e8",
+    "stratum": "register"
+   },
+   {
+    "fetch_id": "ft1:3da1500d1b65d85edd448923360afa756ade7399d25593c7609778019a62cc25",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:45a19030e79b49fd5a9bae2c5a5cc1dcc4ef54d48670f533d976b76d61400a71",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:4b2357228f636b68577cb16f0d7e9ccb53a2fbfe12578018d0396944e2b448e1",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:4e362253590c03d10ef26b12362fab962b99a892ac5beb7e3a46ea33c908592b",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:512ccd5c5ddc5ac2a0f77bdd79eb412d8b98cb359495a056dc8dcef3fdbd90f0",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:56f8064c4c55ffd37cb3c63b85b83821521474ed03f090b3296529e28b28056f",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:56fea6f5f62be11730e4b457437aea24ef10d7fc95d292e287bb6745f0ef0b1d",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:6fbd30e0f27208d0ac800ba29e2ea0584dc80f4efe82188e8d248647ef9cc868",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:7d2504d985f026c64642fec3070fda1a31719f24f64cc9e8349ac16345862503",
+    "stratum": "premium"
+   },
+   {
+    "fetch_id": "ft1:870d6dad5b5907e896b39c3cd0582e4f0bd651fc6e386ba28d8c21fb30c7f1d1",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:915524a864f34eb85c46464ad0eb83608d84092cdf583c4fb7e18b935eba83b6",
+    "stratum": "register"
+   },
+   {
+    "fetch_id": "ft1:981743c9bb29cfba50376b4404cf27121010206f95d30d3ffde90bf5957645f9",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:99dcc7694c0afc664d26cdbeb4a10fb5c93f5f5a2bd54b6b6dab41f0979e9a79",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:a08484a45d9ceb8965ae9f461a31674a660db7243da2bd898785a73b6fd3f97c",
+    "stratum": "premium"
+   },
+   {
+    "fetch_id": "ft1:b1dc189a5e5be1fc1b35c2b0e4c6cce41d0eb0e8025ad25e083cf10a9eb75832",
+    "stratum": "register"
+   },
+   {
+    "fetch_id": "ft1:bc397af9b2239d14ebe4afba25f533dba972d20e2a12f3fbdb75368c4df7440d",
+    "stratum": "premium"
+   },
+   {
+    "fetch_id": "ft1:c28340ab85ca669a3829a6845c1aa184ad7f1cfe1953e23a31bfbda93e78c572",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:c6dd4e2ca496ccaf62e238ddfa1a50c18b16901ebbd28d672df8f1461313240e",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:c712a58f4397998800d1ad43a056dc8f54366922786a6223b3cded988d0a285a",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:c8a8babf79b4cccacc9d14195da990a67273e30638a583ad2b9a5628623dae01",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:d36f6afe20b56d343fb51b5b24701d27c17504eac7dc25d7af33d3fbabe86f82",
+    "stratum": "metered"
+   },
+   {
+    "fetch_id": "ft1:d525936d69ae7805f7a8d9af6b4f8857f4f679e2670d8b4df06a82782ac8ba29",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:e88b7aad61e472173560489a335602bf9d15cd9642e01db72d78256cfb1e2131",
+    "stratum": "free"
+   },
+   {
+    "fetch_id": "ft1:ea2fd8c76d872e538ae908c173f6b6b6e249f4ab67153078c74ed016a6af39bd",
+    "stratum": "premium"
+   },
+   {
+    "fetch_id": "ft1:f56c81e681ffa60d6d7b58b7de99955b5721f55b63328b20850c1ed160af869e",
+    "stratum": "register"
+   },
+   {
+    "fetch_id": "ft1:fcd93b6ce65f4a0296b98ca63fbabc29c80d0e96dbb92270ed170a3ff6da5a1e",
+    "stratum": "premium"
+   }
+  ],
+  "development": [
+   "ft1:07d13ff0815b736865e40d2ad94eb791ce6f33f23d706cf7baf93e3f28dfc788",
+   "ft1:08f97a28f95c7a5d1d2b6c8a6fc854aa678e1af7c8cfe4d8a3958da23b081d18",
+   "ft1:1a0b635d22f0ea482c474cecb8687e8f5394d3b1b8a4fc8e97515bab087c42c6",
+   "ft1:1c6e8952a168854ad82ab19df55d5b2268ae539e3871618d442dd1da4510462c",
+   "ft1:1d7cecbba4e2069d98e0369f777ddee9eaff72df263292011be01b66ee9be89a",
+   "ft1:20cf7c48d09258e22273c3361cce462ad6d2e4734af3c568ae893d2627b92a65",
+   "ft1:41f4cba5b6330605d79afef0ff90d1c09160253e2ea82ffed0f75b99b1a24e66",
+   "ft1:49ec06944b2678f723263e46ebb7771a32608af33ae04667feefcd5f05a4957a",
+   "ft1:6659eccef2783e71e6213b797c84762fb162981cf71c5f7ec586af875a991585",
+   "ft1:830d92a9906428ed3b21a25c228204313d4829bb492d02387cb179b60c57c9bd",
+   "ft1:8923dd16ea411ef41f23f112211029227ec000ace58c7386f2424dfd92979c97",
+   "ft1:906ac7799f012066c49c74fa86282e57f5cc2670983891817c13cc62f3a6b509",
+   "ft1:a281ec2b62c6af48956cde2d762c79dea5318186dc5ba0211fc52154a525ba3e",
+   "ft1:a779f16e22c5443e943a61701a462d6513b7d8a0f95b473114fd1298ba2deb03",
+   "ft1:c5e51a87fa07f1301d47edf0c92a36ca62150dfefe9e8627e6f1e1166c8b5b4e",
+   "ft1:d311331402721d06e9c1e6fb7074bc3131c954715ff2cd7922b2c80dad7b0150",
+   "ft1:e013918ffa707066ab53d17c23de7e7a39b708bca5df772bbf298bfc69c2297c"
+  ],
+  "development_note": "random draw from the frame minus fresh, plus pages the lead read before the draw",
+  "fresh_sha256": "dffe6d42aa81e55e8d1a2bb4b11298e9ce9822c95241499d38b04dfecd1a3041"
+ },
+ "co_el_nuevo_siglo": {
+  "fresh": [
+   {
+    "fetch_id": "ft1:06a7659832e8cefbf06a1a54b800e026f9d800c4b4b6dab71773ad6ab6d2b518",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:270849a66f42df41ee0b9038e9c18435bb1b837e1d3c26ce3096ff1f295ddca4",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:346dfeb526fcb81e1043d0468205b27663e44fd7d97d0080b61177bba2f60e46",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:37ea97085b76e2b0fc13e5473645e283241841c25d0fdec9d35ac36eb8a93eca",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:3ff025403eb48a3c4fac9f316f0dfa95861d7abeb4782018c1a6beca6517e898",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:4e9bc50124ad65b3519971332608399453aefbacad9a8ac37c48144cc83e18f1",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:500545f16ccff828f74afbd0b10452a4c855b7358289510974ea71005f16cc3c",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:5fbdf9fc31c38f1531bfc6261231e39ab76ff79461cd2f2559d34b948f2542ce",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:719210596ad03ce5b787a3f499e2f30774a2c6fcd226d5afaac69490e26c8052",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:7ee7b1d9f310ea662e4d59b96e8c972fb84589432876eb7572d430cd7b42a313",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:835a85fb0477c7d7b0e3b93493dc7589a4bab2518ee7dcb250aa133584e1c364",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:8c9e6b31a485d0ec89957350745029752aed96f3c849eaed865094d9e6a69192",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:ba0417f7ea3d9648de9e8dcb18f85bca60713cf9e169ea1796fa2b6b88f0267a",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:c6c8c42b3960dffc7bc12709c528a420cc4c81ac876eeeacf259c8682bb21c24",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:e5f9e6b0d0a9dba0c7c61f02e117d990dac4a5681c47bf67cc2e0ebce43a5b63",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:e910f04ad414cea67e09c6c47227e3aabf48728855167350673a8842ad36d32d",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:e99056f12abc5b1547ddcc6672d514ae0f796fae9ae39ce54f4c51cc57d5a638",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:eb406a98d63ff473e581c0cede0212f37cb4aeab58aa2cf015d3113675640c2c",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:f415af3d8947e4e46bfeb103301cb8e353135795b7dfdc44c0407f5e2f0ee8e7",
+    "stratum": "all"
+   },
+   {
+    "fetch_id": "ft1:f4e103f1ea17d27779e01f06df7e80708ffae8cf663141a861892bed2d45eb43",
+    "stratum": "all"
+   }
+  ],
+  "development": [
+   "ft1:01818499ff7d486ceaa39442f707b9bdf48ba50fb82dfc786c457c25e095e490",
+   "ft1:0e22f28952d6fe17f68e5eb481e01d21670817f3562a7f0b8e74b19ee2f2d63d",
+   "ft1:167061014ed06dcd1ff68b1819569b2ea1ad83067918e93af36c535c4a98e1d1",
+   "ft1:1f8c710764adb6c0f789de41d72f3c3b11877ff6882cb71d39cdef82fbd00882",
+   "ft1:23a99043b33bf8da0a3212d70d370900e43af432f1545fef29ba37c9f77a74ad",
+   "ft1:3d2f4520ea9c6e2e5210580ee0c1058834aae8517da7be10f4745ba83af88798",
+   "ft1:4b199e08b92b4afe69a3482a04bf73fbaeba2567cf41f7bacb8a19b70036af90",
+   "ft1:62e9ccc306a1cc0c548c22de50fcfcfc35168f2d3be3693829e44826dbbebb9b",
+   "ft1:77d420fee34803c902fdc6540a00ba23f7aaadbba88a1112cd61ca5beaddc3a3",
+   "ft1:7aa5a518c1ceb294c7acada8c6dcc193670cb903713a1338d83e36fd95e56a5f",
+   "ft1:8b1af1a69655f60ef6422cc6f28bae48f0f4ad44f2777436bf2649b2bbaa0363",
+   "ft1:9fdce6c9ef6887ad8ce2c6aa5f36896b8c722c60e3df0ebe7fdc67522c101862",
+   "ft1:b2cf30a627204b468d931d92045119468f5067e6f32e008e68d285d46c54d058",
+   "ft1:b8dea157f754356c0cc6d31fbcde6a719c12526b79f9ff5e5ad9b3877ee7c365",
+   "ft1:bb56d2a6025373fcbe21575cd0edb603ad35e558a171b219e723322e08be1295",
+   "ft1:cbaa7fef2bbbb1cc5bcf4992619da7231e1f63eba6fc79eb6eada584536a5cda"
+  ],
+  "development_note": "random draw from the frame minus fresh, plus pages the lead read before the draw",
+  "fresh_sha256": "1c56f8dac5501a7c8f2198842322f9d888c7ae8938a7c72f140f7066bf7a516b"
+ }
+}
