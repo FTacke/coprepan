@@ -102,9 +102,18 @@ is written. The 70 qualification fetches stay `PRESERVATION_PENDING` until a wee
 | check | result |
 |---|---|
 | new tests: `test_body_components` 5, `test_content_quality_7` 5, `test_qualification_import` 34 | pass |
-| `tests/test_repository_contract.py` | see the closing facts below |
-| full suite on the merged tree | see the closing facts below |
+| `tests/test_repository_contract.py` (after the registry, index and status rows) | 148 passed |
+| full suite on the tree merged with `origin/main` (4d945f0), without `-x` | 2730 passed, 20 skipped, 0 failed (11 min 38 s); no tracked file modified afterwards |
+| an earlier full run with `-x` | stopped at the deletion-guard test (list `.remove`), fixed and re-run as above |
 
 ## 8. Closing facts
 
-(filled in at closure)
+State at the time of writing (the order is: commit, merge, push, publish, remove the worktree last; the last step cannot be recorded in a file that
+precedes it and is confirmed in the operator message):
+
+* **Report published on `main`:** with `scripts/publish_run_report.py` (status PARTIAL, ref `sci/source-requalification-2026-12-19`); a report on `main` is not a merge.
+* **Committed on:** branch `sci/source-requalification-2026-12-19` (created from `main` b2530ad; `origin/main` 4d945f0 merged into it, no conflict beyond the suite manifest, resolved by keeping both sets).
+* **Merged into `main`:** yes, as a normal merge commit (no force, no history rewrite). Merged content: development candidates and tests, the sealed reference and result documents, CPD-0066, the
+  qualification import design and builder. **Not** merged as an effect: no hold lifted, no adoption, no production default changed.
+* **Pushed:** `main` and the branch, without force.
+* **Worktree removed:** `scripts/worktree_closure.py remove` as the last step (HEAD in `main` and in a remote-tracking ref, report on `main`).
