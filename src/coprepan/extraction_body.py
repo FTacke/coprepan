@@ -78,6 +78,24 @@ out, each found by reading the stated articleBody against the BODY on every stor
 * **the lead past a caption**: the photo that opens an article stands between the lead and the BODY; its caption is passed over.
 
 Every other rule is 0.4.1's; 0.4.0 and 0.4.1 are unchanged (``REVISIONS``).
+
+``article_html/0.4.3`` (source requalification of 2026-12-19, a **candidate**, not adopted) is 0.4.2 with two additions, both found on
+development pages of the two deferred outlets (``co_el_nuevo_siglo``, ``cr_la_nacion``) and checked against every other stored page:
+
+* **repeated components** (``containers_chosen``): an article built from content components that a CMS repeats (a Drupal "paragraph"
+  of free text between embeds) has its running text in several elements of the same tag and the same class attribute, each under its own
+  parent, so the sibling rule (same parent) took only one of them and the article's lead and tail were left out
+  (``co_el_nuevo_siglo``: recall 69.6 %). Under revision 3, when the container is, or lies inside, a Drupal paragraph component
+  (a class token ``paragraph--type--...`` below the ``<article>``), the elements that carry the container's tag and its complete class attribute inside the container's own
+  ``<article>`` element, and not inside or around it, are chosen with it. Any other page -- no such class token, no ``<article>``
+  element around the container -- is unchanged (a first version without the class-token condition changed 197 of the 4,759
+  development pages, 154 of them of outlets other than the two, by adding page furniture; it was withdrawn). The page's other components
+  (related-note cards, buttons, live blocks) have another class and stay out;
+* **a second pinned template table** (``body-templates/2``, ``TEMPLATES_PATH_3``): ``body-templates/1`` plus the digests of blocks that one of
+  the two outlets prints in at least five unrelated articles of its stored development pages (the same rule and parameters,
+  ``scripts/study_body_quality.py templates``; the pages of the requalification's fresh set are never read for it).
+
+Every other rule is 0.4.2's; 0.4.2 and its table are unchanged. No outlet is named by any rule.
 """
 
 from __future__ import annotations
@@ -97,9 +115,12 @@ from .canonical import require_sha256, sha256_bytes, sha256_file
 VERSION_4 = "0.4.0"
 VERSION_4_1 = "0.4.1"
 VERSION_4_2 = "0.4.2"
-REVISIONS = {VERSION_4: 0, VERSION_4_1: 1, VERSION_4_2: 2}
+VERSION_4_3 = "0.4.3"                  # candidate of the source requalification of 2026-12-19; not adopted
+REVISIONS = {VERSION_4: 0, VERSION_4_1: 1, VERSION_4_2: 2, VERSION_4_3: 3}
+COMPONENT_CLASS_PREFIX = "paragraph--type--"   # revision 3: the class token of a Drupal paragraph component (lower-cased class attribute)
 SELECTION_RULE = "body-select/1"
 TEMPLATE_RULE = "body-templates/1"
+TEMPLATE_RULE_3 = "body-templates/2"      # article_html/0.4.3
 FORM_CONTROLS = frozenset({"select", "option", "optgroup", "datalist", "textarea", "button"})
 MODULE_MARKS: dict[str, frozenset[str]] = {
     "module_advertising": frozenset({"ad", "ads", "advert", "adverts", "advertisement", "advertising", "publicidad", "dfp", "adslot",
@@ -145,6 +166,7 @@ def _comparable(text: str) -> str:
 _SENTENCE_END = re.compile(r"[.!?…:;»”\")]\s*$")
 _NOT_LABEL = re.compile(r"[\d:]")
 TEMPLATES_PATH = "config/extraction/body-templates_1.json"
+TEMPLATES_PATH_3 = "config/extraction/body-templates_2.json"        # article_html/0.4.3 (body-templates/2)
 TEMPLATES_SCHEMA = "coprepan-body-templates/v1"
 _ALNUM = re.compile(r"[^\W_]", re.UNICODE)
 _INVISIBLE = dict.fromkeys(map(ord, "­​‌‍⁠﻿"))
@@ -221,6 +243,32 @@ class _Parser4(A._Parser3):
         outer = [e for e in nested if not any(n in self._ancestors(e) for n in nested)]
         under = self._text_under()
         return sum(under.get(e, 0) for e in outer) >= MODULE_MAX_SHARE * under.get(article, 0)
+
+    # -- repeated components (revision 3) ----------------------------------------------------------------------------------
+
+    def containers_chosen(self) -> list[int]:
+        """The container and its siblings (``A._Parser3``); under revision 3, when the container is, or lies inside, a Drupal paragraph
+        component (a class token ``paragraph--type--...`` below the ``<article>``), also the elements of the container's own ``<article>`` that carry its tag and its complete
+        class attribute and are neither inside nor around it: the free-text component a CMS repeats between embeds, each under its own
+        parent."""
+        chosen = super().containers_chosen()
+        if self.revision < 3 or not chosen:
+            return chosen
+        best = chosen[0]
+        signature = self.raw_marks_of.get(best)
+        article = next((e for e in self._ancestors(best) if self.tag_of.get(e) == "article"), None)
+        if not signature or article is None:
+            return chosen
+        inside = [e for e in self._ancestors(best) if e != article and article in self._ancestors(e)]
+        if not any(token.startswith(COMPONENT_CLASS_PREFIX) for e in [best, *inside] for token in self.raw_marks_of.get(e, "").split()):
+            return chosen
+        around = set(self._ancestors(best))
+        under = self._text_under()
+        cousins = sorted(e for e, tag in self.tag_of.items()
+                         if e not in chosen and tag == self.tag_of.get(best) and self.raw_marks_of.get(e) == signature
+                         and article in self._ancestors(e) and e not in around and best not in self._ancestors(e)
+                         and under.get(e, 0) > 0 and not any(c in self._ancestors(e) for c in chosen))
+        return [*chosen, *cousins]
 
     # -- where a block's links stand (revision 2) ---------------------------------------------------------------------------
 
@@ -442,6 +490,8 @@ class _Parser4(A._Parser3):
                             and len(blocks[following]["text"].split()) >= MIN_SUBHEADING_FOLLOW_WORDS:
                         continue                                      # a recurring sub-heading over real text
                 self._decide(blocks[i], E.SELECTION_EXCLUDED, "outlet_template")
+                if self.revision >= 3:
+                    blocks[i]["selection"]["rule"] = TEMPLATE_RULE_3
         # 6: label headings that end the BODY (a sentence-length heading there leads into an embed and is kept)
         for i in reversed([i for i, b in enumerate(blocks) if b["role"] == E.ROLE_BODY]):
             if blocks[i]["kind"] != "heading" or len(blocks[i]["text"].split()) > MAX_TRAILING_HEADING_WORDS:
@@ -504,6 +554,14 @@ def extract_v4_2(body: bytes, *, body_sha256: str, content_type: str, declared_c
                     content_encoding=content_encoding, templates=templates, version=VERSION_4_2)
 
 
+def extract_v4_3(body: bytes, *, body_sha256: str, content_type: str, declared_charset: str = E.UNKNOWN,
+                 content_encoding: str = E.IDENTITY, templates: frozenset[str] | None = None) -> E.Extraction:
+    """``article_html/0.4.3`` (``extraction/3``, a candidate): 0.4.2 with the repeated components of the container's article chosen
+    with it and the second pinned template table (``body-templates/2``)."""
+    return _extract(body, body_sha256=body_sha256, content_type=content_type, declared_charset=declared_charset,
+                    content_encoding=content_encoding, templates=templates, version=VERSION_4_3)
+
+
 def _extract(body: bytes, *, body_sha256: str, content_type: str, declared_charset: str, content_encoding: str,
              templates: frozenset[str] | None, version: str) -> E.Extraction:
     if not isinstance(body, bytes):
@@ -520,7 +578,8 @@ def _extract(body: bytes, *, body_sha256: str, content_type: str, declared_chars
         reason = error.reason
     if reason is None:
         text, record["decoding"] = E._decode(body, declared_charset)
-        parser = _Parser4(templates=body_templates() if templates is None else templates, revision=REVISIONS[version])
+        table = templates if templates is not None else body_templates(TEMPLATES_PATH_3 if REVISIONS[version] >= 3 else TEMPLATES_PATH)
+        parser = _Parser4(templates=table, revision=REVISIONS[version])
         parser.feed(text)
         parser.close()
         record["blocks"] = parser.blocks()
@@ -535,6 +594,7 @@ def _extract(body: bytes, *, body_sha256: str, content_type: str, declared_chars
 ARTICLE_4 = E.Extractor(A.NAME, VERSION_4, extract_v4, E.LIFECYCLE_CANDIDATE, record_schema=E.EXTRACTION_SCHEMA_3)
 ARTICLE_4_1 = E.Extractor(A.NAME, VERSION_4_1, extract_v4_1, E.LIFECYCLE_CANDIDATE, record_schema=E.EXTRACTION_SCHEMA_3)
 ARTICLE_4_2 = E.Extractor(A.NAME, VERSION_4_2, extract_v4_2, E.LIFECYCLE_CANDIDATE, record_schema=E.EXTRACTION_SCHEMA_3)
+ARTICLE_4_3 = E.Extractor(A.NAME, VERSION_4_3, extract_v4_3, E.LIFECYCLE_CANDIDATE, record_schema=E.EXTRACTION_SCHEMA_3)   # not adopted
 PREFERRED = ARTICLE_4_2    # the candidate the operator is asked to adopt (CPD-0043; 0.4.1 was CPD-0042's, 0.4.0 CPD-0041's); not binding
 
 
@@ -548,6 +608,7 @@ def body_before_selection(record: Any) -> str:
     return "\n\n".join(block["text"] for block in record["blocks"] if original(block) == E.ROLE_BODY)
 
 
-__all__ = ["ARTICLE_4", "ARTICLE_4_1", "ARTICLE_4_2", "PREFERRED", "extract_v4", "extract_v4_1", "extract_v4_2",
-           "body_before_selection", "template_digest", "body_templates", "body_templates_sha256", "MODULE_MARKS", "VERSION_4",
-           "VERSION_4_1", "VERSION_4_2", "REVISIONS", "SELECTION_RULE", "TEMPLATE_RULE", "TEMPLATES_PATH"]
+__all__ = ["ARTICLE_4", "ARTICLE_4_1", "ARTICLE_4_2", "ARTICLE_4_3", "PREFERRED", "extract_v4", "extract_v4_1", "extract_v4_2",
+           "extract_v4_3", "body_before_selection", "template_digest", "body_templates", "body_templates_sha256", "MODULE_MARKS",
+           "VERSION_4", "VERSION_4_1", "VERSION_4_2", "VERSION_4_3", "REVISIONS", "SELECTION_RULE", "TEMPLATE_RULE",
+           "TEMPLATE_RULE_3", "TEMPLATES_PATH", "TEMPLATES_PATH_3"]

@@ -151,7 +151,7 @@ def test_the_lead_behind_the_caption_of_the_opening_photo_comes_back():
 def test_the_versions_stand_side_by_side():
     assert B.PREFERRED is B.ARTICLE_4_2 and B.ARTICLE_4_2.lifecycle == E.LIFECYCLE_CANDIDATE
     assert B.ARTICLE_4_2.schema == E.EXTRACTION_SCHEMA_3 and B.ARTICLE_4_2.stage_version not in E.EXTRACTORS
-    assert B.REVISIONS == {"0.4.0": 0, "0.4.1": 1, "0.4.2": 2}
+    assert B.REVISIONS == {"0.4.0": 0, "0.4.1": 1, "0.4.2": 2, "0.4.3": 3}
     assert "linked_paragraph" in E.SELECTION_INCLUDING
     html = article(cuerpo([*PARAS[:3], LINKED, *PARAS[3:]]))
     assert json.dumps(run(html, B.ARTICLE_4).record["blocks"]) == json.dumps(run(html, B.ARTICLE_4_1).record["blocks"])
