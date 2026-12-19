@@ -63,8 +63,15 @@ CONTROLLER_4 = "intake-controller/4"
 #: intake; no quota per hour and newspaper beyond what the pacing of an origin gives; each cycle's run is published as a
 #: closed unit that processing may read while the intake goes on (:mod:`coprepan.exchange`).
 CONTROLLER_5 = "intake-controller/5"
-CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4, CONTROLLER_5)
-QUARTER_CONTROLLERS = (CONTROLLER_4, CONTROLLER_5)
+#: /6 (2026-12-18, PREPARED, NOT ACTIVATED): /5 with the preservation catch-up moved out of the cycle's hour. In /5 the bounded
+#: catch-up of the backlog ran at the start of a cycle and the cycle's hour was counted from before it: in in7-20261218-24h three
+#: cycles (9 to 11) waited 79 to 98 minutes for their first request and made no item request, because the catch-up had used the
+#: hour up. In /6 the cycle starts at once; the backlog is preserved in the idle tail of the cycle, after its requests and until
+#: the next cycle is due, and a pack is begun only while that time lasts. A plan of /5 runs /5's code path unchanged.
+CONTROLLER_6 = "intake-controller/6"
+CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
+QUARTER_CONTROLLERS = (CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
+ADAPTIVE_CONTROLLERS = (CONTROLLER_5, CONTROLLER_6)         # steered by the stock, units published while the intake goes on
 LIMIT_WINDOW_SECONDS = 24 * 3600     # /5: the window of the limits
 WINDOW_MARGIN_SECONDS = 300          # the live count forgets a request this much later than the check does
 ALLOWANCE_KEYS = ("items_per_cycle", "item_requests_per_hour", "item_requests")
@@ -222,9 +229,9 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
     if plan["controller"] in QUARTER_CONTROLLERS and not (budget.transport_requests_per_outlet and budget.transport_requests_per_origin):
         raise IntakeStopped(f"{plan['controller']} needs its transport ceilings per outlet and per origin")
     window_fields = (budget.limit_window_seconds, budget.requests_per_window, budget.target_body_words_per_country)
-    if plan["controller"] == CONTROLLER_5:
+    if plan["controller"] in ADAPTIVE_CONTROLLERS:
         if budget.limit_window_seconds != LIMIT_WINDOW_SECONDS or not budget.requests_per_window or not budget.target_body_words_per_country:
-            raise IntakeStopped(f"{CONTROLLER_5} needs limit_window_seconds {LIMIT_WINDOW_SECONDS}, requests_per_window and "
+            raise IntakeStopped(f"{plan['controller']} needs limit_window_seconds {LIMIT_WINDOW_SECONDS}, requests_per_window and "
                                 "target_body_words_per_country")
     elif any(window_fields):
         raise IntakeStopped(f"{plan['controller']} has no rolling window and no target")
@@ -308,7 +315,7 @@ def check_authorization(record: Mapping[str, Any], plan: Mapping[str, Any], *, p
         raise IntakeStopped(f"the authorisation does not hold under policy {policy_version}")
     if not record["issued_on"] <= today.isoformat() <= record["valid_until"]:
         raise IntakeStopped(f"the authorisation is valid from {record['issued_on']} to {record['valid_until']}; today is {today.isoformat()}")
-    if plan.get("controller") == CONTROLLER_5 and not set(_WINDOW_CEILINGS) <= set(scope["ceilings"]):
+    if plan.get("controller") in ADAPTIVE_CONTROLLERS and not set(_WINDOW_CEILINGS) <= set(scope["ceilings"]):
         raise IntakeStopped(f"an authorisation for {CONTROLLER_5} states the ceilings of 24 hours: {list(_WINDOW_CEILINGS)}")
     over = [name for name in scope["ceilings"] if plan["budget"].get(name, 0) > scope["ceilings"][name]]
     if over:
@@ -348,11 +355,11 @@ def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[s
                                       "backlog_spacing": adaptive.BACKLOG_SPACING,
                                       "stock_max_age_seconds": int(exchange.STOCK_MAX_AGE.total_seconds())},
                        "exchange": {"unit": exchange.UNIT_SCHEMA, "stock": exchange.STOCK_SCHEMA}}
-                      if plan["controller"] == CONTROLLER_5 else {}),
+                      if plan["controller"] in ADAPTIVE_CONTROLLERS else {}),
                    "selection": ("never a page fetched before; quarter-scope/1; first what was published since the intake started, then the "
                                  "quarter's backlog (paced, by publication month) and a bounded share of date clarification; the country "
                                  "furthest behind its target of qualified BODY words first, within it the outlet with the fewest"
-                                 if plan["controller"] == CONTROLLER_5 else
+                                 if plan["controller"] in ADAPTIVE_CONTROLLERS else
                                  "never a page fetched before; quarter-scope/1 (only the current calendar quarter of the outlet; earlier, future "
                                  "and undated candidates never); tiers new, then date clarification (bounded), then quarter backlog newest first, "
                                  "round the outlets; the cycle's backlog budget reserves the polls and new articles still to come"
@@ -764,7 +771,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                                       errors=["the controller process ended before this cycle did; the intake went on in a new cycle"])
                 state["restarts"] += 1
         _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]])
-        adaptively = plan["controller"] == CONTROLLER_5
+        adaptively = plan["controller"] in ADAPTIVE_CONTROLLERS
         if adaptively:                      # the units directory says to processing, before the first request, how this intake delivers
             from . import intake_adaptive
 
@@ -795,7 +802,9 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                 pending = _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]], sealed_pending=True)
                 waiting = {identifier for identifier, result in pending.items() if result != preservation.STATE_PRESERVED}
             else:
-                waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], cycle_started)
+                # /6: the backlog is not worked off here, in front of the cycle's requests, but in the cycle's idle tail below
+                waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], cycle_started,
+                                    attempt=plan["controller"] != CONTROLLER_6)
             state["preservation"] = _pending_text(waiting)
             hold = pending_refusal(env, sorted(waiting), cycle_started) or io_refusal(env)
             if hold is not None:
@@ -898,6 +907,12 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             _log(state_dir, f"cycle {state['cycle']} done: {fetcher.total} requests in all, {sum(fetcher.items_by_outlet.values())} item requests")
             write_state(state_dir, state)
             next_cycle = min(cycle_started + timedelta(seconds=budget.cycle_seconds), fetcher.last_decision_at)
+            if plan["controller"] == CONTROLLER_6 and env.resource_policy is not None and blocked is None:
+                # The idle tail: the requests of the cycle are made; the time until the next cycle is due preserves the backlog,
+                # oldest first, and a pack is begun only while that time lasts. What is left waits for the next tail.
+                waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], env.clock(), until=next_cycle)
+                state["preservation"] = _pending_text(waiting)
+                write_state(state_dir, state)
             while env.clock() < next_cycle and not (state_dir / STOP_FILE).exists() and blocked is None:
                 env.sleep(min(5.0, max(0.01, (next_cycle - env.clock()).total_seconds())))
         if (state_dir / STOP_FILE).exists() and env.clock() < fetcher.last_decision_at:
@@ -1354,13 +1369,17 @@ def _warm_cache(env: Environment, state: dict[str, Any], now: datetime) -> None:
     state["manifest_cache"] = {"missing": done["missing"], "checked_at": format_instant(now), "read_this_hour": state["cache_warm_hour"]["used"]}
 
 
-def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str], now: datetime) -> set[str]:
+def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str], now: datetime, *, until: datetime | None = None,
+              attempt: bool = True) -> set[str]:
     """Seal what is open, then preserve a **bounded** part of the backlog (CPD-0035), oldest first; returns the packs still pending.
 
     * nothing is attempted while the root's gate holds new transfers (CO.RA.PAN degraded, slow or recovering, a back-off, the
       operator's pause): one local check, no contact, no attempt per pack;
     * at most ``catch_up_packs_per_hour`` packs (counted in the state file, so a restart after a long outage does not burst);
-    * the first pack that stays pending ends the batch: the share went away again, or the manifest cache is still warming.
+    * the first pack that stays pending ends the batch: the share went away again, or the manifest cache is still warming;
+    * ``until`` (/6): a pack is begun only while the clock is before it, so that the catch-up never runs into the next cycle; the
+      last pack may end after it by the time one pack takes (about half a minute in in7-20261218-24h);
+    * ``attempt=False`` (/6, at the start of a cycle): the open packs are sealed and the backlog is counted, nothing is transferred.
     """
     from . import resource_policy as R
 
@@ -1370,7 +1389,7 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
     waiting = {p for p, result in opened.items() if result != preservation.STATE_PRESERVED} | set(backlog)
     held = R.transfer_held(env.preservation_root)
     info: dict[str, Any] = {"backlog": len(backlog), "attempted": 0, "preserved": 0, "held_because": held, "at": format_instant(now)}
-    if backlog and held is None:
+    if backlog and held is None and attempt:
         _warm_cache(env, state, now)
         budget = _hourly(state, "catch_up_hour", now, env.resource_policy.catch_up_packs_per_hour)
         throttle = getattr(env.preservation_root, "gate", None)
@@ -1379,6 +1398,9 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
             budget = min(budget, throttle["packs_per_step"])
             info["throttle"] = throttle["mode"]
         for identifier in sorted(backlog, key=lambda p: (p.rsplit("-", 2)[-2], p.rsplit("-", 2)[-1], p))[:budget]:
+            if until is not None and env.clock() >= until:
+                info["stopped_because"] = "the time until the next cycle is spent"
+                break
             preserved = canary_driver._preserve(env.workspace, [identifier], env.preservation_root, env.spool_root, env.spool_policy, env.clock)
             canary_driver._derive(env.workspace, env.registry, env.preservation_root, preserved, extraction.BASELINE, env.clock)
             info["attempted"] += 1
@@ -1389,7 +1411,8 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
             waiting.discard(identifier)
             info["preserved"] += 1
         info["budget_left_this_hour"] = max(0, budget - info["attempted"])
-    state["catch_up"] = info
+    if attempt:                       # the start of a /6 cycle only counts: the state keeps what the last tail did
+        state["catch_up"] = info
     return waiting
 
 
@@ -1439,7 +1462,7 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
         state = read_state(state_dir)
         waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], env.clock())
         state["preservation"] = _pending_text(waiting)
-        if plan["controller"] == CONTROLLER_5 and state.get("finalized") is None:
+        if plan["controller"] in ADAPTIVE_CONTROLLERS and state.get("finalized") is None:
             from . import intake_adaptive
 
             intake_adaptive.publish_units(env, plan, state, state_dir)
@@ -1478,11 +1501,11 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         expected = {r["fetch_id"] for r in records if states.get(r["fetch_id"]) != "FETCH_FAILED"}
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}
         check("every_answer_is_raw_preserved", claimed == expected, f"{len(claimed)} RAW_PRESERVED of {len(expected)} answers with a body")
-        problems, bodies, verified = [], 0, set()
+        problems, bodies, verified, bodyless = [], 0, set(), []
         # /5: every master of the intake is re-hashed on the root once, by the diagnosis below; the bodies are then read from
         # the workspace's copy, which must hash to the digests the root's manifests record. Earlier controllers read every
         # byte from the root twice (83 minutes for 7,400 bodies in in4-20261208-24h).
-        from_copy = plan["controller"] == CONTROLLER_5
+        from_copy = plan["controller"] in ADAPTIVE_CONTROLLERS
         if verify_bodies:
             root = env.preservation_root()
             for identifier in sorted({canary_identifier for canary_identifier in _packs_of(env.workspace, records)}):
@@ -1496,10 +1519,16 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
                                 problems.append(f"{fetch_id}: body does not hash")
                             verified.add(fetch_id)
                 except (core_pipeline.NotPreserved, preservation.PreservationError, pack.PackError, OSError) as error:
+                    # A pack whose answers all failed holds no body and is never promoted to the root (in7-20261218-24h: two packs of
+                    # 1.2 KB, one FETCH_FAILED each, made the finalizer say FAIL although every body verified). It has nothing
+                    # to read back; the check says so instead of failing for it.
+                    if isinstance(error, core_pipeline.NotPreserved) and _holds_no_body(env.workspace, identifier):
+                        bodyless.append(identifier)
+                        continue
                     problems.append(f"{identifier}: {type(error).__name__}")
             source = ("from the workspace copies that hash to the root's manifests (the masters are re-hashed on the root by the "
                       "recovery diagnosis)" if from_copy else "from the preservation root")
-            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {problems[:5] or 'all verify'}")
+            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {len(bodyless)} packs without a body (only failed answers) are not on the root, as they should be; {problems[:5] or 'all verify'}")
             check("raw_preserved_matches_verified_bytes", claimed <= verified, f"{len(claimed & verified)} of {len(claimed)} RAW_PRESERVED answers have verified preserved bytes")
         # CPD-0033: the masters of this intake's own packs are re-hashed on the root, and the identity tables are checked for
         # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
@@ -1523,7 +1552,7 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
                     within = within and most <= limit
                     detail += f"; the most transport calls of one {scope} {most} of {limit}"
         check("budget_respected", within, detail)
-        if plan["controller"] == CONTROLLER_5:
+        if plan["controller"] in ADAPTIVE_CONTROLLERS:
             from . import intake_adaptive
 
             intake_adaptive.reconcile_units(env, plan, state)
@@ -1582,6 +1611,15 @@ def _windows_respected(budget: IntakeBudget, records: Sequence[Mapping[str, Any]
         within = within and highest <= limit
         detail += f"; {label} {highest} of {limit}"
     return within, detail
+
+
+def _holds_no_body(workspace: core_pipeline.Workspace, identifier: str) -> bool:
+    """True when the sealed pack of the workspace holds answers only without a body (every one failed): nothing to promote."""
+    try:
+        entries = pack.read_index(workspace.packs, identifier)
+    except (pack.PackError, OSError, ValueError, KeyError):
+        return False
+    return bool(entries) and all(entry.body_sha256 is None for entry in entries)
 
 
 def _packs_of(workspace: core_pipeline.Workspace, records: Sequence[Mapping[str, Any]]) -> set[str]:
