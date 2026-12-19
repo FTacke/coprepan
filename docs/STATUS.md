@@ -55,6 +55,22 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **What does not exist:** no release exists, nothing runs in production, and no store exists in the workspace. No decision
   activates anything (CPD-0061 is a local take-over only). It is not on `main`.
 
+**Asynchronous preservation, 2026-12-19 (CPD-0065; offline work only).**
+- **Status:** `IMPLEMENTED` offline, qualified offline by tests and a calibrated model, `NOT_VALIDATED` on the real share, `INACTIVE`.
+  **No request was made to any publisher; the PRESERVATION share was neither read nor written; no worker process was started on the workspace store and no scheduled task exists.**
+- **What exists:** a preservation worker (`src/coprepan/preservation_worker.py`, CLI `scripts/preservation_worker.py`) that preserves packs
+  the controller hands over and writes receipts, never the ledger; `intake-controller/6` applies the receipts (the controller stays the
+  ledger's only writer), derives, and does no share transfer when handing over; the finalizer reads scoped records, replays the ledger
+  once, resolves the manifest cache once and records per-stage seconds. Design, ownership table, failure matrix, comparison and activation
+  prerequisites: [`docs/intake/preservation_async_design_2026-12-19.md`](intake/preservation_async_design_2026-12-19.md).
+- **What was measured:** only small-scale mechanics in tests (a first request waits at least 6 × 30 s in `/5` and at most 45 s with the worker;
+  the controller made 0 promotions with a worker). The 24-hour comparison is a **model** calibrated to `in7-20261218-24h` (its `/5` wait of
+  6,000 s against 5,083 to 5,874 s measured), not a measurement. The 3 h of the finalizer in `in7` are **not explained**; the next intake's receipt will
+  carry `stage_seconds`.
+- **What does not exist:** no plan names `/6`; no `in8`; no production proof; the finalizer's local audit is unchanged (D-F1 open); the
+  structural flag for regional general dailies and the exile-Cuban/weekly profile separation of CPD-0064 are decided but not implemented;
+  the 70 qualification fetches are still `PRESERVATION_PENDING` (weekday, `preserve-deferred`, then Session E's unit builder).
+
 **Source discovery portfolio, 2026-12-17 (merged into `main` the same day from branch `discovery/2026-12-17-source-portfolio`).**
 - **Status:** `IMPLEMENTED` offline (diagnosis and preparation), `NOT_VALIDATED` live, `INACTIVE`. **No request was made to any publisher; no registry, hold, policy or plan was changed.**
 - **What exists:** the passive research inventory of 2026-12-17 (145 known hypotheses, 102 research records, 203 routes) transferred unchanged and hash-pinned; a derived, deduplicated and prioritised candidate inventory with a finding class, state, decision, next step and approvals per entry (`config/source_discovery/portfolio/`); an ordered qualification program with stage ladder, gates and a request cap taken from a precedent; a builder (`scripts/build_discovery_portfolio.py`) that reconciles the research against the repository in four groups (frozen-baseline claims, pinned to the evidence as it was, report DRIFT instead of failing when the repository legitimately changes; each research file against its own summary; invariants; today's observed state) and continues incrementally: a later research file is appended to `inputs.json`, joined by entry key, and a record no review layer assigns yet waits in tranche `U_NEW_RESEARCH_UNASSIGNED`. Regional newspapers are ordinary candidates: regional orientation is a filterable attribute (`REGIONAL`/`NATIONAL`/`NOT_ESTABLISHED` plus a geographic base), not a special profile, stratum or priority factor. Current outputs: version `2026-12-17.2` (`.1` stays as history). Report: `docs/agent-runs/2026-12-17_coprepan-discovery-source-portfolio.md`.

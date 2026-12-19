@@ -1,5 +1,8 @@
 # Preservation catch-up outside the cycle's hour: design (2026-12-18, prepared, not activated)
 
+**Update 2026-12-19:** the stage-2 proposal of §3 is implemented offline (with receipts instead of a second ledger writer) and described in
+[`preservation_async_design_2026-12-19.md`](preservation_async_design_2026-12-19.md) (CPD-0065); stage 1 below stays as that design's fallback route.
+
 Status: stage 1 is implemented offline as `intake-controller/6` (`src/coprepan/intake.py`, `tests/test_intake_tail_catch_up.py`) and is **not
 activated**: no plan names `/6`, the intake `in7-20261218-24h` ran its frozen `/5` configuration to its end. Stage 2 is a proposal only.
 
