@@ -79,6 +79,17 @@ def state_directory(runtime: Path, intake_id: str) -> Path:
 # --- the environment of a controller ---------------------------------------------------------------------------
 
 
+def require_fresh_stock(plan: dict, runtime: Path, now: datetime) -> None:
+    """M2: an intake steered by the stock (``intake-controller/5`` and ``/6``) starts only with a current stock of the quarter."""
+    from coprepan import exchange, intake, quarter
+    if plan["controller"] not in intake.ADAPTIVE_CONTROLLERS:
+        return
+    label = quarter.current_quarter(now, None).label
+    _, stock_status, detail = exchange.read_latest_stock(runtime, label, now=now)
+    if stock_status != exchange.FRESH:
+        raise Stop(f"the scientific stock of {label} is {stock_status}, not {exchange.FRESH}: {detail}")
+
+
 def load_environment(repository: Path, *, need_preservation: bool = False):
     """Everything a controller or a finalizer runs against, as this checkout and this workstation configure it.
 
@@ -362,11 +373,7 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         print(f"Workspace check: {diagnosis['classification']} ({diagnosis.get('check', {}).get('mode', 'full')}).", flush=True)
         if diagnosis["classification"] != recovery.CLEAN:
             raise Stop(f"the workspace is {diagnosis['classification']}, not CLEAN")
-        if plan["controller"] == intake.CONTROLLER_5:        # steered by the stock: it starts only with a current one
-            label = quarter.current_quarter(datetime.now(timezone.utc), None).label
-            _, stock_status, detail = exchange.read_latest_stock(roles["RUNTIME"], label)
-            if stock_status != exchange.FRESH:
-                raise Stop(f"the scientific stock of {label} is {stock_status}, not {exchange.FRESH}: {detail}")
+        require_fresh_stock(plan, roles["RUNTIME"], datetime.now(timezone.utc))
         by = f" under {record['authorization_id']} ({intake.MODE_DELEGATED_INTAKE}, no typed confirmation)"
         operator = f"{record['issued_to']} under {record['authorization_id']} ({intake.MODE_DELEGATED_INTAKE}; issued by {record['issued_by']})"
         print(json.dumps({"intake_id": intake_id, "totals": plan["totals"], "budget": plan["budget"], "policy_version": plan["policy_version"],

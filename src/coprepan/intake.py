@@ -962,7 +962,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                         waiting = _worker_pass(env, state, outlet_ids, until=next_cycle, inline_if_dead=True)
                         last_full = env.clock()
                         state["preservation"] = _pending_text(waiting)
-                        if state["worker_pass"]["applied"]:
+                        if units_may_be_ready(state["worker_pass"]):
                             published = intake_adaptive.publish_units(env, plan, state, state_dir, loaded)      # a unit waits for its own packs, not for the cycle's end
                             if published:
                                 _log(state_dir, f"unit published: {', '.join(published)}")
@@ -1514,9 +1514,11 @@ def _apply_and_derive(env: Environment, state: dict[str, Any], *, until: datetim
 
     out: dict[str, Any] = {"applied": [], "rejected": {}, "already": [], "derive_failed": []}
     backlog = [p for p in state.get("derive_backlog") or []]
+    out["derived_late"] = []
     if backlog and not stop():
         failed = _derive_applied(env, state, {p: {"state": preservation.STATE_PRESERVED} for p in backlog})
         state["derive_backlog"] = sorted(failed)
+        out["derived_late"] = [p for p in backlog if p not in failed]      # M1: a unit may have waited for exactly these packs
     while not stop():
         got = preservation_worker.apply_receipts(env.workspace, now=env.clock(), limit=APPLY_CHUNK, stop=stop)
         out["rejected"].update(got["rejected"])
@@ -1530,6 +1532,12 @@ def _apply_and_derive(env: Environment, state: dict[str, Any], *, until: datetim
             break
     out["seconds"] = round((env.clock() - began).total_seconds(), 1)
     return out
+
+
+def units_may_be_ready(worker_pass: Mapping[str, Any]) -> bool:
+    """M1: a pass can complete a unit when it applied a receipt **or** derived a pack whose derivation had failed before (a unit waits for
+    exactly such a pack); the idle tail publishes then, not only at the next cycle."""
+    return bool(worker_pass.get("applied") or worker_pass.get("derived_late"))
 
 
 def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str], *, until: datetime | None = None,
@@ -1557,7 +1565,7 @@ def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[s
         inline, route = sub.get("catch_up"), "inline"
     summary = {"at": format_instant(env.clock()), "route": route, "worker_alive": alive, "backlog": len(waiting), "handed_over": len(handed["handed_over"]),
                "settled": len(handed["settled"]), "applied": len(applied["applied"]), "already": len(applied["already"]), "rejected": applied["rejected"],
-               "derive_backlog": len(state.get("derive_backlog") or []), "seconds": round((env.clock() - began).total_seconds(), 1), "inline": inline}
+               "derived_late": len(applied["derived_late"]), "derive_backlog": len(state.get("derive_backlog") or []), "seconds": round((env.clock() - began).total_seconds(), 1), "inline": inline}
     state["worker_pass"] = summary
     state["catch_up"] = {"backlog": len(waiting), "attempted": (inline or {}).get("attempted", 0), "preserved": (inline or {}).get("preserved", 0) + len(applied["applied"]),
                          "held_because": None, "at": summary["at"], "route": route, "seconds": summary["seconds"]}
