@@ -284,7 +284,7 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
         if fetcher.total >= budget.total_requests:
             break
         if fetcher.requests_in_window() >= budget.requests_per_window:
-            env.sleep(min(60.0, max(1.0, (items_end - now).total_seconds())))
+            I.pause(env, min(60.0, max(1.0, (items_end - now).total_seconds())))
             continue
         ratios = coverage.ratios()
         levels = {country: adaptive.level_of(ratio) for country, ratio in ratios.items()}
@@ -333,11 +333,11 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             pending = new_pool + backlog_pool + clarify_pool
             if pending:                                            # everybody who has something is waiting out the pacing
                 wait = min(interval[i] - (now - last_asked[i]).total_seconds() for i in pending if i in last_asked)
-                env.sleep(min(max(0.5, wait), 5.0, max(0.5, (items_end - now).total_seconds())))
+                I.pause(env, min(max(0.5, wait), 5.0, max(0.5, (items_end - now).total_seconds())))
                 continue
             if waiting_for_pace or any(at > now for at in refused_until.values()):
                 paced_waits += 1
-                env.sleep(min(max(0.5, pace_wait), 30.0, max(0.5, (items_end - now).total_seconds())))
+                I.pause(env, min(max(0.5, pace_wait), 30.0, max(0.5, (items_end - now).total_seconds())))
                 continue
             break
         chosen_outlet = adaptive.pick(coverage, pool)
@@ -404,7 +404,7 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             if plan["controller"] == I.CONTROLLER_6:
                 # /6: seal and hand over; the share is the worker's. What this costs is the sealing (local): seconds, not a pack's
                 # two promotions and two re-reads on the share (in7-20261218-24h: 27 to 56 minutes a cycle).
-                preserved = preservation_worker.seal_for_worker(env.workspace, sorted(packs_of[identifier]), now=env.clock())
+                preserved = preservation_worker.seal_for_worker(env.workspace, sorted(packs_of[identifier]), now=env.clock(), ledger=I._live_ledger(env))
             else:
                 preserved = canary_driver._preserve(env.workspace, sorted(packs_of[identifier]), env.preservation_root, env.spool_root,
                                                     env.spool_policy, env.clock)
@@ -498,9 +498,20 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
     dates.update(tables)
     rows = loaded["log"].rows() if "log" in loaded else http_acquisition.request_rows(env.workspace)
     wanted = set(candidates)
-    candidate_of = {fetch_id: row["candidate_id"] for row in rows if row.get("candidate_id") and row.get("run_id") in wanted
-                    for fetch_id in row.get("fetch_ids") or ()}
-    states = env.workspace.ledger().states()
+    candidate_cache: dict[str, str] = {}
+    candidate_built = False
+
+    def candidate_of_fetch() -> dict[str, str]:
+        """Which candidate a fetch answered: one pass over the request rows, made when a unit is actually to be written (most calls of
+        the idle tail publish nothing: the rows of a log of 10^6 lines are not walked for them)."""
+        nonlocal candidate_built
+        if not candidate_built:
+            candidate_cache.update({fetch_id: row["candidate_id"] for row in rows if row.get("candidate_id") and row.get("run_id") in wanted
+                                    for fetch_id in row.get("fetch_ids") or ()})
+            candidate_built = True
+        return candidate_cache
+    # /6: the writer's own ledger view (refreshed, not replayed again); the older controllers read a fresh one, as before
+    ledger = I._live_ledger(env) if env.ledger_cache is not None else env.workspace.ledger()
     selections = _selections(state_dir)
     authorization = ((state.get("baseline") or {}).get("authorization") or {}).get("authorization_id") or "none-recorded"
     published = []
@@ -524,7 +535,7 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
         items = [(p, r) for p, r in records if r["fetch_kind"] == acquisition.FETCH_KIND_ITEM]
         delivered = [(p, r) for p, r in items
                      if r["outcome"] == acquisition.OUTCOME_FETCHED and 200 <= r["response"]["status"] < 300]
-        if any(states.get(r["fetch_id"]) != "RAW_PRESERVED" for _, r in delivered):
+        if any(ledger.state(r["fetch_id"]) != "RAW_PRESERVED" for _, r in delivered):
             continue                                       # pending or spooled: published after the drain
         packs = []
         for identifier in sorted({p for p, _ in delivered}):
@@ -534,7 +545,7 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
         configuration = json.loads(run_file.read_text(encoding="utf-8")).get("configuration", {}) if run_file.exists() else {}
         unit_items = []
         for identifier, record in delivered:
-            candidate = candidate_of.get(record["fetch_id"])
+            candidate = candidate_of_fetch().get(record["fetch_id"])
             unit_items.append({
                 "fetch_id": record["fetch_id"], "pack_id": identifier, "outlet_id": record["outlet_id"],
                 "requested_url": record["request"]["requested_url"], "fetch_started_at": record["fetch_started_at"],

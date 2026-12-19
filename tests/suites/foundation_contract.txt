@@ -74,6 +74,7 @@ test_preservation_worker_supervisor.py  # scripts/preservation_worker_supervisor
 test_preservation_worker_operations.py  # the worker in regular operation: a killed process leaves no lock, a heartbeat is no liveness, a kill mid-step neither loses nor doubles the hourly budget, holds at the RUNTIME floor and a slow share, rejected/ is never deleted, a drain leaves inbox and receipts empty
 test_preservation_worker_readiness.py  # preservation_worker.py readiness: PASS/FAIL/INFO per prerequisite of regular operation, local reads only, no lock file made to ask, the share never resolved, the exit code says READY or NOT READY
 test_measure_async_gain.py  # scripts/measure_async_gain.py on synthetic intake records: waits per cycle, the maximum without cycle 1, who promoted, worker seconds, backlog, stage seconds, design section 9 criteria as PASS/FAIL/NOT_MEASURABLE, nothing invented
+test_receipt_throughput.py  # the controller's receipt throughput: Ledger.tracked, LedgerCache (refresh, cut, torn tail, periodic replay), one read per pass, byte-identical result against the per-pack path, budget, crash and idempotency
 
 # The operator's canary workflow, whole procedure against a temporary repository (CPD-0021)
 test_block_heredocs_hook.py  # the hook of AGENTS.md section 5: heredocs and here-strings refused, ordinary commands pass, wired for both shells, grants nothing

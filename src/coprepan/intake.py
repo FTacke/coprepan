@@ -86,6 +86,11 @@ TAIL_POLL_SECONDS = 30.0
 FULL_PASS_SECONDS = 300.0
 #: /6: while the pending bounds hold the requests, what one wait (at most five minutes) may spend preserving inline when no worker is alive
 HELD_STEP_SECONDS = 240.0
+#: /6 (receipt throughput): the controller waits for the origins' pacing most of a cycle (in8: about 800 requests in 65 minutes). A wait of at
+#: least IDLE_WORK_MIN_SECONDS is used to apply and derive the receipts that stand, and is never overrun by more than one pack: work is begun only
+#: while more than IDLE_WORK_MARGIN_SECONDS of the wait are left, so the request that follows is not later than it would have been.
+IDLE_WORK_MIN_SECONDS = 2.0
+IDLE_WORK_MARGIN_SECONDS = 1.0
 CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
 QUARTER_CONTROLLERS = (CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
 ADAPTIVE_CONTROLLERS = (CONTROLLER_5, CONTROLLER_6)         # steered by the stock, units published while the intake goes on
@@ -713,6 +718,11 @@ class Environment:
     # (count, bytes, age, and the RUNTIME free-space floor) and pauses beyond them; the operator's PAUSE_IO file pauses it.
     # Without it (``None``) nothing more is asked while anything is pending -- the behaviour of intake-controller/1.
     resource_policy: Any = None
+    # /6: the writer's one ledger, read in full once and then extended (``core_pipeline.LedgerCache``); made at the first use
+    ledger_cache: Any = None
+    # /6: what the controller does with a wait that is long enough (``pause``): given the instant by which it must be over, applies and derives
+    # what a worker finished. Set by ``run`` for /6 with a resource policy; ``None``: a wait is a wait.
+    idle_work: Callable[[datetime], None] | None = None
     # /6: the root a derivation reads (a read is not a new transfer: the gate answers a back-off or a degraded share, not CO.RA.PAN's
     # quiet window), and the probe that says whether a preservation worker holds its lock. ``None``: the preservation root, and the
     # worker's own lock probe.
@@ -801,6 +811,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
         handing_over = plan["controller"] == CONTROLLER_6            # /6: the share I/O of preservation is the worker's; this process seals, hands over, applies
         if handing_over:
             _seal_open(env, outlet_ids)
+            if env.resource_policy is not None:
+                env.idle_work = _make_idle_work(env, state)       # the pacing waits of the cycle apply and derive the receipts that stand
         else:
             _finish_open_packs(env, outlet_ids)
         adaptively = plan["controller"] in ADAPTIVE_CONTROLLERS
@@ -814,11 +826,13 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                                 used=used_from_evidence(env.workspace, state["run_ids"], env.clock(), budget.limit_window_seconds),
                                 permitted=env.still_permitted,
                                 identity=env.identity, gate=policy_module.PolicyGate(env.policy, env.registry, env.identity),
-                                limits=canary_driver.CANARY_LIMITS, clock=env.clock, sleep=env.sleep, access_holds=holds,
+                                limits=canary_driver.CANARY_LIMITS, clock=env.clock, sleep=lambda seconds: pause(env, seconds), access_holds=holds,
                                 allowances={o["outlet_id"]: o["allowance"] for o in plan["outlets"] if "allowance" in o},
                                 **dict(env.fetcher_options or {}))
         # Read, and authenticated, once: this process is the workspace's only writer for as long as it runs.
         tables = http_acquisition.discovery_tables(env.workspace)
+        if handing_over:
+            _live_ledger(env)                           # /6: one ledger view for the whole process (acquisition, sealing, applying, publishing)
         interleaved = plan["controller"] != CONTROLLER_2
         loaded = _held_evidence(env, tables) if interleaved else None
         if adaptively and state["run_ids"]:                  # what a process that ended left to be published
@@ -938,6 +952,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                 if diagnosis["classification"] == recovery.NEEDS_REPAIR:
                     recovery.repair(env.workspace.root)
                     diagnosis, check["state"] = incremental_check.checkpoint(env.workspace.root, None, now=env.clock())
+                    if env.ledger_cache is not None:
+                        env.ledger_cache.forget()                # a repair may have cut the ledger: replay it again
                     loaded = _held_evidence(env, None)          # a repair moved bytes aside: read the evidence again
                 state["last_check"] = (diagnosis.get("check") or {}).get("mode")
             else:
@@ -986,7 +1002,7 @@ def _held_evidence(env: "Environment", tables: Any) -> dict[str, Any]:
     """/3: the evidence the only writer holds across its calls, each read in full once and then extended by what is appended."""
     return {"tables": tables if tables is not None else http_acquisition.discovery_tables(env.workspace),
             "log": http_acquisition.RequestLog(env.workspace), "qualifications": http_acquisition.qualification_table(env.workspace),
-            "ledger": env.workspace.ledger()}
+            "ledger": _live_ledger(env) if env.ledger_cache is not None else env.workspace.ledger()}
 
 
 class _Queue:
@@ -1485,20 +1501,67 @@ def _seal_open(env: Environment, outlet_ids: Sequence[str]) -> dict[str, Any]:
     wanted = set(outlet_ids)
     identifiers = sorted(path.name[: -len(".warc.gz.open")] for path in env.workspace.packs.glob("*.warc.gz.open") if path.stat().st_size)
     identifiers = [i for i in identifiers if pack.pack_outlet(i) in wanted]
-    return preservation_worker.seal_for_worker(env.workspace, identifiers, now=env.clock()) if identifiers else {}
+    return preservation_worker.seal_for_worker(env.workspace, identifiers, now=env.clock(), ledger=_live_ledger(env)) if identifiers else {}
 
 
-def _derive_applied(env: Environment, state: dict[str, Any], preserved: Mapping[str, Any]) -> list[str]:
+def pause(env: Environment, seconds: float) -> None:
+    """Wait ``seconds``. In /6 a wait of at least ``IDLE_WORK_MIN_SECONDS`` first does the controller's local preservation work (apply the
+    receipts that stand, derive them) until ``IDLE_WORK_MARGIN_SECONDS`` before it ends, then waits out the rest: the next request is not
+    later than without the work (one pack at most is begun inside the margin), and the receipts are applied while the controller would
+    only have slept. In every other controller ``idle_work`` is ``None`` and this is ``env.sleep``."""
+    if env.idle_work is not None and seconds >= IDLE_WORK_MIN_SECONDS:
+        end = env.clock() + timedelta(seconds=seconds)
+        env.idle_work(end - timedelta(seconds=IDLE_WORK_MARGIN_SECONDS))
+        seconds = (end - env.clock()).total_seconds()
+    if seconds > 0:
+        env.sleep(seconds)
+
+
+def _make_idle_work(env: Environment, state: dict[str, Any]) -> Callable[[datetime], None]:
+    """/6: the work ``pause`` does. It never ends an acquisition for a derivation's sake: an I/O trouble of a pack is on record (``derive_errors``,
+    the pack in ``derive_backlog``) and tried again; what is wrong with the ledger itself is not swallowed (it raises, as at the start of a cycle)."""
+    def work(until: datetime) -> None:
+        began = env.clock()
+        if until <= began:
+            return
+        got = _apply_and_derive(env, state, until=until)
+        idle = state.setdefault("idle_work", {"calls": 0, "applied": 0, "derived_late": 0, "seconds": 0.0})
+        if got["applied"] or got["derived_late"] or got["rejected"] or got["already"]:
+            idle["calls"] += 1
+            idle["applied"] += len(got["applied"])
+            idle["derived_late"] += len(got["derived_late"])
+            idle["seconds"] = round(idle["seconds"] + (env.clock() - began).total_seconds(), 1)
+    return work
+
+
+def _live_ledger(env: Environment) -> Any:
+    """/6: the writer's one ledger, read in full once per process and extended by what is appended since (``core_pipeline.LedgerCache``)."""
+    if env.ledger_cache is None:
+        env.ledger_cache = core_pipeline.LedgerCache(env.workspace)
+    return env.ledger_cache.get()
+
+
+def _derive_applied(env: Environment, state: dict[str, Any], preserved: Mapping[str, Any], *, session: canary_driver.DerivationSession | None = None,
+                    stop: Callable[[], bool] | None = None) -> list[str]:
     """Derive what a receipt made ``RAW_PRESERVED`` (identity, extraction, labels: the unchanged stage E, from the verified local
     copy). A derivation the share's gate or an I/O failure refuses is not lost: the pack goes on the state's ``derive_backlog`` and is
-    tried again at the next pass; the finalization waits for the backlog to be empty. Returns the packs not derived."""
+    tried again at the next pass; the finalization waits for the backlog to be empty. Returns the packs not derived.
+
+    ``session``: what one pass reads once for all its packs (the ledger, the identity and label tables, the target's manifest cache).
+    ``stop``: the pass's time budget, asked before each pack; a pack not reached is not lost either: it is returned with the others."""
     failed: list[str] = []
     for identifier, result in preserved.items():
+        if stop is not None and stop():
+            failed.append(identifier)                             # not reached: the next pass derives it (the state's ``derive_backlog``)
+            continue
         try:
-            canary_driver._derive(env.workspace, env.registry, env.read_root or env.preservation_root, {identifier: result}, extraction.BASELINE, env.clock)
+            canary_driver._derive(env.workspace, env.registry, env.read_root or env.preservation_root, {identifier: result}, extraction.BASELINE, env.clock,
+                                  session=session)
         except (preservation.PreservationError, core_pipeline.NotPreserved, pack.PackError, StorageRefusal, OSError, ValueError, KeyError) as error:
             # a storage refusal (the share's gate) is the same as an I/O failure: tried again at the next pass, never a reason to end the controller
             failed.append(identifier)
+            if session is not None:
+                session.reset_after_failure()                     # what the failed call left in the held tables is not trusted: read again
             state.setdefault("derive_errors", []).append({"at": format_instant(env.clock()), "pack_id": identifier, "error": f"{type(error).__name__}: {str(error)[:200]}"})
             del state["derive_errors"][:-20]
     return failed
@@ -1515,16 +1578,23 @@ def _apply_and_derive(env: Environment, state: dict[str, Any], *, until: datetim
     out: dict[str, Any] = {"applied": [], "rejected": {}, "already": [], "derive_failed": []}
     backlog = [p for p in state.get("derive_backlog") or []]
     out["derived_late"] = []
+    if stop() or not (backlog or preservation_worker._names(preservation_worker.worker_directory(env.workspace) / preservation_worker.RECEIPTS)):
+        out["seconds"] = round((env.clock() - began).total_seconds(), 1)          # nothing waits: nothing is read (no replay, no table)
+        return out
+    # One pass reads the ledger, the identity and label tables and the target's manifest cache once, and every pack of it uses them
+    # (CPD-0065 throughput: per pack they were read again each time, 5 to 9 s a pack on 412,000 ledger records).
+    ledger = _live_ledger(env)
+    session = canary_driver.DerivationSession(env.workspace, ledger=ledger)
     if backlog and not stop():
-        failed = _derive_applied(env, state, {p: {"state": preservation.STATE_PRESERVED} for p in backlog})
+        failed = _derive_applied(env, state, {p: {"state": preservation.STATE_PRESERVED} for p in backlog}, session=session, stop=stop)
         state["derive_backlog"] = sorted(failed)
         out["derived_late"] = [p for p in backlog if p not in failed]      # M1: a unit may have waited for exactly these packs
     while not stop():
-        got = preservation_worker.apply_receipts(env.workspace, now=env.clock(), limit=APPLY_CHUNK, stop=stop)
+        got = preservation_worker.apply_receipts(env.workspace, now=env.clock(), limit=APPLY_CHUNK, stop=stop, ledger=ledger)
         out["rejected"].update(got["rejected"])
         out["already"] += got["already"]
         if got["preserved"]:
-            failed = _derive_applied(env, state, got["preserved"])
+            failed = _derive_applied(env, state, got["preserved"], session=session, stop=stop)
             out["applied"] += [p for p in got["preserved"] if p not in failed]
             out["derive_failed"] += failed
             state["derive_backlog"] = sorted(set(state.get("derive_backlog") or []) | set(failed))
@@ -1551,10 +1621,10 @@ def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[s
     began = env.clock()
     wanted = set(outlet_ids)
     _seal_open(env, outlet_ids)
-    every = canary_driver.pending_pack_ids(env.workspace)
+    every = canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env))
     handed = preservation_worker.reconcile(env.workspace, every, now=env.clock(), outlets=wanted)
     applied = _apply_and_derive(env, state, until=until, max_seconds=max_seconds)
-    waiting = {p for p in canary_driver.pending_pack_ids(env.workspace) if pack.pack_outlet(p) in wanted} if applied["applied"] or applied["rejected"] or applied["already"] else \
+    waiting = {p for p in canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env)) if pack.pack_outlet(p) in wanted} if applied["applied"] or applied["rejected"] or applied["already"] else \
         {p for p in every if pack.pack_outlet(p) in wanted} - set(applied["applied"])
     alive = _worker_is_alive(env)
     route, inline = "worker" if alive else "no_worker", None

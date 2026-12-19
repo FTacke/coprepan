@@ -148,9 +148,14 @@ class Ledger:
     edited, reordered or truncated in the middle is refused rather than believed.
     """
 
-    def __init__(self, path: Path, state_machine: StateMachine) -> None:
+    def __init__(self, path: Path, state_machine: StateMachine, *, track_state: str | None = None) -> None:
         self.path = Path(path)
         self.machine = state_machine
+        # ``track_state``: the subjects currently in this state, with the ``pack_id`` their transition into it named (``None``: it named
+        # none), kept up to date by every record read or written, so that "which packs are pending" is a lookup, not a second pass over
+        # the whole file (CPD-0065 throughput). Nothing about it is stored: it is what the replay yields.
+        self._track_state = track_state
+        self._tracked: dict[str, str | None] = {}
         self._states: dict[str, str] = {}
         self._next_seq = 0
         self._size = 0
@@ -205,6 +210,16 @@ class Ledger:
             raise LedgerError(f"{self.path.name}: seq {record.seq} records an illegal transition: {error}") from error
         self._states[record.subject] = record.new_state
         self._next_seq += 1
+        if self._track_state is not None:
+            if record.new_state == self._track_state:
+                named = record.details.get("pack_id") if isinstance(record.details, Mapping) else None
+                self._tracked[record.subject] = named if isinstance(named, str) else None
+            elif current == self._track_state:
+                self._tracked.pop(record.subject, None)
+
+    def tracked(self) -> dict[str, str | None]:
+        """``{subject: pack_id or None}`` for the subjects now in ``track_state`` (empty when none is tracked)."""
+        return dict(self._tracked)
 
     def refresh(self) -> int:
         """Read what was appended since this object last read or wrote (another ledger object of the same process: the
