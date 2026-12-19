@@ -62,6 +62,29 @@ def test_deriving_again_gives_the_same_plan_and_the_record_names_its_digest():
     assert again["outlets"] == plan["outlets"] and again["budget"] == plan["budget"] and again["totals"] == plan["totals"]
 
 
+def test_a_plan_can_name_the_worker_controller_and_is_then_a_plan_of_its_own():
+    """CPD-0065: ``--controller intake-controller/6`` changes only the controller (and so the plan's digest, which an authorisation names)."""
+    module = _script()
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    base_bytes = BASE.read_bytes()
+    registry_bytes = (CHECKOUT / "config" / "outlet_registry.json").read_bytes()
+    registry_document = R.load_registry(CHECKOUT / "config" / "outlet_registry.json")
+
+    def derived(controller):
+        return module.derive(
+            json.loads(base_bytes.decode("utf-8")), base_path="config/intake/plans/in5-20261214-72h.json", intake_id="in8-test", controller=controller,
+            evaluations=[json.loads(path.read_text(encoding="utf-8")) for path in EVALUATIONS], add=list(plan["derived_from"]["outlets_added"]),
+            drop=plan["derived_from"]["outlets_dropped"], overrides={name: plan["budget"].get(name) for name in module.BUDGET_ARGUMENTS},
+            registry_document=registry_document, policy=P.load_policy(), rules=candidate_filter.load_rules(),
+            registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes))
+
+    kept, worker = derived(None), derived(intake.CONTROLLER_6)
+    assert kept["controller"] == intake.CONTROLLER_5 and worker["controller"] == intake.CONTROLLER_6
+    assert {k: v for k, v in worker.items() if k != "controller"} == {k: v for k, v in kept.items() if k != "controller"}
+    intake.validate_plan(worker, registry_document, P.load_policy(), {})
+    assert sha256_bytes(record_json(worker)) != sha256_bytes(record_json(kept))
+
+
 def test_a_channel_that_was_not_shown_parsed_is_not_polled():
     plan = json.loads(PLAN.read_text(encoding="utf-8"))
     channels = {c["channel_id"] for o in plan["outlets"] for c in o["channels"]}

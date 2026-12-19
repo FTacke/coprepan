@@ -473,8 +473,11 @@ class PreservedPack:
         return pack.read_body(self.path, self.entries[fetch_id])
 
 
+_RESOLVE = object()
+
+
 def open_preserved_pack(preservation_root: Path, identifier: str, *, workspace: Workspace | None = None,
-                        trust_local_copy: bool = False) -> PreservedPack:
+                        trust_local_copy: bool = False, cache: Any = _RESOLVE) -> PreservedPack:
     """Open a preserved pack: master and index must verify against their manifests, and the index
     must be the one the pack manifest names.
 
@@ -485,8 +488,13 @@ def open_preserved_pack(preservation_root: Path, identifier: str, *, workspace: 
     ``preserve_pack`` returned ``RAW_PRESERVED``) -- the workspace's sealed pack and index are read instead, and only when
     they hash to the manifests' digests: they are the bytes that verification found on the root seconds before. A
     missing manifest on the root is ``NotPreserved`` in every case.
+
+    ``cache``: the manifest cache of this target, when the caller opens many packs of one locked run and has resolved it once (a
+    target's identity marker is read from the root each time the cache is resolved: one small read on the share per pack
+    otherwise). ``None`` reads every manifest from the root. Left out: resolved here, as always.
     """
-    cache = content_index(workspace, preservation_root) if workspace is not None else None
+    if cache is _RESOLVE:
+        cache = content_index(workspace, preservation_root) if workspace is not None else None
     if cache is not None:
         held, index = cache.get(preservation_root, AREA_PACKS, identifier), cache.get(preservation_root, AREA_INDEXES, identifier)
     else:

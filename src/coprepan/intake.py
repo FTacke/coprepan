@@ -35,11 +35,12 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
-               http_acquisition, incremental_check, naming, outage_spool, pack, policy as policy_module, preservation, quarter,
-               quarter_intake, recovery, schedule)
+               http_acquisition, incremental_check, naming, outage_spool, pack, policy as policy_module, preservation,
+               preservation_worker, quarter, quarter_intake, recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
+from .storage_roots import StorageRefusal
 
 #: /2 (CPD-0033): pending within the resource policy's bounds no longer stops the requests; PAUSE_IO and the RUNTIME floor
 #: pause them; the finalizer re-hashes only its own packs' masters on the root. A plan of /1 is history and is not run by /2.
@@ -68,7 +69,23 @@ CONTROLLER_5 = "intake-controller/5"
 #: cycles (9 to 11) waited 79 to 98 minutes for their first request and made no item request, because the catch-up had used the
 #: hour up. In /6 the cycle starts at once; the backlog is preserved in the idle tail of the cycle, after its requests and until
 #: the next cycle is due, and a pack is begun only while that time lasts. A plan of /5 runs /5's code path unchanged.
+#: /6 (2026-12-19, qualified offline, NOT ACTIVATED -- no plan names it, no worker is scheduled): the share I/O of preservation is
+#: not the controller's at all. The controller seals a pack and hands it over (:mod:`coprepan.preservation_worker`: a local inbox
+#: entry), the worker -- its own process, one at a time -- promotes and re-reads it on the share and writes a receipt, and the
+#: controller, the ledger's only writer, applies receipts (``RAW_PRESERVED``, no contact with the share) in short, time-bounded
+#: passes at the start of a cycle, after the outlets' packs and in the idle tail. Only when **no worker is alive** the idle tail, a
+#: hold by the pending bounds and the drain preserve inline, bounded as the first /6 did, so that a missing worker costs time and
+#: never a request and never a stall. See ``docs/intake/preservation_async_design_2026-12-19.md``.
 CONTROLLER_6 = "intake-controller/6"
+#: /6: the most a cycle spends before its first request on local preservation work (sealing, applying receipts and deriving them)
+PRE_CYCLE_SECONDS = 45.0
+#: /6: how many receipts are applied (and derived) in one chunk, and how often the idle tail looks for receipts when it has nothing else to do
+APPLY_CHUNK = 10
+TAIL_POLL_SECONDS = 30.0
+#: /6: how often the idle tail does the whole pass (reads the ledger for pending packs) when no receipt is waiting
+FULL_PASS_SECONDS = 300.0
+#: /6: while the pending bounds hold the requests, what one wait (at most five minutes) may spend preserving inline when no worker is alive
+HELD_STEP_SECONDS = 240.0
 CONTROLLERS = (CONTROLLER_2, CONTROLLER_VERSION, CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
 QUARTER_CONTROLLERS = (CONTROLLER_4, CONTROLLER_5, CONTROLLER_6)
 ADAPTIVE_CONTROLLERS = (CONTROLLER_5, CONTROLLER_6)         # steered by the stock, units published while the intake goes on
@@ -531,12 +548,17 @@ class IntakeFetcher(F.HttpFetcher):
 
 
 def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str], now: datetime,
-                       window_seconds: int = 0) -> dict[str, Any]:
+                       window_seconds: int = 0, *, records: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any]:
     """The budgets an intake has spent, counted from its fetch records: a restart does not get a second budget.
 
     With ``window_seconds`` (/5) also ``events``: every transport call of the workspace in the last window -- of this intake
     or any other -- as ``(at, outlet, origin, is_item, calls)``; the limits of a window count them all.
+
+    ``records``: the fetch records the caller has already read (the finalizer, which counts the intake's own runs only: no window,
+    so no other intake's record can matter); otherwise every pack of the workspace is read, as always.
     """
+    if records is not None and window_seconds:
+        raise ValueError("a window counts every intake's records: it cannot be answered from a subset")
     wanted, total = set(run_ids), 0
     by_outlet: Counter[str] = Counter()
     by_origin: Counter[str] = Counter()
@@ -545,7 +567,7 @@ def used_from_evidence(workspace: core_pipeline.Workspace, run_ids: Sequence[str
     times: dict[str, list[datetime]] = {}
     events: list[tuple[datetime, str, str, bool, int]] = []
     since = now - timedelta(seconds=window_seconds + WINDOW_MARGIN_SECONDS)
-    for record in canary_driver.fetch_records(workspace) if wanted or window_seconds else ():
+    for record in (records if records is not None else canary_driver.fetch_records(workspace)) if wanted or window_seconds else ():
         ours = record["run_id"] in wanted
         if not ours and not window_seconds:
             continue
@@ -691,6 +713,11 @@ class Environment:
     # (count, bytes, age, and the RUNTIME free-space floor) and pauses beyond them; the operator's PAUSE_IO file pauses it.
     # Without it (``None``) nothing more is asked while anything is pending -- the behaviour of intake-controller/1.
     resource_policy: Any = None
+    # /6: the root a derivation reads (a read is not a new transfer: the gate answers a back-off or a degraded share, not CO.RA.PAN's
+    # quiet window), and the probe that says whether a preservation worker holds its lock. ``None``: the preservation root, and the
+    # worker's own lock probe.
+    read_root: Callable[[], Path] | None = None
+    worker_alive: Callable[[], bool] | None = None
 
 
 def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -> str | None:
@@ -770,7 +797,12 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                 acquisition.close_run(env.workspace.root, _RunRef(run_id), finished_at=env.clock(), status="FAILED", counts={}, pack_ids=[],
                                       errors=["the controller process ended before this cycle did; the intake went on in a new cycle"])
                 state["restarts"] += 1
-        _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]])
+        outlet_ids = [o["outlet_id"] for o in plan["outlets"]]
+        handing_over = plan["controller"] == CONTROLLER_6            # /6: the share I/O of preservation is the worker's; this process seals, hands over, applies
+        if handing_over:
+            _seal_open(env, outlet_ids)
+        else:
+            _finish_open_packs(env, outlet_ids)
         adaptively = plan["controller"] in ADAPTIVE_CONTROLLERS
         if adaptively:                      # the units directory says to processing, before the first request, how this intake delivers
             from . import intake_adaptive
@@ -801,12 +833,23 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             if env.resource_policy is None:                         # intake-controller/1 behaviour: every pending pack, every time
                 pending = _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]], sealed_pending=True)
                 waiting = {identifier for identifier, result in pending.items() if result != preservation.STATE_PRESERVED}
+            elif handing_over:
+                # /6: nothing is transferred here. Seal, hand over, apply the receipts that stand -- bounded, so that the first request
+                # of the cycle waits for at most PRE_CYCLE_SECONDS (measured into the state: ``pre_cycle_seconds``)
+                waiting = _worker_pass(env, state, outlet_ids, max_seconds=PRE_CYCLE_SECONDS)
+                state.setdefault("pre_cycle_seconds", {})[str(state["cycle"] + 1)] = round((env.clock() - cycle_started).total_seconds(), 1)
             else:
-                # /6: the backlog is not worked off here, in front of the cycle's requests, but in the cycle's idle tail below
-                waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], cycle_started,
-                                    attempt=plan["controller"] != CONTROLLER_6)
+                waiting = _catch_up(env, state, outlet_ids, cycle_started)
             state["preservation"] = _pending_text(waiting)
             hold = pending_refusal(env, sorted(waiting), cycle_started) or io_refusal(env)
+            if hold is not None:
+                if handing_over:
+                    # Held by the pending bounds (or the operator's pause, the disk's floor): the worker works the backlog off, this process
+                    # applies what it finished; with no worker alive the backlog is preserved inline in the time of this wait, so that
+                    # a bound never stalls the intake for good (the first /6 could).
+                    waiting = _worker_pass(env, state, outlet_ids, until=env.clock() + timedelta(seconds=HELD_STEP_SECONDS), inline_if_dead=True)
+                    state["preservation"] = _pending_text(waiting)
+                    hold = pending_refusal(env, sorted(waiting), env.clock()) or io_refusal(env)
             if hold is not None:
                 # What was received is not safe enough to receive more (the target is away beyond the local bounds), or the
                 # operator paused shared I/O, or the local disk is low: nothing more is asked for until that changes.
@@ -907,13 +950,25 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             _log(state_dir, f"cycle {state['cycle']} done: {fetcher.total} requests in all, {sum(fetcher.items_by_outlet.values())} item requests")
             write_state(state_dir, state)
             next_cycle = min(cycle_started + timedelta(seconds=budget.cycle_seconds), fetcher.last_decision_at)
-            if plan["controller"] == CONTROLLER_6 and env.resource_policy is not None and blocked is None:
-                # The idle tail: the requests of the cycle are made; the time until the next cycle is due preserves the backlog,
-                # oldest first, and a pack is begun only while that time lasts. What is left waits for the next tail.
-                waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], env.clock(), until=next_cycle)
-                state["preservation"] = _pending_text(waiting)
-                write_state(state_dir, state)
+            last_full = None
             while env.clock() < next_cycle and not (state_dir / STOP_FILE).exists() and blocked is None:
+                if handing_over and env.resource_policy is not None:
+                    # The idle tail (/6): what the worker finished is applied and derived, and the units that waited for it are published;
+                    # only without a worker the backlog is preserved here, as long as the time until the next cycle lasts. Cheap polls
+                    # (a directory listing) in between; the whole pass (it reads the ledger) when a receipt waits or every FULL_PASS_SECONDS.
+                    now = env.clock()
+                    receipts = bool(preservation_worker._names(preservation_worker.worker_directory(env.workspace) / preservation_worker.RECEIPTS))
+                    if last_full is None or receipts or (now - last_full).total_seconds() >= FULL_PASS_SECONDS:
+                        waiting = _worker_pass(env, state, outlet_ids, until=next_cycle, inline_if_dead=True)
+                        last_full = env.clock()
+                        state["preservation"] = _pending_text(waiting)
+                        if state["worker_pass"]["applied"]:
+                            published = intake_adaptive.publish_units(env, plan, state, state_dir, loaded)      # a unit waits for its own packs, not for the cycle's end
+                            if published:
+                                _log(state_dir, f"unit published: {', '.join(published)}")
+                        write_state(state_dir, state)
+                    env.sleep(min(TAIL_POLL_SECONDS, max(0.01, (next_cycle - env.clock()).total_seconds())))
+                    continue
                 env.sleep(min(5.0, max(0.01, (next_cycle - env.clock()).total_seconds())))
         if (state_dir / STOP_FILE).exists() and env.clock() < fetcher.last_decision_at:
             return _stop(state_dir, state, STOPPED, "a stop was requested")
@@ -1384,6 +1439,7 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
     from . import resource_policy as R
 
     wanted = set(outlet_ids)
+    began = env.clock()
     opened = _finish_open_packs(env, outlet_ids)                           # the open packs: sealed, and preserved or spooled
     backlog = [p for p in canary_driver.pending_pack_ids(env.workspace) if pack.pack_outlet(p) in wanted]
     waiting = {p for p, result in opened.items() if result != preservation.STATE_PRESERVED} | set(backlog)
@@ -1411,8 +1467,100 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
             waiting.discard(identifier)
             info["preserved"] += 1
         info["budget_left_this_hour"] = max(0, budget - info["attempted"])
+    info["seconds"] = round((env.clock() - began).total_seconds(), 1)        # what this step took, warm-up included: nothing is hidden in a cycle
     if attempt:                       # the start of a /6 cycle only counts: the state keeps what the last tail did
         state["catch_up"] = info
+    return waiting
+
+
+# --- /6: hand over to the worker, apply its receipts ---------------------------------------------------------------------
+
+
+def _worker_is_alive(env: Environment) -> bool:
+    return env.worker_alive() if env.worker_alive is not None else preservation_worker.worker_alive(env.workspace)
+
+
+def _seal_open(env: Environment, outlet_ids: Sequence[str]) -> dict[str, Any]:
+    """/6: seal the open packs of these outlets and hand them over. Local; nothing is transferred, whatever the gate says."""
+    wanted = set(outlet_ids)
+    identifiers = sorted(path.name[: -len(".warc.gz.open")] for path in env.workspace.packs.glob("*.warc.gz.open") if path.stat().st_size)
+    identifiers = [i for i in identifiers if pack.pack_outlet(i) in wanted]
+    return preservation_worker.seal_for_worker(env.workspace, identifiers, now=env.clock()) if identifiers else {}
+
+
+def _derive_applied(env: Environment, state: dict[str, Any], preserved: Mapping[str, Any]) -> list[str]:
+    """Derive what a receipt made ``RAW_PRESERVED`` (identity, extraction, labels: the unchanged stage E, from the verified local
+    copy). A derivation the share's gate or an I/O failure refuses is not lost: the pack goes on the state's ``derive_backlog`` and is
+    tried again at the next pass; the finalization waits for the backlog to be empty. Returns the packs not derived."""
+    failed: list[str] = []
+    for identifier, result in preserved.items():
+        try:
+            canary_driver._derive(env.workspace, env.registry, env.read_root or env.preservation_root, {identifier: result}, extraction.BASELINE, env.clock)
+        except (preservation.PreservationError, core_pipeline.NotPreserved, pack.PackError, StorageRefusal, OSError, ValueError, KeyError) as error:
+            # a storage refusal (the share's gate) is the same as an I/O failure: tried again at the next pass, never a reason to end the controller
+            failed.append(identifier)
+            state.setdefault("derive_errors", []).append({"at": format_instant(env.clock()), "pack_id": identifier, "error": f"{type(error).__name__}: {str(error)[:200]}"})
+            del state["derive_errors"][:-20]
+    return failed
+
+
+def _apply_and_derive(env: Environment, state: dict[str, Any], *, until: datetime | None = None, max_seconds: float | None = None) -> dict[str, Any]:
+    """/6: apply the worker's receipts (ledger, no contact with the share) and derive them, oldest first, in chunks, until nothing is
+    waiting, ``until`` has come, or ``max_seconds`` are spent. First the derivations an earlier pass could not do."""
+    began = env.clock()
+
+    def stop() -> bool:
+        return (until is not None and env.clock() >= until) or (max_seconds is not None and (env.clock() - began).total_seconds() >= max_seconds)
+
+    out: dict[str, Any] = {"applied": [], "rejected": {}, "already": [], "derive_failed": []}
+    backlog = [p for p in state.get("derive_backlog") or []]
+    if backlog and not stop():
+        failed = _derive_applied(env, state, {p: {"state": preservation.STATE_PRESERVED} for p in backlog})
+        state["derive_backlog"] = sorted(failed)
+    while not stop():
+        got = preservation_worker.apply_receipts(env.workspace, now=env.clock(), limit=APPLY_CHUNK, stop=stop)
+        out["rejected"].update(got["rejected"])
+        out["already"] += got["already"]
+        if got["preserved"]:
+            failed = _derive_applied(env, state, got["preserved"])
+            out["applied"] += [p for p in got["preserved"] if p not in failed]
+            out["derive_failed"] += failed
+            state["derive_backlog"] = sorted(set(state.get("derive_backlog") or []) | set(failed))
+        if not got["preserved"] and not got["rejected"] and not got["already"]:
+            break
+    out["seconds"] = round((env.clock() - began).total_seconds(), 1)
+    return out
+
+
+def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str], *, until: datetime | None = None,
+                 max_seconds: float | None = None, inline_if_dead: bool = False) -> set[str]:
+    """/6: one pass of the controller's part of preservation; returns the packs still pending (of these outlets).
+
+    Seal the open packs and hand them over; read which packs are pending and make the inbox say so; apply the receipts that stand
+    (bounded by ``until``/``max_seconds``). Nothing here contacts the share. **Only when no worker is alive** and ``inline_if_dead``
+    (the idle tail, a hold by the pending bounds, the drain) the backlog is preserved inline as in /5, bounded by ``until`` and the
+    hourly budget: a missing worker costs time, never a request, and never a stall."""
+    began = env.clock()
+    wanted = set(outlet_ids)
+    _seal_open(env, outlet_ids)
+    every = canary_driver.pending_pack_ids(env.workspace)
+    handed = preservation_worker.reconcile(env.workspace, every, now=env.clock(), outlets=wanted)
+    applied = _apply_and_derive(env, state, until=until, max_seconds=max_seconds)
+    waiting = {p for p in canary_driver.pending_pack_ids(env.workspace) if pack.pack_outlet(p) in wanted} if applied["applied"] or applied["rejected"] or applied["already"] else \
+        {p for p in every if pack.pack_outlet(p) in wanted} - set(applied["applied"])
+    alive = _worker_is_alive(env)
+    route, inline = "worker" if alive else "no_worker", None
+    if waiting and not alive and inline_if_dead and env.resource_policy is not None:
+        # nobody is preserving: the backlog is, in the time that is left, by the first /6's rule (oldest first, hourly budget, one pack at most past ``until``)
+        sub: dict[str, Any] = {}
+        waiting = _catch_up(env, sub, outlet_ids, env.clock(), until=until)
+        inline, route = sub.get("catch_up"), "inline"
+    summary = {"at": format_instant(env.clock()), "route": route, "worker_alive": alive, "backlog": len(waiting), "handed_over": len(handed["handed_over"]),
+               "settled": len(handed["settled"]), "applied": len(applied["applied"]), "already": len(applied["already"]), "rejected": applied["rejected"],
+               "derive_backlog": len(state.get("derive_backlog") or []), "seconds": round((env.clock() - began).total_seconds(), 1), "inline": inline}
+    state["worker_pass"] = summary
+    state["catch_up"] = {"backlog": len(waiting), "attempted": (inline or {}).get("attempted", 0), "preserved": (inline or {}).get("preserved", 0) + len(applied["applied"]),
+                         "held_because": None, "at": summary["at"], "route": route, "seconds": summary["seconds"]}
     return waiting
 
 
@@ -1460,8 +1608,16 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
     state_dir, env = Path(state_dir), environment
     with exclusive(state_dir, "intake drain"):
         state = read_state(state_dir)
-        waiting = _catch_up(env, state, [o["outlet_id"] for o in plan["outlets"]], env.clock())
-        state["preservation"] = _pending_text(waiting)
+        outlet_ids = [o["outlet_id"] for o in plan["outlets"]]
+        if plan["controller"] == CONTROLLER_6:
+            # /6: apply what the worker finished; with no worker alive the backlog is preserved inline within the hourly budget (as before).
+            # A derivation that could not be done yet is as much to wait for as a pack.
+            waiting = _worker_pass(env, state, outlet_ids, inline_if_dead=True)
+            state["preservation"] = _pending_text(waiting)
+            waiting = set(waiting) | set(state.get("derive_backlog") or [])
+        else:
+            waiting = _catch_up(env, state, outlet_ids, env.clock())
+            state["preservation"] = _pending_text(waiting)
         if plan["controller"] in ADAPTIVE_CONTROLLERS and state.get("finalized") is None:
             from . import intake_adaptive
 
@@ -1478,12 +1634,17 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
     Makes no request. Repeatable: a finalization that was interrupted is simply run again.
     """
     state_dir, env = Path(state_dir), environment
+    stages = _Stages(env.clock)
     with exclusive(state_dir, "intake finalizer"):
         state = read_state(state_dir)
         if state["status"] == RUNNING and env.clock() < datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00")):
             raise IntakeStopped("the intake is running and its deadline has not come")
         outcome = state["status"] if state["status"] in (STOPPED, FAILED, BLOCKED) else COMPLETED
-        _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]])
+        if plan["controller"] == CONTROLLER_6:
+            _seal_open(env, [o["outlet_id"] for o in plan["outlets"]])
+            _apply_and_derive(env, state)                             # what the worker finished; a pack it has not is a failed check below, never preserved here
+        else:
+            _finish_open_packs(env, [o["outlet_id"] for o in plan["outlets"]])
         for run_id in acquisition.unfinished_runs(env.workspace.root):
             if run_id in state["run_ids"]:
                 acquisition.close_run(env.workspace.root, _RunRef(run_id), finished_at=env.clock(), status="FAILED", counts={}, pack_ids=[],
@@ -1494,13 +1655,17 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             checks.append({"check": name, "status": "PASS" if ok else "FAIL", "detail": detail})
 
         runs = set(state["run_ids"])
-        records = [r for r in canary_driver.fetch_records(env.workspace) if r["run_id"] in runs]
-        states = env.workspace.ledger().states()
+        with stages("records_and_ledger"):
+            ledger = env.workspace.ledger()                       # one replay of the chain for the whole finalization
+            states = ledger.states()
+            records, scope = _intake_records(env, plan, state, runs, ledger)
         open_left = [p.name for p in env.workspace.packs.glob("*.warc.gz.open") if p.stat().st_size]
         check("nothing_left_open", not open_left, f"{len(open_left)} open packs with content")
         expected = {r["fetch_id"] for r in records if states.get(r["fetch_id"]) != "FETCH_FAILED"}
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}
         check("every_answer_is_raw_preserved", claimed == expected, f"{len(claimed)} RAW_PRESERVED of {len(expected)} answers with a body")
+        if plan["controller"] == CONTROLLER_6:
+            check("every_applied_pack_is_derived", not state.get("derive_backlog"), f"{len(state.get('derive_backlog') or [])} packs applied from a receipt whose derivation is not done")
         problems, bodies, verified, bodyless = [], 0, set(), []
         # /5: every master of the intake is re-hashed on the root once, by the diagnosis below; the bodies are then read from
         # the workspace's copy, which must hash to the digests the root's manifests record. Earlier controllers read every
@@ -1508,9 +1673,14 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         from_copy = plan["controller"] in ADAPTIVE_CONTROLLERS
         if verify_bodies:
             root = env.preservation_root()
-            for identifier in sorted({canary_identifier for canary_identifier in _packs_of(env.workspace, records)}):
+            own_packs = sorted(_packs_of(env.workspace, records))
+            # The target's identity marker is read from the share each time the manifest cache is resolved: once per pack when
+            # ``open_preserved_pack`` resolves it. A finalization is one locked run against one target (contract T1): resolve it once.
+            cache = core_pipeline.content_index(env.workspace, root) if from_copy else None
+            stages.begin("bodies_read_back")
+            for identifier in own_packs:
                 try:
-                    held = (core_pipeline.open_preserved_pack(root, identifier, workspace=env.workspace, trust_local_copy=True)
+                    held = (core_pipeline.open_preserved_pack(root, identifier, workspace=env.workspace, trust_local_copy=True, cache=cache)
                             if from_copy else core_pipeline.open_preserved_pack(root, identifier))
                     for fetch_id, entry in held.entries.items():
                         if entry.body_sha256 is not None:
@@ -1526,6 +1696,7 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
                         bodyless.append(identifier)
                         continue
                     problems.append(f"{identifier}: {type(error).__name__}")
+            stages.end()
             source = ("from the workspace copies that hash to the root's manifests (the masters are re-hashed on the root by the "
                       "recovery diagnosis)" if from_copy else "from the preservation root")
             check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {len(bodyless)} packs without a body (only failed answers) are not on the root, as they should be; {problems[:5] or 'all verify'}")
@@ -1534,11 +1705,13 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
         # rebuild from every preserved pack) is the operator-ordered audit `scripts/preservation_audit.py`, never part of a
         # regular finalizer -- with a growing corpus on a shared link it is what made a finalizer expensive.
-        diagnosis = recovery.diagnose(env.workspace.root, env.preservation_root(), master_scope=_packs_of(env.workspace, records))
+        with stages("recovery_diagnosis"):
+            diagnosis = recovery.diagnose(env.workspace.root, env.preservation_root(), master_scope=_packs_of(env.workspace, records))
         check("recovery_diagnosis", diagnosis["classification"] == recovery.CLEAN,
               f"{diagnosis['classification']}; masters of this intake re-hashed on the root: {diagnosis.get('masters_checked_on_root')}; "
               "identity tables: self-consistency (the rebuild against the root is the separate audit)")
-        used = used_from_evidence(env.workspace, state["run_ids"], env.clock())
+        with stages("budget_accounting"):
+            used = used_from_evidence(env.workspace, state["run_ids"], env.clock(), records=records)    # the intake's own records, read once above
         budget = IntakeBudget(**plan["budget"])
         if budget.limit_window_seconds:
             within, detail = _windows_respected(budget, records, used["total"])
@@ -1555,8 +1728,9 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         if plan["controller"] in ADAPTIVE_CONTROLLERS:
             from . import intake_adaptive
 
-            intake_adaptive.reconcile_units(env, plan, state)
-            intake_adaptive.publish_units(env, plan, state, state_dir)
+            with stages("units"):
+                intake_adaptive.reconcile_units(env, plan, state, only=_scoped_packs(env, plan, state))
+                intake_adaptive.publish_units(env, plan, state, state_dir)
             missing = [r for r in state["run_ids"] if not exchange.unit_path(env.workspace.root, plan["intake_id"], r).exists()]
             check("every_run_is_delivered", not missing, f"{len(state['run_ids']) - len(missing)} of {len(state['run_ids'])} runs "
                   f"published as units; without one: {missing[:5] or 'none'}")
@@ -1573,7 +1747,8 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             "response_classes": dict(sorted(Counter(str((r.get("response") or {}).get("status")) if r["outcome"] == acquisition.OUTCOME_FETCHED else f"failed:{r.get('failure_reason')}" for r in records).items())),
             "outlets_with_item_pages": len({r["outlet_id"] for r in items if 200 <= (r["response"]["status"] or 0) < 300}),
             "errors": len(state["errors"]), "holds_that_arose": state["holds"], "stopped_because": state.get("stopped_because"),
-            "verification": {"status": "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL", "checks": checks}}
+            "verification": {"status": "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL", "checks": checks},
+            "stage_seconds": dict(stages.seconds), "records_scope": scope}
         if outcome == COMPLETED and receipt["verification"]["status"] != "PASS":
             outcome = receipt["outcome"] = "PARTIAL"
         state["status"], state["finalized"] = outcome if outcome != "PARTIAL" else COMPLETED, {"at": receipt["finalized_at_utc"], "outcome": outcome, "verification": receipt["verification"]["status"]}
@@ -1613,6 +1788,56 @@ def _windows_respected(budget: IntakeBudget, records: Sequence[Mapping[str, Any]
     return within, detail
 
 
+class _Stages:
+    """What each stage of a finalization took (``receipt["stage_seconds"]``): the finalizer of in7-20261218-24h took about three hours and
+    nothing recorded where. A context manager per stage, or ``begin``/``end`` for a stage that a loop's ``continue`` makes awkward."""
+
+    def __init__(self, clock: Callable[[], datetime]) -> None:
+        self.clock, self.seconds, self._open = clock, {}, None
+
+    def __call__(self, name: str) -> "_Stages":
+        self._open = (name, self.clock())
+        return self
+
+    def begin(self, name: str) -> None:
+        self._open = (name, self.clock())
+
+    def end(self) -> None:
+        if self._open is not None:
+            name, began = self._open
+            self.seconds[name] = round(self.seconds.get(name, 0.0) + (self.clock() - began).total_seconds(), 1)
+            self._open = None
+
+    def __enter__(self) -> "_Stages":
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.end()
+
+
+def _scoped_packs(env: Environment, plan: Mapping[str, Any], state: Mapping[str, Any]) -> list[str]:
+    """The packs by name that can hold the intake's records: its outlets, the UTC days from its start to its deadline."""
+    first, last = state["started_at_utc"][:10].replace("-", ""), state["deadline_at_utc"][:10].replace("-", "")
+    return canary_driver.pack_ids_in_scope(env.workspace, [o["outlet_id"] for o in plan["outlets"]], first, last)
+
+
+def _intake_records(env: Environment, plan: Mapping[str, Any], state: Mapping[str, Any], runs: set[str], ledger: Any) -> tuple[list[dict[str, Any]], str]:
+    """The fetch records of the intake's runs, read from the packs that can hold them: the plan's outlets, on the UTC days from the start
+    to the deadline (a pack is named for both). The finalizer used to open **every** pack of the workspace three times and filter by run
+    afterwards; the workspace holds every earlier intake and canary too.
+
+    The scope is checked against the ledger, which names the run of each fetch it discovered: should it name one fetch the scoped packs
+    do not hold, the whole workspace is read instead (``scope`` says which happened). Returns ``(records, scope)``."""
+    only = _scoped_packs(env, plan, state)
+    first, last = state["started_at_utc"][:10].replace("-", ""), state["deadline_at_utc"][:10].replace("-", "")
+    records = [r for r in canary_driver.fetch_records(env.workspace, only) if r["run_id"] in runs]
+    found = {r["fetch_id"] for r in records}
+    named = {entry.subject for entry in ledger.records() if entry.new_state == "DISCOVERED" and (entry.details or {}).get("run_id") in runs}
+    if named - found:
+        return [r for r in canary_driver.fetch_records(env.workspace) if r["run_id"] in runs], "whole workspace (the ledger names fetches the scoped packs lack)"
+    return records, f"{len(only)} packs by outlet and day {first}..{last}"
+
+
 def _holds_no_body(workspace: core_pipeline.Workspace, identifier: str) -> bool:
     """True when the sealed pack of the workspace holds answers only without a body (every one failed): nothing to promote."""
     try:
@@ -1641,6 +1866,7 @@ def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
             "preservation": state["preservation"], "held_because": state.get("held_because"), "holds": state["holds"], "errors": len(state["errors"]), "restarts": state["restarts"],
             "last_checkpoint_at": state["last_checkpoint_at"], "finalized": state["finalized"],
             "catch_up": state.get("catch_up"), "manifest_cache": state.get("manifest_cache"), "finalization_waits": state.get("finalization_waits"),
+            "worker_pass": state.get("worker_pass"), "derive_backlog": len(state.get("derive_backlog") or []),
             **({"scientific_stock": (state["adaptive"]["stock"] or {}).get("status"), "units_published": state["adaptive"]["units_published"],
                 "units_waiting": len(state["adaptive"]["unpublished"]),
                 "country_ratios": {c: row["ratio"] for c, row in (state["adaptive"]["coverage"] or {}).items()}}
