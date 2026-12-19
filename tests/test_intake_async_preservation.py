@@ -235,6 +235,28 @@ def test_a_derivation_the_shares_gate_refuses_is_kept_and_done_later_and_the_fin
     assert receipt["verification"]["status"] == "PASS", receipt["verification"]["checks"]
 
 
+def test_m1_a_pack_whose_derivation_only_now_succeeds_triggers_the_unit_publish_and_one_that_fails_again_does_not(monkeypatch):
+    """M1 (Session E, 2026-12-19): the idle tail published only when a receipt was *applied*; a pack applied earlier whose derivation failed
+    and succeeds on a later pass left its unit waiting for the next trigger."""
+    pack_id = "pk1-uy_example-20261201-000"
+    monkeypatch.setattr(W, "apply_receipts", lambda *args, **kwargs: {"preserved": {}, "rejected": {}, "already": []})
+    env = type("Env", (), {"clock": staticmethod(lambda: T0), "workspace": None})()
+
+    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved: [])                      # now it derives
+    state = {"derive_backlog": [pack_id]}
+    done = I._apply_and_derive(env, state)
+    assert done["derived_late"] == [pack_id] and done["applied"] == [] and state["derive_backlog"] == []
+    assert I.units_may_be_ready({"applied": len(done["applied"]), "derived_late": len(done["derived_late"])})
+
+    monkeypatch.setattr(I, "_derive_applied", lambda env_, state_, preserved: list(preserved))         # it fails again
+    state = {"derive_backlog": [pack_id]}
+    again = I._apply_and_derive(env, state)
+    assert again["derived_late"] == [] and state["derive_backlog"] == [pack_id]                       # kept for the next pass
+    assert not I.units_may_be_ready({"applied": 0, "derived_late": len(again["derived_late"])})
+    assert not I.units_may_be_ready({"applied": 0})                                                    # nothing happened: no publish
+    assert I.units_may_be_ready({"applied": 2})                                                        # the old trigger still holds
+
+
 # --- the worker and the quiet window ---------------------------------------------------------------------------------
 
 

@@ -8,7 +8,7 @@ Usage:
   python scripts/storage_spool.py status
   python scripts/storage_spool.py spool-pending [--max-packs N]
   python scripts/storage_spool.py verify-spool
-  python scripts/storage_spool.py drain [--max-packs N] [--steps K] [--pause-seconds S]
+  python scripts/storage_spool.py drain [--max-packs N] [--steps K] [--pause-seconds S] [--ignore-windows]
 
 ``spool-pending`` never contacts the primary. ``drain`` starts only when the resource policy permits maintenance now
 (``maintenance_hold``: PAUSE_IO, calendar, quiet windows, CO.RA.PAN's observation; a slow-but-usable share permits a
@@ -126,6 +126,13 @@ def verify_spool(arguments) -> int:
     return 1 if bad else 0
 
 
+def drain_hold(policy, runtime, now, env, root, *, ignore_windows: bool = False) -> str | None:
+    """Why a drain step must not start now, or ``None``. ``ignore_windows`` is the operator's explicit order to run outside the calendar
+    and CO.RA.PAN's quiet windows only: the pause file and CO.RA.PAN's observation (degraded, slow, recovering) and the share gate still hold."""
+    hold = R.maintenance_hold(policy, runtime, now, env, calendar=not ignore_windows)
+    return hold[1] if hold else R.transfer_held(root)
+
+
 def drain(arguments) -> int:
     env, policy, runtime, spool, workspace = _context()
     gate = R.ShareGate(runtime, policy, env=env)
@@ -139,8 +146,7 @@ def drain(arguments) -> int:
             raise SystemExit("the target's manifest cache cannot be named (no identity marker): no drain")
     for step in range(arguments.steps):
         now = _now()
-        hold = R.maintenance_hold(policy, runtime, now, env)
-        held = hold[1] if hold else R.transfer_held(root)
+        held = drain_hold(policy, runtime, now, env, root, ignore_windows=getattr(arguments, "ignore_windows", False))
         if held:
             steps.append({"step": step, "held": held})
             break
@@ -178,6 +184,9 @@ def main(argv=None) -> int:
     p.add_argument("--max-packs", type=int, default=20)
     p.add_argument("--steps", type=int, default=1)
     p.add_argument("--pause-seconds", type=int, default=60)
+    p.add_argument("--ignore-windows", action="store_true",
+                   help="the operator's explicit order to drain outside the calendar and the quiet windows (as preservation_backup.py run); "
+                        "the pause file, CO.RA.PAN's observation, the share gate and the throttle still hold")
     arguments = parser.parse_args(argv)
     return {"status": status, "spool-pending": spool_pending, "verify-spool": verify_spool, "drain": drain}[arguments.command](arguments)
 

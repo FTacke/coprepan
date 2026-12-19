@@ -208,6 +208,16 @@ def test_a_start_is_refused_before_anything_is_armed(world, capsys):
     assert "not clean" in capsys.readouterr().out and states(world)["file"] == "disabled"
 
 
+def test_m2_the_start_gate_requires_a_fresh_stock_for_controller_6_as_for_5_and_not_for_the_older_controllers(tmp_path):
+    """M2 (Session E, 2026-12-19): the freshness gate was applied to ``intake-controller/5`` only; a /6 plan started with no or a stale stock."""
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc)
+    for controller in (I.CONTROLLER_5, I.CONTROLLER_6):
+        with pytest.raises(tool.Stop, match="scientific stock"):
+            tool.require_fresh_stock({"controller": controller}, tmp_path, now)             # no stock file at all: MISSING, not FRESH
+    tool.require_fresh_stock({"controller": I.CONTROLLER_4}, tmp_path, now)                    # steered by no stock: no such gate
+
+
 # --- a whole tick ------------------------------------------------------------------------------------------------
 
 

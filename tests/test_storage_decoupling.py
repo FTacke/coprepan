@@ -228,3 +228,25 @@ def test_the_intake_catch_up_is_throttled_under_a_slow_but_usable_share(tmp_path
     waiting = intake._catch_up(Env(), state, ["uy_diario_ejemplo"], NOW)
     assert state["catch_up"]["throttle"] == "TRICKLE" and state["catch_up"]["preserved"] == 1 and not waiting
     assert state["catch_up"]["budget_left_this_hour"] <= 20
+
+
+def test_a_drain_outside_the_calendar_needs_the_operators_order_and_that_order_never_overrides_the_pause_file_or_the_sibling(tmp_path):
+    """2026-12-19: one authorised off-calendar maintenance. ``storage_spool.py drain --ignore-windows`` (as ``preservation_backup.py run``)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("storage_spool_under_test", REPOSITORY / "scripts" / "storage_spool.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    saturday = datetime(2026, 12, 19, 17, 0, tzinfo=timezone.utc)                        # 18:00 Berlin, a Saturday
+    open_root = lambda: None                                                              # noqa: E731 -- a plain callable: no transfer hold
+    held = tool.drain_hold(policy(), tmp_path, saturday, {}, open_root)
+    assert held and "weekend" in held                                                     # by default: the calendar says no
+    assert tool.drain_hold(policy(), tmp_path, saturday, {}, open_root, ignore_windows=True) is None
+    (tmp_path / "state").mkdir(exist_ok=True)
+    (tmp_path / "state" / "PAUSE_IO").write_text("release night\n", encoding="utf-8")
+    assert tool.drain_hold(policy(), tmp_path, saturday, {}, open_root, ignore_windows=True).endswith("release night")   # the pause file always holds
+    (tmp_path / "state" / "PAUSE_IO").unlink()
+    degraded = {R.SIBLING_SIGNAL_VARIABLE: str(tmp_path / "degraded.json")}
+    (tmp_path / "degraded.json").write_text(json.dumps({"schema": R.SIBLING_SCHEMA, "reachable": False, "mode": "DEGRADED", "share_slow": False,
+                                                        "last_probe_utc": (saturday - timedelta(seconds=30)).isoformat(),
+                                                        "verdict": {"at": saturday.isoformat(), "decision": "HOLD"}}), encoding="utf-8")
+    assert tool.drain_hold(policy(), tmp_path, saturday, degraded, open_root, ignore_windows=True)               # a degraded share holds too
