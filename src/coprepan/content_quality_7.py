@@ -81,7 +81,7 @@ def _apply(decision: dict[str, Any], platform: str | None, metered_counts_as_fre
     elif platform == "register":
         reasons.append(REASON_REGISTER)
     elif platform == "metered" and metered_counts_as_free and "access_unclear" in unsure:
-        unsure.remove("access_unclear")
+        unsure = [reason for reason in unsure if reason != "access_unclear"]
         decision["metered_counted_as_free"] = True
     decision["reasons"], decision["unsure"] = reasons, unsure
     decision["decision"] = Q.REJECT if reasons else (Q.UNSURE if unsure else Q.ACCEPT)
