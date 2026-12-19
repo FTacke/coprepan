@@ -23,7 +23,9 @@
   "controller": "intake-controller/6",
   "derived_from": {
     "outlets_added": {},
-    "outlets_dropped": [],
+    "outlets_dropped": [
+      "uy_el_observador"
+    ],
     "plan": "config/intake/plans/in8-20261219-72h.json",
     "plan_file_sha256": "65becaf7c829a17db95194cfe9bfc815f94292a4e542ccc1d95198dd7d05562e",
     "qualification_runs": [],
@@ -2196,40 +2198,6 @@
         "items_per_cycle": 60
       },
       "bulk_channels_not_polled": [],
-      "candidate_rule": null,
-      "channels": [
-        {
-          "channel_id": "uy_el_observador:ch:sitemap_001",
-          "entries_last": 88,
-          "kind": "sitemap",
-          "poll_class": "sitemap",
-          "poll_seconds": 3600,
-          "url": "https://www.elobservador.com.uy/sitemap.xml"
-        },
-        {
-          "channel_id": "uy_el_observador:ch:sitemap_002",
-          "entries_last": 170,
-          "kind": "sitemap",
-          "poll_class": "sitemap",
-          "poll_seconds": 3600,
-          "url": "https://www.elobservador.com.uy/sitemap-news.xml"
-        }
-      ],
-      "country_id": "uy",
-      "outlet_id": "uy_el_observador",
-      "robots_crawl_delay_seconds_observed": null,
-      "tier": "A",
-      "web_origins": [
-        "https://www.elobservador.com.uy"
-      ]
-    },
-    {
-      "allowance": {
-        "item_requests": 400,
-        "item_requests_per_hour": 60,
-        "items_per_cycle": 60
-      },
-      "bulk_channels_not_polled": [],
       "candidate_rule": "uy_el_telegrafo-candidate-rules/v1",
       "channels": [
         {
@@ -2431,7 +2399,7 @@
   },
   "schema": "coprepan-intake-plan/v1",
   "totals": {
-    "channels": 122,
+    "channels": 120,
     "countries": [
       "ar",
       "bo",
@@ -2454,8 +2422,8 @@
       "uy",
       "ve"
     ],
-    "outlets": 78,
-    "tier_a": 76,
+    "outlets": 77,
+    "tier_a": 75,
     "tier_b": 2
   }
 }

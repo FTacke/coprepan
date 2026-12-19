@@ -26,8 +26,8 @@
   "conditions": [
     "exactly one wave: one start; a second needs a new record",
     "every gate of scripts/intake_operator.py start, none switched off; the start also requires a fresh scientific stock (now also for intake-controller/6), a clean workspace, an empty spool and a clean tree at origin/main; the full test suite passes on the arming commit",
-    "at most the 78 outlets of the plan, in 20 countries; channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
-    "left out of the plan on purpose: the access-held or scientifically held outlets bo_opinion, co_el_nuevo_siglo, cr_la_nacion, hn_criterio, ni_despacho_505, py_noticias_cde and cl_the_clinic as in the plan in7; and, for proven absence of yield (measured in in7: uy_ladiaria 120 item requests and es_el_mundo 53 with 0 words, mx_noroeste 21 item requests with 657 words; the cause is the access-class policy that this wave does not change), uy_ladiaria, es_el_mundo and mx_noroeste",
+    "at most the 77 outlets of the plan, in 20 countries; channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
+    "left out of the plan on purpose: the access-held or scientifically held outlets bo_opinion, co_el_nuevo_siglo, cr_la_nacion, hn_criterio, ni_despacho_505, py_noticias_cde and cl_the_clinic as in the plan in7; and, for proven absence of yield (measured in in7: uy_ladiaria 120 item requests and es_el_mundo 53 with 0 words, mx_noroeste 21 item requests with 657 words; the cause is the access-class policy that this wave does not change), uy_ladiaria, es_el_mundo and mx_noroeste; and, for proven absence of yield in in8 (Session E's measurement: uy_el_observador 100 documents delivered, 0 accepted, 74 of them paid_teaser; the cause is the access-class policy that this wave does not change), uy_el_observador",
     "the quarter scope quarter-scope/1: only articles of 2026-Q4 by their original publication date in the outlet's local time; earlier, future and undated candidates are not requested; date clarification only where discovery evidence makes the quarter plausible, bounded per outlet and cycle",
     "in any 24 hours at most 20,000 transport requests of both waves together: in8-20261219-72h used 3,815 transport requests (controller count, 2026-12-19 15:06Z to 20:30Z), so this plan's window is 20,000 - 3,815 = 16,185, which holds in every rolling 24 hours wherever the wave starts; over the wave at most 40,000 transport requests, so that in8 and in9 together stay within the approved 60,000 (3,815 + 40,000 = 43,815); 900 per outlet and 1,000 per origin, 720 item requests per outlet and 800 per origin, 360 item requests per outlet and hour, counted from every fetch record of the workspace so that neither midnight, a restart nor a second process can move the limits",
     "one publisher request at a time; at least 10 seconds per origin or a stricter crawl delay; robots rules, publisher requirements, access holds and retry rules as implemented; no way around any of them",
@@ -38,7 +38,7 @@
   "intake": {
     "intake_id": "in9-20261220-48h",
     "plan": "config/intake/plans/in9-20261220-48h.json",
-    "plan_sha256": "192461fb5ac24603ebdef0d89b926c60bbf1b4758206ceedc45a955287ea3413",
+    "plan_sha256": "a90ca3b2075f9affd6abcb1bce5076689595324ad14bbce4afe373dc098d44a1",
     "ceilings": {
       "duration_seconds": 172800,
       "item_requests_per_origin": 800,
@@ -59,6 +59,7 @@
       "mx_noroeste",
       "ni_despacho_505",
       "py_noticias_cde",
+      "uy_el_observador",
       "uy_ladiaria"
     ]
   }
