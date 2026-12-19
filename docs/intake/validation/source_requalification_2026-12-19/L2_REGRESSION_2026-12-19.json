@@ -1,0 +1,272 @@
+{
+ "population": "development_population_2026-11-16",
+ "ids": 4759,
+ "located": 4759,
+ "compared": 4759,
+ "identical_body": 4716,
+ "different_body": 43,
+ "different": [
+  {
+   "fetch_id": "ft1:0d6618b24720bad8c703880d6962a89af7aed49fa9ac6a514507b8e58a3a226a",
+   "outlet": "cr_la_nacion",
+   "words_042": 686,
+   "words_043": 678
+  },
+  {
+   "fetch_id": "ft1:0edc78220fe4f6603a162b8e034ee1d2233d321a1658d23a0f8a72bec88deef1",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 189,
+   "words_043": 225
+  },
+  {
+   "fetch_id": "ft1:15a900fd72001b7fb779c226ad5e6665cf3bf0b373a9b198536981916a3e422e",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 430,
+   "words_043": 708
+  },
+  {
+   "fetch_id": "ft1:184496dc00de9ef9c597ec5eeab147bc88632f87869e681c8e0435d8b9cfa937",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 211,
+   "words_043": 341
+  },
+  {
+   "fetch_id": "ft1:19e36b48985cde8a799fedb9dc1f0c8ccee8f04dfb7194597efdcf8425b12740",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 264,
+   "words_043": 615
+  },
+  {
+   "fetch_id": "ft1:1a5610f4392781f11a4af46b4ebf03e6fbe95ea69e64ad13dbdbb03026f8fef8",
+   "outlet": "cr_la_nacion",
+   "words_042": 328,
+   "words_043": 325
+  },
+  {
+   "fetch_id": "ft1:1a5cbcc2e0dc2f378fbc350dff891051a829e94bf647defc9475d90ae70ef8c4",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 91,
+   "words_043": 133
+  },
+  {
+   "fetch_id": "ft1:1b6b5996a454503930b8ddcd83cc618f37a780f12ac912c29f6431ff070ee02e",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 862,
+   "words_043": 1256
+  },
+  {
+   "fetch_id": "ft1:29e4275c460f8db481f1a39bc85026edeb25ae5683c2e508be41b45be30cd3af",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 425,
+   "words_043": 664
+  },
+  {
+   "fetch_id": "ft1:3476cc4ea6733c1fd6c8594e7eb0ec4f0b4cc72d97daa0cbe9fa370cc28135f9",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 797,
+   "words_043": 1138
+  },
+  {
+   "fetch_id": "ft1:36917b153ffc5b3472eb52dee173da7aa13daaddb94d4e3ca5e42a94fe8b39f4",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 405,
+   "words_043": 623
+  },
+  {
+   "fetch_id": "ft1:4398412ef7d2dbf75b0c6126253a771b6c1bbbff5c9790b6ad71f5f7800a12b7",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 181,
+   "words_043": 285
+  },
+  {
+   "fetch_id": "ft1:44b2ccfa68d0ef1b337c607d683c7edf18c7cefbcbe7dd1abeb34c48740eff80",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 196,
+   "words_043": 293
+  },
+  {
+   "fetch_id": "ft1:471e879f3c22ad5236ebd3524c773bf631694e0c79cff8122e084c9bb536480d",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 109,
+   "words_043": 184
+  },
+  {
+   "fetch_id": "ft1:4821d3f56e90508b54b8724b93dea87a7679c3a56be16ee628e712d01b8a4775",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 145,
+   "words_043": 256
+  },
+  {
+   "fetch_id": "ft1:53d1b472fcafa8cf8445244923fff466b4d3c71278af2483e366d027aac7c660",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 372,
+   "words_043": 738
+  },
+  {
+   "fetch_id": "ft1:54cab99adefe72f8bc70e4474482c1cd91f7e883f2cb9913c5ef33648bf43c23",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 148,
+   "words_043": 216
+  },
+  {
+   "fetch_id": "ft1:5a72ad3f0c642d8549313ad1bb3d469b42bcf396d59570469041ae7525ac26cd",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 151,
+   "words_043": 304
+  },
+  {
+   "fetch_id": "ft1:5ab92394ad8bc882f9411594389076f758de6f30956b64b351dd1b45e8c0e564",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 331,
+   "words_043": 631
+  },
+  {
+   "fetch_id": "ft1:5be020dc91f2529811256d8caad6907af917431575972ec368bb2129bdd833ca",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 589,
+   "words_043": 1160
+  },
+  {
+   "fetch_id": "ft1:61e6cc6619179d8ad4d36ebe47c9637b95f3c95d23b90e3eaba98c0e326fd247",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 105,
+   "words_043": 214
+  },
+  {
+   "fetch_id": "ft1:6fa959a6d03ed040e010af5e109b4d1de8b95da9e82cb37519feaa6eb51cb899",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 131,
+   "words_043": 200
+  },
+  {
+   "fetch_id": "ft1:71ee8abdfcdd4814807b7c39041718fa5cd4e574b18b42b7a657ed57cc84da1f",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 316,
+   "words_043": 508
+  },
+  {
+   "fetch_id": "ft1:74ed93045eda8125c8ed8f3157ef4dec2e8cfdf50b380f309779da4bf213cfba",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 359,
+   "words_043": 551
+  },
+  {
+   "fetch_id": "ft1:7632edc260d1d4303324b90c64118231e9a0d3eb6f443942a344d593e4942b8a",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 192,
+   "words_043": 326
+  },
+  {
+   "fetch_id": "ft1:7f3ce46750d7c1a6e30dc58a213827ec10d434b66c85fb1c3e1d963ea4af6fa6",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 516,
+   "words_043": 939
+  },
+  {
+   "fetch_id": "ft1:863eed814169d4a8292d1e83e12c8f5bc26bdb7c62d3c79ea556761f8fb22dc5",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 952,
+   "words_043": 1247
+  },
+  {
+   "fetch_id": "ft1:8f45e62c51f63addbd73158e77a9e98761efa652fd3f78d81c96a42636b6c5a6",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 554,
+   "words_043": 923
+  },
+  {
+   "fetch_id": "ft1:a416f9b8a7438306e3bfb099690614245381cd0131907a14ef31d0e2bf6609ec",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 174,
+   "words_043": 423
+  },
+  {
+   "fetch_id": "ft1:af37a463ddec8a2e92ba8cac8a6b69ca309282def521018a0bd54f0d9be6adec",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 395,
+   "words_043": 719
+  },
+  {
+   "fetch_id": "ft1:c3369efc1f1256c2165841612730209e5fd3d34ba746afa586df68a0f303e830",
+   "outlet": "cr_la_nacion",
+   "words_042": 789,
+   "words_043": 647
+  },
+  {
+   "fetch_id": "ft1:c7cad279e138363c7ec43b4272f53326176c1d81227675c4787fd2b281377eeb",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 684,
+   "words_043": 1000
+  },
+  {
+   "fetch_id": "ft1:ce3c1220ddc604d40a185015a2d8b126f4431a72e5d118cc713a7ef0090481f8",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 196,
+   "words_043": 242
+  },
+  {
+   "fetch_id": "ft1:cecd07f3f5dda95332a465032064fb5fa198c88b601ec8e4884ccda1a962e429",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 336,
+   "words_043": 530
+  },
+  {
+   "fetch_id": "ft1:d08d94251ad729a3774f60ccc93e2f24614b4f9a17470045cd9326ae9e85746a",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 676,
+   "words_043": 1030
+  },
+  {
+   "fetch_id": "ft1:d36fb1fa399c9dc1bdf09f5249c3e7cd2b27063d35a693029249d37d8b51c7ec",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 1317,
+   "words_043": 1403
+  },
+  {
+   "fetch_id": "ft1:d432b3a40c9ba9f4d0cb5d3426fdcb52f957980c16eb10826b67b9f9ff5b6d81",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 831,
+   "words_043": 1401
+  },
+  {
+   "fetch_id": "ft1:d437fd20eabf1bbf717f2f4ec4447f399fab6ff2610cf6fbdcdb918b9a0fa61a",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 260,
+   "words_043": 574
+  },
+  {
+   "fetch_id": "ft1:d66f7d2bd5cfbe7717178132cc63b878104690523bf143d23f1f16f08f225294",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 110,
+   "words_043": 237
+  },
+  {
+   "fetch_id": "ft1:d77c44e2a12511f684854f7a2a7a188f56e4b3727276ff35421b76ee7e10fd87",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 842,
+   "words_043": 1086
+  },
+  {
+   "fetch_id": "ft1:e82d5ddace6f7c788c988d13168ebe0d09ca6f68289535cc122819bbfea79f65",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 1152,
+   "words_043": 2237
+  },
+  {
+   "fetch_id": "ft1:ea79f5455638eb7317676112fa7c58778b80a050cc8f8560ee80fdbbdc08be55",
+   "outlet": "co_el_nuevo_siglo",
+   "words_042": 1116,
+   "words_043": 1442
+  },
+  {
+   "fetch_id": "ft1:f125df5c92d28b2c507397792dbb00c343d5a3107c1bbde3e260d2ca2e78720c",
+   "outlet": "cr_la_nacion",
+   "words_042": 1506,
+   "words_043": 1491
+  }
+ ],
+ "by_outlet_different": {
+  "co_el_nuevo_siglo": 39,
+  "cr_la_nacion": 4
+ }
+}
