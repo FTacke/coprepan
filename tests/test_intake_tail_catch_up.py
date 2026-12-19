@@ -70,3 +70,19 @@ def test_the_new_controller_is_a_quarter_and_adaptive_controller_and_the_old_one
     assert intake.CONTROLLER_6 in intake.CONTROLLERS and intake.CONTROLLER_6 in intake.ADAPTIVE_CONTROLLERS
     assert intake.CONTROLLER_6 in intake.QUARTER_CONTROLLERS
     assert intake.CONTROLLER_5 in intake.ADAPTIVE_CONTROLLERS and intake.CONTROLLER_5 != intake.CONTROLLER_6
+
+
+def test_a_pack_of_failed_answers_has_no_body_to_read_back_and_is_not_a_failure(monkeypatch):
+    from coprepan import pack
+
+    failed = [SimpleNamespace(body_sha256=None)]
+    mixed = [SimpleNamespace(body_sha256=None), SimpleNamespace(body_sha256="a" * 64)]
+    workspace = SimpleNamespace(packs=object())
+    monkeypatch.setattr(pack, "read_index", lambda directory, identifier: {"p-failed": failed, "p-mixed": mixed, "p-empty": []}[identifier])
+    assert intake._holds_no_body(workspace, "p-failed") is True
+    assert intake._holds_no_body(workspace, "p-mixed") is False and intake._holds_no_body(workspace, "p-empty") is False
+
+    def broken(directory, identifier):
+        raise pack.PackError("not sealed")
+    monkeypatch.setattr(pack, "read_index", broken)
+    assert intake._holds_no_body(workspace, "p-failed") is False

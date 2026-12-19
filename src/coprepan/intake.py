@@ -1501,7 +1501,7 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         expected = {r["fetch_id"] for r in records if states.get(r["fetch_id"]) != "FETCH_FAILED"}
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}
         check("every_answer_is_raw_preserved", claimed == expected, f"{len(claimed)} RAW_PRESERVED of {len(expected)} answers with a body")
-        problems, bodies, verified = [], 0, set()
+        problems, bodies, verified, bodyless = [], 0, set(), []
         # /5: every master of the intake is re-hashed on the root once, by the diagnosis below; the bodies are then read from
         # the workspace's copy, which must hash to the digests the root's manifests record. Earlier controllers read every
         # byte from the root twice (83 minutes for 7,400 bodies in in4-20261208-24h).
@@ -1519,10 +1519,16 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
                                 problems.append(f"{fetch_id}: body does not hash")
                             verified.add(fetch_id)
                 except (core_pipeline.NotPreserved, preservation.PreservationError, pack.PackError, OSError) as error:
+                    # A pack whose answers all failed holds no body and is never promoted to the root (in7-20261218-24h: two packs of
+                    # 1.2 KB, one FETCH_FAILED each, made the finalizer say FAIL although every body verified). It has nothing
+                    # to read back; the check says so instead of failing for it.
+                    if isinstance(error, core_pipeline.NotPreserved) and _holds_no_body(env.workspace, identifier):
+                        bodyless.append(identifier)
+                        continue
                     problems.append(f"{identifier}: {type(error).__name__}")
             source = ("from the workspace copies that hash to the root's manifests (the masters are re-hashed on the root by the "
                       "recovery diagnosis)" if from_copy else "from the preservation root")
-            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {problems[:5] or 'all verify'}")
+            check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {len(bodyless)} packs without a body (only failed answers) are not on the root, as they should be; {problems[:5] or 'all verify'}")
             check("raw_preserved_matches_verified_bytes", claimed <= verified, f"{len(claimed & verified)} of {len(claimed)} RAW_PRESERVED answers have verified preserved bytes")
         # CPD-0033: the masters of this intake's own packs are re-hashed on the root, and the identity tables are checked for
         # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
@@ -1605,6 +1611,15 @@ def _windows_respected(budget: IntakeBudget, records: Sequence[Mapping[str, Any]
         within = within and highest <= limit
         detail += f"; {label} {highest} of {limit}"
     return within, detail
+
+
+def _holds_no_body(workspace: core_pipeline.Workspace, identifier: str) -> bool:
+    """True when the sealed pack of the workspace holds answers only without a body (every one failed): nothing to promote."""
+    try:
+        entries = pack.read_index(workspace.packs, identifier)
+    except (pack.PackError, OSError, ValueError, KeyError):
+        return False
+    return bool(entries) and all(entry.body_sha256 is None for entry in entries)
 
 
 def _packs_of(workspace: core_pipeline.Workspace, records: Sequence[Mapping[str, Any]]) -> set[str]:

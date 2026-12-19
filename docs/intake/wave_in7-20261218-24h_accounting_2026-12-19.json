@@ -1,0 +1,1929 @@
+{
+ "concentration": {
+  "after": {
+   "ar": {
+    "body_words": 2071596,
+    "herfindahl": 0.2396,
+    "largest_outlet": "ar_clarin",
+    "largest_share": 0.3631,
+    "outlets": 6
+   },
+   "bo": {
+    "body_words": 378432,
+    "herfindahl": 0.646,
+    "largest_outlet": "bo_el_deber",
+    "largest_share": 0.7814,
+    "outlets": 3
+   },
+   "cl": {
+    "body_words": 815217,
+    "herfindahl": 0.7568,
+    "largest_outlet": "cl_la_tercera",
+    "largest_share": 0.8646,
+    "outlets": 3
+   },
+   "co": {
+    "body_words": 937650,
+    "herfindahl": 0.2806,
+    "largest_outlet": "co_el_espectador",
+    "largest_share": 0.3021,
+    "outlets": 4
+   },
+   "cr": {
+    "body_words": 214650,
+    "herfindahl": 0.4566,
+    "largest_outlet": "cr_delfino_cr",
+    "largest_share": 0.5686,
+    "outlets": 4
+   },
+   "cu": {
+    "body_words": 514703,
+    "herfindahl": 0.4443,
+    "largest_outlet": "cu_14ymedio",
+    "largest_share": 0.5288,
+    "outlets": 3
+   },
+   "do": {
+    "body_words": 1591828,
+    "herfindahl": 0.2741,
+    "largest_outlet": "do_diario_libre",
+    "largest_share": 0.345,
+    "outlets": 4
+   },
+   "ec": {
+    "body_words": 1017118,
+    "herfindahl": 0.4223,
+    "largest_outlet": "ec_primicias",
+    "largest_share": 0.4963,
+    "outlets": 4
+   },
+   "es": {
+    "body_words": 1108915,
+    "herfindahl": 0.49,
+    "largest_outlet": "es_la_vanguardia",
+    "largest_share": 0.6341,
+    "outlets": 5
+   },
+   "gt": {
+    "body_words": 1168932,
+    "herfindahl": 0.3524,
+    "largest_outlet": "gt_prensa_libre",
+    "largest_share": 0.531,
+    "outlets": 5
+   },
+   "hn": {
+    "body_words": 1054475,
+    "herfindahl": 0.471,
+    "largest_outlet": "hn_hondudiario",
+    "largest_share": 0.6231,
+    "outlets": 5
+   },
+   "mx": {
+    "body_words": 624929,
+    "herfindahl": 0.9979,
+    "largest_outlet": "mx_el_universal",
+    "largest_share": 0.9989,
+    "outlets": 2
+   },
+   "ni": {
+    "body_words": 259719,
+    "herfindahl": 0.6232,
+    "largest_outlet": "ni_confidencial",
+    "largest_share": 0.7727,
+    "outlets": 3
+   },
+   "pa": {
+    "body_words": 888688,
+    "herfindahl": 0.2273,
+    "largest_outlet": "pa_metro_libre",
+    "largest_share": 0.336,
+    "outlets": 6
+   },
+   "pe": {
+    "body_words": 767170,
+    "herfindahl": 0.3542,
+    "largest_outlet": "pe_diariocorreo",
+    "largest_share": 0.5339,
+    "outlets": 6
+   },
+   "pr": {
+    "body_words": 619352,
+    "herfindahl": 0.4325,
+    "largest_outlet": "pr_el_nuevo_dia",
+    "largest_share": 0.4972,
+    "outlets": 3
+   },
+   "py": {
+    "body_words": 1635028,
+    "herfindahl": 0.35,
+    "largest_outlet": "py_abc_color",
+    "largest_share": 0.44,
+    "outlets": 4
+   },
+   "sv": {
+    "body_words": 382813,
+    "herfindahl": 0.7391,
+    "largest_outlet": "sv_el_diario_de_hoy",
+    "largest_share": 0.8463,
+    "outlets": 3
+   },
+   "uy": {
+    "body_words": 211689,
+    "herfindahl": 0.9663,
+    "largest_outlet": "uy_montevideo_portal",
+    "largest_share": 0.9828,
+    "outlets": 2
+   },
+   "ve": {
+    "body_words": 985213,
+    "herfindahl": 0.4969,
+    "largest_outlet": "ve_el_nacional",
+    "largest_share": 0.6771,
+    "outlets": 4
+   }
+  },
+  "before": {
+   "ar": {
+    "body_words": 1941292,
+    "herfindahl": 0.241,
+    "largest_outlet": "ar_clarin",
+    "largest_share": 0.3645,
+    "outlets": 6
+   },
+   "bo": {
+    "body_words": 331149,
+    "herfindahl": 0.6663,
+    "largest_outlet": "bo_el_deber",
+    "largest_share": 0.7884,
+    "outlets": 2
+   },
+   "cl": {
+    "body_words": 726058,
+    "herfindahl": 0.7694,
+    "largest_outlet": "cl_la_tercera",
+    "largest_share": 0.8725,
+    "outlets": 3
+   },
+   "co": {
+    "body_words": 833050,
+    "herfindahl": 0.2829,
+    "largest_outlet": "co_semana",
+    "largest_share": 0.3111,
+    "outlets": 4
+   },
+   "cu": {
+    "body_words": 477994,
+    "herfindahl": 0.4683,
+    "largest_outlet": "cu_14ymedio",
+    "largest_share": 0.5468,
+    "outlets": 3
+   },
+   "do": {
+    "body_words": 1430576,
+    "herfindahl": 0.2768,
+    "largest_outlet": "do_diario_libre",
+    "largest_share": 0.3516,
+    "outlets": 4
+   },
+   "ec": {
+    "body_words": 907791,
+    "herfindahl": 0.4323,
+    "largest_outlet": "ec_primicias",
+    "largest_share": 0.509,
+    "outlets": 4
+   },
+   "es": {
+    "body_words": 995576,
+    "herfindahl": 0.4892,
+    "largest_outlet": "es_la_vanguardia",
+    "largest_share": 0.6292,
+    "outlets": 5
+   },
+   "gt": {
+    "body_words": 1103097,
+    "herfindahl": 0.3565,
+    "largest_outlet": "gt_prensa_libre",
+    "largest_share": 0.5333,
+    "outlets": 5
+   },
+   "hn": {
+    "body_words": 990089,
+    "herfindahl": 0.4782,
+    "largest_outlet": "hn_hondudiario",
+    "largest_share": 0.6342,
+    "outlets": 5
+   },
+   "mx": {
+    "body_words": 540537,
+    "herfindahl": 1.0,
+    "largest_outlet": "mx_el_universal",
+    "largest_share": 1.0,
+    "outlets": 1
+   },
+   "ni": {
+    "body_words": 248934,
+    "herfindahl": 0.6429,
+    "largest_outlet": "ni_confidencial",
+    "largest_share": 0.7877,
+    "outlets": 3
+   },
+   "pa": {
+    "body_words": 803989,
+    "herfindahl": 0.2226,
+    "largest_outlet": "pa_metro_libre",
+    "largest_share": 0.3211,
+    "outlets": 6
+   },
+   "pe": {
+    "body_words": 710429,
+    "herfindahl": 0.3514,
+    "largest_outlet": "pe_diariocorreo",
+    "largest_share": 0.5248,
+    "outlets": 6
+   },
+   "pr": {
+    "body_words": 580407,
+    "herfindahl": 0.4394,
+    "largest_outlet": "pr_el_nuevo_dia",
+    "largest_share": 0.4998,
+    "outlets": 3
+   },
+   "py": {
+    "body_words": 1333449,
+    "herfindahl": 0.3471,
+    "largest_outlet": "py_abc_color",
+    "largest_share": 0.4318,
+    "outlets": 4
+   },
+   "sv": {
+    "body_words": 349846,
+    "herfindahl": 0.7555,
+    "largest_outlet": "sv_el_diario_de_hoy",
+    "largest_share": 0.8574,
+    "outlets": 2
+   },
+   "uy": {
+    "body_words": 178244,
+    "herfindahl": 0.9601,
+    "largest_outlet": "uy_montevideo_portal",
+    "largest_share": 0.9796,
+    "outlets": 2
+   },
+   "ve": {
+    "body_words": 915341,
+    "herfindahl": 0.5166,
+    "largest_outlet": "ve_el_nacional",
+    "largest_share": 0.6935,
+    "outlets": 4
+   }
+  }
+ },
+ "cycles": [
+  {
+   "channel_requests": 184,
+   "cycle": 1,
+   "first_request_at": "2026-12-17T23:38:14.019133Z",
+   "item_requests": 0,
+   "last_request_at": "2026-12-18T00:21:48.426707Z",
+   "other_kinds": {},
+   "request_span_seconds": 2614,
+   "requests": 184,
+   "run_id": "acq1-20261217T232642288096Z-f05f39d11ed2",
+   "started_at": "2026-12-17T23:26:42.288096Z",
+   "waited_before_first_request_seconds": 692
+  },
+  {
+   "channel_requests": 95,
+   "cycle": 2,
+   "first_request_at": "2026-12-18T00:27:01.630224Z",
+   "item_requests": 396,
+   "last_request_at": "2026-12-18T00:47:49.105558Z",
+   "other_kinds": {},
+   "request_span_seconds": 1247,
+   "requests": 491,
+   "run_id": "acq1-20261218T002655142200Z-b3e96027324d",
+   "started_at": "2026-12-18T00:26:55.142200Z",
+   "waited_before_first_request_seconds": 6
+  },
+  {
+   "channel_requests": 120,
+   "cycle": 3,
+   "first_request_at": "2026-12-18T01:27:07.118166Z",
+   "item_requests": 228,
+   "last_request_at": "2026-12-18T01:49:09.267563Z",
+   "other_kinds": {},
+   "request_span_seconds": 1322,
+   "requests": 348,
+   "run_id": "acq1-20261218T012655142546Z-07b641f3271d",
+   "started_at": "2026-12-18T01:26:55.142546Z",
+   "waited_before_first_request_seconds": 12
+  },
+  {
+   "channel_requests": 72,
+   "cycle": 4,
+   "first_request_at": "2026-12-18T02:27:09.016133Z",
+   "item_requests": 232,
+   "last_request_at": "2026-12-18T02:52:52.553214Z",
+   "other_kinds": {},
+   "request_span_seconds": 1544,
+   "requests": 304,
+   "run_id": "acq1-20261218T022701914564Z-e61180bf15e4",
+   "started_at": "2026-12-18T02:27:01.914564Z",
+   "waited_before_first_request_seconds": 7
+  },
+  {
+   "channel_requests": 112,
+   "cycle": 5,
+   "first_request_at": "2026-12-18T03:27:07.604331Z",
+   "item_requests": 183,
+   "last_request_at": "2026-12-18T03:53:00.476048Z",
+   "other_kinds": {},
+   "request_span_seconds": 1553,
+   "requests": 295,
+   "run_id": "acq1-20261218T032701915352Z-b8ab95f460c3",
+   "started_at": "2026-12-18T03:27:01.915352Z",
+   "waited_before_first_request_seconds": 6
+  },
+  {
+   "channel_requests": 59,
+   "cycle": 6,
+   "first_request_at": "2026-12-18T04:27:53.648976Z",
+   "item_requests": 246,
+   "last_request_at": "2026-12-18T04:53:24.973754Z",
+   "other_kinds": {},
+   "request_span_seconds": 1531,
+   "requests": 305,
+   "run_id": "acq1-20261218T042736781896Z-f1c1514e9083",
+   "started_at": "2026-12-18T04:27:36.781896Z",
+   "waited_before_first_request_seconds": 17
+  },
+  {
+   "channel_requests": 144,
+   "cycle": 7,
+   "first_request_at": "2026-12-18T05:27:43.225415Z",
+   "item_requests": 248,
+   "last_request_at": "2026-12-18T05:56:52.471547Z",
+   "other_kinds": {},
+   "request_span_seconds": 1749,
+   "requests": 392,
+   "run_id": "acq1-20261218T052736782443Z-a0e65b89e86e",
+   "started_at": "2026-12-18T05:27:36.782443Z",
+   "waited_before_first_request_seconds": 6
+  },
+  {
+   "channel_requests": 56,
+   "cycle": 8,
+   "first_request_at": "2026-12-18T06:28:32.373010Z",
+   "item_requests": 247,
+   "last_request_at": "2026-12-18T07:06:52.657444Z",
+   "other_kinds": {},
+   "request_span_seconds": 2300,
+   "requests": 303,
+   "run_id": "acq1-20261218T062823564806Z-a95765967714",
+   "started_at": "2026-12-18T06:28:23.564806Z",
+   "waited_before_first_request_seconds": 9
+  },
+  {
+   "channel_requests": 117,
+   "cycle": 9,
+   "first_request_at": "2026-12-18T09:17:34.081613Z",
+   "item_requests": 0,
+   "last_request_at": "2026-12-18T09:30:25.440142Z",
+   "other_kinds": {},
+   "request_span_seconds": 771,
+   "requests": 117,
+   "run_id": "acq1-20261218T075251555648Z-48475932ac0f",
+   "started_at": "2026-12-18T07:52:51.555648Z",
+   "waited_before_first_request_seconds": 5083
+  },
+  {
+   "channel_requests": 158,
+   "cycle": 10,
+   "first_request_at": "2026-12-18T11:47:21.967719Z",
+   "item_requests": 0,
+   "last_request_at": "2026-12-18T12:13:07.241453Z",
+   "other_kinds": {},
+   "request_span_seconds": 1545,
+   "requests": 158,
+   "run_id": "acq1-20261218T100927469069Z-7c81b4bb3ade",
+   "started_at": "2026-12-18T10:09:27.469069Z",
+   "waited_before_first_request_seconds": 5874
+  },
+  {
+   "channel_requests": 130,
+   "cycle": 11,
+   "first_request_at": "2026-12-18T14:10:03.811956Z",
+   "item_requests": 0,
+   "last_request_at": "2026-12-18T14:24:44.828081Z",
+   "other_kinds": {},
+   "request_span_seconds": 881,
+   "requests": 130,
+   "run_id": "acq1-20261218T125052380509Z-a9fa92ef4e2e",
+   "started_at": "2026-12-18T12:50:52.380509Z",
+   "waited_before_first_request_seconds": 4751
+  },
+  {
+   "channel_requests": 117,
+   "cycle": 12,
+   "first_request_at": "2026-12-18T15:10:26.459697Z",
+   "item_requests": 1144,
+   "last_request_at": "2026-12-18T15:40:17.416383Z",
+   "other_kinds": {},
+   "request_span_seconds": 1791,
+   "requests": 1261,
+   "run_id": "acq1-20261218T151017814280Z-41a2b5aafe58",
+   "started_at": "2026-12-18T15:10:17.814280Z",
+   "waited_before_first_request_seconds": 9
+  },
+  {
+   "channel_requests": 107,
+   "cycle": 13,
+   "first_request_at": "2026-12-18T16:38:26.780176Z",
+   "item_requests": 692,
+   "last_request_at": "2026-12-18T17:07:58.964991Z",
+   "other_kinds": {},
+   "request_span_seconds": 1772,
+   "requests": 799,
+   "run_id": "acq1-20261218T163802345271Z-adedfde5551b",
+   "started_at": "2026-12-18T16:38:02.345271Z",
+   "waited_before_first_request_seconds": 24
+  },
+  {
+   "channel_requests": 126,
+   "cycle": 14,
+   "first_request_at": "2026-12-18T17:54:37.649913Z",
+   "item_requests": 474,
+   "last_request_at": "2026-12-18T18:24:21.522839Z",
+   "other_kinds": {},
+   "request_span_seconds": 1784,
+   "requests": 600,
+   "run_id": "acq1-20261218T175427903573Z-d00e30721cbe",
+   "started_at": "2026-12-18T17:54:27.903573Z",
+   "waited_before_first_request_seconds": 10
+  },
+  {
+   "channel_requests": 79,
+   "cycle": 15,
+   "first_request_at": "2026-12-18T19:18:39.408666Z",
+   "item_requests": 374,
+   "last_request_at": "2026-12-18T19:43:10.403360Z",
+   "other_kinds": {},
+   "request_span_seconds": 1471,
+   "requests": 453,
+   "run_id": "acq1-20261218T191831289443Z-4b942ce15f6e",
+   "started_at": "2026-12-18T19:18:31.289443Z",
+   "waited_before_first_request_seconds": 8
+  },
+  {
+   "channel_requests": 111,
+   "cycle": 16,
+   "first_request_at": "2026-12-18T20:29:11.640108Z",
+   "item_requests": 313,
+   "last_request_at": "2026-12-18T20:54:05.652023Z",
+   "other_kinds": {},
+   "request_span_seconds": 1494,
+   "requests": 424,
+   "run_id": "acq1-20261218T202900609694Z-9188128271d4",
+   "started_at": "2026-12-18T20:29:00.609694Z",
+   "waited_before_first_request_seconds": 11
+  },
+  {
+   "channel_requests": 79,
+   "cycle": 17,
+   "first_request_at": "2026-12-18T21:43:22.730193Z",
+   "item_requests": 315,
+   "last_request_at": "2026-12-18T22:04:11.404246Z",
+   "other_kinds": {},
+   "request_span_seconds": 1249,
+   "requests": 394,
+   "run_id": "acq1-20261218T214314838107Z-0db36401a4cc",
+   "started_at": "2026-12-18T21:43:14.838107Z",
+   "waited_before_first_request_seconds": 8
+  },
+  {
+   "channel_requests": 0,
+   "cycle": 18,
+   "first_request_at": "2026-12-18T22:56:42.072287Z",
+   "item_requests": 204,
+   "last_request_at": "2026-12-18T23:16:35.111917Z",
+   "other_kinds": {},
+   "request_span_seconds": 1193,
+   "requests": 204,
+   "run_id": "acq1-20261218T225626027182Z-a71159cc2c69",
+   "started_at": "2026-12-18T22:56:26.027182Z",
+   "waited_before_first_request_seconds": 16
+  }
+ ],
+ "deadline_at": "2026-12-18T23:23:03.685368Z",
+ "errors": 1,
+ "gain": {
+  "by_country": {
+   "ar": {
+    "documents_after": 3378,
+    "documents_before": 3144,
+    "documents_gain": 234,
+    "words_after": 2071596,
+    "words_before": 1941292,
+    "words_gain": 130304
+   },
+   "bo": {
+    "documents_after": 754,
+    "documents_before": 645,
+    "documents_gain": 109,
+    "words_after": 378432,
+    "words_before": 331149,
+    "words_gain": 47283
+   },
+   "cl": {
+    "documents_after": 1467,
+    "documents_before": 1293,
+    "documents_gain": 174,
+    "words_after": 815217,
+    "words_before": 726058,
+    "words_gain": 89159
+   },
+   "co": {
+    "documents_after": 1419,
+    "documents_before": 1233,
+    "documents_gain": 186,
+    "words_after": 937650,
+    "words_before": 833050,
+    "words_gain": 104600
+   },
+   "cr": {
+    "documents_after": 424,
+    "documents_before": 0,
+    "documents_gain": 424,
+    "words_after": 214650,
+    "words_before": 0,
+    "words_gain": 214650
+   },
+   "cu": {
+    "documents_after": 661,
+    "documents_before": 622,
+    "documents_gain": 39,
+    "words_after": 514703,
+    "words_before": 477994,
+    "words_gain": 36709
+   },
+   "do": {
+    "documents_after": 3427,
+    "documents_before": 3092,
+    "documents_gain": 335,
+    "words_after": 1591828,
+    "words_before": 1430576,
+    "words_gain": 161252
+   },
+   "ec": {
+    "documents_after": 2134,
+    "documents_before": 1902,
+    "documents_gain": 232,
+    "words_after": 1017118,
+    "words_before": 907791,
+    "words_gain": 109327
+   },
+   "es": {
+    "documents_after": 1557,
+    "documents_before": 1358,
+    "documents_gain": 199,
+    "words_after": 1108915,
+    "words_before": 995576,
+    "words_gain": 113339
+   },
+   "gt": {
+    "documents_after": 2072,
+    "documents_before": 1941,
+    "documents_gain": 131,
+    "words_after": 1168932,
+    "words_before": 1103097,
+    "words_gain": 65835
+   },
+   "hn": {
+    "documents_after": 2328,
+    "documents_before": 2188,
+    "documents_gain": 140,
+    "words_after": 1054475,
+    "words_before": 990089,
+    "words_gain": 64386
+   },
+   "mx": {
+    "documents_after": 1180,
+    "documents_before": 994,
+    "documents_gain": 186,
+    "words_after": 624929,
+    "words_before": 540537,
+    "words_gain": 84392
+   },
+   "ni": {
+    "documents_after": 359,
+    "documents_before": 339,
+    "documents_gain": 20,
+    "words_after": 259719,
+    "words_before": 248934,
+    "words_gain": 10785
+   },
+   "pa": {
+    "documents_after": 2298,
+    "documents_before": 2086,
+    "documents_gain": 212,
+    "words_after": 888688,
+    "words_before": 803989,
+    "words_gain": 84699
+   },
+   "pe": {
+    "documents_after": 1945,
+    "documents_before": 1804,
+    "documents_gain": 141,
+    "words_after": 767170,
+    "words_before": 710429,
+    "words_gain": 56741
+   },
+   "pr": {
+    "documents_after": 1307,
+    "documents_before": 1222,
+    "documents_gain": 85,
+    "words_after": 619352,
+    "words_before": 580407,
+    "words_gain": 38945
+   },
+   "py": {
+    "documents_after": 3761,
+    "documents_before": 3050,
+    "documents_gain": 711,
+    "words_after": 1635028,
+    "words_before": 1333449,
+    "words_gain": 301579
+   },
+   "sv": {
+    "documents_after": 688,
+    "documents_before": 629,
+    "documents_gain": 59,
+    "words_after": 382813,
+    "words_before": 349846,
+    "words_gain": 32967
+   },
+   "uy": {
+    "documents_after": 446,
+    "documents_before": 370,
+    "documents_gain": 76,
+    "words_after": 211689,
+    "words_before": 178244,
+    "words_gain": 33445
+   },
+   "ve": {
+    "documents_after": 1864,
+    "documents_before": 1722,
+    "documents_gain": 142,
+    "words_after": 985213,
+    "words_before": 915341,
+    "words_gain": 69872
+   }
+  },
+  "by_country_and_month": {
+   "ar|2026-10": {
+    "documents_after": 267,
+    "documents_before": 267,
+    "documents_gain": 0,
+    "words_after": 183350,
+    "words_before": 183350,
+    "words_gain": 0
+   },
+   "ar|2026-11": {
+    "documents_after": 334,
+    "documents_before": 334,
+    "documents_gain": 0,
+    "words_after": 199950,
+    "words_before": 199950,
+    "words_gain": 0
+   },
+   "ar|2026-12": {
+    "documents_after": 2777,
+    "documents_before": 2543,
+    "documents_gain": 234,
+    "words_after": 1688296,
+    "words_before": 1557992,
+    "words_gain": 130304
+   },
+   "bo|2026-10": {
+    "documents_after": 65,
+    "documents_before": 65,
+    "documents_gain": 0,
+    "words_after": 36055,
+    "words_before": 36055,
+    "words_gain": 0
+   },
+   "bo|2026-11": {
+    "documents_after": 159,
+    "documents_before": 159,
+    "documents_gain": 0,
+    "words_after": 82505,
+    "words_before": 82505,
+    "words_gain": 0
+   },
+   "bo|2026-12": {
+    "documents_after": 530,
+    "documents_before": 421,
+    "documents_gain": 109,
+    "words_after": 259872,
+    "words_before": 212589,
+    "words_gain": 47283
+   },
+   "cl|2026-10": {
+    "documents_after": 227,
+    "documents_before": 227,
+    "documents_gain": 0,
+    "words_after": 120952,
+    "words_before": 120952,
+    "words_gain": 0
+   },
+   "cl|2026-11": {
+    "documents_after": 187,
+    "documents_before": 187,
+    "documents_gain": 0,
+    "words_after": 110434,
+    "words_before": 110434,
+    "words_gain": 0
+   },
+   "cl|2026-12": {
+    "documents_after": 1053,
+    "documents_before": 879,
+    "documents_gain": 174,
+    "words_after": 583831,
+    "words_before": 494672,
+    "words_gain": 89159
+   },
+   "co|2026-10": {
+    "documents_after": 118,
+    "documents_before": 118,
+    "documents_gain": 0,
+    "words_after": 91991,
+    "words_before": 91991,
+    "words_gain": 0
+   },
+   "co|2026-11": {
+    "documents_after": 271,
+    "documents_before": 271,
+    "documents_gain": 0,
+    "words_after": 205359,
+    "words_before": 205359,
+    "words_gain": 0
+   },
+   "co|2026-12": {
+    "documents_after": 1030,
+    "documents_before": 844,
+    "documents_gain": 186,
+    "words_after": 640300,
+    "words_before": 535700,
+    "words_gain": 104600
+   },
+   "cr|2026-11": {
+    "documents_after": 28,
+    "documents_before": 0,
+    "documents_gain": 28,
+    "words_after": 18260,
+    "words_before": 0,
+    "words_gain": 18260
+   },
+   "cr|2026-12": {
+    "documents_after": 396,
+    "documents_before": 0,
+    "documents_gain": 396,
+    "words_after": 196390,
+    "words_before": 0,
+    "words_gain": 196390
+   },
+   "cu|2026-10": {
+    "documents_after": 108,
+    "documents_before": 108,
+    "documents_gain": 0,
+    "words_after": 81660,
+    "words_before": 81660,
+    "words_gain": 0
+   },
+   "cu|2026-11": {
+    "documents_after": 266,
+    "documents_before": 266,
+    "documents_gain": 0,
+    "words_after": 203779,
+    "words_before": 203779,
+    "words_gain": 0
+   },
+   "cu|2026-12": {
+    "documents_after": 287,
+    "documents_before": 248,
+    "documents_gain": 39,
+    "words_after": 229264,
+    "words_before": 192555,
+    "words_gain": 36709
+   },
+   "do|2026-10": {
+    "documents_after": 752,
+    "documents_before": 752,
+    "documents_gain": 0,
+    "words_after": 351812,
+    "words_before": 351812,
+    "words_gain": 0
+   },
+   "do|2026-11": {
+    "documents_after": 714,
+    "documents_before": 714,
+    "documents_gain": 0,
+    "words_after": 340623,
+    "words_before": 340623,
+    "words_gain": 0
+   },
+   "do|2026-12": {
+    "documents_after": 1961,
+    "documents_before": 1626,
+    "documents_gain": 335,
+    "words_after": 899393,
+    "words_before": 738141,
+    "words_gain": 161252
+   },
+   "ec|2026-10": {
+    "documents_after": 291,
+    "documents_before": 291,
+    "documents_gain": 0,
+    "words_after": 138035,
+    "words_before": 138035,
+    "words_gain": 0
+   },
+   "ec|2026-11": {
+    "documents_after": 372,
+    "documents_before": 372,
+    "documents_gain": 0,
+    "words_after": 181697,
+    "words_before": 181697,
+    "words_gain": 0
+   },
+   "ec|2026-12": {
+    "documents_after": 1471,
+    "documents_before": 1239,
+    "documents_gain": 232,
+    "words_after": 697386,
+    "words_before": 588059,
+    "words_gain": 109327
+   },
+   "es|2026-10": {
+    "documents_after": 321,
+    "documents_before": 321,
+    "documents_gain": 0,
+    "words_after": 244709,
+    "words_before": 244709,
+    "words_gain": 0
+   },
+   "es|2026-11": {
+    "documents_after": 320,
+    "documents_before": 320,
+    "documents_gain": 0,
+    "words_after": 249486,
+    "words_before": 249486,
+    "words_gain": 0
+   },
+   "es|2026-12": {
+    "documents_after": 916,
+    "documents_before": 717,
+    "documents_gain": 199,
+    "words_after": 614720,
+    "words_before": 501381,
+    "words_gain": 113339
+   },
+   "gt|2026-10": {
+    "documents_after": 430,
+    "documents_before": 430,
+    "documents_gain": 0,
+    "words_after": 267253,
+    "words_before": 267253,
+    "words_gain": 0
+   },
+   "gt|2026-11": {
+    "documents_after": 554,
+    "documents_before": 554,
+    "documents_gain": 0,
+    "words_after": 335093,
+    "words_before": 335093,
+    "words_gain": 0
+   },
+   "gt|2026-12": {
+    "documents_after": 1088,
+    "documents_before": 957,
+    "documents_gain": 131,
+    "words_after": 566586,
+    "words_before": 500751,
+    "words_gain": 65835
+   },
+   "hn|2026-10": {
+    "documents_after": 956,
+    "documents_before": 956,
+    "documents_gain": 0,
+    "words_after": 379009,
+    "words_before": 379009,
+    "words_gain": 0
+   },
+   "hn|2026-11": {
+    "documents_after": 733,
+    "documents_before": 733,
+    "documents_gain": 0,
+    "words_after": 371226,
+    "words_before": 371226,
+    "words_gain": 0
+   },
+   "hn|2026-12": {
+    "documents_after": 639,
+    "documents_before": 499,
+    "documents_gain": 140,
+    "words_after": 304240,
+    "words_before": 239854,
+    "words_gain": 64386
+   },
+   "mx|2026-10": {
+    "documents_after": 14,
+    "documents_before": 14,
+    "documents_gain": 0,
+    "words_after": 6941,
+    "words_before": 6941,
+    "words_gain": 0
+   },
+   "mx|2026-11": {
+    "documents_after": 174,
+    "documents_before": 174,
+    "documents_gain": 0,
+    "words_after": 95221,
+    "words_before": 95221,
+    "words_gain": 0
+   },
+   "mx|2026-12": {
+    "documents_after": 992,
+    "documents_before": 806,
+    "documents_gain": 186,
+    "words_after": 522767,
+    "words_before": 438375,
+    "words_gain": 84392
+   },
+   "ni|2026-10": {
+    "documents_after": 28,
+    "documents_before": 28,
+    "documents_gain": 0,
+    "words_after": 26093,
+    "words_before": 26093,
+    "words_gain": 0
+   },
+   "ni|2026-11": {
+    "documents_after": 130,
+    "documents_before": 130,
+    "documents_gain": 0,
+    "words_after": 108493,
+    "words_before": 108493,
+    "words_gain": 0
+   },
+   "ni|2026-12": {
+    "documents_after": 201,
+    "documents_before": 181,
+    "documents_gain": 20,
+    "words_after": 125133,
+    "words_before": 114348,
+    "words_gain": 10785
+   },
+   "pa|2026-10": {
+    "documents_after": 205,
+    "documents_before": 205,
+    "documents_gain": 0,
+    "words_after": 71022,
+    "words_before": 71022,
+    "words_gain": 0
+   },
+   "pa|2026-11": {
+    "documents_after": 653,
+    "documents_before": 653,
+    "documents_gain": 0,
+    "words_after": 258981,
+    "words_before": 258981,
+    "words_gain": 0
+   },
+   "pa|2026-12": {
+    "documents_after": 1440,
+    "documents_before": 1228,
+    "documents_gain": 212,
+    "words_after": 558685,
+    "words_before": 473986,
+    "words_gain": 84699
+   },
+   "pe|2026-10": {
+    "documents_after": 349,
+    "documents_before": 349,
+    "documents_gain": 0,
+    "words_after": 134032,
+    "words_before": 134032,
+    "words_gain": 0
+   },
+   "pe|2026-11": {
+    "documents_after": 362,
+    "documents_before": 362,
+    "documents_gain": 0,
+    "words_after": 134128,
+    "words_before": 134128,
+    "words_gain": 0
+   },
+   "pe|2026-12": {
+    "documents_after": 1234,
+    "documents_before": 1093,
+    "documents_gain": 141,
+    "words_after": 499010,
+    "words_before": 442269,
+    "words_gain": 56741
+   },
+   "pr|2026-10": {
+    "documents_after": 113,
+    "documents_before": 113,
+    "documents_gain": 0,
+    "words_after": 51136,
+    "words_before": 51136,
+    "words_gain": 0
+   },
+   "pr|2026-11": {
+    "documents_after": 396,
+    "documents_before": 395,
+    "documents_gain": 1,
+    "words_after": 185290,
+    "words_before": 184928,
+    "words_gain": 362
+   },
+   "pr|2026-12": {
+    "documents_after": 798,
+    "documents_before": 714,
+    "documents_gain": 84,
+    "words_after": 382926,
+    "words_before": 344343,
+    "words_gain": 38583
+   },
+   "py|2026-10": {
+    "documents_after": 235,
+    "documents_before": 235,
+    "documents_gain": 0,
+    "words_after": 105910,
+    "words_before": 105910,
+    "words_gain": 0
+   },
+   "py|2026-11": {
+    "documents_after": 508,
+    "documents_before": 508,
+    "documents_gain": 0,
+    "words_after": 241786,
+    "words_before": 241786,
+    "words_gain": 0
+   },
+   "py|2026-12": {
+    "documents_after": 3018,
+    "documents_before": 2307,
+    "documents_gain": 711,
+    "words_after": 1287332,
+    "words_before": 985753,
+    "words_gain": 301579
+   },
+   "sv|2026-10": {
+    "documents_after": 138,
+    "documents_before": 138,
+    "documents_gain": 0,
+    "words_after": 81194,
+    "words_before": 81194,
+    "words_gain": 0
+   },
+   "sv|2026-11": {
+    "documents_after": 122,
+    "documents_before": 122,
+    "documents_gain": 0,
+    "words_after": 68464,
+    "words_before": 68464,
+    "words_gain": 0
+   },
+   "sv|2026-12": {
+    "documents_after": 428,
+    "documents_before": 369,
+    "documents_gain": 59,
+    "words_after": 233155,
+    "words_before": 200188,
+    "words_gain": 32967
+   },
+   "uy|2026-10": {
+    "documents_after": 41,
+    "documents_before": 41,
+    "documents_gain": 0,
+    "words_after": 15723,
+    "words_before": 15723,
+    "words_gain": 0
+   },
+   "uy|2026-11": {
+    "documents_after": 50,
+    "documents_before": 50,
+    "documents_gain": 0,
+    "words_after": 33657,
+    "words_before": 33657,
+    "words_gain": 0
+   },
+   "uy|2026-12": {
+    "documents_after": 355,
+    "documents_before": 279,
+    "documents_gain": 76,
+    "words_after": 162309,
+    "words_before": 128864,
+    "words_gain": 33445
+   },
+   "ve|2026-10": {
+    "documents_after": 206,
+    "documents_before": 206,
+    "documents_gain": 0,
+    "words_after": 112371,
+    "words_before": 112371,
+    "words_gain": 0
+   },
+   "ve|2026-11": {
+    "documents_after": 375,
+    "documents_before": 375,
+    "documents_gain": 0,
+    "words_after": 212388,
+    "words_before": 212388,
+    "words_gain": 0
+   },
+   "ve|2026-12": {
+    "documents_after": 1283,
+    "documents_before": 1141,
+    "documents_gain": 142,
+    "words_after": 660454,
+    "words_before": 590582,
+    "words_gain": 69872
+   }
+  },
+  "by_outlet": {
+   "ar_clarin": {
+    "documents_after": 1242,
+    "documents_before": 1159,
+    "documents_gain": 83,
+    "words_after": 752157,
+    "words_before": 707537,
+    "words_gain": 44620
+   },
+   "ar_el_tribuno": {
+    "documents_after": 430,
+    "documents_before": 390,
+    "documents_gain": 40,
+    "words_after": 243316,
+    "words_before": 222626,
+    "words_gain": 20690
+   },
+   "ar_infobae": {
+    "documents_after": 723,
+    "documents_before": 687,
+    "documents_gain": 36,
+    "words_after": 506550,
+    "words_before": 483844,
+    "words_gain": 22706
+   },
+   "ar_la_nacion": {
+    "documents_after": 237,
+    "documents_before": 218,
+    "documents_gain": 19,
+    "words_after": 139035,
+    "words_before": 129853,
+    "words_gain": 9182
+   },
+   "ar_perfil": {
+    "documents_after": 129,
+    "documents_before": 124,
+    "documents_gain": 5,
+    "words_after": 83199,
+    "words_before": 79741,
+    "words_gain": 3458
+   },
+   "ar_rio_negro": {
+    "documents_after": 617,
+    "documents_before": 566,
+    "documents_gain": 51,
+    "words_after": 347339,
+    "words_before": 317691,
+    "words_gain": 29648
+   },
+   "bo_el_deber": {
+    "documents_after": 528,
+    "documents_before": 456,
+    "documents_gain": 72,
+    "words_after": 295707,
+    "words_before": 261069,
+    "words_gain": 34638
+   },
+   "bo_lostiempos": {
+    "documents_after": 37,
+    "documents_before": 0,
+    "documents_gain": 37,
+    "words_after": 12645,
+    "words_before": 0,
+    "words_gain": 12645
+   },
+   "bo_opinion": {
+    "documents_after": 189,
+    "documents_before": 189,
+    "documents_gain": 0,
+    "words_after": 70080,
+    "words_before": 70080,
+    "words_gain": 0
+   },
+   "cl_cooperativa": {
+    "documents_after": 159,
+    "documents_before": 133,
+    "documents_gain": 26,
+    "words_after": 57678,
+    "words_before": 48105,
+    "words_gain": 9573
+   },
+   "cl_la_discusion": {
+    "documents_after": 112,
+    "documents_before": 92,
+    "documents_gain": 20,
+    "words_after": 52665,
+    "words_before": 44456,
+    "words_gain": 8209
+   },
+   "cl_la_tercera": {
+    "documents_after": 1196,
+    "documents_before": 1068,
+    "documents_gain": 128,
+    "words_after": 704874,
+    "words_before": 633497,
+    "words_gain": 71377
+   },
+   "co_diario_del_huila": {
+    "documents_after": 127,
+    "documents_before": 105,
+    "documents_gain": 22,
+    "words_after": 92362,
+    "words_before": 77754,
+    "words_gain": 14608
+   },
+   "co_el_espectador": {
+    "documents_after": 428,
+    "documents_before": 371,
+    "documents_gain": 57,
+    "words_after": 283277,
+    "words_before": 249976,
+    "words_gain": 33301
+   },
+   "co_elpais": {
+    "documents_after": 521,
+    "documents_before": 457,
+    "documents_gain": 64,
+    "words_after": 279430,
+    "words_before": 246159,
+    "words_gain": 33271
+   },
+   "co_semana": {
+    "documents_after": 343,
+    "documents_before": 300,
+    "documents_gain": 43,
+    "words_after": 282581,
+    "words_before": 259161,
+    "words_gain": 23420
+   },
+   "cr_crhoy": {
+    "documents_after": 222,
+    "documents_before": 0,
+    "documents_gain": 222,
+    "words_after": 77643,
+    "words_before": 0,
+    "words_gain": 77643
+   },
+   "cr_delfino_cr": {
+    "documents_after": 174,
+    "documents_before": 0,
+    "documents_gain": 174,
+    "words_after": 122054,
+    "words_before": 0,
+    "words_gain": 122054
+   },
+   "cr_el_mundo": {
+    "documents_after": 15,
+    "documents_before": 0,
+    "documents_gain": 15,
+    "words_after": 6913,
+    "words_before": 0,
+    "words_gain": 6913
+   },
+   "cr_el_observador": {
+    "documents_after": 13,
+    "documents_before": 0,
+    "documents_gain": 13,
+    "words_after": 8040,
+    "words_before": 0,
+    "words_gain": 8040
+   },
+   "cu_14ymedio": {
+    "documents_after": 409,
+    "documents_before": 391,
+    "documents_gain": 18,
+    "words_after": 272185,
+    "words_before": 261373,
+    "words_gain": 10812
+   },
+   "cu_havanatimes": {
+    "documents_after": 207,
+    "documents_before": 197,
+    "documents_gain": 10,
+    "words_after": 205576,
+    "words_before": 195510,
+    "words_gain": 10066
+   },
+   "cu_trabajadores": {
+    "documents_after": 45,
+    "documents_before": 34,
+    "documents_gain": 11,
+    "words_after": 36942,
+    "words_before": 21111,
+    "words_gain": 15831
+   },
+   "do_diario_libre": {
+    "documents_after": 1135,
+    "documents_before": 1045,
+    "documents_gain": 90,
+    "words_after": 549146,
+    "words_before": 503058,
+    "words_gain": 46088
+   },
+   "do_el_nacional": {
+    "documents_after": 610,
+    "documents_before": 541,
+    "documents_gain": 69,
+    "words_after": 247278,
+    "words_before": 214377,
+    "words_gain": 32901
+   },
+   "do_hoy": {
+    "documents_after": 695,
+    "documents_before": 606,
+    "documents_gain": 89,
+    "words_after": 309362,
+    "words_before": 275371,
+    "words_gain": 33991
+   },
+   "do_listin_diario": {
+    "documents_after": 987,
+    "documents_before": 900,
+    "documents_gain": 87,
+    "words_after": 486042,
+    "words_before": 437770,
+    "words_gain": 48272
+   },
+   "ec_el_mercurio": {
+    "documents_after": 127,
+    "documents_before": 95,
+    "documents_gain": 32,
+    "words_after": 49543,
+    "words_before": 35670,
+    "words_gain": 13873
+   },
+   "ec_el_universo": {
+    "documents_after": 936,
+    "documents_before": 824,
+    "documents_gain": 112,
+    "words_after": 421784,
+    "words_before": 374457,
+    "words_gain": 47327
+   },
+   "ec_la_republica_ec": {
+    "documents_after": 90,
+    "documents_before": 79,
+    "documents_gain": 11,
+    "words_after": 40952,
+    "words_before": 35614,
+    "words_gain": 5338
+   },
+   "ec_primicias": {
+    "documents_after": 981,
+    "documents_before": 904,
+    "documents_gain": 77,
+    "words_after": 504839,
+    "words_before": 462050,
+    "words_gain": 42789
+   },
+   "es_abc": {
+    "documents_after": 86,
+    "documents_before": 70,
+    "documents_gain": 16,
+    "words_after": 54300,
+    "words_before": 43444,
+    "words_gain": 10856
+   },
+   "es_el_correo": {
+    "documents_after": 60,
+    "documents_before": 54,
+    "documents_gain": 6,
+    "words_after": 27847,
+    "words_before": 25377,
+    "words_gain": 2470
+   },
+   "es_el_mundo": {
+    "documents_after": 2,
+    "documents_before": 2,
+    "documents_gain": 0,
+    "words_after": 441,
+    "words_before": 441,
+    "words_gain": 0
+   },
+   "es_eldiario_es": {
+    "documents_after": 376,
+    "documents_before": 337,
+    "documents_gain": 39,
+    "words_after": 323171,
+    "words_before": 299903,
+    "words_gain": 23268
+   },
+   "es_la_vanguardia": {
+    "documents_after": 1033,
+    "documents_before": 895,
+    "documents_gain": 138,
+    "words_after": 703156,
+    "words_before": 626411,
+    "words_gain": 76745
+   },
+   "gt_elsiglo": {
+    "documents_after": 301,
+    "documents_before": 296,
+    "documents_gain": 5,
+    "words_after": 250360,
+    "words_before": 246563,
+    "words_gain": 3797
+   },
+   "gt_emisoras_unidas": {
+    "documents_after": 125,
+    "documents_before": 117,
+    "documents_gain": 8,
+    "words_after": 48212,
+    "words_before": 44930,
+    "words_gain": 3282
+   },
+   "gt_lahora": {
+    "documents_after": 251,
+    "documents_before": 203,
+    "documents_gain": 48,
+    "words_after": 130530,
+    "words_before": 109429,
+    "words_gain": 21101
+   },
+   "gt_prensa_libre": {
+    "documents_after": 1048,
+    "documents_before": 992,
+    "documents_gain": 56,
+    "words_after": 620717,
+    "words_before": 588300,
+    "words_gain": 32417
+   },
+   "gt_publinews": {
+    "documents_after": 347,
+    "documents_before": 333,
+    "documents_gain": 14,
+    "words_after": 119113,
+    "words_before": 113875,
+    "words_gain": 5238
+   },
+   "hn_contracorriente": {
+    "documents_after": 30,
+    "documents_before": 29,
+    "documents_gain": 1,
+    "words_after": 83250,
+    "words_before": 78630,
+    "words_gain": 4620
+   },
+   "hn_criterio": {
+    "documents_after": 8,
+    "documents_before": 8,
+    "documents_gain": 0,
+    "words_after": 7358,
+    "words_before": 7358,
+    "words_gain": 0
+   },
+   "hn_el_heraldo": {
+    "documents_after": 613,
+    "documents_before": 550,
+    "documents_gain": 63,
+    "words_after": 291132,
+    "words_before": 260795,
+    "words_gain": 30337
+   },
+   "hn_hondudiario": {
+    "documents_after": 1652,
+    "documents_before": 1577,
+    "documents_gain": 75,
+    "words_after": 657053,
+    "words_before": 627946,
+    "words_gain": 29107
+   },
+   "hn_radio_progreso": {
+    "documents_after": 25,
+    "documents_before": 24,
+    "documents_gain": 1,
+    "words_after": 15682,
+    "words_before": 15360,
+    "words_gain": 322
+   },
+   "mx_el_universal": {
+    "documents_after": 1179,
+    "documents_before": 994,
+    "documents_gain": 185,
+    "words_after": 624272,
+    "words_before": 540537,
+    "words_gain": 83735
+   },
+   "mx_noroeste": {
+    "documents_after": 1,
+    "documents_before": 0,
+    "documents_gain": 1,
+    "words_after": 657,
+    "words_before": 0,
+    "words_gain": 657
+   },
+   "ni_confidencial": {
+    "documents_after": 227,
+    "documents_before": 221,
+    "documents_gain": 6,
+    "words_after": 200692,
+    "words_before": 196073,
+    "words_gain": 4619
+   },
+   "ni_despacho_505": {
+    "documents_after": 55,
+    "documents_before": 55,
+    "documents_gain": 0,
+    "words_after": 26689,
+    "words_before": 26689,
+    "words_gain": 0
+   },
+   "ni_nicaragua_investiga": {
+    "documents_after": 77,
+    "documents_before": 63,
+    "documents_gain": 14,
+    "words_after": 32338,
+    "words_before": 26172,
+    "words_gain": 6166
+   },
+   "pa_critica": {
+    "documents_after": 379,
+    "documents_before": 346,
+    "documents_gain": 33,
+    "words_after": 121768,
+    "words_before": 112743,
+    "words_gain": 9025
+   },
+   "pa_diaadia": {
+    "documents_after": 77,
+    "documents_before": 68,
+    "documents_gain": 9,
+    "words_after": 28473,
+    "words_before": 24970,
+    "words_gain": 3503
+   },
+   "pa_el_siglo": {
+    "documents_after": 278,
+    "documents_before": 258,
+    "documents_gain": 20,
+    "words_after": 85007,
+    "words_before": 78957,
+    "words_gain": 6050
+   },
+   "pa_la_prensa": {
+    "documents_after": 377,
+    "documents_before": 348,
+    "documents_gain": 29,
+    "words_after": 225285,
+    "words_before": 206209,
+    "words_gain": 19076
+   },
+   "pa_metro_libre": {
+    "documents_after": 801,
+    "documents_before": 700,
+    "documents_gain": 101,
+    "words_after": 298568,
+    "words_before": 258167,
+    "words_gain": 40401
+   },
+   "pa_midiario": {
+    "documents_after": 386,
+    "documents_before": 366,
+    "documents_gain": 20,
+    "words_after": 129587,
+    "words_before": 122943,
+    "words_gain": 6644
+   },
+   "pe_diario_los_andes": {
+    "documents_after": 42,
+    "documents_before": 41,
+    "documents_gain": 1,
+    "words_after": 16245,
+    "words_before": 16046,
+    "words_gain": 199
+   },
+   "pe_diario_uno": {
+    "documents_after": 128,
+    "documents_before": 107,
+    "documents_gain": 21,
+    "words_after": 53720,
+    "words_before": 44529,
+    "words_gain": 9191
+   },
+   "pe_diariocorreo": {
+    "documents_after": 1213,
+    "documents_before": 1115,
+    "documents_gain": 98,
+    "words_after": 409629,
+    "words_before": 372839,
+    "words_gain": 36790
+   },
+   "pe_el_buho": {
+    "documents_after": 137,
+    "documents_before": 120,
+    "documents_gain": 17,
+    "words_after": 81244,
+    "words_before": 73343,
+    "words_gain": 7901
+   },
+   "pe_elperuano": {
+    "documents_after": 373,
+    "documents_before": 373,
+    "documents_gain": 0,
+    "words_after": 172507,
+    "words_before": 172507,
+    "words_gain": 0
+   },
+   "pe_la_republica": {
+    "documents_after": 52,
+    "documents_before": 48,
+    "documents_gain": 4,
+    "words_after": 33825,
+    "words_before": 31165,
+    "words_gain": 2660
+   },
+   "pr_el_nuevo_dia": {
+    "documents_after": 554,
+    "documents_before": 521,
+    "documents_gain": 33,
+    "words_after": 307929,
+    "words_before": 290078,
+    "words_gain": 17851
+   },
+   "pr_metro_puerto_rico": {
+    "documents_after": 661,
+    "documents_before": 630,
+    "documents_gain": 31,
+    "words_after": 261971,
+    "words_before": 249392,
+    "words_gain": 12579
+   },
+   "pr_noticel": {
+    "documents_after": 92,
+    "documents_before": 71,
+    "documents_gain": 21,
+    "words_after": 49452,
+    "words_before": 40937,
+    "words_gain": 8515
+   },
+   "py_abc_color": {
+    "documents_after": 1702,
+    "documents_before": 1369,
+    "documents_gain": 333,
+    "words_after": 719382,
+    "words_before": 575845,
+    "words_gain": 143537
+   },
+   "py_la_nacion": {
+    "documents_after": 1121,
+    "documents_before": 886,
+    "documents_gain": 235,
+    "words_after": 474335,
+    "words_before": 383991,
+    "words_gain": 90344
+   },
+   "py_noticias_cde": {
+    "documents_after": 5,
+    "documents_before": 5,
+    "documents_gain": 0,
+    "words_after": 1873,
+    "words_before": 1873,
+    "words_gain": 0
+   },
+   "py_ultima_hora": {
+    "documents_after": 933,
+    "documents_before": 790,
+    "documents_gain": 143,
+    "words_after": 439438,
+    "words_before": 371740,
+    "words_gain": 67698
+   },
+   "sv_diario_co_latino": {
+    "documents_after": 80,
+    "documents_before": 69,
+    "documents_gain": 11,
+    "words_after": 57846,
+    "words_before": 49875,
+    "words_gain": 7971
+   },
+   "sv_diario_el_mundo": {
+    "documents_after": 3,
+    "documents_before": 0,
+    "documents_gain": 3,
+    "words_after": 984,
+    "words_before": 0,
+    "words_gain": 984
+   },
+   "sv_el_diario_de_hoy": {
+    "documents_after": 605,
+    "documents_before": 560,
+    "documents_gain": 45,
+    "words_after": 323983,
+    "words_before": 299971,
+    "words_gain": 24012
+   },
+   "uy_ladiaria": {
+    "documents_after": 3,
+    "documents_before": 3,
+    "documents_gain": 0,
+    "words_after": 3633,
+    "words_before": 3633,
+    "words_gain": 0
+   },
+   "uy_montevideo_portal": {
+    "documents_after": 443,
+    "documents_before": 367,
+    "documents_gain": 76,
+    "words_after": 208056,
+    "words_before": 174611,
+    "words_gain": 33445
+   },
+   "ve_correo_del_caroni": {
+    "documents_after": 113,
+    "documents_before": 96,
+    "documents_gain": 17,
+    "words_after": 60300,
+    "words_before": 50813,
+    "words_gain": 9487
+   },
+   "ve_el_nacional": {
+    "documents_after": 1198,
+    "documents_before": 1143,
+    "documents_gain": 55,
+    "words_after": 667062,
+    "words_before": 634819,
+    "words_gain": 32243
+   },
+   "ve_eldiario": {
+    "documents_after": 237,
+    "documents_before": 223,
+    "documents_gain": 14,
+    "words_after": 143723,
+    "words_before": 136171,
+    "words_gain": 7552
+   },
+   "ve_ultimas_noticias": {
+    "documents_after": 316,
+    "documents_before": 260,
+    "documents_gain": 56,
+    "words_after": 114128,
+    "words_before": 93538,
+    "words_gain": 20590
+   }
+  }
+ },
+ "gain_note": "the difference of two stock files includes whatever else processing counted between them (other intakes' units, re-processing); the intake's own units are the ones named under runs_accounted",
+ "holds": {},
+ "intake_id": "in7-20261218-24h",
+ "item_requests": 5522,
+ "item_requests_by_outlet": {
+  "ar_clarin": 89,
+  "ar_el_tribuno": 41,
+  "ar_infobae": 36,
+  "ar_la_nacion": 102,
+  "ar_perfil": 68,
+  "ar_rio_negro": 52,
+  "bo_el_deber": 85,
+  "bo_lostiempos": 43,
+  "cl_cooperativa": 33,
+  "cl_la_discusion": 22,
+  "cl_la_tercera": 151,
+  "co_diario_del_huila": 24,
+  "co_el_espectador": 132,
+  "co_elpais": 67,
+  "co_semana": 228,
+  "cr_crhoy": 270,
+  "cr_delfino_cr": 188,
+  "cr_el_mundo": 15,
+  "cr_el_observador": 13,
+  "cu_14ymedio": 19,
+  "cu_havanatimes": 12,
+  "cu_trabajadores": 15,
+  "do_diario_libre": 96,
+  "do_el_nacional": 77,
+  "do_hoy": 94,
+  "do_listin_diario": 95,
+  "ec_el_mercurio": 39,
+  "ec_el_universo": 260,
+  "ec_la_republica_ec": 13,
+  "ec_primicias": 88,
+  "es_abc": 103,
+  "es_el_correo": 59,
+  "es_el_mundo": 53,
+  "es_eldiario_es": 83,
+  "es_la_vanguardia": 180,
+  "gt_elsiglo": 7,
+  "gt_emisoras_unidas": 8,
+  "gt_lahora": 53,
+  "gt_prensa_libre": 61,
+  "gt_publinews": 18,
+  "hn_contracorriente": 1,
+  "hn_el_heraldo": 85,
+  "hn_hondudiario": 75,
+  "hn_radio_progreso": 1,
+  "mx_el_universal": 200,
+  "mx_noroeste": 21,
+  "ni_confidencial": 7,
+  "ni_nicaragua_investiga": 15,
+  "pa_critica": 56,
+  "pa_diaadia": 10,
+  "pa_el_siglo": 25,
+  "pa_la_prensa": 41,
+  "pa_metro_libre": 118,
+  "pa_midiario": 27,
+  "pe_diario_los_andes": 6,
+  "pe_diario_uno": 22,
+  "pe_diariocorreo": 119,
+  "pe_el_buho": 21,
+  "pe_la_republica": 5,
+  "pr_el_nuevo_dia": 48,
+  "pr_metro_puerto_rico": 32,
+  "pr_noticel": 23,
+  "py_abc_color": 371,
+  "py_la_nacion": 238,
+  "py_ultima_hora": 154,
+  "sv_diario_co_latino": 11,
+  "sv_diario_el_mundo": 3,
+  "sv_el_diario_de_hoy": 52,
+  "uy_diario_cambio": 4,
+  "uy_el_observador": 184,
+  "uy_ladiaria": 120,
+  "uy_montevideo_portal": 180,
+  "ve_correo_del_caroni": 17,
+  "ve_el_nacional": 57,
+  "ve_eldiario": 15,
+  "ve_ultimas_noticias": 66
+ },
+ "requests_total": 7700,
+ "restarts": 0,
+ "runs_in_the_stock_that_are_the_intakes": [
+  "acq1-20261218T002655142200Z-b3e96027324d",
+  "acq1-20261218T012655142546Z-07b641f3271d",
+  "acq1-20261218T022701914564Z-e61180bf15e4",
+  "acq1-20261218T032701915352Z-b8ab95f460c3",
+  "acq1-20261218T042736781896Z-f1c1514e9083",
+  "acq1-20261218T052736782443Z-a0e65b89e86e",
+  "acq1-20261218T062823564806Z-a95765967714",
+  "acq1-20261218T151017814280Z-41a2b5aafe58",
+  "acq1-20261218T163802345271Z-adedfde5551b",
+  "acq1-20261218T175427903573Z-d00e30721cbe",
+  "acq1-20261218T191831289443Z-4b942ce15f6e",
+  "acq1-20261218T202900609694Z-9188128271d4",
+  "acq1-20261218T214314838107Z-0db36401a4cc",
+  "acq1-20261218T225626027182Z-a71159cc2c69"
+ ],
+ "runs_of_the_intake_not_yet_in_the_stock": [
+  "acq1-20261217T232642288096Z-f05f39d11ed2",
+  "acq1-20261218T075251555648Z-48475932ac0f",
+  "acq1-20261218T100927469069Z-7c81b4bb3ade",
+  "acq1-20261218T125052380509Z-a9fa92ef4e2e"
+ ],
+ "started_at": "2026-12-17T23:23:03.685368Z",
+ "status": "COMPLETED",
+ "stock_after": {
+  "backlog": 0,
+  "file": "20261218T233653Z.json",
+  "generated_at": "2026-12-18T23:36:53Z",
+  "ledger_rows": 48240,
+  "units_admitted": 82
+ },
+ "stock_before": {
+  "file": "20261217T231930Z.json",
+  "generated_at": "2026-12-17T23:19:30Z",
+  "ledger_rows": 42996
+ },
+ "target_body_words_per_country": 2000000,
+ "totals": {
+  "body_words_after": 17248117,
+  "body_words_before": 15397848,
+  "documents_after": 33469,
+  "documents_before": 29634
+ },
+ "waiting": {
+  "cycles": 18,
+  "cycles_with_no_item_request": [
+   1,
+   9,
+   10,
+   11
+  ],
+  "waited_seconds_max": 5874,
+  "waited_seconds_total": 16549
+ }
+}
