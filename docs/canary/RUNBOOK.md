@@ -267,7 +267,9 @@ python scripts/intake_operator.py import-report --intake <id>
 - **The preservation watch** (CPD-0068) is one permanent task, `coprepan-preservation-watch` (at logon and every 15 minutes), installed once
   from the primary checkout with `python scripts/intake_operator.py register-watch` (`remove-watch` removes it). It keeps the preservation
   worker alive while packs are queued or a finalization waits, gives an unfinalized intake its task back, and never resumes an acquisition.
-  An operator's `preservation_worker_supervisor.py stop` is honoured; its log is `<RUNTIME>/work/preservation_worker/watch.log`.
+  A standing STOP is honoured. A clean `preservation_worker_supervisor.py stop` removes its own STOP file, so the watch (or a tick) starts
+  the worker again while there is a backlog: to keep it stopped (maintenance), use `stop --keep-stop`, and `start --clear-stale-stop`
+  afterwards. Its log is `<RUNTIME>/work/preservation_worker/watch.log`; a run that failed altogether leaves `%LOCALAPPDATA%\coprepan\watch_error.log`.
 - **State**: `<RUNTIME>/intake/<id>/state.json` — status (`RUNNING`, `FINALIZING`, `STOPPED`, `FAILED`, `BLOCKED`, `COMPLETED`), start and
   deadline in UTC and local time, cycle, requests, holds, errors, preservation, last checkpoint. `status` prints it with the remaining time.
 - **To stop early**: `stop` (the controller ends after the request it is making; the next tick finalizes and disarms). **The kill switch**:

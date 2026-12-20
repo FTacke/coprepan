@@ -76,6 +76,34 @@ def test_a_start_waits_for_an_overtaken_finalization_that_can_run(start, capsys)
     assert nothing_armed(start) and start.share.calls.registered == []
 
 
+def test_a_finalization_that_cannot_finish_is_waited_for_a_bounded_time_only(start, capsys):  # noqa: F811
+    waiting(start.runtime, finalization_failure="RuntimeError: a step that always fails")
+    later(start.runtime, finalized={"at": "2026-12-20T12:00:00Z", "outcome": "COMPLETED", "verification": "PASS"})
+    assert start.go() == 1
+    out = capsys.readouterr().out
+    assert "a step that always fails" in out and nothing_armed(start)
+    marker = tool.state_directory(start.runtime, "a-waiting") / tool.START_WAIT_FILE
+    first = marker.read_text(encoding="utf-8")
+    assert start.go() == 1 and marker.read_text(encoding="utf-8") == first            # written once: a retry does not push the bound away
+    long_ago = datetime.now(timezone.utc) - timedelta(hours=tool.OVERTAKEN_WAIT_HOURS + 1)
+    marker.write_text(json.dumps({"first_refused_at": long_ago.strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
+    capsys.readouterr()
+    assert start.go() == 0, capsys.readouterr().out
+    assert "WARNING" in capsys.readouterr().out
+    assert I.read_state(tool.state_directory(start.runtime, "in1-test"))["finalization_overdue_at_start"]["intake_id"] == "a-waiting"
+
+
+def test_a_watch_that_fails_altogether_leaves_its_error_where_no_root_is_needed(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the spool root cannot be resolved")
+
+    monkeypatch.setattr(tool, "load_environment", broken)
+    assert tool.main(["watch"], repository=tmp_path, runner=lambda *a, **k: "") == 1
+    assert "the spool root cannot be resolved" in (tmp_path / "coprepan" / "watch_error.log").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("why", ["share away", "transfers held"])
 def test_a_start_does_not_wait_for_a_finalization_that_cannot_run(start, monkeypatch, capsys, why):  # noqa: F811
     waiting(start.runtime)

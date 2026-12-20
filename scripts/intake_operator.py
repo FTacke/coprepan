@@ -48,6 +48,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from datetime import datetime, timezone
@@ -65,6 +66,8 @@ TICK_MINUTES = 5
 WATCH_MINUTES = 15           # CPD-0068: the permanent preservation watch
 WATCH_TASK_NAME = "coprepan-preservation-watch"
 WATCH_LOG_BYTES = 1024 * 1024
+OVERTAKEN_WAIT_HOURS = 72    # CPD-0068: how long a start waits, at most, for an overtaken finalization that does not finish
+START_WAIT_FILE = "start_waited.json"
 MAX_CONTROLLER_FALLS = 6     # a controller that fell is started again by the next tick; after this many falls the intake ends as FAILED and is finalized
 PINNED_FILES = ("registry", "policy", "crawler_identity", "schedule_policy", "candidate_rules")
 Stop = O.Stop
@@ -457,6 +460,18 @@ def other_intake_running(runtime: Path, *, waiting_may_stand: bool = False) -> s
         return f"{path.parent.name} is {state.get('status')} and not finalized{why}"
 
 
+def start_first_waited(runtime: Path, waiting: str, now: datetime) -> datetime:
+    """CPD-0068: when a start was first refused for the finalization of ``waiting`` -- written once beside its state, never rewritten."""
+    from coprepan.canonical import record_json, write_bytes_atomic
+
+    path = state_directory(runtime, waiting) / START_WAIT_FILE
+    try:
+        return datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["first_refused_at"].replace("Z", "+00:00"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        write_bytes_atomic(path, record_json({"first_refused_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+        return now
+
+
 def another_intake_running(runtime: Path, own_intake: str) -> str | None:
     """The id of another intake of the workspace whose state is ``RUNNING`` (it owns the one switch), or ``None``. An unreadable state is not
     guessed at: it counts as not running (it cannot have been started: a start needs the switch found disabled)."""
@@ -640,14 +655,23 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             raise Stop(f"another intake is not finished: {busy}")
         # CPD-0068: one later intake may overtake a waiting finalization, not a second one -- or back-to-back acquisitions would postpone it for
         # ever. Only when it can run at all (the share reachable, no transfer hold, no backup): a start never waits for a share that is away.
+        # And never for good: a finalization that cannot finish (a refused pack, a failing step) is waited for at most OVERTAKEN_WAIT_HOURS.
+        overdue = None
         if local is not None and away is None and resource_policy.transfer_held(environment.preservation_root) is None and backup_running(roles) is None:
             overtaken = intake.overtaken_finalization(roles["RUNTIME"])
             if overtaken:
                 waiting, later = overtaken
-                reason = (json.loads((state_directory(roles["RUNTIME"], waiting) / intake.STATE_FILE).read_text(encoding="utf-8")).get("finalization_waits")
-                          or "its task has not finalized it yet")
-                raise Stop(f"the finalization of {waiting} has already been overtaken by {later} and can run now: it runs first (its task "
-                           f"`{task_name(waiting)}` finalizes it, every {TICK_MINUTES} minutes; why it waits: {reason}). Start again afterwards")
+                held = json.loads((state_directory(roles["RUNTIME"], waiting) / intake.STATE_FILE).read_text(encoding="utf-8"))
+                reason = held.get("finalization_failure") or held.get("finalization_waits") or "its task has not finalized it yet"
+                now = datetime.now(timezone.utc)
+                hours = (now - start_first_waited(roles["RUNTIME"], waiting, now)).total_seconds() / 3600
+                if hours < OVERTAKEN_WAIT_HOURS:
+                    raise Stop(f"the finalization of {waiting} has already been overtaken by {later} and can run now: it runs first (its task "
+                               f"`{task_name(waiting)}` finalizes it, every {TICK_MINUTES} minutes; why it waits: {reason}). Start again afterwards; "
+                               f"if it cannot finish, a start {OVERTAKEN_WAIT_HOURS} hours after the first refusal goes ahead")
+                overdue = {"intake_id": waiting, "waited_hours": round(hours, 1), "reason": str(reason)[:300]}
+                print(f"WARNING: the finalization of {waiting} is overdue for {hours:.0f} hours and did not finish ({reason}): the start goes ahead; "
+                      "the operator has to resolve it", flush=True)
         if local is None and roles.get("SPOOL") is not None and roles["SPOOL"].is_dir() and outage_spool.pending_records(roles["SPOOL"]):
             raise Stop("the spool holds pending objects: they are drained before an intake starts")
         # With local_first an earlier run's pending preservation is a *debt* within bounds, not a stop (the dual copy is what it is for).
@@ -729,6 +753,8 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             state["preservation_identity"] = {"source": intake.IDENTITY_CACHED, "target_id": cached_identity["target_id"], "verified_at": cached_identity["verified_at"]}
         if debt is not None:
             state["preservation_debt_at_start"] = debt
+        if overdue is not None:
+            state["finalization_overdue_at_start"] = overdue
         state_dir.mkdir(parents=True)
         intake.write_state(state_dir, state)
         started = True
@@ -1033,6 +1059,21 @@ def command_import(arguments, repository: Path) -> int:
 # --- the preservation watch (CPD-0068) --------------------------------------------------------------------------
 
 
+def watch_error_path() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "coprepan" / "watch_error.log"
+
+
+def keep_watch_error(text: str) -> None:
+    """The last error of the watch (overwritten, so it cannot grow); a log that cannot be written is not a second fault."""
+    print(text, file=sys.stderr)
+    try:
+        path = watch_error_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n{text}", encoding="utf-8", newline="\n")
+    except OSError:
+        pass
+
+
 def command_watch(arguments, repository: Path, loader=None, ensure=None, exists=task_exists, register=register_task, now: datetime | None = None) -> int:
     """What the permanent watch task runs at logon and every :data:`WATCH_MINUTES` minutes, whether or not an acquisition runs. It asks no
     publisher and writes no ledger. (1) An intake of the local-first era (its state has ``preservation_mode``; older intakes are never touched)
@@ -1117,7 +1158,11 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, runner
     arguments = parser.parse_args(argv)
     run = runner or make_runner(repository)
     if arguments.command == "watch":
-        return command_watch(arguments, repository)
+        try:
+            return command_watch(arguments, repository)
+        except Exception:  # noqa: BLE001 - under pythonw there is no console: what stopped the watch is kept where no root has to resolve
+            keep_watch_error(traceback.format_exc())
+            return 1
     if arguments.command in ("register-watch", "remove-watch"):
         problem = register_watch(repository) if arguments.command == "register-watch" else remove_watch()
         print(problem or f"{WATCH_TASK_NAME}: {'registered' if arguments.command == 'register-watch' else 'removed'}")

@@ -67,7 +67,8 @@ item is `RAW_PRESERVED`), scientific processing (only units), and the worker's r
 8. **A finalization is overtaken once.** The next start after an intake ended may begin while that intake still waits (a start never
    waits for the share). When a later intake has been started already and the earlier finalization can run now (share reachable, no
    transfer hold, no backup running), a further start is refused until it has run. Back-to-back acquisitions cannot postpone a
-   finalization for ever.
+   finalization for ever. Nor can a finalization that cannot finish block acquisition for good: 72 hours after the first refusal
+   (`start_waited.json`) a start goes ahead with a warning and records `finalization_overdue_at_start`.
 
 ## Alternatives considered
 
@@ -100,8 +101,9 @@ item is `RAW_PRESERVED`), scientific processing (only units), and the worker's r
   which no other intake runs, and a running controller holds the lock for the wave's whole duration. Its final verification, its
   release eligibility and its deletion approvals wait for that gap; its units are published meanwhile (by the running controller,
   `serve_closed_intakes`), so scientific processing is not delayed. Decision 8 bounds the wait to one later wave while the share is
-  there; after a long outage the next-but-one start therefore waits for the catch-up and the finalization (hours). A finalization that
-  keeps failing holds every further start until an operator resolves it (fail-closed; the start names the reason).
+  there; after a long outage the next-but-one start therefore waits for the catch-up and the finalization (hours; at the catch-up budget
+  of 200 packs an hour a backlog above about 14,000 packs takes longer than the 72 hours, and the start then goes ahead). A finalization
+  that keeps failing is reported at each start and stays an operator's task.
 - While CO.RA.PAN holds transfers (degraded, recovering) preservation and finalization wait, and that time counts against the debt
   bounds. NEW_FS access is brought back by CO.RA.PAN's recovery task (it only adds connections); CO.PRE.PAN reads none of that routine's
   files (it reads CO.RA.PAN's preservation mode, as before, to hold transfers) and resumes by its own probes, which may lag behind a
