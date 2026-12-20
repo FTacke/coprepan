@@ -143,6 +143,35 @@ Further tests: `test_local_first_lifecycle`, `_spool`, `_science`, `_coexistence
   Foreign ones are only reported.
 - **Not proven in production:** a real outage, a reboot during a wave and a deferred start. They are qualified offline only.
 
+### 5.5 Added before activation (operator brief of 2026-12-20, evening)
+
+The operator asked for four further points before the already authorised merge. Commits `3e17d46`, `d44a141`, `e3bdc4c`.
+
+| Point | Finding | Change |
+|---|---|---|
+| Task lifetime against the 14-day debt | the intake task repeated for 10 days only | repeats without end, also at logon; removes itself when the intake is finalized, reported and cleanly disarmed |
+| Back-to-back acquisitions | an ended intake could be overtaken wave after wave | one later intake may overtake it; a further start waits while the finalization can run (share there, no hold, no backup), at most 72 h from the first refusal |
+| Restart after logon outside an acquisition | only the tick of an unfinalized intake ensured the worker | permanent task `coprepan-preservation-watch` (at logon, every 15 minutes); never resumes an acquisition, never touches older intakes |
+| Session E and the NEW_FS routine | see below | none needed |
+
+The two tasks' PowerShell was checked on this machine with a throwaway task (both triggers, no repetition end, `Interactive`, removed
+again). An independent review (Sonnet) found that the overtaking gate could block every start for good when a finalization cannot
+finish, and that a watch failing under `pythonw` left no trace; both fixed in `e3bdc4c`. It also noted that a clean `stop` of the worker
+removes its own STOP file, so the watch starts it again: `stop --keep-stop` keeps it down (runbook §12).
+
+- **NEW_FS recovery (CO.RA.PAN, read-only):** compatible. The routine only adds connections and disconnects none; CO.PRE.PAN reads none
+  of its files. CO.RA.PAN's preservation mode still holds CO.PRE.PAN transfers, as before.
+- **Science interfaces:** Session E was not reachable. At the operator's request another session reviewed them read-only at
+  `e3bdc4c` (code only, no tests): no contradiction, merge with `main` conflict-free. Noted and left as known limits:
+  `documents_local_basis` counts different sets in the processing status and in the stock; `delivery.raw_basis` is historical (only
+  `current_raw_basis` says what is true now); the basis changes only after a processing tick has checked the regular unit's pack; a CSD
+  intake interrupted between freeze and commit, with the regular unit admitted meanwhile, needs a person.
+
+| Run | Result |
+|---|---|
+| full suite on `e3bdc4c` | **3,028 passed, 20 skipped, 0 failed** (16 min 58 s) |
+| CSD tests + local-first science, CSD interpreter, on `e3bdc4c` | 206 passed in eight further runs; **one first run had 1 failure** whose test name was not captured (not reproduced) |
+
 ## 6. Open
 
 - Merge (`--no-ff`), push, and activation (the resource policy `2026-12-20.1` on `main`): conditionally authorised. They follow only
