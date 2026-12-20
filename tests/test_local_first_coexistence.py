@@ -28,7 +28,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from coprepan import acquisition, core_pipeline as C, exchange as X, intake as I, intake_adaptive as IA, local_first, outage_spool
+from coprepan import acquisition, core_pipeline as C, exchange as X, intake as I, intake_adaptive as IA, local_first, outage_spool, pack, preservation
+from coprepan import preservation_worker as W
 from coprepan import storage_roots as S
 from coprepan.acquisition import RecordedExchange
 from test_canary_findings import OTHER_OUTLET, OTHER_WWW, OUTLET
@@ -104,19 +105,59 @@ def only_one_outlet(s):
     assert len(s.plan["outlets"]) == 1
 
 
+def hand_over(s, identifier):
+    """What an earlier /6 intake's controller did with the pack: an inbox entry of the worker (the worker preserves it whatever the outlet)."""
+    manifest = pack.verify_sealed(s.workspace.packs, identifier)
+    assert W.handover(s.workspace, identifier, manifest, now=s.b.clock.now) == "written"
+
+
 @pytest.mark.parametrize("with_local_first", [True, False])
-def test_a_controller_holds_its_requests_for_the_single_copy_packs_of_an_earlier_intake_and_not_without_local_first(make, with_local_first):
+def test_a_controller_holds_its_requests_for_the_handed_over_single_copy_packs_of_an_earlier_intake_and_not_without_local_first(make, with_local_first):
     s = make(share_down=DOWN_FOR_EVER, dual=False, cycles=2, local=() if with_local_first else None)
     only_one_outlet(s)
-    foreign = seed_foreign_pack(s, age_hours=100)                                           # an earlier intake's single-copy pack, 100 h old
+    foreign = seed_foreign_pack(s, age_hours=100)                                           # an earlier intake's single-copy pack, 100 h old ...
+    hand_over(s, foreign)                                                                   # ... handed over to the worker (second review #1)
     state = s.run()
     if with_local_first:
         assert state["cycle"] == 0 and state["run_ids"] == []                               # not one request: the 72 h bound of the foreign pack holds it
         assert "the oldest pending pack was sealed" in state["held_because"] and "no request" in s.log()
         assert state["local_copies_workspace"] == {"dual_copy": 0, "single_copy": 1} and state["local_copies"]["single_copy"] == 0
-        assert s.env.foreign_pending == {foreign}
+        assert s.env.foreign_pending == {foreign} and s.env.foreign_unmanaged == set() and "foreign_unmanaged_pending" not in state
     else:                                                                                   # the same intake without a local_first section: as before
         assert state["cycle"] == 2 and len(state["run_ids"]) == 2 and state["held_because"] is None
+
+
+def test_an_old_single_copy_pack_nobody_handed_over_neither_refuses_nor_holds_and_is_reported_as_a_risk(make):
+    """A deferred qualification pack (CPD-0036): preserved by hand on a weekday, never handed to the worker. Nothing of the intake can preserve it, so a
+    bound on it could only hold acquisition for good -- it is a reported risk, never a bound (second review #1)."""
+    s = make(share_down=DOWN_FOR_EVER, dual=False, cycles=2)
+    only_one_outlet(s)
+    foreign = seed_foreign_pack(s, age_hours=100)
+    state = s.run()
+    assert state["cycle"] == 2 and len(state["run_ids"]) == 2 and state["held_because"] is None      # the controller is not held
+    assert s.env.foreign_pending == set() and s.env.foreign_unmanaged == {foreign}
+    risk = state["foreign_unmanaged_pending"]
+    assert risk["packs"] == 1 and risk["oldest_sealed"] == I.format_instant(datetime.fromtimestamp((s.workspace.packs / f"{foreign}.warc.gz").stat().st_mtime, timezone.utc))
+    assert I.status_line(state, s.b.clock.now)["foreign_unmanaged_pending"] == risk
+    assert foreign in s.pending()                                                            # still pending, and nobody took it
+
+
+def test_with_no_worker_alive_and_the_share_up_the_inline_catch_up_preserves_the_handed_over_foreign_pack_and_the_hold_lifts(make):
+    """No livelock (second review #1): a handed-over foreign pack over the bound holds the controller; with no worker alive the inline catch-up
+    takes it within the hourly budget, the bound lifts and the intake asks on. A foreign pack nobody handed over is left alone."""
+    s = make(share_down=lambda at: False, worker=False, dual=False, cycles=2)
+    only_one_outlet(s)
+    handed = seed_foreign_pack(s, age_hours=100)
+    left_alone = seed_foreign_pack(s, age_hours=130)
+    hand_over(s, handed)
+    state = s.run()
+    assert state["cycle"] == 2 and len(state["run_ids"]) == 2 and state["held_because"] is None      # held at first, lifted by the catch-up: no stall
+    assert "no request" not in s.log()                                                       # the hold lifted within the same pass: not one logged stall
+    assert handed not in s.pending() and left_alone in s.pending()                           # exactly the handed-over one was preserved
+    assert all(preservation.verify_master(s.root, area, handed) for area in W.AREAS)           # a verified master on the share
+    assert s.env.foreign_pending == set() and s.env.foreign_unmanaged == {left_alone}
+    assert state["foreign_unmanaged_pending"]["packs"] == 1
+    assert state["worker_pass"]["route"] in ("inline", "no_worker")
 
 
 # --- #2, #3: the local close-out ------------------------------------------------------------------------------------------------------
@@ -146,7 +187,9 @@ def test_the_close_out_seals_closes_the_runs_and_publishes_local_units_without_t
     done = I.close_out(s.plan, s.state_dir, s.env)
     state = I.read_state(s.state_dir)
     assert before_open and done["first"] is True and done["runs_closed"] >= 1 and done["packs_sealed"] == len(before_open)       # an open pack with content was sealed
-    assert state["closed_out"] == {"at": state["closed_out"]["at"], "runs_closed": done["runs_closed"], "packs_sealed": done["packs_sealed"]}
+    core = lambda held: {key: held[key] for key in ("at", "runs_closed", "packs_sealed")}      # noqa: E731 - the rest is the publication's throttle (second review #3)
+    assert core(state["closed_out"]) == {"at": state["closed_out"]["at"], "runs_closed": done["runs_closed"], "packs_sealed": done["packs_sealed"]}
+    assert state["closed_out"]["published_at"] and set(state["closed_out"]["publish_signal"]) == {"receipts", "applied", "spooled"}
     assert not acquisition_unfinished(s) and open_packs(s) == []                            # nothing of the intake open, no run unfinished
     runs = state["run_ids"]
     regular, local = s.units()
@@ -156,12 +199,13 @@ def test_the_close_out_seals_closes_the_runs_and_publishes_local_units_without_t
     # the run that was cut short: its pack was sealed only now and has no second copy yet; the worker spools it, and the next call delivers it
     again = I.close_out(s.plan, s.state_dir, s.env)
     assert again["first"] is False and again["runs_closed"] == 0 and len(s.units()[1]) == len(local)         # (the retry interval has not passed)
+    assert again["publish_skipped"] is True                                                 # nothing changed in the worker's directory or the spool: no replay of the ledger
     s.step()
     s.wait(IA.LOCAL_UNIT_RETRY_SECONDS + 1)
     later = I.close_out(s.plan, s.state_dir, s.env)                                         # repeated every tick: what became possible is added, nothing twice
     assert later["first"] is False and later["packs_sealed"] == 0 and len(s.units()[1]) == len(runs)
     assert all((p.name in blob and p.read_bytes() == blob[p.name]) or p.name not in blob for p in s.units()[1])
-    assert I.read_state(s.state_dir)["closed_out"] == state["closed_out"] and not s.preserved_rows()
+    assert core(I.read_state(s.state_dir)["closed_out"]) == core(state["closed_out"]) and not s.preserved_rows()
     assert I.lifecycle(I.read_state(s.state_dir))["acquisition"]["closed_out_at"] == state["closed_out"]["at"]
 
 

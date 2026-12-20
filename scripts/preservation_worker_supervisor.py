@@ -10,7 +10,9 @@ a process of its own and keeps it alive; it never writes the ledger, never touch
             stands; one JSON line ``{"action": started|alive|stopped_by_operator|gave_up|refused, "detail": ...}``; a STOP is never cleared.
             When the supervisor gave up on a systemic fault (``MAX_FAST_FAILURES``) it left ``supervisor/gave_up.json`` (reason, time):
             ``ensure`` then answers ``gave_up`` and launches nothing, so the give-up rule is not defeated by the tick; only an
-            operator's ``start`` clears the marker (an operator decision) and tries again.
+            operator's ``start`` clears the marker (an operator decision) and tries again. A supervisor started by another path
+            (``supervise`` from an at-logon task) whose child has lived ``STABLE_SECONDS`` clears a stale marker itself: it is a healthy
+            supervisor, and ``ensure`` must not report ``gave_up`` over a worker that works.
 ``supervise``  the supervisor process itself (what ``start`` launches, and what a scheduled task would run): one worker child at a
             time; a child that fell is started again after a bounded backoff (10, 20, 40 ... 300 s; reset after a child lived 600 s);
             after ``MAX_FAST_FAILURES`` falls in a row it gives up (a systemic fault is not hidden by restarting for ever). A child
@@ -191,9 +193,20 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                 child = spawn(command)
                 began = clock()
                 record.log(f"worker child started (pid {getattr(child, 'pid', '?')})")
+                marker_cleared = False
                 while child.poll() is None:
                     sleep(poll_seconds)
+                    if not marker_cleared and clock() - began >= stable_seconds:
+                        # CPD-0068 (review #6): a child that has lived a stable run is no crash loop. A give-up marker left by an earlier supervisor
+                        # (or an operator's start that cleared nothing, a supervisor started by the at-logon task) must not outlive a healthy one:
+                        # ``ensure`` would answer ``gave_up`` over a worker that works.
+                        marker_cleared = True
+                        if gave_up_path(workspace).exists():
+                            gave_up_path(workspace).unlink(missing_ok=True)
+                            record.log(f"worker child stable for {stable_seconds:.0f} s: the give-up marker of an earlier supervisor is cleared")
                 code, lived = child.returncode, clock() - began
+                if lived >= stable_seconds and gave_up_path(workspace).exists():       # a child that ended after a stable run, between two polls
+                    gave_up_path(workspace).unlink(missing_ok=True)
                 record.state["last_exit"] = {"code": code, "at": _stamp(), "lived_seconds": round(lived, 1)}
                 if stop_path(workspace).exists():
                     return _end(record, "stop_requested", EXIT_OK)

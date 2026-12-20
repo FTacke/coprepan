@@ -289,6 +289,23 @@ def record_worker_ensure(state_dir: Path, answer: dict, at: str) -> None:
         pass
 
 
+def merge_state(state_dir: Path, changes: dict) -> bool:
+    """CPD-0068 (second review #2): write the keys a tick owns into a **fresh** read of the state, under the state lock. Another intake's controller
+    holds this state's lock in ``serve_closed_intakes`` and writes its unit counters; a tick that wrote the older copy it read before would lose that
+    update. Never waits: a busy state is skipped (``False``) and the next tick writes again -- what a tick owns is repeatable."""
+    from coprepan import intake
+    from coprepan.exclusive import WorkspaceBusy, exclusive
+
+    try:
+        with exclusive(state_dir, "tick state update"):
+            fresh = intake.read_state(state_dir)
+            fresh.update(changes)
+            intake.write_state(state_dir, fresh)
+        return True
+    except WorkspaceBusy:
+        return False
+
+
 # --- the scheduled task -----------------------------------------------------------------------------------------
 
 
@@ -407,7 +424,10 @@ def other_intake_running(runtime: Path, *, waiting_may_stand: bool = False) -> s
         elif not cleanly_disarmed(state):
             why = " (and not recorded as cleanly disarmed)"
         else:
-            why = " (and not closed out locally: its open packs and runs are still to be sealed and closed)"
+            # fail-closed (second review #4): an intake whose local close-out failed (``close_out_error``) or that is not a /6 intake (never closed out)
+            # keeps blocking; the operator reads why
+            failed = (state.get("close_out_error") or {}).get("error")
+            why = " (and not closed out locally: its open packs and runs are still to be sealed and closed)" + (f"; its close-out failed: {failed}" if failed else "")
         return f"{path.parent.name} is {state.get('status')} and not finalized{why}"
 
 
@@ -467,15 +487,23 @@ def preservation_debt(environment, roles, now: datetime) -> tuple[dict, str | No
     """CPD-0068, under ``local_first``: the preservation debt of earlier runs at the time of a start -- ``({"dual_copy", "single_copy", "spool_bytes"},
     why a new start is refused or None)``. Refused beyond the bounds the controller itself obeys (``intake.pending_refusal``: single-copy packs by
     ``pending``, dual-copy packs by ``local_first.dual_copy``, the RUNTIME and, with dual-copy packs, the SPOOL floor) or when the spool holds more than
-    ``local_first.spool_max_bytes``. A debt is no reason by itself: the share being away for a day is what the dual copy is for."""
+    ``local_first.spool_max_bytes``. A debt is no reason by itself: the share being away for a day is what the dual copy is for. Only packs
+    **handed over to the worker** are counted (second review #1); pending packs nobody handed over are in ``debt["foreign_unmanaged_pending"]``."""
     from coprepan import canary_driver, intake, outage_spool
 
     spool = roles.get("SPOOL")
     spool = Path(spool) if spool is not None and Path(spool).is_dir() else None
-    pending = sorted(canary_driver.pending_pack_ids(environment.workspace))
+    every = sorted(canary_driver.pending_pack_ids(environment.workspace))
+    # Second review #1: only a pack the intake's machinery can preserve counts toward a bound -- the packs **handed over to the worker** (an inbox
+    # entry stands: the worker preserves it whatever the outlet, and the inline catch-up with no worker). A pending pack nobody handed over (a deferred
+    # qualification pack of CPD-0036, preserved by hand on a weekday) would hold every start for good: it is reported as a risk, never refused for.
+    pending, unmanaged = intake.split_handed_over(environment.workspace, every)
     dual, single, _ = intake.classify_pending(environment, pending, now)
     spooled = outage_spool.spooled_bytes(spool) if spool is not None else 0
     debt = {"dual_copy": len(dual), "single_copy": len(single), "spool_bytes": spooled}
+    risk = intake.unmanaged_report(environment.workspace, unmanaged)
+    if risk is not None:
+        debt["foreign_unmanaged_pending"] = risk
     why = intake.pending_refusal(environment, pending, now)
     ceiling = environment.resource_policy.local_first.spool_max_bytes
     if why is None and spooled > ceiling:
@@ -703,7 +731,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
     state (``finalization_waits``), while the share is away or another intake's controller is the ledger writer."""
     from coprepan import intake, intake_report
     from coprepan.canonical import record_json, write_bytes_atomic
-    from coprepan.exclusive import WorkspaceBusy
+    from coprepan.exclusive import WorkspaceBusy, exclusive
 
     environment, roles = (loader or load_environment)(repository)
     state_dir = state_directory(roles["RUNTIME"], arguments.intake)
@@ -715,8 +743,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         current = intake.read_state(state_dir)
         if current.get("finalization_waits") != text:
             print(f"{stamp()} the finalization waits: {text}")
-            current["finalization_waits"] = text
-            intake.write_state(state_dir, current)
+            merge_state(state_dir, {"finalization_waits": text})
 
     try:
         state = intake.read_state(state_dir)
@@ -737,7 +764,10 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             except Exception as error:  # noqa: BLE001 - a hook that raises is an answer, not a reason to fail the tick
                 answer = {"action": "error", "detail": f"{type(error).__name__}: {str(error)[:300]}"}
             record_worker_ensure(state_dir, answer, stamp())
-            if answer.get("action") in ("started", "error", "refused"):
+            # ``gave_up`` is named once, when it begins (second review #6): the supervisor gave up on a systemic fault and ``ensure`` launches nothing
+            # until an operator's ``start`` -- every tick would repeat it for days; the state's ``worker_ensure`` keeps the last answer either way
+            first_gave_up = answer.get("action") == "gave_up" and (current.get("worker_ensure") or {}).get("action") != "gave_up"
+            if answer.get("action") in ("started", "error", "refused") or first_gave_up:
                 print(f"{stamp()} preservation worker: {json.dumps(answer, default=str)[:400]}")
             return intake.read_state(state_dir)
 
@@ -747,10 +777,11 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             environment.still_permitted = permission(repository, baseline, plan_path, state["plan_sha256"])
             refusal = code_unchanged(run, state["baseline"]["pinned_commit"])
             if refusal is not None:
-                with_lock_state = intake.read_state(state_dir)
-                with_lock_state["status"], with_lock_state["stopped_because"] = intake.BLOCKED, refusal
-                intake.write_state(state_dir, with_lock_state)
-                print(f"{stamp()} BLOCKED before any request: {refusal}")
+                if merge_state(state_dir, {"status": intake.BLOCKED, "stopped_because": refusal}):
+                    print(f"{stamp()} BLOCKED before any request: {refusal}")
+                else:
+                    print(f"{stamp()} not blocked yet (the state is busy): {refusal}")
+                    return 0
             else:
                 stay_awake()
                 try:
@@ -759,7 +790,8 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                 except intake.LedgerWriterBusy:
                     # CPD-0068 (review #4): the controller cannot run, but the deadline does not wait for another intake's finalizer. Past it the
                     # end of the acquisition is recorded here (it needs no ledger) and the tick goes on to the switch; before it, the next tick tries again.
-                    if not intake.mark_acquisition_ended(state_dir, environment.clock()):
+                    # Only under local_first (second review #8): without it nothing new ends an acquisition here -- the controller waits as it did.
+                    if not local_on or not intake.mark_acquisition_ended(state_dir, environment.clock()):
                         print(f"{stamp()} the controller waits: another intake's drain or finalizer is the ledger writer of this workspace")
                         return 0
                     print(f"{stamp()} the deadline has passed while another intake is the ledger writer: the end of the acquisition is recorded without the controller")
@@ -768,12 +800,16 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                     return 0                                                                    # the controller is running in another process: nothing to do
                 except Exception as error:  # noqa: BLE001 - a controller that fell is started again by the next tick, but not for ever
                     print(f"{stamp()} the controller fell:\n{traceback.format_exc()}")
-                    fallen = intake.read_state(state_dir)
-                    fallen["controller_falls"] = fallen.get("controller_falls", 0) + 1
-                    fallen["errors"].append({"at": stamp(), "cycle": fallen["cycle"], "outlet_id": None, "error": f"controller: {type(error).__name__}: {str(error)[:300]}"})
-                    if fallen["controller_falls"] >= MAX_CONTROLLER_FALLS:
-                        fallen["status"], fallen["stopped_because"] = intake.FAILED, f"the controller fell {MAX_CONTROLLER_FALLS} times: a systemic fault"
-                    intake.write_state(state_dir, fallen)
+                    try:
+                        with exclusive(state_dir, "record the controller's fall"):          # fresh read under the lock: another intake's controller may serve this state
+                            fallen = intake.read_state(state_dir)
+                            fallen["controller_falls"] = fallen.get("controller_falls", 0) + 1
+                            fallen["errors"].append({"at": stamp(), "cycle": fallen["cycle"], "outlet_id": None, "error": f"controller: {type(error).__name__}: {str(error)[:300]}"})
+                            if fallen["controller_falls"] >= MAX_CONTROLLER_FALLS:
+                                fallen["status"], fallen["stopped_because"] = intake.FAILED, f"the controller fell {MAX_CONTROLLER_FALLS} times: a systemic fault"
+                            intake.write_state(state_dir, fallen)
+                    except WorkspaceBusy:
+                        print(f"{stamp()} the fall is not recorded (the state is busy); the next tick starts the controller again")
         state = intake.read_state(state_dir)
         if state["status"] == intake.RUNNING:
             return 0
@@ -782,17 +818,19 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         if state.get("finalized") is None:
             # CPD-0068: the acquisition is over (the deadline, a stop, a block, a systemic failure). The switch goes off now -- before the drain, before
             # the finalization, whatever the share does -- and the end is recorded once. Drain and finalize make no request, so they never need it.
-            changed = False
+            # The keys this tick owns are merged into a fresh read under the state lock (second review #2): another intake's controller may hold this
+            # state's lock in ``serve_closed_intakes`` and write its unit counters; a tick that wrote its older copy would lose that update. A busy
+            # state skips the write: the next tick records it (the disarming is repeatable).
+            changes: dict = {}
             if state.get("acquisition_closed") is None:
-                state["acquisition_closed"] = {"at": stamp(), "status": state["status"]}
+                changes["acquisition_closed"] = {"at": stamp(), "status": state["status"]}
                 print(f"{stamp()} the acquisition is closed ({state['status']}): disarming before the drain and the finalization")
-                changed = True
             if not cleanly_disarmed(state):
                 problems, skipped = disarm_unless_taken_over(run, repository, roles["RUNTIME"], arguments.intake)
-                state["disarmed"] = disarmed_record(stamp(), problems, skipped)
-                changed = True
-            if changed:
-                intake.write_state(state_dir, state)
+                changes["disarmed"] = disarmed_record(stamp(), problems, skipped)
+            if changes:
+                state.update(changes)
+                merge_state(state_dir, changes)
             if local_on:
                 # CPD-0068 (review #2, #3): the local close-out -- the intake's open packs sealed and handed over, its unfinished runs closed, the receipts
                 # that stand applied, its units published (regular and local) -- at the first tick after the acquisition ended, without the share and
@@ -804,7 +842,10 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                     return 0
                 except WorkspaceBusy:
                     return 0
-                if done["first"]:
+                if done.get("error"):
+                    # second review #4: recorded in the state (``close_out_error``), the intake keeps blocking others; the drain and the finalization go on
+                    print(f"{stamp()} the local close-out failed (recorded in the state; the drain and the finalization go on): {done['error']}")
+                elif done["first"]:
                     print(f"{stamp()} closed out locally: {done['runs_closed']} runs closed, {done['packs_sealed']} open packs sealed")
                 if done["published"]:
                     print(f"{stamp()} units published at the close-out: {', '.join(done['published'])}")
@@ -835,7 +876,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             if state.get("finalization_waits") != waits:
                 print(f"{stamp()} the finalization waits: {waits}")
             state["finalization_waits"] = waits
-            intake.write_state(state_dir, state)
+            merge_state(state_dir, {"finalization_waits": waits})             # a fresh read under the state lock: not this tick's older copy (second review #2)
             return 0
         if state.get("finalized") is None or not (state_dir / "report" / "FINAL_REPORT.md").exists():
             print(f"{stamp()} finalizing ({state['status']})")
@@ -861,9 +902,9 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             if failure is None:
                 state["finalization_waits"] = None
             if failure is not None:
-                state["finalization_failure"] = failure
-                intake.write_state(state_dir, state)
-                return 1                                                                        # the task stays: the next tick tries the finalization again
+                # not finalized: another intake's controller may still serve this state's units -- merge the keys of this tick into a fresh read
+                merge_state(state_dir, {"finalization_failure": failure, **({"disarmed": state["disarmed"]} if "disarmed" in state else {})})
+                return 1                                                                      # the task stays: the next tick tries the finalization again
             report = state_dir / "report"
             report.mkdir(exist_ok=True)
             write_bytes_atomic(report / "receipt.json", record_json(receipt))

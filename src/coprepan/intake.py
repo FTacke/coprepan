@@ -32,7 +32,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
@@ -747,11 +747,17 @@ class Environment:
     # and two spool records per pack, and the controller asks it after every outlet: a dual-copy pack is remembered for
     # ``DUAL_RECHECK_SECONDS`` (a spool copy does not vanish between two outlets), a single-copy one is looked at every time.
     dual_seen: dict[str, datetime] = field(default_factory=dict)
-    # CPD-0068 (review #1): the pending packs of the workspace that are **not** of this intake's outlets (an earlier intake that waits for its
-    # finalization, a deferred qualification pack), as the last pass of the controller found them. Under ``local_first`` the pending bounds
-    # (count, bytes, the 72 h and 336 h ages, the floors) cover them too: another intake's single-copy pack does not become safer for the
-    # next intake asking on. Empty without ``local_first`` -- the bounds then stay what they were (this intake's own packs).
+    # CPD-0068 (review #1, second review #1): the pending packs of the workspace that are **not** of this intake's outlets *and* that this intake's
+    # machinery can preserve -- they are **handed over to the worker** (an inbox entry stands: the worker preserves any inbox entry whatever its outlet,
+    # and with no worker alive the inline catch-up takes them), as the last pass of the controller found them. Under ``local_first`` the pending
+    # bounds (count, bytes, the 72 h and 336 h ages, the floors) cover them too: an earlier intake's single-copy pack does not become safer for the
+    # next intake asking on, and it **will** be preserved by this intake's worker or catch-up, so a bound on it lifts again. Empty without
+    # ``local_first`` -- the bounds then stay what they were (this intake's own packs).
     foreign_pending: set[str] = field(default_factory=set)
+    # CPD-0068 (second review #1): the pending packs of other outlets that are **not** handed over (a deferred qualification pack of CPD-0036, a pack of an
+    # outlet the new plan dropped whose intake never handed it over). Nothing of this intake can preserve them, so a bound on them could only hold the
+    # controller for good: they are never counted by a bound and never refuse a start. They are a **risk**, reported (``foreign_unmanaged_pending``).
+    foreign_unmanaged: set[str] = field(default_factory=set)
     # CPD-0068: when this controller last served the closed intakes of the workspace (:func:`serve_closed_intakes`)
     served_at: datetime | None = None
 
@@ -789,6 +795,53 @@ def classify_pending(env: "Environment", waiting: Sequence[str], now: datetime) 
     env.dual_seen.clear()
     env.dual_seen.update(keep)
     return [i for i in waiting if i in keep], single, spool
+
+
+def handed_over_packs(workspace: core_pipeline.Workspace) -> set[str]:
+    """CPD-0068 (second review #1): the packs the preservation worker has an inbox entry for -- a listing of the worker's own directory, no ledger
+    read. The inbox name of a pack is its id (``preservation._object_id``). What stands here is preserved by the worker whatever the outlet.
+    Names only, unsorted: a stray file whose name is no pack id is no reason for a bound to raise."""
+    directory = preservation_worker.worker_directory(workspace) / preservation_worker.INBOX
+    if not directory.is_dir():
+        return set()
+    with os.scandir(directory) as entries:
+        return {e.name[:-5] for e in entries if e.name.endswith(".json") and e.is_file()}
+
+
+def split_handed_over(workspace: core_pipeline.Workspace, packs: Iterable[str]) -> tuple[list[str], list[str]]:
+    """``(handed over, not handed over)`` of ``packs``, order kept."""
+    packs = list(packs)
+    handed = handed_over_packs(workspace)
+    return [p for p in packs if p in handed], [p for p in packs if p not in handed]
+
+
+def unmanaged_report(workspace: core_pipeline.Workspace, packs: Iterable[str]) -> dict[str, Any] | None:
+    """CPD-0068 (second review #1): ``{"packs": n, "oldest_sealed": instant}`` for pending packs nothing of the running intake preserves (not handed
+    over), or ``None`` when there is none. A risk signal for the operator, never a bound."""
+    packs = list(packs)
+    if not packs:
+        return None
+    oldest: datetime | None = None
+    for identifier in packs:
+        try:
+            sealed = datetime.fromtimestamp((workspace.packs / f"{identifier}.warc.gz").stat().st_mtime, timezone.utc)
+        except OSError:
+            continue
+        oldest = sealed if oldest is None or sealed < oldest else oldest
+    return {"packs": len(packs), "oldest_sealed": None if oldest is None else format_instant(oldest)}
+
+
+def _note_foreign(env: "Environment", foreign: Iterable[str]) -> set[str]:
+    """Record what the last pass found pending beyond this intake's outlets: under ``local_first`` the handed-over ones (``env.foreign_pending``: a
+    bound counts them, the worker or the inline catch-up preserves them) apart from the rest (``env.foreign_unmanaged``: reported, never a bound).
+    Returns the handed-over ones. Without ``local_first`` all of it is ``foreign_pending`` as before and no bound reads it."""
+    foreign = set(foreign)
+    if getattr(env.resource_policy, "local_first", None) is None or not foreign:
+        env.foreign_pending, env.foreign_unmanaged = foreign, set()
+        return set(foreign) if getattr(env.resource_policy, "local_first", None) is not None else set()
+    handed, unmanaged = split_handed_over(env.workspace, sorted(foreign))
+    env.foreign_pending, env.foreign_unmanaged = set(handed), set(unmanaged)
+    return set(handed)
 
 
 def _bounds_refusal(env: "Environment", packs: Sequence[str], now: datetime, *, max_packs: int, max_bytes: int, max_age_hours: int, kind: str,
@@ -901,6 +954,13 @@ def _note_local_copies(env: "Environment", state: dict[str, Any], waiting: Seque
     else:
         state.pop("local_copies_workspace", None)
     state["preservation_risk"] = pending_risk(env, waiting, now, classified=classified)
+    # second review #1: pending packs nothing of this intake preserves (deferred qualification packs, packs of dropped outlets that were never handed
+    # over) are no bound's business -- they are a standing risk the operator reads here
+    unmanaged = unmanaged_report(env.workspace, sorted(env.foreign_unmanaged))
+    if unmanaged is not None:
+        state["foreign_unmanaged_pending"] = unmanaged
+    else:
+        state.pop("foreign_unmanaged_pending", None)
     return classified
 
 
@@ -1625,11 +1685,17 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
     opened = _finish_open_packs(env, outlet_ids)                           # the open packs: sealed, and preserved or spooled
     every_pending = canary_driver.pending_pack_ids(env.workspace)
     backlog = [p for p in every_pending if pack.pack_outlet(p) in wanted]
-    env.foreign_pending = {p for p in every_pending if pack.pack_outlet(p) not in wanted}      # CPD-0068: counted by the bounds, never caught up here
+    # CPD-0068 (second review #1): the pending packs of other outlets are counted by the bounds only when they are handed over to the worker; with no
+    # worker alive this catch-up takes exactly those (after the own backlog's turn, within the same hourly budget), so a bound on them lifts and nothing
+    # stalls. A pack that is not handed over (a deferred qualification pack) is neither counted nor taken.
+    handed_foreign = _note_foreign(env, (p for p in every_pending if pack.pack_outlet(p) not in wanted))
+    inline_foreign = sorted(handed_foreign) if handed_foreign and not _worker_is_alive(env) else []
     waiting = {p for p, result in opened.items() if result != preservation.STATE_PRESERVED} | set(backlog)
     held = R.transfer_held(env.preservation_root)
     info: dict[str, Any] = {"backlog": len(backlog), "attempted": 0, "preserved": 0, "held_because": held, "at": format_instant(now)}
-    if backlog and held is None and attempt:
+    if handed_foreign:
+        info["foreign_handed_over"] = len(handed_foreign)
+    if (backlog or inline_foreign) and held is None and attempt:
         _warm_cache(env, state, now)
         budget = _hourly(state, "catch_up_hour", now, env.resource_policy.catch_up_packs_per_hour)
         throttle = getattr(env.preservation_root, "gate", None)
@@ -1637,7 +1703,7 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
         if throttle is not None:                       # CPD-0051: slow but usable -- one small step per catch-up
             budget = min(budget, throttle["packs_per_step"])
             info["throttle"] = throttle["mode"]
-        for identifier in sorted(backlog, key=lambda p: (p.rsplit("-", 2)[-2], p.rsplit("-", 2)[-1], p))[:budget]:
+        for identifier in sorted(set(backlog) | set(inline_foreign), key=lambda p: (p.rsplit("-", 2)[-2], p.rsplit("-", 2)[-1], p))[:budget]:
             if until is not None and env.clock() >= until:
                 info["stopped_because"] = "the time until the next cycle is spent"
                 break
@@ -1649,6 +1715,7 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
                 info["stopped_because"] = preserved[identifier].get("reason")
                 break
             waiting.discard(identifier)
+            env.foreign_pending.discard(identifier)
             info["preserved"] += 1
         info["budget_left_this_hour"] = max(0, budget - info["attempted"])
     info["seconds"] = round((env.clock() - began).total_seconds(), 1)        # what this step took, warm-up included: nothing is hidden in a cycle
@@ -1797,10 +1864,13 @@ def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[s
     else:
         pending_now = set(every) - set(applied["applied"])
     waiting = {p for p in pending_now if pack.pack_outlet(p) in wanted}
-    env.foreign_pending = pending_now - waiting           # CPD-0068 (review #1): other intakes' pending packs are counted by the bounds, never handed over here
+    # CPD-0068 (review #1, second review #1): other outlets' pending packs are counted by the bounds only when they are handed over (the worker has
+    # an inbox entry: it preserves them whatever the outlet; none is handed over *here*, ``reconcile`` takes only this intake's outlets); the rest is
+    # reported as unmanaged and counted by nothing
+    handed_foreign = _note_foreign(env, pending_now - waiting)
     alive = _worker_is_alive(env)
     route, inline = "worker" if alive else "no_worker", None
-    if waiting and not alive and inline_if_dead and env.resource_policy is not None:
+    if (waiting or handed_foreign) and not alive and inline_if_dead and env.resource_policy is not None:
         # nobody is preserving: the backlog is, in the time that is left, by the first /6's rule (oldest first, hourly budget, one pack at most past ``until``)
         sub: dict[str, Any] = {}
         waiting = _catch_up(env, sub, outlet_ids, env.clock(), until=until)
@@ -1923,7 +1993,11 @@ def release_preserved_spool(env: "Environment", *, limit: int = SPOOL_RELEASE_OB
         return {"released": 0, "kept_pending": len(records), "stopped": f"{type(error).__name__}"}
     released = sum(1 for r in results if r.action == outage_spool.DRAIN_PRESERVED)
     stopped = next((f"{r.action}: {r.detail}" for r in results if r.action != outage_spool.DRAIN_PRESERVED), None)
-    return {"released": released, "kept_pending": len(records) - released, "stopped": stopped}
+    report: dict[str, Any] = {"released": released, "kept_pending": len(records) - released, "stopped": stopped}
+    bad = [{"object_id": r.object_id, "detail": r.detail} for r in results if r.action == outage_spool.DRAIN_REFUSED]
+    if bad:                      # second review #7: a record that is foreign or broken is refused by itself and named here; the others were released
+        report["refused"] = bad[:10]
+    return report
 
 
 # --- the local close-out, and several intakes in one workspace (CPD-0068) ------------------------------------------------------
@@ -1973,34 +2047,58 @@ def close_out(plan: Mapping[str, Any], state_dir: Path, environment: Environment
     recorded. This is what a later intake needs of this one (:func:`other_intakes_block_finalization`, ``other_intake_running``): nothing of it
     open, no run unfinished, so that the recovery diagnosis of either finalizer is not made RESUMABLE by the other.
 
-    **Every** call, ``/5`` and ``/6`` (adaptive controllers): the units are published -- the regular ones whose answers are ``RAW_PRESERVED``,
-    and, under ``local_first.process_local_units``, the local ones of runs whose packs have a verified second copy
-    (``intake_adaptive.publish_units``). An intake whose end fell into an outage thus delivers its last runs without the share, and later
-    calls (every tick) pick up what became possible meanwhile (a pack the worker has spooled since). A failure there is recorded
-    (``closed_out.publish_error``) and never undoes the close-out. Returns what this call did."""
+    **Only a** ``/6`` **intake is ever closed out** (second review #5): the seal of its open packs is what makes it safe for another intake's
+    diagnosis, and only ``/6`` has the local seal (:func:`_seal_open`); a ``/5`` (or older) controller's open packs are sealed *and preserved* by its
+    own finalizer, which needs the share. For such an intake this call records nothing (it returns at once with ``first`` false): it blocks a next
+    start and another finalization as before, and its units are published by its drain and finalizer.
+
+    A failure in the first part (seal, apply, close the runs) is **caught** (second review #4): ``state["close_out_error"] = {"at", "error"}``
+    (shown by :func:`status_line` and :func:`lifecycle`) and ``closed_out`` is not recorded, so the intake keeps blocking the next start and the
+    other finalizations (fail-closed) and the next tick tries the close-out again; the tick goes on to the drain and the finalization, which
+    record their own failure as before. The result carries ``error``.
+
+    **Every** later call, ``/6`` adaptive: the units are published -- the regular ones whose answers are ``RAW_PRESERVED``, and, under
+    ``local_first.process_local_units``, the local ones of runs whose packs have a verified second copy (``intake_adaptive.publish_units``). An
+    intake whose end fell into an outage thus delivers its last runs without the share, and later calls pick up what became possible meanwhile
+    (a pack the worker has spooled since). The publication replays the ledger and rebuilds the discovery tables while the ledger-writer lock is
+    held, so after the first one it runs **at most every** :data:`SERVE_CLOSED_SECONDS` (``closed_out["published_at"]``) -- or sooner when the
+    worker's directory or the spool changed for this intake's packs since (``closed_out["publish_signal"]``: receipts waiting, applied entries,
+    spool records of the intake's outlets; three directory listings), so a multi-day outage does not replay the ledger every five minutes. A
+    failure there is recorded (``closed_out.publish_error``) and never undoes the close-out. Returns what this call did."""
     state_dir, env = Path(state_dir), environment
     with exclusive(state_dir, "intake close-out"), ledger_writer(env, "intake close-out"):
         state = read_state(state_dir)
         if state["status"] == RUNNING:
             raise IntakeStopped("the intake is running: its acquisition has not ended")
         out: dict[str, Any] = {"first": state.get("closed_out") is None, "runs_closed": 0, "packs_sealed": 0, "published": []}
-        if state.get("finalized") is not None:
+        if state.get("finalized") is not None or plan["controller"] != CONTROLLER_6:
             return {**out, "first": False}
         if out["first"]:
-            if plan["controller"] == CONTROLLER_6:
+            try:
                 out["packs_sealed"] = len(_seal_open(env, [o["outlet_id"] for o in plan["outlets"]]))
                 _apply_and_derive(env, state, max_seconds=CLOSE_OUT_APPLY_SECONDS)
-            for run_id in acquisition.unfinished_runs(env.workspace.root):
-                if run_id in state["run_ids"]:
-                    acquisition.close_run(env.workspace.root, _RunRef(run_id), finished_at=env.clock(), status="FAILED", counts={}, pack_ids=[],
-                                          errors=["closed by the finalizer: the cycle was cut short by the deadline, a stop or the end of its process"])
-                    out["runs_closed"] += 1
+                for run_id in acquisition.unfinished_runs(env.workspace.root):
+                    if run_id in state["run_ids"]:
+                        acquisition.close_run(env.workspace.root, _RunRef(run_id), finished_at=env.clock(), status="FAILED", counts={}, pack_ids=[],
+                                              errors=["closed by the finalizer: the cycle was cut short by the deadline, a stop or the end of its process"])
+                        out["runs_closed"] += 1
+            except Exception as error:  # noqa: BLE001 - recorded, fail-closed (no closed_out), tried again; the tick goes on to the drain and the finalizer
+                text = f"{type(error).__name__}: {str(error)[:300]}"
+                state["close_out_error"] = {"at": format_instant(env.clock()), "error": text}
+                write_state(state_dir, state)
+                _log(state_dir, f"the local close-out failed: {text}")
+                return {**out, "error": text}
+            state.pop("close_out_error", None)
             state["closed_out"] = {"at": format_instant(env.clock()), "runs_closed": out["runs_closed"], "packs_sealed": out["packs_sealed"]}
             write_state(state_dir, state)
             _log(state_dir, f"closed out locally: {out['runs_closed']} runs closed, {out['packs_sealed']} open packs sealed and handed over")
         if plan["controller"] in ADAPTIVE_CONTROLLERS:
             from . import intake_adaptive
 
+            held, signal, now = state["closed_out"], _publish_signal(env, plan), env.clock()
+            if not out["first"] and not _publish_due(held, signal, now):
+                out["publish_skipped"] = True
+                return out
             try:
                 if out["first"]:
                     intake_adaptive.reconcile_units(env, plan, state, only=_scoped_packs(env, plan, state))
@@ -2009,10 +2107,49 @@ def close_out(plan: Mapping[str, Any], state_dir: Path, environment: Environment
                 state["closed_out"]["publish_error"] = f"{type(error).__name__}: {str(error)[:300]}"
             else:
                 state["closed_out"].pop("publish_error", None)
+            state["closed_out"]["published_at"], state["closed_out"]["publish_signal"] = format_instant(now), signal
             if out["published"]:
                 _log(state_dir, f"unit published at close-out: {', '.join(out['published'])}")
             write_state(state_dir, state)
         return out
+
+
+def _count_entries(directory: Path) -> int:
+    if not directory.is_dir():
+        return 0
+    with os.scandir(directory) as entries:
+        return sum(1 for e in entries if e.name.endswith(".json"))
+
+
+def _publish_signal(env: Environment, plan: Mapping[str, Any]) -> dict[str, int]:
+    """The cheap fact that decides whether a close-out's publication can have something new (second review #3): how many receipts wait in the
+    worker's directory, how many entries it has applied, and how many spool records name a pack of this intake's outlets -- directory listings, no
+    ledger, no record read. A receipt applied by the worker's pass, a pack the worker spooled, a copy released: each changes a number."""
+    directory = preservation_worker.worker_directory(env.workspace)
+    signal = {"receipts": _count_entries(directory / preservation_worker.RECEIPTS), "applied": _count_entries(directory / preservation_worker.APPLIED), "spooled": 0}
+    spool = _spool_of(env)
+    if spool is not None:
+        outlets = {o["outlet_id"] for o in plan["outlets"]}
+        try:
+            for identifier in preservation_worker._spooled_object_ids(spool):
+                try:
+                    signal["spooled"] += pack.pack_outlet(identifier) in outlets
+                except pack.PackError:
+                    continue
+        except OSError:
+            signal["spooled"] = -1
+    return signal
+
+
+def _publish_due(held: Mapping[str, Any], signal: Mapping[str, int], now: datetime) -> bool:
+    """Whether a close-out's publication runs now: never done, the facts of :func:`_publish_signal` changed, or :data:`SERVE_CLOSED_SECONDS` passed."""
+    at = held.get("published_at")
+    if at is None or held.get("publish_signal") != dict(signal):
+        return True
+    try:
+        return (now - datetime.fromisoformat(at.replace("Z", "+00:00"))).total_seconds() >= SERVE_CLOSED_SECONDS
+    except ValueError:
+        return True
 
 
 def other_intakes_block_finalization(runtime: Path, own_intake_id: str) -> str | None:
@@ -2033,7 +2170,9 @@ def other_intakes_block_finalization(runtime: Path, own_intake_id: str) -> str |
         if other.get("status") == RUNNING:
             return f"{name} is RUNNING: its open packs and unfinished runs would fail the recovery diagnosis of this finalization"
         if other.get("closed_out") is None:
-            return f"{name} has not closed out locally yet (its open packs and runs would fail the recovery diagnosis of this finalization)"
+            failed = (other.get("close_out_error") or {}).get("error")
+            return (f"{name} has not closed out locally yet (its open packs and runs would fail the recovery diagnosis of this finalization)"
+                    + (f"; its close-out failed: {failed}" if failed else ""))
     return None
 
 
@@ -2348,6 +2487,8 @@ def lifecycle(state: Mapping[str, Any]) -> dict[str, Any]:
         acquisition["at"] = (closed or {}).get("at")
         if state.get("closed_out"):                       # the local close-out is done: nothing of the intake is open, its units are published without the share
             acquisition["closed_out_at"] = state["closed_out"].get("at")
+        elif state.get("close_out_error"):                # the local close-out failed (second review #4): the intake blocks a next start; the operator sees why
+            acquisition["close_out_error"] = state["close_out_error"]
     verified = bool(finalized) and finalized.get("verification") == "PASS"
     pending = state.get("preservation", "nothing pending") != "nothing pending" or bool(state.get("derive_backlog"))
     preservation: dict[str, Any] = {"state": PRESERVATION_PENDING_LOCAL if pending and not verified else PRESERVATION_COMPLETE}
@@ -2374,6 +2515,8 @@ def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
             "last_checkpoint_at": state["last_checkpoint_at"], "finalized": state["finalized"],
             "catch_up": state.get("catch_up"), "manifest_cache": state.get("manifest_cache"), "finalization_waits": state.get("finalization_waits"),
             "worker_pass": state.get("worker_pass"), "derive_backlog": len(state.get("derive_backlog") or []),
+            **({"close_out_error": state["close_out_error"]} if state.get("close_out_error") else {}),
+            **({"foreign_unmanaged_pending": state["foreign_unmanaged_pending"]} if state.get("foreign_unmanaged_pending") else {}),
             **({"scientific_stock": (state["adaptive"]["stock"] or {}).get("status"), "units_published": state["adaptive"]["units_published"],
                 "units_waiting": len(state["adaptive"]["unpublished"]),
                 "country_ratios": {c: row["ratio"] for c, row in (state["adaptive"]["coverage"] or {}).items()}}

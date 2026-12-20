@@ -87,6 +87,21 @@ item is `RAW_PRESERVED`), scientific processing (only units), and the worker's r
 - A finalizer holds the ledger-writer lock for its whole run (about 2 h in in8): a new intake's controller waits that long; an intake
   whose deadline passes meanwhile is closed and disarmed without the lock. Conversely a closed-out intake cannot finalize (and is not
   release-eligible) while another intake runs, up to that intake's duration.
+- With back-to-back waves (the next intake starts as soon as the earlier one is closed out) a closed-out intake finalizes **only in a gap
+  between waves**: its finalization needs the ledger-writer lock and a workspace in which no other intake runs, and a running controller holds
+  the lock for the wave's whole duration. Its final verification, its release eligibility and its deletion approvals wait for that gap; its units
+  are published meanwhile (by the running controller, `serve_closed_intakes`), so scientific processing is not delayed.
+- Only a `/6` intake is closed out locally. An older controller's intake is not (its open packs need a share to be sealed *and preserved*): it
+  blocks a next start and the other finalizations as before. A failure of a close-out is recorded (`close_out_error`) and fail-closed: the
+  intake keeps blocking until a later tick closes it out.
+- Pending packs count toward the bounds, and are caught up inline when no worker is alive, only when they are **handed over to the worker** (an
+  inbox entry stands). Pending packs of other outlets that nobody handed over (the deferred qualification packs of CPD-0036, packs of an outlet a
+  new plan dropped) are reported (`foreign_unmanaged_pending`, and in the debt of a start) and never bound or refuse anything: nothing of a
+  running intake can preserve them, so a bound on them could only hold acquisition for good. They stay under their own gates (`canary_driver
+  preserve-deferred`), and their age is the operator's to watch.
+- A pack the worker refused for its content (`status.json` → `refused`) stays pending with its inbox entry: it counts toward the bounds and
+  holds acquisition at the single-copy age until an operator clears it -- unchanged for a pack of the intake's own outlets, now also for a
+  handed-over foreign pack.
 - A spool copy whose two record names exist is not re-verified by every held worker step (cost of a multi-day outage); a damaged copy
   is found by the full re-hash before a local unit names its pack (the pack then stays single-copy, no local unit).
 - Not proven in production: a real multi-day outage, a real reboot with pending preservation, a deferred start. The proofs are offline

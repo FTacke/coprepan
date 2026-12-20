@@ -93,19 +93,36 @@ def pending_records(spool_root: Path) -> list[dict[str, Any]]:
     return sorted(records, key=lambda record: (record["spooled_at"], record["object_id"]))
 
 
-def named_records(spool_root: Path, names: Iterable[tuple[str, str]]) -> list[dict[str, Any]]:
+#: what :func:`drain` needs of a record; a named record that lacks one is bad (reported with ``errors``), never half-used
+RECORD_FIELDS = ("object_id", "area", "relative_path", "spool_relative_path", "sha256", "spooled_at", "details")
+
+
+def named_records(spool_root: Path, names: Iterable[tuple[str, str]], errors: list[tuple[str, str, str]] | None = None) -> list[dict[str, Any]]:
     """The pending records of the given ``(area, object_id)`` pairs only (CPD-0068), oldest first like :func:`pending_records`; a pair
     without a record is skipped. Reads exactly the records named (not the whole pending directory): after a multi-day outage that is
-    the difference between a few hundred and tens of thousands of JSON reads per step."""
+    the difference between a few hundred and tens of thousands of JSON reads per step.
+
+    ``errors`` (CPD-0068, review #7): without it a record that cannot be read, is not a spool record of this schema or lacks a field raises
+    (``ValueError``/``OSError``/:class:`~preservation.PreservationError`), as before. With a list, such a record is **skipped** and
+    ``(area, object_id, reason)`` is appended: one bad record then never blocks the release of the others."""
     records = []
     for area, object_id in dict.fromkeys(names):
         path = _record_path(spool_root, area, object_id)
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(record, dict):
+                raise ValueError("not a JSON object")
+            if record.get("schema") != SPOOL_RECORD_SCHEMA:
+                raise preservation.PreservationError(f"not a spool record: {record.get('object_id')!r}")
+            if errors is not None and (lacking := [field for field in RECORD_FIELDS if field not in record]):
+                raise ValueError(f"the record lacks {', '.join(lacking)}")
         except FileNotFoundError:
             continue
-        if record.get("schema") != SPOOL_RECORD_SCHEMA:
-            raise preservation.PreservationError(f"not a spool record: {record.get('object_id')!r}")
+        except (OSError, ValueError, KeyError, preservation.PreservationError) as error:
+            if errors is None:
+                raise
+            errors.append((area, object_id, f"unreadable or foreign spool record ({type(error).__name__}: {str(error)[:120]})"))
+            continue
         records.append(record)
     return sorted(records, key=lambda record: (record["spooled_at"], record["object_id"]))
 
@@ -275,7 +292,9 @@ def drain(
     ``select`` (CPD-0068): only the records it accepts are taken (applied before ``limit``); every other record stays untouched. The
     preservation worker uses it to release the copies of packs whose receipt stands, and of no other pack.
     ``names`` (CPD-0068): ``(area, object_id)`` pairs; only those records are read (:func:`named_records`), not the whole pending
-    directory -- the cheap way to drain a known set after a long outage. ``select`` still applies to what ``names`` yields.
+    directory -- the cheap way to drain a known set after a long outage. ``select`` still applies to what ``names`` yields. A named record
+    that cannot be read, is foreign or lacks a field is **skipped and reported** as a ``DRAIN_REFUSED`` result (first in the list, with the
+    reason); it never blocks the others (review #7).
     A record whose spool copy is already gone (a release that broke off between its two deletions) is closed when the master on the
     target verifies and names the recorded digest; otherwise it is reported as refused and kept.
     ``content_index`` (CPD-0051, found 2026-12-04): the workspace's manifest cache of the target. Without it every promotion
@@ -283,7 +302,12 @@ def drain(
     promotion reads a listing and the few new manifests, and a cold cache refuses (``CacheIncomplete``: the object waits).
     """
     results = []
-    records = pending_records(spool_root) if names is None else named_records(spool_root, names)
+    if names is None:
+        records = pending_records(spool_root)
+    else:
+        bad: list[tuple[str, str, str]] = []                  # review #7: a bad named record is refused by itself, the others go on
+        records = named_records(spool_root, names, errors=bad)
+        results += [DrainResult(object_id, DRAIN_REFUSED, f"{area}: {reason}") for area, object_id, reason in bad]
     if select is not None:
         records = [record for record in records if select(record)]
     for record in records if limit is None else records[:limit]:

@@ -58,6 +58,17 @@ def put_packs(workspace, identifiers, *, age_hours=1.0, size=100, now=NOW):
         os.utime(path, (at, at))
 
 
+def handed_over(workspace, identifiers):
+    """Inbox entries of the preservation worker for these packs (what an earlier /6 intake's controller wrote when it sealed them): only the entry's
+    name is read by the bounds, so a stub file does (second review #1)."""
+    from coprepan import preservation_worker as W
+
+    directory = W.worker_directory(workspace) / W.INBOX
+    directory.mkdir(parents=True, exist_ok=True)
+    for identifier in identifiers:
+        (directory / f"{identifier}.json").write_text("{}", encoding="utf-8")
+
+
 def dual_is(monkeypatch, dual):
     """Which packs have a verified second copy -- decided here, not by the files (a tmp_path has no second volume)."""
     monkeypatch.setattr(local_first, "split", lambda workspace, spool, identifiers: ([i for i in identifiers if i in dual], [i for i in identifiers if i not in dual]))
@@ -427,6 +438,7 @@ def test_a_start_without_the_share_is_refused_before_anything_is_armed_unless_th
     else:
         start.bench.environment.resource_policy = dataclasses.replace(resource, pending_max_packs=1)
         put_packs(start.bench.workspace, ["s1", "s2"], now=datetime.now(timezone.utc))
+        handed_over(start.bench.workspace, ["s1", "s2"])                                       # a pack nobody handed over is no debt (second review #1)
         monkeypatch.setattr(D, "pending_pack_ids", lambda workspace, **kw: ["s1", "s2"])
     assert start.go() == 1
     out = capsys.readouterr().out
@@ -486,12 +498,25 @@ def test_no_storage_refusal_and_no_unexpected_error_escapes_the_start_after_the_
 
 def test_the_debt_of_an_earlier_run_within_bounds_is_recorded_and_does_not_stop_the_start(start, monkeypatch):
     put_packs(start.bench.workspace, ["d1", "d2", "s1"], now=datetime.now(timezone.utc))
+    handed_over(start.bench.workspace, ["d1", "d2", "s1"])
     dual_is(monkeypatch, {"d1", "d2"})
     monkeypatch.setattr(D, "pending_pack_ids", lambda workspace, **kw: ["d1", "d2", "s1"])
     (start.bench.spool / "preservation" / "pending").mkdir(parents=True)
     (start.bench.spool / "preservation" / "pending" / "x.bin").write_bytes(b"y" * 1000)
     assert start.go() == 0
     assert I.read_state(tool.state_directory(start.runtime, "in1-test"))["preservation_debt_at_start"] == {"dual_copy": 2, "single_copy": 1, "spool_bytes": 1000}
+
+
+def test_an_old_pending_pack_nobody_handed_over_does_not_refuse_a_start_and_is_in_its_debt_record_as_a_risk(start, monkeypatch):
+    """The deferred qualification packs of CPD-0036 (preserved by hand on a weekday, never handed to the worker) are single-copy and older than 72 h:
+    counted by a bound they would refuse every local_first start for good (second review #1). They are reported, never a stop."""
+    old = datetime.now(timezone.utc)
+    put_packs(start.bench.workspace, ["q1", "q2"], age_hours=100, now=old)
+    monkeypatch.setattr(D, "pending_pack_ids", lambda workspace, **kw: ["q1", "q2"])
+    assert start.go() == 0
+    debt = I.read_state(tool.state_directory(start.runtime, "in1-test"))["preservation_debt_at_start"]
+    assert (debt["dual_copy"], debt["single_copy"]) == (0, 0) and debt["foreign_unmanaged_pending"]["packs"] == 2
+    assert debt["foreign_unmanaged_pending"]["oldest_sealed"] is not None
 
 
 def test_a_spool_beyond_its_ceiling_stops_a_start_and_pending_spool_records_no_longer_do(start, capsys):
