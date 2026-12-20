@@ -335,3 +335,87 @@ def test_ensure_reports_a_supervisor_that_ended_at_once_and_an_unreadable_intake
     assert code == 0 and said["action"] == "alive"                                         # lost the race against another supervisor
     code, said = ensure(world, capsys, monkeypatch, Launched(alive), alive, intake="in-nothing")
     assert code == SV.EXIT_REFUSED and said["action"] == "refused"
+
+
+def test_a_supervisor_that_gave_up_leaves_a_marker_ensure_honours_and_only_an_operators_start_clears(tmp_path, capsys, monkeypatch):
+    world = World(tmp_path, 0)
+
+    class Fallen:
+        pid, returncode = 1, 2
+
+        def poll(self):
+            return 2
+
+    code = SV.supervise(world.workspace, ["worker"], spawn=lambda command: Fallen(), sleep=lambda s: None, max_fast_failures=2)
+    assert code == SV.EXIT_FAILED
+    marker = json.loads(SV.gave_up_path(world.workspace).read_text(encoding="utf-8"))
+    assert marker["gave_up"] is True and "3 falls in a row" in marker["reason"] and marker["at"]
+
+    alive = {"on": False}
+    launch = Launched(alive)
+    for _ in range(2):                                                                    # tick after tick: nothing is launched
+        code, said = ensure(world, capsys, monkeypatch, launch, alive)
+        assert code == 0 and said["action"] == "gave_up" and "3 falls in a row" in said["detail"] and launch.calls == 0
+    assert SV.gave_up_path(world.workspace).exists()
+
+    monkeypatch.setattr(SV, "worker_running", lambda workspace: alive["on"])
+    assert SV.command_start(world.workspace, arguments(clear_stale_stop=False, wait=1.0), launch=launch, sleep=lambda s: None) == 0
+    capsys.readouterr()
+    assert launch.calls == 1 and not SV.gave_up_path(world.workspace).exists()           # the operator's decision
+    alive["on"] = False
+    code, said = ensure(world, capsys, monkeypatch, launch, alive)
+    assert said["action"] == "started" and launch.calls == 2                              # ensure works again
+
+
+# --- review #7 / #8: a long outage must not make every step walk the whole queue or read every record -----------------------------
+
+
+def test_a_held_step_with_many_already_spooled_packs_reads_no_record_and_checks_no_copy_state(tmp_path, monkeypatch):
+    world = World(tmp_path, 6)
+    world.outage(spool_max_packs=4)
+    assert len(world.spool_records()) == 8
+    reads, states = [], []
+    real_read, real_state = Path.read_text, local_first.copy_state
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (reads.append(self), real_read(self, *a, **k))[1])
+    monkeypatch.setattr(local_first, "copy_state", lambda *a, **k: (states.append(a), real_state(*a, **k))[1])
+    spooled = []
+    real_spool = outage_spool.spool_object
+    monkeypatch.setattr(outage_spool, "spool_object", lambda source, **kw: (spooled.append(kw["object_id"]), real_spool(source, **kw))[1])
+    result = W.spool_held(world.workspace, world.packs, spool_root=lambda: world.spool, spool_policy=POLICY, now=NOW, reason="test", max_packs=2)
+    assert result["already_dual"] == 4 and result["spooled"] == world.packs[4:]           # the first max_packs packs that are not yet spooled
+    assert set(spooled) == set(world.packs[4:])
+    assert not [path for path in reads if path.parent == world.spool / "state" / "pending"] and states == []
+    again = W.spool_held(world.workspace, world.packs, spool_root=lambda: world.spool, spool_policy=POLICY, now=NOW, reason="test", max_packs=2)
+    assert again["spooled"] == [] and again["already_dual"] == 6
+
+
+def test_a_legacy_record_counts_for_the_area_whose_named_record_is_missing(tmp_path):
+    names = {outage_spool.record_name(W.AREAS[0], "p1"), "p1.json"}
+    assert W._has_both_records(names, "p1") and not W._has_both_records({outage_spool.record_name(W.AREAS[0], "p1")}, "p1")
+    assert not W._has_both_records(set(), "p1")
+
+
+def test_drain_with_names_reads_only_the_named_records_and_the_release_uses_it(tmp_path, monkeypatch):
+    world = World(tmp_path, 4)
+    world.outage()
+    assert len(world.spool_records()) == 8
+    pending = world.spool / "state" / "pending"
+    reads = []
+    real_read = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (reads.append(self.name) if self.parent == pending else None, real_read(self, *a, **k))[1])
+    monkeypatch.setattr(outage_spool, "pending_records", lambda root: pytest.fail("the whole pending directory must not be read"))
+    target = (W.AREAS[0], world.packs[1])
+    results = outage_spool.drain(world.spool, preservation_root=lambda: world.root, now=NOW, names=[target, (W.AREAS[1], "no-such-pack")])
+    assert [r.object_id for r in results] == [world.packs[1]] and results[0].action == outage_spool.DRAIN_PRESERVED
+    assert set(reads) - {outage_spool.record_name(W.AREAS[1], "no-such-pack")} == {outage_spool.record_name(*target)}                              # exactly the named record, nothing else
+    assert (pending / outage_spool.record_name(W.AREAS[1], world.packs[1])).exists()      # its twin was not named: untouched
+    assert outage_spool.named_records(world.spool, [(W.AREAS[1], world.packs[1]), target])[0]["object_id"] == world.packs[1]
+
+
+def test_the_worker_release_reads_only_the_records_of_receipted_packs(tmp_path, monkeypatch):
+    world = World(tmp_path, 4)
+    world.outage()
+    first = world.step(max_packs=2)                                                        # the share is back: two packs receipted, released
+    monkeypatch.setattr(outage_spool, "pending_records", lambda root: pytest.fail("the whole pending directory must not be read"))
+    rest = world.step(max_packs=50)
+    assert not list((world.spool / "state" / "pending").glob("*.json"))

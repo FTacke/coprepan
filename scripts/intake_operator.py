@@ -400,10 +400,44 @@ def other_intake_running(runtime: Path, *, waiting_may_stand: bool = False) -> s
             return f"{path.parent.name}: its state cannot be read"
         if state.get("finalized") is not None:
             continue
-        if waiting_may_stand and state.get("status") != "RUNNING" and cleanly_disarmed(state):
+        if waiting_may_stand and state.get("status") != "RUNNING" and cleanly_disarmed(state) and state.get("closed_out") is not None:
             continue
-        return f"{path.parent.name} is {state.get('status')} and not finalized" + ("" if not waiting_may_stand or state.get("status") == "RUNNING" else
-                                                                                  " (and not recorded as cleanly disarmed)")
+        if not waiting_may_stand or state.get("status") == "RUNNING":
+            why = ""
+        elif not cleanly_disarmed(state):
+            why = " (and not recorded as cleanly disarmed)"
+        else:
+            why = " (and not closed out locally: its open packs and runs are still to be sealed and closed)"
+        return f"{path.parent.name} is {state.get('status')} and not finalized{why}"
+
+
+def another_intake_running(runtime: Path, own_intake: str) -> str | None:
+    """The id of another intake of the workspace whose state is ``RUNNING`` (it owns the one switch), or ``None``. An unreadable state is not
+    guessed at: it counts as not running (it cannot have been started: a start needs the switch found disabled)."""
+    for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        if path.parent.name == own_intake:
+            continue
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("status") == "RUNNING":
+                return path.parent.name
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def disarm_unless_taken_over(run, repository: Path, runtime: Path, intake_id: str) -> tuple[list[str], str | None]:
+    """CPD-0068 (review #15): :func:`disarm` -- except while **another intake is ``RUNNING``**. The one switch then belongs to it: its start
+    required the switch found ``disabled``, so this intake's arming is over, and a task of this one that disarmed again would switch the
+    running intake off. ``(problems, skipped)``: the problems of the disarming, or ``([], why it was not touched)``."""
+    running = another_intake_running(runtime, intake_id)
+    if running is not None:
+        return [], f"{running} is RUNNING and owns the switch (it started on a switch found disabled): not touched"
+    return disarm(run, repository, intake_id), None
+
+
+def disarmed_record(stamp: str, problems: list[str], skipped: str | None) -> dict:
+    """The ``disarmed`` entry of a state: clean when nothing is wrong, or when the switch was not this intake's to touch (``skipped`` says why)."""
+    return {"at": stamp, "clean": not problems, "problems": problems, **({"skipped": skipped} if skipped else {})}
 
 
 # --- the start without the share (CPD-0068) ----------------------------------------------------------------------
@@ -690,10 +724,14 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         baseline = json.loads((repository / state["baseline"]["file"]).read_text(encoding="utf-8"))
 
-        def ensure_now(current: dict) -> None:
-            """The worker of an intake with a worker (controller /6), until it is finalized. Never raises; the answer is in the state."""
+        local_on = getattr(environment.resource_policy, "local_first", None) is not None
+
+        def ensure_now(current: dict) -> dict:
+            """The worker of an intake with a worker (controller /6), until it is finalized. Never raises; the answer is in the state, which is
+            **read again** and returned: ``record_worker_ensure`` writes ``worker_ensure``/``worker_restarts`` into the file, and a tick that went on
+            with its older copy would write them away (review #10)."""
             if plan["controller"] != intake.CONTROLLER_6 or current.get("finalized") is not None:
-                return
+                return current
             try:
                 answer = (ensure or ensure_worker)(repository, arguments.intake)
             except Exception as error:  # noqa: BLE001 - a hook that raises is an answer, not a reason to fail the tick
@@ -701,8 +739,9 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             record_worker_ensure(state_dir, answer, stamp())
             if answer.get("action") in ("started", "error", "refused"):
                 print(f"{stamp()} preservation worker: {json.dumps(answer, default=str)[:400]}")
+            return intake.read_state(state_dir)
 
-        ensure_now(state)
+        state = ensure_now(state)
         controller_ran = False
         if state["status"] == intake.RUNNING:
             environment.still_permitted = permission(repository, baseline, plan_path, state["plan_sha256"])
@@ -718,8 +757,13 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                     controller_ran = True
                     state = intake.run(plan, state_dir, environment)
                 except intake.LedgerWriterBusy:
-                    print(f"{stamp()} the controller waits: another intake's drain or finalizer is the ledger writer of this workspace")
-                    return 0                                                                    # the next tick tries again; the deadline does not move
+                    # CPD-0068 (review #4): the controller cannot run, but the deadline does not wait for another intake's finalizer. Past it the
+                    # end of the acquisition is recorded here (it needs no ledger) and the tick goes on to the switch; before it, the next tick tries again.
+                    if not intake.mark_acquisition_ended(state_dir, environment.clock()):
+                        print(f"{stamp()} the controller waits: another intake's drain or finalizer is the ledger writer of this workspace")
+                        return 0
+                    print(f"{stamp()} the deadline has passed while another intake is the ledger writer: the end of the acquisition is recorded without the controller")
+                    controller_ran = False
                 except WorkspaceBusy:
                     return 0                                                                    # the controller is running in another process: nothing to do
                 except Exception as error:  # noqa: BLE001 - a controller that fell is started again by the next tick, but not for ever
@@ -734,7 +778,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         if state["status"] == intake.RUNNING:
             return 0
         if controller_ran:
-            ensure_now(state)                                    # the controller ran for hours: the worker may have fallen meanwhile
+            state = ensure_now(state)                            # the controller ran for hours: the worker may have fallen meanwhile
         if state.get("finalized") is None:
             # CPD-0068: the acquisition is over (the deadline, a stop, a block, a systemic failure). The switch goes off now -- before the drain, before
             # the finalization, whatever the share does -- and the end is recorded once. Drain and finalize make no request, so they never need it.
@@ -744,11 +788,27 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                 print(f"{stamp()} the acquisition is closed ({state['status']}): disarming before the drain and the finalization")
                 changed = True
             if not cleanly_disarmed(state):
-                problems = disarm(run, repository, arguments.intake)
-                state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+                problems, skipped = disarm_unless_taken_over(run, repository, roles["RUNTIME"], arguments.intake)
+                state["disarmed"] = disarmed_record(stamp(), problems, skipped)
                 changed = True
             if changed:
                 intake.write_state(state_dir, state)
+            if local_on:
+                # CPD-0068 (review #2, #3): the local close-out -- the intake's open packs sealed and handed over, its unfinished runs closed, the receipts
+                # that stand applied, its units published (regular and local) -- at the first tick after the acquisition ended, without the share and
+                # whatever else is going on; repeated every tick (the units a later copy makes possible). Only a closed-out intake lets a next one start.
+                try:
+                    done = intake.close_out(plan, state_dir, environment)
+                except intake.LedgerWriterBusy:
+                    waits_for("another intake's controller is the ledger writer")
+                    return 0
+                except WorkspaceBusy:
+                    return 0
+                if done["first"]:
+                    print(f"{stamp()} closed out locally: {done['runs_closed']} runs closed, {done['packs_sealed']} open packs sealed")
+                if done["published"]:
+                    print(f"{stamp()} units published at the close-out: {', '.join(done['published'])}")
+                state = intake.read_state(state_dir)
         from coprepan import resource_policy
 
         waits = resource_policy.transfer_held(environment.preservation_root)
@@ -765,6 +825,10 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             state = intake.read_state(state_dir)
             if remaining:
                 waits = f"{remaining} packs still pending: preserved at most {environment.resource_policy.catch_up_packs_per_hour} per hour before the finalization"
+        if waits is None and state.get("finalized") is None and local_on:
+            # CPD-0068 (review #2): the finalizer's recovery diagnosis reads the whole workspace -- another intake that runs, or has not closed out, would
+            # make it RESUMABLE and this verification FAIL for good. It waits (the switch is off, the units are published) until the others are closed out.
+            waits = intake.other_intakes_block_finalization(roles["RUNTIME"], arguments.intake)
         if waits is not None and state.get("finalized") is None:
             # CPD-0035: the finalizer preserves what is open and reads back from the share; while the gate holds transfers it
             # waits without a contact and without a traceback per tick. The requests ended with the deadline; the switch is off (above).
@@ -792,8 +856,8 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             if cleanly_disarmed(state):
                 problems = []        # the switch went off when the acquisition ended (above); it is not touched again -- another intake may be armed by now
             else:
-                problems = disarm(run, repository, arguments.intake)
-                state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+                problems, skipped = disarm_unless_taken_over(run, repository, roles["RUNTIME"], arguments.intake)
+                state["disarmed"] = disarmed_record(stamp(), problems, skipped)
             if failure is None:
                 state["finalization_waits"] = None
             if failure is not None:
@@ -811,9 +875,13 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             write_bytes_atomic(report / "FINAL_REPORT.md", intake_report.render(receipt, measurement, plan, problems).encode("utf-8"))
             print(f"{stamp()} finalized: {receipt['outcome']}, verification {receipt['verification']['status']}; disarmed {'cleanly' if not problems else 'NOT cleanly: ' + '; '.join(problems)}")
         elif not cleanly_disarmed(state):
-            problems = disarm(run, repository, arguments.intake)                                # a disarming that was not clean is tried again
-            state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+            # A disarming that was not clean is tried again -- never while another intake is RUNNING (review #15): the switch is then its, and
+            # the old task would switch it off. The skip is on record; the arming of this intake is over (the other one started on a disabled switch).
+            problems, skipped = disarm_unless_taken_over(run, repository, roles["RUNTIME"], arguments.intake)
+            state["disarmed"] = disarmed_record(stamp(), problems, skipped)
             intake.write_state(state_dir, state)
+            if skipped:
+                print(f"{stamp()} the disarming is not repeated: {skipped}")
             if problems:
                 return 1
         problem = unregister(arguments.intake)

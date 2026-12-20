@@ -300,6 +300,9 @@ def write_state_of(runtime, name, **fields):
 def test_an_intake_disarmed_cleanly_and_not_finalized_does_not_block_a_start_with_local_first_and_every_other_state_does(tmp_path):
     runtime = tmp_path / "runtime"
     write_state_of(runtime, "a-waiting", disarmed={"at": "t", "clean": True, "problems": []})
+    # review #2: cleanly disarmed is not enough -- its open packs and unfinished runs must be sealed and closed (closed_out) before another intake starts
+    assert "not closed out locally" in tool.other_intake_running(runtime, waiting_may_stand=True)
+    write_state_of(runtime, "a-waiting", disarmed={"at": "t", "clean": True, "problems": []}, closed_out={"at": "t", "runs_closed": 0, "packs_sealed": 0})
     assert tool.other_intake_running(runtime, waiting_may_stand=True) is None
     assert "a-waiting is FINALIZING and not finalized" in tool.other_intake_running(runtime)           # without local_first: as before
     write_state_of(runtime, "b-running", status="RUNNING", disarmed=None)

@@ -44,7 +44,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from . import core_pipeline, local_first, naming, outage_spool, pack, preservation, preserved_index
+from . import core_pipeline, naming, outage_spool, pack, preservation, preserved_index
 from .canonical import record_json, sha256_file, write_bytes_atomic, write_bytes_exclusive
 from .exclusive import WorkspaceBusy, exclusive, writes_workspace
 from .identity import format_instant
@@ -367,14 +367,15 @@ def spool_held(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *
     except (StorageRefusal, OSError) as error:
         out["not_spooled"] = f"spool unavailable: {type(error).__name__}"
         return out
+    names = _spooled_record_names(directory)             # one directory listing; no record is read and no copy_state runs per pack
     for identifier in identifiers:
-        # CPD-0068: a pack that already has its second local copy (both spool records name the sealed digests, both copies have the
-        # recorded size) is not hashed again -- over a multi-day outage that would be two files per pack per step. The step spools the
-        # first ``max_packs`` packs that are *not yet* dual, so successive held steps cover the whole queue instead of the first
-        # ``max_packs`` again and again. (Not DUAL for lack of an independent volume: the pack is spooled as before, never skipped.)
+        # CPD-0068: a pack whose two spool records (pack and index) already exist by name is treated as spooled: over a multi-day outage
+        # with thousands of dual packs a walk with a manifest read and two stats per pack costs >100k file operations per held step.
+        # ``spool_object`` stays idempotent and the full verification (``local_first.copy_state``) happens where a local unit is
+        # published. The step spools the first ``max_packs`` packs that are *not yet* spooled, so successive held steps cover the queue.
         if len(out["spooled"]) >= max_packs:
             break
-        if local_first.copy_state(workspace, directory, identifier)["state"] == local_first.DUAL:
+        if _has_both_records(names, identifier):
             out["already_dual"] += 1
             continue
         try:
@@ -394,6 +395,23 @@ def spool_held(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *
             out["not_spooled"] = f"spool refused the content of {identifier}: {type(error).__name__}"
             break
     return out
+
+
+def _spooled_record_names(spool_root: Path) -> set[str]:
+    """The file names under ``<spool>/state/pending`` (one listing, nothing read)."""
+    directory = spool_root / "state" / "pending"
+    if not directory.is_dir():
+        return set()
+    with os.scandir(directory) as entries:
+        return {e.name for e in entries if e.name.endswith(".json")}
+
+
+def _has_both_records(names: set[str], identifier: str) -> bool:
+    """Both records of a pack by name: ``<area>--<id>.json`` for each area; a legacy ``<id>.json`` (one record, area unknown) stands for
+    the one area whose named record is missing."""
+    object_id = preservation._object_id(identifier)
+    present = sum(outage_spool.record_name(area, object_id) in names for area in AREAS)
+    return present == len(AREAS) or (present == len(AREAS) - 1 and f"{object_id}.json" in names)
 
 
 def _has_receipt(workspace: core_pipeline.Workspace, identifier: str) -> bool:
@@ -420,7 +438,8 @@ def spool_release(workspace: core_pipeline.Workspace, preservation_root: Callabl
     every pack that was spooled while the share was away, and the intake refuses to start on any pending spool record. Nothing else
     releases them on this path, so the worker does, once the share carries the pack again.
 
-    Only the records of packs with a receipt are taken (``outage_spool.drain(select=...)``); a spooled pack without a receipt keeps
+    Only the records of packs with a receipt are taken (``outage_spool.drain(names=...)``, which reads only those records, never the
+    whole pending directory); a spooled pack without a receipt keeps
     its copy -- it is still waiting for its own promotion. ``drain`` promotes (idempotent against the identical master the worker just
     wrote), re-reads and verifies the master on the share, and only then deletes the spool copy and its record; it stops at the first
     sign that the share is away again and writes no ledger. A release that broke off between promote and deletion is simply repeated.
@@ -442,7 +461,7 @@ def spool_release(workspace: core_pipeline.Workspace, preservation_root: Callabl
         root = preservation_root()
         index = core_pipeline.content_index(workspace, root)
         results = outage_spool.drain(directory, preservation_root=lambda: root, now=now, limit=max_objects, content_index=index,
-                                     select=lambda record: record["object_id"] in receipted)
+                                     names=[(area, identifier) for identifier in sorted(receipted) for area in AREAS])
     except (StorageRefusal, OSError, preservation.PreservationError) as error:
         out["stopped"] = f"target_unavailable: {type(error).__name__}"
         return out

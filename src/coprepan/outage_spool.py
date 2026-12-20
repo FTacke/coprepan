@@ -18,7 +18,7 @@ import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 from . import naming, preservation
 from .canonical import _discard_staging, record_json, sha256_file, staging_path, write_bytes_atomic
@@ -90,6 +90,23 @@ def pending_records(spool_root: Path) -> list[dict[str, Any]]:
     for record in records:
         if record.get("schema") != SPOOL_RECORD_SCHEMA:
             raise preservation.PreservationError(f"not a spool record: {record.get('object_id')!r}")
+    return sorted(records, key=lambda record: (record["spooled_at"], record["object_id"]))
+
+
+def named_records(spool_root: Path, names: Iterable[tuple[str, str]]) -> list[dict[str, Any]]:
+    """The pending records of the given ``(area, object_id)`` pairs only (CPD-0068), oldest first like :func:`pending_records`; a pair
+    without a record is skipped. Reads exactly the records named (not the whole pending directory): after a multi-day outage that is
+    the difference between a few hundred and tens of thousands of JSON reads per step."""
+    records = []
+    for area, object_id in dict.fromkeys(names):
+        path = _record_path(spool_root, area, object_id)
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        if record.get("schema") != SPOOL_RECORD_SCHEMA:
+            raise preservation.PreservationError(f"not a spool record: {record.get('object_id')!r}")
+        records.append(record)
     return sorted(records, key=lambda record: (record["spooled_at"], record["object_id"]))
 
 
@@ -250,12 +267,15 @@ def drain(
     limit: int | None = None,
     content_index: Any = None,
     select: Callable[[Mapping[str, Any]], bool] | None = None,
+    names: Iterable[tuple[str, str]] | None = None,
 ) -> list[DrainResult]:
     """Promote pending objects, oldest first. Stops at the first sign that the target is still
     unavailable. A content refusal is reported and the object stays in the spool for the operator.
     ``limit`` (CPD-0051): at most that many objects in this call -- a throttled step; the rest waits.
     ``select`` (CPD-0068): only the records it accepts are taken (applied before ``limit``); every other record stays untouched. The
     preservation worker uses it to release the copies of packs whose receipt stands, and of no other pack.
+    ``names`` (CPD-0068): ``(area, object_id)`` pairs; only those records are read (:func:`named_records`), not the whole pending
+    directory -- the cheap way to drain a known set after a long outage. ``select`` still applies to what ``names`` yields.
     A record whose spool copy is already gone (a release that broke off between its two deletions) is closed when the master on the
     target verifies and names the recorded digest; otherwise it is reported as refused and kept.
     ``content_index`` (CPD-0051, found 2026-12-04): the workspace's manifest cache of the target. Without it every promotion
@@ -263,7 +283,7 @@ def drain(
     promotion reads a listing and the few new manifests, and a cold cache refuses (``CacheIncomplete``: the object waits).
     """
     results = []
-    records = pending_records(spool_root)
+    records = pending_records(spool_root) if names is None else named_records(spool_root, names)
     if select is not None:
         records = [record for record in records if select(record)]
     for record in records if limit is None else records[:limit]:

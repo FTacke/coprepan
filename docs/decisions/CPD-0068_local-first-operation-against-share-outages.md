@@ -32,9 +32,13 @@ item is `RAW_PRESERVED`), scientific processing (only units), and the worker's r
    `DEFERRED_LOCAL` mode when the local safety state permits: spool on its own volume and above its floor, runtime above its floor, the
    preservation debt within the bounds of §1, and a cached last verified identity of the configured target
    (`<RUNTIME>/state/preservation_target_identity.json`, written by every successful readiness check of a start). The baseline pins
-   that identity with `identity_source: CACHED_LAST_VERIFIED`. Every refusal after arming ends in a clean disarm. Earlier intakes that
-   are disarmed but not finalized (their preservation or finalization waits) no longer block a start; one lock on `<RUNTIME>/intake`
-   keeps the controller, the drain and the finalizer of all intakes to one ledger writer at a time.
+   that identity with `identity_source: CACHED_LAST_VERIFIED`. Every refusal after arming ends in a clean disarm.
+   An earlier intake no longer blocks a start once it is **closed out**: disarmed cleanly and its local close-out done (open packs of
+   its outlets sealed, its unfinished runs closed, receipts applied, its units — regular or local — published, all without the share).
+   Its preservation and finalization may still wait. One lock on `<RUNTIME>/intake` keeps the controllers, close-outs, drains and
+   finalizers of all intakes to one ledger writer at a time; a running controller publishes the units of closed-out intakes beside it;
+   the pending bounds of §1 apply to every pending pack of the workspace, not only to the running intake's outlets; a finalization
+   waits while another intake is running or not closed out (its recovery diagnosis reads the whole workspace).
 3. **Local scientific processing on dual-copy raw data, with the basis recorded.** A closed run whose items are `RAW_PRESERVED` or lie
    in verified dual-copy packs (the sealed pack re-verified against its seal, both spool copies re-hashed) is published as a **local
    unit** (`coprepan-exchange-local-unit/v1`, `units_local/`, write-once, `raw_basis: LOCAL_VERIFIED`). Scientific processing admits
@@ -80,6 +84,10 @@ item is `RAW_PRESERVED`), scientific processing (only units), and the worker's r
   export, the cross-corpus dataset, deletion approvals, the backup.
 - C: (runtime, NVMe) and D: (spool and backup, USB) were measured as two physical disks on 2026-12-20; the code checks volumes, not
   devices. The backup shares the spool's device: the dual copy is two devices, not three.
-- A finalizer holds the ledger-writer lock for its whole run (about 2 h in in8): a new intake's controller waits that long.
+- A finalizer holds the ledger-writer lock for its whole run (about 2 h in in8): a new intake's controller waits that long; an intake
+  whose deadline passes meanwhile is closed and disarmed without the lock. Conversely a closed-out intake cannot finalize (and is not
+  release-eligible) while another intake runs, up to that intake's duration.
+- A spool copy whose two record names exist is not re-verified by every held worker step (cost of a multi-day outage); a damaged copy
+  is found by the full re-hash before a local unit names its pack (the pack then stays single-copy, no local unit).
 - Not proven in production: a real multi-day outage, a real reboot with pending preservation, a deferred start. The proofs are offline
   tests (run report of 2026-12-20).

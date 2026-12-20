@@ -76,53 +76,80 @@ class _Context:
 PENDING_LOCAL = "PRESERVATION_PENDING_LOCAL"      # scientific_processing.PENDING_LOCAL: a document whose raw data the share does not hold yet
 
 
-def _gate_local(idx: WorkIndex, ctx: _Context, ledger: Path, rows: list) -> tuple[list, dict[str, list[int]], set[int]]:
+def _gate_local(idx: WorkIndex, ctx: _Context, ledger: Path, rows: list) -> tuple[list, dict[str, list[int]], set[int], set[str]]:
     """CPD-0068: a dataset rests on ``RAW_PRESERVED`` raw data only. A ledger row processed from a *local* unit (``delivery.raw_basis``
     ``LOCAL_VERIFIED``) whose run has no admitted regular unit yet is **not applied**: it is kept in the index (``deferred_local``:
     fetch id -> its ledger lines) and decided on again at every intake -- the cursor moves past the line, so the index itself must
     remember it. Once the regular unit is admitted the rows are applied as any others (their records then come from the regular
-    unit) and their run is restated; a later row of the fetch that is not local releases the earlier ones the same way. Returns
-    ``(the rows to take now, in ledger order; {fetch_id: [lines]} still pending; the pending lines)``."""
+    unit) and their run is restated.
+
+    A later row of the same fetch is authoritative: it supersedes the held rows. A held row whose regular unit **is** admitted is
+    applied (before the later row, in ledger order); one whose regular unit is not admitted is **dropped**, never applied -- its
+    unit file may not exist, and the dataset takes no row of a not yet preserved basis. A dropped line is remembered
+    (``superseded_local``) so a restated run keeps leaving it out of its decision log; when its run's regular unit is admitted later it
+    is a decision of the dataset again and its run is restated. Returns ``(the rows to take now, in ledger order; {fetch_id: [lines]}
+    still pending; the lines the dataset does not take now, pending and dropped; the runs to restate for a dropped line that became
+    takeable)``."""
     held: dict[str, list[int]] = {fid: [int(n) for n in lines] for fid, lines in (idx.get("deferred_local") or {}).items()}
+    dropped: set[int] = {int(n) for n in (idx.get("superseded_local") or [])}
     local = lambda r: (r.get("delivery") or {}).get("raw_basis") == ctx.SP.LOCAL_VERIFIED  # noqa: E731
-    if not held and not any(local(r) for _ln, _off, _n, r in rows):
-        return rows, {}, set()
+    if not held and not dropped and not any(local(r) for _ln, _off, _n, r in rows):
+        return rows, {}, set(), set()
     regular = ctx.SP.unit_admissions(ctx.workspace, check=False, local=False)["regular_runs"]
+    preserved = lambda r: ctx.SP.row_raw_basis(r, regular) == ctx.SP.RAW_PRESERVED  # noqa: E731
     new_lines = {ln for ln, _off, _n, _r in rows}
     released_lines: list[int] = []
     for ln, _off, _n, r in rows:                           # in ledger order: a later row of the fetch decides
         fid = r["fetch_id"]
-        if local(r) and ctx.SP.row_raw_basis(r, regular) != ctx.SP.RAW_PRESERVED:
+        if local(r) and not preserved(r):
             held.setdefault(fid, []).append(ln)
-        else:
-            released_lines += [n for n in held.pop(fid, []) if n not in new_lines]    # superseded by a row that is applied now
+            continue
+        for n in held.pop(fid, []):                        # superseded by a row that is applied now
+            if preserved(idx.row_at(ledger, n)):
+                if n not in new_lines:
+                    released_lines.append(n)               # its regular unit is admitted: applied first, in ledger order
+            else:
+                dropped.add(n)                             # never applied: the later row is authoritative
     for fid, lines in sorted(held.items(), key=lambda item: item[1][0]):
         if lines[-1] in new_lines:
             continue                                       # judged just now
-        if ctx.SP.row_raw_basis(idx.row_at(ledger, lines[-1]), regular) == ctx.SP.RAW_PRESERVED:
-            released_lines += lines
+        if preserved(idx.row_at(ledger, lines[-1])):
+            released_lines += [n for n in lines if n not in new_lines]
             del held[fid]
+    restate: set[str] = set()
+    for n in sorted(dropped - new_lines):                  # a dropped line whose regular unit has been admitted since
+        if preserved(idx.row_at(ledger, n)):
+            dropped.discard(n)
+            restate.add(idx.db.execute("SELECT run_id FROM lrows WHERE line=?", (n,)).fetchone()[0])
     released = []
     for ln in sorted(released_lines):
         offset, length = idx.db.execute("SELECT offset, length FROM lrows WHERE line=?", (ln,)).fetchone()
         released.append((ln, offset, length, idx.row_at(ledger, ln)))
-    return released + rows, held, {n for lines in held.values() for n in lines}
+    idx.put("superseded_local", sorted(dropped))
+    taken = released + [row for row in rows if row[0] not in dropped]
+    return taken, held, {n for lines in held.values() for n in lines} | dropped, restate
 
 
 def _load_unit(idx: WorkIndex, ctx: _Context, delivery: Mapping[str, Any]) -> None:
     """The items of the unit a row's delivery names, as ``scientific_processing.unit_records`` builds them -- after the checks
     of ``unit_admissions`` (where it lies, the authorisation, the recorded pack check). Read only. A row processed from a *local* unit
     (``raw_basis`` ``LOCAL_VERIFIED``) that reaches here is one whose regular unit is admitted (:func:`_gate_local`): its records come
-    from that regular unit, the one file ``units/<run>.json``."""
+    from that regular unit, the one file ``units/<run>.json``. The digest such a row names is the local unit's, so the check is that
+    the regular unit's own digest has a recorded ADMITTED pack check (below), not that the file equals the row's digest. A regular
+    unit that is not published is a :class:`WorkIndexError`."""
     from .. import exchange as X
 
     local = delivery.get("raw_basis") == X.LOCAL_VERIFIED
     path = X.units_directory(ctx.workspace.root, delivery["intake_id"]) / f"{delivery['run_id']}.json"
-    sha = hashlib.sha256(path.read_bytes()).hexdigest() if local else delivery["unit_sha256"]
+    if local:
+        if not path.is_file():
+            raise WorkIndexError(f"unit {path.name}: a row processed from a local unit, but the regular unit of its run is not published")
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    else:
+        sha = delivery["unit_sha256"]
     if idx.db.execute("SELECT 1 FROM units WHERE unit_sha256=?", (sha,)).fetchone():
         return
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != sha:
+    if not local and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
         raise WorkIndexError(f"unit {path.name}: not the bytes the ledger row names ({sha[:12]})")
     unit = X.read_unit(path)
     if unit["intake_id"] != delivery["intake_id"] or unit["run_id"] != delivery["run_id"]:
@@ -322,7 +349,8 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         idx.db.executemany("INSERT INTO lrows(line, offset, length, run_id, fetch_id) VALUES (?,?,?,?,?)",
                            [(ln, off, n, r.get("run_id") or "unknown", r.get("fetch_id")) for ln, off, n, r in rows])
         rows_read = rows
-        rows, pending_local, deferred_lines = _gate_local(idx, ctx, ledger, rows)       # CPD-0068: rows of a not yet preserved basis wait
+        rows, pending_local, deferred_lines, restate_local = _gate_local(idx, ctx, ledger, rows)   # CPD-0068: rows of a not yet preserved basis wait
+        runs_new_rows |= restate_local                 # a superseded row that became takeable: its run's decisions are restated
         for ln, _off, _n, r in rows:
             fid, run = r["fetch_id"], r.get("run_id") or "unknown"
             runs_new_rows.add(run)

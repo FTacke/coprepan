@@ -547,6 +547,9 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
             packs.append({"pack_id": identifier, "sha256": digest, "bytes": size})
         configuration = _configuration(runtime, run_id)
         unit_items = _unit_items(run_id, delivered, candidate_of_fetch(), dates, selections)
+        pinned = _pin_to_local_unit(runtime, plan["intake_id"], run_id, unit_items)
+        if pinned:
+            held.setdefault("local_unit_pinned", {})[run_id] = pinned
         exchange.write_unit(runtime, {
             "schema": exchange.UNIT_SCHEMA, "intake_id": plan["intake_id"], "run_id": run_id, "authorization_id": authorization,
             "plan_sha256": state["plan_sha256"], "closed_at": format_instant(env.clock()),
@@ -588,6 +591,28 @@ def _unit_items(run_id: str, delivered: Sequence[tuple[str, dict[str, Any]]], ca
             "status": record["response"]["status"], "candidate_id": candidate,
             "feed_published": list(dates.feed.get(candidate, [])), "selection": selections.get((run_id, candidate))})
     return out
+
+
+def _pin_to_local_unit(runtime: Path, intake_id: str, run_id: str, unit_items: list[dict[str, Any]]) -> str | None:
+    """The regular unit of a run that has a local unit takes each item's ``feed_published`` and ``selection`` from the local unit, in
+    place: processing judged the publication-date rule on the local unit's metadata and does not repeat it, so the unit the dataset
+    later reads must say the same (a later ``_unit_items`` call may see other discovery dates or another selection). Items the local
+    unit does not name keep their own. Returns the sha256 of the local unit file (recorded in the adaptive state under
+    ``local_unit_pinned[run_id]``: ``exchange/v1`` validates a unit's keys exactly, so the pin is not a field of the regular unit), or
+    ``None`` when the run has no readable local unit."""
+    path = exchange.local_unit_path(runtime, intake_id, run_id)
+    if not path.is_file():
+        return None
+    try:
+        local = exchange.read_local_unit(path)
+    except exchange.ExchangeError:
+        return None                                     # not a valid local unit: never pinned to, never admitted either
+    by_fetch = {item["fetch_id"]: item for item in local["items"]}
+    for item in unit_items:
+        known = by_fetch.get(item["fetch_id"])
+        if known is not None:
+            item["feed_published"], item["selection"] = list(known["feed_published"]), known["selection"]
+    return sha256_file(path)[0]
 
 
 def _local_units_allowed(env: "I.Environment") -> bool:

@@ -747,6 +747,13 @@ class Environment:
     # and two spool records per pack, and the controller asks it after every outlet: a dual-copy pack is remembered for
     # ``DUAL_RECHECK_SECONDS`` (a spool copy does not vanish between two outlets), a single-copy one is looked at every time.
     dual_seen: dict[str, datetime] = field(default_factory=dict)
+    # CPD-0068 (review #1): the pending packs of the workspace that are **not** of this intake's outlets (an earlier intake that waits for its
+    # finalization, a deferred qualification pack), as the last pass of the controller found them. Under ``local_first`` the pending bounds
+    # (count, bytes, the 72 h and 336 h ages, the floors) cover them too: another intake's single-copy pack does not become safer for the
+    # next intake asking on. Empty without ``local_first`` -- the bounds then stay what they were (this intake's own packs).
+    foreign_pending: set[str] = field(default_factory=set)
+    # CPD-0068: when this controller last served the closed intakes of the workspace (:func:`serve_closed_intakes`)
+    served_at: datetime | None = None
 
 
 DUAL_RECHECK_SECONDS = 300.0
@@ -770,6 +777,9 @@ def classify_pending(env: "Environment", waiting: Sequence[str], now: datetime) 
     if policy is None or getattr(policy, "local_first", None) is None:
         return [], list(waiting), None
     spool = _spool_of(env)
+    if spool is None:
+        env.dual_seen.clear()          # a spool that cannot be resolved is no second copy: a remembered answer must not outlive it (review #11)
+        return [], list(waiting), None
     wanted = set(waiting)
     keep = {i: at for i, at in env.dual_seen.items() if i in wanted and 0 <= (now - at).total_seconds() < DUAL_RECHECK_SECONDS}
     unknown = [i for i in waiting if i not in keep]
@@ -802,8 +812,20 @@ def _bounds_refusal(env: "Environment", packs: Sequence[str], now: datetime, *, 
     return None
 
 
-def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -> str | None:
+def decision_packs(env: "Environment", waiting: Sequence[str]) -> list[str]:
+    """The pending packs a bound is decided on: this intake's own (``waiting``) and, under ``local_first``, every other pending pack of the
+    workspace the last pass of the controller found (``env.foreign_pending``; review #1). Without ``local_first`` exactly ``waiting``."""
+    if getattr(env.resource_policy, "local_first", None) is None or not env.foreign_pending:
+        return list(waiting)
+    return sorted(set(waiting) | env.foreign_pending)
+
+
+def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime, *,
+                    classified: tuple[list[str], list[str], Path | None] | None = None) -> str | None:
     """Why no further request may be made while ``waiting`` packs are pending (CPD-0033), or ``None``.
+
+    ``classified`` (CPD-0068): the result of :func:`classify_pending` for exactly :func:`decision_packs` of this call, when the caller has it
+    (:func:`_note_local_copies` returns it): one classification per decision point, not one per question asked of it.
 
     The received bytes of a pending pack are complete and verified in the workspace (and in the spool when it had room):
     an honest ``PENDING`` (contract P4/P5). They are safe only within what the local disk guarantees, so the intake goes
@@ -815,15 +837,19 @@ def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -
     volume) is bounded by ``local_first.dual_copy`` (count, bytes, age), and while there is one the SPOOL volume must be above its floor.
     The age below ``dual_max_age_hours`` is a risk signal (:func:`pending_risk`), never a stop.
     """
-    if not waiting:
-        return None
     policy = env.resource_policy
     if policy is None:
-        return f"{len(waiting)} packs pending and no resource policy: nothing is asked until they are preserved"
+        return f"{len(waiting)} packs pending and no resource policy: nothing is asked until they are preserved" if waiting else None
     from . import resource_policy as R
 
     local = getattr(policy, "local_first", None)
-    dual, single, spool = classify_pending(env, waiting, now) if local is not None else ([], list(waiting), None)
+    waiting = decision_packs(env, waiting)
+    if not waiting:
+        return None
+    if local is None:
+        dual, single, spool = [], list(waiting), None
+    else:
+        dual, single, spool = classified if classified is not None else classify_pending(env, waiting, now)
     refusal = _bounds_refusal(env, single, now, max_packs=policy.pending_max_packs, max_bytes=policy.pending_max_bytes,
                               max_age_hours=policy.pending_max_age_hours, kind="", bound="policy")
     if refusal is None and dual:
@@ -833,14 +859,16 @@ def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -
     return refusal or R.free_space_refusal("RUNTIME", env.workspace.root, policy)
 
 
-def pending_risk(env: "Environment", waiting: Sequence[str], now: datetime) -> str | None:
+def pending_risk(env: "Environment", waiting: Sequence[str], now: datetime, *,
+                 classified: tuple[list[str], list[str], Path | None] | None = None) -> str | None:
     """CPD-0068: a **risk signal**, never a stop -- dual-copy packs that have waited for the share longer than ``dual_warn_age_hours``.
-    ``None`` without a ``local_first`` policy or without such a pack."""
+    ``None`` without a ``local_first`` policy or without such a pack. ``classified``: as for :func:`pending_refusal`."""
     policy = env.resource_policy
     local = getattr(policy, "local_first", None)
+    waiting = decision_packs(env, waiting)
     if local is None or not waiting:
         return None
-    dual, _, _ = classify_pending(env, waiting, now)
+    dual, _, _ = classified if classified is not None else classify_pending(env, waiting, now)
     old = []
     for identifier in dual:
         try:
@@ -855,15 +883,25 @@ def pending_risk(env: "Environment", waiting: Sequence[str], now: datetime) -> s
             f"{min(old).isoformat(timespec='seconds')}); new requests stop at {local.dual_max_age_hours} h")
 
 
-def _note_local_copies(env: "Environment", state: dict[str, Any], waiting: Sequence[str], now: datetime) -> None:
-    """Under ``local_first``: what the state says about the pending packs' local copies (``local_copies``: counts, the instant) and the risk
-    signal (``preservation_risk``, ``None`` when there is none). Reads nothing the bound check has not just read (the dual-copy answers are kept)."""
+def _note_local_copies(env: "Environment", state: dict[str, Any], waiting: Sequence[str], now: datetime) -> tuple[list[str], list[str], Path | None] | None:
+    """Under ``local_first``: what the state says about the pending packs' local copies (``local_copies``: this intake's own, counts and the
+    instant; ``local_copies_workspace`` when other intakes' packs are pending too) and the risk signal (``preservation_risk``, over the packs
+    of the whole workspace, ``None`` when there is none). Classifies **once** (review #6) and returns the classification of
+    :func:`decision_packs`, to pass to :func:`pending_refusal` of the same decision point; ``None`` without ``local_first``."""
     local = getattr(env.resource_policy, "local_first", None)
     if local is None:
-        return
-    dual, single, _ = classify_pending(env, waiting, now)
-    state["local_copies"] = {"at": format_instant(now), "dual_copy": len(dual), "single_copy": len(single)}
-    state["preservation_risk"] = pending_risk(env, waiting, now)
+        return None
+    every = decision_packs(env, waiting)
+    classified = classify_pending(env, every, now)
+    dual, single, _ = classified
+    own = set(waiting)
+    state["local_copies"] = {"at": format_instant(now), "dual_copy": sum(1 for p in dual if p in own), "single_copy": sum(1 for p in single if p in own)}
+    if len(every) != len(own):
+        state["local_copies_workspace"] = {"dual_copy": len(dual), "single_copy": len(single)}
+    else:
+        state.pop("local_copies_workspace", None)
+    state["preservation_risk"] = pending_risk(env, waiting, now, classified=classified)
+    return classified
 
 
 class LedgerWriterBusy(WorkspaceBusy):
@@ -961,6 +999,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
         loaded = _held_evidence(env, tables) if interleaved else None
         if adaptively and state["run_ids"]:                  # what a process that ended left to be published
             intake_adaptive.publish_units(env, plan, state, state_dir, loaded)
+        serve_closed_intakes(env, state_dir, loaded)          # CPD-0068: an earlier intake that closed out and waits is served while this one holds the lock
         check: dict[str, Any] = {}
         _log(state_dir, f"controller started: cycle {state['cycle']}, {fetcher.total} requests used, deadline {state['deadline_at_utc']}")
         while env.clock() < fetcher.last_decision_at and not (state_dir / STOP_FILE).exists():
@@ -979,8 +1018,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             else:
                 waiting = _catch_up(env, state, outlet_ids, cycle_started)
             state["preservation"] = _pending_text(waiting)
-            _note_local_copies(env, state, sorted(waiting), cycle_started)
-            hold = pending_refusal(env, sorted(waiting), cycle_started) or io_refusal(env)
+            classified = _note_local_copies(env, state, sorted(waiting), cycle_started)       # one classification for this decision point
+            hold = pending_refusal(env, sorted(waiting), cycle_started, classified=classified) or io_refusal(env)
             if hold is not None:
                 if handing_over:
                     # Held by the pending bounds (or the operator's pause, the disk's floor): the worker works the backlog off, this process
@@ -1072,6 +1111,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                 if published:
                     _log(state_dir, f"unit published: {', '.join(published)}")
                 write_state(state_dir, state)
+            serve_closed_intakes(env, state_dir, loaded)
             if interleaved:                                     # /3: what this cycle (and anything since the last check) added
                 diagnosis, check["state"] = incremental_check.checkpoint(env.workspace.root, check.get("state"), now=env.clock())
                 if diagnosis["classification"] == recovery.NEEDS_REPAIR:
@@ -1107,6 +1147,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                             published = intake_adaptive.publish_units(env, plan, state, state_dir, loaded)      # a unit waits for its own packs, not for the cycle's end
                             if published:
                                 _log(state_dir, f"unit published: {', '.join(published)}")
+                        serve_closed_intakes(env, state_dir, loaded)          # throttled inside: at most every SERVE_CLOSED_SECONDS
                         write_state(state_dir, state)
                     env.sleep(min(TAIL_POLL_SECONDS, max(0.01, (next_cycle - env.clock()).total_seconds())))
                     continue
@@ -1582,7 +1623,9 @@ def _catch_up(env: Environment, state: dict[str, Any], outlet_ids: Sequence[str]
     wanted = set(outlet_ids)
     began = env.clock()
     opened = _finish_open_packs(env, outlet_ids)                           # the open packs: sealed, and preserved or spooled
-    backlog = [p for p in canary_driver.pending_pack_ids(env.workspace) if pack.pack_outlet(p) in wanted]
+    every_pending = canary_driver.pending_pack_ids(env.workspace)
+    backlog = [p for p in every_pending if pack.pack_outlet(p) in wanted]
+    env.foreign_pending = {p for p in every_pending if pack.pack_outlet(p) not in wanted}      # CPD-0068: counted by the bounds, never caught up here
     waiting = {p for p, result in opened.items() if result != preservation.STATE_PRESERVED} | set(backlog)
     held = R.transfer_held(env.preservation_root)
     info: dict[str, Any] = {"backlog": len(backlog), "attempted": 0, "preserved": 0, "held_because": held, "at": format_instant(now)}
@@ -1749,8 +1792,12 @@ def _worker_pass(env: Environment, state: dict[str, Any], outlet_ids: Sequence[s
     every = canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env))
     handed = preservation_worker.reconcile(env.workspace, every, now=env.clock(), outlets=wanted)
     applied = _apply_and_derive(env, state, until=until, max_seconds=max_seconds)
-    waiting = {p for p in canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env)) if pack.pack_outlet(p) in wanted} if applied["applied"] or applied["rejected"] or applied["already"] else \
-        {p for p in every if pack.pack_outlet(p) in wanted} - set(applied["applied"])
+    if applied["applied"] or applied["rejected"] or applied["already"]:
+        pending_now = set(canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env)))
+    else:
+        pending_now = set(every) - set(applied["applied"])
+    waiting = {p for p in pending_now if pack.pack_outlet(p) in wanted}
+    env.foreign_pending = pending_now - waiting           # CPD-0068 (review #1): other intakes' pending packs are counted by the bounds, never handed over here
     alive = _worker_is_alive(env)
     route, inline = "worker" if alive else "no_worker", None
     if waiting and not alive and inline_if_dead and env.resource_policy is not None:
@@ -1849,24 +1896,198 @@ def release_preserved_spool(env: "Environment", *, limit: int = SPOOL_RELEASE_OB
         spool = env.spool_root()
     except (StorageRefusal, OSError):
         return None
-    records = outage_spool.pending_records(spool) if (spool / "state" / "pending").is_dir() else []
-    if not records:
+    # Record names only (``<area>--<object_id>.json``, a legacy ``<object_id>.json``): no record is read before it is known to be wanted
+    # (a spool after a multi-day outage holds some 30,000 records; review #8).
+    try:
+        names = [p.name[: -len(".json")] for p in (spool / "state" / "pending").glob("*.json")] if (spool / "state" / "pending").is_dir() else []
+    except OSError as error:
+        return {"released": 0, "kept_pending": None, "stopped": f"the spool's pending records cannot be listed: {type(error).__name__}"}
+    if not names:
         return None
+    object_ids = {name.split("--", 1)[1] if "--" in name else name for name in names}
     pending = set(canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env) if env.ledger_cache is not None else None))
     open_packs = {p.name[: -len(".warc.gz.open")] for p in env.workspace.packs.glob("*.warc.gz.open")}
-    preserved = {r["object_id"] for r in records
-                 if r["object_id"] not in pending and r["object_id"] not in open_packs and (env.workspace.packs / f"{r['object_id']}.warc.gz").exists()}
+    preserved = sorted(i for i in object_ids
+                       if i not in pending and i not in open_packs and (env.workspace.packs / f"{i}.warc.gz").exists())
     if not preserved:
-        return {"released": 0, "kept_pending": len(records), "stopped": None}
+        return {"released": 0, "kept_pending": len(names), "stopped": None}
+    wanted = [(area, identifier) for identifier in preserved for area in local_first.AREAS]
+    records = names
     try:
         root = env.preservation_root()
-        results = outage_spool.drain(spool, preservation_root=lambda: root, now=env.clock(), limit=limit,
-                                     select=lambda record: record["object_id"] in preserved, content_index=core_pipeline.content_index(env.workspace, root))
-    except (StorageRefusal, OSError) as error:
+        # a foreign record, broken JSON, a record without its fields (review #5) is caught below and reported, never raised -- a drain that
+        # raised on every tick would stop the finalization for good; the operator reads it in ``spool_release`` of the state
+        results = outage_spool.drain(spool, preservation_root=lambda: root, now=env.clock(), limit=limit, names=wanted,
+                                     content_index=core_pipeline.content_index(env.workspace, root))
+    except (StorageRefusal, preservation.PreservationError, ValueError, KeyError, OSError) as error:
         return {"released": 0, "kept_pending": len(records), "stopped": f"{type(error).__name__}"}
     released = sum(1 for r in results if r.action == outage_spool.DRAIN_PRESERVED)
     stopped = next((f"{r.action}: {r.detail}" for r in results if r.action != outage_spool.DRAIN_PRESERVED), None)
     return {"released": released, "kept_pending": len(records) - released, "stopped": stopped}
+
+
+# --- the local close-out, and several intakes in one workspace (CPD-0068) ------------------------------------------------------
+
+
+CLOSE_OUT_APPLY_SECONDS = 600.0        # the receipts a close-out applies and derives in one call, at most (the drain continues)
+SERVE_CLOSED_SECONDS = 300.0           # how often a running controller looks after the closed intakes of its workspace
+
+
+def state_cleanly_disarmed(state: Mapping[str, Any]) -> bool:
+    """Whether a state records a clean disarming (``disarmed`` is ``True``, which a start that never began writes, or a dict with ``clean``)."""
+    disarmed = state.get("disarmed")
+    return disarmed is True or (isinstance(disarmed, dict) and disarmed.get("clean") is True)
+
+
+def mark_acquisition_ended(state_dir: Path, now: datetime) -> bool:
+    """CPD-0068 (review #4): the end of an acquisition that its own controller could not record. A tick that finds the intake ``RUNNING`` past
+    its deadline while the ledger-writer lock is held by another intake's process (a finalizer: about two hours) cannot run its controller,
+    and the controller is what sets the end. The switch must not stay on for it, so the tick records the end the way ``run`` does at the
+    deadline (``FINALIZING``, no ``stopped_because``) -- under the intake's own state lock, only while it is still ``RUNNING`` and the
+    deadline has really passed. Needs no ledger. ``True`` when it was marked (or already was not running); ``False`` when it is not due or
+    the state is busy."""
+    state_dir = Path(state_dir)
+    try:
+        with exclusive(state_dir, "mark the end of the acquisition"):
+            state = read_state(state_dir)
+            if state["status"] != RUNNING:
+                return True
+            if now < datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00")):
+                return False
+            state["status"] = FINALIZING
+            write_state(state_dir, state)
+            _log(state_dir, f"no further request: the deadline is {state['deadline_at_utc']} (recorded by the tick: the ledger writer was another intake's)")
+            return True
+    except WorkspaceBusy:
+        return False
+
+
+def close_out(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> dict[str, Any]:
+    """CPD-0068 (review #2, #3): the **local close-out** of an intake whose acquisition has ended -- what its end needs and what does not need
+    the share, done at the first tick after the controller ended, so that neither the share's absence nor another intake delays it. Under the
+    intake's state lock and the ledger-writer lock; no contact with the share, no request.
+
+    The first call (``state["closed_out"]`` is not yet there): ``/6`` -- the intake's open packs are sealed and handed over to the worker
+    (:func:`_seal_open`) and the receipts that stand are applied (:func:`_apply_and_derive`, bounded; no inline catch-up); every controller --
+    the intake's unfinished runs are closed ``FAILED`` with the finalizer's own text; then ``closed_out = {"at", "runs_closed", "packs_sealed"}`` is
+    recorded. This is what a later intake needs of this one (:func:`other_intakes_block_finalization`, ``other_intake_running``): nothing of it
+    open, no run unfinished, so that the recovery diagnosis of either finalizer is not made RESUMABLE by the other.
+
+    **Every** call, ``/5`` and ``/6`` (adaptive controllers): the units are published -- the regular ones whose answers are ``RAW_PRESERVED``,
+    and, under ``local_first.process_local_units``, the local ones of runs whose packs have a verified second copy
+    (``intake_adaptive.publish_units``). An intake whose end fell into an outage thus delivers its last runs without the share, and later
+    calls (every tick) pick up what became possible meanwhile (a pack the worker has spooled since). A failure there is recorded
+    (``closed_out.publish_error``) and never undoes the close-out. Returns what this call did."""
+    state_dir, env = Path(state_dir), environment
+    with exclusive(state_dir, "intake close-out"), ledger_writer(env, "intake close-out"):
+        state = read_state(state_dir)
+        if state["status"] == RUNNING:
+            raise IntakeStopped("the intake is running: its acquisition has not ended")
+        out: dict[str, Any] = {"first": state.get("closed_out") is None, "runs_closed": 0, "packs_sealed": 0, "published": []}
+        if state.get("finalized") is not None:
+            return {**out, "first": False}
+        if out["first"]:
+            if plan["controller"] == CONTROLLER_6:
+                out["packs_sealed"] = len(_seal_open(env, [o["outlet_id"] for o in plan["outlets"]]))
+                _apply_and_derive(env, state, max_seconds=CLOSE_OUT_APPLY_SECONDS)
+            for run_id in acquisition.unfinished_runs(env.workspace.root):
+                if run_id in state["run_ids"]:
+                    acquisition.close_run(env.workspace.root, _RunRef(run_id), finished_at=env.clock(), status="FAILED", counts={}, pack_ids=[],
+                                          errors=["closed by the finalizer: the cycle was cut short by the deadline, a stop or the end of its process"])
+                    out["runs_closed"] += 1
+            state["closed_out"] = {"at": format_instant(env.clock()), "runs_closed": out["runs_closed"], "packs_sealed": out["packs_sealed"]}
+            write_state(state_dir, state)
+            _log(state_dir, f"closed out locally: {out['runs_closed']} runs closed, {out['packs_sealed']} open packs sealed and handed over")
+        if plan["controller"] in ADAPTIVE_CONTROLLERS:
+            from . import intake_adaptive
+
+            try:
+                if out["first"]:
+                    intake_adaptive.reconcile_units(env, plan, state, only=_scoped_packs(env, plan, state))
+                out["published"] = intake_adaptive.publish_units(env, plan, state, state_dir)
+            except Exception as error:  # noqa: BLE001 - the close-out stands; the next tick (and the drain, and the finalizer) publish again
+                state["closed_out"]["publish_error"] = f"{type(error).__name__}: {str(error)[:300]}"
+            else:
+                state["closed_out"].pop("publish_error", None)
+            if out["published"]:
+                _log(state_dir, f"unit published at close-out: {', '.join(out['published'])}")
+            write_state(state_dir, state)
+        return out
+
+
+def other_intakes_block_finalization(runtime: Path, own_intake_id: str) -> str | None:
+    """CPD-0068 (review #2): why this intake's finalization must wait for another intake of the workspace, or ``None``. The finalizer's recovery
+    diagnosis reads the whole workspace: a running intake's open packs and planned fetches, or the unfinished runs of an intake that has not closed
+    out, make it RESUMABLE and the verification FAIL for good. Every other intake that is not finalized must be neither ``RUNNING`` nor
+    without its ``closed_out``."""
+    for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        name = path.parent.name
+        if name == own_intake_id:
+            continue
+        try:
+            other = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return f"{name}: its state cannot be read"
+        if other.get("finalized") is not None:
+            continue
+        if other.get("status") == RUNNING:
+            return f"{name} is RUNNING: its open packs and unfinished runs would fail the recovery diagnosis of this finalization"
+        if other.get("closed_out") is None:
+            return f"{name} has not closed out locally yet (its open packs and runs would fail the recovery diagnosis of this finalization)"
+    return None
+
+
+def serve_closed_intakes(env: Environment, own_state_dir: Path, loaded: dict[str, Any] | None = None, *, force: bool = False) -> dict[str, dict[str, Any]]:
+    """CPD-0068 (review #4): while this controller holds the ledger-writer lock for days, the units of an earlier intake that closed out and
+    waits for its finalization would starve (its own tick cannot take the lock). This controller **is** the ledger writer, so it publishes
+    them: for every other intake directory whose state is not ``RUNNING``, is ``closed_out``, was disarmed cleanly and is not finalized,
+    and that has runs to publish, the intake's state lock is taken **without waiting** (busy: skipped, its own tick has it) and
+    ``intake_adaptive.publish_units`` runs for it against this controller's ledger view -- the plan it needs is only the intake id, the
+    rest it reads from that intake's state. Throttled to :data:`SERVE_CLOSED_SECONDS`; only under ``local_first``; never raises (a failure is
+    logged in this intake's controller log and never stops it). Returns ``{intake_id: {"regular": [run ids], "local": how many local units}}`` for the intakes it published units of."""
+    if getattr(env.resource_policy, "local_first", None) is None:
+        return {}
+    now = env.clock()
+    if not force and env.served_at is not None and 0 <= (now - env.served_at).total_seconds() < SERVE_CLOSED_SECONDS:
+        return {}
+    env.served_at = now
+    from . import intake_adaptive
+
+    own = Path(own_state_dir).resolve()
+    served: dict[str, dict[str, Any]] = {}
+
+    def due(other: Mapping[str, Any]) -> bool:
+        return (other.get("finalized") is None and other.get("status") != RUNNING and other.get("closed_out") is not None and state_cleanly_disarmed(other)
+                and bool((other.get("adaptive") or {}).get("unpublished")))
+
+    def mark(other: Mapping[str, Any]) -> str:
+        held = other.get("adaptive") or {}
+        return json.dumps([held.get("unpublished"), held.get("units_published"), held.get("units_local_published"), held.get("local_unit_retry_at")], sort_keys=True)
+
+    for path in sorted(own.parent.glob("*/state.json")):
+        directory = path.parent
+        if directory.resolve() == own:
+            continue
+        try:
+            if not due(json.loads(path.read_text(encoding="utf-8"))):
+                continue
+            with exclusive(directory, "serve a closed intake"):
+                other = read_state(directory)
+                if not due(other):
+                    continue
+                before, local_before = mark(other), (other.get("adaptive") or {}).get("units_local_published", 0)
+                published = intake_adaptive.publish_units(env, {"intake_id": other["intake_id"]}, other, directory, loaded)
+                if published or mark(other) != before:
+                    write_state(directory, other)
+                local = (other.get("adaptive") or {}).get("units_local_published", 0) - local_before
+                if published or local:
+                    served[other["intake_id"]] = {"regular": published, "local": local}
+                    _log(own_state_dir, f"units of the closed intake {other['intake_id']} published: {len(published)} regular, {local} local")
+        except WorkspaceBusy:
+            continue
+        except Exception as error:  # noqa: BLE001 - another intake's units never stop this controller
+            _log(own_state_dir, f"serving the closed intake {directory.name} failed: {type(error).__name__}: {str(error)[:200]}")
+    return served
 
 
 # --- the end ---------------------------------------------------------------------------------------------
@@ -2125,6 +2346,8 @@ def lifecycle(state: Mapping[str, Any]) -> dict[str, Any]:
     acquisition: dict[str, Any] = {"state": ACQUISITION_OPEN if running else ACQUISITION_CLOSED}
     if not running:
         acquisition["at"] = (closed or {}).get("at")
+        if state.get("closed_out"):                       # the local close-out is done: nothing of the intake is open, its units are published without the share
+            acquisition["closed_out_at"] = state["closed_out"].get("at")
     verified = bool(finalized) and finalized.get("verification") == "PASS"
     pending = state.get("preservation", "nothing pending") != "nothing pending" or bool(state.get("derive_backlog"))
     preservation: dict[str, Any] = {"state": PRESERVATION_PENDING_LOCAL if pending and not verified else PRESERVATION_COMPLETE}
@@ -2158,5 +2381,6 @@ def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
 
 
 __all__ = ["IntakeBudget", "IntakeFetcher", "IntakeStopped", "Environment", "build_plan", "validate_plan", "run", "finalize", "initial_state", "read_state",
-           "write_state", "status_line", "lifecycle", "pending_refusal", "pending_risk", "classify_pending", "ledger_writer", "LedgerWriterBusy",
+           "write_state", "status_line", "lifecycle", "pending_refusal", "pending_risk", "classify_pending", "decision_packs", "ledger_writer", "LedgerWriterBusy",
+           "close_out", "mark_acquisition_ended", "serve_closed_intakes", "other_intakes_block_finalization", "state_cleanly_disarmed",
            "selector", "novelty", "used_from_evidence", "WorkspaceBusy"]

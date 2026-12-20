@@ -63,15 +63,19 @@ def spool_records(spool_root: Path, identifier: str) -> dict[str, dict[str, Any]
     return out
 
 
-def copy_state(workspace: core_pipeline.Workspace, spool_root: Path | None, identifier: str, *, verify: bool = False) -> dict[str, Any]:
+def copy_state(workspace: core_pipeline.Workspace, spool_root: Path | None, identifier: str, *, verify: bool = False,
+               volumes_checked: bool = False) -> dict[str, Any]:
     """The local copy state of one sealed pack: ``{"state": DUAL|SINGLE, "why": ..., "objects": {...}}``.
 
     Without ``verify`` (a bound check, many packs): both spool records exist, name the digests of the sealed manifest, and both spool
     files exist with the recorded size -- no byte is read. With ``verify`` (before a local unit names the pack): the workspace pack is
-    verified against its sealed manifest and both spool copies are re-hashed."""
+    verified against its sealed manifest and both spool copies are re-hashed.
+
+    ``volumes_checked``: the caller has already established that the spool lies on another volume (:func:`split` does it once for a
+    whole list); the two ``stat`` calls of the volume check are not repeated per pack."""
     if spool_root is None:
         return {"state": SINGLE, "why": "no spool"}
-    if not independent_volumes(workspace.root, spool_root):
+    if not volumes_checked and not independent_volumes(workspace.root, spool_root):
         return {"state": SINGLE, "why": "the spool is not on a volume of its own"}
     try:
         manifest = (pack.verify_sealed(workspace.packs, identifier) if verify
@@ -101,11 +105,39 @@ def copy_state(workspace: core_pipeline.Workspace, spool_root: Path | None, iden
     return {"state": DUAL, "why": None, "objects": objects, "verified": verify}
 
 
+def pending_record_names(spool_root: Path) -> set[str]:
+    """The file names in ``<spool>/state/pending`` (one listing, no file read); empty when there is no such directory."""
+    try:
+        return set(os.listdir(Path(spool_root) / "state" / "pending"))
+    except OSError:
+        return set()
+
+
+def has_both_records(names: set[str], identifier: str) -> bool:
+    """Whether the listing holds a record file for each of the pack's two objects (``raw--<id>.json`` and ``raw_index--<id>.json``; a record
+    of the older naming, ``<id>.json``, is accepted for either area -- :func:`copy_state` then decides). No file is read."""
+    legacy = f"{identifier}.json" in names
+    return all(legacy or outage_spool.record_name(area, identifier) in names for area in AREAS)
+
+
 def split(workspace: core_pipeline.Workspace, spool_root: Path | None, identifiers: Iterable[str]) -> tuple[list[str], list[str]]:
-    """``(dual, single)``: the packs with a second local copy (unverified check) and those without."""
+    """``(dual, single)``: the packs with a second local copy (unverified check) and those without.
+
+    Cheap where it can be (CPD-0068, review #6): no spool, an empty ``state/pending`` or a spool on the runtime's own volume make every
+    pack single-copy without a read per pack; the volume check is made once, not per pack; and a pack that has no record *file name* for one
+    of its two objects in the one directory listing is single-copy without opening its seal."""
+    ids = list(identifiers)
+    if not ids or spool_root is None:
+        return [], ids
+    names = pending_record_names(spool_root)
+    if not names or not independent_volumes(workspace.root, spool_root):
+        return [], ids
     dual, single = [], []
-    for identifier in identifiers:
-        (dual if copy_state(workspace, spool_root, identifier)["state"] == DUAL else single).append(identifier)
+    for identifier in ids:
+        if has_both_records(names, identifier) and copy_state(workspace, spool_root, identifier, volumes_checked=True)["state"] == DUAL:
+            dual.append(identifier)
+        else:
+            single.append(identifier)
     return dual, single
 
 
@@ -126,4 +158,4 @@ def summary(workspace: core_pipeline.Workspace, spool_root: Path | None, identif
 
 
 __all__ = ["DUAL", "SINGLE", "LOCAL_VERIFIED", "RAW_PRESERVED", "independent_volumes", "volume_id", "spool_records", "copy_state", "split",
-           "summary"]
+           "pending_record_names", "has_both_records", "summary"]

@@ -453,18 +453,18 @@ def test_the_dataset_intake_defers_local_rows_remembers_them_and_takes_them_when
     rows, cursor, blocks = idx.read_new(ledger)
     idx.db.executemany("INSERT INTO lrows(line, offset, length, run_id, fetch_id) VALUES (?,?,?,?,?)",
                        [(ln, off, n, r.get("run_id"), r.get("fetch_id")) for ln, off, n, r in rows])
-    take, pending, deferred = PI._gate_local(idx, ctx, ledger, rows)
+    take, pending, deferred, restate = PI._gate_local(idx, ctx, ledger, rows)
     assert [r["fetch_id"] for _ln, _o, _n, r in take] == ["f1", "f2", "g1", "f2"]       # all in ledger order; the gate marks which wait
     assert pending == {"f1": [1], "f2": [2, 4]} and deferred == {1, 2, 4}
     # the next intake: nothing new, the regular unit is not there yet -> still pending, still remembered
     idx.put("deferred_local", pending)
-    again, still, lines_ = PI._gate_local(idx, ctx, ledger, [])
+    again, still, lines_, _restate = PI._gate_local(idx, ctx, ledger, [])
     assert again == [] and still == pending and lines_ == {1, 2, 4}
     # the receipts arrive, the regular unit is published and checked: the rows are released (their lines, in order) and nothing is pending
     bench.reconnect()
     bench.publish()
     SP.unit_admissions(bench.workspace)
-    released, still, lines_ = PI._gate_local(idx, ctx, ledger, [])
+    released, still, lines_, _restate = PI._gate_local(idx, ctx, ledger, [])
     assert [ln for ln, _o, _n, _r in released] == [1, 2, 4] and still == {} and lines_ == set()
     assert [r["fetch_id"] for _ln, _o, _n, r in released] == ["f1", "f2", "f2"]
     # a decision log without them while they wait
@@ -492,6 +492,113 @@ def test_the_dataset_intake_loads_the_regular_unit_for_a_row_processed_locally(b
     assert idx.db.execute("SELECT count(*) FROM loc WHERE source='unit'").fetchone()[0] == 2
     idx.rollback()
     idx.close()
+
+
+def _gate_bench(bench, tmp_path, lines):
+    from coprepan.csd.work_index import WorkIndex
+
+    ledger = tmp_path / "processing.jsonl"
+    ledger.write_text("".join(json.dumps(r) + "\n" for r in lines), encoding="utf-8")
+    ctx = types.SimpleNamespace(SP=SP, workspace=bench.workspace)
+    idx = WorkIndex(tmp_path / "index.db")
+    idx.begin()
+    rows, _cursor, _blocks = idx.read_new(ledger)
+    idx.db.executemany("INSERT INTO lrows(line, offset, length, run_id, fetch_id) VALUES (?,?,?,?,?)",
+                       [(ln, off, n, r.get("run_id"), r.get("fetch_id")) for ln, off, n, r in rows])
+    return ctx, idx, ledger, rows
+
+
+def test_a_later_row_supersedes_a_held_local_row_which_is_dropped_never_applied(bench, tmp_path):
+    """#13: the held line of a fetch whose regular unit is not admitted is not applied when a later row of the fetch is."""
+    from coprepan.csd import press_incremental as PI
+
+    run = bench.closed_run(1)
+    bench.publish()                                                         # a local unit only: no regular unit file, nothing admitted
+    local = {"intake_id": INTAKE, "run_id": run, "unit_sha256": "a" * 64, "raw_basis": "LOCAL_VERIFIED"}
+    lines = [_ledger_row("f1", run, delivery=local), _ledger_row("g1", "acq1-legacy"), _ledger_row("f1", "acq1-legacy", state="FAILED")]
+    ctx, idx, ledger, rows = _gate_bench(bench, tmp_path, lines)
+    take, pending, skip, restate = PI._gate_local(idx, ctx, ledger, rows)       # one batch: the local row, then a later non-local row of its fetch
+    assert [ln for ln, _o, _n, _r in take] == [2, 3] and pending == {} and skip == {1} and restate == set()
+    assert idx.get("superseded_local") == [1]
+    # the next intake: still dropped (the regular unit is still not admitted), still left out of the decision log, nothing to restate
+    take, pending, skip, restate = PI._gate_local(idx, ctx, ledger, [])
+    assert take == [] and skip == {1} and restate == set()
+    # across batches: held in one intake, superseded in the next
+    idx.rollback()
+    idx.close()
+    (tmp_path / "b").mkdir()
+    ctx, idx, ledger, rows = _gate_bench(bench, tmp_path / "b", lines)
+    _take, pending, _skip, _r = PI._gate_local(idx, ctx, ledger, rows[:1])
+    assert pending == {"f1": [1]}
+    idx.put("deferred_local", pending)
+    take, pending, skip, _r = PI._gate_local(idx, ctx, ledger, [rows[2]])         # the next intake brings the later, non-local row of f1
+    assert [ln for ln, _o, _n, _r2 in take] == [3] and pending == {} and skip == {1}
+    idx.rollback()
+    idx.close()
+
+
+def test_a_dropped_row_whose_regular_unit_is_admitted_later_is_taken_and_its_run_restated(bench, tmp_path):
+    from coprepan.csd import press_incremental as PI
+
+    run = bench.closed_run(1)
+    bench.publish()
+    local = {"intake_id": INTAKE, "run_id": run, "unit_sha256": "a" * 64, "raw_basis": "LOCAL_VERIFIED"}
+    ctx, idx, ledger, rows = _gate_bench(bench, tmp_path, [_ledger_row("f1", run, delivery=local), _ledger_row("f1", "acq1-legacy", state="FAILED")])
+    _take, _pending, skip, _restate = PI._gate_local(idx, ctx, ledger, rows)
+    assert skip == {1}
+    bench.reconnect()
+    bench.publish()
+    SP.unit_admissions(bench.workspace)
+    take, pending, skip, restate = PI._gate_local(idx, ctx, ledger, [])
+    assert skip == set() and pending == {} and restate == {run} and idx.get("superseded_local") == []
+    idx.rollback()
+    idx.close()
+
+
+def test_a_local_row_whose_regular_unit_is_not_published_is_a_work_index_error_not_a_file_error(bench, tmp_path):
+    from coprepan.csd import press_incremental as PI
+    from coprepan.csd.work_index import WorkIndex, WorkIndexError
+
+    run = bench.closed_run(1)
+    bench.publish()
+    assert not bench.regular_path(run).exists()
+    ctx = types.SimpleNamespace(SP=SP, workspace=bench.workspace)
+    idx = WorkIndex(tmp_path / "index.db")
+    idx.begin()
+    with pytest.raises(WorkIndexError, match="regular unit of its run is not published"):
+        PI._load_unit(idx, ctx, {"intake_id": INTAKE, "run_id": run, "unit_sha256": "a" * 64, "raw_basis": "LOCAL_VERIFIED"})
+    idx.rollback()
+    idx.close()
+
+
+def test_the_regular_unit_takes_feed_dates_and_selection_from_the_local_unit_and_the_pin_is_recorded(bench, monkeypatch):
+    """#14: processing judged the publication-date rule on the local unit's metadata; the regular unit of the run says the same."""
+    run = bench.closed_run(1)
+    other = bench.closed_run(2)
+    real = IA._unit_items
+
+    def drifting(run_id, delivered, candidate_of, dates, selections):
+        items = real(run_id, delivered, candidate_of, dates, selections)
+        if bench.drift:
+            for item in items:
+                item["feed_published"], item["selection"] = ["2099-01-01T00:00:00Z"], {"drift": True}
+        return items
+
+    bench.drift = False
+    monkeypatch.setattr(IA, "_unit_items", drifting)
+    bench.publish()
+    local = X.read_local_unit(bench.local_path(run))
+    bench.drift = True                                                      # the regular unit's own recomputation would now differ
+    bench.reconnect()
+    bench.closed_run(3, spool=False)                                        # a run without a local unit is not pinned
+    assert sorted(bench.publish()) == sorted([run, other])
+    regular = X.read_unit(bench.regular_path(run))
+    assert [(i["fetch_id"], i["feed_published"], i["selection"]) for i in regular["items"]] == \
+        [(i["fetch_id"], i["feed_published"], i["selection"]) for i in local["items"]]
+    assert all(i["selection"] != {"drift": True} for i in regular["items"])
+    assert bench.held["local_unit_pinned"][run] == sha256_file(bench.local_path(run))[0]
+    assert set(bench.held["local_unit_pinned"]) == {run, other}               # exactly the runs that had a local unit
+    assert set(regular) == set(X.UNIT_KEYS)                                 # exchange/v1 untouched: the pin lives in the adaptive state
 
 
 def test_the_decision_log_of_a_full_build_leaves_out_the_rows_of_a_local_basis(bench):

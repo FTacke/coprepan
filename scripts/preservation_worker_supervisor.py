@@ -7,7 +7,10 @@ a process of its own and keeps it alive; it never writes the ledger, never touch
             Refused (3) when a supervisor or a worker is already alive (also a worker whose supervisor died); refused (4) when a
             STOP file stands from an earlier stop, unless ``--clear-stale-stop`` (cleared only when nothing is alive).
 ``ensure``  (CPD-0068) what the intake's tick runs every few minutes: ``start`` iff no worker or supervisor is alive and no STOP file
-            stands; one JSON line ``{"action": started|alive|stopped_by_operator|refused, "detail": ...}``; a STOP is never cleared.
+            stands; one JSON line ``{"action": started|alive|stopped_by_operator|gave_up|refused, "detail": ...}``; a STOP is never cleared.
+            When the supervisor gave up on a systemic fault (``MAX_FAST_FAILURES``) it left ``supervisor/gave_up.json`` (reason, time):
+            ``ensure`` then answers ``gave_up`` and launches nothing, so the give-up rule is not defeated by the tick; only an
+            operator's ``start`` clears the marker (an operator decision) and tries again.
 ``supervise``  the supervisor process itself (what ``start`` launches, and what a scheduled task would run): one worker child at a
             time; a child that fell is started again after a bounded backoff (10, 20, 40 ... 300 s; reset after a child lived 600 s);
             after ``MAX_FAST_FAILURES`` falls in a row it gives up (a systemic fault is not hidden by restarting for ever). A child
@@ -46,6 +49,7 @@ sys.path.insert(0, str(REPOSITORY / "scripts"))
 
 SUPERVISOR_DIRECTORY = "supervisor"
 LOG_NAME, STATE_NAME = "supervisor.log", "supervisor.json"
+GAVE_UP_NAME = "gave_up.json"    # in the supervisor's directory: written when the supervisor gives up; ``ensure`` honours it, ``start`` clears it
 BACKOFF_INITIAL, BACKOFF_MAX = 10.0, 300.0
 STABLE_SECONDS = 600.0           # a child that lived this long was not a crash loop: the backoff starts again
 MAX_FAST_FAILURES = 8            # consecutive falls before the supervisor gives up
@@ -200,6 +204,7 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                 failures = 1 if lived >= stable_seconds else failures + 1       # a child that lived long enough was not a crash loop
                 record.write(consecutive_failures=failures)
                 if failures > max_fast_failures:
+                    write_gave_up(workspace, f"{failures} falls in a row (last exit {code})")
                     return _end(record, f"gave_up: {failures} falls in a row", EXIT_FAILED, status="FAILED")
                 delay = min(backoff_max, backoff_initial * 2 ** (failures - 1))
                 restarts += 1
@@ -212,6 +217,24 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                     waited += step
     except WorkspaceBusy:
         return EXIT_RUNNING
+
+
+def gave_up_path(workspace) -> Path:
+    return supervisor_directory(workspace) / GAVE_UP_NAME
+
+
+def write_gave_up(workspace, reason: str) -> None:
+    """The marker a supervisor leaves when it gives up on a systemic fault (CPD-0068): ``ensure`` honours it, only an operator's ``start``
+    clears it. Written atomically; a marker that cannot be written must not hide the give-up, so the error is swallowed (the supervisor
+    state file still says FAILED)."""
+    path = gave_up_path(workspace)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(json.dumps({"gave_up": True, "reason": reason, "at": _stamp()}, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError:
+        pass
 
 
 def _end(record: Record, why: str, code: int, *, status: str = "ENDED") -> int:
@@ -261,6 +284,7 @@ def command_start(workspace, arguments, *, launch=launch_detached, sleep: Callab
         return refusal[0]
     directory = supervisor_directory(workspace)
     directory.mkdir(parents=True, exist_ok=True)
+    gave_up_path(workspace).unlink(missing_ok=True)               # an operator's start is the decision to try again after a give-up
     command = [interpreter(), str(Path(__file__).resolve()), "supervise", "--max-packs", str(arguments.max_packs), "--step-max-seconds", str(arguments.step_max_seconds),
                "--interval-seconds", str(arguments.interval_seconds), "--pause-seconds", str(arguments.pause_seconds)]
     if arguments.idle_exit_seconds is not None:
@@ -306,6 +330,13 @@ def command_ensure(workspace, arguments, *, launch=launch_detached, sleep: Calla
     if stop_path(workspace).exists():
         return say("stopped_by_operator", "a STOP file stands and nothing is alive; not cleared here (`start --clear-stale-stop` is the operator's)")
     directory = supervisor_directory(workspace)
+    if gave_up_path(workspace).exists():
+        try:
+            held = json.loads(gave_up_path(workspace).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            held = {}
+        return say("gave_up", f"the supervisor gave up on a systemic fault ({held.get('reason', 'unreadable marker')} at {held.get('at', '?')}); "
+                              f"not relaunched here -- read {directory / LOG_NAME}; the operator's `start` clears the marker", EXIT_OK)
     try:
         with exclusive(directory / "ensure", "preservation worker ensure"):
             if worker_running(workspace) or supervisor_running(workspace):          # asked again under the lock: another call may have won
