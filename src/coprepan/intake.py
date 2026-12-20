@@ -1827,8 +1827,46 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
             from . import intake_adaptive
 
             intake_adaptive.publish_units(env, plan, state, state_dir)
+        if not waiting:
+            state["spool_release"] = release_preserved_spool(env)
         write_state(state_dir, state)
         return len(waiting)
+
+
+SPOOL_RELEASE_OBJECTS = 400          # CPD-0068: spool records released per drain step, at most
+
+
+def release_preserved_spool(env: "Environment", *, limit: int = SPOOL_RELEASE_OBJECTS) -> dict[str, Any] | None:
+    """CPD-0068: release the spool copies of packs the ledger no longer holds pending -- those preserved without a worker receipt (the
+    inline catch-up of a controller with no worker alive), which the worker's own release (receipt-bound) never takes. Only the ledger's
+    writer knows that a pack is ``RAW_PRESERVED``, so it is done here, in the drain, through the existing ``outage_spool.drain``: the
+    spool copy is promoted idempotently against the master already there, the master is verified on the share, and only then is the copy
+    released. The share's gate decides as for any transfer; a refusal ends the step, the copies stay. ``None`` when local-first is off,
+    no spool is configured or nothing waits."""
+    if env.resource_policy is None or getattr(env.resource_policy, "local_first", None) is None or env.spool_root is None:
+        return None
+    try:
+        spool = env.spool_root()
+    except (StorageRefusal, OSError):
+        return None
+    records = outage_spool.pending_records(spool) if (spool / "state" / "pending").is_dir() else []
+    if not records:
+        return None
+    pending = set(canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env) if env.ledger_cache is not None else None))
+    open_packs = {p.name[: -len(".warc.gz.open")] for p in env.workspace.packs.glob("*.warc.gz.open")}
+    preserved = {r["object_id"] for r in records
+                 if r["object_id"] not in pending and r["object_id"] not in open_packs and (env.workspace.packs / f"{r['object_id']}.warc.gz").exists()}
+    if not preserved:
+        return {"released": 0, "kept_pending": len(records), "stopped": None}
+    try:
+        root = env.preservation_root()
+        results = outage_spool.drain(spool, preservation_root=lambda: root, now=env.clock(), limit=limit,
+                                     select=lambda record: record["object_id"] in preserved, content_index=core_pipeline.content_index(env.workspace, root))
+    except (StorageRefusal, OSError) as error:
+        return {"released": 0, "kept_pending": len(records), "stopped": f"{type(error).__name__}"}
+    released = sum(1 for r in results if r.action == outage_spool.DRAIN_PRESERVED)
+    stopped = next((f"{r.action}: {r.detail}" for r in results if r.action != outage_spool.DRAIN_PRESERVED), None)
+    return {"released": released, "kept_pending": len(records) - released, "stopped": stopped}
 
 
 # --- the end ---------------------------------------------------------------------------------------------
