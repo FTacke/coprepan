@@ -2207,6 +2207,41 @@ def other_intakes_block_finalization(runtime: Path, own_intake_id: str) -> str |
     return None
 
 
+def overtaken_finalization(runtime: Path) -> tuple[str, str] | None:
+    """CPD-0068: ``(waiting intake, the later intake)`` when an ended intake still waits for its finalization although **another intake was started
+    after it ended** -- it has been overtaken once -- or ``None``. A finalization waits while another intake runs, so back-to-back acquisitions
+    could postpone it for ever: the operator tool therefore lets one later intake overtake it and no second one, as long as it can run at all
+    (the caller asks that: the share reachable, no transfer hold). Read from the state files alone; an unreadable one is not this question's."""
+    states: dict[str, Any] = {}
+    for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(state, dict):
+            states[path.parent.name] = state
+
+    def instant(text: Any) -> datetime | None:
+        try:
+            return datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    for name, state in states.items():
+        if state.get("finalized") is not None or state.get("status") == RUNNING:
+            continue
+        ended = instant((state.get("acquisition_closed") or state.get("closed_out") or {}).get("at"))
+        if ended is None:
+            continue
+        for other, later in states.items():
+            if other == name or (later.get("finalized") is not None and later["finalized"].get("at") is None):      # a start that never ran
+                continue
+            started = instant(later.get("started_at_utc"))
+            if started is not None and started >= ended:
+                return name, other
+    return None
+
+
 def serve_closed_intakes(env: Environment, own_state_dir: Path, loaded: dict[str, Any] | None = None, *, force: bool = False) -> dict[str, dict[str, Any]]:
     """CPD-0068 (review #4): while this controller holds the ledger-writer lock for days, the units of an earlier intake that closed out and
     waits for its finalization would starve (its own tick cannot take the lock). This controller **is** the ledger writer, so it publishes

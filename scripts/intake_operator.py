@@ -28,7 +28,10 @@ Local-first operation (CPD-0068; only with a ``local_first`` section in the reso
   arming ends in the clean stop and the disarming, never in an exception;
 * a ``tick`` turns the switch off as soon as the state is anything but ``RUNNING`` (always), before it drains or finalizes: a share that is away
   holds the finalization, never the switch. It also asks the worker supervisor to keep the preservation worker alive (always, controller /6);
-* an earlier intake that is disarmed cleanly and waits for its finalization does not stop the next start.
+* an earlier intake that is disarmed cleanly and waits for its finalization does not stop the next start -- once: when another intake has been
+  started after it ended already and the finalization can run (share reachable, no transfer hold), the next start waits for it;
+* the intake task repeats without end and also runs at logon; ``register-watch`` installs a permanent ``watch`` task that keeps the preservation
+  worker alive while a backlog is open and gives an unfinalized intake its task back, with or without a running acquisition.
 
 It asks nothing and accepts nothing typed: what stands in the place of the person is the record, as in
 the delegated canary mode (CPD-0023). There is no force option. The only git operations it makes
@@ -59,7 +62,9 @@ import canary_operator as O  # noqa: E402
 POLICY_RELATIVE = O.POLICY_RELATIVE
 REQUIRED_FREE_BYTES = O.REQUIRED_FREE_BYTES
 TICK_MINUTES = 5
-TASK_DAYS = 10               # how long the task repeats: an intake of 72 hours, a drain after an outage and the finalization
+WATCH_MINUTES = 15           # CPD-0068: the permanent preservation watch
+WATCH_TASK_NAME = "coprepan-preservation-watch"
+WATCH_LOG_BYTES = 1024 * 1024
 MAX_CONTROLLER_FALLS = 6     # a controller that fell is started again by the next tick; after this many falls the intake ends as FAILED and is finalized
 PINNED_FILES = ("registry", "policy", "crawler_identity", "schedule_policy", "candidate_rules")
 Stop = O.Stop
@@ -253,12 +258,12 @@ def console_interpreter() -> str:
     return str(console if console.exists() else sys.executable)
 
 
-def ensure_worker(repository: Path, intake_id: str, *, runner=subprocess.run) -> dict:
+def ensure_worker(repository: Path, intake_id: str | None, *, runner=subprocess.run) -> dict:
     """CPD-0068: ask the worker supervisor to make sure the preservation worker of this intake is running -- started again after a reboot or a
     crash, never when an operator stopped it on purpose (the supervisor decides: ``started``, ``alive``, ``stopped_by_operator``, ``refused``).
     A subprocess of the script, so that nothing of the supervisor runs in this process; its one JSON answer is returned. **Never raises**: a
     tick that cannot ask is a tick that records ``{"action": "error"}`` and goes on."""
-    command = [console_interpreter(), str(repository / "scripts" / "preservation_worker_supervisor.py"), "ensure", "--intake", intake_id]
+    command = [console_interpreter(), str(repository / "scripts" / "preservation_worker_supervisor.py"), "ensure", *(["--intake", intake_id] if intake_id else [])]
     try:
         done = runner(command, cwd=repository, text=True, capture_output=True, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, encoding="utf-8",
                       errors="replace", timeout=WORKER_ENSURE_TIMEOUT_SECONDS, env={**os.environ, "PYTHONPATH": "src"})
@@ -320,17 +325,38 @@ def interpreter() -> str:
     return str(windowless if windowless.exists() else sys.executable)
 
 
+def task_command(repository: Path, name: str, argument: str, minutes: int, limit: str, description: str) -> str:
+    """The PowerShell that registers and starts a CO.PRE.PAN task of this tool. CPD-0068: it repeats **without end** (a finalization may wait for
+    the share for the whole 14 days of the preservation debt, and longer: the task goes away when its work is done, not when a period ends) and
+    it also runs at the logon of this user, so that a reboot costs nothing until the next repetition. Interactive: without a logon nothing runs."""
+    script = repository / "scripts" / "intake_operator.py"
+    return (
+        f"$a = New-ScheduledTaskAction -Execute '{interpreter()}' -Argument '\"{script}\" {argument}' -WorkingDirectory '{repository}'; "
+        f"$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes {minutes}); "
+        "$l = New-ScheduledTaskTrigger -AtLogOn -User ($env:USERDOMAIN + '\\' + $env:USERNAME); "
+        "$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew "
+        f"-ExecutionTimeLimit {limit}; "
+        f"Register-ScheduledTask -TaskName '{name}' -Action $a -Trigger @($t, $l) -Settings $s -Description '{description}' -Force -ErrorAction Stop | Out-Null; "
+        f"Start-ScheduledTask -TaskName '{name}'")
+
+
 def register_task(repository: Path, intake_id: str) -> str | None:
     """Register and start the task that keeps the intake alive and ends it. ``None``, or why it could not be done."""
-    script = repository / "scripts" / "intake_operator.py"
-    command = (
-        f"$a = New-ScheduledTaskAction -Execute '{interpreter()}' -Argument '\"{script}\" tick --intake {intake_id}' -WorkingDirectory '{repository}'; "
-        f"$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes {TICK_MINUTES}) -RepetitionDuration (New-TimeSpan -Days {TASK_DAYS});"
-        "$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero); "
-        f"Register-ScheduledTask -TaskName '{task_name(intake_id)}' -Action $a -Trigger $t -Settings $s -Description 'CO.PRE.PAN intake {intake_id}: resume and finalize (removes itself)' -Force | Out-Null; "
-        f"Start-ScheduledTask -TaskName '{task_name(intake_id)}'")
-    done = _powershell(command)
+    done = _powershell(task_command(repository, task_name(intake_id), f"tick --intake {intake_id}", TICK_MINUTES, "([TimeSpan]::Zero)",
+                                    f"CO.PRE.PAN intake {intake_id}: resume and finalize (removes itself)"))
     return None if done.returncode == 0 else (done.stderr or done.stdout).strip()[:600]
+
+
+def register_watch(repository: Path) -> str | None:
+    """Register and start the permanent preservation watch (:func:`command_watch`). ``None``, or why it could not be done."""
+    done = _powershell(task_command(repository, WATCH_TASK_NAME, "watch", WATCH_MINUTES, "(New-TimeSpan -Minutes 10)",
+                                    "CO.PRE.PAN preservation watch (CPD-0068): the worker while a backlog is open, and the task of an unfinalized intake"))
+    return None if done.returncode == 0 else (done.stderr or done.stdout).strip()[:600]
+
+
+def remove_watch() -> str | None:
+    done = _powershell(f"if (Get-ScheduledTask -TaskName '{WATCH_TASK_NAME}' -ErrorAction SilentlyContinue) {{ Unregister-ScheduledTask -TaskName '{WATCH_TASK_NAME}' -Confirm:$false }}")
+    return None if done.returncode == 0 else (done.stderr or done.stdout).strip()[:300]
 
 
 def remove_task(intake_id: str) -> str | None:
@@ -583,7 +609,7 @@ def decide_mode(environment, roles, away: str | None, now: datetime, *, workstat
 
 def command_start(arguments, repository: Path, run, today=None, register=register_task, loader=None) -> int:
     from coprepan import (canary, canary_driver, exchange, freeze, incremental_check, intake, outage_spool, policy, preservation_target,
-                          quarter, recovery, registry, storage_roots)
+                          quarter, recovery, registry, resource_policy, storage_roots)
     from coprepan.canonical import record_json, sha256_bytes, write_bytes_exclusive
 
     day = today or datetime.now().astimezone().date()
@@ -612,6 +638,16 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         busy = other_intake_running(roles["RUNTIME"], waiting_may_stand=local is not None)
         if busy:
             raise Stop(f"another intake is not finished: {busy}")
+        # CPD-0068: one later intake may overtake a waiting finalization, not a second one -- or back-to-back acquisitions would postpone it for
+        # ever. Only when it can run at all (the share reachable, no transfer hold, no backup): a start never waits for a share that is away.
+        if local is not None and away is None and resource_policy.transfer_held(environment.preservation_root) is None and backup_running(roles) is None:
+            overtaken = intake.overtaken_finalization(roles["RUNTIME"])
+            if overtaken:
+                waiting, later = overtaken
+                reason = (json.loads((state_directory(roles["RUNTIME"], waiting) / intake.STATE_FILE).read_text(encoding="utf-8")).get("finalization_waits")
+                          or "its task has not finalized it yet")
+                raise Stop(f"the finalization of {waiting} has already been overtaken by {later} and can run now: it runs first (its task "
+                           f"`{task_name(waiting)}` finalizes it, every {TICK_MINUTES} minutes; why it waits: {reason}). Start again afterwards")
         if local is None and roles.get("SPOOL") is not None and roles["SPOOL"].is_dir() and outage_spool.pending_records(roles["SPOOL"]):
             raise Stop("the spool holds pending objects: they are drained before an intake starts")
         # With local_first an earlier run's pending preservation is a *debt* within bounds, not a stop (the dual copy is what it is for).
@@ -994,6 +1030,68 @@ def command_import(arguments, repository: Path) -> int:
     return 0
 
 
+# --- the preservation watch (CPD-0068) --------------------------------------------------------------------------
+
+
+def command_watch(arguments, repository: Path, loader=None, ensure=None, exists=task_exists, register=register_task, now: datetime | None = None) -> int:
+    """What the permanent watch task runs at logon and every :data:`WATCH_MINUTES` minutes, whether or not an acquisition runs. It asks no
+    publisher and writes no ledger. (1) An intake of the local-first era (its state has ``preservation_mode``; older intakes are never touched)
+    that still has work -- not finalized, its report missing or its disarming unclean -- and has lost its task gets the task again. An intake that
+    is still ``RUNNING`` before its deadline is only reported: the watch never resumes an acquisition. (2) While such a finalization waits or the
+    worker's inbox holds packs it has not refused, the worker is ensured (the supervisor honours an operator's STOP and its give-up marker)."""
+    from coprepan import intake, preservation_worker
+
+    environment, roles = (loader or load_environment)(repository)
+    if getattr(environment.resource_policy, "local_first", None) is None:
+        print(json.dumps({"watch": "inactive: no local_first section in the resource policy"}))
+        return 0
+    runtime = Path(roles["RUNTIME"])
+    now = now or datetime.now(timezone.utc)
+    waiting, registered, problems = [], [], []
+    for path in sorted((runtime / "intake").glob("*/state.json")):
+        intake_id = path.parent.name
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            if state.get("preservation_mode") is None:
+                continue
+            finalized = state.get("finalized")
+            if finalized is not None and (finalized.get("at") is None or (cleanly_disarmed(state) and (path.parent / "report" / "FINAL_REPORT.md").exists())):
+                continue
+            running = state.get("status") == intake.RUNNING and now < datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00"))
+        except (OSError, ValueError, KeyError, AttributeError) as error:
+            problems.append(f"{intake_id}: its state cannot be read ({type(error).__name__})")
+            continue
+        if running:
+            if not exists(intake_id):
+                problems.append(f"{intake_id} is RUNNING without its task: not registered here (the watch never resumes an acquisition)")
+            continue
+        if finalized is None:
+            waiting.append(intake_id)
+        if not exists(intake_id):
+            problem = register(repository, intake_id)
+            if problem:
+                problems.append(f"{intake_id}: its task could not be registered: {problem}")
+            else:
+                registered.append(intake_id)
+    worker = None
+    refused = set(preservation_worker.read_status(environment.workspace).get("refused") or {})
+    queued = sorted(intake.handed_over_packs(environment.workspace) - refused)
+    if waiting or queued:
+        worker = (ensure or ensure_worker)(repository, waiting[0] if waiting else None)
+    report = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "waiting": waiting, "queued_packs": len(queued), "tasks_registered": registered,
+              "problems": problems, "worker": worker}
+    print(json.dumps(report, default=str))
+    if registered or problems or (worker or {}).get("action") not in (None, "alive"):
+        # the task runs without a console: what it did or could not do is kept beside the worker's own files
+        log = preservation_worker.worker_directory(environment.workspace) / "watch.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        if log.exists() and log.stat().st_size > WATCH_LOG_BYTES:
+            os.replace(log, log.with_name("watch.log.1"))
+        with open(log, "a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(report, default=str) + "\n")
+    return 1 if problems else 0
+
+
 def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, runner=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1013,8 +1111,17 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, runner
         sub.add_argument("--intake", required=True)
     status = commands.add_parser("status", help="the state of an intake (or of all)")
     status.add_argument("--intake", default=None)
+    commands.add_parser("watch", help="the preservation watch task's command: the worker while a backlog is open, the task of an unfinalized intake")
+    commands.add_parser("register-watch", help="register the permanent watch task (at logon and every 15 minutes) from this checkout")
+    commands.add_parser("remove-watch", help="remove the watch task")
     arguments = parser.parse_args(argv)
     run = runner or make_runner(repository)
+    if arguments.command == "watch":
+        return command_watch(arguments, repository)
+    if arguments.command in ("register-watch", "remove-watch"):
+        problem = register_watch(repository) if arguments.command == "register-watch" else remove_watch()
+        print(problem or f"{WATCH_TASK_NAME}: {'registered' if arguments.command == 'register-watch' else 'removed'}")
+        return 1 if problem else 0
     if arguments.command == "plan":
         return command_plan(arguments, repository)
     if arguments.command == "start":

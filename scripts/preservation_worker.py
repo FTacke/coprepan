@@ -109,8 +109,14 @@ def readiness(workspace, environment, roles, *, phase: str = "pre-arm", expect_t
         rows.append(("INFO", name, detail))
 
     directory = W.worker_directory(workspace)
-    add(not SV.lock_held(directory), "worker_not_running", "no process holds the worker's lock" if not SV.lock_held(directory) else "a preservation worker holds its lock now")
-    add(not SV.lock_held(SV.supervisor_directory(workspace)), "supervisor_not_running", "no supervisor holds its lock" if not SV.lock_held(SV.supervisor_directory(workspace)) else "a supervisor holds its lock now")
+    working, supervising = SV.lock_held(directory), SV.lock_held(SV.supervisor_directory(workspace))
+    # CPD-0068: before a wave a *supervised* worker may already run (the preservation watch keeps one while a backlog is open); it is what
+    # `supervisor start` would make. A worker without its supervisor, or a supervisor without its worker, is not ready; after a wave neither runs.
+    supervised = phase == "pre-arm" and working and supervising
+    add(supervised or not working, "worker_not_running", "a supervised worker already runs (nothing to start)" if supervised else
+        "no process holds the worker's lock" if not working else "a preservation worker holds its lock now")
+    add(supervised or not supervising, "supervisor_not_running", "its supervisor holds its lock" if supervised else
+        "no supervisor holds its lock" if not supervising else "a supervisor holds its lock now")
     add(not (directory / W.STOP_FILE).exists(), "stop_file_absent", "no STOP file" if not (directory / W.STOP_FILE).exists() else "a STOP file stands: `preservation_worker_supervisor.py start --clear-stale-stop` (nothing alive) or `preservation_worker.py stop --clear`")
     inbox, receipts = set(W._names(directory / W.INBOX)), set(W._names(directory / W.RECEIPTS))
     if phase == "post-disarm":
