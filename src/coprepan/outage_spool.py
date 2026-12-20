@@ -108,6 +108,17 @@ def named_records(spool_root: Path, names: Iterable[tuple[str, str]], errors: li
     records = []
     for area, object_id in dict.fromkeys(names):
         path = _record_path(spool_root, area, object_id)
+        if errors is not None and not path.exists():
+            # a legacy ``<id>.json`` that is broken (no JSON, no object) belongs to no area: report it instead of skipping it silently
+            legacy = spool_root / "state" / "pending" / f"{object_id}.json"
+            if legacy.is_file():
+                try:
+                    legacy_ok = isinstance(json.loads(legacy.read_text(encoding="utf-8")), dict)
+                except (OSError, ValueError):
+                    legacy_ok = False
+                if not legacy_ok:
+                    errors.append((area, object_id, "unreadable or foreign spool record (the legacy record is not a JSON object)"))
+                    continue
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(record, dict):
@@ -140,7 +151,8 @@ def _record_path(spool_root: Path, area: str, object_id: str) -> Path:
     legacy = directory / f"{object_id}.json"
     if legacy.is_file():
         try:
-            if json.loads(legacy.read_text(encoding="utf-8")).get("area") == area:
+            parsed = json.loads(legacy.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict) and parsed.get("area") == area:      # third review #3: JSON that is no object is no record of any area
                 return legacy
         except (OSError, ValueError):
             pass

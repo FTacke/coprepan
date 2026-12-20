@@ -465,7 +465,7 @@ def spool_release(workspace: core_pipeline.Workspace, preservation_root: Callabl
     except (StorageRefusal, OSError, preservation.PreservationError) as error:
         out["stopped"] = f"target_unavailable: {type(error).__name__}"
         return out
-    except (ValueError, KeyError) as error:             # a broken record is not the share's absence (review #7); ``drain`` reports named ones itself
+    except (ValueError, KeyError, AttributeError, TypeError) as error:             # a broken record is not the share's absence (review #7); ``drain`` reports named ones itself
         out["stopped"] = f"spool_record_error: {type(error).__name__}: {str(error)[:120]}"
         return out
     for row in results:

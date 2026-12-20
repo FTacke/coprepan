@@ -758,6 +758,9 @@ class Environment:
     # outlet the new plan dropped whose intake never handed it over). Nothing of this intake can preserve them, so a bound on them could only hold the
     # controller for good: they are never counted by a bound and never refuse a start. They are a **risk**, reported (``foreign_unmanaged_pending``).
     foreign_unmanaged: set[str] = field(default_factory=set)
+    # CPD-0068 (third review #2): handed-over packs of other outlets the worker **refused for their content** (``status["refused"]``): neither the worker
+    # nor the inline catch-up will preserve them, so no bound counts them and the catch-up skips them; reported (``foreign_refused_pending``).
+    foreign_refused: set[str] = field(default_factory=set)
     # CPD-0068: when this controller last served the closed intakes of the workspace (:func:`serve_closed_intakes`)
     served_at: datetime | None = None
 
@@ -837,11 +840,16 @@ def _note_foreign(env: "Environment", foreign: Iterable[str]) -> set[str]:
     Returns the handed-over ones. Without ``local_first`` all of it is ``foreign_pending`` as before and no bound reads it."""
     foreign = set(foreign)
     if getattr(env.resource_policy, "local_first", None) is None or not foreign:
-        env.foreign_pending, env.foreign_unmanaged = foreign, set()
+        env.foreign_pending, env.foreign_unmanaged, env.foreign_refused = foreign, set(), set()
         return set(foreign) if getattr(env.resource_policy, "local_first", None) is not None else set()
     handed, unmanaged = split_handed_over(env.workspace, sorted(foreign))
-    env.foreign_pending, env.foreign_unmanaged = set(handed), set(unmanaged)
-    return set(handed)
+    try:
+        refused = set((preservation_worker.read_status(env.workspace).get("refused") or {}).keys())
+    except (OSError, ValueError, AttributeError):
+        refused = set()
+    refused &= set(handed)
+    env.foreign_pending, env.foreign_unmanaged, env.foreign_refused = set(handed) - refused, set(unmanaged), refused
+    return set(handed) - refused
 
 
 def _bounds_refusal(env: "Environment", packs: Sequence[str], now: datetime, *, max_packs: int, max_bytes: int, max_age_hours: int, kind: str,
@@ -961,6 +969,10 @@ def _note_local_copies(env: "Environment", state: dict[str, Any], waiting: Seque
         state["foreign_unmanaged_pending"] = unmanaged
     else:
         state.pop("foreign_unmanaged_pending", None)
+    if env.foreign_refused:
+        state["foreign_refused_pending"] = {"packs": len(env.foreign_refused), "ids": sorted(env.foreign_refused)[:10]}
+    else:
+        state.pop("foreign_refused_pending", None)
     return classified
 
 
@@ -1735,7 +1747,14 @@ def _seal_open(env: Environment, outlet_ids: Sequence[str]) -> dict[str, Any]:
     """/6: seal the open packs of these outlets and hand them over. Local; nothing is transferred, whatever the gate says."""
     wanted = set(outlet_ids)
     identifiers = sorted(path.name[: -len(".warc.gz.open")] for path in env.workspace.packs.glob("*.warc.gz.open") if path.stat().st_size)
-    identifiers = [i for i in identifiers if pack.pack_outlet(i) in wanted]
+    kept = []
+    for identifier in identifiers:
+        try:
+            if pack.pack_outlet(identifier) in wanted:
+                kept.append(identifier)
+        except pack.PackError:          # third review #4: an open file that is no pack id is nobody's to seal; the finalizer counts it as left open (fail-closed)
+            continue
+    identifiers = kept
     return preservation_worker.seal_for_worker(env.workspace, identifiers, now=env.clock(), ledger=_live_ledger(env)) if identifiers else {}
 
 
@@ -1989,7 +2008,7 @@ def release_preserved_spool(env: "Environment", *, limit: int = SPOOL_RELEASE_OB
         # raised on every tick would stop the finalization for good; the operator reads it in ``spool_release`` of the state
         results = outage_spool.drain(spool, preservation_root=lambda: root, now=env.clock(), limit=limit, names=wanted,
                                      content_index=core_pipeline.content_index(env.workspace, root))
-    except (StorageRefusal, preservation.PreservationError, ValueError, KeyError, OSError) as error:
+    except (StorageRefusal, preservation.PreservationError, ValueError, KeyError, OSError, AttributeError, TypeError) as error:
         return {"released": 0, "kept_pending": len(records), "stopped": f"{type(error).__name__}"}
     released = sum(1 for r in results if r.action == outage_spool.DRAIN_PRESERVED)
     stopped = next((f"{r.action}: {r.detail}" for r in results if r.action != outage_spool.DRAIN_PRESERVED), None)
@@ -2075,7 +2094,18 @@ def close_out(plan: Mapping[str, Any], state_dir: Path, environment: Environment
             return {**out, "first": False}
         if out["first"]:
             try:
-                out["packs_sealed"] = len(_seal_open(env, [o["outlet_id"] for o in plan["outlets"]]))
+                own_outlets = [o["outlet_id"] for o in plan["outlets"]]
+                out["packs_sealed"] = len(_seal_open(env, own_outlets))
+                if getattr(env.resource_policy, "local_first", None) is not None:
+                    # third review #1: a sealed, PRESERVATION_PENDING pack of this intake without an inbox entry (a crash between the ledger transition
+                    # and the hand-over) is handed over here -- local only; and the close-out stands only when none is left without one, or it would
+                    # escape every bound as somebody else's "unmanaged" pack
+                    every = canary_driver.pending_pack_ids(env.workspace, ledger=_live_ledger(env))
+                    preservation_worker.reconcile(env.workspace, every, now=env.clock(), outlets=own_outlets)
+                    handed = handed_over_packs(env.workspace)
+                    unhanded = sorted(p for p in every if pack.pack_outlet(p) in set(own_outlets) and preservation._object_id(p) not in handed)
+                    if unhanded:
+                        raise IntakeStopped(f"{len(unhanded)} pending packs of this intake have no inbox entry yet: {unhanded[:5]}")
                 _apply_and_derive(env, state, max_seconds=CLOSE_OUT_APPLY_SECONDS)
                 for run_id in acquisition.unfinished_runs(env.workspace.root):
                     if run_id in state["run_ids"]:
@@ -2089,19 +2119,20 @@ def close_out(plan: Mapping[str, Any], state_dir: Path, environment: Environment
                 _log(state_dir, f"the local close-out failed: {text}")
                 return {**out, "error": text}
             state.pop("close_out_error", None)
-            state["closed_out"] = {"at": format_instant(env.clock()), "runs_closed": out["runs_closed"], "packs_sealed": out["packs_sealed"]}
+            state["closed_out"] = {"at": format_instant(env.clock()), "runs_closed": out["runs_closed"], "packs_sealed": out["packs_sealed"], "reconciled": False}
             write_state(state_dir, state)
             _log(state_dir, f"closed out locally: {out['runs_closed']} runs closed, {out['packs_sealed']} open packs sealed and handed over")
         if plan["controller"] in ADAPTIVE_CONTROLLERS:
             from . import intake_adaptive
 
             held, signal, now = state["closed_out"], _publish_signal(env, plan), env.clock()
-            if not out["first"] and not _publish_due(held, signal, now):
+            if not out["first"] and held.get("reconciled") and not _publish_due(held, signal, now):
                 out["publish_skipped"] = True
                 return out
             try:
-                if out["first"]:
+                if not held.get("reconciled"):          # third review #6: until it has succeeded once, every call tries again
                     intake_adaptive.reconcile_units(env, plan, state, only=_scoped_packs(env, plan, state))
+                    state["closed_out"]["reconciled"] = True
                 out["published"] = intake_adaptive.publish_units(env, plan, state, state_dir)
             except Exception as error:  # noqa: BLE001 - the close-out stands; the next tick (and the drain, and the finalizer) publish again
                 state["closed_out"]["publish_error"] = f"{type(error).__name__}: {str(error)[:300]}"
@@ -2265,8 +2296,17 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         # This intake's own outlets (CPD-0068): with an earlier intake allowed to wait for its finalization while the next one runs, an open pack
         # of an outlet this plan does not have is the other intake's, sealed by its own controller or finalizer -- not a fault of this one.
         own_outlets = {o["outlet_id"] for o in plan["outlets"]}
-        open_left = [p.name for p in env.workspace.packs.glob("*.warc.gz.open")
-                     if p.stat().st_size and pack.pack_outlet(p.name[: -len(".warc.gz.open")]) in own_outlets]
+        def _open_counts(path: Path) -> bool:
+            if not path.stat().st_size:
+                return False
+            if getattr(env.resource_policy, "local_first", None) is None:      # third review #4: the narrowing is local_first's; otherwise workspace-wide
+                return True
+            try:
+                return pack.pack_outlet(path.name[: -len(".warc.gz.open")]) in own_outlets
+            except pack.PackError:                                              # an open file that is no pack of anyone's counts as open (fail-closed)
+                return True
+
+        open_left = [p.name for p in env.workspace.packs.glob("*.warc.gz.open") if _open_counts(p)]
         check("nothing_left_open", not open_left, f"{len(open_left)} open packs with content")
         expected = {r["fetch_id"] for r in records if states.get(r["fetch_id"]) != "FETCH_FAILED"}
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}

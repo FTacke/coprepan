@@ -271,3 +271,150 @@ def test_only_under_local_first_a_tick_past_its_deadline_records_the_end_for_a_b
     state = I.read_state(bench.state_dir)
     assert (state["status"] == I.FINALIZING) is ended and (state.get("acquisition_closed") is not None) is ended
     assert (states(world)["file"] == "disabled") is ended
+
+
+# --- third review ------------------------------------------------------------------------------------------------------------------------------
+
+
+def test_third_1_the_close_out_hands_over_a_sealed_pending_pack_without_an_inbox_entry_and_is_not_recorded_while_one_is_left(make, monkeypatch):
+    s = make(share_down=DOWN_FOR_EVER, cycles=2)
+    s.run()
+    pending = s.pending()
+    assert pending and I.read_state(s.state_dir).get("closed_out") is None
+    for identifier in pending:                                                               # a crash between the ledger transition and the inbox write
+        W.inbox_path(s.workspace, identifier).unlink()
+    real = W.reconcile
+    monkeypatch.setattr(W, "reconcile", lambda *a, **k: {"handed_over": [], "settled": [], "conflicts": {}})       # a reconcile that hands nothing over
+    failed = I.close_out(s.plan, s.state_dir, s.env)
+    state = I.read_state(s.state_dir)
+    assert "no inbox entry" in failed["error"] and "closed_out" not in state and "no inbox entry" in state["close_out_error"]["error"]      # fail-closed, retried
+    monkeypatch.setattr(W, "reconcile", real)
+    done = I.close_out(s.plan, s.state_dir, s.env)
+    assert "error" not in done and I.read_state(s.state_dir)["closed_out"]["at"]
+    assert all(W.inbox_path(s.workspace, i).is_file() for i in pending)                      # handed over by the close-out itself, no share contacted
+
+
+def test_third_2_a_foreign_pack_the_worker_refused_is_no_bound_not_caught_up_and_reported(make):
+    from test_local_first_coexistence import hand_over, only_one_outlet, seed_foreign_pack
+
+    s = make(share_down=lambda at: False, worker=False, dual=False, cycles=2)
+    only_one_outlet(s)
+    refused = seed_foreign_pack(s, age_hours=100)
+    hand_over(s, refused)
+    W._write_status(s.workspace, {**W.read_status(s.workspace), "refused": {refused: "ContentRefusal: the sealed pack is not the one the entry names"}})
+    state = s.run()
+    assert state["cycle"] == 2 and state["held_because"] is None                              # the 72 h bound does not count it
+    assert refused in s.pending()                                                            # and the inline catch-up did not try (it would fail on it)
+    assert s.env.foreign_pending == set() and s.env.foreign_refused == {refused}
+    assert state["foreign_refused_pending"] == {"packs": 1, "ids": [refused]}
+    assert "foreign_unmanaged_pending" not in state
+
+
+def test_third_3_a_legacy_spool_record_that_is_no_json_object_is_reported_never_raised(tmp_path):
+    world = World(tmp_path, 3)
+    world.outage()
+    pending = world.spool / "state" / "pending"
+    (pending / "ghost.json").write_text("[1, 2]", encoding="utf-8")
+    (pending / f"{world.packs[0]}.json").write_text("3", encoding="utf-8")                  # beside the proper records of this pack
+    assert outage_spool._record_path(world.spool, W.AREAS[0], "ghost") == pending / outage_spool.record_name(W.AREAS[0], "ghost")
+    errors: list = []
+    records = outage_spool.named_records(world.spool, [(a, i) for i in ["ghost", *world.packs] for a in W.AREAS], errors=errors)
+    assert sorted(a for a, i, _ in errors if i == "ghost") == sorted(W.AREAS) and all("not a JSON object" in why for _, _, why in errors)
+    assert len(records) == 3 * len(W.AREAS)                                                  # the proper records are all there
+    assert outage_spool.named_records(world.spool, [(W.AREAS[0], "ghost")]) == []           # without the list: nothing found, nothing raised
+    released = W.spool_release(world.workspace, lambda: world.root, spool_root=lambda: world.spool, now=NOW, max_objects=10)
+    assert isinstance(released, dict)
+
+
+@pytest.mark.parametrize("error", [AttributeError("x"), TypeError("x")])
+def test_third_3_the_workers_and_the_controllers_release_catch_attribute_and_type_errors(tmp_path, make, monkeypatch, error):
+    world = World(tmp_path, 2)
+    world.step()
+    monkeypatch.setattr(outage_spool, "drain", lambda *a, **k: (_ for _ in ()).throw(error))
+    monkeypatch.setattr(W, "_has_receipt", lambda workspace, identifier: True)
+    monkeypatch.setattr(W, "_spooled_object_ids", lambda directory: ["x"])
+    out = W.spool_release(world.workspace, lambda: world.root, spool_root=lambda: world.spool, now=NOW, max_objects=10)
+    assert out["released"] == 0 and out["stopped"].startswith("spool_record_error")
+
+
+def test_third_3_the_controllers_release_survives_an_attribute_error_of_the_drain(make, monkeypatch):
+    s = make(share_down=lambda at: False, cycles=2)
+    s.run()
+    s.catch_up()
+    pending = s.spool / "state" / "pending"
+    pending.mkdir(parents=True, exist_ok=True)
+    (pending / outage_spool.record_name(W.AREAS[0], s.sealed()[0])).write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(outage_spool, "drain", lambda *a, **k: (_ for _ in ()).throw(AttributeError("x")))
+    report = I.release_preserved_spool(s.env)
+    assert report["released"] == 0 and report["stopped"] == "AttributeError"
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_third_4_nothing_left_open_is_narrowed_only_under_local_first_and_an_unparseable_open_file_counts_as_open(make, local):
+    s = make(share_down=during((0, 80)), cycles=2, local=() if local else None)
+    s.run()
+    s.to(90)
+    s.catch_up()
+    stray = s.workspace.packs / "not-a-pack.warc.gz.open"
+    stray.write_bytes(b"x")
+    checks = {c["check"]: c["status"] for c in s.finalize()["verification"]["checks"]}
+    assert checks["nothing_left_open"] == "FAIL"                                             # fail-closed with or without local_first
+    stray.unlink()
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_third_4_a_foreign_outlets_open_pack_is_ignored_only_under_local_first(make, local):
+    from test_canary_findings import OTHER_OUTLET
+    from test_local_first_coexistence import only_one_outlet
+
+    s = make(share_down=during((0, 80)), cycles=2, local=() if local else None)
+    only_one_outlet(s)
+    s.run()
+    s.to(90)
+    s.catch_up()
+    sid = s.sealed()[0]
+    stray = s.workspace.packs / f"{sid.replace(I.pack.pack_outlet(sid), OTHER_OUTLET, 1)}.warc.gz.open"
+    stray.write_bytes(b"x")
+    checks = {c["check"]: c["status"] for c in s.finalize()["verification"]["checks"]}
+    assert checks["nothing_left_open"] == ("PASS" if local else "FAIL")
+    stray.unlink()
+
+
+def test_third_6_the_unit_reconciliation_of_the_close_out_is_repeated_by_later_calls_until_it_succeeded(make, monkeypatch):
+    from coprepan import intake_adaptive as IA
+
+    s = make(share_down=DOWN_FOR_EVER, cycles=2)
+    s.run()
+    real, calls = IA.reconcile_units, []
+
+    def fails_once(env, plan, state, only=None):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("boom")
+        return real(env, plan, state, only=only)
+
+    monkeypatch.setattr(IA, "reconcile_units", fails_once)
+    I.close_out(s.plan, s.state_dir, s.env)
+    held = I.read_state(s.state_dir)["closed_out"]
+    assert held["reconciled"] is False and "boom" in held["publish_error"] and len(calls) == 1
+    again = I.close_out(s.plan, s.state_dir, s.env)                                          # not publish-due, still reconciles
+    assert len(calls) == 2 and "publish_skipped" not in again
+    held = I.read_state(s.state_dir)["closed_out"]
+    assert held["reconciled"] is True and "publish_error" not in held
+    I.close_out(s.plan, s.state_dir, s.env)
+    assert len(calls) == 2                                                                   # once it has succeeded, never again
+
+
+def test_third_8_the_start_debt_counts_pending_packs_of_the_new_plans_outlets_without_an_inbox_entry_as_managed(make):
+    from test_canary_findings import OTHER_OUTLET
+    from test_local_first_coexistence import only_one_outlet, seed_foreign_pack
+
+    s = make(share_down=DOWN_FOR_EVER, dual=False, cycles=2)
+    only_one_outlet(s)
+    mine = seed_foreign_pack(s, age_hours=100)                                               # a pack of OTHER_OUTLET, sealed pending, no inbox entry
+    roles = {"SPOOL": s.spool}
+    debt, why = tool.preservation_debt(s.env, roles, s.b.clock.now)
+    assert (debt["single_copy"], why) == (0, None) and debt["foreign_unmanaged_pending"]["packs"] == 1      # as before: a risk, no bound
+    debt, why = tool.preservation_debt(s.env, roles, s.b.clock.now, outlets=[OTHER_OUTLET])
+    assert debt["single_copy"] == 1 and "foreign_unmanaged_pending" not in debt and "the oldest pending pack was sealed" in why
+    assert mine in s.pending()

@@ -483,7 +483,7 @@ def start_environment(repository: Path, loader):
         return environment, roles, f"{type(unreachable).__name__}: {unreachable}"
 
 
-def preservation_debt(environment, roles, now: datetime) -> tuple[dict, str | None]:
+def preservation_debt(environment, roles, now: datetime, outlets=None) -> tuple[dict, str | None]:
     """CPD-0068, under ``local_first``: the preservation debt of earlier runs at the time of a start -- ``({"dual_copy", "single_copy", "spool_bytes"},
     why a new start is refused or None)``. Refused beyond the bounds the controller itself obeys (``intake.pending_refusal``: single-copy packs by
     ``pending``, dual-copy packs by ``local_first.dual_copy``, the RUNTIME and, with dual-copy packs, the SPOOL floor) or when the spool holds more than
@@ -498,6 +498,20 @@ def preservation_debt(environment, roles, now: datetime) -> tuple[dict, str | No
     # entry stands: the worker preserves it whatever the outlet, and the inline catch-up with no worker). A pending pack nobody handed over (a deferred
     # qualification pack of CPD-0036, preserved by hand on a weekday) would hold every start for good: it is reported as a risk, never refused for.
     pending, unmanaged = intake.split_handed_over(environment.workspace, every)
+    if outlets:
+        # third review #8: a pending pack of the NEW plan's own outlets without an inbox entry is this intake's to hand over (its controller's
+        # reconcile does), so it is managed -- bounded here as there -- not "unmanaged"
+        from coprepan import pack
+
+        own = set(outlets)
+        def _is_own(identifier):
+            try:
+                return pack.pack_outlet(identifier) in own
+            except pack.PackError:          # a name that is no pack id stays unmanaged (reported, never a bound)
+                return False
+
+        mine = [p for p in unmanaged if _is_own(p)]
+        pending, unmanaged = sorted(set(pending) | set(mine)), [p for p in unmanaged if p not in set(mine)]
     dual, single, _ = intake.classify_pending(environment, pending, now)
     spooled = outage_spool.spooled_bytes(spool) if spool is not None else 0
     debt = {"dual_copy": len(dual), "single_copy": len(single), "spool_bytes": spooled}
@@ -545,7 +559,7 @@ def deferred_refusals(environment, roles, workstation) -> tuple[dict | None, lis
     return cached, reasons
 
 
-def decide_mode(environment, roles, away: str | None, now: datetime, *, workstation: dict | None = None):
+def decide_mode(environment, roles, away: str | None, now: datetime, *, workstation: dict | None = None, outlets=None):
     """How a start preserves: ``(mode, cached identity, debt)`` -- or a :class:`Stop`.
 
     ``DIRECT``: the share resolves (``away`` is ``None``); the target is checked and its identity read as before. ``DEFERRED_LOCAL``: the share is
@@ -556,7 +570,7 @@ def decide_mode(environment, roles, away: str | None, now: datetime, *, workstat
 
     workstation = storage_roots.workstation_environment() if workstation is None else workstation
     local = getattr(environment.resource_policy, "local_first", None)
-    debt, debt_why = preservation_debt(environment, roles, now) if local is not None else (None, None)
+    debt, debt_why = preservation_debt(environment, roles, now, outlets) if local is not None else (None, None)
     if debt_why is not None:
         raise Stop(f"the preservation debt of earlier runs is beyond its bounds: {debt_why}")
     if away is None:
@@ -601,7 +615,7 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         if local is None and roles.get("SPOOL") is not None and roles["SPOOL"].is_dir() and outage_spool.pending_records(roles["SPOOL"]):
             raise Stop("the spool holds pending objects: they are drained before an intake starts")
         # With local_first an earlier run's pending preservation is a *debt* within bounds, not a stop (the dual copy is what it is for).
-        mode, cached_identity, debt = decide_mode(environment, roles, away, datetime.now(timezone.utc))
+        mode, cached_identity, debt = decide_mode(environment, roles, away, datetime.now(timezone.utc), outlets=[o["outlet_id"] for o in plan["outlets"]])
         print(f"Preservation mode: {mode}" + (f" (the share is away: {away})" if away else "") + (f"; debt of earlier runs: {json.dumps(debt)}" if debt else ""), flush=True)
         print("Reading the holds from every preserved answer, and the state of the workspace …", flush=True)
         holds = canary_driver.access_holds_from_evidence(environment.workspace, reclassify=True)
@@ -636,7 +650,7 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         # first look. The mode is decided again; anything refused now ends in the clean disarm below, never in an exception that leaves the arming.
         environment, roles, away = start_environment(repository, loader)
         now = datetime.now(timezone.utc)
-        mode, cached_identity, debt = decide_mode(environment, roles, away, now)
+        mode, cached_identity, debt = decide_mode(environment, roles, away, now, outlets=[o["outlet_id"] for o in plan["outlets"]])
         if mode == MODE_DIRECT:
             readiness = preservation_target.check_readiness(roles["PRESERVATION"], required_free_bytes=REQUIRED_FREE_BYTES, now=now, remember_in=roles["RUNTIME"])
         else:
