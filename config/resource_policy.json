@@ -1,9 +1,22 @@
 {
   "schema": "coprepan-resource-policy/v1",
-  "version": "2026-12-04.1",
+  "version": "2026-12-20.1",
   "status": "DECIDED",
-  "decision": "CPD-0051 (amends CPD-0035)",
-  "previous_version": "2026-11-14.3 (CPD-0035; .3 added the calendar's effective_from). 2026-12-04.1 adds slow_share: a SHARE_SLOW observation of CO.RA.PAN no longer holds every maintenance; a slow-but-usable share permits throttled maintenance only",
+  "decision": "CPD-0068 (amends CPD-0051, CPD-0035)",
+  "previous_version": "2026-12-04.1 (CPD-0051: slow_share). 2026-12-20.1 adds local_first: local-first operation against a temporary outage of the share (start without the share, dual-copy bounds, local units for processing); pending, floors and everything else unchanged",
+  "local_first": {
+    "version": "local-first/1",
+    "start_without_share": true,
+    "process_local_units": true,
+    "spool_max_gib": 32,
+    "dual_copy": {
+      "max_packs": 15000,
+      "max_gib": 16,
+      "max_age_hours": 336,
+      "warn_age_hours": 72
+    },
+    "why": "Measured 2026-12-20 on the runtime workspace: the largest acquisition day so far (2026-12-12) sealed 1,391 packs / 0.90 GB; in8-20261219-72h made about 0.2 GB of packs for its 3,815 requests (about 53 KB a request). At the authorised ceiling of 20,000 requests per 24 h that is about 1.1 GB a day (estimate) and fewer than 1,400 packs a day (the largest day so far). dual_copy 16 GiB / 15,000 packs therefore hold more than 10 days at the ceiling; the spool (D:, 2,096 GB free, floor 60 GiB) is capped at 32 GiB, twice that. The age bound of 336 h (14 days) equals backup.receipt_failure_hours: no dual-copy pack waits longer for the share than a backup receipt may be missing. Below it an age over 72 h is a risk signal, never a stop (CO.RA.PAN CAPACITY policy, its STORAGE_AND_RETENTION_POLICY.md 13y.1). A pending pack WITHOUT a verified second copy stays bounded by `pending` (5,000 / 5 GiB / 72 h), unchanged."
+  },
   "slow_share": {
     "usable_max_probe_seconds": 5.0,
     "trickle_packs_per_step": 20,
