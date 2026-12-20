@@ -16,6 +16,14 @@
     IgnoreNew, no execution time limit, restart on failure at most 3 times a minute apart (a start that is refused as "already
     running" exits 3 and is therefore tried again at most three times, then left).
 
+    CPD-0068 (local-first): the running intake's own scheduled tick now ENSURES the worker (`preservation_worker_supervisor.py ensure
+    --intake <id>`, every few minutes: it starts the supervisor iff no worker is alive and no operator STOP stands, and never clears a
+    STOP). So after a reboot an intake that is still running brings the worker back by itself, and this at-logon task is NOT needed for
+    that. It stays useful in exactly one case: no intake is running (finished or disarmed) but preservation work is left -- inbox or
+    receipts not empty, pending spool records, or packs still PRESERVATION_PENDING after a share outage -- so that nothing is left
+    waiting for the next intake to start. A STOP file left from before the reboot keeps the worker down in both paths (the existing
+    stale-STOP rule; `start --clear-stale-stop` is the operator's). This file was only edited, never run, and registers nothing.
+
     Paths come from the checkout's .env (install from the MAIN CO.PRE.PAN checkout, which holds it): the RUNTIME role
     COPREPAN_WORKSPACE_ROOT must be set and reachable (refused otherwise: an unset root is never a default). The worker's log lies under
     <RUNTIME>\work\preservation_worker\supervisor\supervisor.log. No secret is placed in the task.

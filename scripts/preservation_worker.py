@@ -38,7 +38,7 @@ sys.path.insert(0, str(REPOSITORY / "scripts"))
 def _setup(repository: Path, loader=None):
     """The environment the controller uses, and the worker's composition of the existing gates."""
     import intake_operator as OP
-    from coprepan import canary_driver, preservation_worker as W, resource_policy as R, storage_roots
+    from coprepan import canary_driver, local_first, preservation_worker as W, resource_policy as R, storage_roots
 
     environment, roles = (loader or OP.load_environment)(repository)
     policy = environment.resource_policy
@@ -54,7 +54,7 @@ def _setup(repository: Path, loader=None):
 
     options = dict(now=now, hold=hold, throttle=throttle, packs_per_hour=policy.catch_up_packs_per_hour, warm_reads_per_hour=policy.cache_warm_reads_per_hour,
                    on_failure=lambda reason: R.report_failure(environment.preservation_root, reason),
-                   spool_root=environment.spool_root, spool_policy=environment.spool_policy)
+                   spool_root=environment.spool_root, spool_policy=local_first.spool_policy(policy) or environment.spool_policy)   # CPD-0068: one policy for both writers
     return W, environment, options, canary_driver
 
 
@@ -144,11 +144,15 @@ def readiness(workspace, environment, roles, *, phase: str = "pre-arm", expect_t
             add(Path(spool()).is_dir(), "spool_root", "resolved and present")
         except Exception as error:  # noqa: BLE001
             add(False, "spool_root", f"{type(error).__name__}: {str(error)[:150]}")
+    local_ok = _local_first_facts(workspace, environment, spool, add, info)
     variables = probes["environment"] if "environment" in probes else storage_roots.workstation_environment()
     add(bool((variables.get("COPREPAN_PRESERVATION_ROOT") or "").strip()), "preservation_root_configured",
         "COPREPAN_PRESERVATION_ROOT is set (not resolved, not contacted)" if (variables.get("COPREPAN_PRESERVATION_ROOT") or "").strip() else "COPREPAN_PRESERVATION_ROOT is unset: refused, never a default")
     held = R.transfer_held(environment.preservation_root)
     info("transfer_gate", "open: the worker would transfer now" if held is None else f"HELD (the worker waits and spools): {held}")
+    if local_ok is not None:                      # CPD-0068, start_without_share: the share being away is a state, not a failure, while the local facts hold
+        state = "SHARE_GATE_OPEN" if held is None else "SHARE_UNAVAILABLE_LOCAL_OK" if local_ok else "SHARE_UNAVAILABLE_LOCAL_FAILED"
+        info("share_state", state + ("" if held is None else f" ({held})"))
     task = probes["task"]() if "task" in probes else probe_task()
     if task is None:
         info("scheduled_task", "could not be asked on this system")
@@ -165,6 +169,38 @@ def readiness(workspace, environment, roles, *, phase: str = "pre-arm", expect_t
     found = probes["processes"]() if "processes" in probes else probe_processes()
     info("other_processes", "could not be listed on this system" if found is None else (f"{len(found)} CO.PRE.PAN python processes: {found[:4]}" if found else "none"))
     return rows
+
+
+def _local_first_facts(workspace, environment, spool, add, info) -> bool | None:
+    """The local facts of local-first operation (CPD-0068), local reads only: the spool lies on a volume other than the runtime's, its
+    bytes against the unified ceiling, the pending spool records. ``None`` without a ``local_first`` section (nothing is added: the
+    readiness is what it was); otherwise whether the facts hold -- a FAIL row each when ``start_without_share`` makes them the basis
+    of starting without the share, an INFO row otherwise."""
+    from coprepan import local_first, outage_spool
+
+    local = getattr(getattr(environment, "resource_policy", None), "local_first", None)
+    if local is None:
+        return None
+    gate = add if local.start_without_share else (lambda ok, name, detail: info(name, ("ok: " if ok else "NOT MET: ") + detail))
+    holds = True
+    if spool is None:
+        info("local_spool_independent", "no SPOOL configured (already said above as INFO): there is no second local copy, so no pack can be DUAL")
+        return False
+    try:
+        directory = Path(spool())
+        independent = local_first.independent_volumes(workspace.root, directory)
+        gate(independent, "local_spool_independent", "the spool lies on a volume other than the runtime's" if independent else "the spool is not on a volume of its own (or a volume could not be read): a spooled pack would not be a second copy")
+        held_bytes = outage_spool.spooled_bytes(directory) if directory.is_dir() else 0
+        within = held_bytes <= local.spool_max_bytes
+        gate(within, "local_spool_bytes", f"{held_bytes} bytes in the spool, ceiling {local.spool_max_bytes} (local_first.spool_max_gib)")
+        pending_dir = directory / "state" / "pending"
+        records = sum(1 for e in os.scandir(pending_dir) if e.name.endswith(".json")) if pending_dir.is_dir() else 0
+        info("local_spool_records", f"{records} pending spool records (released by the worker once their packs are receipted)")
+        holds = independent and within
+    except Exception as error:  # noqa: BLE001 - a spool that cannot be read is a finding, not a crash
+        gate(False, "local_spool_independent", f"{type(error).__name__}: {str(error)[:150]}")
+        holds = False
+    return holds
 
 
 def print_readiness(rows: list[tuple[str, str, str]]) -> int:

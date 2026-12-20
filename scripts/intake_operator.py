@@ -19,6 +19,17 @@ three parts, and each is a command of this tool:
 ``status``, ``stop``, ``import-report`` — read the state; ask a running controller to stop; copy a
 finished intake's report from the runtime workspace into the checkout (it commits nothing).
 
+Local-first operation (CPD-0068; only with a ``local_first`` section in the resource policy, except where it says "always"):
+
+* a ``start`` while the preservation share is away begins as ``DEFERRED_LOCAL`` -- if the local safety state allows it (spool on another volume
+  and above its floor, runtime above its floor, the debt of earlier runs inside its bounds, and the identity the share was last verified to have
+  cached and equal to ``COPREPAN_PRESERVATION_TARGET_ID``) -- and pins that cached identity as such. The share is looked at before anything is
+  armed and again after the suite. A wrong marker on a reachable root is not an outage and still refuses. Always: any storage refusal after the
+  arming ends in the clean stop and the disarming, never in an exception;
+* a ``tick`` turns the switch off as soon as the state is anything but ``RUNNING`` (always), before it drains or finalizes: a share that is away
+  holds the finalization, never the switch. It also asks the worker supervisor to keep the preservation worker alive (always, controller /6);
+* an earlier intake that is disarmed cleanly and waits for its finalization does not stop the next start.
+
 It asks nothing and accepts nothing typed: what stands in the place of the person is the record, as in
 the delegated canary mode (CPD-0023). There is no force option. The only git operations it makes
 unattended are the ones a canary makes — the commit of the one switch and a plain push, never a
@@ -100,7 +111,7 @@ def load_environment(repository: Path, *, need_preservation: bool = False):
     from coprepan import candidate_filter, core_pipeline, crawler_identity, intake, policy, registry, schedule, storage_roots
     from coprepan import canary_driver
 
-    from coprepan import primary_backup, resource_policy
+    from coprepan import local_first, primary_backup, resource_policy
 
     workstation = storage_roots.workstation_environment()
     if need_preservation:
@@ -123,7 +134,9 @@ def load_environment(repository: Path, *, need_preservation: bool = False):
         # intake-controller/6: the controller only READS the root (derivation of a pack the worker preserved); a read is not a transfer, so
         # PAUSE_IO / the quiet window / a slow share do not hold it, only the persisted back-off and a degraded share do.
         read_root=gate.guard(lambda: storage_roots.resolve_root("PRESERVATION", env=storage_roots.workstation_environment()), transfer=False),
-        spool_root=(lambda: roles["SPOOL"]) if roles.get("SPOOL") is not None else None, spool_policy=canary_driver.CANARY_SPOOL,
+        # CPD-0068: with a ``local_first`` section the controller and the worker write the spool under one policy (``spool_max_gib``, the SPOOL
+        # floor); without it the canary's 10 GiB / 20 GiB as before.
+        spool_root=(lambda: roles["SPOOL"]) if roles.get("SPOOL") is not None else None, spool_policy=local_first.spool_policy(resources) or canary_driver.CANARY_SPOOL,
         resource_policy=resources)
     if workstation.get("COPREPAN_BACKUP_ROOT"):                # where a running backup holds its lock (never read from or written to here)
         roles = {**roles, "BACKUP_STATE": Path(workstation["COPREPAN_BACKUP_ROOT"]) / primary_backup.STATE}
@@ -218,6 +231,62 @@ def disarm(run, repository: Path, intake_id: str) -> list[str]:
     except Stop as failure:
         problems.append(f"reading the state back: {failure}")
     return problems
+
+
+def cleanly_disarmed(state: dict) -> bool:
+    """Whether the state records a disarming that was clean (the file, HEAD and origin/main all said `disabled`). ``True`` is what a start that
+    never began writes; a dict is what the tick writes."""
+    disarmed = state.get("disarmed")
+    return disarmed is True or (isinstance(disarmed, dict) and disarmed.get("clean") is True)
+
+
+# --- the preservation worker ------------------------------------------------------------------------------------
+
+
+WORKER_ENSURE_TIMEOUT_SECONDS = 120
+WORKER_RESTARTS_KEPT = 20
+
+
+def console_interpreter() -> str:
+    """The interpreter whose output can be read: ``python.exe`` beside this one (a task runs ``pythonw.exe``, which has no stdout to capture)."""
+    console = Path(sys.executable).with_name("python.exe")
+    return str(console if console.exists() else sys.executable)
+
+
+def ensure_worker(repository: Path, intake_id: str, *, runner=subprocess.run) -> dict:
+    """CPD-0068: ask the worker supervisor to make sure the preservation worker of this intake is running -- started again after a reboot or a
+    crash, never when an operator stopped it on purpose (the supervisor decides: ``started``, ``alive``, ``stopped_by_operator``, ``refused``).
+    A subprocess of the script, so that nothing of the supervisor runs in this process; its one JSON answer is returned. **Never raises**: a
+    tick that cannot ask is a tick that records ``{"action": "error"}`` and goes on."""
+    command = [console_interpreter(), str(repository / "scripts" / "preservation_worker_supervisor.py"), "ensure", "--intake", intake_id]
+    try:
+        done = runner(command, cwd=repository, text=True, capture_output=True, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, encoding="utf-8",
+                      errors="replace", timeout=WORKER_ENSURE_TIMEOUT_SECONDS, env={**os.environ, "PYTHONPATH": "src"})
+        text = (done.stdout or "").strip()
+        answer = json.loads(text[text.index("{"):]) if "{" in text else None
+        if not isinstance(answer, dict) or "action" not in answer:
+            return {"action": "error", "detail": f"exit {done.returncode}: {(text or (done.stderr or '').strip())[:300]}"}
+        return answer
+    except Exception as error:  # noqa: BLE001 - a missing script, a timeout, unreadable output: the tick records it and goes on
+        return {"action": "error", "detail": f"{type(error).__name__}: {str(error)[:300]}"}
+
+
+def record_worker_ensure(state_dir: Path, answer: dict, at: str) -> None:
+    """Write the answer into the state (``worker_ensure``; ``worker_restarts`` when the supervisor started the worker). Skipped, not waited for, when
+    a controller holds the state directory: the state is not rewritten from a second process while it is the controller's."""
+    from coprepan import intake
+    from coprepan.exclusive import WorkspaceBusy, exclusive
+
+    try:
+        with exclusive(state_dir, "record the worker ensure"):
+            state = intake.read_state(state_dir)
+            state["worker_ensure"] = {"at": at, **answer}
+            if answer.get("action") == "started":
+                state["worker_restarts"] = (state.get("worker_restarts") or []) + [{"at": at, **answer}]
+                del state["worker_restarts"][:-WORKER_RESTARTS_KEPT]
+            intake.write_state(state_dir, state)
+    except (WorkspaceBusy, intake.IntakeStopped, OSError):
+        pass
 
 
 # --- the scheduled task -----------------------------------------------------------------------------------------
@@ -320,24 +389,130 @@ def authorized_plan(run, repository: Path, record_path: Path, today):
     return record, plan, plan_relative, intake.authorization_block(record, relative, record_bytes)
 
 
-def other_intake_running(runtime: Path) -> str | None:
+def other_intake_running(runtime: Path, *, waiting_may_stand: bool = False) -> str | None:
+    """Why another intake stops this start, or ``None``. Every intake not yet finalized does, as before -- unless ``waiting_may_stand`` (CPD-0068,
+    ``local_first``): an intake that is no longer ``RUNNING``, whose switch is off **cleanly** and which has not been finalized yet is only waiting
+    for its preservation (its finalization waits for the share, and takes the ledger-writer lock when it runs); it is no reason not to ask."""
     for path in sorted((Path(runtime) / "intake").glob("*/state.json")):
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return f"{path.parent.name}: its state cannot be read"
-        if state.get("finalized") is None:
-            return f"{path.parent.name} is {state.get('status')} and not finalized"
-    return None
+        if state.get("finalized") is not None:
+            continue
+        if waiting_may_stand and state.get("status") != "RUNNING" and cleanly_disarmed(state):
+            continue
+        return f"{path.parent.name} is {state.get('status')} and not finalized" + ("" if not waiting_may_stand or state.get("status") == "RUNNING" else
+                                                                                  " (and not recorded as cleanly disarmed)")
 
 
-def command_start(arguments, repository: Path, run, today=None, register=register_task) -> int:
+# --- the start without the share (CPD-0068) ----------------------------------------------------------------------
+
+
+MODE_DIRECT, MODE_DEFERRED = "DIRECT", "DEFERRED_LOCAL"
+
+
+def start_environment(repository: Path, loader):
+    """``(environment, roles, away)``: the environment of a start with the PRESERVATION root resolved, or -- when **only the share** is not
+    reachable (``StorageRootUnreachable`` of the PRESERVATION role, which a ``ShareBackingOff`` is) -- the environment without it and the reason.
+    A wrong or missing marker on a reachable root (``StorageTargetIdentityMismatch``), a read-only root, an unreachable RUNTIME or SPOOL, a
+    configuration error: not availability, they stay refusals (``StorageRefusal``, which ``command_start`` ends in a clean stop)."""
+    from coprepan import resource_policy, storage_roots
+
+    try:
+        environment, roles = loader(repository, need_preservation=True)
+        return environment, roles, None
+    except storage_roots.StorageRootUnreachable as unreachable:
+        if not str(unreachable).startswith("PRESERVATION:") and not isinstance(unreachable, resource_policy.ShareBackingOff):
+            raise
+        environment, roles = loader(repository)
+        return environment, roles, f"{type(unreachable).__name__}: {unreachable}"
+
+
+def preservation_debt(environment, roles, now: datetime) -> tuple[dict, str | None]:
+    """CPD-0068, under ``local_first``: the preservation debt of earlier runs at the time of a start -- ``({"dual_copy", "single_copy", "spool_bytes"},
+    why a new start is refused or None)``. Refused beyond the bounds the controller itself obeys (``intake.pending_refusal``: single-copy packs by
+    ``pending``, dual-copy packs by ``local_first.dual_copy``, the RUNTIME and, with dual-copy packs, the SPOOL floor) or when the spool holds more than
+    ``local_first.spool_max_bytes``. A debt is no reason by itself: the share being away for a day is what the dual copy is for."""
+    from coprepan import canary_driver, intake, outage_spool
+
+    spool = roles.get("SPOOL")
+    spool = Path(spool) if spool is not None and Path(spool).is_dir() else None
+    pending = sorted(canary_driver.pending_pack_ids(environment.workspace))
+    dual, single, _ = intake.classify_pending(environment, pending, now)
+    spooled = outage_spool.spooled_bytes(spool) if spool is not None else 0
+    debt = {"dual_copy": len(dual), "single_copy": len(single), "spool_bytes": spooled}
+    why = intake.pending_refusal(environment, pending, now)
+    ceiling = environment.resource_policy.local_first.spool_max_bytes
+    if why is None and spooled > ceiling:
+        why = f"the spool holds {spooled} bytes, more than local_first.spool_max_gib ({ceiling} bytes)"
+    return debt, why
+
+
+def deferred_refusals(environment, roles, workstation) -> tuple[dict | None, list[str]]:
+    """``(cached identity, reasons)``: what a start with the share away needs of the **local** safety state -- all of it, or the start does not
+    happen. The SPOOL role resolved, writable (resolution probes it) and above its floor; the spool on another volume than the runtime's (a second
+    copy on the same volume is not independence); the RUNTIME above its floor; and an identity the share was last
+    verified to have, which is the identity ``COPREPAN_PRESERVATION_TARGET_ID`` names."""
+    from coprepan import local_first, preservation_target, resource_policy, storage_roots
+
+    reasons: list[str] = []
+    policy = environment.resource_policy
+    local = getattr(policy, "local_first", None)
+    if local is None or not local.start_without_share:
+        return None, ["the resource policy does not allow a start without the share (local_first.start_without_share)"]
+    spool, runtime = roles.get("SPOOL"), roles.get("RUNTIME")
+    if spool is None or not Path(spool).is_dir():
+        reasons.append("no SPOOL role is resolved: there is no second local copy")
+    else:
+        reasons += [r for r in (resource_policy.free_space_refusal("SPOOL", Path(spool), policy),) if r]
+        if not local_first.independent_volumes(runtime, Path(spool)):
+            reasons.append("the spool is not on a volume of its own (or its volume cannot be read): a second copy there is not independent")
+    if runtime is None:
+        reasons.append("no RUNTIME role is resolved")
+    else:
+        reasons += [r for r in (resource_policy.free_space_refusal("RUNTIME", Path(runtime), policy),) if r]
+    cached = preservation_target.read_identity_cache(runtime) if runtime is not None else None
+    expected = workstation.get(storage_roots.EXPECTED_IDENTITY_VARIABLE, "").strip()
+    if cached is None:
+        reasons.append("no last-verified identity of the preservation target is cached (a start with the share reachable writes it)")
+    elif not expected:
+        reasons.append(f"{storage_roots.EXPECTED_IDENTITY_VARIABLE} is not set: the cached identity cannot be confirmed")
+    elif cached["target_id"] != expected:
+        reasons.append(f"the cached identity {cached['target_id']!r} is not the target {storage_roots.EXPECTED_IDENTITY_VARIABLE} names ({expected!r})")
+    return cached, reasons
+
+
+def decide_mode(environment, roles, away: str | None, now: datetime, *, workstation: dict | None = None):
+    """How a start preserves: ``(mode, cached identity, debt)`` -- or a :class:`Stop`.
+
+    ``DIRECT``: the share resolves (``away`` is ``None``); the target is checked and its identity read as before. ``DEFERRED_LOCAL``: the share is
+    away and the policy and the local safety state allow a start (:func:`deferred_refusals`). Anything else is a :class:`Stop`. Asked twice by
+    ``command_start`` -- before anything is armed (a refused start leaves no arming commit) and again after the suite (the share may have gone
+    away meanwhile). Without a ``local_first`` section: the share must resolve (a :class:`Stop` otherwise) and nothing about the debt is asked."""
+    from coprepan import storage_roots
+
+    workstation = storage_roots.workstation_environment() if workstation is None else workstation
+    local = getattr(environment.resource_policy, "local_first", None)
+    debt, debt_why = preservation_debt(environment, roles, now) if local is not None else (None, None)
+    if debt_why is not None:
+        raise Stop(f"the preservation debt of earlier runs is beyond its bounds: {debt_why}")
+    if away is None:
+        return MODE_DIRECT, None, debt
+    cached, reasons = deferred_refusals(environment, roles, workstation)
+    if reasons:
+        raise Stop(f"the preservation share is not available ({away}) and a start without it is not permitted: " + "; ".join(reasons))
+    return MODE_DEFERRED, cached, debt
+
+
+def command_start(arguments, repository: Path, run, today=None, register=register_task, loader=None) -> int:
     from coprepan import (canary, canary_driver, exchange, freeze, incremental_check, intake, outage_spool, policy, preservation_target,
                           quarter, recovery, registry, storage_roots)
     from coprepan.canonical import record_json, sha256_bytes, write_bytes_exclusive
 
     day = today or datetime.now().astimezone().date()
     policy_path = repository / POLICY_RELATIVE
+    loader = loader or load_environment
     armed, started, status, intake_id = False, False, 0, "start"
     try:
         # §0 — before anything; nothing is armed yet
@@ -350,16 +525,22 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             raise Stop("the switch is `enabled`: something else is armed, or was not disarmed")
         record, plan, plan_relative, block = authorized_plan(run, repository, arguments.authorization, day)
         intake_id = plan["intake_id"]
-        environment, roles = load_environment(repository)
+        # CPD-0068: the share is contacted here, before anything is armed: a start that will be refused leaves no arming commit. Only the
+        # *availability* of the PRESERVATION role is told apart (start_environment); anything else about a root is a StorageRefusal and a stop.
+        environment, roles, away = start_environment(repository, loader)
+        local = getattr(environment.resource_policy, "local_first", None)
         state_dir = state_directory(roles["RUNTIME"], intake_id)
         baseline_path = repository / "docs" / "intake" / f"BASELINE_FROZEN_{day.isoformat()}_{intake_id}.json"
         if state_dir.exists() or baseline_path.exists():
             raise Stop(f"{intake_id} was started before: an intake is started once, under its own authorisation")
-        busy = other_intake_running(roles["RUNTIME"])
+        busy = other_intake_running(roles["RUNTIME"], waiting_may_stand=local is not None)
         if busy:
             raise Stop(f"another intake is not finished: {busy}")
-        if roles.get("SPOOL") is not None and roles["SPOOL"].is_dir() and outage_spool.pending_records(roles["SPOOL"]):
+        if local is None and roles.get("SPOOL") is not None and roles["SPOOL"].is_dir() and outage_spool.pending_records(roles["SPOOL"]):
             raise Stop("the spool holds pending objects: they are drained before an intake starts")
+        # With local_first an earlier run's pending preservation is a *debt* within bounds, not a stop (the dual copy is what it is for).
+        mode, cached_identity, debt = decide_mode(environment, roles, away, datetime.now(timezone.utc))
+        print(f"Preservation mode: {mode}" + (f" (the share is away: {away})" if away else "") + (f"; debt of earlier runs: {json.dumps(debt)}" if debt else ""), flush=True)
         print("Reading the holds from every preserved answer, and the state of the workspace …", flush=True)
         holds = canary_driver.access_holds_from_evidence(environment.workspace, reclassify=True)
         try:
@@ -389,13 +570,21 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         # §2 — the full suite on the arming commit;  §3 — baseline, freeze, commit, push
         print("Running the full test suite on the arming commit …", flush=True)
         passed = O.test_summary(run(sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", capture=True))
-        environment, roles = load_environment(repository, need_preservation=True)           # the policy as armed; the target must be there
+        # The policy as armed, and the share as it is now: the suite ran for minutes, and the share may have gone away (or come back) since the
+        # first look. The mode is decided again; anything refused now ends in the clean disarm below, never in an exception that leaves the arming.
+        environment, roles, away = start_environment(repository, loader)
         now = datetime.now(timezone.utc)
-        readiness = preservation_target.check_readiness(roles["PRESERVATION"], required_free_bytes=REQUIRED_FREE_BYTES, now=now)
+        mode, cached_identity, debt = decide_mode(environment, roles, away, now)
+        if mode == MODE_DIRECT:
+            readiness = preservation_target.check_readiness(roles["PRESERVATION"], required_free_bytes=REQUIRED_FREE_BYTES, now=now, remember_in=roles["RUNTIME"])
+        else:
+            readiness = preservation_target.deferred_readiness(roles["RUNTIME"], required_free_bytes=REQUIRED_FREE_BYTES, now=now)
+        print(f"Preservation mode: {mode}" + (f" (the share is away: {away})" if away else ""), flush=True)
         manifest = freeze.build_manifest(
             code_commit=pinned, created_at=now, operator=operator, test_baseline={"suite": "python -m pytest", "passed": passed}, storage_target=readiness,
             scope=freeze.SCOPE_CANARY, repository=repository,
-            canary=intake.intake_pin(plan, plan_relative, block, environment.registry, roles["PRESERVATION"], environment.policy, repository))
+            canary=intake.intake_pin(plan, plan_relative, block, environment.registry, roles.get("PRESERVATION"), environment.policy, repository,
+                                     **({"cached_identity": cached_identity} if mode == MODE_DEFERRED else {})))
         if manifest["state"] != freeze.READY_TO_FREEZE or manifest["blocking"]:
             raise Stop(f"the baseline is not ready to freeze on the arming commit: {manifest['blocking']}")
         baseline = freeze.freeze(manifest, operator=operator, confirmed_at=datetime.now(timezone.utc), confirmation=manifest["manifest_sha256"])
@@ -409,7 +598,8 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
         # §4 — preflight: every precondition against what is on disk
         report = canary.preflight(outlet_ids=[o["outlet_id"] for o in plan["outlets"]], tests_passed=passed, tests_commit=pinned, code_commit=pinned,
                                   approved_baseline=baseline, required_free_bytes=REQUIRED_FREE_BYTES, now=datetime.now(timezone.utc),
-                                  environment=storage_roots.workstation_environment(), repository=repository)
+                                  environment=storage_roots.workstation_environment(), repository=repository,
+                                  deferred_preservation=mode == MODE_DEFERRED)
         if report["status"] != canary.READY:
             raise Stop("the preflight is not READY: " + "; ".join(f"{c['check']}: {c['detail']}" for c in report["checks"] if c["status"] != "PASS")[:900])
         refusal = permission(repository, baseline, repository / plan_relative, sha256_bytes(record_json(plan)))() or code_unchanged(run, pinned)
@@ -422,11 +612,17 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             "manifest_sha256": baseline["manifest_sha256"], "file": baseline_path.relative_to(repository).as_posix(), "pinned_commit": pinned,
             "plan": plan_relative, "authorization": block, "tests_passed": passed, "preflight": report["status"]})
         state["disarmed"] = None
+        state["preservation_mode"] = mode                       # CPD-0068: DIRECT (the share was there) or DEFERRED_LOCAL (started while it was away)
+        if mode == MODE_DEFERRED:
+            state["preservation_identity"] = {"source": intake.IDENTITY_CACHED, "target_id": cached_identity["target_id"], "verified_at": cached_identity["verified_at"]}
+        if debt is not None:
+            state["preservation_debt_at_start"] = debt
         state_dir.mkdir(parents=True)
         intake.write_state(state_dir, state)
         started = True
         print(json.dumps({"intake_id": intake_id, "started_at_utc": state["started_at_utc"], "deadline_at_utc": state["deadline_at_utc"],
-                          "started_at_local": state["started_at_local"], "deadline_at_local": state["deadline_at_local"], "state": str(state_dir / intake.STATE_FILE)}, indent=2))
+                          "started_at_local": state["started_at_local"], "deadline_at_local": state["deadline_at_local"], "state": str(state_dir / intake.STATE_FILE),
+                          "preservation_mode": mode, **({"preservation_debt_at_start": debt} if debt is not None else {})}, indent=2))
 
         # §6 — hand over to the scheduled task: from here on the intake does not need this process
         problem = register(repository, intake_id)
@@ -434,11 +630,16 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
             raise Stop(f"the scheduled task could not be registered: {problem}")
         print(f"Scheduled task `{task_name(intake_id)}` registered and started: it resumes the controller every {TICK_MINUTES} minutes if it is not running, "
               "finalizes after the deadline, disarms and removes itself.")
-    except Stop as stop:
-        print(f"\nSTOPPED: {stop}")
+    except (Stop, storage_roots.StorageRefusal, preservation_target.TargetError, intake.IntakeStopped) as stop:
+        # A storage refusal anywhere (a root that went away after the arming, a marker that is wrong) is a stop like any other: the disarming below
+        # happens, and nothing escapes. (2026-12-20 01:13: a StorageRootUnreachable after the arming escaped, and the arming commit stayed.)
+        print(f"\nSTOPPED: {type(stop).__name__}: {stop}" if not isinstance(stop, Stop) else f"\nSTOPPED: {stop}")
         status = 1
     except KeyboardInterrupt:
         print("\nINTERRUPTED")
+        status = 1
+    except Exception:  # noqa: BLE001 - nothing unexpected leaves the switch on: it is reported, and the disarming below runs
+        print(f"\nFAILED unexpectedly:\n{traceback.format_exc()}")
         status = 1
     finally:
         if armed and status != 0:
@@ -458,8 +659,14 @@ def command_start(arguments, repository: Path, run, today=None, register=registe
 # --- tick ------------------------------------------------------------------------------------------------------
 
 
-def command_tick(arguments, repository: Path, run, unregister=remove_task, loader=None) -> int:
-    """Be the controller while the intake runs; afterwards finalize, disarm and remove the task. Safe to run at any time, any number of times."""
+def command_tick(arguments, repository: Path, run, unregister=remove_task, loader=None, ensure=None) -> int:
+    """Be the controller while the intake runs; afterwards finalize, disarm and remove the task. Safe to run at any time, any number of times.
+
+    CPD-0068, in this order: (1) the preservation worker is **ensured** (``ensure``, default :func:`ensure_worker`) while the intake is not
+    finalized -- after a reboot nothing else starts it; (2) the controller runs while the state is ``RUNNING``; (3) **as soon as the state is
+    anything else the switch is turned off** and the end of the acquisition recorded (``acquisition_closed``), before anything is drained or
+    finalized: a share that is away holds the finalization for hours, never the switch; (4) drain and finalize wait, with their reason in the
+    state (``finalization_waits``), while the share is away or another intake's controller is the ledger writer."""
     from coprepan import intake, intake_report
     from coprepan.canonical import record_json, write_bytes_atomic
     from coprepan.exclusive import WorkspaceBusy
@@ -469,11 +676,34 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
     log = open(state_dir / "tick.log", "a", encoding="utf-8", buffering=1)                    # a windowless interpreter has no console to write to
     sys.stdout = sys.stderr = log
     stamp = lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+
+    def waits_for(text: str) -> None:
+        current = intake.read_state(state_dir)
+        if current.get("finalization_waits") != text:
+            print(f"{stamp()} the finalization waits: {text}")
+            current["finalization_waits"] = text
+            intake.write_state(state_dir, current)
+
     try:
         state = intake.read_state(state_dir)
         plan_path = repository / state["baseline"]["plan"]
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         baseline = json.loads((repository / state["baseline"]["file"]).read_text(encoding="utf-8"))
+
+        def ensure_now(current: dict) -> None:
+            """The worker of an intake with a worker (controller /6), until it is finalized. Never raises; the answer is in the state."""
+            if plan["controller"] != intake.CONTROLLER_6 or current.get("finalized") is not None:
+                return
+            try:
+                answer = (ensure or ensure_worker)(repository, arguments.intake)
+            except Exception as error:  # noqa: BLE001 - a hook that raises is an answer, not a reason to fail the tick
+                answer = {"action": "error", "detail": f"{type(error).__name__}: {str(error)[:300]}"}
+            record_worker_ensure(state_dir, answer, stamp())
+            if answer.get("action") in ("started", "error", "refused"):
+                print(f"{stamp()} preservation worker: {json.dumps(answer, default=str)[:400]}")
+
+        ensure_now(state)
+        controller_ran = False
         if state["status"] == intake.RUNNING:
             environment.still_permitted = permission(repository, baseline, plan_path, state["plan_sha256"])
             refusal = code_unchanged(run, state["baseline"]["pinned_commit"])
@@ -485,7 +715,11 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             else:
                 stay_awake()
                 try:
+                    controller_ran = True
                     state = intake.run(plan, state_dir, environment)
+                except intake.LedgerWriterBusy:
+                    print(f"{stamp()} the controller waits: another intake's drain or finalizer is the ledger writer of this workspace")
+                    return 0                                                                    # the next tick tries again; the deadline does not move
                 except WorkspaceBusy:
                     return 0                                                                    # the controller is running in another process: nothing to do
                 except Exception as error:  # noqa: BLE001 - a controller that fell is started again by the next tick, but not for ever
@@ -499,6 +733,22 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         state = intake.read_state(state_dir)
         if state["status"] == intake.RUNNING:
             return 0
+        if controller_ran:
+            ensure_now(state)                                    # the controller ran for hours: the worker may have fallen meanwhile
+        if state.get("finalized") is None:
+            # CPD-0068: the acquisition is over (the deadline, a stop, a block, a systemic failure). The switch goes off now -- before the drain, before
+            # the finalization, whatever the share does -- and the end is recorded once. Drain and finalize make no request, so they never need it.
+            changed = False
+            if state.get("acquisition_closed") is None:
+                state["acquisition_closed"] = {"at": stamp(), "status": state["status"]}
+                print(f"{stamp()} the acquisition is closed ({state['status']}): disarming before the drain and the finalization")
+                changed = True
+            if not cleanly_disarmed(state):
+                problems = disarm(run, repository, arguments.intake)
+                state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+                changed = True
+            if changed:
+                intake.write_state(state_dir, state)
         from coprepan import resource_policy
 
         waits = resource_policy.transfer_held(environment.preservation_root)
@@ -507,6 +757,9 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
         if waits is None and state.get("finalized") is None and environment.resource_policy is not None:
             try:
                 remaining = intake.drain(plan, state_dir, environment)        # the backlog first, bounded per hour (CPD-0035)
+            except intake.LedgerWriterBusy:
+                waits_for("another intake's controller is the ledger writer")
+                return 0
             except WorkspaceBusy:
                 return 0
             state = intake.read_state(state_dir)
@@ -514,11 +767,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                 waits = f"{remaining} packs still pending: preserved at most {environment.resource_policy.catch_up_packs_per_hour} per hour before the finalization"
         if waits is not None and state.get("finalized") is None:
             # CPD-0035: the finalizer preserves what is open and reads back from the share; while the gate holds transfers it
-            # waits without a contact and without a traceback per tick. The requests ended with the deadline; disarm now.
-            if not state.get("disarmed") or not (state["disarmed"] is True or state["disarmed"].get("clean")):
-                problems = disarm(run, repository, arguments.intake)
-                state = intake.read_state(state_dir)
-                state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+            # waits without a contact and without a traceback per tick. The requests ended with the deadline; the switch is off (above).
             if state.get("finalization_waits") != waits:
                 print(f"{stamp()} the finalization waits: {waits}")
             state["finalization_waits"] = waits
@@ -531,14 +780,22 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
                 receipt = intake.finalize(plan, state_dir, environment)
                 state = intake.read_state(state_dir)
                 measurement = intake_report.measure(roles["RUNTIME"], plan, state)
+            except intake.LedgerWriterBusy:
+                waits_for("another intake's controller is the ledger writer")
+                return 0
             except WorkspaceBusy:
                 return 0
             except Exception as error:  # noqa: BLE001 - whatever the finalization meets, the disarming below still happens
                 failure = f"{type(error).__name__}: {error}"
                 print(f"{stamp()} the finalization failed: {failure}\n{traceback.format_exc()}")
-            problems = disarm(run, repository, arguments.intake)
             state = intake.read_state(state_dir)
-            state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+            if cleanly_disarmed(state):
+                problems = []        # the switch went off when the acquisition ended (above); it is not touched again -- another intake may be armed by now
+            else:
+                problems = disarm(run, repository, arguments.intake)
+                state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
+            if failure is None:
+                state["finalization_waits"] = None
             if failure is not None:
                 state["finalization_failure"] = failure
                 intake.write_state(state_dir, state)
@@ -553,7 +810,7 @@ def command_tick(arguments, repository: Path, run, unregister=remove_task, loade
             write_bytes_atomic(report / "state.json", record_json(state))
             write_bytes_atomic(report / "FINAL_REPORT.md", intake_report.render(receipt, measurement, plan, problems).encode("utf-8"))
             print(f"{stamp()} finalized: {receipt['outcome']}, verification {receipt['verification']['status']}; disarmed {'cleanly' if not problems else 'NOT cleanly: ' + '; '.join(problems)}")
-        elif not state.get("disarmed") or not (state["disarmed"] is True or state["disarmed"].get("clean")):
+        elif not cleanly_disarmed(state):
             problems = disarm(run, repository, arguments.intake)                                # a disarming that was not clean is tried again
             state["disarmed"] = {"at": stamp(), "clean": not problems, "problems": problems}
             intake.write_state(state_dir, state)

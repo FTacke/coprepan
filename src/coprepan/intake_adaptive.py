@@ -38,7 +38,7 @@ def _instant(text: str) -> datetime:
 
 def adaptive_state(state: dict[str, Any]) -> dict[str, Any]:
     return state.setdefault("adaptive", {"allocation": adaptive.ALLOCATION_VERSION, "stock": None, "coverage": None, "captured": {},
-                                         "unpublished": {}, "units_published": 0, "cycles": [], "quiet_polls": {},
+                                         "unpublished": {}, "units_published": 0, "units_local_published": 0, "cycles": [], "quiet_polls": {},
                                          "preservation_seconds": None, "left": {}})
 
 
@@ -483,8 +483,9 @@ def reconcile_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[s
 
 def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], state_dir: Path,
                   loaded: dict[str, Any] | None = None) -> list[str]:
-    """Publish every closed run whose 2xx item answers are all ``RAW_PRESERVED``; the others wait. Returns the run ids
-    published now."""
+    """Publish every closed run whose 2xx item answers are all ``RAW_PRESERVED``; the others wait -- for a run that waits, a local unit
+    (:func:`publish_local_units`) when the resource policy allows and the run's packs have a verified second copy. Returns the run ids
+    published now (regular units)."""
     held = adaptive_state(state)
     runtime = env.workspace.root
     exchange.units_directory(runtime, plan["intake_id"]).mkdir(parents=True, exist_ok=True)
@@ -515,10 +516,12 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
     selections = _selections(state_dir)
     authorization = ((state.get("baseline") or {}).get("authorization") or {}).get("authorization_id") or "none-recorded"
     published = []
+    local_candidates: list[tuple[str, list[tuple[str, dict[str, Any]]], list[tuple[str, dict[str, Any]]]]] = []   # (run, items, delivered)
     scanned: dict[str, list[dict[str, Any]]] = {}        # a sealed pack is write-once: read once per call, not once per run that touches it
     for run_id in candidates:
         if exchange.unit_path(runtime, plan["intake_id"], run_id).exists():
             del held["unpublished"][run_id]
+            held.get("local_unit_retry_at", {}).pop(run_id, None)
             continue
         records: list[tuple[str, dict[str, Any]]] = []
         sealed_all = True
@@ -536,21 +539,14 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
         delivered = [(p, r) for p, r in items
                      if r["outcome"] == acquisition.OUTCOME_FETCHED and 200 <= r["response"]["status"] < 300]
         if any(ledger.state(r["fetch_id"]) != "RAW_PRESERVED" for _, r in delivered):
-            continue                                       # pending or spooled: published after the drain
+            local_candidates.append((run_id, items, delivered))
+            continue                                       # pending or spooled: published after the drain (a local unit meanwhile, if allowed)
         packs = []
         for identifier in sorted({p for p, _ in delivered}):
             digest, size = sha256_file(env.workspace.packs / f"{identifier}.warc.gz")
             packs.append({"pack_id": identifier, "sha256": digest, "bytes": size})
-        run_file = runtime / "runs" / run_id / "run.json"
-        configuration = json.loads(run_file.read_text(encoding="utf-8")).get("configuration", {}) if run_file.exists() else {}
-        unit_items = []
-        for identifier, record in delivered:
-            candidate = candidate_of_fetch().get(record["fetch_id"])
-            unit_items.append({
-                "fetch_id": record["fetch_id"], "pack_id": identifier, "outlet_id": record["outlet_id"],
-                "requested_url": record["request"]["requested_url"], "fetch_started_at": record["fetch_started_at"],
-                "status": record["response"]["status"], "candidate_id": candidate,
-                "feed_published": list(dates.feed.get(candidate, [])), "selection": selections.get((run_id, candidate))})
+        configuration = _configuration(runtime, run_id)
+        unit_items = _unit_items(run_id, delivered, candidate_of_fetch(), dates, selections)
         exchange.write_unit(runtime, {
             "schema": exchange.UNIT_SCHEMA, "intake_id": plan["intake_id"], "run_id": run_id, "authorization_id": authorization,
             "plan_sha256": state["plan_sha256"], "closed_at": format_instant(env.clock()),
@@ -560,10 +556,115 @@ def publish_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str
             "counts": {"item_fetches": len(items), "items_2xx": len(delivered), "raw_preserved": len(delivered)},
             "packs": packs, "items": unit_items})
         del held["unpublished"][run_id]
+        held.get("local_unit_retry_at", {}).pop(run_id, None)
         held["units_published"] += 1
         published.append(run_id)
+    if local_candidates and _local_units_allowed(env):
+        publish_local_units(env, plan, state, local_candidates, ledger=ledger, authorization=authorization, configuration_of=_configuration,
+                            items_of=lambda run_id, delivered: _unit_items(run_id, delivered, candidate_of_fetch(), dates, selections))
     return published
 
 
-__all__ = ["cycle", "publish_units", "reconcile_units", "read_stock", "coverage_now", "adaptive_state", "OutletQueue", "build_queues",
+# --- local units (CPD-0068) ---------------------------------------------------------------------------
+
+
+LOCAL_UNIT_RETRY_SECONDS = 600       # a run whose local unit could not be made (no second copy yet, a copy that does not hash) is looked at again this late
+
+
+def _configuration(runtime: Path, run_id: str) -> dict[str, Any]:
+    run_file = runtime / "runs" / run_id / "run.json"
+    return json.loads(run_file.read_text(encoding="utf-8")).get("configuration", {}) if run_file.exists() else {}
+
+
+def _unit_items(run_id: str, delivered: Sequence[tuple[str, dict[str, Any]]], candidate_of: Mapping[str, str], dates: Any,
+                selections: Mapping[tuple[str, str], dict[str, Any]]) -> list[dict[str, Any]]:
+    """The items of a unit (regular or local): what processing would otherwise read from the request log and the discovery tables."""
+    out = []
+    for identifier, record in delivered:
+        candidate = candidate_of.get(record["fetch_id"])
+        out.append({
+            "fetch_id": record["fetch_id"], "pack_id": identifier, "outlet_id": record["outlet_id"],
+            "requested_url": record["request"]["requested_url"], "fetch_started_at": record["fetch_started_at"],
+            "status": record["response"]["status"], "candidate_id": candidate,
+            "feed_published": list(dates.feed.get(candidate, [])), "selection": selections.get((run_id, candidate))})
+    return out
+
+
+def _local_units_allowed(env: "I.Environment") -> bool:
+    """Local units are made only under a resource policy with ``local_first.process_local_units`` (CPD-0068); otherwise never."""
+    local = getattr(env.resource_policy, "local_first", None)
+    return env.resource_policy is not None and local is not None and bool(local.process_local_units)
+
+
+def publish_local_units(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any],
+                        candidates: Sequence[tuple[str, Sequence[tuple[str, dict[str, Any]]], Sequence[tuple[str, dict[str, Any]]]]], *,
+                        ledger: Any, authorization: str, configuration_of: Any, items_of: Any) -> list[str]:
+    """For each closed run that :func:`publish_units` could not publish (some 2xx item is not ``RAW_PRESERVED``), a **local unit**
+    ``<runtime>/intake/<intake_id>/units_local/<run_id>.json`` -- when every delivered item is ``RAW_PRESERVED`` or lies in a sealed
+    pack with a verified second copy (``local_first.copy_state(..., verify=True)`` is ``DUAL``: the workspace pack against its seal,
+    both spool copies re-hashed, the spool on another volume), and at least one is not yet preserved. Write-once (a run that has
+    one is not looked at again); the regular unit of the run is still published, later and unchanged, and supersedes it. Nothing here
+    says *preserved*: the unit's basis is ``LOCAL_VERIFIED``.
+
+    Cost: ``verify=True`` re-hashes, so it is made at most once per pack per call, only for a pack the cheap check (seal record, spool
+    records, sizes: no byte read) already finds ``DUAL``; a run that fails either is looked at again after
+    :data:`LOCAL_UNIT_RETRY_SECONDS`. Returns the run ids a local unit was written for."""
+    from . import local_first  # noqa: PLC0415
+    from .storage_roots import StorageRefusal  # noqa: PLC0415
+
+    held = adaptive_state(state)
+    retry = held.setdefault("local_unit_retry_at", {})
+    runtime, now = env.workspace.root, env.clock()
+    written: list[str] = []
+    spool: Path | None = None
+    spool_read = False
+    verified: dict[str, bool] = {}                                  # per call: pack -> DUAL after a verifying re-hash
+    for run_id, items, delivered in candidates:
+        if exchange.local_unit_path(runtime, plan["intake_id"], run_id).exists():
+            continue                                                # made before; never rewritten, never re-verified
+        if retry.get(run_id) and now < _instant(retry[run_id]):
+            continue
+        if not spool_read:
+            spool_read = True
+            try:
+                spool = env.spool_root() if env.spool_root is not None else None
+            except (StorageRefusal, OSError):
+                spool = None
+        states = {r["fetch_id"]: ledger.state(r["fetch_id"]) for _, r in delivered}
+        pending = {p for p, r in delivered if states[r["fetch_id"]] != "RAW_PRESERVED"}      # packs that need their second copy
+        if spool is None or not pending or any(state not in ("RAW_PRESERVED", "PRESERVATION_PENDING") for state in states.values()):
+            retry[run_id] = format_instant(now + timedelta(seconds=LOCAL_UNIT_RETRY_SECONDS))
+            continue
+        ok = True
+        for identifier in sorted(pending):
+            if identifier not in verified:
+                cheap = local_first.copy_state(env.workspace, spool, identifier)["state"] == local_first.DUAL
+                verified[identifier] = cheap and local_first.copy_state(env.workspace, spool, identifier, verify=True)["state"] == local_first.DUAL
+            ok = ok and verified[identifier]
+        if not ok:
+            retry[run_id] = format_instant(now + timedelta(seconds=LOCAL_UNIT_RETRY_SECONDS))
+            continue
+        packs = []
+        for identifier in sorted({p for p, _ in delivered}):
+            digest, size = sha256_file(env.workspace.packs / f"{identifier}.warc.gz")
+            packs.append({"pack_id": identifier, "sha256": digest, "bytes": size,
+                          "raw_basis": exchange.LOCAL_VERIFIED if identifier in pending else exchange.RAW_PRESERVED})
+        local = sum(1 for _, r in delivered if states[r["fetch_id"]] != "RAW_PRESERVED")
+        try:
+            exchange.write_local_unit(runtime, {
+                "schema": exchange.LOCAL_UNIT_SCHEMA, "intake_id": plan["intake_id"], "run_id": run_id, "authorization_id": authorization,
+                "plan_sha256": state["plan_sha256"], "closed_at": format_instant(now), "quarter_scope": configuration_of(runtime, run_id).get("quarter_scope"),
+                "holdout": False, "raw_basis": exchange.LOCAL_VERIFIED,
+                "verification": {"status": exchange.LOCAL_VERIFIED, "method": exchange.LOCAL_VERIFICATION_METHOD, "checked_at": format_instant(now)},
+                "counts": {"item_fetches": len(items), "items_2xx": len(delivered), "raw_preserved": len(delivered) - local, "local_verified": local},
+                "packs": packs, "items": items_of(run_id, delivered)})
+        except FileExistsError:
+            continue
+        retry.pop(run_id, None)
+        held["units_local_published"] = held.get("units_local_published", 0) + 1
+        written.append(run_id)
+    return written
+
+
+__all__ = ["cycle", "publish_units", "publish_local_units", "reconcile_units", "read_stock", "coverage_now", "adaptive_state", "OutletQueue", "build_queues",
            "ESCALATIONS_FILE"]

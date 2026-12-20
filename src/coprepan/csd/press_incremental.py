@@ -73,15 +73,54 @@ class _Context:
 
 # --- fetch records: units and the legacy pack cache, read only ---------------------------------------------------------------
 
+PENDING_LOCAL = "PRESERVATION_PENDING_LOCAL"      # scientific_processing.PENDING_LOCAL: a document whose raw data the share does not hold yet
+
+
+def _gate_local(idx: WorkIndex, ctx: _Context, ledger: Path, rows: list) -> tuple[list, dict[str, list[int]], set[int]]:
+    """CPD-0068: a dataset rests on ``RAW_PRESERVED`` raw data only. A ledger row processed from a *local* unit (``delivery.raw_basis``
+    ``LOCAL_VERIFIED``) whose run has no admitted regular unit yet is **not applied**: it is kept in the index (``deferred_local``:
+    fetch id -> its ledger lines) and decided on again at every intake -- the cursor moves past the line, so the index itself must
+    remember it. Once the regular unit is admitted the rows are applied as any others (their records then come from the regular
+    unit) and their run is restated; a later row of the fetch that is not local releases the earlier ones the same way. Returns
+    ``(the rows to take now, in ledger order; {fetch_id: [lines]} still pending; the pending lines)``."""
+    held: dict[str, list[int]] = {fid: [int(n) for n in lines] for fid, lines in (idx.get("deferred_local") or {}).items()}
+    local = lambda r: (r.get("delivery") or {}).get("raw_basis") == ctx.SP.LOCAL_VERIFIED  # noqa: E731
+    if not held and not any(local(r) for _ln, _off, _n, r in rows):
+        return rows, {}, set()
+    regular = ctx.SP.unit_admissions(ctx.workspace, check=False, local=False)["regular_runs"]
+    new_lines = {ln for ln, _off, _n, _r in rows}
+    released_lines: list[int] = []
+    for ln, _off, _n, r in rows:                           # in ledger order: a later row of the fetch decides
+        fid = r["fetch_id"]
+        if local(r) and ctx.SP.row_raw_basis(r, regular) != ctx.SP.RAW_PRESERVED:
+            held.setdefault(fid, []).append(ln)
+        else:
+            released_lines += [n for n in held.pop(fid, []) if n not in new_lines]    # superseded by a row that is applied now
+    for fid, lines in sorted(held.items(), key=lambda item: item[1][0]):
+        if lines[-1] in new_lines:
+            continue                                       # judged just now
+        if ctx.SP.row_raw_basis(idx.row_at(ledger, lines[-1]), regular) == ctx.SP.RAW_PRESERVED:
+            released_lines += lines
+            del held[fid]
+    released = []
+    for ln in sorted(released_lines):
+        offset, length = idx.db.execute("SELECT offset, length FROM lrows WHERE line=?", (ln,)).fetchone()
+        released.append((ln, offset, length, idx.row_at(ledger, ln)))
+    return released + rows, held, {n for lines in held.values() for n in lines}
+
+
 def _load_unit(idx: WorkIndex, ctx: _Context, delivery: Mapping[str, Any]) -> None:
     """The items of the unit a row's delivery names, as ``scientific_processing.unit_records`` builds them -- after the checks
-    of ``unit_admissions`` (where it lies, the authorisation, the recorded pack check). Read only."""
+    of ``unit_admissions`` (where it lies, the authorisation, the recorded pack check). Read only. A row processed from a *local* unit
+    (``raw_basis`` ``LOCAL_VERIFIED``) that reaches here is one whose regular unit is admitted (:func:`_gate_local`): its records come
+    from that regular unit, the one file ``units/<run>.json``."""
     from .. import exchange as X
 
-    sha = delivery["unit_sha256"]
+    local = delivery.get("raw_basis") == X.LOCAL_VERIFIED
+    path = X.units_directory(ctx.workspace.root, delivery["intake_id"]) / f"{delivery['run_id']}.json"
+    sha = hashlib.sha256(path.read_bytes()).hexdigest() if local else delivery["unit_sha256"]
     if idx.db.execute("SELECT 1 FROM units WHERE unit_sha256=?", (sha,)).fetchone():
         return
-    path = X.units_directory(ctx.workspace.root, delivery["intake_id"]) / f"{delivery['run_id']}.json"
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha:
         raise WorkIndexError(f"unit {path.name}: not the bytes the ledger row names ({sha[:12]})")
@@ -282,6 +321,8 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         done_new: set[str] = set()
         idx.db.executemany("INSERT INTO lrows(line, offset, length, run_id, fetch_id) VALUES (?,?,?,?,?)",
                            [(ln, off, n, r.get("run_id") or "unknown", r.get("fetch_id")) for ln, off, n, r in rows])
+        rows_read = rows
+        rows, pending_local, deferred_lines = _gate_local(idx, ctx, ledger, rows)       # CPD-0068: rows of a not yet preserved basis wait
         for ln, _off, _n, r in rows:
             fid, run = r["fetch_id"], r.get("run_id") or "unknown"
             runs_new_rows.add(run)
@@ -289,6 +330,10 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
             prior = idx.db.execute("SELECT state, failures, run_of FROM fstate WHERE fetch_id=?", (fid,)).fetchone()
             if prior and prior[2] != run:
                 old_runs.setdefault(fid, prior[2])
+            if ln in deferred_lines:             # processed from a local unit, raw data not preserved: no state, no record, no document
+                idx.db.execute("INSERT INTO fstate(fetch_id, run_of) VALUES (?, ?) ON CONFLICT(fetch_id) DO UPDATE SET run_of=excluded.run_of",
+                               (fid, run))
+                continue
             if r.get("delivery"):
                 _load_unit(idx, ctx, r["delivery"])
             if r["scope_version"] in ctx.versions:
@@ -495,16 +540,21 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         t0 = time.perf_counter()
         groups = {tb: set(v) for tb, v in idx.head_groups().items()}
         restated = {tb: set() for tb in CORPUS_TABLES}
-        for run in sorted(runs_new_rows):                                              # decisions
-            intake.add_group("decisions", run, {"decision": P.decision_groups(idx.run_rows(ledger, run))[run]})
-            restated["decisions"].add(run)
-        groups.setdefault("decisions", set()).update(runs_new_rows)
+        groups.setdefault("decisions", set())
+        for run in sorted(runs_new_rows):                                              # decisions (not the rows of a not yet preserved basis)
+            decided = P.decision_groups(idx.run_rows(ledger, run, skip_lines=deferred_lines)).get(run)
+            if decided:
+                intake.add_group("decisions", run, {"decision": decided})
+                restated["decisions"].add(run)
+                groups["decisions"].add(run)
+            else:
+                groups["decisions"].discard(run)
         ex_runs = {r for (r,) in (idx.db.execute("SELECT run_of FROM fstate WHERE fetch_id=?", (f,)).fetchone() for f in touched)}
         ex_runs |= set(old_runs.values())
         refused_detail = dict(idx.db.execute("SELECT fetch_id, detail FROM refused WHERE detail IS NOT NULL").fetchall())
         groups.setdefault("exclusions", set())
         for run in sorted(ex_runs):                                                    # exclusions
-            ex = _exclusion_rows(idx, run, member_fetches, refused_detail, withdrawn)
+            ex = _exclusion_rows(idx, run, member_fetches, refused_detail, withdrawn, pending_local)
             if ex:
                 intake.add_group("exclusions", run, {"exclusion": ex})
                 restated["exclusions"].add(run)
@@ -565,7 +615,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         starts = {v[0]: (v[1], v[2], v[3]) for v in located_binding.values()}
         idx.advance(cursor, blocks)
         ledger_info["ledger_prefix_sha256"] = idx.prefix_sha256(cursor)
-        left.update(_state_counts(idx))
+        left.update(_state_counts(idx, pending_local))
+        if pending_local:
+            left[PENDING_LOCAL] = len(pending_local)
         superseded_total = idx.db.execute("SELECT count(*) FROM superseded").fetchone()[0]
         plain = {k: v[0] for k, v in located_binding.items()}
         group_lists = {tb: sorted(v) for tb, v in groups.items() if v}
@@ -628,8 +680,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         idx.put("holds_sha256", ctx.holds_sha)
         idx.put("registry_sha256", ctx.registry_sha)
         idx.put("scope_versions", ctx.versions)
+        idx.put("deferred_local", pending_local)
         idx.put("withdrawn_seen", sorted(withdrawn))
-        result = {"state": state_id, "previous": previous, "documents": len(order), "new_rows": len(rows), "new_documents_read": n,
+        result = {"state": state_id, "previous": previous, "documents": len(order), "new_rows": len(rows_read), "new_documents_read": n,
                   "added": len(added), "removed": len(removed), "superseded_in_intake": len(new_superseded),
                   "works_redecided": len(redo_works), "fetches_redecided": redone, "deferred_documents": deferred,
                   "relation_subjects_restated": len(subjects), "relation_subjects_with_rows": len(rel),
@@ -676,12 +729,15 @@ def proven_carry(record: Mapping[str, Any] | None, head: Mapping[str, Any] | Non
 
 
 def _exclusion_rows(idx: WorkIndex, run: str, member_fetches: set[str], refused_detail: Mapping[str, str],
-                    withdrawn: set[str] = frozenset()) -> list[dict[str, Any]]:
+                    withdrawn: set[str] = frozenset(), pending_local: Mapping[str, Any] = {}) -> list[dict[str, Any]]:
     """``press.exclusion_groups`` for one run, from the index: the last state when it is not annotated, a hold since processing,
     a refusal, a supersession of a fetch that is not a member. A withdrawn document named in a supersession is nulled (the
     declared rule of ``press.REFERENCES``)."""
     out = []
     for fid, state, held in idx.db.execute("SELECT fetch_id, state, held FROM fstate WHERE run_of=?", (run,)).fetchall():
+        if fid in pending_local:             # CPD-0068: processed from a local unit, the raw data not preserved yet -- that is the one reason
+            out.append({"fetch_id": fid, "reason": PENDING_LOCAL, "document_version_id": None, "detail": None})
+            continue
         detail = refused_detail.get(fid)
         reasons = []
         if state is not None and state != DONE:
@@ -702,9 +758,17 @@ def _exclusion_rows(idx: WorkIndex, run: str, member_fetches: set[str], refused_
     return out
 
 
-def _state_counts(idx: WorkIndex) -> dict[str, int]:
+def _state_counts(idx: WorkIndex, pending_local: Mapping[str, Any] = {}) -> dict[str, int]:
     out = {s: c for s, c in idx.db.execute("SELECT state, count(*) FROM fstate WHERE state IS NOT NULL AND state != ? GROUP BY state", (DONE,))}
     held = idx.db.execute("SELECT count(*) FROM fstate WHERE state=? AND held=1", (DONE,)).fetchone()[0]
+    for fid in pending_local:               # a fetch that waits for its preserved basis is counted as that alone (``PENDING_LOCAL``)
+        state, was_held = idx.db.execute("SELECT state, held FROM fstate WHERE fetch_id=?", (fid,)).fetchone() or (None, None)
+        if state is not None and state != DONE:
+            out[state] = out.get(state, 0) - 1
+            if not out[state]:
+                del out[state]
+        elif state == DONE and was_held == 1:
+            held -= 1
     if held:
         out["held_since_processing"] = held
     return out

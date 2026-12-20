@@ -141,11 +141,24 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
         if _in_quarter(row["_started"], quarter):
             processed_in_quarter.setdefault(row["outlet_id"], [0, 0])[1] += words
     table = [{"country_id": c, "outlet_id": o, "month": m, "body_words": w, "documents": d} for (c, o, m), (w, d) in sorted(cells.items())]
-    countries: dict[str, dict[str, int]] = {}
+    countries: dict[str, dict[str, Any]] = {}
     for line in table:
         entry = countries.setdefault(line["country_id"], {"body_words": 0, "documents": 0})
         entry["body_words"] += line["body_words"]
         entry["documents"] += line["documents"]
+    # CPD-0068: what of the stock rests on documents processed from a *local* unit (raw data verified locally, not yet preserved on
+    # the share). Counted in the stock all the same -- so that the country balance does not over-collect during an outage -- and shown
+    # apart, per country. The basis is computed from the ledger and the admitted units, not stored in a row a second time.
+    basis = SP.current_raw_basis(workspace, rows, root=root)
+    for entry in countries.values():
+        entry["local_basis"] = {"documents": 0, "words": 0}
+    local_documents = 0
+    for row in counted.values():
+        if basis.get(row["fetch_id"]) == SP.LOCAL_VERIFIED:
+            tally = countries[country.get(row["outlet_id"], "unknown")]["local_basis"]
+            tally["documents"] += 1
+            tally["words"] += _words(row)
+            local_documents += 1
     # exact reuse among the counted documents: shown, not subtracted
     by_body: dict[str, list[dict[str, Any]]] = {}
     for row in counted.values():
@@ -209,7 +222,7 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
         "text_reuse": reuse,
         "completeness": {"backlog": planned["backlog"], "units_admitted": units.get("admitted", 0),
                          "units_refused": len(units.get("refused") or []), "units_unchecked": units.get("unchecked", 0),
-                         "rows_without_document_identity": identity_missing,
+                         "rows_without_document_identity": identity_missing, "documents_local_basis": local_documents,
                          "escalated": len(planned.get("escalated") or [])},
         "ledger": {"rows": len(rows), "sha256": sha256_bytes(raw) if raw else None},
         "runs_accounted": sorted(runs),

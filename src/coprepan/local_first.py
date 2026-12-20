@@ -109,6 +109,17 @@ def split(workspace: core_pipeline.Workspace, spool_root: Path | None, identifie
     return dual, single
 
 
+def spool_policy(resource_policy: Any) -> outage_spool.SpoolPolicy | None:
+    """The spool policy of the intake and of the worker under local-first operation: the ceiling of ``local_first.spool_max_gib`` and
+    the free-space floor of ``free_space_floor_gib.SPOOL`` -- one policy for both writers (before CPD-0068 the intake used the
+    canary's 10 GiB / 20 GiB and the manual drain 50 GiB / the policy floor). ``None`` without a ``local_first`` section: the caller
+    keeps what it used before."""
+    local = getattr(resource_policy, "local_first", None)
+    if local is None:
+        return None
+    return outage_spool.SpoolPolicy(min_free_bytes=resource_policy.free_space_floor_bytes["SPOOL"], max_spool_bytes=local.spool_max_bytes)
+
+
 def summary(workspace: core_pipeline.Workspace, spool_root: Path | None, identifiers: Iterable[str]) -> Mapping[str, Any]:
     dual, single = split(workspace, spool_root, identifiers)
     return {"dual_copy": len(dual), "single_copy": len(single)}

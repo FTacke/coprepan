@@ -44,7 +44,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from . import core_pipeline, naming, outage_spool, pack, preservation, preserved_index
+from . import core_pipeline, local_first, naming, outage_spool, pack, preservation, preserved_index
 from .canonical import record_json, sha256_file, write_bytes_atomic, write_bytes_exclusive
 from .exclusive import WorkspaceBusy, exclusive, writes_workspace
 from .identity import format_instant
@@ -358,7 +358,7 @@ def spool_held(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *
     """While the share must not be contacted (a quiet window, a back-off), keep the protection the inline path gave: a verified copy of
     the pack and its index in the spool (CPD-0015, CPD-0051), **without any contact with the share**. A spool that is away or full
     leaves the pack in the workspace, pending (contract P4/P5). Writes nothing to the ledger; idempotent per object."""
-    out: dict[str, Any] = {"spooled": [], "not_spooled": None}
+    out: dict[str, Any] = {"spooled": [], "not_spooled": None, "already_dual": 0}
     if spool_root is None or spool_policy is None:
         out["not_spooled"] = "no spool configured"
         return out
@@ -367,7 +367,16 @@ def spool_held(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *
     except (StorageRefusal, OSError) as error:
         out["not_spooled"] = f"spool unavailable: {type(error).__name__}"
         return out
-    for identifier in identifiers[:max_packs]:
+    for identifier in identifiers:
+        # CPD-0068: a pack that already has its second local copy (both spool records name the sealed digests, both copies have the
+        # recorded size) is not hashed again -- over a multi-day outage that would be two files per pack per step. The step spools the
+        # first ``max_packs`` packs that are *not yet* dual, so successive held steps cover the whole queue instead of the first
+        # ``max_packs`` again and again. (Not DUAL for lack of an independent volume: the pack is spooled as before, never skipped.)
+        if len(out["spooled"]) >= max_packs:
+            break
+        if local_first.copy_state(workspace, directory, identifier)["state"] == local_first.DUAL:
+            out["already_dual"] += 1
+            continue
         try:
             manifest = pack.verify_sealed(workspace.packs, identifier)
             for item in core_pipeline._pack_objects(workspace, identifier, manifest):
@@ -384,6 +393,66 @@ def spool_held(workspace: core_pipeline.Workspace, identifiers: Sequence[str], *
         except preservation.ContentRefusal as error:
             out["not_spooled"] = f"spool refused the content of {identifier}: {type(error).__name__}"
             break
+    return out
+
+
+def _has_receipt(workspace: core_pipeline.Workspace, identifier: str) -> bool:
+    """Whether the worker issued a receipt for the pack that is still waiting (``receipts/``) or was applied to the ledger
+    (``applied/<id>.json``; ``applied/<id>.settled.json`` is a receipt the controller found already superseded). Names only, no read."""
+    directory = worker_directory(workspace)
+    name = preservation._object_id(identifier)
+    return any((directory / where / f"{name}{suffix}.json").is_file() for where, suffix in ((RECEIPTS, ""), (APPLIED, ""), (APPLIED, ".settled")))
+
+
+def _spooled_object_ids(spool_root: Path) -> set[str]:
+    """The pack ids that have a pending spool record, from the record file names alone (``<area>--<id>.json``; a legacy record is
+    ``<id>.json``): no record is read."""
+    directory = spool_root / "state" / "pending"
+    if not directory.is_dir():
+        return set()
+    with os.scandir(directory) as entries:
+        return {e.name[:-5].split("--", 1)[-1] for e in entries if e.name.endswith(".json") and e.is_file()}
+
+
+def spool_release(workspace: core_pipeline.Workspace, preservation_root: Callable[[], Path], *, spool_root: Callable[[], Path] | None,
+                  now: datetime, max_objects: int) -> dict[str, Any]:
+    """Release the spool copies of packs the worker has **receipted** (CPD-0068): after an outage the spool holds a verified copy of
+    every pack that was spooled while the share was away, and the intake refuses to start on any pending spool record. Nothing else
+    releases them on this path, so the worker does, once the share carries the pack again.
+
+    Only the records of packs with a receipt are taken (``outage_spool.drain(select=...)``); a spooled pack without a receipt keeps
+    its copy -- it is still waiting for its own promotion. ``drain`` promotes (idempotent against the identical master the worker just
+    wrote), re-reads and verifies the master on the share, and only then deletes the spool copy and its record; it stops at the first
+    sign that the share is away again and writes no ledger. A release that broke off between promote and deletion is simply repeated.
+    At most ``max_objects`` objects per call. Returns ``{"released", "kept_without_receipt", "stopped"}``."""
+    out: dict[str, Any] = {"released": 0, "kept_without_receipt": 0, "stopped": None}
+    if spool_root is None:
+        return out
+    try:
+        directory = spool_root()
+        spooled = _spooled_object_ids(directory)
+    except (StorageRefusal, OSError) as error:
+        out["stopped"] = f"spool unavailable: {type(error).__name__}"
+        return out
+    receipted = {identifier for identifier in spooled if _has_receipt(workspace, identifier)}
+    out["kept_without_receipt"] = len(spooled) - len(receipted)
+    if not receipted:
+        return out
+    try:
+        root = preservation_root()
+        index = core_pipeline.content_index(workspace, root)
+        results = outage_spool.drain(directory, preservation_root=lambda: root, now=now, limit=max_objects, content_index=index,
+                                     select=lambda record: record["object_id"] in receipted)
+    except (StorageRefusal, OSError, preservation.PreservationError) as error:
+        out["stopped"] = f"target_unavailable: {type(error).__name__}"
+        return out
+    for row in results:
+        if row.action == outage_spool.DRAIN_PRESERVED:
+            out["released"] += 1
+        elif row.action == outage_spool.DRAIN_TARGET_UNAVAILABLE:
+            out["stopped"] = f"target_unavailable: {row.detail}"
+        else:
+            out["stopped"] = out["stopped"] or f"refused {row.object_id}: {row.detail}"
     return out
 
 
@@ -477,10 +546,25 @@ def _run_step(workspace: core_pipeline.Workspace, preservation_root: Callable[[]
         _write_status(workspace, status)
         if pause_seconds:
             sleep(pause_seconds)
+    # CPD-0068: the queue work is done (or the queue was empty) and nothing stopped the step -- now the spool copies of the packs that
+    # have a receipt are released, a bounded number of objects (two per pack) per step. Not after any other end of the step: a step that
+    # ran out of its budget, its time or the share's patience has asked enough of the share for now.
+    out["spool_released"], out["spool_release_stopped"] = 0, None
+    if spool_root is not None and out["stopped_because"] is None:
+        reason = hold()
+        if reason:
+            out["spool_release_stopped"] = f"held: {reason}"
+        elif max_seconds is not None and perf() - clock_start >= max_seconds:
+            out["spool_release_stopped"] = "step_time_spent"
+        else:
+            released = spool_release(workspace, preservation_root, spool_root=spool_root, now=now(), max_objects=2 * max_packs)
+            out["spool_released"], out["spool_release_stopped"] = released["released"], released["stopped"]
+            out["spool_kept_without_receipt"] = released["kept_without_receipt"]
     out["seconds"] = round(perf() - clock_start, 3)
     status["refused"] = refused
     status["last_step"] = out
-    status["history"] = (list(status.get("history") or []) + [{**{k: out[k] for k in ("at", "attempted", "stopped_because", "seconds")}, "receipted": len(out["receipted"])}])[-HISTORY:]
+    status["history"] = (list(status.get("history") or []) + [{**{k: out[k] for k in ("at", "attempted", "stopped_because", "seconds")}, "receipted": len(out["receipted"]),
+                                                               "spool_released": out["spool_released"]}])[-HISTORY:]
     _write_status(workspace, status)
     return out
 
@@ -505,7 +589,7 @@ def run_loop(workspace: core_pipeline.Workspace, preservation_root: Callable[[],
             result = _run_step(workspace, preservation_root, now=now, sleep=sleep, perf=perf, max_seconds=step_max_seconds, **step)
             steps += 1
             receipted += len(result["receipted"])
-            if result["queue_before"] == 0:
+            if result["queue_before"] == 0 and not result.get("spool_released"):       # releasing spool copies is work too
                 idle_since = perf() if idle_since is None else idle_since
                 if idle_exit_seconds is not None and perf() - idle_since >= idle_exit_seconds:
                     ended = "idle"
@@ -607,4 +691,4 @@ def apply_receipts(workspace: core_pipeline.Workspace, *, now: datetime, root: P
 
 __all__ = ["RECEIPT_SCHEMA", "HANDOVER_SCHEMA", "WORKER_VERSION", "HandoverConflict", "WorkspaceBusy", "worker_directory", "receipt_path", "inbox_path",
            "worker_alive", "stop_requested", "read_status", "summary", "handover", "seal_for_worker", "reconcile", "queue", "preserve_to_receipt",
-           "warm_cache", "spool_held", "run_step", "run_loop", "apply_receipts"]
+           "warm_cache", "spool_held", "spool_release", "run_step", "run_loop", "apply_receipts"]

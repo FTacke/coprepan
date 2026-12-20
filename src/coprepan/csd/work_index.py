@@ -217,10 +217,15 @@ class WorkIndex:
         self.put("cursor", dict(cursor))
 
     # --- ledger rows ------------------------------------------------------------------------------------------------------------
-    def run_rows(self, ledger: Path, run_id: str) -> list[tuple[int, dict[str, Any]]]:
+    def run_rows(self, ledger: Path, run_id: str, skip_lines: Any = ()) -> list[tuple[int, dict[str, Any]]]:
+        """The ledger rows of a run, by line. ``skip_lines``: lines the dataset does not take yet (CPD-0068: processed from a local
+        unit, the raw data not preserved)."""
         out = []
+        skip = frozenset(skip_lines)
         with open(ledger, "rb") as h:
             for line, offset, length in self.db.execute("SELECT line, offset, length FROM lrows WHERE run_id=? ORDER BY line", (run_id,)):
+                if line in skip:
+                    continue
                 h.seek(offset)
                 out.append((line, json.loads(h.read(length))))
         return out

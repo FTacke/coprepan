@@ -28,14 +28,15 @@ import json
 import os
 import time
 from collections import Counter
-from dataclasses import dataclass
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
-               http_acquisition, incremental_check, naming, outage_spool, pack, policy as policy_module, preservation,
+               http_acquisition, incremental_check, local_first, naming, outage_spool, pack, policy as policy_module, preservation,
                preservation_worker, quarter, quarter_intake, recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
@@ -353,18 +354,32 @@ def authorization_block(record: Mapping[str, Any], record_path: str, record_byte
             "issued_by": record["issued_by"], "issued_to": record["issued_to"], "intake_id": record["intake"]["intake_id"]}
 
 
-def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[str, Any], registry_: Any, preservation_root: Path,
-               acquisition_policy: Mapping[str, Any], repository: Path = canary_driver.CHECKOUT) -> dict[str, Any]:
+IDENTITY_CACHED = "CACHED_LAST_VERIFIED"
+
+
+def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[str, Any], registry_: Any, preservation_root: Path | None,
+               acquisition_policy: Mapping[str, Any], repository: Path = canary_driver.CHECKOUT, *,
+               cached_identity: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The ``canary`` block of the baseline of an intake: the controller, the plan by digest, the budgets, the outlets as
     registered, and — as for every canary — the research-TDM layer, the classifiers, the public crawler page and the identity
     of the preservation target. No location of any disk enters it.
+
+    ``cached_identity`` (CPD-0068, a start while the share is away, ``DEFERRED_LOCAL``): the target is **not contacted**; what the
+    baseline pins is the identity the share last had when it was verified here (``preservation_target.read_identity_cache``), and
+    it says so (``identity_source: CACHED_LAST_VERIFIED`` with the instant of that verification). Never a guessed identity: without
+    a cache the start does not happen. A start with the share reachable pins the marker it reads, exactly as before (no new key).
     """
     from . import freeze, preservation_target, storage_contract
     from .canonical import canonical_json
 
-    marker = preservation_target.read_target(preservation_root)
-    if marker is None:
-        raise IntakeStopped("the preservation target has no identity")
+    if cached_identity is not None:
+        storage_target = {"target_id": cached_identity["target_id"], "marker_sha256": cached_identity["marker_sha256"],
+                          "identity_source": IDENTITY_CACHED, "verified_at": cached_identity["verified_at"]}
+    else:
+        marker = preservation_target.read_target(preservation_root)
+        if marker is None:
+            raise IntakeStopped("the preservation target has no identity")
+        storage_target = {"target_id": marker["target_id"], "marker_sha256": sha256_bytes(canonical_json(marker))}
     return {
         "authorization": dict(authorization),
         "intake": {"controller": plan["controller"], "intake_id": plan["intake_id"], "plan": plan_path, "plan_sha256": sha256_bytes(record_json(dict(plan))),
@@ -398,7 +413,7 @@ def intake_pin(plan: Mapping[str, Any], plan_path: str, authorization: Mapping[s
         "crawler_page": canary_driver.crawler_page_pin(repository),
         "outlets": {outlet["outlet_id"]: {"record_sha256": sha256_bytes(canonical_json(registry_.resolve(outlet["outlet_id"])))} for outlet in plan["outlets"]},
         "storage_contract_sha256": storage_contract.read_pin()["bundle_sha256"],
-        "storage_target": {"target_id": marker["target_id"], "marker_sha256": sha256_bytes(canonical_json(marker))},
+        "storage_target": storage_target,
         "schemas": freeze.schema_ids(),
     }
 
@@ -728,6 +743,63 @@ class Environment:
     # worker's own lock probe.
     read_root: Callable[[], Path] | None = None
     worker_alive: Callable[[], bool] | None = None
+    # CPD-0068: the packs found dual-copy by the last classification, with the instant of the check. A classification reads a seal record
+    # and two spool records per pack, and the controller asks it after every outlet: a dual-copy pack is remembered for
+    # ``DUAL_RECHECK_SECONDS`` (a spool copy does not vanish between two outlets), a single-copy one is looked at every time.
+    dual_seen: dict[str, datetime] = field(default_factory=dict)
+
+
+DUAL_RECHECK_SECONDS = 300.0
+
+
+def _spool_of(env: "Environment") -> Path | None:
+    """The spool root as the environment resolves it, or ``None`` when it has none or cannot be resolved now (every pack is then single-copy:
+    a spool that cannot be found is no second copy)."""
+    if env.spool_root is None:
+        return None
+    try:
+        return Path(env.spool_root())
+    except (StorageRefusal, OSError):
+        return None
+
+
+def classify_pending(env: "Environment", waiting: Sequence[str], now: datetime) -> tuple[list[str], list[str], Path | None]:
+    """``(dual, single, spool)`` of the pending packs (CPD-0068): ``local_first.split`` against the spool this environment resolves, with the
+    dual-copy answers kept for ``DUAL_RECHECK_SECONDS``. Without a ``local_first`` policy every pack is single-copy and nothing is read."""
+    policy = env.resource_policy
+    if policy is None or getattr(policy, "local_first", None) is None:
+        return [], list(waiting), None
+    spool = _spool_of(env)
+    wanted = set(waiting)
+    keep = {i: at for i, at in env.dual_seen.items() if i in wanted and 0 <= (now - at).total_seconds() < DUAL_RECHECK_SECONDS}
+    unknown = [i for i in waiting if i not in keep]
+    fresh_dual, single = local_first.split(env.workspace, spool, unknown)
+    for identifier in fresh_dual:
+        keep[identifier] = now
+    env.dual_seen.clear()
+    env.dual_seen.update(keep)
+    return [i for i in waiting if i in keep], single, spool
+
+
+def _bounds_refusal(env: "Environment", packs: Sequence[str], now: datetime, *, max_packs: int, max_bytes: int, max_age_hours: int, kind: str,
+                    bound: str) -> str | None:
+    """The count, byte and age bounds of one group of pending packs; ``kind`` and ``bound`` only word the refusal."""
+    if len(packs) > max_packs:
+        return f"{len(packs)} {kind}packs pending, more than the {bound}'s {max_packs}"
+    size, oldest = 0, None
+    for identifier in packs:
+        try:
+            stat = (env.workspace.packs / f"{identifier}.warc.gz").stat()
+        except OSError:
+            return f"{identifier}: pending, and its sealed pack cannot be read in the workspace"
+        size += stat.st_size
+        sealed = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
+        oldest = sealed if oldest is None or sealed < oldest else oldest
+    if size > max_bytes:
+        return f"{size} bytes {kind}pending, more than the {bound}'s {max_bytes}"
+    if oldest is not None and now - oldest > timedelta(hours=max_age_hours):
+        return f"the oldest {kind}pending pack was sealed {oldest.isoformat(timespec='seconds')}, more than {max_age_hours} h ago"
+    return None
 
 
 def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -> str | None:
@@ -737,30 +809,82 @@ def pending_refusal(env: "Environment", waiting: Sequence[str], now: datetime) -
     an honest ``PENDING`` (contract P4/P5). They are safe only within what the local disk guarantees, so the intake goes
     on asking only while the pending packs are within the policy's bounds of count, bytes and age and the RUNTIME volume
     is above its floor. Without a resource policy every pending pack stops the requests, as before.
+
+    With a ``local_first`` policy (CPD-0068) the pending packs are two groups. A **single-copy** pack (the workspace copy only) is bounded
+    exactly as before (``pending``: 5,000 packs, 5 GiB, 72 h). A **dual-copy** pack (a verified second copy in the spool, on another
+    volume) is bounded by ``local_first.dual_copy`` (count, bytes, age), and while there is one the SPOOL volume must be above its floor.
+    The age below ``dual_max_age_hours`` is a risk signal (:func:`pending_risk`), never a stop.
     """
     if not waiting:
         return None
     policy = env.resource_policy
     if policy is None:
         return f"{len(waiting)} packs pending and no resource policy: nothing is asked until they are preserved"
-    if len(waiting) > policy.pending_max_packs:
-        return f"{len(waiting)} packs pending, more than the policy's {policy.pending_max_packs}"
-    size, oldest = 0, None
-    for identifier in waiting:
-        try:
-            stat = (env.workspace.packs / f"{identifier}.warc.gz").stat()
-        except OSError:
-            return f"{identifier}: pending, and its sealed pack cannot be read in the workspace"
-        size += stat.st_size
-        sealed = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
-        oldest = sealed if oldest is None or sealed < oldest else oldest
-    if size > policy.pending_max_bytes:
-        return f"{size} bytes pending, more than the policy's {policy.pending_max_bytes}"
-    if oldest is not None and now - oldest > timedelta(hours=policy.pending_max_age_hours):
-        return f"the oldest pending pack was sealed {oldest.isoformat(timespec='seconds')}, more than {policy.pending_max_age_hours} h ago"
     from . import resource_policy as R
 
-    return R.free_space_refusal("RUNTIME", env.workspace.root, policy)
+    local = getattr(policy, "local_first", None)
+    dual, single, spool = classify_pending(env, waiting, now) if local is not None else ([], list(waiting), None)
+    refusal = _bounds_refusal(env, single, now, max_packs=policy.pending_max_packs, max_bytes=policy.pending_max_bytes,
+                              max_age_hours=policy.pending_max_age_hours, kind="", bound="policy")
+    if refusal is None and dual:
+        refusal = (_bounds_refusal(env, dual, now, max_packs=local.dual_max_packs, max_bytes=local.dual_max_bytes,
+                                   max_age_hours=local.dual_max_age_hours, kind="dual-copy ", bound="local-first policy")
+                   or R.free_space_refusal("SPOOL", spool, policy))
+    return refusal or R.free_space_refusal("RUNTIME", env.workspace.root, policy)
+
+
+def pending_risk(env: "Environment", waiting: Sequence[str], now: datetime) -> str | None:
+    """CPD-0068: a **risk signal**, never a stop -- dual-copy packs that have waited for the share longer than ``dual_warn_age_hours``.
+    ``None`` without a ``local_first`` policy or without such a pack."""
+    policy = env.resource_policy
+    local = getattr(policy, "local_first", None)
+    if local is None or not waiting:
+        return None
+    dual, _, _ = classify_pending(env, waiting, now)
+    old = []
+    for identifier in dual:
+        try:
+            sealed = datetime.fromtimestamp((env.workspace.packs / f"{identifier}.warc.gz").stat().st_mtime, timezone.utc)
+        except OSError:
+            continue
+        if now - sealed > timedelta(hours=local.dual_warn_age_hours):
+            old.append(sealed)
+    if not old:
+        return None
+    return (f"{len(old)} dual-copy packs have waited for the share longer than {local.dual_warn_age_hours} h (the oldest since "
+            f"{min(old).isoformat(timespec='seconds')}); new requests stop at {local.dual_max_age_hours} h")
+
+
+def _note_local_copies(env: "Environment", state: dict[str, Any], waiting: Sequence[str], now: datetime) -> None:
+    """Under ``local_first``: what the state says about the pending packs' local copies (``local_copies``: counts, the instant) and the risk
+    signal (``preservation_risk``, ``None`` when there is none). Reads nothing the bound check has not just read (the dual-copy answers are kept)."""
+    local = getattr(env.resource_policy, "local_first", None)
+    if local is None:
+        return
+    dual, single, _ = classify_pending(env, waiting, now)
+    state["local_copies"] = {"at": format_instant(now), "dual_copy": len(dual), "single_copy": len(single)}
+    state["preservation_risk"] = pending_risk(env, waiting, now)
+
+
+class LedgerWriterBusy(WorkspaceBusy):
+    """Another intake's controller, drain or finalizer holds the one ledger-writer lock of this runtime workspace (CPD-0068)."""
+
+
+@contextmanager
+def ledger_writer(env: "Environment", purpose: str):
+    """The runtime workspace's **one ledger writer** at the level of the intakes (CPD-0068): an OS lock on ``<runtime>/intake`` (its
+    ``.writer.lock`` is a file, never a directory, so no glob of the intakes' state directories meets it). Until now only
+    ``other_intake_running`` (one unfinished intake at a time) guaranteed that a controller, a drain and a finalizer of two
+    intakes did not write the ledger together; with an earlier intake allowed to wait for its finalization while the next one runs,
+    the lock does. Taken after the intake's own state-directory lock, never waited for: the process that does not get it says so
+    (:class:`LedgerWriterBusy`) and tries again at its next tick."""
+    stack = ExitStack()
+    try:
+        stack.enter_context(exclusive(Path(env.workspace.root) / "intake", f"ledger writer: {purpose}"))
+    except WorkspaceBusy as busy:
+        raise LedgerWriterBusy(f"another intake holds the ledger writer of this workspace; refused: {purpose}") from busy
+    with stack:
+        yield
 
 
 def io_refusal(env: "Environment") -> str | None:
@@ -790,7 +914,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
     """
     state_dir = Path(state_dir)
     env = environment
-    with exclusive(state_dir, "intake controller"):
+    with exclusive(state_dir, "intake controller"), ledger_writer(env, "intake controller"):
         state = read_state(state_dir)
         if state["status"] != RUNNING:
             return state
@@ -855,6 +979,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
             else:
                 waiting = _catch_up(env, state, outlet_ids, cycle_started)
             state["preservation"] = _pending_text(waiting)
+            _note_local_copies(env, state, sorted(waiting), cycle_started)
             hold = pending_refusal(env, sorted(waiting), cycle_started) or io_refusal(env)
             if hold is not None:
                 if handing_over:
@@ -1684,7 +1809,7 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
     budget per hour and the same gate as in the controller, so the end of an intake after an outage is no burst either.
     Makes no request. Returns how many packs are still pending (0: the finalizer may run)."""
     state_dir, env = Path(state_dir), environment
-    with exclusive(state_dir, "intake drain"):
+    with exclusive(state_dir, "intake drain"), ledger_writer(env, "intake drain"):
         state = read_state(state_dir)
         outlet_ids = [o["outlet_id"] for o in plan["outlets"]]
         if plan["controller"] == CONTROLLER_6:
@@ -1692,10 +1817,12 @@ def drain(plan: Mapping[str, Any], state_dir: Path, environment: Environment) ->
             # A derivation that could not be done yet is as much to wait for as a pack.
             waiting = _worker_pass(env, state, outlet_ids, inline_if_dead=True)
             state["preservation"] = _pending_text(waiting)
+            _note_local_copies(env, state, sorted(waiting), env.clock())
             waiting = set(waiting) | set(state.get("derive_backlog") or [])
         else:
             waiting = _catch_up(env, state, outlet_ids, env.clock())
             state["preservation"] = _pending_text(waiting)
+            _note_local_copies(env, state, sorted(waiting), env.clock())
         if plan["controller"] in ADAPTIVE_CONTROLLERS and state.get("finalized") is None:
             from . import intake_adaptive
 
@@ -1713,7 +1840,7 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
     """
     state_dir, env = Path(state_dir), environment
     stages = _Stages(env.clock)
-    with exclusive(state_dir, "intake finalizer"):
+    with exclusive(state_dir, "intake finalizer"), ledger_writer(env, "intake finalizer"):
         state = read_state(state_dir)
         if state["status"] == RUNNING and env.clock() < datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00")):
             raise IntakeStopped("the intake is running and its deadline has not come")
@@ -1737,7 +1864,11 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             ledger = env.workspace.ledger()                       # one replay of the chain for the whole finalization
             states = ledger.states()
             records, scope = _intake_records(env, plan, state, runs, ledger)
-        open_left = [p.name for p in env.workspace.packs.glob("*.warc.gz.open") if p.stat().st_size]
+        # This intake's own outlets (CPD-0068): with an earlier intake allowed to wait for its finalization while the next one runs, an open pack
+        # of an outlet this plan does not have is the other intake's, sealed by its own controller or finalizer -- not a fault of this one.
+        own_outlets = {o["outlet_id"] for o in plan["outlets"]}
+        open_left = [p.name for p in env.workspace.packs.glob("*.warc.gz.open")
+                     if p.stat().st_size and pack.pack_outlet(p.name[: -len(".warc.gz.open")]) in own_outlets]
         check("nothing_left_open", not open_left, f"{len(open_left)} open packs with content")
         expected = {r["fetch_id"] for r in records if states.get(r["fetch_id"]) != "FETCH_FAILED"}
         claimed = {f for f in expected if states.get(f) == "RAW_PRESERVED"}
@@ -1935,10 +2066,47 @@ def _packs_of(workspace: core_pipeline.Workspace, records: Sequence[Mapping[str,
     return found
 
 
+ACQUISITION_OPEN, ACQUISITION_CLOSED = "ACQUISITION_OPEN", "ACQUISITION_CLOSED"
+PRESERVATION_COMPLETE, PRESERVATION_PENDING_LOCAL = "PRESERVATION_COMPLETE", "PRESERVATION_PENDING_LOCAL"
+FINALIZATION_WAITING, FINALIZED = "FINALIZATION_WAITING", "FINALIZED"
+
+
+def lifecycle(state: Mapping[str, Any]) -> dict[str, Any]:
+    """CPD-0068: the four things an intake's end used to be one word for, told apart -- from the state file alone, no I/O.
+
+    ``acquisition``    ``ACQUISITION_OPEN`` while the controller may ask; ``ACQUISITION_CLOSED`` (with the instant the operator tool recorded it)
+                       once the state is anything but ``RUNNING``. The switch is off from then on, whatever the share does.
+    ``preservation``   ``PRESERVATION_COMPLETE`` when the controller's last pass left nothing pending (or the finalization verified every
+                       answer ``RAW_PRESERVED``); otherwise ``PRESERVATION_PENDING_LOCAL`` with the packs of the last pass that have a second local
+                       copy (``dual_copy``) and those that have not (``single_copy``). A pending pack is acquired, never preserved.
+    ``finalization``   ``FINALIZED`` (outcome, verification) or ``FINALIZATION_WAITING`` with the reason it waits.
+    ``release_eligible`` true only for a finalized intake whose verification is ``PASS``: nothing else is a basis of a release."""
+    finalized = state.get("finalized")
+    closed = state.get("acquisition_closed")
+    running = state.get("status") == RUNNING
+    acquisition: dict[str, Any] = {"state": ACQUISITION_OPEN if running else ACQUISITION_CLOSED}
+    if not running:
+        acquisition["at"] = (closed or {}).get("at")
+    verified = bool(finalized) and finalized.get("verification") == "PASS"
+    pending = state.get("preservation", "nothing pending") != "nothing pending" or bool(state.get("derive_backlog"))
+    preservation: dict[str, Any] = {"state": PRESERVATION_PENDING_LOCAL if pending and not verified else PRESERVATION_COMPLETE}
+    if preservation["state"] == PRESERVATION_PENDING_LOCAL:
+        copies = state.get("local_copies") or {}
+        preservation.update({"dual_copy": copies.get("dual_copy"), "single_copy": copies.get("single_copy"), "counted_at": copies.get("at"),
+                             "risk": state.get("preservation_risk")})
+    if finalized:
+        finalization: dict[str, Any] = {"state": FINALIZED, "outcome": finalized.get("outcome"), "verification": finalized.get("verification")}
+    else:
+        finalization = {"state": FINALIZATION_WAITING,
+                        "reason": state.get("finalization_waits") or ("the acquisition is still open" if running else "not finalized yet")}
+    return {"acquisition": acquisition, "preservation": preservation, "finalization": finalization, "release_eligible": verified,
+            "preservation_mode": state.get("preservation_mode")}
+
+
 def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
     """What an operator reads off the state file at any time."""
     deadline = datetime.fromisoformat(state["deadline_at_utc"].replace("Z", "+00:00"))
-    return {"intake_id": state["intake_id"], "status": state["status"], "started_at_local": state["started_at_local"], "deadline_at_local": state["deadline_at_local"],
+    return {"intake_id": state["intake_id"], "lifecycle": lifecycle(state), "status": state["status"], "started_at_local": state["started_at_local"], "deadline_at_local": state["deadline_at_local"],
             "remaining_seconds": max(0, int((deadline - now).total_seconds())), "cycle": state["cycle"], "outlets_done_in_cycle": len(state["outlets_done_in_cycle"]),
             "requests_total": state["requests_total"], "item_requests": sum(state["items_by_outlet"].values()), "outlets_with_item_requests": len(state["items_by_outlet"]),
             "preservation": state["preservation"], "held_because": state.get("held_because"), "holds": state["holds"], "errors": len(state["errors"]), "restarts": state["restarts"],
@@ -1952,4 +2120,5 @@ def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
 
 
 __all__ = ["IntakeBudget", "IntakeFetcher", "IntakeStopped", "Environment", "build_plan", "validate_plan", "run", "finalize", "initial_state", "read_state",
-           "write_state", "status_line", "selector", "novelty", "used_from_evidence", "WorkspaceBusy"]
+           "write_state", "status_line", "lifecycle", "pending_refusal", "pending_risk", "classify_pending", "ledger_writer", "LedgerWriterBusy",
+           "selector", "novelty", "used_from_evidence", "WorkspaceBusy"]

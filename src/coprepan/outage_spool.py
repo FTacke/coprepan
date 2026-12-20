@@ -249,19 +249,31 @@ def drain(
     now: datetime | None = None,
     limit: int | None = None,
     content_index: Any = None,
+    select: Callable[[Mapping[str, Any]], bool] | None = None,
 ) -> list[DrainResult]:
     """Promote pending objects, oldest first. Stops at the first sign that the target is still
     unavailable. A content refusal is reported and the object stays in the spool for the operator.
     ``limit`` (CPD-0051): at most that many objects in this call -- a throttled step; the rest waits.
+    ``select`` (CPD-0068): only the records it accepts are taken (applied before ``limit``); every other record stays untouched. The
+    preservation worker uses it to release the copies of packs whose receipt stands, and of no other pack.
+    A record whose spool copy is already gone (a release that broke off between its two deletions) is closed when the master on the
+    target verifies and names the recorded digest; otherwise it is reported as refused and kept.
     ``content_index`` (CPD-0051, found 2026-12-04): the workspace's manifest cache of the target. Without it every promotion
     looks for a duplicate by reading every manifest of the area on the share (a full inventory per object); with it a
     promotion reads a listing and the few new manifests, and a cold cache refuses (``CacheIncomplete``: the object waits).
     """
     results = []
     records = pending_records(spool_root)
+    if select is not None:
+        records = [record for record in records if select(record)]
     for record in records if limit is None else records[:limit]:
         object_id = record["object_id"]
         spooled = spool_root / record["spool_relative_path"]
+        if not spooled.exists():
+            results.append(_close_without_copy(spool_root, record, preservation_root))
+            if results[-1].action == DRAIN_TARGET_UNAVAILABLE:
+                break
+            continue
         try:
             root = preservation_root()
             preservation.promote(
@@ -284,7 +296,23 @@ def drain(
     return results
 
 
+def _close_without_copy(spool_root: Path, record: Mapping[str, Any], preservation_root: Callable[[], Path]) -> DrainResult:
+    """A pending record whose spool copy is already gone (a release broke off between its two deletions): the record is closed only
+    when the master on the target verifies and names the recorded digest -- the same condition as a release after a promotion."""
+    object_id = record["object_id"]
+    try:
+        root = preservation_root()
+        held = preservation.read_manifest(root, record["area"], object_id)
+        closed = held is not None and held["sha256"] == record["sha256"] and preservation.verify_master(root, record["area"], object_id)
+    except (StorageRefusal, preservation.PreservationError, OSError) as error:
+        return DrainResult(object_id, DRAIN_TARGET_UNAVAILABLE, type(error).__name__)
+    if not closed:
+        return DrainResult(object_id, DRAIN_REFUSED, "the spool copy is missing and no verified master names its digest")
+    _release(spool_root, record)
+    return DrainResult(object_id, DRAIN_PRESERVED, "the spool copy was already released")
+
+
 def _release(spool_root: Path, record: Mapping[str, Any]) -> None:
     """Free the spool copy of an object whose master has just been verified on the target."""
-    (spool_root / record["spool_relative_path"]).unlink()
-    _record_path(spool_root, record["area"], record["object_id"]).unlink()
+    (spool_root / record["spool_relative_path"]).unlink(missing_ok=True)
+    _record_path(spool_root, record["area"], record["object_id"]).unlink(missing_ok=True)
