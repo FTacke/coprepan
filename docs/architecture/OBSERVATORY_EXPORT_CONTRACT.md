@@ -18,8 +18,9 @@ Directory `<RUNTIME>/observatory/`, every file written atomically (temporary fil
 
 `perspective_key` is the release id for a release, and `ws-<first 16 hex of membership_sha256>` for the working state. The
 key of a working state therefore does not change when a cycle writes a new state with the same members. A composition file also
-records `layers_key` (sha256 over the sorted `table, layer, segment, layer_version` of `SEGMENTS.parquet`); the file is reused
-only when `membership_sha256` and `layers_key` are both equal. Files of working states that are no longer referenced are removed;
+records `layers_key` (sha256 over the sorted `table, layer, segment, layer_version` of `SEGMENTS.parquet`) and `composer` (the version
+of the way of counting); the file is reused only when `membership_sha256`, `layers_key` and `composer` are equal and all its checks
+passed. Files of working states that are no longer referenced are removed;
 files of releases stay.
 
 ## 2. Rules
@@ -31,7 +32,13 @@ files of releases stay.
   reason next to it, never `0`. One failed block never prevents the others.
 - Every block has `available`, `source` (path relative to its root) and `as_of` (the time of the data, UTC, not of the export).
 - Stock, CSD working state and release are separate populations and are never added or mixed.
-- No article text, title or URL.
+- No article text, title or URL. A hold is `{kind: "outlet"|"origin"|"address", subject, reason}`; `subject` is an outlet id or a host.
+- `<field>_reason` (or `reason`) stands beside a missing value; `source_root` names the root `source` is relative to (`RUNTIME`,
+  `REPOSITORY`). Further fields may be added; a consumer ignores what it does not know.
+- The configuration (registry, plans, policies, holds, pins) is that of the checkout the export runs from, or of `--checkout`.
+- The dated CSD copies are read from `csd_backup` beside the BACKUP root, or from `--csd-backup-root`; no configuration names them.
+- A composition is read only from a state with a passing verification seal that still matches every object's size and time. For a
+  release the seal's age is no limit (the release is frozen); it is shown in `verified.at`.
 
 ## 3. `coprepan_observatory_status.json`
 
@@ -60,7 +67,13 @@ intakes           {available, source, current: {...} | null,
                               requests, request_budget, item_requests, item_pages_2xx, runs, outlets, holds_that_arose,
                               verification, units, raw_preserved}]}
                   an unfinished intake is `current`, with status, cycle, deadline_at, requests, request_budget, errors, holds,
-                  units_published, units_waiting, finalization_waits
+                  units_published, units_waiting, finalization_waits. Several intakes can be unfinished (CPD-0068): `current` is
+                  the running one, else the one started last; the rest are in `other_unfinished`. `unreadable` lists states that
+                  cannot be read; whether an intake is open is then unknown.
+                  No producer records when an intake stopped asking: `ended_at` is the deadline, or an earlier finalization, or for
+                  a stopped intake its last checkpoint (a lower bound); `ended_at_basis` says which.
+                  Unit files are write-once: an intake's sums are taken from the previous status file while `units_digest` (the
+                  names of its unit files) is unchanged. Without unit files `raw_preserved` is null.
 acquisition       {available, external_acquisition: "enabled"|"disabled", state: "INTAKE_RUNNING"|"FINALIZING"|"IDLE"}
                   IDLE with acquisition disabled is the normal state between two intakes, not a fault
 processing        {available, as_of, states, core_decisions, backlog, units_admitted, units_refused, escalated, needs_a_person,
@@ -70,6 +83,8 @@ worker            {available, as_of, alive, supervisor_alive, expected, inbox, r
 raw_copies        {available, raw_preserved_items, local_verified_items, source}   from the unit files; null where not derivable
 csd               {available, as_of, cycle: {at, outcome, consecutive_failures, blocker, attention, refused, seconds, verify},
                    working_state: {state_id, key, membership_sha256, manifest_sha256, documents, composition_file},
+                                  `composition_file` is null with `composition_reason` when the composition cannot be computed;
+                                  `composition_reused` says whether an earlier file stood (also for a release)
                    releases: [{release_id, frozen_at, manifest_sha256, membership_sha256, documents, parts, rows, predecessor,
                                decision, contract, composition_file, verified: {outcome, at, scope} | null,
                                layers: [{layer, table, version, admission_status}],
@@ -84,6 +99,7 @@ qualification     {available, components: [{component, instrument, status, evide
                   evidence_kind is one of HUMAN_VALIDATION, AGENT_REFERENCE, TECHNICAL_CHECK, OPERATOR_DECISION
 storage           {available, volumes: [{role, path_label, free_bytes, total_bytes, floor_bytes}], policy_version, limits,
                    spool: {pending, ...}, raw_backup: {ok, at, objects, bytes, oldest_verification_age_days, restore_test},
+                   `spool.pending` counts records not yet released, also of packs already preserved: no alarm by itself
                    measured: [{class, bytes, at, source}]}     only sizes some producer already recorded
 ```
 
@@ -91,6 +107,7 @@ storage           {available, volumes: [{role, path_label, free_bytes, total_byt
 
 ```
 schema            "coprepan-observatory-composition/v1"
+composer          version of the way of counting
 perspective       {key, kind: "release"|"working_state", state_id, manifest_sha256, membership_sha256, layers_key, frozen_at|at}
 population        "CORE/BODY: documents with an accepted CORE decision, words of the text type body (parser words)"
 documents, body_words
@@ -101,8 +118,14 @@ acquired          [{month_published, month_fetched, documents, body_words}]
 core              [{decision, ruleset, documents}]                a decision other than ACCEPT is shown, never counted
 reuse             {available, instrument, admission_status, limitation,
                    by_class: [{relation, text_match, relations, documents, body_words}],
-                   by_country: [{country_id, technical_duplicates, syndicated_documents, syndicated_body_words}]}
-                  `duplicate_of` is a technical duplicate, `syndicated_copy_of` is textual reuse; they are never summed
+                   by_country: [{country_id, same_outlet_documents, same_outlet_body_words, syndicated_documents,
+                                 syndicated_body_words}],
+                   totals: {same_outlet_documents, same_outlet_body_words, syndicated_documents, syndicated_body_words,
+                            any_reuse_documents, any_reuse_body_words}}
+                  textual reuse: `duplicate_of` within one outlet, `syndicated_copy_of` between outlets. Neither is a technical
+                  duplicate; those are only in the stock's `beside_the_stock.technical_duplicates`. A document can stand in
+                  several classes: `by_class` is never summed. `totals` counts each document once per field, and once in
+                  `any_reuse_*` when it has both kinds
 unknown           {publication_month, outlet, body_words}          documents without a value, by field
 checks            [{name, ok, detail}]                             sums equal, documents equal the manifest
 seconds

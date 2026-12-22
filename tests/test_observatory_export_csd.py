@@ -114,7 +114,10 @@ def test_a_copy_with_several_relations_is_one_document(world, tmp_path):
         {"relation": "duplicate_of", "text_match": "exact", "relations": 1, "documents": 1, "body_words": 30},
         {"relation": "syndicated_copy_of", "text_match": "contained", "relations": 1, "documents": 1, "body_words": 30},
         {"relation": "syndicated_copy_of", "text_match": "near_identical", "relations": 2, "documents": 1, "body_words": 50}]
-    assert reuse["by_country"] == [{"country_id": "ar", "technical_duplicates": 1, "syndicated_documents": 2, "syndicated_body_words": 80}]
+    assert reuse["by_country"] == [{"country_id": "ar", "same_outlet_documents": 1, "same_outlet_body_words": 30, "syndicated_documents": 2,
+                                    "syndicated_body_words": 80}]
+    assert reuse["totals"] == {"same_outlet_documents": 1, "same_outlet_body_words": 30, "syndicated_documents": 2, "syndicated_body_words": 80,
+                               "any_reuse_documents": 2, "any_reuse_body_words": 80}            # document 3 has both kinds: once in any_reuse
 
 
 def test_release_is_its_own_population(world, tmp_path):

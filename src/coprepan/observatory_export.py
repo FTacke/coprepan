@@ -42,7 +42,7 @@ SERIES_FILE = "stock_series.json"
 COMPOSITION_DIRECTORY = "composition"
 QUALIFICATION_PATH = "config/observatory/qualification.json"
 EVIDENCE_KINDS = ("HUMAN_VALIDATION", "AGENT_REFERENCE", "TECHNICAL_CHECK", "OPERATOR_DECISION")
-COMPOSER = "observatory-composer/1"                # how a composition is counted; a file of another composer is computed again
+COMPOSER = "observatory-composer/2"                # how a composition is counted; a file of another composer is computed again
 CSD_BACKUP_DIRECTORY = "csd_backup"                # beside the BACKUP root, never inside it (scripts/install_csd_tasks.ps1, D7)
 RELEASE_SEAL_MAX_AGE_DAYS = 3650                   # a release is frozen: its seal still proves size and mtime of every object; its age is shown
 WORKING_STATE = re.compile(r"^w-\d{8}T\d{6}$")
@@ -59,7 +59,7 @@ DEFINITIONS = {
 }
 REUSE_LIMITATION = ("Precision only, on few pairs judged by agent references: exact 7 of 7, near_identical 10 of 10, contained 10 of 10 (CPD-0055, "
                     "CPD-0060). No recall is claimed; pairs below the threshold can be the same text. The direction is the order of appearance in "
-                    "this corpus, not a finding about origin. A document can stand in several classes: the classes are not to be added.")
+                    "this corpus, not a finding about origin. A document can stand in several classes: the classes are not to be added, the totals count each document once.")
 
 
 class ExportRefused(RuntimeError):
@@ -539,6 +539,11 @@ _OBS = """CREATE TEMP TABLE obs AS SELECT document_id, country_id, outlet_id, pu
 _ACCEPTED = "(SELECT * FROM obs WHERE decision = 'ACCEPT')"
 _COLS = ("country_id", "outlet_id", "quarter", "month", "documents", "body_words", "title_words", "subtitle_words", "subheading_words", "caption_words")
 
+# ``duplicate_of``: reuse within one outlet; ``syndicated_copy_of``: between outlets (text_reuse.py). Neither is a technical duplicate.
+_REUSE_FIELDS = ("same_outlet_documents", "same_outlet_body_words", "syndicated_documents", "syndicated_body_words")
+_REUSE_SUMS = ", ".join(f"count(*) FILTER (relation = '{r}'), coalesce(sum(o.body) FILTER (relation = '{r}'), 0)::BIGINT"
+                        for r in ("duplicate_of", "syndicated_copy_of"))
+
 
 def _quarter(month: str | None) -> str | None:
     return f"{month[:4]}-Q{(int(month[5:7]) + 2) // 3}" if month else None
@@ -553,13 +558,16 @@ def _reuse(con, manifest: Mapping[str, Any]) -> dict[str, Any]:
         SELECT r.relation, r.text_match, sum(r.n)::BIGINT, count(*), coalesce(sum(o.body), 0)::BIGINT
         FROM r JOIN {_ACCEPTED} o USING (document_id) GROUP BY ALL ORDER BY ALL""").fetchall()
     by_country = con.execute(f"""WITH r AS (SELECT DISTINCT relation, document_id FROM relations)
-        SELECT o.country_id, count(*) FILTER (relation = 'duplicate_of'), count(*) FILTER (relation = 'syndicated_copy_of'),
-               coalesce(sum(o.body) FILTER (relation = 'syndicated_copy_of'), 0)::BIGINT
-        FROM r JOIN {_ACCEPTED} o USING (document_id) GROUP BY ALL ORDER BY ALL""").fetchall()
+        SELECT o.country_id, {_REUSE_SUMS} FROM r JOIN {_ACCEPTED} o USING (document_id) GROUP BY ALL ORDER BY ALL""").fetchall()
+    totals = con.execute(f"""WITH r AS (SELECT DISTINCT relation, document_id FROM relations)
+        SELECT {_REUSE_SUMS}, (SELECT count(*) FROM {_ACCEPTED} WHERE document_id IN (SELECT document_id FROM r)),
+               (SELECT coalesce(sum(body), 0)::BIGINT FROM {_ACCEPTED} WHERE document_id IN (SELECT document_id FROM r))
+        FROM r JOIN {_ACCEPTED} o USING (document_id)""").fetchone()
     return {"available": True, "instrument": ", ".join(layer.get("versions") or []), "admission_status": layer.get("admission_status") or layer.get("status"),
             "limitation": REUSE_LIMITATION,
             "by_class": [dict(zip(("relation", "text_match", "relations", "documents", "body_words"), r)) for r in by_class],
-            "by_country": [dict(zip(("country_id", "technical_duplicates", "syndicated_documents", "syndicated_body_words"), r)) for r in by_country]}
+            "by_country": [dict(zip(("country_id", *_REUSE_FIELDS), r)) for r in by_country],
+            "totals": dict(zip((*_REUSE_FIELDS, "any_reuse_documents", "any_reuse_body_words"), totals))}
 
 
 def compose(store: Path, perspective: Mapping[str, Any], manifest: Mapping[str, Any]) -> dict[str, Any]:
