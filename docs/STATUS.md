@@ -183,7 +183,7 @@ bundle, deterministic, and 0 differences against CO.RA.PAN's own annotator on 35
 access repair) is a **candidate** with an interim rule (no positive CORE where free access is not evident) and a frozen
 requalification design on the protected reserve, which stays closed — CPD-0050. **Nothing is activated**: the stage states below are
 implementation states; regular automated processing, a release under the joint contract (not jointly adopted: CO.RA.PAN has not
-merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser) although
+merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser on 2026-12-04; since CPD-0057, 2026-12-07, `publication-date/1` in `src/coprepan/publication_date.py` is in force) although
 its BODY is adopted. Report: [`2026-12-04`](agent-runs/2026-12-04_coprepan-scientific-pipeline-nlp.md).
 **Since Session_E's second run of 2026-12-04 (CPD-0052, CPD-0053):** the reserve (154 documents) was opened on the operator's
 authorization after a pushed precision freeze, **only** for the CORE requalification: the CORE agent reference is built (yes 119, no

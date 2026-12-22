@@ -297,6 +297,12 @@ One cycle does the following:
 - reports on compaction due and the lifecycle;
 - a status file and a log line.
 
-A failed intake is retried by the next cycle from the same cursor. After 3 failures in a row the status is
-`BLOCKED_FAILURES` until a person resets it. A held lock whose owner is not provably gone gives `BLOCKED_LOCK`. Operator
+A failed intake is retried by the next cycle from the same cursor. Since 2026-12-22 (audit closure 9.B) the class of the failure
+decides: a REVERSIBLE one (lock, share or disk unreachable, memory, timeout, disk space) is retried on a back-off of 15 min doubling up
+to 4 h for as long as it lasts and ends with the first success; an UNKNOWN one is escalated at once and retried slowly (60 min up to
+6 h); only an INTEGRITY failure (ledger prefix changed, hash or digest mismatch, damaged catalogue or index, a refusal by the contract)
+counts, and after 3 in a row the status is `BLOCKED_FAILURES` (cause `INTEGRITY`, error named) until a person resets it. The status
+carries an `episode` (time of the first failure, age, count by class, first and last error, level `NOTICE` at 3 h, `WARNING` at 24 h,
+`CRITICAL` at 72 h; UNKNOWN is `WARNING` at once) and an `attention` line; the next success closes it (`last_episode`). A
+`BLOCKED_FAILURES` of the earlier 24-transient-failures rule dissolves by itself. A held lock whose owner is not provably gone gives `BLOCKED_LOCK`. Operator
 steps: `CSD_PRESS_ACTIVATION_GUIDE_2026-12-15.md`.

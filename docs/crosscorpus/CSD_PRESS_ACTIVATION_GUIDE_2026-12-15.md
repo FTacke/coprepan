@@ -52,7 +52,8 @@ per cycle. Exit codes: 0 `OK`, 1 `FAILED` or `VERIFY_FAILED`, 3 blocked.
 |---|---|---|
 | `OK` | state frozen (incremental freeze; the predecessor's validation carried where proven), verified on this copy, sealed; compaction-due and lifecycle reported | nobody |
 | `FAILED` | the intake raised; nothing was committed; the next cycle retries from the same cursor | nobody, unless it repeats |
-| `BLOCKED_FAILURES` | 3 failures in a row; the cycle stops trying | a person: fix the cause, then `cycle --reset "<reason>" --by "<name>"` |
+| `TRANSIENT_FAILED` / `UNKNOWN_FAILED` / `BACKOFF` | (2026-12-22) a reversible (resp. unknown) failure; nothing was committed; the next try waits for `retry_after` (4 h at most resp. 6 h); `episode` and `attention` in the status say how long and what | nobody (exit 3 resp. 1 while it lasts; `CRITICAL` after 72 h resp. 24 h is the cue to look) |
+| `BLOCKED_FAILURES` | 3 INTEGRITY failures in a row (cause `INTEGRITY`, error named); the cycle stops trying. Reversible and unknown errors never lead here | a person: fix the cause, then `cycle --reset "<reason>" --by "<name>"` |
 | `BLOCKED_LOCK` | the writer lock is held and its owner is not provably gone (a live writer, another host, an old-format lock, an unreadable journal) | a person, if it persists: the status names the blocker |
 | `VERIFY_FAILED` | the new state did not verify on this copy | a person: the seal is withdrawn and gated readers refuse the state |
 

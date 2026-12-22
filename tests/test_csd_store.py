@@ -1589,7 +1589,7 @@ def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):
 
     def increment(state_id):
         if calls["fail"]:
-            raise RuntimeError("injected intake failure")
+            raise RuntimeError("injected intake failure: the ledger prefix changed")      # an INTEGRITY failure (an unknown one is retried)
         s = Store(store.root)
         with s.writer(f"press increment {state_id}"):
             out = R.freeze(s, spec, state_id=state_id, kind="working_state", documents=documents, cluster_of=cluster_of,
@@ -1604,7 +1604,7 @@ def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):
     assert cycle.run_cycle(**kw, state_prefix="b")["outcome"] == "FAILED"
     assert cycle.run_cycle(**kw, state_prefix="c")["outcome"] == "FAILED"
     third = cycle.run_cycle(**kw, state_prefix="d")
-    assert third["outcome"] == "BLOCKED_FAILURES" and "3 intakes failed" in third["blocker"]
+    assert third["outcome"] == "BLOCKED_FAILURES" and "3 failures in a row" in third["blocker"] and third["blocked_cause"] == "INTEGRITY"
     calls["fail"] = False
     assert cycle.run_cycle(**kw, state_prefix="e")["outcome"] == "BLOCKED_FAILURES"        # stays blocked until a person resets
     cycle.reset(status_dir, by="test operator", reason="cause fixed")

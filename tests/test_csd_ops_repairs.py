@@ -446,24 +446,25 @@ def test_a_transient_failure_backs_off_and_resets_itself_an_integrity_failure_st
     assert cycle.run_cycle(**kw, clock=clock)["outcome"] == "FAILED"
     assert cycle.run_cycle(**kw, clock=clock)["outcome"] == "FAILED"
     third = cycle.run_cycle(**kw, clock=clock)
-    assert third["outcome"] == "BLOCKED_FAILURES" and "3 intakes failed" in third["blocker"]
+    assert third["outcome"] == "BLOCKED_FAILURES" and "3 failures in a row" in third["blocker"] and third["blocked_cause"] == "INTEGRITY"
     calls["raise"] = None
     assert cycle.run_cycle(**kw, clock=clock)["outcome"] == "BLOCKED_FAILURES"              # stays blocked until a person resets
 
 
-def test_a_transient_condition_that_does_not_pass_ends_in_a_sticky_stop(tmp_path, monkeypatch):
-    monkeypatch.setattr(cycle, "MAX_TRANSIENT_STREAK", 3)
+def test_a_transient_condition_that_does_not_pass_never_ends_in_a_lasting_stop(tmp_path):
+    """Since 2026-12-22 (audit closure 9.B) a reversible condition is retried on the capped back-off for as long as it lasts: the
+    earlier rule turned 24 of them in a row into a ``BLOCKED_FAILURES`` that only a person could lift. The fourteen-day runs are in
+    ``test_csd_cycle_escalation.py``."""
     store, kw, calls = _cycle_world(tmp_path)
     now = {"t": datetime(2026, 12, 22, 3, 0, tzinfo=timezone.utc)}
     calls["raise"] = sqlite3.OperationalError("database is locked")
     outcomes = []
-    for _ in range(3):
+    for _ in range(30):
         outcomes.append(cycle.run_cycle(**kw, clock=lambda: now["t"])["outcome"])
         now["t"] += timedelta(hours=5)
-    assert outcomes == ["TRANSIENT_FAILED", "TRANSIENT_FAILED", "BLOCKED_FAILURES"]
-    cycle.reset(kw["status_dir"], by="test operator", reason="cause fixed")
+    assert set(outcomes) == {"TRANSIENT_FAILED"}                                            # 30 in a row: still retrying, never blocked
     calls["raise"] = None
-    assert cycle.run_cycle(**kw, clock=lambda: now["t"])["outcome"] == "OK"
+    assert cycle.run_cycle(**kw, clock=lambda: now["t"])["outcome"] == "OK"                 # and the first success ends it, no reset
 
 
 def test_refused_documents_appear_in_the_cycle_status_with_their_reason(tmp_path):
