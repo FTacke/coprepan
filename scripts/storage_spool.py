@@ -28,7 +28,7 @@ from pathlib import Path
 REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
-from coprepan import canary_driver as D, core_pipeline, outage_spool, preservation, primary_backup  # noqa: E402
+from coprepan import canary_driver as D, core_pipeline, local_first, outage_spool, preservation, primary_backup  # noqa: E402
 from coprepan import resource_policy as R, storage_roots  # noqa: E402
 
 GIB = 1024 ** 3
@@ -50,6 +50,9 @@ def _context():
 
 
 def _spool_policy(policy: R.ResourcePolicy) -> outage_spool.SpoolPolicy:
+    unified = local_first.spool_policy(policy)                    # CPD-0068: with a local_first section the intake, the worker and this tool share one policy
+    if unified is not None:
+        return unified
     return outage_spool.SpoolPolicy(min_free_bytes=policy.free_space_floor_bytes["SPOOL"], max_spool_bytes=SPOOL_MAX_BYTES)
 
 

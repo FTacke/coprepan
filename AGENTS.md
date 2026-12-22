@@ -203,7 +203,10 @@ Name which one a run performs, and never let a `PASS` of one stand in for anothe
 
 - **Preservation-first.** The primary raw object is the fetch with its exact response bytes.
   Extraction, normalisation and NLP are derived layers. **No derived layer may be the only copy of
-  a source.** Extraction reads only objects that are `RAW_PRESERVED`.
+  a source.** Extraction reads only objects that are `RAW_PRESERVED` — with one labelled exception since 2026-12-20
+  ([CPD-0068](docs/decisions/CPD-0068_local-first-operation-against-share-outages.md) §3): scientific processing may read a
+  pending object held in two verified local copies on separate volumes (a *local unit*, basis `LOCAL_VERIFIED`); what it derives
+  carries that basis and is never exported, released or used for a deletion approval before the object is `RAW_PRESERVED`.
 - **Provenance is retained**: inputs by id and hash, component versions, parameters, timestamps
   with offset. For a released text the full chain must be answerable from stored records alone.
 - **A digest must cover what it claims to identify, and an index must be proven to fit the stream

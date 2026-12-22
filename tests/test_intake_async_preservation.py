@@ -209,7 +209,11 @@ def test_acquisition_goes_on_while_the_share_is_away_and_the_packs_wait_and_the_
     s.b.run()
     assert s.b.items()                                                # requests were made while the share was away
     assert s.pending() == []                                          # and the worker caught up once it was back
-    assert list(s.b.spool.glob("**/*.json"))                           # while it was away the packs were spooled, as the inline path did
+    # while it was away the packs were spooled, as the inline path did; since CPD-0068 the worker releases those spool copies once
+    # the share carries the receipted pack (before, they stayed in the spool after the catch-up and blocked the next start)
+    # (the spool's directories stay as the trace of the copies; the worker's step history keeps only its last steps)
+    assert [p for p in (s.b.spool / "preservation" / "pending").rglob("*") if p.is_dir()]
+    assert not list((s.b.spool / "state" / "pending").glob("*.json")) and not [p for p in s.b.spool.rglob("*") if p.is_file()]
     receipt = I.finalize(s.b.plan, s.b.state_dir, s.b.environment)
     assert receipt["verification"]["status"] == "PASS", receipt["verification"]["checks"]
 

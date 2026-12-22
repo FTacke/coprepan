@@ -55,6 +55,13 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **What does not exist:** no release exists, nothing runs in production, and no store exists in the workspace. No decision
   activates anything (CPD-0061 is a local take-over only). It is not on `main`.
 
+**Local-first operation against share outages, 2026-12-20 (CPD-0068; branch `ops/local-resilience-2026-12-20`).**
+- **Status:** `IMPLEMENTED` and qualified offline by tests; `NOT_VALIDATED` in a real outage; merge and activation conditionally
+  authorised after `in9b-20261220-48h` is finalized and disarmed. Until merged, production runs as described below for CPD-0065.
+- **What exists on the branch:** dual-copy bounds, a start without the share (`DEFERRED_LOCAL`), disarm at acquisition end, one
+  ledger-writer lock, the worker's spool release and `ensure`, local units (`LOCAL_VERIFIED`) and their processing with the basis
+  recorded and export excluded. Detail: [`docs/storage/INDEX.md`](storage/INDEX.md) §23.
+
 **Asynchronous preservation, 2026-12-19 (CPD-0065; offline work only).**
 - **Status:** `IMPLEMENTED` offline, qualified offline by tests and a calibrated model, `NOT_VALIDATED` on the real share, `INACTIVE`.
   **No request was made to any publisher; the PRESERVATION share was neither read nor written; no worker process was started on the workspace store and no scheduled task exists.**

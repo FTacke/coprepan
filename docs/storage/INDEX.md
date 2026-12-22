@@ -831,3 +831,21 @@ because CO.RA.PAN's advisory said `SHARE_SLOW` all along.
 |---|---|---|---|---|---|---|
 | PRODUCTION · `SPOOL` | `D:\projects\panhispanic_media_corpora\coprepan\spool` | PRESENT · AVAILABLE | SPOOL · NONE | the workspace's pending packs, verified | UNCHANGED | — |
 | PRODUCTION · former `SPOOL` | `C:\dev\panhispanic_media_corpora\coprepan_storage` | PRESENT, empty at the move (0 records) | NONE | — | — | retired by the move; nothing was in it |
+
+## 23. Local-first operation against share outages (CPD-0068, 2026-12-20)
+
+The share stays the only preservation target; what changes is what CO.PRE.PAN does while it is away. Decision, rules and limits:
+[CPD-0068](../decisions/CPD-0068_local-first-operation-against-share-outages.md); policy: `config/resource_policy.json` → `local_first`
+(`2026-12-20.1`); code: `src/coprepan/local_first.py` (copy states), `intake.pending_refusal`/`pending_risk`/`release_preserved_spool`,
+`preservation_worker.spool_held`/`spool_release`, `intake_adaptive.publish_local_units`, `scientific_processing.current_raw_basis`.
+
+- **Two local copies on two devices.** RUNTIME (`C:`, internal NVMe, disk 0) holds the sealed pack; SPOOL (`D:`, external USB SSD,
+  disk 1) holds the verified copy written while the share is held (measured 2026-12-20 with `Get-Disk`/`Get-PhysicalDisk`). The code
+  checks that the two roots are different volumes (fail-closed); it cannot see devices. BACKUP is on the spool's device.
+- **Bounds.** Single-copy pending packs: `pending` unchanged (5,000 / 5 GiB / 72 h). Dual-copy packs: 15,000 / 16 GiB / 336 h (a risk
+  signal from 72 h), the SPOOL floor of 60 GiB, spool ceiling 32 GiB for every writer. Sizing basis (measured 2026-12-20): largest
+  day 1,391 packs / 0.90 GB; in8 about 53 KB of packs per request; at 20,000 requests per 24 h about 1.1 GB a day (estimate).
+- **Catch-up.** The worker releases a spool copy only after its pack's receipt and a verified master on the share; the controller's
+  drain does the same for packs preserved without a receipt. Both run through `outage_spool.drain`, idempotent across crashes.
+- **What never moves without the share:** `RAW_PRESERVED`, regular units, the finalizer's verification, release, export, the
+  cross-corpus dataset, deletion approvals, the backup.

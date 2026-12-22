@@ -523,6 +523,13 @@ They refine "release" of §3.1; nothing of §5.4 changes.
 | backup states | `NOT_CONFIGURED`, `CONFIGURED_NO_COPY`, `COPY_UNVERIFIED`, `NOT_INDEPENDENT`, `INDEPENDENCE_UNKNOWN`, `BACKUP_VERIFIED` | contract §9 |
 | preservation routes | `direct`, `spooled`, `workspace` (`core_pipeline.PackPreservation.route`) | CPD-0015 §3 |
 | spool pending record | `state/pending/<area>--<object_id>.json` | CPD-0015 §4 |
+| local copy states (2026-12-20) | `DUAL` (a pending pack with a verified spool copy of pack and index on another volume than the runtime), `SINGLE` (anything less); never a preservation state | CPD-0068 §1 |
+| raw basis (2026-12-20) | `RAW_PRESERVED` (a verified master on the share), `LOCAL_VERIFIED` (two verified local copies, not preserved); unit field `raw_basis`, processing-ledger field `delivery.raw_basis` | CPD-0068 §3 |
+| **local unit** (term, 2026-12-20) | a closed run published for processing before preservation: `coprepan-exchange-local-unit/v1` in `intake/<intake_id>/units_local/<run_id>.json`, write-once, superseded (never rewritten) by the regular unit | CPD-0068 §3 |
+| export exclusion (2026-12-20) | `PRESERVATION_PENDING_LOCAL`: a processed document whose current raw basis is `LOCAL_VERIFIED`; stock field `local_basis`, index meta `deferred_local` | CPD-0068 §3 |
+| preservation modes of a start (2026-12-20) | `DIRECT`, `DEFERRED_LOCAL` (the share unavailable; the target identity pinned from the cache, `identity_source: CACHED_LAST_VERIFIED`) | CPD-0068 §2 |
+| intake lifecycle (2026-12-20) | `ACQUISITION_OPEN`, `ACQUISITION_CLOSED`, `PRESERVATION_PENDING_LOCAL`, `PRESERVATION_COMPLETE`, `FINALIZATION_WAITING`, `FINALIZED`; `release_eligible` | CPD-0068 §5 |
+| worker ensure answers (2026-12-20) | `started`, `alive`, `stopped_by_operator`, `refused` (`preservation_worker_supervisor.py ensure`) | CPD-0068 §6 |
 | **sister** (term) | the other corpus's checkout, `corapan`, beside this one; read by the joint-check command only, never by a test | CPD-0015 §5 |
 
 ## 19. Additions of 2026-10-08 (CPD-0018)

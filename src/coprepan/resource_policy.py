@@ -184,6 +184,9 @@ class ResourcePolicy:
     # CPD-0051: how a SHARE_SLOW observation is read. None (no ``slow_share`` section): every SHARE_SLOW holds maintenance,
     # as before. Otherwise a slow-but-usable share (see :func:`slow_share_usable`) permits throttled maintenance only.
     slow_share: Mapping[str, Any] | None = None
+    # CPD-0068: local-first operation against a temporary outage of the share. None (no ``local_first`` section): the behaviour
+    # before it -- a start needs the share, every pending pack is bounded by ``pending``, nothing is processed before RAW_PRESERVED.
+    local_first: "LocalFirstPolicy | None" = None
 
     def quiet_window(self, now: datetime) -> str | None:
         """Why no maintenance may run now (the first covering window), or ``None``. Windows are on the wall clock of the
@@ -204,7 +207,8 @@ class ResourcePolicy:
                 "calendar": {"timezone": TIMEZONE, "days": list(self.calendar.days), "scheduled_start": f"{self.calendar.start:%H:%M}",
                              "missed_slot_grace_minutes": self.calendar.grace_minutes, "warning_missed_slots": self.calendar.warning_missed_slots,
                              "failure_missed_slots": self.calendar.failure_missed_slots},
-                "windows": [{"days": list(w.days), "from": f"{w.start:%H:%M}", "to": f"{w.end:%H:%M}", "why": w.why} for w in self.windows]}
+                "windows": [{"days": list(w.days), "from": f"{w.start:%H:%M}", "to": f"{w.end:%H:%M}", "why": w.why} for w in self.windows],
+                **({"local_first": self.local_first.as_record()} if self.local_first is not None else {})}
 
 
 _BACKUP_KEYS = ("workers", "max_bytes_per_second", "max_minutes", "fixity_objects_per_run", "fixity_bytes_per_run", "fixity_cycle_max_days",
@@ -270,6 +274,62 @@ def _slow_share(section: Any) -> dict[str, Any] | None:
             "why": str(section["why"])}
 
 
+@dataclass(frozen=True)
+class LocalFirstPolicy:
+    """CPD-0068: how far CO.PRE.PAN works on local data while the share is away.
+
+    A pending pack with a verified second copy in the spool, on a volume other than the runtime's, is a **dual-copy** pack
+    (``local_first.DUAL``); it is bounded here by capacity (``dual_max_packs``, ``dual_max_bytes``) and by an age that stops new
+    requests (``dual_max_age_hours``) -- the age below that is a risk signal only (``dual_warn_age_hours``). A pending pack without
+    that copy is bounded by the unchanged ``pending`` section, as before. ``spool_max_bytes``: the ceiling of the spool the
+    intake and the worker write (its free-space floor is ``free_space_floor_gib.SPOOL``)."""
+
+    version: str
+    start_without_share: bool
+    process_local_units: bool
+    spool_max_bytes: int
+    dual_max_packs: int
+    dual_max_bytes: int
+    dual_max_age_hours: int
+    dual_warn_age_hours: int
+    why: str = ""
+
+    def as_record(self) -> dict[str, Any]:
+        return {"version": self.version, "start_without_share": self.start_without_share, "process_local_units": self.process_local_units,
+                "spool_max_bytes": self.spool_max_bytes, "dual_copy": {"max_packs": self.dual_max_packs, "max_bytes": self.dual_max_bytes,
+                "max_age_hours": self.dual_max_age_hours, "warn_age_hours": self.dual_warn_age_hours}}
+
+
+_LOCAL_FIRST_KEYS = ("version", "start_without_share", "process_local_units", "spool_max_gib", "dual_copy", "why")
+_DUAL_COPY_KEYS = ("max_packs", "max_gib", "max_age_hours", "warn_age_hours")
+
+
+def _local_first(section: Any) -> LocalFirstPolicy | None:
+    """The optional ``local_first`` section (CPD-0068), exactly its keys, or ``None`` when it is absent."""
+    if section is None:
+        return None
+    if not isinstance(section, Mapping) or set(section) != set(_LOCAL_FIRST_KEYS):
+        raise ResourcePolicyError(f"local_first has exactly the keys {list(_LOCAL_FIRST_KEYS)}")
+    dual = section["dual_copy"]
+    if not isinstance(dual, Mapping) or set(dual) != set(_DUAL_COPY_KEYS):
+        raise ResourcePolicyError(f"local_first.dual_copy has exactly the keys {list(_DUAL_COPY_KEYS)}")
+    for key in ("start_without_share", "process_local_units"):
+        if not isinstance(section[key], bool):
+            raise ResourcePolicyError(f"local_first.{key} is true or false")
+    policy = LocalFirstPolicy(
+        version=str(section["version"]), start_without_share=section["start_without_share"], process_local_units=section["process_local_units"],
+        spool_max_bytes=_count(section["spool_max_gib"], "local_first.spool_max_gib", minimum=1) * GIB,
+        dual_max_packs=_count(dual["max_packs"], "local_first.dual_copy.max_packs", minimum=1),
+        dual_max_bytes=_count(dual["max_gib"], "local_first.dual_copy.max_gib", minimum=1) * GIB,
+        dual_max_age_hours=_count(dual["max_age_hours"], "local_first.dual_copy.max_age_hours", minimum=1),
+        dual_warn_age_hours=_count(dual["warn_age_hours"], "local_first.dual_copy.warn_age_hours", minimum=1), why=str(section["why"]))
+    if policy.dual_warn_age_hours > policy.dual_max_age_hours:
+        raise ResourcePolicyError("local_first.dual_copy.warn_age_hours is at most max_age_hours")
+    if policy.dual_max_bytes > policy.spool_max_bytes:
+        raise ResourcePolicyError("local_first.dual_copy.max_gib is at most spool_max_gib: every dual-copy pack has its copy in the spool")
+    return policy
+
+
 def parse_policy(doc: Mapping[str, Any]) -> ResourcePolicy:
     """A policy document as this code reads it; anything else is refused, never defaulted."""
     if not isinstance(doc, Mapping) or doc.get("schema") != SCHEMA or doc.get("status") != "DECIDED":
@@ -304,7 +364,10 @@ def parse_policy(doc: Mapping[str, Any]) -> ResourcePolicy:
         backup={key: _count(backup[key], f"backup.{key}", minimum=0 if key.startswith("fixity") else 1) for key in _BACKUP_KEYS},
         calendar=_calendar(doc.get("maintenance_calendar")),
         windows=tuple(windows),
-        slow_share=_slow_share(doc.get("slow_share")))
+        slow_share=_slow_share(doc.get("slow_share")),
+        local_first=_local_first(doc.get("local_first")))
+    if policy.local_first is not None and "SPOOL" not in policy.free_space_floor_bytes:
+        raise ResourcePolicyError("local_first needs a free-space floor for SPOOL: the second local copy lives there")
     if policy.backoff_max_seconds < policy.backoff_initial_seconds:
         raise ResourcePolicyError("the back-off maximum is at least its initial value")
     return policy

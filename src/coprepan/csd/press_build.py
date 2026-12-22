@@ -156,7 +156,12 @@ def build_state(*, runtime: Path, ledger: Path, store_root: Path, workdir: Path,
                 if line.strip():
                     lines.append((i, json.loads(line)))
         run_of = {r["fetch_id"]: r.get("run_id") or "unknown" for _i, r in lines}
-        for run, rows in P.decision_groups(lines).items():
+        # CPD-0068: a ledger row processed from a *local* unit whose regular unit is not admitted yet (raw data not preserved) is not a
+        # decision of the dataset; it is named in the exclusions as PRESERVATION_PENDING_LOCAL (export_candidates) and joins once preserved
+        regular = (SP.unit_admissions(workspace, check=False, local=False)["regular_runs"]
+                   if any((r.get("delivery") or {}).get("raw_basis") == SP.LOCAL_VERIFIED for _i, r in lines) else set())
+        decided = [(i, r) for i, r in lines if SP.row_raw_basis(r, regular) == SP.RAW_PRESERVED]
+        for run, rows in P.decision_groups(decided).items():
             intake.add_group("decisions", run, {"decision": rows})
         refused = {k: v for k, v in left_ids.items()}
         memo_refused = memo.get("refused", {})                    # fetch id -> reason; refused once, never read again

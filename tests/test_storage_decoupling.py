@@ -36,7 +36,7 @@ def advisory(tmp_path, **fields):
 
 def test_the_policy_in_force_reads_slow_share_and_refuses_unknown_keys():
     p = policy()
-    assert p.version == "2026-12-04.1" and p.slow_share["usable_max_probe_seconds"] == 5.0
+    assert p.version == "2026-12-20.1" and p.slow_share["usable_max_probe_seconds"] == 5.0     # 2026-12-20.1 (CPD-0068) added local_first only
     doc = json.loads((REPOSITORY / "config" / "resource_policy.json").read_text(encoding="utf-8"))
     doc["slow_share"]["extra"] = 1
     with pytest.raises(R.ResourcePolicyError, match="slow_share"):
