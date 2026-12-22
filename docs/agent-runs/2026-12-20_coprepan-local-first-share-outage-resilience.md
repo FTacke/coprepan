@@ -2,13 +2,13 @@
 
 ```text
 run_started_at:      2026-12-20T13:51:40+01:00   (first clock reading of the run)
-run_ended_at:        open
+run_ended_at:        2026-12-22T17:45+01:00 (activation checked; documentation afterwards)
 timezone:            Europe/Berlin
-wall_clock_seconds:  open
+wall_clock_seconds:  not meaningful (the run waited for the end of in9b)
 ```
 
-**Status: PARTIAL** (implemented and qualified offline on the branch; merge pending until in9b is disarmed). Kind of run: **implementation and offline qualification**; merge and activation are conditionally
-authorised and follow only after `in9b-20261220-48h` is finalized and disarmed, with every safety and regression test passing.
+**Status: PASS** for implementation, offline qualification, merge and activation (2026-12-22, section 6). The behaviour in a real outage is **not validated** (section 7).
+Kind of run: **implementation, offline qualification and activation**.
 This report does **not** claim a real outage, a real reboot or a deferred start in production: none was observed.
 
 `EXTERNAL_API_USAGE = NONE`. No publisher request, no network access beyond the reads of the share's reachability made by the
@@ -172,9 +172,30 @@ removes its own STOP file, so the watch starts it again: `stop --keep-stop` keep
 | full suite on `e3bdc4c` | **3,028 passed, 20 skipped, 0 failed** (16 min 58 s) |
 | CSD tests + local-first science, CSD interpreter, on `e3bdc4c` | 206 passed in eight further runs; **one first run had 1 failure** whose test name was not captured (not reproduced) |
 
-## 6. Open
+## 6. Merge and activation (2026-12-22)
 
-- Merge (`--no-ff`), push, and activation (the resource policy `2026-12-20.1` on `main`): conditionally authorised. They follow only
-  after `in9b-20261220-48h` is finalized and disarmed (deadline 2026-12-22 11:09) and a fresh full suite on the merge passes.
-- Session E: to be told about the exchange/local-unit and science changes when reachable.
-- No new acquisition without separate authorisation.
+| Step | Evidence |
+|---|---|
+| Precondition | `in9b` finalized (17:19, PASS), disarmed, worker drained and stopped, readiness post-disarm READY |
+| Gate | on the branch with `main` merged in (3a917b5): full suite 3,029 passed, 19 skipped (16 min 38 s); seven CSD and science modules with the CSD interpreter 206 passed |
+| Merge | 1469224 (`--no-ff`), tree identical to the tested one, pushed |
+| Policy | `config/resource_policy.json` on `main`: version `2026-12-20.1` with `local_first` |
+| Task | `coprepan-preservation-watch` registered from the primary checkout: at logon and every 15 minutes without an end; first run result 0; a run by hand found nothing waiting |
+| Live tasks on the new code | scientific processing 17:41 `RAN`, stock snapshot with the new `local_basis` fields (0 local documents); CSD cycle 17:42 `OK` |
+
+The preservation worker is stopped. That is right while nothing waits: the watch or the next intake starts it.
+
+One run of the CSD tests on an earlier commit had failed once without its name being recorded. It did not occur again in eight repetitions or in this gate; its cause is unknown.
+
+## 7. Not validated in production, and limits
+
+- **Never observed:** an outage of several days, a reboot with preservation pending, a start with the share away (`DEFERRED_LOCAL`), local units (`LOCAL_VERIFIED`) and their later replacement, an overtaken finalization.
+  The share was away for about half an hour on 2026-12-22, but on the old code and inside a window without transfers.
+- The tasks need a logged-on user; the VPN needs a person.
+- BACKUP and SPOOL share one USB disk.
+- A finalization holds the ledger while it re-hashes the masters on the share; `in9b` needed 4.7 h.
+- A refused pack that was handed over holds its own intake until a person decides.
+- Interfaces to the science, from the read-only review of 2026-12-20: `documents_local_basis` has two bases (processing status and stock); `delivery.raw_basis` is historical, the present basis comes from
+  `current_raw_basis`; `exportable()` without `pending_local` does not exclude local documents (its only caller passes it); a CSD intake interrupted between freeze and commit can need a person.
+- The original scientific session was not reachable; another session made that review.
+- No new acquisition without a separate authorisation. The first one is also the first production use of these rules.

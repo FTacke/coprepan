@@ -1,10 +1,10 @@
-# CPD-0068 — Local-first operation against temporary outages of the preservation share (implemented, activation conditional)
+# CPD-0068 — Local-first operation against temporary outages of the preservation share (active since 2026-12-22)
 
 | Field | Value |
 |---|---|
 | Date | 2026-12-20 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| Activation | merge and activation conditionally authorised by the operator: after `in9b-20261220-48h` is finalized and disarmed, and only with every safety and regression test passing; until then implemented on branch `ops/local-resilience-2026-12-20`. Validation debt: no real outage, reboot or deferred start has been observed |
+| Activation | **active since 2026-12-22**: merged as 1469224 after `in9b-20261220-48h` was finalized and disarmed and the full suite passed; resource policy `2026-12-20.1` in force, task `coprepan-preservation-watch` registered. Validation debt: no outage of several days, reboot with pending preservation or deferred start has been observed |
 | Decided by | the operator commissioned the architecture in the brief of 2026-12-20 ("konsequent lokal arbeitende, gegenüber temporären NEW_FS-Ausfällen resiliente Produktionsarchitektur, analog zu den DEGRADED_LOCAL-Prinzipien von CO.RA.PAN"); the design choices below were made by the commissioned agent within that brief |
 | Kind | storage · acquisition architecture · intake lifecycle · scientific processing |
 | Builds on / amends | builds on CPD-0015 and CPD-0051 (outage spool, spool on another device), CPD-0033/CPD-0035 (bounded shared I/O, back-off), CPD-0036 (deferred preservation of canary waves), CPD-0053/CPD-0057/CPD-0060 (scientific processing, exchange units), CPD-0065 (preservation worker, receipts, the controller as the only ledger writer). **Amends** AGENTS.md §10 ("Extraction reads only objects that are `RAW_PRESERVED`") by one narrow, labelled exception (§3 below) and the resource policy (`2026-12-20.1`) |
