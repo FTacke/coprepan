@@ -78,6 +78,44 @@ def read_target(root: Path) -> dict[str, Any] | None:
     return marker
 
 
+IDENTITY_CACHE_SCHEMA = naming.schema_id("preservation-target-identity-cache", 1)
+IDENTITY_CACHE_RELATIVE = ("state", "preservation_target_identity.json")
+
+
+def marker_digest(marker: dict[str, Any]) -> str:
+    """The digest a baseline pins for a target's identity marker (the same one ``intake.intake_pin`` computes from a marker it reads)."""
+    from .canonical import canonical_json
+
+    return sha256_bytes(canonical_json(marker))
+
+
+def identity_cache_path(runtime: Path | str) -> Path:
+    return Path(runtime).joinpath(*IDENTITY_CACHE_RELATIVE)
+
+
+def remember_identity(runtime: Path | str, marker: dict[str, Any], *, now: datetime) -> dict[str, Any]:
+    """CPD-0068: write, atomically, the identity a target was **last verified** to have -- the id, the digest of the marker's content and
+    the instant -- into the runtime workspace's state directory. It is what a start while the share is away may pin
+    (``intake.intake_pin(cached_identity=...)``), labelled as cached; it is never read as the share's present state."""
+    from .canonical import write_bytes_atomic
+
+    entry = {"schema": IDENTITY_CACHE_SCHEMA, "target_id": marker["target_id"], "marker_sha256": marker_digest(marker), "verified_at": format_instant(now)}
+    write_bytes_atomic(identity_cache_path(runtime), record_json(entry))
+    return entry
+
+
+def read_identity_cache(runtime: Path | str) -> dict[str, Any] | None:
+    """The last verified identity, or ``None`` when there is none or it is not exactly what :func:`remember_identity` writes (never a guess)."""
+    try:
+        entry = json.loads(identity_cache_path(runtime).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    keys = {"schema", "target_id", "marker_sha256", "verified_at"}
+    if not isinstance(entry, dict) or set(entry) != keys or entry["schema"] != IDENTITY_CACHE_SCHEMA or not all(isinstance(entry[k], str) and entry[k] for k in keys):
+        return None
+    return entry
+
+
 DEFERRED_LOCAL = "DEFERRED_LOCAL"
 DEFERRED_READINESS_SCHEMA = naming.schema_id("preservation-deferred-readiness", 1)
 
@@ -112,8 +150,13 @@ def deferred_readiness(runtime_root: Path | str, *, required_free_bytes: int, no
     return report
 
 
-def check_readiness(root: Path | str, *, required_free_bytes: int, now: datetime, max_fixity_objects: int = 50) -> dict[str, Any]:
-    """Check a target against the contract. Returns a report; never raises for a failing target."""
+def check_readiness(root: Path | str, *, required_free_bytes: int, now: datetime, max_fixity_objects: int = 50,
+                    remember_in: Path | str | None = None) -> dict[str, Any]:
+    """Check a target against the contract. Returns a report; never raises for a failing target.
+
+    ``remember_in`` (CPD-0068): a runtime workspace. When the report is ``READY`` the identity just verified is written into its state
+    directory (:func:`remember_identity`), so that a later start while the share is away can pin it as the last verified one. A report that
+    is not ``READY`` writes nothing, and a cache that cannot be written does not turn a ``READY`` report into anything else (it is noted)."""
     checks: list[dict[str, str]] = []
 
     def add(name: str, status: str, detail: str) -> bool:
@@ -147,6 +190,12 @@ def check_readiness(root: Path | str, *, required_free_bytes: int, now: datetime
         _promotion_probe(path, add)
         _fixity(path, add, max_fixity_objects)
     report["status"] = READY if checks and all(check["status"] != FAIL for check in checks) else NOT_READY
+    if remember_in is not None and report["status"] == READY and report["target_id"] != "unknown":
+        try:
+            remember_identity(remember_in, read_target(path), now=now)
+            checks.append({"check": "identity_remembered", "status": INFO, "detail": "the verified identity is kept for a start while the share is away"})
+        except (OSError, TargetError, TypeError) as error:
+            checks.append({"check": "identity_remembered", "status": INFO, "detail": f"not written: {type(error).__name__}"})
     return report
 
 

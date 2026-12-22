@@ -155,8 +155,11 @@ def main(argv=None) -> int:
         return 0
     if arguments.command == "status":
         planned = SP.plan(workspace, scope, check_units=False)
+        # CPD-0068: the documents processed from a local unit whose raw data the share does not hold yet (their regular unit is not admitted)
+        basis = SP.current_raw_basis(workspace)
         print(json.dumps({"scope": scope.version, "status": scope.status, "eligible": planned["eligible"], "backlog": planned["backlog"],
                           "states": planned["states"], "escalated": planned["escalated"], "units": planned["units"],
+                          "documents_local_basis": sum(1 for value in basis.values() if value == SP.LOCAL_VERIFIED),
                           "blocked_now": SP.blocked(workspace, scope)}, indent=1))
         return 0
     if arguments.command in ("stock", "identity"):

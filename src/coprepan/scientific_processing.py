@@ -15,6 +15,14 @@ intake only -- no backfill), never in a run the holdout register lists, never a 
 the register protects by its start time only when the run is **admitted**: it belongs to an intake that is completed, verified,
 cleanly disarmed and started under a delegated intake authorisation of this repository -- or the scope names it in
 ``allow_runs``. CO.RA.PAN has priority: a run stops at ``PAUSE_IO`` and does not start in a quiet window of the resource policy.
+
+**Local basis (CPD-0068).** While the preservation share is away, a closed run whose items are verified locally (sealed workspace
+pack and a second, re-hashed copy in the spool on another volume) is published as a *local unit* and -- when the resource policy's
+``local_first.process_local_units`` allows -- processed on the basis ``LOCAL_VERIFIED``: ``delivery.raw_basis`` of every row says so.
+That is processing, never preservation. The current basis of a document is computed (:func:`current_raw_basis`): ``RAW_PRESERVED``
+once the regular unit of its run is admitted, and nothing is reprocessed then (the terminal row by fetch id stands). Every consumer
+that makes an export, a release, a dataset or a deletion approval takes ``RAW_PRESERVED`` documents only and counts the others as
+``PRESERVATION_PENDING_LOCAL`` (:func:`exportable`).
 """
 
 from __future__ import annotations
@@ -156,75 +164,147 @@ def _units_checked(workspace: core_pipeline.Workspace) -> dict[str, dict[str, An
     return out
 
 
-def unit_admissions(workspace: core_pipeline.Workspace, root: Path = _REPOSITORY, *, check: bool = True) -> dict[str, Any]:
+RAW_PRESERVED, LOCAL_VERIFIED = "RAW_PRESERVED", "LOCAL_VERIFIED"       # the two raw bases of a delivery (exchange.RAW_BASES)
+PENDING_LOCAL = "PRESERVATION_PENDING_LOCAL"       # what an export/release/dataset says of a document processed on a local basis, raw data not yet preserved
+
+
+def local_units_allowed(root: Path = _REPOSITORY) -> bool:
+    """Whether processing may take *local* units (CPD-0068): ``local_first.process_local_units`` of this repository's resource policy.
+    An absent section, ``false``, or a policy that cannot be read is ``False`` (fail-closed)."""
+    from . import resource_policy as RP  # noqa: PLC0415
+
+    try:
+        local = RP.load_policy(RP.default_policy_path(root)).local_first
+    except (OSError, ValueError):                 # ResourcePolicyError is a ValueError
+        return False
+    return local is not None and bool(local.process_local_units)
+
+
+def unit_admissions(workspace: core_pipeline.Workspace, root: Path = _REPOSITORY, *, check: bool = True,
+                    local: bool | None = None) -> dict[str, Any]:
     """The closed acquisition runs (``exchange/v1`` units) that processing may take, and those it refuses.
 
     A run is admitted when its unit file is a valid unit (verification ``PASS``: every 2xx item promoted to the preservation root and
     read back there, never a spool copy), its intake is authorised in this repository under the authorisation the unit names, the
     unit is not a holdout, and every pack it names is sealed with exactly the bytes and digest the unit states. The pack check is
     made once per unit file (``units_checked.jsonl``); a refused unit stays refused and needs a person. ``check=False`` reads only
-    the record of earlier checks (for ``status``)."""
+    the record of earlier checks (for ``status``).
+
+    CPD-0068: a run without a regular unit may be admitted by its **local unit** (``units_local/``, verification ``LOCAL_VERIFIED``:
+    sealed pack and a second verified copy, raw data not yet preserved) -- only when ``local`` allows it (``None``: the repository's
+    resource policy, :func:`local_units_allowed`; read only when a local unit exists). The same checks apply; the admission says
+    ``raw_basis``. A run that has a regular unit file -- admitted, refused or not yet checked -- never uses its local unit: the
+    regular unit decides alone. ``regular_runs`` of the result: the runs admitted by a regular unit (what makes a document's basis
+    ``RAW_PRESERVED``, :func:`current_raw_basis`)."""
     from . import exchange as X  # noqa: PLC0415
 
     authorised = intake_authorizations(root)
     checked = _units_checked(workspace)
     admitted: dict[str, dict[str, Any]] = {}
+    regular_runs: set[str] = set()
     refused: list[dict[str, str]] = []
     named: set[str] = set()
     unchecked = 0
+    local_allowed = local
+
+    def take(directory: Path, path: Path, reader, basis: str, label: str) -> None:
+        nonlocal unchecked
+        data = path.read_bytes()
+        digest = sha256_bytes(data)
+        try:
+            unit = reader(path)
+        except X.ExchangeError as error:
+            refused.append({"unit": f"{label}/{path.name}", "reason": str(error)[:300]})
+            return
+        named.update(p["pack_id"] for p in unit["packs"])
+        problem = None
+        if unit["intake_id"] != directory.name or path.stem != unit["run_id"]:
+            problem = "the unit does not belong where it lies"
+        elif authorised.get(unit["intake_id"]) != unit["authorization_id"]:
+            problem = f"intake {unit['intake_id']} is not authorised in this repository under {unit['authorization_id']}"
+        if problem is None:
+            known = checked.get(digest)
+            if known is None and check:
+                wrong = X.pack_mismatches(unit, workspace.packs)
+                known = {"unit_sha256": digest, "intake_id": unit["intake_id"], "run_id": unit["run_id"],
+                         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                         "packs": len(unit["packs"]), "outcome": "REFUSED" if wrong else "ADMITTED", "problems": wrong[:20]}
+                target = ledger_path(workspace).parent / UNITS_CHECKED
+                target.parent.mkdir(parents=True, exist_ok=True)
+                jsonl.append_row(target, "coprepan-scientific-units-checked/v1", known)
+                checked[digest] = known
+            if known is None:
+                unchecked += 1
+                return
+            if known["outcome"] != "ADMITTED":
+                problem = "packs differ from the unit: " + "; ".join(known.get("problems") or [])
+        if problem:
+            refused.append({"unit": f"{label}/{path.name}", "reason": problem[:300]})
+            return
+        admitted[unit["run_id"]] = {"intake_id": unit["intake_id"], "authorization_id": unit["authorization_id"], "unit": unit,
+                                    "unit_sha256": digest, "raw_basis": basis}
+        if basis == RAW_PRESERVED:
+            regular_runs.add(unit["run_id"])
+
     for directory in sorted(p for p in (workspace.root / "intake").glob("*") if p.is_dir() and is_unit_intake(p)):
-        for path in X.unit_files(workspace.root, directory.name):
-            data = path.read_bytes()
-            digest = sha256_bytes(data)
-            try:
-                unit = X.read_unit(path)
-            except X.ExchangeError as error:
-                refused.append({"unit": f"{directory.name}/{path.name}", "reason": str(error)[:300]})
-                continue
-            named.update(p["pack_id"] for p in unit["packs"])
-            problem = None
-            if unit["intake_id"] != directory.name or path.stem != unit["run_id"]:
-                problem = "the unit does not belong where it lies"
-            elif authorised.get(unit["intake_id"]) != unit["authorization_id"]:
-                problem = f"intake {unit['intake_id']} is not authorised in this repository under {unit['authorization_id']}"
-            if problem is None:
-                known = checked.get(digest)
-                if known is None and check:
-                    wrong = X.pack_mismatches(unit, workspace.packs)
-                    known = {"unit_sha256": digest, "intake_id": unit["intake_id"], "run_id": unit["run_id"],
-                             "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-                             "packs": len(unit["packs"]), "outcome": "REFUSED" if wrong else "ADMITTED", "problems": wrong[:20]}
-                    target = ledger_path(workspace).parent / UNITS_CHECKED
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    jsonl.append_row(target, "coprepan-scientific-units-checked/v1", known)
-                    checked[digest] = known
-                if known is None:
-                    unchecked += 1
-                    continue
-                if known["outcome"] != "ADMITTED":
-                    problem = "packs differ from the unit: " + "; ".join(known.get("problems") or [])
-            if problem:
-                refused.append({"unit": f"{directory.name}/{path.name}", "reason": problem[:300]})
-                continue
-            admitted[unit["run_id"]] = {"intake_id": unit["intake_id"], "authorization_id": unit["authorization_id"], "unit": unit,
-                                        "unit_sha256": digest}
-    return {"admitted": admitted, "refused": refused, "unchecked": unchecked, "named_packs": named}
+        regular_files = X.unit_files(workspace.root, directory.name)
+        for path in regular_files:
+            take(directory, path, X.read_unit, RAW_PRESERVED, directory.name)
+        have_regular = {path.stem for path in regular_files}
+        for path in X.local_unit_files(workspace.root, directory.name):
+            if local_allowed is None:
+                local_allowed = local_units_allowed(root)
+            if not local_allowed or path.stem in have_regular:
+                continue                                  # not allowed: unread, no trace; a regular unit decides alone
+            take(directory, path, X.read_local_unit, LOCAL_VERIFIED, f"{directory.name}/{X.LOCAL_UNITS_DIRECTORY}")
+    return {"admitted": admitted, "refused": refused, "unchecked": unchecked, "named_packs": named, "regular_runs": regular_runs}
 
 
 def unit_records(admitted: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Fetch records, in the shape :func:`eligible` reads, of the items of admitted units -- built from the units alone, so that
     neither the request log nor the preservation ledger of a running intake is read. Each carries where its body lies (``_pack_id``)
-    and what the acquisition recorded for the date rule (``_acquired``)."""
+    and what the acquisition recorded for the date rule (``_acquired``), and in ``_delivery`` the unit's ``raw_basis``
+    (``RAW_PRESERVED`` for a regular unit, ``LOCAL_VERIFIED`` for a local one: CPD-0068) -- which reaches the processing ledger row."""
     out = []
     for run_id, admission in sorted(admitted.items()):
         unit = admission["unit"]
+        basis = admission.get("raw_basis", RAW_PRESERVED)
         for item in unit["items"]:
             out.append({"fetch_id": item["fetch_id"], "outlet_id": item["outlet_id"], "run_id": run_id, "fetch_kind": "item",
                         "outcome": "FETCHED", "fetch_started_at": item["fetch_started_at"], "response": {"status": item["status"]},
                         "request": {"requested_url": item["requested_url"]}, "_pack_id": item["pack_id"],
                         "_acquired": {"scope_at": (unit.get("quarter_scope") or {}).get("at"), "feed_published": list(item["feed_published"] or ())},
-                        "_delivery": {"intake_id": admission["intake_id"], "run_id": run_id, "unit_sha256": admission["unit_sha256"]}})
+                        "_delivery": {"intake_id": admission["intake_id"], "run_id": run_id, "unit_sha256": admission["unit_sha256"],
+                                      "raw_basis": basis}})
     return out
+
+
+def row_raw_basis(row: Mapping[str, Any], regular_runs: Iterable[str]) -> str:
+    """The *current* raw basis of the document a ledger row describes -- computed, never stored a second time. ``RAW_PRESERVED``
+    unless the row was processed from a local unit (``delivery.raw_basis`` ``LOCAL_VERIFIED``) and no regular unit of its run is
+    admitted yet: then ``LOCAL_VERIFIED`` (the raw data is verified locally, not preserved on the share). A row without a delivery
+    (a legacy document, an admitted-run document) or from a regular unit is ``RAW_PRESERVED``."""
+    delivery = row.get("delivery") or {}
+    if delivery.get("raw_basis") == LOCAL_VERIFIED and (delivery.get("run_id") or row.get("run_id")) not in regular_runs:
+        return LOCAL_VERIFIED
+    return RAW_PRESERVED
+
+
+def current_raw_basis(workspace: core_pipeline.Workspace, rows: Iterable[Mapping[str, Any]] | None = None, *, root: Path = _REPOSITORY,
+                      regular_runs: Iterable[str] | None = None) -> dict[str, str]:
+    """``{fetch_id: RAW_PRESERVED | LOCAL_VERIFIED}`` of the documents in the processing ledger (the last row of each fetch, any scope
+    version). ``LOCAL_VERIFIED`` = processed from a local unit whose run has no admitted regular unit yet; it becomes
+    ``RAW_PRESERVED`` by itself when the regular unit is admitted (nothing is rewritten). The regular units are read (their record
+    of checks, no pack) only when the ledger holds a local-basis row; pass ``regular_runs`` when the caller has read them already."""
+    rows = ledger_rows(workspace) if rows is None else rows
+    last: dict[str, Mapping[str, Any]] = {}
+    for row in rows:
+        last[row["fetch_id"]] = row
+    if regular_runs is None:
+        regular_runs = (unit_admissions(workspace, root, check=False, local=False)["regular_runs"]
+                        if any((row.get("delivery") or {}).get("raw_basis") == LOCAL_VERIFIED for row in last.values()) else ())
+    regular = set(regular_runs)
+    return {fetch_id: row_raw_basis(row, regular) for fetch_id, row in last.items()}
 
 
 def outlet_zones(root: Path = _REPOSITORY) -> dict[str, str]:
@@ -282,7 +362,11 @@ def eligible(records: Iterable[Mapping[str, Any]], preservation: Mapping[str, st
     for r in records:
         if r.get("fetch_kind") != "item" or r.get("outcome") != "FETCHED" or not 200 <= int(r["response"]["status"]) < 300:
             continue
-        if preservation.get(r["fetch_id"]) != "RAW_PRESERVED" or r["fetch_started_at"] < scope.fetched_from:
+        basis = preservation.get(r["fetch_id"])
+        # CPD-0068: the one exception to RAW_PRESERVED -- a record built from an admitted *local* unit, whose basis is the unit's own
+        # LOCAL_VERIFIED (both must say so: the map handed in and the record's delivery). Every other criterion below is unchanged.
+        local_unit = basis == LOCAL_VERIFIED and (r.get("_delivery") or {}).get("raw_basis") == LOCAL_VERIFIED
+        if not (basis == RAW_PRESERVED or local_unit) or r["fetch_started_at"] < scope.fetched_from:
             continue
         if frozenset.__contains__(holdout, r["run_id"]):
             continue
@@ -418,16 +502,18 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
     if units["admitted"]:
         delivered = unit_records(units["admitted"])
         legacy = {r["fetch_id"] for r in candidates}
-        candidates += [r for r in eligible(delivered, {r["fetch_id"]: "RAW_PRESERVED" for r in delivered}, scope, holdout, register,
-                                           admitted=units["admitted"]) if r["fetch_id"] not in legacy]
+        candidates += [r for r in eligible(delivered, {r["fetch_id"]: r["_delivery"]["raw_basis"] for r in delivered}, scope, holdout,
+                                           register, admitted=units["admitted"]) if r["fetch_id"] not in legacy]
         candidates.sort(key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
     due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL or r["fetch_id"] in retry]
+    local_admitted = sum(1 for a in units["admitted"].values() if a.get("raw_basis") == LOCAL_VERIFIED)     # runs admitted locally (CPD-0068)
     states: dict[str, int] = {}
     for row in done.values():
         states[row["state"]] = states.get(row["state"], 0) + 1
     return {"scope_version": scope.version, "eligible": len(candidates), "due": due, "backlog": len(due), "states": states,
             "admitted_intakes": sorted({a["intake_id"] for a in admitted.values()}),
-            "units": {"admitted": len(units["admitted"]), "refused": units["refused"], "unchecked": units["unchecked"]},
+            "units": {"admitted": len(units["admitted"]), "refused": units["refused"], "unchecked": units["unchecked"],
+                      **({"admitted_local": local_admitted} if local_admitted else {})},
             "escalated": sorted(f for f, row in done.items() if row["state"] == ESCALATED)}
 
 
@@ -702,12 +788,18 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
     return outcome
 
 
-def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held) -> tuple[list[dict[str, Any]], dict[str, int]]:
-    """The ledger rows an analysis export may take -- the last row of a fetch under the scope version is ``DONE_ANNOTATED`` and no
-    scientific hold covers the document **now** -- and why the others are left out."""
+def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held, pending_local: Iterable[str] = ()) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """The ledger rows an analysis export may take -- the last row of a fetch under the scope version is ``DONE_ANNOTATED``, its raw
+    basis is ``RAW_PRESERVED`` now and no scientific hold covers the document **now** -- and why the others are left out.
+    ``pending_local``: the fetch ids whose current basis is not ``RAW_PRESERVED`` (:func:`current_raw_basis`): a document among them
+    is counted as ``PRESERVATION_PENDING_LOCAL`` (in whatever state it is) and never taken (CPD-0068: an export, a release or a
+    dataset rests on preserved raw data only)."""
     chosen, left = [], {}
+    pending_local = frozenset(pending_local)
     for fetch_id, row in sorted(last_state(rows, scope_version).items()):
-        if row["state"] != DONE_ANNOTATED:
+        if fetch_id in pending_local:                  # whatever its state: until the raw data is preserved it is that alone
+            left[PENDING_LOCAL] = left.get(PENDING_LOCAL, 0) + 1
+        elif row["state"] != DONE_ANNOTATED:
             left[row["state"]] = left.get(row["state"], 0) + 1
         elif held(row):
             left["held_since_processing"] = left.get("held_since_processing", 0) + 1
@@ -737,15 +829,24 @@ def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store
     if scope.admit_units:                         # never an open pack, never the request log of a running intake
         units = unit_admissions(workspace, check=False)
         started_at = {r["fetch_id"]: r for r in legacy_records(workspace, units["named_packs"]) + unit_records(units["admitted"])}
+        regular_runs = units["regular_runs"]
     else:
         started_at = {r["fetch_id"]: r for r in fetch_records(workspace)}
-    chosen, counted = exportable(ledger_rows(workspace, ledger), versions_of(scope),
-                                 lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds))
+        regular_runs = set()
+    all_rows = ledger_rows(workspace, ledger)
+    # CPD-0068: only documents whose raw data is RAW_PRESERVED *now* are taken; one processed from a local unit whose regular unit has
+    # not arrived is counted as PRESERVATION_PENDING_LOCAL (it is annotated and kept, and joins an export once its basis is preserved)
+    pending_local = {f for f, basis in current_raw_basis(workspace, all_rows, regular_runs=regular_runs).items() if basis != RAW_PRESERVED}
+    chosen, counted = exportable(all_rows, versions_of(scope),
+                                 lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds),
+                                 pending_local)
     left.update(counted)
     if left_ids is not None:                      # the same partition as `exportable`, by fetch id
         kept = {row["fetch_id"] for row in chosen}
-        for fetch_id, row in sorted(last_state(ledger_rows(workspace, ledger), versions_of(scope)).items()):
-            if row["state"] != DONE_ANNOTATED:
+        for fetch_id, row in sorted(last_state(all_rows, versions_of(scope)).items()):
+            if fetch_id in pending_local:
+                left_ids.setdefault(PENDING_LOCAL, []).append(fetch_id)
+            elif row["state"] != DONE_ANNOTATED:
                 left_ids.setdefault(row["state"], []).append(fetch_id)
             elif fetch_id not in kept:
                 left_ids.setdefault("held_since_processing", []).append(fetch_id)
@@ -840,4 +941,5 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
 __all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
            "intake_running", "tick", "exportable", "export_candidates", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
-           "TERMINAL"]
+           "TERMINAL", "RAW_PRESERVED", "LOCAL_VERIFIED", "PENDING_LOCAL", "local_units_allowed", "unit_admissions", "unit_records", "row_raw_basis",
+           "current_raw_basis"]

@@ -256,12 +256,20 @@ python scripts/intake_operator.py import-report --intake <id>
 
 - **Plan and record first, committed once each and pushed.** The plan is derived from the readiness file; the record
   (`coprepan-intake-authorization/v1`) names the plan by path and digest, the ceilings, the excluded outlets, the policy versions and its days.
-- **`start`** needs a clean tree at `origin/main`, the switch `disabled`, no unfinished intake, an empty spool and a `CLEAN` workspace. It arms,
-  runs the full suite on the arming commit, freezes a baseline under `docs/intake/`, runs the preflight, writes the state — **the clock starts
-  there** — and registers the scheduled task `coprepan-intake-<id>`. It returns when the task runs. A failure before that disarms.
-- **The task** runs `intake_operator.py tick --intake <id>` every five minutes: the controller while the intake runs (a second one leaves at
-  once), then the finalizer, the report, the disarming, and its own removal. It needs no session. Its log is `tick.log`, the controller's
-  `controller.log`, both beside the state file in `<RUNTIME>/intake/<id>/`.
+- **`start`** needs a clean tree at `origin/main`, the switch `disabled`, no unfinished intake and a `CLEAN` workspace. Under local-first
+  operation (CPD-0068) an earlier intake that is disarmed cleanly and closed out may still wait for its finalization and the share may be away
+  (`DEFERRED_LOCAL`), within the debt bounds; once a later intake has overtaken a waiting one and it can be finalized, the start waits for it.
+  `start` arms, runs the full suite on the arming commit, freezes a baseline under `docs/intake/`, runs the preflight, writes the state —
+  **the clock starts there** — and registers the scheduled task `coprepan-intake-<id>`. It returns when the task runs. A failure before that disarms.
+- **The task** runs `intake_operator.py tick --intake <id>` every five minutes and at logon, without an end: the controller while the intake
+  runs (a second one leaves at once), then the finalizer, the report, the disarming, and its own removal. It needs a logon, no session. Its log
+  is `tick.log`, the controller's `controller.log`, both beside the state file in `<RUNTIME>/intake/<id>/`.
+- **The preservation watch** (CPD-0068) is one permanent task, `coprepan-preservation-watch` (at logon and every 15 minutes), installed once
+  from the primary checkout with `python scripts/intake_operator.py register-watch` (`remove-watch` removes it). It keeps the preservation
+  worker alive while packs are queued or a finalization waits, gives an unfinalized intake its task back, and never resumes an acquisition.
+  A standing STOP is honoured. A clean `preservation_worker_supervisor.py stop` removes its own STOP file, so the watch (or a tick) starts
+  the worker again while there is a backlog: to keep it stopped (maintenance), use `stop --keep-stop`, and `start --clear-stale-stop`
+  afterwards. Its log is `<RUNTIME>/work/preservation_worker/watch.log`; a run that failed altogether leaves `%LOCALAPPDATA%\coprepan\watch_error.log`.
 - **State**: `<RUNTIME>/intake/<id>/state.json` — status (`RUNNING`, `FINALIZING`, `STOPPED`, `FAILED`, `BLOCKED`, `COMPLETED`), start and
   deadline in UTC and local time, cycle, requests, holds, errors, preservation, last checkpoint. `status` prints it with the remaining time.
 - **To stop early**: `stop` (the controller ends after the request it is making; the next tick finalizes and disarms). **The kill switch**:

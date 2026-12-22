@@ -6,6 +6,13 @@ a process of its own and keeps it alive; it never writes the ledger, never touch
 ``start``   launch the supervisor detached (no console; ``pythonw`` where there is one), and wait until the worker is alive.
             Refused (3) when a supervisor or a worker is already alive (also a worker whose supervisor died); refused (4) when a
             STOP file stands from an earlier stop, unless ``--clear-stale-stop`` (cleared only when nothing is alive).
+``ensure``  (CPD-0068) what the intake's tick runs every few minutes: ``start`` iff no worker or supervisor is alive and no STOP file
+            stands; one JSON line ``{"action": started|alive|stopped_by_operator|gave_up|refused, "detail": ...}``; a STOP is never cleared.
+            When the supervisor gave up on a systemic fault (``MAX_FAST_FAILURES``) it left ``supervisor/gave_up.json`` (reason, time):
+            ``ensure`` then answers ``gave_up`` and launches nothing, so the give-up rule is not defeated by the tick; only an
+            operator's ``start`` clears the marker (an operator decision) and tries again. A supervisor started by another path
+            (``supervise`` from an at-logon task) whose child has lived ``STABLE_SECONDS`` clears a stale marker itself: it is a healthy
+            supervisor, and ``ensure`` must not report ``gave_up`` over a worker that works.
 ``supervise``  the supervisor process itself (what ``start`` launches, and what a scheduled task would run): one worker child at a
             time; a child that fell is started again after a bounded backoff (10, 20, 40 ... 300 s; reset after a child lived 600 s);
             after ``MAX_FAST_FAILURES`` falls in a row it gives up (a systemic fault is not hidden by restarting for ever). A child
@@ -44,6 +51,7 @@ sys.path.insert(0, str(REPOSITORY / "scripts"))
 
 SUPERVISOR_DIRECTORY = "supervisor"
 LOG_NAME, STATE_NAME = "supervisor.log", "supervisor.json"
+GAVE_UP_NAME = "gave_up.json"    # in the supervisor's directory: written when the supervisor gives up; ``ensure`` honours it, ``start`` clears it
 BACKOFF_INITIAL, BACKOFF_MAX = 10.0, 300.0
 STABLE_SECONDS = 600.0           # a child that lived this long was not a crash loop: the backoff starts again
 MAX_FAST_FAILURES = 8            # consecutive falls before the supervisor gives up
@@ -185,9 +193,20 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                 child = spawn(command)
                 began = clock()
                 record.log(f"worker child started (pid {getattr(child, 'pid', '?')})")
+                marker_cleared = False
                 while child.poll() is None:
                     sleep(poll_seconds)
+                    if not marker_cleared and clock() - began >= stable_seconds:
+                        # CPD-0068 (review #6): a child that has lived a stable run is no crash loop. A give-up marker left by an earlier supervisor
+                        # (or an operator's start that cleared nothing, a supervisor started by the at-logon task) must not outlive a healthy one:
+                        # ``ensure`` would answer ``gave_up`` over a worker that works.
+                        marker_cleared = True
+                        if gave_up_path(workspace).exists():
+                            gave_up_path(workspace).unlink(missing_ok=True)
+                            record.log(f"worker child stable for {stable_seconds:.0f} s: the give-up marker of an earlier supervisor is cleared")
                 code, lived = child.returncode, clock() - began
+                if lived >= stable_seconds and gave_up_path(workspace).exists():       # a child that ended after a stable run, between two polls
+                    gave_up_path(workspace).unlink(missing_ok=True)
                 record.state["last_exit"] = {"code": code, "at": _stamp(), "lived_seconds": round(lived, 1)}
                 if stop_path(workspace).exists():
                     return _end(record, "stop_requested", EXIT_OK)
@@ -198,6 +217,7 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                 failures = 1 if lived >= stable_seconds else failures + 1       # a child that lived long enough was not a crash loop
                 record.write(consecutive_failures=failures)
                 if failures > max_fast_failures:
+                    write_gave_up(workspace, f"{failures} falls in a row (last exit {code})")
                     return _end(record, f"gave_up: {failures} falls in a row", EXIT_FAILED, status="FAILED")
                 delay = min(backoff_max, backoff_initial * 2 ** (failures - 1))
                 restarts += 1
@@ -210,6 +230,24 @@ def supervise(workspace, command: list[str], *, spawn: Callable[..., Any] | None
                     waited += step
     except WorkspaceBusy:
         return EXIT_RUNNING
+
+
+def gave_up_path(workspace) -> Path:
+    return supervisor_directory(workspace) / GAVE_UP_NAME
+
+
+def write_gave_up(workspace, reason: str) -> None:
+    """The marker a supervisor leaves when it gives up on a systemic fault (CPD-0068): ``ensure`` honours it, only an operator's ``start``
+    clears it. Written atomically; a marker that cannot be written must not hide the give-up, so the error is swallowed (the supervisor
+    state file still says FAILED)."""
+    path = gave_up_path(workspace)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(json.dumps({"gave_up": True, "reason": reason, "at": _stamp()}, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError:
+        pass
 
 
 def _end(record: Record, why: str, code: int, *, status: str = "ENDED") -> int:
@@ -259,6 +297,7 @@ def command_start(workspace, arguments, *, launch=launch_detached, sleep: Callab
         return refusal[0]
     directory = supervisor_directory(workspace)
     directory.mkdir(parents=True, exist_ok=True)
+    gave_up_path(workspace).unlink(missing_ok=True)               # an operator's start is the decision to try again after a give-up
     command = [interpreter(), str(Path(__file__).resolve()), "supervise", "--max-packs", str(arguments.max_packs), "--step-max-seconds", str(arguments.step_max_seconds),
                "--interval-seconds", str(arguments.interval_seconds), "--pause-seconds", str(arguments.pause_seconds)]
     if arguments.idle_exit_seconds is not None:
@@ -276,6 +315,71 @@ def command_start(workspace, arguments, *, launch=launch_detached, sleep: Callab
         sleep(1.0)
     print(f"the worker is not alive after {arguments.wait:.0f} s (supervisor exit: {process.poll()}); read {directory / LOG_NAME}")
     return EXIT_FAILED
+
+
+def command_ensure(workspace, arguments, *, launch=launch_detached, sleep: Callable[[float], None] = time.sleep,
+                   clock: Callable[[], float] = time.monotonic) -> int:
+    """Keep a worker alive without ever overriding the operator (CPD-0068; the intake's tick calls this every few minutes). One JSON line
+    ``{"action", "detail"}``; exit 0 for ``started``, ``alive`` and ``stopped_by_operator``, 1 for ``refused``.
+
+    ``alive``: a worker or a supervisor holds its lock (a try-lock, nothing is written). ``stopped_by_operator``: a STOP file stands and
+    nothing is alive -- it is never cleared here (``start --clear-stale-stop`` is the only way, and only the operator uses it), so a
+    deliberate ``stop`` is honoured, and so is a STOP left over from before a reboot: the existing rule, not a new guess about its age.
+    ``started``: launched exactly as ``start`` does. Two concurrent calls: a short lock of its own (``supervisor/ensure``) lets one
+    launch; the other answers ``alive``, and a supervisor that still got started twice is refused by the supervisor's own lock."""
+    from coprepan.exclusive import WorkspaceBusy, exclusive
+
+    def say(action: str, detail: str, code: int = EXIT_OK) -> int:
+        print(json.dumps({"action": action, "detail": detail}, ensure_ascii=False))
+        return code
+
+    if arguments.intake:
+        try:
+            json.loads((Path(workspace.root) / "intake" / arguments.intake / "state.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            return say("refused", f"the state of {arguments.intake} cannot be read ({type(error).__name__})", EXIT_REFUSED)
+    if worker_running(workspace) or supervisor_running(workspace):
+        return say("alive", "a preservation worker or its supervisor holds its lock")
+    if stop_path(workspace).exists():
+        return say("stopped_by_operator", "a STOP file stands and nothing is alive; not cleared here (`start --clear-stale-stop` is the operator's)")
+    directory = supervisor_directory(workspace)
+    if gave_up_path(workspace).exists():
+        try:
+            held = json.loads(gave_up_path(workspace).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            held = {}
+        return say("gave_up", f"the supervisor gave up on a systemic fault ({held.get('reason', 'unreadable marker')} at {held.get('at', '?')}); "
+                              f"not relaunched here -- read {directory / LOG_NAME}; the operator's `start` clears the marker", EXIT_OK)
+    try:
+        with exclusive(directory / "ensure", "preservation worker ensure"):
+            if worker_running(workspace) or supervisor_running(workspace):          # asked again under the lock: another call may have won
+                return say("alive", "started by a concurrent call")
+            command = [interpreter(), str(Path(__file__).resolve()), "supervise", "--max-packs", str(arguments.max_packs), "--step-max-seconds", str(arguments.step_max_seconds),
+                       "--interval-seconds", str(arguments.interval_seconds), "--pause-seconds", str(arguments.pause_seconds)]
+            if arguments.idle_exit_seconds is not None:
+                command += ["--idle-exit-seconds", str(arguments.idle_exit_seconds)]
+            if arguments.child_script:
+                command += ["--child-script", str(arguments.child_script)]
+            try:
+                process = launch(command, directory / LOG_NAME)
+            except OSError as error:
+                return say("refused", f"the supervisor could not be launched: {type(error).__name__}", EXIT_FAILED)
+            deadline = clock() + arguments.wait
+            while clock() < deadline:
+                if worker_running(workspace):
+                    return say("started", f"supervisor pid {getattr(process, 'pid', None)}, worker alive")
+                if process.poll() is not None:
+                    break
+                sleep(0.5)
+            if worker_running(workspace):
+                return say("started", "worker alive")
+            if process.poll() is None:
+                return say("started", f"supervisor pid {getattr(process, 'pid', None)} launched; the worker is not alive yet (read {directory / LOG_NAME})")
+            if process.poll() == EXIT_RUNNING:
+                return say("alive", "another supervisor or worker took the lock first")
+            return say("refused", f"the supervisor ended at once (exit {process.poll()}); read {directory / LOG_NAME}", EXIT_FAILED)
+    except WorkspaceBusy:
+        return say("alive", "another ensure is launching the supervisor")
 
 
 # --- stop and status --------------------------------------------------------------------------------------------------------
@@ -358,6 +462,10 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, loader
     worker_options(start)
     start.add_argument("--clear-stale-stop", action="store_true")
     start.add_argument("--wait", type=float, default=60.0)
+    ensure = commands.add_parser("ensure", help="start the supervisor iff no worker is alive and no operator STOP stands; one JSON line")
+    worker_options(ensure)
+    ensure.add_argument("--intake", default=None, help="the intake whose tick asks (its state must be readable)")
+    ensure.add_argument("--wait", type=float, default=20.0)
     supervise_parser = commands.add_parser("supervise", help="the supervisor process (what start launches)")
     worker_options(supervise_parser)
     stop = commands.add_parser("stop", help="STOP file, wait for the end, confirm no process")
@@ -374,6 +482,8 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, loader
         return command_stop(workspace, arguments)
     if arguments.command == "start":
         return command_start(workspace, arguments)
+    if arguments.command == "ensure":
+        return command_ensure(workspace, arguments)
     return supervise(workspace, worker_command(arguments, script=arguments.child_script or WORKER_SCRIPT))
 
 
