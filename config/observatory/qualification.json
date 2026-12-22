@@ -1,0 +1,156 @@
+{
+  "schema": "coprepan-observatory-qualification/v1",
+  "version": "2026-12-22.1",
+  "as_of": "2026-12-22T00:00:00Z",
+  "note": "What the Observatory shows about the qualification of the components in use. A curated copy of figures that stand in decision records and result files; it decides nothing. `source` names the file each figure was checked in (2026-12-22). AGENT_REFERENCE: judged against a reference made by language-model agents, never human validation. A figure is changed only after its source has changed, with a new version of this file.",
+  "components": [
+    {
+      "component": "BODY extraction",
+      "instrument": "article_html/0.4.2 with body-quality/2",
+      "status": "ADOPTED",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "Word recall 97.2 % (95 % interval 94.7 to 99.8), word precision 97.0 % (95.8 to 98.2); 156 cases of 78 outlets, outlets weighted equally.",
+      "limitation": "Valid for the 78 qualified outlets, not for new ones. Weaker on live tickers, galleries and paid teasers. co_el_nuevo_siglo and cr_la_nacion are deferred.",
+      "source": "docs/intake/validation/holdout_2026-11-28/qualification_result_2026-11-28.json; docs/decisions/CPD-0048_scientific-adoption-of-the-body-extraction-and-deferrals.md"
+    },
+    {
+      "component": "Title and subtitle",
+      "instrument": "text-types/2",
+      "status": "USABLE_WITH_STATED_QUALITY",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "Title: recall 86.2 %, precision 88.1 % (149 cases). Subtitle: recall 84.2 %, precision 92.3 % (105 cases).",
+      "limitation": "Separate populations, never mixed into body; a study that uses them reports these figures.",
+      "source": "docs/intake/validation/holdout_2026-11-28/qualification_breakdown_2026-11-28.json; docs/decisions/CPD-0048_scientific-adoption-of-the-body-extraction-and-deferrals.md"
+    },
+    {
+      "component": "Subheading and caption",
+      "instrument": "text-types/2",
+      "status": "NOT_QUALIFIED",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "Subheading: recall 31.9 % (73 cases). Caption: recall 50.2 % (87 cases).",
+      "limitation": "Typed units of the stock only; no study may treat them as complete.",
+      "source": "docs/intake/validation/holdout_2026-11-28/qualification_breakdown_2026-11-28.json; docs/decisions/CPD-0048_scientific-adoption-of-the-body-extraction-and-deferrals.md"
+    },
+    {
+      "component": "CORE decision",
+      "instrument": "content-quality/5",
+      "status": "ADOPTED",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "False accepts among accepted documents 3.3 % (content-quality/4: 7.9 %), outlets weighted equally; 96.9 % of the reference's CORE body words kept; 154 documents.",
+      "limitation": "No human validation. Eight outlets keep no accepted document on the reserve. It accepts free service pages such as lottery results and horoscopes. No later version is adopted.",
+      "source": "docs/intake/validation/qualification_2026-12-07/core_result.json; docs/decisions/CPD-0057_adoption-of-content-quality-5-free-reading-quotas-publication-date-and-processing-2.md; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "Publication date and quarter",
+      "instrument": "publication-date/1",
+      "status": "ADOPTED",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "0 of 60 dates in the quarter differ from the blind reader's date; 0 losses among the 10 other cases.",
+      "limitation": "One day of acquisition, no quarter boundary met, one model family. It shows that the rule reads the page's statements as a careful reader does, not that the page is right.",
+      "source": "docs/intake/validation/DATE_CHECK_RESULT_2026-12-09.json; docs/decisions/CPD-0057_adoption-of-content-quality-5-free-reading-quotas-publication-date-and-processing-2.md"
+    },
+    {
+      "component": "Linguistic annotation",
+      "instrument": "coprepan-nlp/1 (es_dep_news_trf 3.8.0, entities es_core_news_lg 3.8.0) on text-normalization/1",
+      "status": "TECHNICALLY_QUALIFIED",
+      "evidence_kind": "TECHNICAL_CHECK",
+      "result": "12 of 12 documents identical when annotated again; 0 differences from CO.RA.PAN's annotator on 716 units (35,407 tokens).",
+      "limitation": "Shows determinism and the same instrument as CO.RA.PAN. The accuracy of lemma, part of speech, morphology, syntax and entities on this press corpus is not measured.",
+      "source": "docs/nlp/evidence_2026-12-04/determinism.json; docs/nlp/evidence_2026-12-04/equivalence.json; docs/decisions/CPD-0049_text-normalisation-and-nlp-with-the-corapan-instrument.md"
+    },
+    {
+      "component": "Text reuse, exact",
+      "instrument": "text-reuse/2",
+      "status": "QUALIFIED_FOR_PRECISION",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "7 of 7 pairs are the same text (95 % lower bound 0.65).",
+      "limitation": "Few pairs; no recall is claimed.",
+      "source": "docs/intake/validation/qualification_2026-12-07/metadata_result.json; docs/decisions/CPD-0055_autonomous-reference-control-and-qualification-outcomes.md"
+    },
+    {
+      "component": "Text reuse, near-identical and contained",
+      "instrument": "text-reuse/2",
+      "status": "QUALIFIED_FOR_PRECISION",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "10 of 10 near-identical and 10 of 10 contained pairs are the same text.",
+      "limitation": "No recall is claimed: all 10 pairs drawn just below the threshold are the same text as well.",
+      "source": "docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "Section labels",
+      "instrument": "publisher-metadata/1",
+      "status": "NOT_USABLE",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "88 of 110 known values correct (80.0 %); 120 cases.",
+      "limitation": "Four systematic causes of error, among them generic labels taken as a section and visible labels not read.",
+      "source": "docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "Section mapping",
+      "instrument": "section-map/2",
+      "status": "PROVISIONAL",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "Of the 313 entries of section-map/1, 282 were correct, 29 defensible and 2 incorrect; section-map/2 corrects those two.",
+      "limitation": "Only the mapping table was checked. The mapped layers stay provisional because the section labels they start from are not usable.",
+      "source": "docs/intake/validation/qualification_2026-12-07/metadata_result.json; docs/intake/validation/SECTION_MAP_2_CHECK_2026-12-07.md; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "AI declaration",
+      "instrument": "ai-disclosure/1",
+      "status": "USABLE_AS_SELECTION_BASIS",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "6 of 6 known values correct; 6 of the 8 declarations in the reference found; 120 cases.",
+      "limitation": "Very few cases. No declaration is no evidence of a human author.",
+      "source": "docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json; docs/decisions/CPD-0058_reservation-content-quality-6-test-and-metadata-repairs.md; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "Agency credit",
+      "instrument": "agency-credit/3",
+      "status": "NOT_USABLE",
+      "evidence_kind": "AGENT_REFERENCE",
+      "result": "8 of 11 known values correct; 8 of the 15 credits in the reference found; 120 cases.",
+      "limitation": "Systematic error: agency credit lines are not read (4 cases).",
+      "source": "docs/intake/validation/M2_REUSE_RESULT_2026-12-10.json; docs/decisions/CPD-0060_continuous-processing-of-closed-runs-stock-and-typed-projection-2.md"
+    },
+    {
+      "component": "Metadata and reuse layers in the release",
+      "instrument": "editorial-metadata/3, text-reuse/2",
+      "status": "ACCEPTED_WITH_LIMITATION",
+      "evidence_kind": "OPERATOR_DECISION",
+      "result": "Raised from PROVISIONAL on 2026-12-17 so that a release may bind them; no row changed.",
+      "limitation": "The decision is not a further validation: the limits of the single components stay as recorded.",
+      "source": "docs/decisions/CPD-0063_csd-metadata-and-reuse-accepted-with-limitation.md"
+    }
+  ],
+  "human_review": {
+    "state": "NOT_PERFORMED",
+    "reason": "No component has a human reference (CPD-0055, CPD-0057). The one recorded human step is the operator's expert check of the agent reference for BODY on 2026-11-28: 0 material errors in 20 random clear cases (CPD-0048). No record names a backlog of human reviews."
+  },
+  "validation_debts": [
+    {
+      "id": "CPD-0069/layers",
+      "text": "Section labels and agency credit are not usable; text-reuse/2 is a candidate instrument, qualified for the precision of near_identical and contained only.",
+      "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
+    },
+    {
+      "id": "CPD-0069/contract-text",
+      "text": "R4.3 is deferred, the legal question of R4.5 point 1 is open, and the contract text still carries its DRAFT header line.",
+      "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
+    },
+    {
+      "id": "CPD-0069/joint-status-file",
+      "text": "The joint status file CSD_V1_ADOPTION.json at CO.RA.PAN read NOT_ACTIVATED; it is corrected on CO.RA.PAN's audit branch.",
+      "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
+    },
+    {
+      "id": "CPD-0069/operation",
+      "text": "Between 2026-12-17 and 2026-12-22 no daily backup of the growing store finished; the release's protection copies were verified once and not read again; the weekly reconcile has not run yet.",
+      "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
+    },
+    {
+      "id": "CPD-0069/documents",
+      "text": "The dataset refuses two documents of the stock for an empty lemma; one document is escalated for a placeholder publication date and waits for the operator.",
+      "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
+    }
+  ]
+}
