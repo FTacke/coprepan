@@ -337,12 +337,12 @@ def _unit_sums(roots: Roots, intake_id: str, earlier: Mapping[str, Any] | None) 
     local = [path for path in local if path.name not in done]
     if not regular and not local:
         why = "the intake has no unit files (before exchange/v1, or no run closed yet)"
-        return {"units": 0, "units_digest": None, "raw_preserved": None, "local_verified": None, "units_closed_at": None, "raw_preserved_reason": why,
+        return {"units": None, "units_reason": why, "units_digest": None, "raw_preserved": None, "local_verified": None, "units_closed_at": None, "raw_preserved_reason": why,
                 "local_verified_reason": why}
     digest = sha256_bytes("\n".join([p.name for p in regular] + ["local/" + p.name for p in local]).encode())[:16]
-    keys = ("units", "units_digest", "raw_preserved", "local_verified", "units_closed_at")
+    keys = ("units_digest", "raw_preserved", "local_verified", "units_closed_at")
     if earlier and earlier.get("units_digest") == digest and earlier.get("raw_preserved") is not None:
-        return _pick(earlier, *keys)
+        return {"units": len(regular), **_pick(earlier, *keys)}
     try:
         units, held = [exchange.read_unit(p) for p in regular], [exchange.read_local_unit(p) for p in local]
     except exchange.ExchangeError as error:
@@ -395,10 +395,12 @@ def _open_intake(roots: Roots, state: Mapping[str, Any], sums: Mapping[str, Any]
     entry = {
         **_pick(state, "intake_id", "controller", "status", "cycle"), "started_at": state.get("started_at_utc"), "deadline_at": state.get("deadline_at_utc"),
         "requests": state.get("requests_total"), **_budget(roots, state), "errors": len(state.get("errors") or []), "holds": _holds(state.get("holds")),
-        "units_published": sums["units"], "units_waiting": len(adaptive.get("unpublished") or {}) if isinstance(adaptive, dict) else None,
-        "finalization_waits": state.get("finalization_waits"), **{k: v for k, v in sums.items() if k != "units"}}
+        "units_published": sums["units"] or 0, "units_waiting": len(adaptive.get("unpublished") or {}) if isinstance(adaptive, dict) else None,
+        "finalization_waits": None if state.get("preservation") == "nothing pending" else state.get("finalization_waits"), **{k: v for k, v in sums.items() if k not in ("units", "units_reason")}}
     if entry["units_waiting"] is None:
         entry["units_waiting_reason"] = "this controller publishes no units"
+        if sums["units"] is None:
+            entry.update(units_published=None, units_published_reason=sums["units_reason"])
     return entry
 
 

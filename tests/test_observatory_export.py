@@ -212,6 +212,21 @@ def test_acquisition_state_and_the_open_intake(world, status, expected):
         assert current["holds"] == [{"kind": "address", "subject": "example.org", "reason": "forbidden"}] and current["raw_preserved_reason"]
 
 
+def test_the_open_intake_keeps_its_unit_count_and_drops_a_wait_that_is_over(world):
+    state(world.runtime, "in-b", status="FINALIZING", finalized=None, adaptive={"unpublished": {}}, preservation="nothing pending",
+          finalization_waits="2 packs still pending")
+    put(world.runtime / "intake" / "in-b" / "units" / "run-1.json", unit("in-b", "run-1", 2))
+    for _ in range(2):                                                                           # the second export reuses the sums
+        current = E.export(world, now=NOW)["intakes"]["current"]
+        assert (current["units_published"], current["raw_preserved"], current["finalization_waits"]) == (1, 2, None)
+
+
+def test_an_intake_without_unit_files_has_no_unit_count(world):
+    state(world.runtime, "in-old")
+    entry = next(e for e in E.export(world, now=NOW)["intakes"]["history"] if e["intake_id"] == "in-old")
+    assert entry["units"] is None and entry["units_reason"] and entry["raw_preserved"] is None
+
+
 def test_an_unreadable_intake_state_leaves_the_acquisition_unknown(world):
     (world.runtime / "intake" / "in-z").mkdir()
     (world.runtime / "intake" / "in-z" / "state.json").write_text("{", encoding="utf-8")
