@@ -21,7 +21,6 @@ the clarification, one item per outlet and turn, so that a large outlet cannot c
 
 from __future__ import annotations
 
-import itertools
 import math
 from collections import Counter
 from dataclasses import dataclass
@@ -56,7 +55,8 @@ class DateIndex:
             self._inputs_read += 1
             if row.get("format") in DECLARING_FORMATS:
                 self._declared.add(row["input_fetch_id"])
-        for row in itertools.islice(tables.events.values(), self._read, None):
+        # events_from: one sequential read from the first event not seen yet (the event table is read from the file, not held).
+        for row in tables.events_from(self._read):
             self._read += 1
             candidate = row.get("candidate_id")
             if candidate is None:

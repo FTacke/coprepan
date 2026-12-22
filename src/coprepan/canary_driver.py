@@ -698,7 +698,7 @@ def run_canary(
                 max_item_fetches=items, schedule_policy=schedule_policy, clock=clock, candidate_rules=candidate_rules,
                 select_due=select_due, tables=loaded["tables"])
         except Exception:
-            loaded["tables"] = http_acquisition.discovery_tables(workspace)   # as they are on disk, whatever the call left in memory
+            loaded["tables"] = http_acquisition.reloaded_discovery_tables(workspace, loaded["tables"])   # as they are on disk, whatever the call left in memory (read again unless provably unchanged)
             raise
         packs_of[outlet_id].update(summary["open_pack_ids"])
         return summary
