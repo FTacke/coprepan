@@ -1,6 +1,6 @@
 # 2026-12-22 — CO.PRE.PAN: repairs of the cross-corpus consistency, architecture and autonomy audit
 
-Status: COMPLETE. Merged into `main` as `699871c` (22.12. 18:02), active, and proven by the regular tasks. The sections below the closure describe the state before the merge.
+Status: PASS. Merged into `main` as `699871c` (22.12. 18:02), active, and proven by the regular tasks. The sections below the closure describe the state before the merge.
 
 **Leading report:** CO.RA.PAN `docs/agent-runs/2026-12-21_cross-corpus-consistency-architecture-autonomy-audit.md` (findings, decisions, verdicts for all three repositories; the
 area findings are in its evidence folder). This page holds only what concerns this repository. Branch `audit/cross-corpus-2026-12-21`. No provider call, no fetch, no change of live data.
