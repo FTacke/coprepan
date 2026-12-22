@@ -1051,7 +1051,9 @@ def test_the_daily_backup_copies_and_verifies_once_a_day(tmp_path, capsys):
     second = json.loads(capsys.readouterr().out)
     assert second["outcome"] == "ALREADY_VERIFIED" and "copy" not in second
     assert sorted(p.name for p in root.rglob("*")) == before            # nothing copied, nothing removed
-    assert [e["outcome"] for e in _backup_log(root)] == ["COPIED", "ALREADY_VERIFIED"]
+    # 2026-12-22 (audit OPS-1): a run that copies also logs a ``backup_started`` line (pid, time) before the copy
+    assert [e["outcome"] for e in _backup_log(root) if e["event"] != "backup_started"] == ["COPIED", "ALREADY_VERIFIED"]
+    assert [e["event"] for e in _backup_log(root)].count("backup_started") == 1
     assert not (store.root / ".writer.lock").exists() and not (store.root / "backup_log.jsonl").exists()
     # never inside the preservation BACKUP root (its marker: nothing in it is deleted by a tool)
     preservation_backup = tmp_path / "preservation-backup"
@@ -1587,7 +1589,7 @@ def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):
 
     def increment(state_id):
         if calls["fail"]:
-            raise RuntimeError("injected intake failure")
+            raise RuntimeError("injected intake failure: the ledger prefix changed")      # an INTEGRITY failure (an unknown one is retried)
         s = Store(store.root)
         with s.writer(f"press increment {state_id}"):
             out = R.freeze(s, spec, state_id=state_id, kind="working_state", documents=documents, cluster_of=cluster_of,
@@ -1602,7 +1604,7 @@ def test_the_cycle_records_retries_blocks_and_recovers(tmp_path):
     assert cycle.run_cycle(**kw, state_prefix="b")["outcome"] == "FAILED"
     assert cycle.run_cycle(**kw, state_prefix="c")["outcome"] == "FAILED"
     third = cycle.run_cycle(**kw, state_prefix="d")
-    assert third["outcome"] == "BLOCKED_FAILURES" and "3 intakes failed" in third["blocker"]
+    assert third["outcome"] == "BLOCKED_FAILURES" and "3 failures in a row" in third["blocker"] and third["blocked_cause"] == "INTEGRITY"
     calls["fail"] = False
     assert cycle.run_cycle(**kw, state_prefix="e")["outcome"] == "BLOCKED_FAILURES"        # stays blocked until a person resets
     cycle.reset(status_dir, by="test operator", reason="cause fixed")

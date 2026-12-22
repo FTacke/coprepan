@@ -19,7 +19,7 @@
     },
     "crosscorpus-scientific-dataset/v1": {
       "status": "ADOPTED",
-      "joint_adoption": {"date": "2026-12-15", "text_revision": "4.0", "coprepan_record": "CPD-0062", "corapan_record": "D211", "corapan_commit": "3c1c190a61b113c839be16e6c2bb7285cbbd2efd", "earlier": {"text_revision": "3.3", "coprepan_record": "CPD-0061", "corapan_record": "D209", "corapan_commit": "987a87b757b02d68d7747b2ea53b2a1dc80f2607"}, "joint_status_file": "docs/crosscorpus/CSD_V1_ADOPTION.json (canonical home, outside the bundle)", "activated": false},
+      "joint_adoption": {"date": "2026-12-15", "text_revision": "4.0", "coprepan_record": "CPD-0062", "corapan_record": "D211", "corapan_commit": "3c1c190a61b113c839be16e6c2bb7285cbbd2efd", "earlier": {"text_revision": "3.3", "coprepan_record": "CPD-0061", "corapan_record": "D209", "corapan_commit": "987a87b757b02d68d7747b2ea53b2a1dc80f2607"}, "joint_status_file": "docs/crosscorpus/CSD_V1_ADOPTION.json (canonical home, outside the bundle)", "activated": true, "activation": {"date": "2026-12-17", "authority": "operator addendum of 2026-12-17 (CO.RA.PAN docs/plans/2026-12-17_csd-clean-baseline-integration-operator-addendum.md) and addendum 5 of 2026-12-18 (productive activation); executed in CO.RA.PAN docs/agent-runs/2026-12-17_csd-clean-baseline-integration.md section 17.2 and 20.5", "release": "coprepan-csd-2026-12-17.001", "coprepan_record": "CPD-0069", "corrected": "2026-12-22 (CPD-0069 records the activation afterwards; the pin said false from 2026-12-15 until then; the joint status file CSD_V1_ADOPTION.json at the canonical home still says NOT_ACTIVATED and is CO.RA.PAN's to correct)"}},
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-scientific-dataset-v1",
       "bundle_sha256": "7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33",
@@ -31,7 +31,7 @@
       "files": 3,
       "local_implementation": "src/coprepan/csd/",
       "local_adoption": "CPD-0062 (text 4.0); CPD-0061 (text 3.3 and the stack)",
-      "note": "Vendored verbatim. Text 3.3 was taken over locally by CPD-0061 and adopted jointly with CO.RA.PAN D209 on 2026-12-15. Text 4.0 (digest 7150c214..., CO.RA.PAN commit 3c1c190a6, its record D211) was vendored UNCHANGED and adopted jointly by CPD-0062 the same day, NOT activated: only development working states are built under it, nothing productive is active. R4.3 stays deferred; the legal question of R4.5 point 1 stays open. A state records contract_revision 3, or 4 if its specification declares references. Checked by tests/test_csd_vectors.py."
+      "note": "Vendored verbatim. Text 3.3 was taken over locally by CPD-0061 and adopted jointly with CO.RA.PAN D209 on 2026-12-15. Text 4.0 (digest 7150c214..., CO.RA.PAN commit 3c1c190a6, its record D211) was vendored UNCHANGED and adopted jointly by CPD-0062 the same day. Activated afterwards (2026-12-17, operator decision; recorded retrospectively in CPD-0069): the CSD cycle, the backup and preserve tasks run, and release coprepan-csd-2026-12-17.001 is frozen under it. R4.3 stays deferred; the legal question of R4.5 point 1 stays open. A state records contract_revision 3, or 4 if its specification declares references. Checked by tests/test_csd_vectors.py."
     },
     "crosscorpus-storage/v1": {
       "status": "IN_FORCE",

@@ -61,6 +61,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import backup as B
+from . import protection
 from .store import Store, StoreError, utc_now
 
 RECORD = "PRESERVE_VERIFIED.json"
@@ -86,6 +87,47 @@ EXIT_CODES = {"PRESERVED": 0, "ALREADY_PRESERVED": 0,
               "SHARE_UNAVAILABLE": 3, "REFUSED": 3, "BLOCKED_ACTIVE": 3, "BLOCKED_LOCK": 3,
               "BLOCKED_UNRECORDED_PRESENT": 3, "BLOCKED_FAILED_PRESENT": 3,
               "VERIFY_FAILED": 1, "COPY_FAILED": 1}
+
+
+def backups_newest(backup_root: Path | str, *, stale_hours: float = B.STALE_HOURS_DEFAULT,
+                   now: _dt.datetime | None = None) -> dict[str, Any]:
+    """The newest verified BACKUP copy, its age in hours and whether it is stale (older than ``stale_hours`` or none exists)."""
+    now = now or _now()
+    found = verified_backups(Path(backup_root))
+    if not found:
+        return {"date": None, "verified_at": None, "age_hours": None, "stale": True, "stale_hours": stale_hours,
+                "attention": "NO_VERIFIED_BACKUP: no verified BACKUP copy exists"}
+    date, rec = found[0]
+    at = _instant(rec.get("at"))
+    age = _hours(at, now) if at else None
+    stale = age is None or age > stale_hours
+    return {"date": date, "verified_at": rec.get("at"), "age_hours": age, "stale": stale, "stale_hours": stale_hours,
+            "attention": (f"STALE_BACKUP: the newest verified BACKUP copy ({date}) is {age} h old (limit {stale_hours} h): the daily "
+                          "backup has not produced a verified copy since; ALREADY_PRESERVED only means that copy is preserved") if stale else None}
+
+
+def exit_code(out: dict[str, Any]) -> int:
+    """The exit code of one run: the outcome's own, except that an OK outcome with a stale newest BACKUP copy is 3 (attention)."""
+    code = EXIT_CODES.get(out.get("outcome"), 1)
+    if (out.get("protection_rotation") or {}).get("failed"):
+        return 1                                        # a protection copy failed its fixity rotation: damaged bytes (CSD-3)
+    if code == 0 and (out.get("newest_verified_backup") or {}).get("stale"):
+        return 3
+    return code
+
+
+def _rotate_copies(backup_root: Path, to_root: Path, outcome: str, result: dict[str, Any], share_reached: bool,
+                   budget: float) -> dict[str, Any]:
+    """The bounded fixity rotation after a run (:mod:`protection`). The share copy is rotated only when this run reached the
+    share and its newest copy is preserved and verified there; otherwise the skip and its reason are recorded."""
+    preserved = result.get("preserved") or {}
+    answered = bool(share_reached and outcome in OUTCOMES_OK and preserved.get("date"))
+    note = None if answered else f"this run did not reach the share ({outcome}): the PRESERVATION copy was not read"
+    try:
+        return protection.run(backup_root, to_root=to_root, share_answered=answered, share_note=note, budget_seconds=budget,
+                              preserved_date=preserved.get("date"))
+    except Exception as error:  # noqa: BLE001 -- never a failure of the preserve run
+        return {"result": "ERROR", "reason": f"{type(error).__name__}: {str(error)[:250]}", "failed": False}
 
 
 class Stopped(Exception):
@@ -653,8 +695,12 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
                  on_share_failure: Callable[[str], None] | None = None, on_share_success: Callable[[], None] | None = None,
                  token: str | None = None, sleep: Callable[[float], None] = time.sleep,
                  seal_max_age_days: float = SOURCE_SEAL_MAX_AGE_DAYS,
-                 verify_max_minutes: float | None = VERIFY_MAX_MINUTES_DEFAULT) -> dict[str, Any]:
+                 verify_max_minutes: float | None = VERIFY_MAX_MINUTES_DEFAULT,
+                 stale_hours: float = B.STALE_HOURS_DEFAULT,
+                 fixity_budget_seconds: float | None = protection.BUDGET_SECONDS_DEFAULT) -> dict[str, Any]:
     """One preserve run: the newest verified BACKUP copy goes to PRESERVATION unless that date is already preserved.
+    Every answer states the age of the newest verified BACKUP copy (``newest_verified_backup``); one older than ``stale_hours``
+    adds ``attention`` and makes :func:`exit_code` non-zero even for ``ALREADY_PRESERVED``.
 
     ``outcome``: ``PRESERVED`` (a new verified copy), ``ALREADY_PRESERVED`` (nothing copied), ``NO_VERIFIED_BACKUP``,
     ``SOURCE_NOT_INTACT`` (the BACKUP copy no longer matches its record: nothing copied), ``SCHEDULED_PAUSE`` /
@@ -681,6 +727,19 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
 
     def finish(outcome: str, **extra) -> dict[str, Any]:
         result.update(outcome=outcome, **extra)
+        # 2026-12-22: "already preserved" says nothing about how old the newest verified BACKUP copy is -- the daily backup may
+        # have stopped finishing days ago. The age is part of every answer and a copy older than the limit is an attention item.
+        newest = backups_newest(backup_root, stale_hours=stale_hours)
+        result["newest_verified_backup"] = newest
+        if newest["stale"]:
+            result["attention"] = [newest["attention"]]
+        if fixity_budget_seconds:
+            # 2026-12-22 (CSD-3): the protection copies were verified once and never read again. A small bounded fixity rotation of
+            # each, through verify's own evidence; a share that does not answer is a recorded skip, never a failure of this run
+            rotation = _rotate_copies(backup_root, to_root, outcome, result, state["share"], fixity_budget_seconds)
+            result["protection_rotation"] = rotation
+            if rotation.get("attention"):
+                result["attention"] = [*result.get("attention", []), *rotation["attention"]]
         _note_state(backup_root, result, state["source"])
         line = {k: v for k, v in result.items() if k != "copy"} | {"copy_ok": (result.get("copy") or {}).get("ok")}
         try:
@@ -859,7 +918,8 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
 
 
 def status(backup_root: Path | str, to_root: Path | str | None = None, *, now: _dt.datetime | None = None,
-           backlog_hours: float = BACKLOG_HOURS_DEFAULT, check_share: bool = False) -> dict[str, Any]:
+           backlog_hours: float = BACKLOG_HOURS_DEFAULT, check_share: bool = False,
+           stale_hours: float = B.STALE_HOURS_DEFAULT) -> dict[str, Any]:
     """Where the protection of the CSD stands. Local reads only, unless ``check_share`` lists the PRESERVATION directory (a few
     small records; no copy is read). ``protection``: ``FULL`` (the newest verified BACKUP copy is also preserved and verified),
     ``PENDING_PRESERVATION`` (it is on D: only; a pending protection job, within the limit), ``BACKLOG_EXCEEDED`` (the oldest
@@ -911,6 +971,18 @@ def status(backup_root: Path | str, to_root: Path | str | None = None, *, now: _
         if exceeded:
             out["backlog_warning"] = (f"BACKLOG: the verified BACKUP copy of {oldest['date']} has been the only copy for "
                                       f"{oldest['age_hours']} h (limit {backlog_hours} h); PRESERVATION has not caught up")
+    newest = backups_newest(backup_root, stale_hours=stale_hours, now=now)
+    out["backup_age_hours"] = newest["age_hours"]
+    out["backup_stale"] = newest["stale"]
+    if newest["stale"]:
+        out["attention"] = [newest["attention"]]
+    prot = protection.read_status(backup_root)               # local file written by the last run's fixity rotation (CSD-3)
+    out["protection_fixity"] = ({"updated_utc": prot.get("updated_utc"), "copies": {
+        role: {k: c.get(k) for k in ("date", "copy_id", "last_full_verification_utc", "last_rotation_utc", "oldest_object_evidence_utc",
+                                      "result", "skip")} for role, c in (prot.get("copies") or {}).items()}} if prot
+                                else {"note": "no fixity rotation has run yet (protection_status.json is absent)"})
+    if prot.get("attention"):
+        out["attention"] = [*out.get("attention", []), *prot["attention"]]
     out["summary"] = _summary(out)
     return out
 
@@ -919,12 +991,23 @@ def _summary(s: dict[str, Any]) -> str:
     nb, npc = s.get("newest_verified_backup"), s.get("newest_preserved_copy")
     head = {"FULL": "FULL protection", "PENDING_PRESERVATION": "PENDING PRESERVATION (D: only)",
             "BACKLOG_EXCEEDED": "BACKLOG EXCEEDED (D: only)", "NO_VERIFIED_BACKUP": "no verified BACKUP copy"}[s["protection"]]
-    return (f"{head}; newest verified BACKUP {nb and nb['date']}; newest preserved {npc and npc['date']}; "
+    age = s.get("backup_age_hours")
+    return (f"{head}; newest verified BACKUP {nb and nb['date']} (age {age} h{', STALE' if s.get('backup_stale') else ''}); "
+            f"newest preserved {npc and npc['date']}; "
             f"fully protected through {s.get('fully_protected_date')}; pending dates {[p['date'] for p in s['pending']]}")
 
 
 STATUS_EXIT = {"FULL": 0, "PENDING_PRESERVATION": 0, "BACKLOG_EXCEEDED": 1, "NO_VERIFIED_BACKUP": 3}
 
+
+def status_exit(out: dict[str, Any]) -> int:
+    """``STATUS_EXIT``, except that a protection that reads ``FULL`` or pending while the newest verified BACKUP copy is stale is 3."""
+    code = STATUS_EXIT[out["protection"]]
+    if any(str(a).startswith("PROTECTION_COPY_DAMAGED") for a in out.get("attention") or []):
+        return 1
+    return 3 if code == 0 and out.get("backup_stale") else code
+
 __all__ = ["run_preserve", "status", "prune", "classify", "read_record", "check_source", "verified_backups", "share_hold", "budgets",
            "parse_window", "default_protection_windows", "read_state", "RECORD", "LOG", "STATE", "OWNER", "LOCK", "EXIT_CODES", "STATUS_EXIT",
+           "exit_code", "status_exit", "backups_newest",
            "KEEP_DEFAULT", "BACKLOG_HOURS_DEFAULT", "compare_with_source", "VERIFY_MAX_MINUTES_DEFAULT"]

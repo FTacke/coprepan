@@ -5,12 +5,10 @@ test_test_guards.py          # no network beyond literal loopback; no storage ro
 # Foundation Core I (master plan §12 item 3)
 test_identity.py             # id serialisation and canonical URL key (CPD-0003)
 test_registry.py             # outlet registry schema; legacy import on a synthetic database
-test_ledger.py               # state machine, ledger before state, torn-tail recovery
 test_storage_roots.py        # fail-closed root resolution
 test_storage_architecture.py # roles stay apart, nothing falls back, a root can be switched without a new identity (CPD-0014)
 test_qualify_storage_roots.py # the qualification tool writes only inside this corpus's own directory (audit 2026-10-22, F-22)
 test_run_closure_tools.py    # a report reaches main docs-only; a worktree is removed only when nothing can be lost (AGENTS §4, §16)
-test_preservation.py         # promotion semantics, no deletion path, outage spool
 test_layer_store.py          # write-once layer store: fingerprint, artifact id
 # Core pipeline on recorded exchanges (CPD-0005)
 test_acquisition_pack.py     # acquisition run, fetch record, sealed WARC pack
@@ -36,16 +34,11 @@ test_canary_evidence.py      # end-of-canary verification (read-back, fixity, re
 test_analysis_contract.py    # crosscorpus-analysis/v1: conformance of a press and a radio fixture, invalid bundles
 test_crosscorpus_text_types.py # typed written text: amendments A1–A6 and the typed export (release §8.1; CPD-0047)
 # Adversarial persistence, crash recovery and concurrency (CPD-0009)
-test_crash_recovery.py       # real process kills at 28 crashpoints; recovery by an independent process
 test_concurrency.py          # real concurrent processes: ledger, tables, layers, promotion, workspace lock
-test_integrity_invariants.py # no false success: corruption, filesystem faults, unknown schemas, generated sequences
 # Joint release contract crosscorpus-release/v1 (CPD-0011, CPD-0012)
-test_release_contract.py     # pinned bundle, no drift; the bundle's digests, all vector cases and pattern vectors, by this repository's own implementation
 test_release_export.py       # native export object coprepan-export/v1 → release member → manifest → freeze → package → study population
 # Evidence-table integrity (CPD-0010)
-test_evidence_integrity.py   # chained primary evidence; candidates and identity tables checked against / rebuilt from the evidence
 # Joint storage contract crosscorpus-storage/v1 (CPD-0015)
-test_storage_contract.py     # pinned bundle; the shared reference cases; outage, spool, drain, interruption points and a root change on the real code paths
 # Migration of the preservation primary (CPD-0030)
 test_preservation_migration.py # pre-copy to the future primary: baseline, digest, timestamp, resume, conflict, own temporaries; the identity check T1/T2
 test_primary_backup.py # the BACKUP of the primary (Phase D): produced from it, write-once, verified, restorable, its own root and volume, receipt-bound status
@@ -64,9 +57,7 @@ test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: d
 test_derive_intake_plan.py  # the plan of the targeted intake of 2026-12-18 derived from in5 and the qualification evaluations: valid, deterministic, named by its authorization record by digest, special strata and blocked outlets left out
 test_intake_tail_catch_up.py  # intake-controller/6 (prepared, not activated): the catch-up in the idle tail of a cycle, bounded by the time until the next cycle
 test_qualification_import.py  # PROPOSED (not activated): which fetches of closed qualification runs an exchange/v1 unit may name -- preserved and verified only, authorised, once
-test_preservation_worker.py  # the preservation worker (preservation-worker/2, offline, not activated): receipts instead of ledger writes, the controller applies them without the share, a killed step loses nothing, a held or away share spools, a refused content is skipped and recorded, a receipt that does not match is set aside
 test_preservation_worker_cli.py  # scripts/preservation_worker.py: status reads locally, step and run preserve to receipts, a held gate ends the step without contact, stop, a busy lock is refused; no task is registered
-test_intake_async_preservation.py  # intake-controller/6 with the worker on a virtual clock: no promotion in the controller, the first request does not wait for preservation, the pending-bound stall is lifted, restarts and duplicates apply once, a share away, two real processes on one workspace
 test_finalizer_io.py  # the finalizer's reads: scoped records equal the whole workspace's, a contradicted scope falls back and says so, one resolved cache for the readback, per-stage seconds in the receipt, each pack read once when units are published
 test_simulate_preservation_modes.py  # the offline comparison model of /5, previous /6 and the worker (scripts/simulate_preservation_modes.py): calibrated to the in7 wait, deterministic; a model, not a production measurement
 test_finalizer_bodyless.py  # the finalizer on packs without a body: only failed answers and never promoted is fine, a mixed pack is not, a promoted pack whose master or manifest is gone is a FAIL, a damaged pack is never passed silently
@@ -88,7 +79,6 @@ test_source_qualification.py # the inventory after qualification, the intake-rea
 test_discovery_portfolio.py   # the discovery portfolio of 2026-12-17: transferred research byte-identical, 145 hypotheses / 102 records / 203 routes each carried once, a hold or scientific review never given a live route, nothing authorised, the outputs are what the builder gives
 
 # The bounded, timed intake (CPD-0029)
-test_intake.py               # the intake controller offline: the plan, hourly polls, what is asked first, every budget, the binding deadline, restart, stop, permission withdrawn, target away, holds, the finalizer
 test_source_health.py        # the source-health matrix: every documented outlet, recommendations traceable to stored evidence (2026-11-14)
 test_resource_isolation.py   # CPD-0033: share gate and back-off, the sibling advisory only ever cautions, quiet windows, PAUSE_IO, free-space floors, bounded pending in an intake, the content index of a promotion, the verified local read after preservation, the incremental backup with evidence reuse, fixity rotation, restore, budget, lock
 test_intake_operator.py      # the intake authorisation and its check, what a restart re-checks, disarming of the one switch without forcing, a whole tick against a temporary repository, the anomaly flags
@@ -100,7 +90,6 @@ test_local_first_coexistence.py  # CPD-0068, several intakes in one workspace: t
 test_intake_interleaved.py   # intake-controller/3 (CPD-0037): items interleaved across outlets, every origin's pacing kept, allowances per outlet, what is left at a cycle's end stays due, the drain period, the incremental check per cycle, a /2 plan run unchanged
 
 # Checks that scale with what is new (CPD-0037), and content quality (CPD-0038)
-test_incremental_check.py    # the incremental workspace check: agreement with the full audit, restart, weekly full audit, damaged cache, a second writer, every fault after the verified point ends in the full audit's classification, the documented fixity boundary and the rotating audit
 test_content_quality.py      # article_html/0.1.0 (CANDIDATE) on the measured page structures, and content-quality/1 (CANDIDATE): one reason per rule, news language is not sponsorship, templates and duplicates in one outlet, agency copy across outlets kept, deterministic
 
 # Text surfaces, editorial metadata and provenance (CPD-0039)
@@ -137,10 +126,11 @@ test_m2_declared_check.py    # CPD-0058: the second reading of declared types, g
 test_m2_reuse_qualification.py # CPD-0058: second metadata control and reuse classes (wave population, salted M2 order and caps, blind packet with candidates, declared-difference causes, pair classes, references, control, acceptance and reuse precision)
 test_scientific_processing_schedule.py # CPD-0057: the operating schedule (a tick's record and escalation, an intake under way comes first, nothing scheduled while inactive)
 # Scientific dataset crosscorpus-scientific-dataset/v1 (draft revision 2, NOT adopted): CO.PRE.PAN's own implementation, src/coprepan/csd/
-test_csd_vectors.py          # every conformance vector reproduced by our own identities; the vendored bundle is the pinned one (standard library only)
-test_csd_store.py            # intake, freeze, reader, delta, compaction, retirement, verification, registry rotation, minimised package (skipped without the CANDIDATE pins pyarrow/duckdb)
-test_csd_work_index.py       # work index: ledger cursor and prefix check, text-reuse/2 index equivalence, head binding, journal, transactions, schema
 test_csd_restate.py          # declared admission-status change (CPD-0063): only the named layers re-bound, rows byte-identical, release freeze accepts, the next intake carries, interruption safe, refusals (skipped without the CANDIDATE pins)
 test_csd_preservation_exclusion.py # the csd/ directory of the PRESERVATION root is no preserved object: not listed, hashed, copied or counted by the primary backup (tree listing, baseline, incremental run, FULL run)
-test_csd_preserve.py         # local-first PRESERVATION of the CSD protection copy: the verified backup copy is transferred once, own copy id, windows, sibling state, staging, retention, pending job and backlog (skipped without the CANDIDATE pins)
+test_csd_ops_repairs.py      # audit repairs 2026-12-22: one read per distinct object in the controlled copy (priority tiers, budget, interrupted-copy marker, backup age), idle cycle without a new state, transient vs integrity cycle errors, year-1 placeholder date, refused documents reported, bounded fixity rotation of the protection copies (skipped without the CANDIDATE pins)
+test_csd_cycle_escalation.py # audit closure 9.B: the cycle's failure classes over 14 simulated days (reversible: capped retry, growing age/count/first+last error, ends by itself, never a lasting stop; unknown: escalated, slow, never a stop; integrity: stops after the third, named; a block of the old 24-in-a-row rule dissolves) (skipped without the CANDIDATE pins pyarrow/duckdb)
+test_csd_retention.py        # audit closure CSD-7/OPS-2: retention planner (read-only, no default period, effect of 7/30/90 days, proof against a verified+preserved BACKUP copy), guarded execution of a recorded decision (states moved to an archive, segments via the contract's retire; restartable, time-bounded, never a hold), restore, and the read-only check that a later complete verified backup covers an unfinished one (skipped without the CANDIDATE pins pyarrow/duckdb)
+test_csd_nlp_accounting.py   # audit SCIENCE-12 (closure 2026-12-22): nlp_tokens / nlp_sentences = rows of tokens / sentences + the annotated units the typed projection leaves out; build-time check and the sealed-state SQL (skipped without duckdb)
+test_scientific_escalation.py # audit repair OPS-3: an ESCALATED document leaves the alarm by a recorded operator acknowledgement or a retry (decision sidecar, plan, tick, CLI)
 test_registry_profile.py     # CPD-0064 outlet editorial_profile: closed vocabulary fail-closed, accessors, assignment record agrees with the registry, no admission/hold/contract change

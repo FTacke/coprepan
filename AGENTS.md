@@ -286,8 +286,11 @@ introduces it.
 
 - Run with `python -m pytest`. Suites: `python -m pytest --suite <name> tests`; every
   `tests/test_*.py` belongs to exactly one suite manifest under `tests/suites/`.
-- The release gate is `python -m pytest --suite release_gate tests`. It is empty until there is
-  something to release; do not put a placeholder test in it.
+- The release gate is `python -m pytest --suite release_gate tests`. Since 2026-12-22 it holds the
+  modules that guard the invariants production stands on (the ledger and the crash/integrity behaviour
+  of every write path, preservation and storage, the pinned contracts, the CSD, the intake controller
+  and its incremental check; the list is `tests/suites/release_gate.txt`) and it is never empty
+  (`tests/test_repository_contract.py` fails if it is); do not put a placeholder test in it.
 - **Tests never touch the network, a storage root, a production ledger or a reference
   repository.** They write only under `tmp_path`. After a full run no tracked file is modified; if
   one is, that is a test bug to fix and name in the run report.

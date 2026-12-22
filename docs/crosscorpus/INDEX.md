@@ -1,7 +1,9 @@
 # Cross-corpus analysis contract — component index
 
 **Status: TECHNICAL PROPOSAL WITH A CONFORMANCE PROTOTYPE. JOINT DECISION WITH CO.RA.PAN OPEN
-(master plan O-6). NO EXPORT OF CORPUS MATERIAL EXISTS. NOTHING VALIDATED, NOTHING ACTIVATED.**
+(master plan O-6). NO EXPORT OF CORPUS MATERIAL EXISTS. NOTHING VALIDATED.** *(Status of the first contract, `crosscorpus-release/v1`,
+as of 2026-10-08. Corrected 2026-12-22: "nothing activated" is false for the scientific dataset contract, see §1b: it is activated
+and in productive use since 2026-12-17.)*
 Governing decision:
 [CPD-0008](../decisions/CPD-0008_cross-corpus-analysis-contract-and-phase3-layer-architecture.md).
 Current state: [`docs/STATUS.md`](../STATUS.md).
@@ -25,14 +27,18 @@ equivalence test and the tense bridge.
 
 ### 1b. The joint scientific dataset contract `crosscorpus-scientific-dataset/v1` (added 2026-12-15; branch `arch/crosscorpus-dataset`)
 
-**Status: text 4.0 adopted jointly on 2026-12-15 (CPD-0062 here, D211 at CO.RA.PAN; text 3.3 before it: CPD-0061, D209), not
-activated; validation debt open. R4.3 deferred, R4.5 point 1 open. Clean baseline: dev releases incl. `full-1` are temporary.** The contract text itself still carries its pinned "DRAFT" header line until the next text revision. Canonical home: CO.RA.PAN. A
+**Status: text 4.0 adopted jointly on 2026-12-15 (CPD-0062 here, D211 at CO.RA.PAN; text 3.3 before it: CPD-0061, D209) and
+ACTIVATED at CO.PRE.PAN on 2026-12-17 by operator decision (recorded retrospectively in
+[CPD-0069](../decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md); pin `activated: true`): release
+`coprepan-csd-2026-12-17.001` is frozen, the CSD cycle, backup and preserve tasks run. Validation debt stays open (CPD-0069).
+R4.3 deferred, R4.5 point 1 open. (CO.RA.PAN's joint status file `CSD_V1_ADOPTION.json` still reads `NOT_ACTIVATED`; that is
+its side to correct.)** The contract text itself still carries its pinned "DRAFT" header line until the next text revision. Canonical home: CO.RA.PAN. A
 verbatim pinned copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md);
 CO.PRE.PAN's own implementation is in `src/coprepan/csd/`.
 
 | Document | Content |
 |---|---|
-| [`CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md`](CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md) | implementation, data model, physical storage, interfaces for later operation (prepared, not activated), reader |
+| [`CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md`](CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md) | implementation, data model, physical storage, interfaces for operation (written 2026-12-15 as "prepared, not activated"; activated 2026-12-17, CPD-0069), reader |
 | [`CSD_PRESS_QUALIFICATION_2026-12-14.md`](CSD_PRESS_QUALIFICATION_2026-12-14.md) | qualification items 1–16 and performance on a pinned real data state; evidence in [`csd_qualification/`](csd_qualification/) |
 | [`CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md`](CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md) | storage packages P1–P5, retention and native-layer retention (assessment, no migration) |
 | [`CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md`](CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md) | CO.PRE.PAN's proposal for revision 4 (`corpus_scoped` tables, table deltas), with [vectors](CSD_REV4_PROPOSAL_VECTORS_2026-12-14.json) |

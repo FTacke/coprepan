@@ -207,9 +207,61 @@ def _drop(row: Mapping[str, Any], *names: str) -> dict[str, Any]:
     return {k: v for k, v in row.items() if k not in names}
 
 
+def nlp_left_out(annotation: Mapping[str, Any], left_out: Mapping[int, Any]) -> dict[str, int]:
+    """The annotation of the typed units the CSD projection leaves out (``analysis_export.typed_projection``: a module caption of
+    another block kind, ``left_out`` by block index). They are annotated by the NLP layer and kept in ``unit_text`` (normalised text,
+    ``nt_parser_words``), but exported as ``auxiliary`` units: no sentence, no token row, no ``tokens_words``.
+
+    The documents columns ``nlp_tokens``, ``nlp_sentences`` and ``nlp_parser_words_by_text_type`` are totals of the ANNOTATION
+    artifact (every annotated unit), not row counts of ``tokens`` / ``sentences`` / ``units``. For every document::
+
+        nlp_tokens    = rows of tokens    + tokens    of the left-out units
+        nlp_sentences = rows of sentences + sentences of the left-out units
+        nlp_parser_words_by_text_type[t] = words of the typed units of type t  +  words of the left-out units of type t
+
+    ``tokens_total``, ``tokens_counted`` and ``text_type_tokens`` count the projected rows only and are not affected."""
+    units = [u for u in annotation.get("units", ()) if u["block_index"] in left_out]
+    return {"units": len(units), "sentences": sum(len(u["sentences"]) for u in units),
+            "tokens": sum(len(s) for u in units for s in u["sentences"]), "words": sum(int(u["parser_words"]) for u in units)}
+
+
+def nlp_accounting_problems(annotation: Mapping[str, Any], left_out: Mapping[int, Any], token_rows: int, sentence_rows: int) -> list[str]:
+    """Where the accounting identity of :func:`nlp_left_out` fails for one document (empty: it holds). An annotation without the
+    totals (an older artifact) is not judged."""
+    if annotation.get("tokens") is None or annotation.get("sentences") is None:
+        return []
+    left = nlp_left_out(annotation, left_out)
+    out = []
+    if annotation["tokens"] != token_rows + left["tokens"]:
+        out.append(f"nlp_tokens {annotation['tokens']} != token rows {token_rows} + left-out {left['tokens']}")
+    if annotation["sentences"] != sentence_rows + left["sentences"]:
+        out.append(f"nlp_sentences {annotation['sentences']} != sentence rows {sentence_rows} + left-out {left['sentences']}")
+    return out
+
+
+# The same identity on a state that is already sealed (documents x units x tokens, nothing recomputed; the left-out units are the
+# annotated units of ``unit_text`` whose unit is ``auxiliary``). The tokens and sentences of those units are not stored, so the
+# check is exact on words and a lower bound on tokens and sentences; the build-time check above is exact on all three.
+NLP_ACCOUNTING_SQL = """
+with w as (select document_id, count(*) filter (where token_kind = 'word') words, count(*) tokens from tokens group by 1),
+     s as (select document_id, count(*) sentences from sentences group by 1),
+     l as (select document_id, count(*) units, sum(nt_parser_words) words
+           from units where surface = 'auxiliary' and nt_parser_words is not null group by 1)
+select d.document_id, d.nlp_tokens - coalesce(w.tokens, 0) as extra_tokens, d.nlp_sentences - coalesce(s.sentences, 0) as extra_sentences,
+       coalesce(l.units, 0) as left_out_units, coalesce(l.words, 0) as left_out_words,
+       (cast(json_extract(d.nlp_parser_words_by_text_type, '$.body') as bigint) + cast(json_extract(d.nlp_parser_words_by_text_type, '$.caption') as bigint)
+        + cast(json_extract(d.nlp_parser_words_by_text_type, '$.subheading') as bigint) + cast(json_extract(d.nlp_parser_words_by_text_type, '$.subtitle') as bigint)
+        + cast(json_extract(d.nlp_parser_words_by_text_type, '$.title') as bigint)) - coalesce(w.words, 0) as extra_words
+from documents d left join w using (document_id) left join s using (document_id) left join l using (document_id)
+where extra_words <> coalesce(l.words, 0) or (extra_tokens = 0) <> (coalesce(l.units, 0) = 0)
+   or (extra_sentences = 0) <> (coalesce(l.units, 0) = 0) or extra_tokens < coalesce(l.words, 0)
+"""
+
+
 def document_input(found: Mapping[str, Any], outlet: Mapping[str, Any]) -> PressDocument:
     """One candidate of ``export_candidates`` -> its CSD rows. The analysis rows come from ``export_bundle`` itself."""
     from .. import analysis_export, extraction as E, identity, nlp_annotation as NLPM, text_reuse
+    from ..analysis_contract import ContractViolation
 
     cand, row, record, stored = found["candidate"], found["row"], found["record"], found["stored"]
     extracted, annotation = found["extracted"], found["annotation"]
@@ -291,6 +343,12 @@ def document_input(found: Mapping[str, Any], outlet: Mapping[str, Any]) -> Press
     tokens = [_drop(r, "document_id") for r in t["tokens"]]
     if len(ner) != len(tokens) or any(n["_form"] != r["form"] or n["token_id"] != r["token_id"] for n, r in zip(ner, tokens)):
         raise ValueError(f"{dvid}: the NER sub-layer does not align with the exported tokens")
+    # the NLP totals of the documents row are those of the annotation artifact: they exceed the rows of tokens / sentences by exactly
+    # the annotated units the projection leaves out (nlp_left_out); anything else is an error of the projection, not a different count
+    accounting = nlp_accounting_problems(ann, left_out, len(tokens), len(t["sentences"]))
+    if accounting:
+        # a ContractViolation: this one document is refused with its reason (press_incremental, press_build), the cycle goes on
+        raise ContractViolation([f"{dvid}: the NLP totals do not follow the projection: " + "; ".join(accounting)])
     tables = {"documents": documents, "units": units, "sentences": {"sentence": [_drop(r, "document_id") for r in t["sentences"]]},
               "tokens": {"token": tokens, "ner": [_drop(n, "_form") for n in ner]}}
     body = E.body_text(rec["blocks"])
@@ -439,4 +497,5 @@ REFERENCES = [
 ]
 
 __all__ = ["spec_json", "types_json", "load_spec", "document_input", "PressDocument", "decision_groups", "exclusion_groups",
-           "ReuseState", "relation_rows", "SPEC_NAME", "LAYER_NOTES", "REFERENCES"]
+           "ReuseState", "relation_rows", "SPEC_NAME", "LAYER_NOTES", "REFERENCES", "nlp_left_out", "nlp_accounting_problems",
+           "NLP_ACCOUNTING_SQL"]

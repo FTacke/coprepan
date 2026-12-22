@@ -4,14 +4,16 @@ Development repository of **COPREPAN 3.0**, the preservation-first pipeline for 
 press corpus: Spanish-language online press across the Spanish-speaking countries, built to be
 analysed together with the radio corpus CO.RA.PAN 3.0.
 
-> **Status: acquisition pipeline built and tested offline; not activated.** This repository holds
-> rules, architecture, decisions and the path from channel discovery through HTTP fetch, raw
-> preservation, document identity and extraction to replay — exercised end to end against a
-> loopback server with synthetic documents. **Nothing has been requested from a real site and
-> nothing can be as committed: the acquisition policy is undecided, the crawler identity is not
-> configured and no outlet is registered. No corpus material exists; nothing is validated or
-> activated.**
-> See [`docs/STATUS.md`](docs/STATUS.md).
+> **Status (2026-12-22): the acquisition, preservation, processing and CSD pipeline runs under
+> delegated, bounded operator authorisations; it is not a general production activation.** Real
+> intakes have run since 2026-10-10 (`in1` to `in9b`; each is armed separately under a record in
+> `config/intake/authorizations/`, `in9b` since 2026-12-20; see `docs/STATUS.md` §5g and
+> `docs/intake/reports/`); the canonical scientific dataset (CSD) is productive since 2026-12-17
+> (release `coprepan-csd-2026-12-17.001`, scheduled tasks `COPREPAN_CSD*`). Validation debt stays
+> open: no extractor, label or corpus release is validated for scientific use. This repository
+> holds rules, architecture, decisions and the path from channel discovery through HTTP fetch, raw
+> preservation, document identity and extraction to replay.
+> See [`docs/STATUS.md`](docs/STATUS.md) (the dated update sections are the current state).
 
 ## Where to start
 

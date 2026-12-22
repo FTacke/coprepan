@@ -1162,7 +1162,7 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                     state["errors"].append({"at": format_instant(env.clock()), "cycle": state["cycle"], "outlet_id": outlet["outlet_id"],
                                             "error": f"{type(error).__name__}: {str(error)[:300]}"})
                     _log(state_dir, f"outlet error {outlet['outlet_id']}: {type(error).__name__}: {str(error)[:200]}")
-                    tables = http_acquisition.discovery_tables(env.workspace)      # as they are on disk, whatever the failed call left in memory
+                    tables = http_acquisition.reloaded_discovery_tables(env.workspace, tables)   # as they are on disk, whatever the failed call left in memory (read again unless provably unchanged)
                     if len([e for e in state["errors"] if e["cycle"] == state["cycle"]]) > max(5, len(outlets) // 3):
                         return _stop(state_dir, state, FAILED, "more than a third of the outlets failed in one cycle: a systemic fault, not an outlet's")
                 now = env.clock()

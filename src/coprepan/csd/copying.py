@@ -18,7 +18,7 @@ from __future__ import annotations
 import shutil
 import time
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from .store import Store, StoreError
 
@@ -34,10 +34,54 @@ def _is_copy_state(rel: Path) -> bool:
         or name.endswith(".tmp")
 
 
+def verification_order(store: Store) -> list[tuple[str, str]]:
+    """The frozen states of ``store`` in the order a time-bounded verification takes them, each with its tier (2026-12-22):
+
+    ``release``  every release and what the lifecycle rule keeps for it (the release it continues, the state it was frozen from)
+                 and every pinned state -- the states a release or a reproduction stands on;
+    ``base``     every state that starts a chain (no previous state). The states BETWEEN a chain's start and a release are not in this
+                 tier: every state names its predecessor, so a release frozen from the current head would make the whole history
+                 (440 states on 2026-12-22) exempt from the time budget, and the daily copy would again never finish;
+    ``head``     the newest working state by freeze time;
+    ``other``    every remaining state, newest first.
+    """
+    import json
+
+    from . import lifecycle
+
+    states = store.states()
+    manifests = {s: json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8")) for s in states}
+    tier: dict[str, str] = {s: "release" for s in lifecycle.plan(store, keep_last=0)["kept"]}
+
+    def parents(s: str) -> list[str]:
+        m = manifests[s]
+        return [p for p in (m.get("previous_release"), (m.get("provenance") or {}).get("from_state")) if p in manifests]
+
+    for s in states:
+        if not parents(s):
+            tier.setdefault(s, "base")
+    newest = sorted(states, key=lambda s: (manifests[s].get("frozen_utc") or "", s), reverse=True)
+    for s in newest:
+        if s not in tier:
+            tier[s] = "head"
+            break
+    rank = {"release": 0, "base": 1, "head": 2, "other": 3}
+    return sorted(((s, tier.get(s, "other")) for s in states), key=lambda x: (rank[x[1]], newest.index(x[0])))
+
+
 def copy_store(source: Path | str, destination: Path | str, *, states: Iterable[str] | None = None,
-               verify_copy: bool = True) -> dict[str, Any]:
-    """Copy ``source`` to ``destination`` (which must not exist) and verify the copy in full for ``states`` (default: every
-    frozen state). Returns what was copied, left out and verified; ``ok`` only if every verification passed."""
+               verify_copy: bool = True, verify_budget_seconds: float | None = None,
+               stop: Callable[[], str | None] | None = None) -> dict[str, Any]:
+    """Copy ``source`` to ``destination`` (which must not exist) and verify the copy for ``states`` (default: every frozen
+    state). Returns what was copied, left out and verified; ``ok`` only if every state asked for was verified and passed.
+
+    The verification (``verify.verify_states``, 2026-12-22) reads each distinct object of the copy ONCE: the states are verified one
+    after the other on the copy's own evidence of this run (an object hashed for an earlier state is not hashed again; a part's
+    rows are checked once per object), so "every object that any verified state references has been read and its digest checked on
+    this copy" holds exactly as before, at the cost of one pass over the union instead of one per state. States are taken in
+    ``verification_order`` (release-pinned, base, head, others). ``verify_budget_seconds`` bounds the time spent on the ``other``
+    tier: the release, base and head states are always verified; whatever the budget leaves out is named in ``not_verified``
+    (and ``complete`` is false), never claimed. ``ok`` then means: those required states passed and nothing failed."""
     from . import verify as V
 
     src, dst = Path(source), Path(destination)
@@ -65,13 +109,30 @@ def copy_store(source: Path | str, destination: Path | str, *, states: Iterable[
     if not verify_copy:
         return {**out, "verified": {}, "ok": False, "note": "not verified: a gated reader refuses this copy until verify runs"}
     copy = Store(dst)
+    if states is not None:
+        order = [(s, "asked") for s in states]
+        required = len(order)
+    else:
+        order = verification_order(copy)
+        required = sum(1 for _s, tier in order if tier != "other")
+    run = V.verify_states(copy, [s for s, _t in order], stop=stop, max_seconds=verify_budget_seconds, must=required)
+    tiers = dict(order)
     verified = {}
-    for state in (list(states) if states is not None else copy.states()):
-        t0 = time.perf_counter()
-        res = V.verify_state(copy, state, full=True)
-        verified[state] = {"ok": bool(res.get("ok")), "copy_binding": res.get("copy_binding"), "seconds": round(time.perf_counter() - t0, 3)}
-    return {**out, "copy_id": Store(dst).copy_id, "verified": verified,
-            "ok": bool(verified) and all(v["ok"] for v in verified.values())}
+    for state, res in run["results"].items():
+        verified[state] = {"ok": bool(res.get("ok")), "tier": tiers[state], "copy_binding": res.get("copy_binding"),
+                           "seconds": res.get("seconds")}
+    required_states = [s for s, _t in order[:required]]
+    required_ok = bool(required_states) and all(verified.get(s, {}).get("ok") for s in required_states)
+    fixity = [r.get("fixity") or {} for r in run["results"].values()]
+    return {**out, "copy_id": Store(dst).copy_id, "verified": verified, "failed": run["failed"],
+            "not_verified": [{"state": s, "tier": tiers[s]} for s in run["not_verified"]], "stopped": run["stopped"],
+            "complete": run["ok"], "verification_seconds": run["seconds"],
+            "verification": {"mode": "one pass over the union of the objects (verify_states): evidence of this run on this copy "
+                                     "reused across states; content checked once per (content digest, object)",
+                             "objects_hashed": sum(f.get("checked", 0) for f in fixity),
+                             "objects_reused": sum(f.get("reused", 0) for f in fixity),
+                             "bytes_hashed": sum(f.get("bytes_read", 0) for f in fixity)},
+            "ok": required_ok and not run["failed"]}
 
 
-__all__ = ["copy_store", "COPY_STATE_NAMES"]
+__all__ = ["copy_store", "verification_order", "COPY_STATE_NAMES"]

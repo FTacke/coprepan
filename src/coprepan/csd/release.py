@@ -164,6 +164,9 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         set_aside_unfinished(store, state_id)
     if target.exists() or state_id in store.states():
         raise FreezeRefused(f"{state_id} is already frozen in this store (section 7)")
+    if state_id in recorded_manifests(store):
+        # a state whose directory was retired (``retention``) is still registered: an id is never frozen twice in one store (section 7)
+        raise FreezeRefused(f"{state_id} is registered in this store (its directory was retired): an id is never frozen twice (section 7)")
     if previous is not None and previous not in store.states() and package_derivation is None:
         # a package's manifest keeps the release's own previous_release, which lives in the source store (section 10)
         raise FreezeRefused(f"previous state {previous} is not frozen in this store")

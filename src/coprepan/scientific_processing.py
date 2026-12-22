@@ -423,6 +423,59 @@ def legacy_records(workspace: core_pipeline.Workspace, named_packs: Iterable[str
     return out
 
 
+DECISION_SCHEMA = "coprepan-scientific-escalation-decision/v1"
+DECISIONS = "escalation_decisions.jsonl"
+DECISION_ACTIONS = ("RETRY", "ACKNOWLEDGE")
+
+
+def escalation_decisions(workspace: core_pipeline.Workspace) -> list[dict[str, Any]]:
+    """The operator's recorded decisions on ESCALATED documents (2026-12-22, OPS-3), oldest first."""
+    path = ledger_path(workspace).parent / DECISIONS
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def escalation_standing(last: Mapping[str, Mapping[str, Any]], decisions: Iterable[Mapping[str, Any]]) -> dict[str, set[str]]:
+    """``{"retry": fetch ids to take up again, "acknowledged": fetch ids whose escalation a person has taken note of}``;
+    ``last`` is ``last_state(...)`` (fetch id -> its last ledger row).
+
+    A decision counts only for the ESCALATED row it follows (``at`` after that row's ``processed_at``) and only while the
+    document's last row is that ESCALATED row: a retry that ended in a new row is spent, a newer escalation needs a new decision."""
+    standing: dict[str, set[str]] = {"retry": set(), "acknowledged": set()}
+    latest: dict[str, Mapping[str, Any]] = {}
+    for d in decisions:
+        latest[d["fetch_id"]] = d
+    for fid, d in latest.items():
+        row = last.get(fid)
+        if row is not None and row["state"] == ESCALATED and str(d["at"]) > str(row.get("processed_at") or ""):
+            standing["retry" if d["action"] == "RETRY" else "acknowledged"].add(fid)
+    return standing
+
+
+def decide_escalation(workspace: core_pipeline.Workspace, scope: Scope, *, fetch_id: str, action: str, by: str, reason: str,
+                      now: datetime | None = None) -> dict[str, Any]:
+    """Record an operator's decision on one ESCALATED document: ``RETRY`` (after a code fix: the next regular run takes the
+    document up again, under the same attempt limit) or ``ACKNOWLEDGE`` (a person has seen it; the document stays ESCALATED and no
+    longer keeps ``needs_a_person`` on). Appended to ``<workspace>/scientific/escalation_decisions.jsonl``; nothing else changes
+    and no ledger row is written. Refused for a document that is not ESCALATED now, or without who and why."""
+    if action not in DECISION_ACTIONS:
+        raise ValueError(f"action must be one of {DECISION_ACTIONS}")
+    if not by.strip() or not reason.strip():
+        raise ValueError("a decision names who decides and why")
+    state = last_state(ledger_rows(workspace), versions_of(scope)).get(fetch_id)
+    if state is None or state["state"] != ESCALATED:
+        raise ValueError(f"{fetch_id}: not ESCALATED now ({state and state['state']}): nothing to decide")
+    at = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    row = {"fetch_id": fetch_id, "action": action, "by": by.strip(), "reason": reason.strip(), "at": at,
+           "escalated_at": state.get("processed_at"), "error": state.get("error"), "scope_version": scope.version}
+    directory = ledger_path(workspace).parent
+    directory.mkdir(parents=True, exist_ok=True)
+    with exclusive.exclusive(directory, "scientific escalation decision"):
+        jsonl.append_row(directory / DECISIONS, DECISION_SCHEMA, row)
+    return row
+
+
 def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None,
          ledger: Path | None = None, check_units: bool = True) -> dict[str, Any]:
     """What is due: eligible documents without a terminal row under the scope version or one it carries over (a failure below the
@@ -433,6 +486,7 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
 
     holdout = holdout_runs() if holdout is None else holdout
     done = last_state(ledger_rows(workspace, ledger), versions_of(scope))
+    retry = escalation_standing(done, escalation_decisions(workspace))["retry"]       # an ESCALATED document a person sent back
     admitted = admitted_runs(workspace.root) if scope.admit_completed_intakes else {}
     units = (unit_admissions(workspace, check=check_units) if scope.admit_units
              else {"admitted": {}, "refused": [], "unchecked": 0, "named_packs": set()})
@@ -442,7 +496,7 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
     if preservation is None:                          # only a legacy document not yet done needs the preservation ledger
         assumed = {r["fetch_id"]: "RAW_PRESERVED" for r in records}
         open_ = [r for r in eligible(records, assumed, scope, holdout, register, admitted=admitted)
-                 if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
+                 if done.get(r["fetch_id"], {}).get("state") not in TERMINAL or r["fetch_id"] in retry]
         preservation = workspace.ledger().states() if open_ else assumed
     candidates = eligible(records, preservation, scope, holdout, register, admitted=admitted)
     if units["admitted"]:
@@ -451,7 +505,7 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
         candidates += [r for r in eligible(delivered, {r["fetch_id"]: r["_delivery"]["raw_basis"] for r in delivered}, scope, holdout,
                                            register, admitted=units["admitted"]) if r["fetch_id"] not in legacy]
         candidates.sort(key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
-    due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL]
+    due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL or r["fetch_id"] in retry]
     local_admitted = sum(1 for a in units["admitted"].values() if a.get("raw_basis") == LOCAL_VERIFIED)     # runs admitted locally (CPD-0068)
     states: dict[str, int] = {}
     for row in done.values():
@@ -701,8 +755,15 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
             for key in ("units", "paused"):
                 if result.get(key) is not None:
                     outcome[key] = result[key]
-    escalated = sorted(f for f, row in last_state(ledger_rows(workspace), versions_of(scope)).items() if row["state"] == ESCALATED)
+    last = last_state(ledger_rows(workspace), versions_of(scope))
+    escalated = sorted(f for f, row in last.items() if row["state"] == ESCALATED)
+    standing = escalation_standing(last, escalation_decisions(workspace))
     outcome["escalated"] = len(escalated)
+    # a person's recorded acknowledgement ends the standing alarm for that document (it stays ESCALATED, visibly); a document
+    # sent back for a retry is not an alarm either until it is escalated again
+    open_escalations = [f for f in escalated if f not in standing["acknowledged"] and f not in standing["retry"]]
+    outcome["escalated_acknowledged"] = len(standing["acknowledged"])
+    outcome["escalation_retry_pending"] = len(standing["retry"])
     stale = stale_intake(workspace.root) if outcome["state"] == "BLOCKED" else None
     if stale:
         outcome["stale_intake"] = stale
@@ -716,12 +777,13 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
             outcome["stock"] = {"written": None, "reason": "busy"}
         except Exception as error:  # noqa: BLE001 -- recorded and escalated
             outcome["stock"] = {"written": None, "error": f"{type(error).__name__}: {error}"[:500]}
-    outcome["needs_a_person"] = (outcome["state"] == "FAILED" or bool(escalated) or bool(stale) or refused_units > 0
+    outcome["needs_a_person"] = (outcome["state"] == "FAILED" or bool(open_escalations) or bool(stale) or refused_units > 0
                                  or bool((outcome.get("stock") or {}).get("error")))
     directory.mkdir(parents=True, exist_ok=True)
     jsonl.append_row(directory / "ticks.jsonl", TICK_SCHEMA, outcome)
     if outcome["needs_a_person"] or outcome["state"] == "RAN":          # rewritten, never removed
-        (directory / "attention.json").write_text(json.dumps({**outcome, "escalated_fetch_ids": escalated}, indent=1) + "\n",
+        (directory / "attention.json").write_text(json.dumps({**outcome, "escalated_fetch_ids": escalated,
+                                                              "escalated_open_fetch_ids": open_escalations}, indent=1) + "\n",
                                                   encoding="utf-8")
     return outcome
 

@@ -117,6 +117,20 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
   (`press_qualify`).
 - **Extraction.** It is not stored as a layer object on the scientific path. The adapter replays it from the sealed packs,
   checked against `extraction_payload_sha256`.
+- **The NLP totals of a documents row are not row counts (defined 2026-12-22, audit SCIENCE-12).** `nlp_tokens`, `nlp_sentences`
+  and `nlp_parser_words_by_text_type` are totals of the annotation artifact, over **every annotated unit**. The typed projection
+  (`analysis_export.typed_projection`) leaves out a module caption of another block kind: the unit is annotated, kept in
+  `unit_text` (normalised text, `nt_parser_words`) and exported as an `auxiliary` unit (`scope_reason non_body_block`, no
+  sentence, no token row, `tokens_words 0`). So for every document
+  `nlp_tokens = rows of tokens + tokens of the left-out units`, `nlp_sentences = rows of sentences + sentences of the left-out
+  units`, and `nlp_parser_words_by_text_type[t]` carries the words of the left-out units under `caption` while
+  `text_type_tokens` (the projected units) does not. `tokens_total`, `tokens_counted`, `text_type_tokens` and the denominators are
+  row-based and unaffected. In `coprepan-csd-2026-12-17.001` this is 820 units in 395 of 29,633 documents (`block_extra.selection`
+  = `body-select/1`, `excluded`, `module_caption`): 19,259 tokens (17,156 parser words and 2,103 punctuation tokens) and 1,482
+  sentences, accounted for exactly in every document from the stored annotation objects. A reader that needs row counts counts
+  rows; the totals say what the NLP step annotated. The identity is a build-time check (`press.nlp_accounting_problems`, raised by
+  `press.document_input`) and, on a sealed state, `press.NLP_ACCOUNTING_SQL` (exact on words; no row for a state that holds it);
+  `tests/test_csd_nlp_accounting.py`. The sealed release is not changed.
 
 ## 4. Physical storage
 

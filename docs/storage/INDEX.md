@@ -1,20 +1,25 @@
 # Storage, Preservation and Provenance — component index
 
-**Status: NORMATIVE TARGET — IMPLEMENTED ON TEMPORARY DIRECTORIES ONLY.** Root resolution,
-promotion, the outage spool, the state machine with its ledger, the layer store (§13) and — since
-CPD-0005 — the fetch record and the sealed WARC pack with its promotion
-([acquisition index](../acquisition/INDEX.md)) exist as tested code. **No fixity schedule, no
-reconciliation and no backup exist; no storage root is configured; nothing has been preserved
-for the corpus; nothing has run against a real target.** Governing decisions:
+**Status (corrected 2026-12-22, cross-corpus audit finding STO-7): IN OPERATION ON THIS WORKSTATION.** Root resolution,
+promotion, the outage spool, the state machine with its ledger, the layer store (§13), the fetch record and the sealed WARC pack
+with its promotion ([acquisition index](../acquisition/INDEX.md)) are tested code **and run against real targets**: the roots of
+this workstation are configured (§19), the PRESERVATION primary is the institutional share (since 2026-10-18, §20.6), BACKUP is on
+`D:` (verified since 2026-10-19, §20.8), the LEGACY holding is PRESENT (2026-10-20, §20.7), and packs of real intakes are
+preserved on the share (the spool on `D:` bridges a slow or absent share, §22). The cross-corpus scientific dataset (CSD) has its
+own protection path since 2026-12-17: release `coprepan-csd-2026-12-17.001` has a BACKUP copy on `D:` and a PRESERVATION copy on the
+share, each verified once under its own copy id; the daily CSD backup (`COPREPAN_CSDBackup`, 22:20) **has not completed since
+2026-12-17** (the unverified dated directories 2026-12-18 … 2026-12-21 hold no record; repair in `docs/STATUS.md`, top block),
+`COPREPAN_CSDPreserve` (daily 12:00) transfers verified backups to the share, and the scheduled `CSDReconcile` has not yet run.
+What this header earlier said — "no fixity schedule, no reconciliation and no backup exist; no storage root is configured; nothing
+has been preserved; nothing has run against a real target" — was the state of 2026-10-08 and is **false today**. Not re-checked in
+this correction: whether a fixity schedule for the raw WARC packs exists (§8 names it as Phase 2; treat it as absent until a later
+section says otherwise). Governing decisions:
 [CPD-0005](../decisions/CPD-0005_core-pipeline-contracts.md) §3 and
 [CPD-0001](../decisions/CPD-0001_strategy-c-greenfield-core-and-foundation-principles.md) §3.
 Current state: [`docs/STATUS.md`](../STATUS.md).
 
-*Status note 2026-10-22 (consistency audit): the bold sentence above is the state of 2026-10-08.* Since then the roots of this
-workstation are configured (§19), the PRESERVATION primary is the institutional share (2026-10-18, §20.6) with a verified BACKUP on
-`D:` (2026-10-19, §20.8), packs of the real canaries and intakes are preserved on it, and the LEGACY holding is PRESENT (2026-10-20,
-§20.7). The joint contract is in revision 2 (`49a3ca88…afb036`, CPD-0031; §20 still quotes revision 1's digest as the state of
-2026-10-08). No fixity schedule and no reconciliation schedule exist.
+*Status note 2026-10-22 (consistency audit, kept for history): the 2026-10-08 sentence was already out of date then.* The joint
+contract is in revision 2 (`49a3ca88…afb036`, CPD-0031; §20 still quotes revision 1's digest as the state of 2026-10-08).
 
 This is the single entry point for: what a preservable source object is, how it is contained and
 promoted, the preservation state machine, storage roles and classes, retention, fixity, backup,

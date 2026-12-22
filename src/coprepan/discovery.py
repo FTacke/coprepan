@@ -20,9 +20,12 @@ not followed.
 
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
+from array import array
 from collections import deque
+from collections.abc import ItemsView, Iterator, Mapping as _AbstractMapping, ValuesView
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -35,7 +38,7 @@ from . import naming
 from .canonical import canonical_json, require_sha256, sha256_bytes
 from .extraction import ContentDecodingError, decode_content
 from .identity import IdentityError, OffOriginError, OutletUrlRules, canonical_url_key, format_instant, is_channel_id
-from .jsonl import append_chained, append_row, keyed, read_chained, read_rows
+from .jsonl import JsonlError, append_chained_at, append_row_at, iter_chained, keyed, last_line, read_chained, read_rows
 
 # /2 (CPD-0019): the DTD guard reads markup only (F5); the children of a sitemap index are read in
 # a stated order of priority instead of document order, and a document that was asked for and not
@@ -357,35 +360,227 @@ def candidate_id(outlet_id: str, url_key: str) -> str:
     return f"{outlet_id}:cand:{sha256_bytes(url_key.encode('utf-8'))[:16]}"
 
 
+_PACKED_EVENT_ID = re.compile(rf"{EVENT_ID_PREFIX}:[0-9a-f]{{32}}")
+
+
+def _pack_event_id(key: Any) -> Any:
+    """The compact dictionary key of an event id (16 bytes instead of a 36-character string). Injective:
+    only ids of exactly the form :func:`event_id` makes are packed, every other key stays as it is."""
+    return bytes.fromhex(key[len(EVENT_ID_PREFIX) + 1:]) if type(key) is str and _PACKED_EVENT_ID.fullmatch(key) else key
+
+
+def _unpack_event_id(key: Any) -> Any:
+    return f"{EVENT_ID_PREFIX}:{key.hex()}" if type(key) is bytes else key
+
+
+class _EventLog:
+    """Where the rows of ``events.jsonl`` are, in file order (``array`` of offsets), and the means to read one back.
+
+    2026-12-22 (audit LTD-2): the rows were all held as dictionaries — 3.3 KB each in memory for 1 KB in the file, ~10 GB
+    resident for the 2.9 GB table. A row is now read from the file when somebody asks for it; what stays in memory is where it is.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.offsets = array("Q")
+
+    def __len__(self) -> int:
+        return len(self.offsets)
+
+    def read(self, handle: Any, ordinal: int) -> dict[str, Any]:
+        if handle.tell() != self.offsets[ordinal]:
+            handle.seek(self.offsets[ordinal])
+        line = handle.readline()
+        if not line.endswith(b"\n"):
+            raise JsonlError(f"{self.path.name}: the row at offset {self.offsets[ordinal]} is gone: the file changed under the tables")
+        return json.loads(line.decode("utf-8"))
+
+    def row(self, ordinal: int) -> dict[str, Any]:
+        with open(self.path, "rb") as handle:
+            return self.read(handle, ordinal)
+
+    def rows_from(self, start: int = 0) -> Iterator[dict[str, Any]]:
+        """The rows from the ``start``-th on, in file order: one sequential read, one row in memory at a time."""
+        if start >= len(self.offsets):
+            return
+        with open(self.path, "rb", buffering=1 << 20) as handle:
+            for ordinal in range(start, len(self.offsets)):
+                yield self.read(handle, ordinal)
+
+
+class _LoggedRows(_AbstractMapping):
+    """A read-only mapping ``key -> row`` of rows that stay in the event file: ``key -> ordinal`` in memory, the row read when
+    asked for (and checked to be the row of that key: a file that changed under the tables is refused, not misread).
+    Order, length, membership and every row are those of the dictionary of rows it replaces.
+    """
+
+    def __init__(self, log: _EventLog, field_name: str, *, packed: bool = False) -> None:
+        self._log, self._field, self._packed = log, field_name, packed
+        self._ordinal: dict[Any, int] = {}
+
+    def _key(self, key: Any) -> Any:
+        return _pack_event_id(key) if self._packed else key
+
+    def _checked(self, key: Any, row: dict[str, Any]) -> dict[str, Any]:
+        if row.get(self._field) != key:
+            raise JsonlError(f"{self._log.path.name}: the row of {key!r} is not where it was read: the file changed under the tables")
+        return row
+
+    def __getitem__(self, key: Any) -> dict[str, Any]:
+        return self._checked(key, self._log.row(self._ordinal[self._key(key)]))
+
+    def __contains__(self, key: Any) -> bool:
+        return self._key(key) in self._ordinal
+
+    def __iter__(self) -> Iterator[Any]:
+        return (_unpack_event_id(key) for key in self._ordinal) if self._packed else iter(self._ordinal)
+
+    def __len__(self) -> int:
+        return len(self._ordinal)
+
+    def _items(self) -> Iterator[tuple[Any, dict[str, Any]]]:
+        if not self._ordinal:
+            return                                  # no row, so possibly no file
+        with open(self._log.path, "rb", buffering=1 << 20) as handle:
+            for packed, ordinal in self._ordinal.items():
+                key = _unpack_event_id(packed) if self._packed else packed
+                yield key, self._checked(key, self._log.read(handle, ordinal))
+
+    def items(self) -> ItemsView:                   # type: ignore[override]
+        return _Items(self)
+
+    def values(self) -> ValuesView:                 # type: ignore[override]
+        return _Values(self)
+
+
+class _Items(ItemsView):
+    def __iter__(self) -> Iterator[tuple[Any, dict[str, Any]]]:
+        return self._mapping._items()
+
+
+class _Values(ValuesView):
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        return (row for _, row in self._mapping._items())
+
+    def __contains__(self, value: object) -> bool:
+        return any(row == value for row in self)
+
+
+CHILD_PROJECTION = ("channel_id", "relation", "problem", "run_id", "resolved_url", "hints", "input_fetch_id")
+BUDGET_EXHAUSTED = "candidate_budget_exhausted"
+
+
 class DiscoveryTables:
-    """Append-only discovery evidence of one workspace."""
+    """Append-only discovery evidence of one workspace.
+
+    ``events`` and the first event of a candidate are read from the file when asked for, not held (see :class:`_EventLog`):
+    the answer of every query is the one the all-in-memory tables gave. What is kept in memory is where each row is, and
+    the few rows :func:`read_unchanged` asks about on every pass. ``events_from(n)`` is the way to follow the table as it
+    grows (one sequential read from the n-th row on).
+    """
 
     def __init__(self, directory: Path) -> None:
         self.directory = Path(directory)
         self._inputs, self._events, self._candidates = (self.directory / f"{name}.jsonl" for name in ("inputs", "events", "candidates"))
+        seen = {name: _stat(path) for name, path in self._paths().items()}
         self.inputs = read_chained(self._inputs, INPUT_SCHEMA)
-        self.events = keyed(read_chained(self._events, EVENT_SCHEMA), lambda row: row["event_id"], "discovery events")
+        self._log = _EventLog(self._events)
+        self.events = _LoggedRows(self._log, "event_id", packed=True)
+        self._first_event = _LoggedRows(self._log, "candidate_id")
+        self._child_rows: list[tuple[Any, ...]] = []
+        self._cut_documents: set[tuple[Any, Any]] = set()
+        late = self._load_events()
+        if late["keyed"] is not None:
+            raise late["keyed"]
         self.candidates = keyed(read_rows(self._candidates, CANDIDATE_SCHEMA), lambda row: row["candidate_id"], "candidates")
         self._seen_inputs = {(row["channel_id"], row["input_fetch_id"]) for row in self.inputs}
-        self._first_event: dict[str, dict[str, Any]] = {}
-        for row in self.events.values():
-            if row["candidate_id"] is not None:
-                self._first_event.setdefault(row["candidate_id"], row)
+        if late["candidate"] is not None:
+            raise late["candidate"]
+        # What the files are as this object holds them: the size, the last line, the modification time. A file that was
+        # written to while it was read is not that, and ``current`` says so.
+        self._tails = {name: _tail(path) for name, path in self._paths().items()}
+        self._exact = all((self._tails[name][0], self._tails[name][3]) == seen[name] for name in seen)
+
+    def _paths(self) -> dict[str, Path]:
+        return {"inputs": self._inputs, "events": self._events, "candidates": self._candidates}
+
+    def _load_events(self) -> dict[str, Exception | None]:
+        """One pass over the file: the chain is verified as everywhere else, the places of the rows are kept. A row that
+        makes ``keyed`` or the first-event index fail is reported after the pass, so that a broken chain anywhere in the
+        file is still the error that comes first, as when the file was read whole."""
+        late: dict[str, Exception | None] = {"keyed": None, "candidate": None}
+        log, index, first = self._log, self.events._ordinal, self._first_event._ordinal
+        for offset, _, row, _ in iter_chained(self._events, EVENT_SCHEMA):
+            if late["keyed"] is not None:
+                continue                                    # only the chain remains to be verified
+            try:
+                packed = _pack_event_id(row["event_id"])
+                held = index.get(packed)
+            except (KeyError, TypeError) as error:
+                late["keyed"] = error
+                continue
+            if held is not None:
+                # Two rows of one event id: a chained table has no equal rows (the second would have to name the same
+                # predecessor), so this is the refusal ``keyed`` made.
+                if log.row(held) != row:
+                    late["keyed"] = JsonlError(f"discovery events: two different rows for {row['event_id']!r}")
+                continue
+            log.offsets.append(offset)
+            index[packed] = len(log) - 1
+            try:
+                if row["candidate_id"] is not None:
+                    first.setdefault(row["candidate_id"], len(log) - 1)
+            except (KeyError, TypeError) as error:
+                late["candidate"] = late["candidate"] or error
+            self._remember(row)
+        return late
+
+    def _remember(self, row: Mapping[str, Any]) -> None:
+        """Keep what :func:`read_unchanged` reads of the rows that matter to it: a sitemap index's children (few), and which
+        channel documents had entries turned away by a candidate budget (a set of documents, not of the many cut entries)."""
+        if row.get("relation") == RELATION_CHILD_DOCUMENT:
+            self._child_rows.append(tuple(row.get(name) for name in CHILD_PROJECTION))
+        if row.get("problem") == BUDGET_EXHAUSTED:
+            self._cut_documents.add((row.get("channel_id"), row.get("input_fetch_id")))
+
+    def events_from(self, start: int = 0) -> Iterator[dict[str, Any]]:
+        """The events from the ``start``-th (in file order) on: how to follow a table that grows, without reading it again."""
+        return self._log.rows_from(start)
+
+    def current(self) -> bool:
+        """Whether the three files are exactly what this object holds: each has the size it was read or appended to, ends in the
+        line it ended in then, and was last modified when this object last saw it. When true, reading the files again would give
+        these tables again (there is one writer; a foreign or torn append, or a rewrite, changes size, tail or modification time)."""
+        return self._exact and all(_tail(path) == self._tails[name] for name, path in self._paths().items())
+
+    def _appended(self, name: str, offset: int, line: bytes) -> None:
+        """Note an append of ``line`` at ``offset`` — and that the table is no longer exact if anything else was written meanwhile."""
+        end, _, _, _ = self._tails[name]
+        after = _tail(self._paths()[name])
+        if offset != end or after[0] != offset + len(line):
+            self._exact = False
+        self._tails[name] = after
 
     def add_input(self, row: Mapping[str, Any]) -> bool:
         key = (row["channel_id"], row["input_fetch_id"])
         if key in self._seen_inputs:
             return False
-        self.inputs.append(append_chained(self._inputs, INPUT_SCHEMA, row))
+        written, offset, line = append_chained_at(self._inputs, INPUT_SCHEMA, row)
+        self.inputs.append(written)
         self._seen_inputs.add(key)
+        self._appended("inputs", offset, line)
         return True
 
     def add_event(self, row: Mapping[str, Any]) -> bool:
         if row["event_id"] in self.events:
             return False
-        self.events[row["event_id"]] = append_chained(self._events, EVENT_SCHEMA, row)
+        written, offset, line = append_chained_at(self._events, EVENT_SCHEMA, row)
+        self._log.offsets.append(offset)
+        self.events._ordinal[_pack_event_id(row["event_id"])] = len(self._log) - 1
         if row["candidate_id"] is not None:
-            self._first_event.setdefault(row["candidate_id"], self.events[row["event_id"]])
+            self._first_event._ordinal.setdefault(row["candidate_id"], len(self._log) - 1)
+        self._remember(written)
+        self._appended("events", offset, line)
         return True
 
     def first_event_of(self, candidate: str) -> dict[str, Any] | None:
@@ -395,8 +590,24 @@ class DiscoveryTables:
     def add_candidate(self, row: Mapping[str, Any]) -> bool:
         if row["candidate_id"] in self.candidates:
             return False
-        self.candidates[row["candidate_id"]] = append_row(self._candidates, CANDIDATE_SCHEMA, row)
+        written, offset, line = append_row_at(self._candidates, CANDIDATE_SCHEMA, row)
+        self.candidates[row["candidate_id"]] = written
+        self._appended("candidates", offset, line)
         return True
+
+
+def _stat(path: Path) -> tuple[int, int]:
+    try:
+        status = path.stat()
+    except FileNotFoundError:
+        return 0, 0
+    return status.st_size, status.st_mtime_ns
+
+
+def _tail(path: Path) -> tuple[int, int, str, int]:
+    """``(size, offset of the last line, sha256 of the last line, modification time)`` of a table, read from its tail."""
+    size, offset, line = last_line(path)
+    return size, offset, sha256_bytes(line), _stat(path)[1]
 
 
 def without_tracking(url: str, significant: Sequence[str] = ()) -> str:
@@ -522,10 +733,12 @@ def read_unchanged(tables: "DiscoveryTables", channel_id: str, *, before_run: st
     parsed = {(row["run_id"], row["document_url"]): row["input_fetch_id"] for row in tables.inputs
               if row["channel_id"] == channel_id and row["outcome"] == OUTCOME_PARSED and row.get("depth", 0) > 0
               and row["run_id"] != before_run}
-    cut = {row["input_fetch_id"] for row in tables.events.values()
-           if row["channel_id"] == channel_id and row["problem"] == "candidate_budget_exhausted"}
+    # Only the children events and the documents a budget cut (``DiscoveryTables._remember``), the children in file order: the
+    # same answer as asking every event, without reading the whole event table at every pass (2026-12-22, audit LTD-2).
+    rows = [dict(zip(CHILD_PROJECTION, held)) for held in tables._child_rows]
+    cut = {fetch for channel, fetch in tables._cut_documents if channel == channel_id}
     out: dict[str, str] = {}
-    for row in tables.events.values():
+    for row in rows:
         if row["channel_id"] == channel_id and row["relation"] == RELATION_CHILD_DOCUMENT and row["resolved_url"]:
             read_as = parsed.get((row["run_id"], row["resolved_url"]))
             stated = (row["hints"].get("lastmod") or "").strip()

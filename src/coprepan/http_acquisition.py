@@ -129,6 +129,16 @@ def discovery_tables(workspace: Workspace) -> discovery.DiscoveryTables:
     return discovery.DiscoveryTables(workspace.root / "discovery")
 
 
+def reloaded_discovery_tables(workspace: Workspace, held: discovery.DiscoveryTables | None) -> discovery.DiscoveryTables:
+    """The discovery tables as they are on disk, after a call that failed: read again — unless ``held`` provably is what is on
+    disk (``DiscoveryTables.current``: each file has the size, last line and modification time ``held`` last saw), in which case
+    reading it again would give the same tables and cost minutes and gigabytes (2026-12-22, audit LTD-2). A torn or foreign
+    append changes the size, and is found by the full read as before."""
+    if held is not None and held.directory == workspace.root / "discovery" and held.current():
+        return held
+    return discovery_tables(workspace)
+
+
 def qualification_table(workspace: Workspace) -> candidate_filter.QualificationTable:
     return candidate_filter.QualificationTable(workspace.root / "discovery" / "qualifications.jsonl")
 

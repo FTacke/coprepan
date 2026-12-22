@@ -31,7 +31,11 @@ def test_the_vendored_bundle_is_the_pinned_one():
 
     assert bundle_digest(BUNDLE) == pin["bundle_sha256"] == ADOPTED_DIGEST
     assert VECTORS["contract"] == CONTRACT
-    assert pin["status"] == "ADOPTED" and pin["joint_adoption"]["activated"] is False
+    # 2026-12-22 (CPD-0069): the pin said activated=false although the contract was in productive use since 2026-12-17
+    # (release coprepan-csd-2026-12-17.001); the pin states the activation with its authority and the release
+    activation = pin["joint_adoption"]["activation"]
+    assert pin["status"] == "ADOPTED" and pin["joint_adoption"]["activated"] is True
+    assert activation["release"] == "coprepan-csd-2026-12-17.001" and activation["coprepan_record"] == "CPD-0069"
     # the text 3.3 bundle stays named as the previous revision, unchanged
     assert pin["previous_revisions"][0]["bundle_sha256"] == "38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398"
 

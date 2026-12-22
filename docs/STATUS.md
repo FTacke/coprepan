@@ -4,6 +4,35 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**Current operating state, checked 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
+`audit/cross-corpus-2026-12-21`). This block overrides every older "not activated / nothing runs" sentence below; those are the
+dated states they name.**
+- **The CSD is in productive use since 2026-12-17.** Contract text 4.0 is activated at CO.PRE.PAN (operator addenda of 2026-12-17
+  and 2026-12-18; recorded retrospectively in [CPD-0069](decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md);
+  pin `activated: true`). Release `coprepan-csd-2026-12-17.001` is frozen (2026-12-17 10:13, from `base-2`, 29,633 documents,
+  386,884 parts, manifest `f9be5012…e6e51`). The workspace store holds 440 states under `csd/store/releases`; the working head
+  `w-20261221T231201` (last cycle `OK` 2026-12-21 23:12 UTC, 45,350 documents, intake 118 s) comes from the cycle log
+  `csd/status`, 436 cycle lines since 2026-12-17 09:42 UTC. The stock counts 44,758 documents and the CSD 44,756 members plus
+  **2 documents it refuses** (`analysis_contract_violation`, empty lemma; audit figures of 2026-12-21; shown in the cycle status
+  and the stock report since this repair).
+- **Scheduled tasks on this workstation:** `COPREPAN_CSDCycle` every 15 min (last result 0), `CSDCompact` daily 20:50 (0),
+  `CSDLifecycle` weekly (0), `CSDPreserve` daily 12:00 (0), `CSDReconcile` weekly (**never ran**), `CSDBackup` daily 22:20
+  (**running since 2026-12-21 22:20**, see below), `PreservationBackup` daily 08:00 (0), `CoPrepan-ScientificProcessing`
+  every 15 min (last result 3 = a person is needed: one document is ESCALATED, a year-1 placeholder publication date), and the
+  intake wave `in9b-20261220-48h` (running until 2026-12-22 11:09). The preservation worker and its supervisor are started by
+  hand, they are not scheduled tasks.
+- **Protection.** PRESERVATION primary is the institutional share, BACKUP is on `D:`, LEGACY is held (see
+  [`storage/INDEX.md`](storage/INDEX.md) header and §22). The release has two protection copies (BACKUP verified 2026-12-17,
+  PRESERVATION verified under its own copy id); **the daily CSD backup has not completed since 2026-12-17**: the directories
+  `csd_backup/2026-12-18` … `2026-12-21` exist and carry no verification record (the old procedure re-read every object per
+  state and exceeded the task's 2 h 50 min limit). `COPREPAN_CSDPreserve` reported `ALREADY_PRESERVED` while the newest verified
+  copy was days old. **Repair, on this branch and not yet merged:** one read per distinct object, release-pinned/base/head states
+  first, a STARTED marker per copy, the age of the newest verified copy in the preserve status (older than 36 h is an
+  attention item, exit 3), and a bounded fixity rotation of both protection copies of the release (`protection_status.json`
+  in the backup root; the share is read only when the preserve run has just reached it). Until it is merged and has run once, the statement "the CSD is backed up daily" is **not true**.
+- **Not changed by any of this:** the contract bundle, scientific rules, annotations, the one ESCALATED document, the
+  two refused documents. Validation debts: see CPD-0069.
+
 **As of 2026-10-08 (after the first real canary): the acquisition pipeline is built, has run once
 against five real outlets in a bounded canary, and is not activated.** That run — armed and started
 by the operator, 27 requests, 2026-10-08 — preserved 24 answers and **13 article pages, all of one
@@ -21,7 +50,7 @@ system's own records with passive research of 2026-10-09: 1 outlet is `ACQUISITI
 operationally stable. **No request was made to any publisher on 2026-10-09.**
 
 **Scientific dataset (CSD), 2026-12-15, branch `arch/crosscorpus-dataset` only.**
-- **Status:** `IMPLEMENTED` on that branch, `NOT_VALIDATED` as a gate, `INACTIVE`.
+- **Status (as of 2026-12-15; SUPERSEDED 2026-12-22: merged, activated 2026-12-17 and running, see the block at the top and CPD-0069):** `IMPLEMENTED` on that branch, `NOT_VALIDATED` as a gate, `INACTIVE`.
 - **What exists:** CO.PRE.PAN's own implementation of the joint draft contract `crosscorpus-scientific-dataset/v1` (text
   3.3). Since 2026-12-15, text 3.3 and the CSD stack are taken over locally (CPD-0061) and **adopted jointly, not
   activated**: CO.RA.PAN's operator record is D209. The pin status is `ADOPTED`. Text 4.0 (R4.1–R4.10 except the deferred
@@ -52,7 +81,8 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
   of 29,633 documents was byte-equal with the 2026-12-10 analysis export. An 8-state incremental chain ended identical to
   the full build. Compaction, retirement, withdrawal and packaging were tested on isolated copies. Its evidence:
   `docs/crosscorpus/CSD_PRESS_QUALIFICATION_2026-12-14.md`.
-- **What does not exist:** no release exists, nothing runs in production, and no store exists in the workspace. No decision
+- **What does not exist (2026-12-15 state; SUPERSEDED 2026-12-22 — a release exists, the cycle runs, the workspace holds a
+  store of 440 states, the branch is on `main`; see the top block):** no release exists, nothing runs in production, and no store exists in the workspace. No decision
   activates anything (CPD-0061 is a local take-over only). It is not on `main`.
 
 **Local-first operation against share outages, 2026-12-20 (CPD-0068; branch `ops/local-resilience-2026-12-20`).**
@@ -64,7 +94,7 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 
 **Asynchronous preservation, 2026-12-19 (CPD-0065; offline work only).**
 - **Status:** `IMPLEMENTED` offline, qualified offline by tests and a calibrated model, `NOT_VALIDATED` on the real share, `INACTIVE`.
-  **No request was made to any publisher; the PRESERVATION share was neither read nor written; no worker process was started on the workspace store and no scheduled task exists.**
+  **No request was made to any publisher; the PRESERVATION share was neither read nor written; no worker process was started on the workspace store and no scheduled task exists (state of 2026-12-19; since then the worker is started by hand and the CSD tasks are registered, see the top block).**
 - **What exists:** a preservation worker (`src/coprepan/preservation_worker.py`, CLI `scripts/preservation_worker.py`) that preserves packs
   the controller hands over and writes receipts, never the ledger; `intake-controller/6` applies the receipts (the controller stays the
   ledger's only writer), derives, and does no share transfer when handing over; the finalizer reads scoped records, replays the ledger
@@ -153,7 +183,7 @@ bundle, deterministic, and 0 differences against CO.RA.PAN's own annotator on 35
 access repair) is a **candidate** with an interim rule (no positive CORE where free access is not evident) and a frozen
 requalification design on the protected reserve, which stays closed — CPD-0050. **Nothing is activated**: the stage states below are
 implementation states; regular automated processing, a release under the joint contract (not jointly adopted: CO.RA.PAN has not
-merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser) although
+merged revision 3) and the reserve's opening are the operator's. Extraction stays `PARTIAL` in the table (no date parser on 2026-12-04; since CPD-0057, 2026-12-07, `publication-date/1` in `src/coprepan/publication_date.py` is in force) although
 its BODY is adopted. Report: [`2026-12-04`](agent-runs/2026-12-04_coprepan-scientific-pipeline-nlp.md).
 **Since Session_E's second run of 2026-12-04 (CPD-0052, CPD-0053):** the reserve (154 documents) was opened on the operator's
 authorization after a pushed precision freeze, **only** for the CORE requalification: the CORE agent reference is built (yes 119, no
@@ -562,7 +592,7 @@ state of the table.
 | Promotion semantics and outage spool | implemented; **the spool is in the acquisition path** (`core_pipeline.preserve_pack`, `drain_spooled_packs`; CPD-0015): outage → verified pending copy (spool, or workspace when no spool is usable) → drain verifies on the target before release; nothing deleted. Tested **on temporary directories only**, also on the interim primary's file system; the canary driver and the intake call it (the first real canary took the direct route, see above). Since 2026-10-22 the bytes on the target are re-read past the client cache before `RAW_PRESERVED` (contract P2; audit finding STO-2) | `src/coprepan/preservation.py`, `src/coprepan/outage_spool.py`, `src/coprepan/core_pipeline.py`, `tests/test_preservation.py`, `tests/test_storage_contract.py` |
 | **Bounded shared I/O; CO.RA.PAN has priority** (CPD-0033) | implemented and tested offline (`tests/test_resource_isolation.py`): resource policy (`config/resource_policy.json` `2026-11-14.1`), share gate with persisted back-off, sibling advisory (caution only), quiet windows, `PAUSE_IO`, free-space floors; a manifest index for the content check of a promotion (one listing, not every manifest); the verified local read right after preservation; `intake-controller/2` (bounded pending, pause, finalizer scoped to its own packs, a tick without a share contact); the backup `INCREMENTAL` (one listing, evidence reuse as storage index §21.3 states, a fixity slice on both roots, rotating restore), `FULL` on order; health in `storage_contract.py status`; whole-root audit `scripts/preservation_audit.py`. **Nothing of it has run against the share** (unreachable for this account for most of the run, 2026-11-14); coexistence under real CO.RA.PAN load not measured | `src/coprepan/resource_policy.py`, `src/coprepan/preserved_index.py`, `src/coprepan/primary_backup.py`, `src/coprepan/intake.py`, `scripts/preservation_backup.py`, storage index §21 |
 | Write-once layer store | implemented and unit-tested; its durable location (role) is undecided | `src/coprepan/layer_store.py`, `tests/test_layer_store.py` |
-| Release gate suite | scaffold; **contains no test**. It gates software changes of a pipeline that does not exist yet; the release-contract conformance tests are in `foundation_contract` (handoff gate PG2) | `tests/suites/release_gate.txt` |
+| Release gate suite | **implemented 2026-12-22 (cross-corpus audit LTD-4)**: 16 modules guarding the invariants production stands on: ledger, crash and integrity behaviour of every write path, evidence tables, preservation and storage, the pinned contracts, the CSD, the intake controller and its incremental check; never empty (`test_repository_contract.py` checks). The rest of the repository's tests stay in `foundation_contract` | `tests/suites/release_gate.txt` |
 | Git | initialised 2026-10-07 on operator brief: branch `main`, remote `origin` = `https://github.com/FTacke/coprepan.git`; no history taken over from the legacy repository | [closure run report](agent-runs/2026-10-07_coprepan-repository-migration-closure.md) |
 | Legacy freeze `coprepan-legacy-2026-06` | **manifest built and verified 2026-10-07** (`MANIFEST_ONLY`): 32,235 files, 18,782,593,808 bytes; release scope 3,256 files, 17,370,148,925 bytes (measured). **2026-10-20 (CPD-0032): preserved copy and restore check done** — the frozen legacy repository is the LEGACY tree `legacy/coprepan/coprepan` (PRESERVED, 3,583 files, 17,635,313,888 B; all 3,256 release-scope files identical to the listing) with a verified B1 backup (read-back 45/45, restore 40/40); a study loader reading the copy is still open | `docs/legacy/freeze/coprepan-legacy-2026-06/`, `src/coprepan/legacy_freeze.py`, `docs/legacy/INDEX.md` §5, `docs/storage/INDEX.md` §20.7 |
 

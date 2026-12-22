@@ -13,6 +13,16 @@
     python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep 7]
     python scripts/csd_press.py preserve --backup-root <backup role>/csd --to-root <PRESERVATION>/csd [--keep 7]
     python scripts/csd_press.py preserve-status --backup-root <backup role>/csd [--to-root <PRESERVATION>/csd --check-share]
+    python scripts/csd_press.py retention-plan --store <dir> --backup-root <backup role>/csd --retain-days N --keep-last N
+                                               [--index <work index>] [--deep] [--out f]
+    python scripts/csd_press.py retention-execute --store <dir> --index <work index> --backup-root <backup role>/csd
+                                               --archive-root <dir outside the store> --decision <record>
+                                               --retain-days N --keep-last N --by <name> [--plan f] [--max-minutes M]
+    python scripts/csd_press.py retention-restore --store <dir> --archive-root <dir> --state <id> --by <name>
+    python scripts/csd_press.py backup-coverage --backup-root <backup role>/csd [--against <date>] [--deep] [--out f]
+
+``retention-plan`` and ``backup-coverage`` are READ-ONLY (no default retention period exists: both numbers are required);
+``retention-execute`` needs a recorded operator decision naming the rule. Exit codes: 0 done/covered, 1 failed, 3 refused/partial/not covered.
 
 ``preserve`` is the local-first step: the newest VERIFIED backup copy is transferred to PRESERVATION (copy-store of the copy, own
 copy id, own verification) instead of building a second copy from the working store; ``preserve-status`` shows the pending
@@ -102,6 +112,43 @@ def main(argv=None) -> int:
     p.add_argument("--index", type=Path, default=None, help="the work index: its head and a begun intake are kept")
     p.add_argument("--keep-last", type=int, default=8)
     p.add_argument("--protect", action="append", default=[], help="STATE=REASON, a further protected state")
+    p = sub.add_parser("retention-plan", help="READ-ONLY: which states and segments a retention rule would retire (exact list, bytes, reasons, "
+                                              "proof of recoverability) and the effect of 7, 30 and 90 days; no period is a default")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, default=None, help="the work index: its head and a begun intake are never retired")
+    p.add_argument("--backup-root", type=Path, required=True, help="the CSD directory of the BACKUP role: the proof of recoverability")
+    p.add_argument("--keep-last", type=int, default=8, help="the last N working states (default: the lifecycle proposal, 8)")
+    p.add_argument("--retain-days", type=int, default=None, help="evaluate THIS rule in full (without it only the effects table is printed)")
+    p.add_argument("--no-require-preservation", action="store_true", help="a complete verified BACKUP copy suffices as proof (default: it must "
+                                                                       "also be preserved on PRESERVATION, read from the local preserve record)")
+    p.add_argument("--deep", action="store_true", help="SHA-256 of every proof file on both sides (default: manifest hashes and sizes)")
+    p.add_argument("--out", type=Path, default=None, help="write the full plan here (JSON)")
+    p = sub.add_parser("retention-execute", help="GUARDED retirement under a recorded operator decision that names the rule; bounded in time, "
+                                                 "restartable, never blocks the cycle; nothing is deleted")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, required=True)
+    p.add_argument("--backup-root", type=Path, required=True)
+    p.add_argument("--archive-root", type=Path, required=True, help="an existing directory on the store's volume, outside the store")
+    p.add_argument("--decision", type=Path, required=True, help="the operator's decision record (JSON, schema coprepan-csd-retention-decision/v1)")
+    p.add_argument("--retain-days", type=int, required=True)
+    p.add_argument("--keep-last", type=int, required=True)
+    p.add_argument("--by", required=True)
+    p.add_argument("--plan", type=Path, default=None, help="the reviewed plan (JSON from retention-plan --out): only what it lists is retired")
+    p.add_argument("--max-minutes", type=float, default=10.0)
+    p.add_argument("--no-require-preservation", action="store_true")
+    p = sub.add_parser("retention-restore", help="bring a retired state back from the archive (journal-checked, SHA-256, check_release)")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--archive-root", type=Path, required=True)
+    p.add_argument("--state", required=True)
+    p.add_argument("--by", required=True)
+    p = sub.add_parser("backup-coverage", help="READ-ONLY: the unfinished dated backup directories (size, content) and whether a later complete "
+                                               "verified copy covers every file; deletes nothing")
+    p.add_argument("--backup-root", type=Path, required=True)
+    p.add_argument("--date", action="append", default=None, help="only these unfinished directories (default: all)")
+    p.add_argument("--against", default=None, help="compare with this verified copy by hand (informative, never a cover)")
+    p.add_argument("--store", type=Path, default=None, help="the store whose retention journal names retired states")
+    p.add_argument("--deep", action="store_true", help="SHA-256 of every object on both sides (default: names and sizes for objects)")
+    p.add_argument("--out", type=Path, default=None)
     p = sub.add_parser("copy-store", help="the controlled copy (backup, restore, relocation): the store without its copy state, "
                                           "then a full verification of the new copy")
     p.add_argument("--store", type=Path, required=True)
@@ -114,6 +161,9 @@ def main(argv=None) -> int:
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory of the BACKUP role (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
     p.add_argument("--date", default=None, help=argparse.SUPPRESS)
+    p.add_argument("--verify-budget-minutes", type=float, default=None,
+                   help="time for verifying the states beyond the release, base and head states (always verified); states left "
+                        "out are named in the record as NOT verified (default: 90)")
     p = sub.add_parser("preserve", help="the local-first PRESERVATION step: the newest verified backup copy is copied (copy-store: "
                                         "own copy id, own bounded and resumable verification) to <to-root>/<date>/store with "
                                         "PRESERVE_VERIFIED.json, "
@@ -124,6 +174,9 @@ def main(argv=None) -> int:
     p.add_argument("--verify-max-minutes", type=float, default=None,
                    help="the budget of the copy's verification on the share (default 40); a stop keeps the staging and its evidence "
                         "and the next run continues the verification without copying again")
+    p.add_argument("--fixity-budget-seconds", type=float, default=None,
+                   help="time per protection copy for the bounded fixity rotation after the run (BACKUP always, PRESERVATION only when "
+                        "this run reached the share; default 300, 0 = off); the result is in protection_status.json")
     p.add_argument("--protection-window", action="append", default=None, metavar="DAYS@HH:MM-HH:MM",
                    help="share protection window (repeatable; replaces the default mon-fri@08:00-11:30, Europe/Berlin)")
     p.add_argument("--ignore-windows", action="store_true",
@@ -148,7 +201,8 @@ def main(argv=None) -> int:
     p.add_argument("--index", type=Path, required=True)
     p.add_argument("--status-dir", type=Path, required=True)
     p.add_argument("--state-prefix", default="w")
-    p.add_argument("--reset", metavar="REASON", default=None, help="a person's reset after BLOCKED_FAILURES (with --by)")
+    p.add_argument("--reset", metavar="REASON", default=None, help="a person's reset after BLOCKED_FAILURES, which only an INTEGRITY "
+                                                                  "failure leaves (with --by); reversible and unknown errors retry by themselves")
     p.add_argument("--by", default=None)
     p = sub.add_parser("verify")
     p.add_argument("--store", type=Path, required=True)
@@ -208,6 +262,8 @@ def main(argv=None) -> int:
         a.log.parent.mkdir(parents=True, exist_ok=True)
         sys.stdout = sys.stderr = a.log.open("a", encoding="utf-8", newline="\n")
         print(f"--- {datetime.now().astimezone().isoformat(timespec='seconds')} csd_press {a.command}", flush=True)
+    if a.command in ("retention-plan", "retention-execute", "retention-restore", "backup-coverage"):
+        return _retention_command(a)
     if a.command == "package":
         from coprepan.csd import archive, release as R, spec as S
 
@@ -339,10 +395,15 @@ def main(argv=None) -> int:
             return press_incremental.build_increment(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index,
                                                      state_id=state_id, probe=_io_counters)
 
+        from coprepan.csd import idle
+
+        def idle_probe():                                        # nothing new: no state (OPS-2); in doubt: a normal cycle
+            return idle.probe(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index)
+
         out = cycle.run_cycle(store_root=a.store, index_path=a.index, status_dir=a.status_dir, increment=increment,
-                              state_prefix=a.state_prefix)
+                              state_prefix=a.state_prefix, idle_probe=idle_probe)
         print(json.dumps(out, indent=1, default=str))
-        return {"OK": 0, "FAILED": 1, "VERIFY_FAILED": 1}.get(out["outcome"], 3)
+        return {"OK": 0, "IDLE": 0, "FAILED": 1, "VERIFY_FAILED": 1, "UNKNOWN_FAILED": 1}.get(out["outcome"], 3)
     if a.command == "copy-store":
         from coprepan.csd import copying
 
@@ -355,7 +416,9 @@ def main(argv=None) -> int:
         if a.keep < 1:
             parser.error("--keep must be at least 1")
         try:
-            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date)
+            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date,
+                                    verify_budget_seconds=(a.verify_budget_minutes * 60 if a.verify_budget_minutes is not None
+                                                           else backup.VERIFY_BUDGET_SECONDS_DEFAULT))
         except StoreError as error:                              # an unreachable or forbidden backup root: nothing done
             print(json.dumps({"event": "backup", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
             return 3
@@ -405,6 +468,53 @@ def main(argv=None) -> int:
     return 2
 
 
+def _retention_command(a) -> int:
+    """Retention planning (read-only), the guarded execution and the unfinished-backup coverage check. Exit codes: 0 done / nothing to do /
+    covered, 1 failed, 3 refused, blocked, partial or not covered (a person or the next window may act)."""
+    from coprepan.csd import backup_coverage, retention
+
+    if a.command == "retention-plan":
+        store = Store(a.store)
+        facts = retention.gather(store, index_path=a.index, backup_root=a.backup_root, require_preservation=not a.no_require_preservation)
+        out: dict = {"event": "retention-plan", "read_only": True, "store": str(a.store),
+                     "effects": retention.effects(store, keep_last=a.keep_last, facts=facts)}
+        if a.retain_days is not None:
+            full = retention.plan(store, retain_days=a.retain_days, keep_last=a.keep_last, facts=facts, deep=a.deep)
+            if a.out:
+                a.out.write_text(json.dumps(full, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
+            full["states"]["retire"] = f"{len(full['states']['retire'])} listed in --out" if a.out else full["states"]["retire"]
+            full["segments"]["retire"] = f"{len(full['segments']['retire'])} listed in --out" if a.out else full["segments"]["retire"]
+            full["states"]["retained"] = f"{len(full['states']['retained'])} states, each with its reasons in --out" if a.out else full["states"]["retained"]
+            out["plan"] = full
+        print(json.dumps(out, indent=1, sort_keys=True, default=str))
+        return 0
+    if a.command == "retention-execute":
+        reviewed = None
+        if a.plan:
+            plan = json.loads(a.plan.read_text(encoding="utf-8"))
+            reviewed = {"states": [r["state"] for r in plan["states"]["retire"]], "segments": [c["segment"] for c in plan["segments"]["retire"]]}
+        out = retention.execute(a.store, decision_file=a.decision, archive_root=a.archive_root, backup_root=a.backup_root, index_path=a.index,
+                                retain_days=a.retain_days, keep_last=a.keep_last, by=a.by, max_seconds=a.max_minutes * 60,
+                                reviewed_plan=reviewed, require_preservation=not a.no_require_preservation)
+        print(json.dumps(out, indent=1, sort_keys=True, default=str))
+        return {"DONE": 0, "NOTHING_TO_DO": 0}.get(out["outcome"], 3)
+    if a.command == "retention-restore":
+        try:
+            out = retention.restore_state(a.store, a.archive_root, a.state, by=a.by)
+        except retention.RetentionRefused as error:
+            print(json.dumps({"event": "retention-restore", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+            return 3
+        print(json.dumps(out, indent=1, sort_keys=True))
+        return 0 if out["restored"] else 1
+    retired = [e["state"] for e in retention.journal(a.store) if e["event"] == "STATE_RETIRED"] if a.store else []
+    names = a.date or [i["directory"] for i in backup_coverage.unfinished(a.backup_root)]
+    results = [backup_coverage.coverage(a.backup_root, n, against=a.against, deep=a.deep, retired_states=retired) for n in names]
+    if a.out:
+        a.out.write_text(json.dumps(results, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(results, indent=1, sort_keys=True, default=str))
+    return 0 if results and all(r["covered"] for r in results) else 3
+
+
 def _lexically_inside(path: Path, root: Path) -> bool:
     """Share paths are compared lexically (never ``resolve()``: a DFS path resolves to a backend the workstation has no logon for)."""
     import os
@@ -427,7 +537,7 @@ def _preserve_command(a, parser) -> int:
         hours = a.backlog_hours if a.backlog_hours is not None else policy.pending_max_age_hours
         out = preserve.status(a.backup_root, a.to_root, now=now, backlog_hours=hours, check_share=a.check_share)
         print(json.dumps(out, indent=1, default=str))
-        return preserve.STATUS_EXIT[out["protection"]]
+        return preserve.status_exit(out)
     if a.keep < 1:
         parser.error("--keep must be at least 1")
     env = storage_roots.workstation_environment(a.workstation_checkout or checkout)
@@ -459,13 +569,15 @@ def _preserve_command(a, parser) -> int:
                                     max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
                                     on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None,
                                     verify_max_minutes=a.verify_max_minutes if a.verify_max_minutes is not None
-                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT)
+                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT,
+                                    fixity_budget_seconds=a.fixity_budget_seconds if a.fixity_budget_seconds is not None
+                                    else preserve.protection.BUDGET_SECONDS_DEFAULT)
     except StoreError as error:                                  # an unusable root: nothing done
         print(json.dumps({"event": "preserve", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
         return 3
     out["budget"] = budget
     print(json.dumps(out, indent=1, default=str))
-    return preserve.EXIT_CODES.get(out["outcome"], 1)
+    return preserve.exit_code(out)
 
 
 def _index_head(index: Path) -> str | None:
