@@ -1,9 +1,26 @@
 # 2026-12-22 — CO.PRE.PAN: repairs of the cross-corpus consistency, architecture and autonomy audit
 
-Status: PARTIAL (validated on the branch, not merged, not active).
+Status: PASS. Merged into `main` as `699871c` (22.12. 18:02), active, and proven by the regular tasks. The sections below the closure describe the state before the merge.
 
 **Leading report:** CO.RA.PAN `docs/agent-runs/2026-12-21_cross-corpus-consistency-architecture-autonomy-audit.md` (findings, decisions, verdicts for all three repositories; the
 area findings are in its evidence folder). This page holds only what concerns this repository. Branch `audit/cross-corpus-2026-12-21`. No provider call, no fetch, no change of live data.
+
+## Closure (22.12., evening)
+
+Order: CO.RA.PAN `docs/plans/2026-12-22_cross-corpus-audit-closure-operator-brief.md`; leading closure report: CO.RA.PAN `docs/agent-runs/2026-12-22_cross-corpus-audit-closure.md`.
+
+| Point | Result |
+|---|---|
+| Temporary errors | no lasting stop any more: reversible errors are retried at most every 4 h, unknown ones at most every 6 h, both end with the first success; integrity errors still stop after the third in a row |
+| Retention | `retention-plan`, `-execute`, `-restore` in `scripts/csd_press.py`; no default period, execution only with a recorded decision; [`CSD_PRESS_RETENTION_2026-12-22.md`](../crosscorpus/CSD_PRESS_RETENTION_2026-12-22.md) |
+| 395 documents with more NLP tokens than token rows (release 1) | no error: annotated module captions are not projected; documented and checked for every new document |
+| Gates on `d7e930b` | release_gate 890, CSD modules 282, foundation_contract 2,223; 0 failed |
+| Idle cycle, live | first at 18:12: `IDLE`, no new state; later ones take 1 to 14 s |
+| Backup, live | 22.12. 22:20 to 23:32: `verification_complete` true, 510 of 510 states |
+| Unfinished backups 18. to 21.12. | `backup-coverage --deep`: all four COVERED by the copy of 22.12.; not deleted, the operator decides |
+| Refused documents | 2, an empty lemma each (`analysis_contract_violation`); visible now, justified exclusions of release 2 |
+
+EXTERNAL_API_USAGE = NONE.
 
 ## What changed
 

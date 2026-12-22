@@ -8,6 +8,7 @@ nothing about whether the run's code is merged (see the report itself).
 |---|---|---|---|---|
 <!-- runs:begin -->
 | [2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md](2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md) | 2026-12-22 — CO.PRE.PAN: the 48-hour wave `in9b-20261220-48h`, closed, and the receipt-throughput proof against `in8` | PASS | `ops/in9b-48h-closeout` @ `8be343b20` | 2026-12-22 16:22 |
+| [2026-12-22_coprepan-cross-corpus-audit-repairs.md](2026-12-22_coprepan-cross-corpus-audit-repairs.md) | 2026-12-22 — CO.PRE.PAN: repairs of the cross-corpus consistency, architecture and autonomy audit | PASS | `audit/closure-2026-12-22` @ `ab759dc29` | 2026-12-22 22:49 |
 | [2026-12-20_coprepan-local-first-share-outage-resilience.md](2026-12-20_coprepan-local-first-share-outage-resilience.md) | CO.PRE.PAN — local-first resilience against NEW_FS outages (CPD-0068) | PASS | `ops/local-resilience-2026-12-20` @ `e092236ed` | 2026-12-22 17:32 |
 | [2026-12-20_coprepan-cpd0068-science-interface-review.md](2026-12-20_coprepan-cpd0068-science-interface-review.md) | CPD-0068: read-only review of the interfaces to scientific processing | PASS | `docs/cpd0068-science-interface-review` @ `f78cdb7b1` | 2026-12-20 19:12 |
 | [2026-12-19_coprepan-source-requalification-and-intake-readiness.md](2026-12-19_coprepan-source-requalification-and-intake-readiness.md) | 2026-12-19 — CO.PRE.PAN scientific source requalification and intake readiness (Session E) | PARTIAL | `sci/source-requalification-2026-12-19` @ `c2222b069` | 2026-12-19 09:11 |
