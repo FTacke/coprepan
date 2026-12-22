@@ -39,8 +39,9 @@ def verification_order(store: Store) -> list[tuple[str, str]]:
 
     ``release``  every release and what the lifecycle rule keeps for it (the release it continues, the state it was frozen from)
                  and every pinned state -- the states a release or a reproduction stands on;
-    ``base``     the states those are built on (the chain of ``previous_release`` / ``from_state``) and every state that starts a
-                 chain (no previous state);
+    ``base``     every state that starts a chain (no previous state). The states BETWEEN a chain's start and a release are not in this
+                 tier: every state names its predecessor, so a release frozen from the current head would make the whole history
+                 (440 states on 2026-12-22) exempt from the time budget, and the daily copy would again never finish;
     ``head``     the newest working state by freeze time;
     ``other``    every remaining state, newest first.
     """
@@ -56,12 +57,6 @@ def verification_order(store: Store) -> list[tuple[str, str]]:
         m = manifests[s]
         return [p for p in (m.get("previous_release"), (m.get("provenance") or {}).get("from_state")) if p in manifests]
 
-    pending = [p for s in list(tier) for p in parents(s)]
-    while pending:
-        s = pending.pop()
-        if s not in tier:
-            tier[s] = "base"
-            pending.extend(parents(s))
     for s in states:
         if not parents(s):
             tier.setdefault(s, "base")

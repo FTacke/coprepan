@@ -602,3 +602,47 @@ def test_the_rotation_is_bounded_and_resumes(tmp_path):
     out = protection.rotate_copy(copy, stop=lambda: "test budget spent")
     assert out["result"] == "INCOMPLETE" and out["stopped"] == "test budget spent"
     assert protection.rotate_copy(copy)["result"] == "PASS"
+
+
+def test_a_release_frozen_from_the_head_does_not_put_the_whole_history_beyond_the_time_budget(tmp_path, monkeypatch):
+    """Every state names its predecessor: only the release's own states, the start of the chain and the head are always verified."""
+    import json
+
+    from coprepan.csd import lifecycle
+
+    names = [f"w{i:03d}" for i in range(60)] + ["rel"]
+
+    class Chain:
+        def states(self):
+            return names
+
+        def release_dir(self, s):
+            return tmp_path / s
+
+    for i, s in enumerate(names):
+        (tmp_path / s).mkdir()
+        (tmp_path / s / "CSD_RELEASE.json").write_text(json.dumps({"frozen_utc": f"2026-12-22T00:{i // 60:02d}:{i % 60:02d}Z",
+                                                                "previous_release": names[i - 1] if i else None}), encoding="utf-8")
+    monkeypatch.setattr(lifecycle, "plan", lambda store, keep_last=0: {"kept": {"rel": ["release"], "w059": ["frozen from it"]}})
+    tiers = dict(copying.verification_order(Chain()))
+    assert {s for s, t in tiers.items() if t != "other"} == {"rel", "w059", "w000", "w058"}
+    assert [tiers[s] for s in ("rel", "w059", "w000", "w058")] == ["release", "release", "base", "head"]
+
+
+def test_retention_keeps_the_newest_copy_in_which_every_state_was_verified(tmp_path):
+    import json
+
+    def dated(day, complete):
+        d = tmp_path / day
+        (d / backup.COPY_DIR).mkdir(parents=True)
+        rec = {"created_by": backup.CREATED_BY, "date": day, "ok": True, "at": f"{day}T00:00:00Z"}
+        (d / backup.RECORD).write_text(json.dumps(rec if complete is None else {**rec, "verification_complete": complete}), encoding="utf-8")
+
+    dated("2026-12-01", None)                                    # an old record without the field: complete
+    for day in ("2026-12-02", "2026-12-03", "2026-12-04"):
+        dated(day, False)
+    out = backup.prune(tmp_path, keep=2, today="2026-12-04")
+    assert [r["dir"] for r in out["removed"]] == ["2026-12-02"] and (tmp_path / "2026-12-01").is_dir()
+    dated("2026-12-05", True)                                    # a newer complete one: the old one may go
+    out = backup.prune(tmp_path, keep=2, today="2026-12-05")
+    assert "2026-12-01" in [r["dir"] for r in out["removed"]]

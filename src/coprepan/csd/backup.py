@@ -211,7 +211,8 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
 
 def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
     """Remove the verified copies beyond the newest ``keep`` (by date name). Never today's, never while fewer than ``keep``
-    verified copies exist, never a directory holding more than the copy and its record."""
+    verified copies exist, never a directory holding more than the copy and its record, never the newest copy in which EVERY
+    state was verified (2026-12-22: copies whose time budget left states out must not push the last complete one out)."""
     root = Path(root)
     if keep < 1:
         raise ValueError("keep must be at least 1")
@@ -219,8 +220,13 @@ def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
     verified = sorted(seen["verified"], reverse=True)
     removed: list[dict[str, Any]] = []
     kept_back: list[dict[str, str]] = []
+    # a record from before the field existed is of a copy whose every state was verified (that was the only way to a record)
+    complete = next((n for n in verified if (read_record(root / n) or {}).get("verification_complete", True)), None)
     if len(verified) > keep:
         for name in verified[keep:]:
+            if name == complete:
+                kept_back.append({"dir": name, "why": "the newest copy in which every state was verified"})
+                continue
             dated = root / name
             if name == today:                                    # cannot happen with a newest-first keep >= 1; stated anyway
                 kept_back.append({"dir": name, "why": "today's copy is never removed"})
