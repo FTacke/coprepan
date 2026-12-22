@@ -73,6 +73,23 @@ def _in_quarter(text: str | None, quarter: Quarter) -> bool:
         return False
 
 
+def csd_refused(workspace: core_pipeline.Workspace) -> dict[str, Any]:
+    """Annotated documents that this stock counts and the scientific dataset (CSD) refuses, with their reasons, as the CSD cycle last
+    reported them (``<workspace>/csd/status/csd_cycle_status.json``, ``refused``; 2026-12-22, OPS-4). The stock counts them; the dataset
+    does not contain them: this says so. ``reported: false`` when no cycle status exists (a workspace without a CSD)."""
+    path = workspace.root / "csd" / "status" / "csd_cycle_status.json"
+    try:
+        status = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"reported": False, "note": "no CSD cycle status in this workspace"}
+    refused = status.get("refused")
+    if not isinstance(refused, Mapping):
+        return {"reported": False, "note": "the last CSD cycle status carries no refusal report", "cycle_at": status.get("at")}
+    return {"reported": True, "count": refused.get("count"), "by_reason": refused.get("by_reason") or {},
+            "documents": refused.get("documents") or [], "cycle_at": status.get("at"), "cycle_outcome": status.get("outcome"),
+            "note": "counted in this stock, not in the scientific dataset: the analysis contract refuses them (reason per document)"}
+
+
 def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned: Mapping[str, Any] | None = None,
             rows: list[Mapping[str, Any]] | None = None, holds=None, root: Path = SP._REPOSITORY) -> dict[str, Any]:
     """The stock document (without ``generated_at``-dependent file name). ``planned`` is a :func:`SP.plan` result (its due list is
@@ -210,7 +227,8 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
         "completeness": {"backlog": planned["backlog"], "units_admitted": units.get("admitted", 0),
                          "units_refused": len(units.get("refused") or []), "units_unchecked": units.get("unchecked", 0),
                          "rows_without_document_identity": identity_missing,
-                         "escalated": len(planned.get("escalated") or [])},
+                         "escalated": len(planned.get("escalated") or []),
+                         "csd_refused": csd_refused(workspace)},
         "ledger": {"rows": len(rows), "sha256": sha256_bytes(raw) if raw else None},
         "runs_accounted": sorted(runs),
     }

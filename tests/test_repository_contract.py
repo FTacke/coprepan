@@ -255,3 +255,12 @@ def test_every_test_module_belongs_to_exactly_one_suite():
     modules = sorted(path.name for path in (REPO / "tests").glob("test_*.py"))
     listed = [member for name in SUITE_NAMES for member in suite_members(name)]
     assert sorted(listed) == modules
+
+
+def test_the_release_gate_is_not_empty():
+    """AGENTS.md §15: production runs and releases exist (audit LTD-4, 2026-12-22), so a gate with no module is no gate:
+    ``--suite release_gate`` would report "no tests ran" and look like a pass."""
+    gate = suite_members("release_gate")
+    assert gate, "tests/suites/release_gate.txt lists no module"
+    assert len(gate) == len(set(gate)), "a module is listed twice in the release gate"
+    assert [name for name in gate if not (REPO / "tests" / name).is_file()] == []

@@ -88,10 +88,16 @@ def local_date(value: datetime, timezone_name: str | None) -> date | None:
     if value.tzinfo is None:
         return value.date()
     here = zone(timezone_name)
-    if here is not None:
-        return value.astimezone(here).date()
-    low, high = (value.astimezone(timezone(timedelta(hours=h))).date() for h in (-12, 14))
-    return value.astimezone(timezone.utc).date() if quarter_of(low) == quarter_of(high) else None
+    try:
+        if here is not None:
+            return value.astimezone(here).date()
+        low, high = (value.astimezone(timezone(timedelta(hours=h))).date() for h in (-12, 14))
+        return value.astimezone(timezone.utc).date() if quarter_of(low) == quarter_of(high) else None
+    except OverflowError:
+        # 2026-12-22 (OPS-3): a placeholder at the edge of the calendar (``0001-01-01T00:00+02:00``) cannot be moved to another
+        # zone. The date as it was stated is returned, so that ``publication_date`` reaches its own placeholder test
+        # (before ``EARLIEST``) instead of the document ending ESCALATED on an OverflowError.
+        return value.date()
 
 
 def current_quarter(now: datetime, timezone_name: str | None) -> Quarter:

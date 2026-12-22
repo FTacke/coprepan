@@ -1,7 +1,29 @@
 # Release gate: every production change must pass this suite
 # (`python -m pytest --suite release_gate tests`).
 #
-# Deliberately empty: there is no pipeline and nothing to release (docs/STATUS.md). The first
-# entries arrive with the Phase-1 core (promotion, idempotence, conflict, crash recovery). Do not
-# add a placeholder test: an empty gate that reports "no tests ran" is honest, a green placeholder
-# is not.
+# Since 2026-12-22 (audit LTD-4) the gate is no longer empty: production runs (intake, the CSD cycle, the preservation worker)
+# and releases exist, and a merge that touches the writers needs a named, bounded, mandatory set. It holds the modules that
+# guard the invariants production stands on: the ledger and the crash/integrity behaviour of every write path, preservation
+# and storage, the pinned contracts, the CSD, the intake controller and the check that proves what it wrote. Each module is
+# isolated (everything below tmp_path, no network, no storage root, no live workspace); a module that is not is not admitted.
+#
+# Every test module belongs to exactly one suite (tests/test_repository_contract.py): these modules are therefore NOT also in
+# foundation_contract.txt. The repository's complete check is a run without `--suite` (or both suites), as before.
+# `tests/test_repository_contract.py` fails when this file is empty. Do not put a placeholder test in it: a green placeholder is
+# not a gate.
+test_ledger.py               # state machine, ledger before state, torn-tail recovery
+test_crash_recovery.py       # real process kills at 28 crashpoints; recovery by an independent process
+test_integrity_invariants.py # no false success: corruption, filesystem faults, unknown schemas, generated sequences
+test_evidence_integrity.py   # chained primary evidence; candidates and identity tables checked against / rebuilt from the evidence
+test_discovery_tables_streaming.py  # the discovery tables read the event file once and keep where the rows are: every query answers as the all-in-memory tables did over random sequences, torn / tampered / malformed files (same refusal, same order), a table read again only when provably unchanged, memory a fraction of the file
+test_preservation.py         # promotion semantics, no deletion path, outage spool
+test_preservation_worker.py  # the preservation worker (preservation-worker/2, offline, not activated): receipts instead of ledger writes, the controller applies them without the share, a killed step loses nothing, a held or away share spools, a refused content is skipped and recorded, a receipt that does not match is set aside
+test_storage_contract.py     # pinned bundle; the shared reference cases; outage, spool, drain, interruption points and a root change on the real code paths
+test_release_contract.py     # pinned bundle, no drift; the bundle's digests, all vector cases and pattern vectors, by this repository's own implementation
+test_csd_vectors.py          # every conformance vector reproduced by our own identities; the vendored bundle is the pinned one (standard library only)
+test_csd_store.py            # intake, freeze, reader, delta, compaction, retirement, verification, registry rotation, minimised package (skipped without the CANDIDATE pins pyarrow/duckdb)
+test_csd_work_index.py       # work index: ledger cursor and prefix check, text-reuse/2 index equivalence, head binding, journal, transactions, schema
+test_csd_preserve.py         # local-first PRESERVATION of the CSD protection copy: the verified backup copy is transferred once, own copy id, windows, sibling state, staging, retention, pending job and backlog (skipped without the CANDIDATE pins)
+test_intake.py               # the intake controller offline: the plan, hourly polls, what is asked first, every budget, the binding deadline, restart, stop, permission withdrawn, target away, holds, the finalizer
+test_intake_async_preservation.py  # intake-controller/6 with the worker on a virtual clock: no promotion in the controller, the first request does not wait for preservation, the pending-bound stall is lifted, restarts and duplicates apply once, a share away, two real processes on one workspace
+test_incremental_check.py    # the incremental workspace check: agreement with the full audit, restart, weekly full audit, damaged cache, a second writer, every fault after the verified point ends in the full audit's classification, the documented fixity boundary and the rotating audit

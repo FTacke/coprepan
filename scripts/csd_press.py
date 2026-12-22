@@ -114,6 +114,9 @@ def main(argv=None) -> int:
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory of the BACKUP role (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
     p.add_argument("--date", default=None, help=argparse.SUPPRESS)
+    p.add_argument("--verify-budget-minutes", type=float, default=None,
+                   help="time for verifying the states beyond the release, base and head states (always verified); states left "
+                        "out are named in the record as NOT verified (default: 90)")
     p = sub.add_parser("preserve", help="the local-first PRESERVATION step: the newest verified backup copy is copied (copy-store: "
                                         "own copy id, own bounded and resumable verification) to <to-root>/<date>/store with "
                                         "PRESERVE_VERIFIED.json, "
@@ -124,6 +127,9 @@ def main(argv=None) -> int:
     p.add_argument("--verify-max-minutes", type=float, default=None,
                    help="the budget of the copy's verification on the share (default 40); a stop keeps the staging and its evidence "
                         "and the next run continues the verification without copying again")
+    p.add_argument("--fixity-budget-seconds", type=float, default=None,
+                   help="time per protection copy for the bounded fixity rotation after the run (BACKUP always, PRESERVATION only when "
+                        "this run reached the share; default 300, 0 = off); the result is in protection_status.json")
     p.add_argument("--protection-window", action="append", default=None, metavar="DAYS@HH:MM-HH:MM",
                    help="share protection window (repeatable; replaces the default mon-fri@08:00-11:30, Europe/Berlin)")
     p.add_argument("--ignore-windows", action="store_true",
@@ -339,10 +345,15 @@ def main(argv=None) -> int:
             return press_incremental.build_increment(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index,
                                                      state_id=state_id, probe=_io_counters)
 
+        from coprepan.csd import idle
+
+        def idle_probe():                                        # nothing new: no state (OPS-2); in doubt: a normal cycle
+            return idle.probe(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index)
+
         out = cycle.run_cycle(store_root=a.store, index_path=a.index, status_dir=a.status_dir, increment=increment,
-                              state_prefix=a.state_prefix)
+                              state_prefix=a.state_prefix, idle_probe=idle_probe)
         print(json.dumps(out, indent=1, default=str))
-        return {"OK": 0, "FAILED": 1, "VERIFY_FAILED": 1}.get(out["outcome"], 3)
+        return {"OK": 0, "IDLE": 0, "FAILED": 1, "VERIFY_FAILED": 1}.get(out["outcome"], 3)
     if a.command == "copy-store":
         from coprepan.csd import copying
 
@@ -355,7 +366,9 @@ def main(argv=None) -> int:
         if a.keep < 1:
             parser.error("--keep must be at least 1")
         try:
-            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date)
+            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date,
+                                    verify_budget_seconds=(a.verify_budget_minutes * 60 if a.verify_budget_minutes is not None
+                                                           else backup.VERIFY_BUDGET_SECONDS_DEFAULT))
         except StoreError as error:                              # an unreachable or forbidden backup root: nothing done
             print(json.dumps({"event": "backup", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
             return 3
@@ -427,7 +440,7 @@ def _preserve_command(a, parser) -> int:
         hours = a.backlog_hours if a.backlog_hours is not None else policy.pending_max_age_hours
         out = preserve.status(a.backup_root, a.to_root, now=now, backlog_hours=hours, check_share=a.check_share)
         print(json.dumps(out, indent=1, default=str))
-        return preserve.STATUS_EXIT[out["protection"]]
+        return preserve.status_exit(out)
     if a.keep < 1:
         parser.error("--keep must be at least 1")
     env = storage_roots.workstation_environment(a.workstation_checkout or checkout)
@@ -459,13 +472,15 @@ def _preserve_command(a, parser) -> int:
                                     max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
                                     on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None,
                                     verify_max_minutes=a.verify_max_minutes if a.verify_max_minutes is not None
-                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT)
+                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT,
+                                    fixity_budget_seconds=a.fixity_budget_seconds if a.fixity_budget_seconds is not None
+                                    else preserve.protection.BUDGET_SECONDS_DEFAULT)
     except StoreError as error:                                  # an unusable root: nothing done
         print(json.dumps({"event": "preserve", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
         return 3
     out["budget"] = budget
     print(json.dumps(out, indent=1, default=str))
-    return preserve.EXIT_CODES.get(out["outcome"], 1)
+    return preserve.exit_code(out)
 
 
 def _index_head(index: Path) -> str | None:

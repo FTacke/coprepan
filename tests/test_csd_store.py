@@ -1051,7 +1051,9 @@ def test_the_daily_backup_copies_and_verifies_once_a_day(tmp_path, capsys):
     second = json.loads(capsys.readouterr().out)
     assert second["outcome"] == "ALREADY_VERIFIED" and "copy" not in second
     assert sorted(p.name for p in root.rglob("*")) == before            # nothing copied, nothing removed
-    assert [e["outcome"] for e in _backup_log(root)] == ["COPIED", "ALREADY_VERIFIED"]
+    # 2026-12-22 (audit OPS-1): a run that copies also logs a ``backup_started`` line (pid, time) before the copy
+    assert [e["outcome"] for e in _backup_log(root) if e["event"] != "backup_started"] == ["COPIED", "ALREADY_VERIFIED"]
+    assert [e["event"] for e in _backup_log(root)].count("backup_started") == 1
     assert not (store.root / ".writer.lock").exists() and not (store.root / "backup_log.jsonl").exists()
     # never inside the preservation BACKUP root (its marker: nothing in it is deleted by a tool)
     preservation_backup = tmp_path / "preservation-backup"

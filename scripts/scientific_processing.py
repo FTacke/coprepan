@@ -7,6 +7,8 @@
     python scripts/scientific_processing.py export --runtime <workspace> --store <layer store> --out <bundle dir>
     python scripts/scientific_processing.py stock  --runtime <workspace> [--force]                                  (write the stock now)
     python scripts/scientific_processing.py identity --runtime <workspace> [--limit N]                              (once: identity of /2 rows)
+    python scripts/scientific_processing.py escalation --runtime <workspace> --fetch-id <id> --action retry|acknowledge --by <name> --reason <text>
+                                                                                                 (a decision on an ESCALATED document)
     python scripts/scientific_processing.py schedule register|remove|status [--runtime <workspace> --store <layer store>]
 
 ``status`` reads only (it checks no new unit). ``run`` and ``tick`` write the layer store they are given and the processing ledger
@@ -111,6 +113,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("identity")
     p.add_argument("--runtime", type=Path, required=True)
     p.add_argument("--limit", type=int, default=None)
+    p = sub.add_parser("escalation", help="record an operator's decision on one ESCALATED document: retry (after a code fix) or "
+                                          "acknowledge (seen; stays ESCALATED, stops keeping needs_a_person on)")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--fetch-id", required=True)
+    p.add_argument("--action", choices=("retry", "acknowledge"), required=True)
+    p.add_argument("--by", required=True)
+    p.add_argument("--reason", required=True)
     p = sub.add_parser("schedule")
     p.add_argument("action", choices=("register", "remove", "status"))
     p.add_argument("--runtime", type=Path, default=None)
@@ -128,6 +137,19 @@ def main(argv=None) -> int:
         outcome = SP.tick(workspace, scope, store_root=arguments.store)
         print(json.dumps(outcome))
         return 3 if outcome["needs_a_person"] else 0
+    if arguments.command == "escalation":
+        from coprepan import exclusive  # noqa: PLC0415
+        try:
+            row = SP.decide_escalation(workspace, scope, fetch_id=arguments.fetch_id, action=arguments.action.upper(),
+                                       by=arguments.by, reason=arguments.reason)
+        except ValueError as error:
+            print(json.dumps({"refused": str(error)}))
+            return 2
+        except exclusive.WorkspaceBusy as error:
+            print(json.dumps({"busy": str(error)}))
+            return 4
+        print(json.dumps({"recorded": row}, indent=1))
+        return 0
     if arguments.command == "export":
         print(json.dumps(SP.export(workspace, scope, store_root=arguments.store, out_dir=arguments.out), indent=1))
         return 0

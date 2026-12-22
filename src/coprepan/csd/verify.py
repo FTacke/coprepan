@@ -52,11 +52,18 @@ INCOMPLETE = "INCOMPLETE"                    # the outcome of a run its caller s
 class _Evidence:
     """The hash-chained evidence register of one store."""
 
-    def __init__(self, store: Store):
+    def __init__(self, store: Store, *, compact: bool = False):
         self.path = store.evidence_path
         self.copy_id = store.copy_id
+        # ``compact`` (2026-12-22, verify_states): keep only what a run that reuses ITS OWN evidence by (digest, object) reads
+        # back -- the set ``content_objects`` -- not the row of every content check. A controlled copy of the real store holds
+        # about a million content rows; kept as dicts they cost over a gigabyte and ended a measured run with a MemoryError
+        # at state 316 of 437 on a machine whose commit limit is shared with the intake.
+        self.compact = compact
+        self.content_rows = 0
         self.fixity: dict[str, dict[str, Any]] = {}
         self.content: dict[str, dict[str, Any]] = {}
+        self.content_objects: set[tuple[str, str]] = set()   # (content digest, object) with an OK content check on THIS copy
         self.equivalence: dict[str, list[dict[str, Any]]] = {}
         self.runs = 0
         self.last: bytes | None = None
@@ -75,15 +82,23 @@ class _Evidence:
                         self.problems.append(f"EVIDENCE.jsonl line {i}: chain broken")
                     prev = line_sha256(raw)
                     self.last = raw
-                    kind = e.get("statement")
-                    if kind == "fixity" and e.get("copy") == self.copy_id:
-                        self.fixity[e["object"]] = e
-                    elif kind == "content":
-                        self.content[e["content_digest"]] = e
-                    elif kind == "equivalence":
-                        self.equivalence.setdefault(e["content_digest"], []).append(e)
-                    elif kind == "run":
-                        self.runs += 1
+                    self._take(e)
+
+    def _take(self, e: dict[str, Any]) -> None:
+        kind = e.get("statement")
+        if kind == "fixity" and e.get("copy") == self.copy_id:
+            self.fixity[e["object"]] = e
+        elif kind == "content":
+            self.content_rows += 1
+            if not self.compact:
+                self.content[e["content_digest"]] = e
+            if e.get("copy") == self.copy_id:
+                (self.content_objects.add if e.get("result") == "OK" else self.content_objects.discard)(
+                    (e["content_digest"], e.get("object")))
+        elif kind == "equivalence":
+            self.equivalence.setdefault(e["content_digest"], []).append(e)
+        elif kind == "run":
+            self.runs += 1
 
     def append(self, rows: Iterable[dict[str, Any]]) -> None:
         # one large buffer: a full verification appends hundreds of thousands of rows, and on a network share every small
@@ -93,6 +108,7 @@ class _Evidence:
                 line = canonical({**r, "previous_line_sha256": None if self.last is None else line_sha256(self.last)})
                 handle.write(line + "\n")
                 self.last = line.encode("utf-8")
+                self._take(r)       # 2026-12-22: an evidence object kept across states of one run sees what the run wrote
             handle.flush()
             os.fsync(handle.fileno())
 
@@ -114,9 +130,16 @@ def record_equivalence(store: Store, digests: Iterable[str], *, source: str, met
 def verify_state(store: Store, state_id: str, *, content: bool = True, full: bool = False, buckets: int = ROTATION_BUCKETS,
                  max_age_days: float = MAX_AGE_DAYS, single_read_max_bytes: int = SINGLE_READ_MAX_BYTES,
                  references: Iterable[dict[str, Any]] | None = None, report_objects: bool = False,
-                 stop: Callable[[], str | None] | None = None) -> dict[str, Any]:
+                 stop: Callable[[], str | None] | None = None, evidence: "_Evidence | None" = None,
+                 content_by_object: bool = False, refresh: bool = True) -> dict[str, Any]:
     """``report_objects``: list in ``fixity.ok_objects`` the objects whose bytes this run hashed and found equal to their id
     (a caller that would otherwise hash them again -- the package verifier -- relies on it; P5).
+
+    ``evidence``, ``content_by_object``, ``refresh`` (2026-12-22; used by :func:`verify_states` for the states of ONE copy in one
+    run): ``evidence`` is the register already read and kept up to date by an earlier call on the same copy, so it is not read
+    again from disk; ``content_by_object`` reuses a content check only for the same content digest read from the same
+    OBJECT (a part relocated into another object is read again), not for the digest alone; ``refresh=False`` keeps the catalogue
+    and location caches of the store instance. Defaults give the behaviour of before.
 
     ``stop``: asked before each object; a non-empty answer (the reason) ends the run there. The evidence of the objects done is
     kept (it was appended object by object), but the run gives no verdict: outcome ``INCOMPLETE`` (``ok`` false), no seal is
@@ -124,7 +147,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     import pyarrow.parquet as pq
 
     started = time.perf_counter()
-    store.refresh()                       # verify what is on disk, not what this instance cached before another writer ran
+    if refresh:
+        store.refresh()                   # verify what is on disk, not what this instance cached before another writer ran
     binding = store.bind_copy()           # a copy carried over from elsewhere gets its own id first: no other copy's evidence counts
     out: dict[str, Any] = {"state": state_id, "copy": store.copy_id, "verifier": VERIFIER, "copy_binding": binding}
     release_problems = R.check_release(store, state_id)
@@ -134,7 +158,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         out["ok"] = False
         out["seconds"] = round(time.perf_counter() - started, 3)
         return out
-    ev = _Evidence(store)
+    ev = evidence if evidence is not None and evidence.copy_id == store.copy_id else _Evidence(store)
     registry_problems = store.check_registry() + ev.problems
     out["registry"] = {"ok": not registry_problems, "problems": registry_problems[:20]}
 
@@ -214,6 +238,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     types = store.types()
     stats: dict[str, tuple[int, int]] = {}
     stopped: str | None = None
+    oldest_evidence: str | None = None
     for seg in sorted(by_seg):
         if new_rows:                      # the evidence of the objects done so far: kept, whatever ends this run
             ev.append(new_rows)
@@ -226,7 +251,12 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         st = os.stat(path)
         stats[seg] = (st.st_size, st.st_mtime_ns)
         pids = by_seg[seg]
-        todo = [pid for pid in pids if full or ev.content.get(bound[pid]["content_digest"], {}).get("result") != "OK"] if content else []
+        if content_by_object:             # the same digest read from this very object, on this copy (a relocated part is read again)
+            todo = [pid for pid in pids if full or (bound[pid]["content_digest"], seg) not in ev.content_objects]
+        else:
+            todo = [pid for pid in pids if full or ev.content.get(bound[pid]["content_digest"], {}).get("result") != "OK"]
+        if not content:
+            todo = []
         e = ev.fixity.get(seg)
         rotate = buckets > 0 and int(seg[:8], 16) % buckets == run_no % buckets
         fresh = (not full and e is not None and e["result"] == "OK" and e["size"] == st.st_size and e["mtime_ns"] == st.st_mtime_ns
@@ -235,6 +265,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         if fresh and not rotate:
             fix["reused"] += 1
             fixity_ok[seg] = True
+            if oldest_evidence is None or e["verified_utc"] < oldest_evidence:   # 2026-12-22 (CSD-3): the oldest fixity evidence this run relies on
+                oldest_evidence = e["verified_utc"]
         else:
             fix["rotated"] += bool(fresh and rotate)
             fix["checked"] += 1
@@ -291,7 +323,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
                 con_problems.append(f"{pid}: content does not give its digest / part id")
             new_rows.append({"statement": "content", "content_digest": p["content_digest"], "object": seg, "copy": store.copy_id,
                              "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
-    out["fixity"] = {"ok": fix["failed"] == 0, **fix,
+    out["fixity"] = {"ok": fix["failed"] == 0, **fix, "oldest_evidence_utc": oldest_evidence,   # None: every object was hashed by this run
+
                      "problems": [f"segment {s}: bytes do not hash to its id" for s, ok in sorted(fixity_ok.items()) if not ok][:20],
                      **({"ok_objects": sorted(hashed_ok)} if report_objects else {})}
     out["content"] = {"ok": not con_problems and con["not_read"] == 0, **con, "problems": con_problems[:20],
@@ -379,6 +412,69 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     return out
 
 
+def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str | None] | None = None,
+                  max_seconds: float | None = None, must: int = 0, buckets: int = 0) -> dict[str, Any]:
+    """Verify the frozen states of ONE NEW copy in one run, each distinct object read once (2026-12-22, OPS-1).
+
+    For a copy that has no evidence yet (a controlled copy just made: ``copying.copy_store``), so that every piece of evidence the
+    register holds was written by THIS run on THIS copy. The states are verified in the order given, each with its own passing
+    seal, exactly as ``verify_state`` does -- but the evidence register is read once and kept up to date across the states, the
+    store's catalogue caches are kept, and a state reuses what an earlier state of the run established: an object whose bytes
+    were hashed in this run (same size and mtime) is not hashed again, and a part's rows are checked once per (content digest,
+    object): a part relocated into another object is read again. Nothing is claimed for an object no verified state references.
+    The rotation (re-hashing 1/B of the objects on every run regardless) is off by default (``buckets=0``): the whole run is the
+    first and only read of every object, so there is nothing older to rotate.
+
+    ``stop`` and ``max_seconds`` end the run between states (and ``stop`` between objects; ``max_seconds`` only after the first
+    ``must`` states, which are always verified): the states not reached are listed in
+    ``not_verified`` -- never claimed. A state whose verification fails is listed in ``failed`` and the run goes on, so the
+    report names every failing state. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
+    (id -> the result of ``verify_state``), ``stopped`` and ``ok`` (every state asked for is verified and passed)."""
+    ids = list(states)
+    store.refresh()
+    binding = store.bind_copy()
+    ev = _Evidence(store, compact=True)
+    if ev.runs or ev.fixity or ev.content_rows:
+        raise ValueError("verify_states is for a copy without earlier evidence (its evidence is reused as this run's own)")
+    started = time.perf_counter()
+    results: dict[str, dict[str, Any]] = {}
+    verified: list[str] = []
+    failed: list[str] = []
+    stopped: str | None = None
+    todo = list(ids)
+    while todo:
+        if stop is not None:
+            stopped = stop()
+        if not stopped and max_seconds is not None and len(ids) - len(todo) >= must and time.perf_counter() - started >= max_seconds:
+            stopped = f"the verification time budget of {max_seconds} s is spent"
+        if stopped:
+            break
+        state = todo[0]
+        try:
+            res = verify_state(store, state, full=False, buckets=buckets, evidence=ev, content_by_object=True, refresh=False, stop=stop)
+        except MemoryError:
+            # 2026-12-22: the machine's commit limit is shared with the intake. A state that does not fit is not a crash of the
+            # whole copy: free what the run holds, try once more with the caches dropped, and otherwise stop here -- the states
+            # not reached are named in ``not_verified`` (never claimed); the evidence of the objects done stands
+            import gc
+
+            gc.collect()
+            store.refresh()
+            try:
+                res = verify_state(store, state, full=False, buckets=buckets, evidence=ev, content_by_object=True, refresh=False, stop=stop)
+            except MemoryError:
+                stopped = f"MemoryError while verifying {state}: the states from here on are not verified"
+                break
+        if res.get("outcome") == INCOMPLETE:
+            stopped = str(res.get("stopped") or "stopped")
+            break
+        todo.pop(0)
+        results[state] = res
+        (verified if res.get("ok") else failed).append(state)
+    return {"copy": store.copy_id, "copy_binding": binding, "verified": verified, "failed": failed, "not_verified": todo,
+            "stopped": stopped, "results": results, "seconds": round(time.perf_counter() - started, 3), "ok": bool(ids) and not failed and not todo}
+
+
 def _seal_path(store: Store, state_id: str):
     return store.evidence_path.parent / "seals" / f"{state_id}.json"
 
@@ -424,4 +520,4 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     return problems
 
 
-__all__ = ["verify_state", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS", "INCOMPLETE"]
+__all__ = ["verify_state", "verify_states", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS", "INCOMPLETE"]
