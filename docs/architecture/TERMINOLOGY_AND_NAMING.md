@@ -775,3 +775,13 @@ Terms of the discovery portfolio (`config/source_discovery/portfolio/`, `scripts
 | regional orientation (term) | a structured, filterable attribute of an outlet proposal: `scope` `REGIONAL`, `NATIONAL` or `NOT_ESTABLISHED`, plus `geographic_base` where the research text names a place, proposed for the registry attributes `scope` and `region`. A regional general daily is eligible like any other: it is **not** a special profile, **not** a separate text-type stratum and carries **no** priority penalty; statistics filter or stratify by it. `NOT_ESTABLISHED` is never read as national | the review layer, `regional_orientation` |
 | reconciliation groups | `FILE_INTERNAL` (a research file against its own declared summary), `FROZEN_BASELINE` (a file's claims about the repository, expectations in `inputs.json` `frozen_baselines`, pinned to the evidence as it was), `INVARIANT` (nothing authorized), `OBSERVED_NOW` (today's repository, no expectation); results `PASS`, `MISMATCH` (the only failing one), `DRIFT` (a pinned evidence file legitimately changed since), `ATTENTION`, `OBSERVED` | the builder |
 | special profile tags | `WEEKLY`, `UNIVERSITY_SUPPORTED`, `BILINGUAL_EDITIONS`, `NEWS_MAGAZINE`, `MULTIMEDIA_NEWSROOM`, `TABLOID`, `TITLE_CONTINUITY_OPEN`, `DOMAIN_CHANGE_OPEN`, `PUBLISHER_BASED_ABROAD`, `SYNDICATION_RISK`, `INVESTIGATIVE_OR_LONGFORM`, `CROSS_COUNTRY_NEWSROOM`, `BROADCAST_ORIGIN`, `OFFICIAL_COMMUNICATION_PORTAL`, `OFFICIAL_COMMUNICATION_RISK`, `STATE_OR_PARTY_ORGAN`, `INSTITUTION_LINKED_OPEN`, `COMMUNITY_OR_COLLECTIVE`, `NONPROFIT`, `MOVEMENT_ALIGNED`, `AGGREGATION_RISK`, `OPINION_MIXED` (definitions in the review layer); a tag is taken from the research text, never a quality statement | the review layer |
+
+## 34. Additions of 2026-12-22 (Observatory export, no decision)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| schema ids | `coprepan-observatory-status/v1`, `coprepan-observatory-composition/v1`; internal: `coprepan-observatory-stock-series/v1` (the export's cache), `coprepan-observatory-qualification/v1` (`config/observatory/qualification.json`) | [`OBSERVATORY_EXPORT_CONTRACT.md`](OBSERVATORY_EXPORT_CONTRACT.md), `observatory_export.py` |
+| **perspective** (term) | one CSD population shown to a reader: a release or the working state; never added to another one or to the stock | same |
+| perspective key | the `release_id`, or `ws-<first 16 hex of membership_sha256>` for the working state; a file name, never a citable id | same |
+| evidence kind | `HUMAN_VALIDATION`, `AGENT_REFERENCE`, `TECHNICAL_CHECK`, `OPERATOR_DECISION`; an agent reference is never `HUMAN_VALIDATION` | same |
+| acquisition state shown | `INTAKE_RUNNING`, `FINALIZING`, `IDLE` | same |

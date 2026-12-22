@@ -160,7 +160,8 @@ Machine-checked contracts:
 | Document identity tables and relations (CPD-0005 §4) | `src/coprepan/document_identity.py`, `src/coprepan/jsonl.py` | `tests/test_core_pipeline.py` |
 | Extraction record; baseline extractor (CPD-0005 §5) | `src/coprepan/extraction.py` | `tests/test_extraction.py` |
 | Stage order and gates of the core section; replay | `src/coprepan/core_pipeline.py` | `tests/test_core_pipeline.py` |
-| No deletion call outside the named places (eight modules, each its own temporary, probe, staging or torn-tail file), over every module of `src/` | — | `tests/test_preservation.py` |
+| No deletion call outside the named places (nine modules, each its own temporary, probe, staging or torn-tail file, or its own superseded export file), over every module of `src/` | — | `tests/test_preservation.py` |
+| The export for the Panhispanic Media Corpus Observatory: status file and CSD compositions, read-only on every source, no access to the PRESERVATION share: [`OBSERVATORY_EXPORT_CONTRACT.md`](OBSERVATORY_EXPORT_CONTRACT.md); **implemented, its scheduled task is not registered** | `src/coprepan/observatory_export.py`, `scripts/observatory_export.py`, `config/observatory/qualification.json` (curated figures with their sources) | `tests/test_observatory_export.py`, `tests/test_observatory_export_csd.py` (the latter skipped without pyarrow/duckdb) |
 | Discovery: parsers, events, candidates, budgets (CPD-0006 §2) | `src/coprepan/discovery.py` | `tests/test_discovery.py` |
 | Policy gate: nothing allowed by default; the tracked canary policy is decided and denies everything until armed; a binding `Crawl-delay` | `src/coprepan/policy.py`, `config/acquisition_policy.json` | `tests/test_policy.py`, `tests/test_fetcher.py` |
 | Every registered outlet has a registration record and agrees with it | `config/outlet_registry.json`, `config/registry_review/*_registration_*.json` | `tests/test_registry.py` |
