@@ -552,6 +552,45 @@ def test_a_verification_out_of_time_keeps_the_staging_and_the_next_run_finishes_
     assert all(verify.check_seal(copy, s) == [] for s in ("s1", "s2")) and not list(w["to"].glob(".staging-*"))
 
 
+def test_the_copy_is_verified_in_one_run_releases_first_and_a_stopped_run_is_continued(tmp_path, monkeypatch):
+    """2026-12-23: state by state, a copy with some hundred states never finished its first one over the share."""
+    w = two_state_world(tmp_path)
+    seen = []
+    real = verify.verify_states
+
+    def spy(store, states, **kw):
+        seen.append((list(states), kw.get("resume")))
+        return real(store, states, **kw)
+
+    monkeypatch.setattr(verify, "verify_states", spy)
+    state_dirs = []
+    real_state = verify.verify_state
+
+    def one_then_stop(store, state, **kw):
+        state_dirs.append(state)
+        if len(state_dirs) == 2 and len(seen) == 1:                # the first run stops at its second state
+            return {"ok": False, "outcome": verify.INCOMPLETE, "stopped": "the verification's time budget is spent"}
+        return real_state(store, state, **kw)
+
+    monkeypatch.setattr(verify, "verify_state", one_then_stop)
+    first = run(w)
+    assert first["outcome"] == "STOPPED_TIME_BUDGET" and first["resumable"] is True
+    done = run(w)
+    assert done["outcome"] == "PRESERVED"
+    copy_runs = [s for s in seen if s[1] is True]
+    assert sorted(copy_runs[0][0]) == ["s1", "s2"] and len(copy_runs[1][0]) == 1, "the sealed state is not verified again"
+    store = Store(w["to"] / "2026-12-17" / "store")
+    assert all(verify.check_seal(store, s) == [] for s in ("s1", "s2"))
+
+
+def test_evidence_on_a_copy_is_only_continued_on_request(tmp_path):
+    store, *_ = build(tmp_path / "work", [doc(1), doc(2)])
+    state = store.states()[0]
+    assert verify.verify_states(store, [state], resume=True)["ok"]
+    with pytest.raises(ValueError):
+        verify.verify_states(store, [state])
+
+
 class Killed(BaseException):
     """Stands in for the task scheduler ending the process: nothing after it runs in the killed run."""
 

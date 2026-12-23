@@ -413,7 +413,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
 
 
 def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str | None] | None = None,
-                  max_seconds: float | None = None, must: int = 0, buckets: int = 0) -> dict[str, Any]:
+                  max_seconds: float | None = None, must: int = 0, buckets: int = 0, resume: bool = False) -> dict[str, Any]:
     """Verify the frozen states of ONE NEW copy in one run, each distinct object read once (2026-12-22, OPS-1).
 
     For a copy that has no evidence yet (a controlled copy just made: ``copying.copy_store``), so that every piece of evidence the
@@ -428,13 +428,17 @@ def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str
     ``stop`` and ``max_seconds`` end the run between states (and ``stop`` between objects; ``max_seconds`` only after the first
     ``must`` states, which are always verified): the states not reached are listed in
     ``not_verified`` -- never claimed. A state whose verification fails is listed in ``failed`` and the run goes on, so the
-    report names every failing state. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
+    report names every failing state.
+
+    ``resume`` (2026-12-23): the copy already holds evidence that earlier, stopped runs of this verification wrote ON IT (copy state is
+    never copied); it is read once and continued, exactly as ``verify_state`` continues it. Without ``resume`` a copy with evidence is
+    refused. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
     (id -> the result of ``verify_state``), ``stopped`` and ``ok`` (every state asked for is verified and passed)."""
     ids = list(states)
     store.refresh()
     binding = store.bind_copy()
     ev = _Evidence(store, compact=True)
-    if ev.runs or ev.fixity or ev.content_rows:
+    if not resume and (ev.runs or ev.fixity or ev.content_rows):
         raise ValueError("verify_states is for a copy without earlier evidence (its evidence is reused as this run's own)")
     started = time.perf_counter()
     results: dict[str, dict[str, Any]] = {}

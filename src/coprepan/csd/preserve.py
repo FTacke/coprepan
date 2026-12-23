@@ -18,9 +18,8 @@ SHARE by :func:`_verify_copy`, so the PRESERVATION copy has its OWN ``COPY_ID`` 
 BACKUP copy's identity is recorded in ``PRESERVE_VERIFIED.json`` (``source_backup_copy_id``) and must differ from the new copy's.
 The verification (2026-12-17, after the first run on the share did not finish base-1 in 2 h 25 min: one file-system look per
 PART, ~70 ms each over the share): the copy's payload equals the BACKUP copy (same files and sizes; SHA-256 of every file that
-is not content-addressed); every state is verified on this copy incrementally -- the copy starts without evidence, so the first
-state hashes every object it binds and checks every part's content; a later state reuses this copy's own evidence and does the
-rest; every content-addressed file no seal covers is hashed. It is bounded (``verify_max_minutes``, and the hold) and resumable:
+is not content-addressed); every state is verified on this copy in one run (``verify.verify_states``, as the BACKUP copy) -- the
+copy starts without evidence, each distinct object is read once, release-pinned, base and head states first; every content-addressed file no seal covers is hashed. It is bounded (``verify_max_minutes``, and the hold) and resumable:
 it stops between objects, the evidence done stays on the copy, and the next run continues the verification of the same staging
 without a second transfer. The BACKUP copy is read, never the working store: nothing is packaged twice. The only reads from
 the share are the new copy's own verification.
@@ -608,10 +607,10 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
        does the rest. A state that already carries a passing seal of this copy (an earlier, interrupted attempt) is not
        verified again. ``stop`` ends it between objects: the evidence done is kept for the next attempt;
     3. every content-addressed file no state's seal covers is hashed against its name here."""
-    from . import verify
+    from . import copying, verify
     from .identity import sha256_file
 
-    out: dict[str, Any] = {"mode": "incremental (full=False) on this copy's own evidence", "states": {}}
+    out: dict[str, Any] = {"mode": "one pass over the union of the objects (verify_states) on this copy's own evidence", "states": {}}
     started = time.perf_counter()
     if compare:
         cmp = compare_with_source(source, copy_dir, stop=stop)
@@ -621,27 +620,36 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
         if not cmp["ok"]:
             return {**out, "outcome": "FAIL", "ok": False, "problems": cmp["problems"]}
     copy = Store(copy_dir)
-    sealed_objects: set[str] = set()
-    for state in copy.states():
-        reason = stop()
-        if reason:
-            return {**out, "outcome": verify.INCOMPLETE, "ok": False, "stopped": reason}
+    order = [state for state, _tier in copying.verification_order(copy)]      # release-pinned, base, head, the others
+    todo = []
+    for state in order:
         if copy.copy_id is not None and not verify.check_seal(copy, state, max_age_days=seal_max_age_days):
             out["states"][state] = {"ok": True, "outcome": "PASS", "basis": "the passing seal of an earlier attempt on this copy",
                                     "copy": copy.copy_id}
         else:
-            t0 = time.perf_counter()
-            res = verify.verify_state(copy, state, full=False, stop=stop)
+            todo.append(state)
+    reason = stop()
+    if reason:
+        return {**out, "outcome": verify.INCOMPLETE, "ok": False, "stopped": reason}
+    if todo:
+        # 2026-12-23: state by state (``verify_state``) read the whole evidence and every catalogue again for each state; with some
+        # hundred states on the share a run could not finish its first one. One run now reads each distinct object once
+        run = verify.verify_states(copy, todo, stop=stop, resume=True)
+        for state, res in run["results"].items():
             fixity, content = res.get("fixity") or {}, res.get("content") or {}
             out["states"][state] = {"ok": bool(res.get("ok")), "outcome": res.get("outcome"), "copy_binding": res.get("copy_binding"),
-                                    "basis": "verified now", "seconds": round(time.perf_counter() - t0, 3),
+                                    "basis": "verified now", "seconds": res.get("seconds"),
                                     "fixity": {k: fixity.get(k) for k in ("objects", "checked", "reused", "rotated", "failed", "bytes_read")},
                                     "content": {k: content.get(k) for k in ("parts", "checked", "reused", "failed", "coverage")}}
-            if res.get("outcome") == verify.INCOMPLETE:
-                return {**out, "outcome": verify.INCOMPLETE, "ok": False, "stopped": res.get("stopped")}
-            if not res.get("ok"):
-                return {**out, "outcome": "FAIL", "ok": False, "problems": [f"{state}: {res.get('outcome')}"]}
-            copy = Store(copy_dir)                         # the first verification gives the copy its id
+        if run["failed"]:
+            return {**out, "outcome": "FAIL", "ok": False,
+                    "problems": [f"{state}: {run['results'][state].get('outcome')}" for state in run["failed"]]}
+        if run["not_verified"]:
+            return {**out, "outcome": verify.INCOMPLETE, "ok": False, "stopped": run["stopped"],
+                    "not_verified_states": len(run["not_verified"])}
+        copy = Store(copy_dir)                                                # the first verification gives the copy its id
+    sealed_objects: set[str] = set()
+    for state in order:
         seal = _read_json(verify._seal_path(copy, state)) or {}
         sealed_objects |= set(seal.get("objects") or {})
     unbound = {rel: path for rel, (path, _s) in _payload_listing(copy_dir).items()
