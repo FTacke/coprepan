@@ -126,8 +126,10 @@ def _copy_entry(role: str, copy_dir: Path | None, record: Mapping[str, Any] | No
     entry = dict(previous)
     entry.update(role=role, path=str(copy_dir) if copy_dir else previous.get("path"))
     if record:
-        entry.update(copy_id=record.get("copy_id") or entry.get("copy_id"), last_full_verification_utc=record.get("at"),
-                     date=record.get("date") or entry.get("date"))
+        complete = record.get("verification_complete", True)
+        entry.update(copy_id=record.get("copy_id") or entry.get("copy_id"), date=record.get("date") or entry.get("date"),
+                     last_full_verification_utc=record.get("at") if complete else None, last_verification_utc=record.get("at"),
+                     verification_complete=complete)
     rotations = dict(entry.get("last_rotation_by_state") or {})
     if rotation is not None and rotation.get("result") not in ("SKIPPED", "ERROR"):
         if rotation.get("state") and rotation["result"] in ("PASS", "FAIL"):
@@ -138,6 +140,9 @@ def _copy_entry(role: str, copy_dir: Path | None, record: Mapping[str, Any] | No
                      seconds=rotation.get("seconds"), problems=rotation.get("problems"), skip=None)
         if rotation["result"] == "PASS":
             entry["last_pass_utc"] = rotation["at"]
+        elif rotation["result"] == "FAIL":
+            entry["damaged"] = {"at": rotation["at"], "state": rotation.get("state")}     # stays for this copy id: a later PASS of
+                                                                                          # another state does not clear it
     elif rotation is not None:                      # skipped or error: recorded, the earlier findings stay as they were
         entry.update(skip={"at": rotation["at"], "result": rotation["result"], "reason": rotation.get("reason")},
                      last_attempt_result=rotation["result"])

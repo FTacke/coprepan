@@ -510,15 +510,17 @@ def _handle_staging(to_root: Path, names: list[str], *, sources: Mapping[str, st
         rec = _read_json(path / RECORD)
         if usable and out["resumable"] is None and isinstance(rec, dict) and rec.get("ok") is True and rec.get("date") == date \
                 and (path / COPY_DIR).is_dir():
-            try:
+            try:                                            # an OSError here is the share's: it ends the run, nothing is removed
                 store = Store(path / COPY_DIR)
                 intact = store.copy_id == rec.get("copy_id") and not store.copy_binding_problem() and all(
                     not verify.check_seal(store, s, max_age_days=max_age_days) for s in (rec.get("verified") or {}))
-            except (StoreError, OSError, ValueError):
+            except (StoreError, ValueError):
                 intact = False
             if intact:
                 out["resumable"] = name
                 continue
+            (path / RECORD).unlink()                        # the record no longer holds: the copy is verified again
+            rec = None
         if usable and out["candidate"] is None and rec is None and owner.get("state") != "VERIFY_FAILED" \
                 and (path / COPY_DIR).is_dir():
             out["candidate"] = name
@@ -646,6 +648,7 @@ def compare_with_source(source: Path, copy: Path, *, stop: Callable[[], str | No
     problems = [f"{rel}: missing in the copy" for rel in sorted(set(src) - set(dst))]
     problems += [f"{rel}: in the copy, not in the BACKUP copy" for rel in sorted(set(dst) - set(src))]
     hashed = hashed_bytes = 0
+    differing: list[str] = []
     try:
         for rel in sorted(set(src) & set(dst)):
             (spath, ssize, _), (dpath, dsize, dtime) = src[rel], dst[rel]
@@ -665,19 +668,20 @@ def compare_with_source(source: Path, copy: Path, *, stop: Callable[[], str | No
                 hashed += 1
                 hashed_bytes += dsize
                 if found != sha256_file(spath):
+                    differing.append(rel)
                     problems.append(f"{rel}: bytes differ from the BACKUP copy")
     finally:
         if ledger:
             ledger.flush()
-    return {"ok": not problems, "files": len(dst), "bytes": sum(v[1] for v in dst.values()), "hashed_files": hashed,
+    return {"ok": not problems, "differing": differing, "files": len(dst), "bytes": sum(v[1] for v in dst.values()), "hashed_files": hashed,
             "hashed_bytes": hashed_bytes, "addressed_files": sum(1 for rel in dst if _addressed(Path(rel))), "problems": problems[:20]}
 
 
 def protection_key(store_dir: Path | str) -> dict[str, Any]:
-    """What a copy of this store protects: the frozen releases (with their manifests), and the membership and layer versions of the
-    newest state. Two stores with the same key hold the same releases and the same current corpus; they differ at most in history
-    (further working states, decision and exclusion rows)."""
-    from .identity import sha256_file
+    """What a copy of this store protects: the frozen releases (with their manifests) and, of the newest state, the membership, the
+    layer versions and every segment its member tables bind (the corpus-scoped tables, decision and exclusion rows, are history).
+    Two stores with the same key hold the same releases and the same current corpus; they differ at most in history."""
+    from .identity import sha256_bytes, sha256_file
 
     store = Store(Path(store_dir))
     releases, newest = {}, None
@@ -691,28 +695,55 @@ def protection_key(store_dir: Path | str) -> dict[str, Any]:
             newest = (at, manifest)
     head = newest[1] if newest else {}
     layers = json.dumps({name: layer.get("versions") for name, layer in (head.get("layers") or {}).items()}, sort_keys=True)
-    return {"releases": releases, "head_membership_sha256": head.get("membership_sha256"), "head_layers": layers}
+    content = None
+    if newest:
+        import pyarrow.parquet as pq
+
+        directory = store.release_dir(newest[0][1])
+        spec = json.loads((directory / "CORPUS_SPEC.json").read_text(encoding="utf-8"))
+        history = {table["name"] for table in spec.get("tables") or [] if table.get("kind") == "corpus_scoped"}
+        bound = sorted((r["table"], r["layer"], r["segment"], r["mode"], r["parts"])
+                       for r in pq.read_table(directory / "SEGMENTS.parquet").to_pylist() if r["table"] not in history)
+        content = sha256_bytes(json.dumps(bound, default=str).encode("utf-8"))
+    return {"releases": releases, "head_membership_sha256": head.get("membership_sha256"), "head_layers": layers,
+            "head_content_sha256": content}
 
 
-def _continue_transfer(source: Path, copy_dir: Path, pacer: "_Pacer") -> dict[str, int]:
-    """Carry on a transfer that was cut off: copy what is missing or has another size, drop what the BACKUP copy does not have. What
-    is there is then compared byte for byte like any resumed copy."""
+def _clear_dead_writer_lock(store_dir: Path) -> None:
+    """A transfer that was killed leaves the BACKUP copy's writer lock behind; it is taken over only when its owner provably no longer
+    exists (``lock_recovery``). A lock of a living process stands."""
+    from . import lock_recovery as L
+
+    path = store_dir / ".writer.lock"
+    holder = _read_json(path)
+    if holder is None or not L.judge(holder, host=L.this_host())[0]:
+        return
+    try:
+        L.recover(store_dir, actor="csd preserve")
+    except (StoreError, OSError, ValueError):
+        pass                                                  # the copy then answers BLOCKED_LOCK, as before
+
+
+def _continue_transfer(source: Path, copy_dir: Path, pacer: "_Pacer", *, again: tuple[str, ...] | list[str] = ()) -> dict[str, int]:
+    """Carry on a transfer that was cut off, or repair it: copy what is missing, has another size or is named in ``again``, drop what
+    the BACKUP copy does not have. The BACKUP copy is a verified copy that nobody writes: it is read without its writer lock. What is
+    there is then compared byte for byte like any resumed copy."""
     src = _payload_listing(source)
     dst = _payload_listing(copy_dir) if copy_dir.is_dir() else {}
     files = nbytes = 0
-    with Store(source).writer(f"copy to {copy_dir.parent.name}"):
-        for rel in sorted(set(dst) - set(src)):
-            dst[rel][0].unlink()
-        for rel, (path, size, _) in sorted(src.items()):
-            if rel in dst and dst[rel][1] == size:
-                continue
-            target = copy_dir / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                os.chmod(target, 0o644)
-            pacer.copyfile(path, target)
-            files += 1
-            nbytes += size
+    for rel in sorted(set(dst) - set(src)):
+        os.chmod(dst[rel][0], 0o644)
+        dst[rel][0].unlink()
+    for rel, (path, size, _) in sorted(src.items()):
+        if rel in dst and dst[rel][1] == size and rel not in again:
+            continue
+        target = copy_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            os.chmod(target, 0o644)
+        pacer.copyfile(path, target)
+        files += 1
+        nbytes += size
     return {"files": files, "bytes": nbytes, "files_total": len(src), "bytes_total": sum(v[1] for v in src.values())}
 
 
@@ -744,7 +775,7 @@ class _VerifyStop:
 
 def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None], compare: bool,
                  seal_max_age_days: float, ledger: "_FileLedger | None" = None,
-                 other_stop: Callable[[], str | None] | None = None) -> dict[str, Any]:
+                 other_budget: Callable[[], Callable[[], str | None]] | None = None) -> dict[str, Any]:
     """The PRESERVATION copy's own verification (policy /2, CPD-0070), resumable. Three levels, never one for another:
 
     * ``file_fixity``: every payload file of the copy is the BACKUP copy's, read on this copy: files that are not content-addressed
@@ -752,7 +783,8 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
       binds them, by hashing them here against their name;
     * ``required_states``: the release-pinned, base and head states (``copying.verification_order``), each verified on this copy and
       sealed (``verify.verify_states``). No time budget: ``stop`` is the hold alone (share windows, CO.RA.PAN's priority);
-    * ``other_states``: the historical working states. They are verified only under ``other_stop`` (an explicit budget); what has
+    * ``other_states``: the historical working states. They are verified only under ``other_budget`` (an explicit budget, started
+      when their turn comes); what has
       no seal of this copy is listed as not verified and claimed nowhere.
 
     ``outcome``: ``PASS`` (the first two levels passed), ``FAIL`` or ``INCOMPLETE``."""
@@ -816,8 +848,8 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
     rest = []
     for state in others:
         take(state) if sealed(state) else rest.append(state)
-    if rest and other_stop is not None and not other_stop():
-        res = run(rest, other_stop)
+    if rest and other_budget is not None:
+        res = run(rest, other_budget())
         if res["failed"]:
             return {**out, "outcome": "FAIL", "ok": False,
                     "problems": [f"{s}: {res['results'][s].get('outcome')}" for s in res["failed"]]}
@@ -984,6 +1016,10 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
         """``record`` (a preserved copy) holds what the newest BACKUP copy would protect, and is young enough."""
         nonlocal key
         at = _instant(record.get("at"))
+        rotation = (protection.read_status(backup_root).get("copies") or {}).get("PRESERVATION") or {}
+        if rotation.get("copy_id") == (record.get("copy_id") or record.get("preserved_copy_id")) and \
+                (rotation.get("result") == "FAIL" or rotation.get("damaged")):
+            return False
         if not record.get("protection_key") or at is None or (_now() - at).total_seconds() > refresh_days * 86400:
             return False
         if key is None:
@@ -1091,11 +1127,24 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
                 if cmp.get("stopped"):
                     return finish(vstop.outcome or "STOPPED_HELD", reason=cmp["stopped"], staging_left=path.name, resumable=True,
                                   blocker=f"{cmp['stopped']}; what was compared is kept: the next run carries on")
-                if cmp["ok"]:
-                    resume = staging["candidate"]
-                else:
-                    _remove_tree(path, f"own staging leftover of an interrupted run that does not hold the BACKUP copy's payload "
-                                       f"({'; '.join(cmp['problems'][:3])[:200]}): copied afresh", to_root, staging["removed"])
+                if not cmp["ok"]:                          # repair what differs; nothing that is right is copied again
+                    try:
+                        result["repair"] = {**_continue_transfer(source_dir / COPY_DIR, path / COPY_DIR, pacer, again=cmp["differing"]),
+                                            "problems": cmp["problems"][:5]}
+                    except Stopped as stop:
+                        return stopped_transfer(stop, path, owner)
+                    ledger = _FileLedger(path / LEDGER, seal_max_age_days)
+                    for rel in cmp["differing"]:
+                        ledger.rows.pop(rel, None)
+                    cmp = compare_with_source(source_dir / COPY_DIR, path / COPY_DIR, stop=vstop, ledger=ledger)
+                    result["resume_check"] = {k: v for k, v in cmp.items() if k != "stopped"}
+                    if cmp.get("stopped"):
+                        return finish(vstop.outcome or "STOPPED_HELD", reason=cmp["stopped"], staging_left=path.name, resumable=True,
+                                      blocker=f"{cmp['stopped']}; what was compared is kept: the next run carries on")
+                    if not cmp["ok"]:
+                        return finish("COPY_FAILED", blocker=f"the repaired copy still differs from the BACKUP copy: {cmp['problems'][:3]}; "
+                                      "kept for a person", staging_left=path.name)
+                resume = staging["candidate"]
 
             if resume:
                 stage = to_root / resume
@@ -1111,6 +1160,7 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
                 owner = {"created_by": CREATED_BY, "date": date, "source_backup_copy_id": brec.get("copy_id"), "started_utc": utc_now(),
                          "state": "COPYING", **{k: lock[k] for k in ("pid", "host", "process_started")}}
                 _write_json_atomic(stage / OWNER, owner)
+                _clear_dead_writer_lock(source_dir / COPY_DIR)
                 real_shutil, copying.shutil = copying.shutil, types.SimpleNamespace(copyfile=pacer.copyfile)
                 try:
                     try:
@@ -1137,7 +1187,7 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
             _write_json_atomic(stage / OWNER, owner)
             ver = _verify_copy(source_dir / COPY_DIR, stage / COPY_DIR, stop=vstop, compare=not resume,
                                seal_max_age_days=seal_max_age_days, ledger=_FileLedger(stage / LEDGER, seal_max_age_days),
-                               other_stop=_VerifyStop(hold, verify_max_minutes) if verify_max_minutes else None)
+                               other_budget=(lambda: _VerifyStop(hold, verify_max_minutes)) if verify_max_minutes else None)
             result["verification"] = ver
             result["copy"] = {**copied, "ok": ver.get("ok"), "copy_id": ver.get("copy_id")}
             if ver.get("outcome") == "INCOMPLETE":
@@ -1283,4 +1333,4 @@ def status_exit(out: dict[str, Any]) -> int:
 __all__ = ["run_preserve", "status", "prune", "classify", "read_record", "check_source", "verified_backups", "share_hold", "budgets",
            "parse_window", "default_protection_windows", "read_state", "RECORD", "LOG", "STATE", "OWNER", "LOCK", "EXIT_CODES", "STATUS_EXIT",
            "exit_code", "status_exit", "backups_newest",
-           "KEEP_DEFAULT", "BACKLOG_HOURS_DEFAULT", "compare_with_source", "VERIFY_MAX_MINUTES_DEFAULT"]
+           "KEEP_DEFAULT", "POLICY", "LEDGER", "REFRESH_DAYS", "protection_key", "BACKLOG_HOURS_DEFAULT", "compare_with_source"]

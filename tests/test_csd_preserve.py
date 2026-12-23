@@ -705,6 +705,35 @@ def test_a_file_already_read_on_the_copy_is_not_read_again(tmp_path, monkeypatch
     assert again == [], again[:5]
 
 
+def test_a_dead_writer_lock_on_the_backup_copy_does_not_block_the_transfer_for_good(tmp_path):
+    w = two_state_world(tmp_path)
+    (w["backup"] / "2026-12-17" / "store" / ".writer.lock").write_text(json.dumps({
+        "created_by": "csd", "pid": 2147480000, "host": lock_recovery.this_host(), "process_started": 1, "purpose": "copy to x"}), encoding="utf-8")
+    assert run(w)["outcome"] == "PRESERVED"
+
+
+def test_the_backup_retention_keeps_the_source_of_an_unfinished_preservation(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real_state = verify.verify_state
+    monkeypatch.setattr(verify, "verify_state", lambda store, state, **kw: {"ok": False, "outcome": verify.INCOMPLETE, "stopped": "held"})
+    assert run(w)["resumable"] is True
+    monkeypatch.setattr(verify, "verify_state", real_state)
+    for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
+        backup.run_backup(w["store"].root, w["backup"], keep=2, today=day)
+    assert (w["backup"] / "2026-12-17" / "store").is_dir()
+    assert run(w)["outcome"] == "PRESERVED"
+
+
+def test_a_preserved_copy_that_failed_its_rotation_covers_nothing(tmp_path):
+    w = two_state_world(tmp_path)
+    first = run(w)
+    assert first["outcome"] == "PRESERVED"
+    assert backup.run_backup(w["store"].root, w["backup"], keep=7, today="2026-12-18")["outcome"] == "COPIED"
+    (w["backup"] / "protection_status.json").write_text(json.dumps({"copies": {"PRESERVATION": {
+        "copy_id": first["preserved"]["preserved_copy_id"], "result": "PASS", "damaged": {"at": "2026-12-18T00:00:00Z"}}}}), encoding="utf-8")
+    assert run(w, fixity_budget_seconds=0)["outcome"] == "PRESERVED"
+
+
 class Killed(BaseException):
     """Stands in for the task scheduler ending the process: nothing after it runs in the killed run."""
 
@@ -737,8 +766,8 @@ def test_a_kill_during_the_verification_resumes_from_the_copied_staging(tmp_path
 
 def test_a_leftover_copied_before_the_kill_is_resumed_only_when_its_bytes_are_the_backup_copy(tmp_path, monkeypatch):
     """The situation of 2026-12-17: the transfer finished, the copy got its COPY_ID, the run was killed in the verification while
-    the marker still said COPYING. The next run proves the payload equal to the BACKUP copy and verifies it; a leftover whose
-    payload differs is removed and copied afresh."""
+    the marker still said COPYING. The next run proves the payload equal to the BACKUP copy and verifies it; in a leftover whose
+    payload differs only what differs is copied again."""
     w = two_state_world(tmp_path)
     src = w["backup"] / "2026-12-17" / "store"
     w["to"].mkdir()
@@ -754,7 +783,7 @@ def test_a_leftover_copied_before_the_kill_is_resumed_only_when_its_bytes_are_th
     done = run(w)
     assert done["outcome"] == "PRESERVED" and calls == [] and done["resumed_verification_of"] == stage.name
     assert done["record"]["copy_id"] == assigned and done["resume_check"]["ok"]
-    # the same leftover with one changed byte in a catalogue (same size): not the BACKUP copy, so removed and copied afresh
+    # the same leftover with one changed byte in a catalogue (same size): that file is copied again, nothing else
     second = tmp_path / "share2" / "csd"
     second.mkdir(parents=True)
     stage2 = second / stage.name
@@ -765,9 +794,9 @@ def test_a_leftover_copied_before_the_kill_is_resumed_only_when_its_bytes_are_th
     text = header.read_bytes()
     header.write_bytes(text.replace(b'"', b"'", 1) if text.count(b'"') else text + b" ")
     again = preserve.run_preserve(w["backup"], second, require_other_volume=False)
-    assert again["outcome"] == "PRESERVED" and len(calls) == 1 and "resumed_verification_of" not in again
-    assert [r["dir"] for r in again["staging"]["removed"]] == [stage2.name] and not again["resume_check"]["ok"]
-    assert any("bytes differ" in p for p in again["resume_check"]["problems"])
+    assert again["outcome"] == "PRESERVED" and calls == [] and again["resumed_verification_of"] == stage2.name
+    assert again["staging"]["removed"] == [] and again["repair"]["files"] == 1 and again["resume_check"]["ok"]
+    assert any("bytes differ" in p for p in again["repair"]["problems"])
 
 
 def test_a_corrupted_byte_on_the_preservation_copy_fails_its_verification(tmp_path, monkeypatch):
