@@ -4,6 +4,19 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**Newest state, 2026-12-23 (this block overrides the one below where they differ;
+[run report](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md)).**
+- **Releases:** two binding internal CSD releases: `coprepan-csd-2026-12-17.001` (29,633 documents) and
+  **`coprepan-csd-2026-12-22.001`** (47,091 documents, manifest `d02573c6…5eaee`, `verify --full` PASS, BACKUP copy verified
+  2026-12-23). The copies of a release stand in `csd_backup/*/BACKUP_VERIFIED.json` and `csd_backup/preserve_state.json`.
+- **Intakes:** `in9b-20261220-48h` is closed; external acquisition is disabled; no further intake is authorised.
+- **Operation:** the audit repairs are merged. The CSD backup finishes again (2026-12-22 and 2026-12-23, every state verified);
+  a cycle without new data ends `IDLE` and writes no state. CPD-0068 is active, task `coprepan-preservation-watch`.
+- **Observatory:** the task `coprepan-observatory-export` writes the read-only export every 15 minutes
+  ([contract](architecture/OBSERVATORY_EXPORT_CONTRACT.md)); CO.RA.PAN's Observatory shows the current generation from it.
+- **Still open:** one escalated document, four unfinished backup directories of 18 to 21 December (operator), the first run of
+  `COPREPAN_CSDReconcile`.
+
 **Current operating state, checked 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
 `audit/cross-corpus-2026-12-21`). This block overrides every older "not activated / nothing runs" sentence below; those are the
 dated states they name.**
