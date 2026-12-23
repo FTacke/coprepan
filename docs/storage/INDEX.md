@@ -7,8 +7,10 @@ this workstation are configured (§19), the PRESERVATION primary is the institut
 `D:` (verified since 2026-10-19, §20.8), the LEGACY holding is PRESENT (2026-10-20, §20.7), and packs of real intakes are
 preserved on the share (the spool on `D:` bridges a slow or absent share, §22). The cross-corpus scientific dataset (CSD) has its
 own protection path since 2026-12-17: release `coprepan-csd-2026-12-17.001` has a BACKUP copy on `D:` and a PRESERVATION copy on the
-share, each verified once under its own copy id; the daily CSD backup (`COPREPAN_CSDBackup`, 22:20) **has not completed since
-2026-12-17** (the unverified dated directories 2026-12-18 … 2026-12-21 hold no record; repair in `docs/STATUS.md`, top block),
+share, each verified once under its own copy id; the daily CSD backup (`COPREPAN_CSDBackup`, 22:20) did not complete from
+2026-12-18 to 2026-12-21 and **completes again since the repair** (verified backups of 2026-12-22 and 2026-12-23; the four
+unfinished directories of 18 to 21 December were deleted on 2026-12-23 after proof of coverage; release `coprepan-csd-2026-12-22.001`
+has a verified BACKUP copy, its PRESERVATION copy is still open; see `docs/STATUS.md`, top block),
 `COPREPAN_CSDPreserve` (daily 12:00) transfers verified backups to the share, and the scheduled `CSDReconcile` has not yet run.
 What this header earlier said — "no fixity schedule, no reconciliation and no backup exist; no storage root is configured; nothing
 has been preserved; nothing has run against a real target" — was the state of 2026-10-08 and is **false today**. Not re-checked in
