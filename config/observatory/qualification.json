@@ -139,12 +139,12 @@
     },
     {
       "id": "CPD-0069/joint-status-file",
-      "text": "The joint status file CSD_V1_ADOPTION.json at CO.RA.PAN read NOT_ACTIVATED; it is corrected on CO.RA.PAN's audit branch.",
+      "text": "Closed 2026-12-22: the joint status file CSD_V1_ADOPTION.json at CO.RA.PAN names both activations.",
       "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
     },
     {
       "id": "CPD-0069/operation",
-      "text": "Between 2026-12-17 and 2026-12-22 no daily backup of the growing store finished; the release's protection copies were verified once and not read again; the weekly reconcile has not run yet.",
+      "text": "Partly closed 2026-12-22: the daily backup of the store finishes again and verifies every state. Open: the weekly reconcile has not run yet, and the regular re-reading of the protection copies (fixity rotation) starts with the next preservation run.",
       "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
     },
     {
