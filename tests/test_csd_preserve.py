@@ -387,7 +387,7 @@ def test_the_cli_runs_preserve_and_status_with_the_documented_exit_codes(world, 
     assert json.loads(capsys.readouterr().out)["protection"] == "FULL"
     # FULL: no backlog. 2026-12-22 (audit OPS-1): but the newest verified BACKUP copy is older than 36 h at that time, which is an
     # attention item with exit 3 -- "FULL" and "ALREADY_PRESERVED" no longer hide a daily backup that stopped finishing
-    assert cli.main(["preserve-status", *base, "--now", "2026-12-25T11:00:00+00:00", "--backlog-hours", "1"]) == 3
+    assert cli.main(["preserve-status", *base, "--now", "2099-12-25T11:00:00+00:00", "--backlog-hours", "1"]) == 3   # far ahead: the copies carry the real time
     late = json.loads(capsys.readouterr().out)
     assert late["protection"] == "FULL" and "backlog" not in late and late["backup_stale"] is True and late["attention"][0].startswith("STALE_BACKUP")
     # the roots must keep their roles: PRESERVATION copies go under COPREPAN_PRESERVATION_ROOT, never into the backup role's root
