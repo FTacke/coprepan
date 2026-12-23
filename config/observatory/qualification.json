@@ -144,12 +144,12 @@
     },
     {
       "id": "CPD-0069/operation",
-      "text": "Partly closed 2026-12-22: the daily backup of the store finishes again and verifies every state. Open: the weekly reconcile has not run yet, and the regular re-reading of the protection copies (fixity rotation) starts with the next preservation run.",
+      "text": "Partly closed 2026-12-22: the daily backup of the store finishes again and verifies every state. The first weekly reconcile passed 2026-12-23. Open: the re-reading of the preservation copy (fixity rotation) has not run yet.",
       "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
     },
     {
       "id": "CPD-0069/documents",
-      "text": "The dataset refuses two documents of the stock for an empty lemma; one document is escalated for a placeholder publication date and waits for the operator.",
+      "text": "The dataset refuses two documents of the stock for an empty lemma. The document escalated for a placeholder date was resolved 2026-12-23: not CORE (too short).",
       "source": "docs/decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md"
     }
   ]
