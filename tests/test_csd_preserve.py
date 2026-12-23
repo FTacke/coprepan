@@ -387,7 +387,7 @@ def test_the_cli_runs_preserve_and_status_with_the_documented_exit_codes(world, 
     assert json.loads(capsys.readouterr().out)["protection"] == "FULL"
     # FULL: no backlog. 2026-12-22 (audit OPS-1): but the newest verified BACKUP copy is older than 36 h at that time, which is an
     # attention item with exit 3 -- "FULL" and "ALREADY_PRESERVED" no longer hide a daily backup that stopped finishing
-    assert cli.main(["preserve-status", *base, "--now", "2026-12-25T11:00:00+00:00", "--backlog-hours", "1"]) == 3
+    assert cli.main(["preserve-status", *base, "--now", "2099-12-25T11:00:00+00:00", "--backlog-hours", "1"]) == 3   # far ahead: the copies carry the real time
     late = json.loads(capsys.readouterr().out)
     assert late["protection"] == "FULL" and "backlog" not in late and late["backup_stale"] is True and late["attention"][0].startswith("STALE_BACKUP")
     # the roots must keep their roles: PRESERVATION copies go under COPREPAN_PRESERVATION_ROOT, never into the backup role's root
@@ -732,6 +732,19 @@ def test_a_preserved_copy_that_failed_its_rotation_covers_nothing(tmp_path):
     (w["backup"] / "protection_status.json").write_text(json.dumps({"copies": {"PRESERVATION": {
         "copy_id": first["preserved"]["preserved_copy_id"], "result": "PASS", "damaged": {"at": "2026-12-18T00:00:00Z"}}}}), encoding="utf-8")
     assert run(w, fixity_budget_seconds=0)["outcome"] == "PRESERVED"
+
+
+def test_the_verification_order_reads_every_manifest_once_and_sizes_nothing(tmp_path, monkeypatch):
+    """2026-12-23: over the share the order alone took an hour: each manifest twice, and every file of every candidate state looked at."""
+    store = two_states(tmp_path / "work")
+    read, listed = [], []
+    real_text, real_iter = Path.read_text, Path.iterdir
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (read.append(self), real_text(self, *a, **k))[1])
+    monkeypatch.setattr(Path, "iterdir", lambda self: (listed.append(self), real_iter(self))[1])
+    order = copying.verification_order(Store(store.root))
+    assert [s for s, _t in order]
+    assert len([p for p in read if p.name == "CSD_RELEASE.json"]) == len(order)
+    assert not [p for p in listed if p.parent.name == "releases"]
 
 
 class Killed(BaseException):

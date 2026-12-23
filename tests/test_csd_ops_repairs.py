@@ -624,7 +624,7 @@ def test_a_release_frozen_from_the_head_does_not_put_the_whole_history_beyond_th
         (tmp_path / s).mkdir()
         (tmp_path / s / "CSD_RELEASE.json").write_text(json.dumps({"frozen_utc": f"2026-12-22T00:{i // 60:02d}:{i % 60:02d}Z",
                                                                 "previous_release": names[i - 1] if i else None}), encoding="utf-8")
-    monkeypatch.setattr(lifecycle, "plan", lambda store, keep_last=0: {"kept": {"rel": ["release"], "w059": ["frozen from it"]}})
+    monkeypatch.setattr(lifecycle, "plan", lambda store, keep_last=0, **_kw: {"kept": {"rel": ["release"], "w059": ["frozen from it"]}})
     tiers = dict(copying.verification_order(Chain()))
     assert {s for s, t in tiers.items() if t != "other"} == {"rel", "w059", "w000", "w058"}
     assert [tiers[s] for s in ("rel", "w059", "w000", "w058")] == ["release", "release", "base", "head"]
