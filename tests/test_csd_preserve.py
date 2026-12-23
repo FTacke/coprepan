@@ -86,7 +86,9 @@ def test_only_the_newest_verified_backup_is_transferred_from_the_backup_copy_nev
     assert rec["source_backup_copy_id"] == src.copy_id                   # the source copy's identity is recorded ...
     assert rec["copy_id"] != src.copy_id and rec["copy_id"] == Store(dated / "store").copy_id   # ... and is not the new copy's own
     assert rec["verified"]["s1"]["ok"] and rec["local_first"] is True
-    assert sorted(p.name for p in dated.iterdir()) == sorted([preserve.OWNER, preserve.RECORD, "store"])
+    assert sorted(p.name for p in dated.iterdir()) == sorted([preserve.LEDGER, preserve.OWNER, preserve.RECORD, "store"])
+    assert rec["policy"] == preserve.POLICY and rec["file_fixity"]["result"] == "PASS" and rec["required_states"]["result"] == "PASS"
+    assert rec["verification_complete"] is True and rec["other_states"] == {"total": 0, "verified": 0, "not_verified": []}
     assert verify.verify_state(Store(dated / "store"), "s1")["ok"]       # copy-bound evidence of its own
     con = views.connect(dated / "store", "s1", allow_working_state=True)
     assert con.execute("SELECT copy, copy_binding FROM csd_access").fetchone() == (rec["copy_id"], "BOUND")
@@ -184,9 +186,10 @@ def test_an_interrupted_copy_is_cleaned_on_the_next_attempt_and_the_share_gate_i
     left = list(world["to"].glob(".staging-2026-12-16-*"))
     assert len(left) == 1 and not (world["to"] / "2026-12-16").exists()
     monkeypatch.setattr(shutil, "copyfile", real)
-    out2 = run(world)
+    out2 = run(world)                                        # carried on, not thrown away: what was copied stays
     assert out2["outcome"] == "PRESERVED" and not list(world["to"].glob(".staging-*"))
-    assert [r["dir"] for r in out2["staging"]["removed"]] == [left[0].name]
+    assert out2["staging"]["removed"] == [] and out2["transfer"]["resumed_from"] == left[0].name
+    assert 0 < out2["transfer"]["files"] < out2["transfer"]["files_total"]
 
 
 def test_the_hold_refuses_before_the_share_is_touched_and_stops_a_transfer_between_files(world, monkeypatch):
@@ -208,7 +211,7 @@ def test_the_hold_refuses_before_the_share_is_touched_and_stops_a_transfer_betwe
     run(world, hold=lambda: preserve.share_hold(policy, None, {}, THURSDAY_MORNING))
     job = json.loads((world["backup"] / preserve.STATE).read_text(encoding="utf-8"))["pending"]
     assert job["state"] == "PENDING_PRESERVATION" and job["attempts"] == 2 and job["date"] == "2026-12-16" and "D: only" in job["protection"]
-    # a window that opens during the transfer stops it between files and removes the half-written staging
+    # a window that opens during the transfer stops it between files; what was copied is kept and carried on
     polls = {"n": 0}
 
     def opens_later():
@@ -217,10 +220,13 @@ def test_the_hold_refuses_before_the_share_is_touched_and_stops_a_transfer_betwe
 
     stopped = run(world, hold=opens_later)
     assert stopped["outcome"] == "STOPPED_HELD" and "the window opened" in stopped["reason"]
-    assert sorted(p.name for p in world["to"].iterdir() if p.name != "preserve_log.jsonl") == []
-    # the time budget ends it the same way
+    left = [p.name for p in world["to"].iterdir() if p.name != "preserve_log.jsonl"]
+    assert len(left) == 1 and left[0].startswith(".staging-2026-12-16-") and stopped["resumable"] is True
+    # the time budget ends it the same way, and the next free run finishes the same staging
     budget = run(world, max_minutes=1e-9)
-    assert budget["outcome"] == "STOPPED_TIME_BUDGET" and not list(world["to"].glob(".staging-*"))
+    assert budget["outcome"] == "STOPPED_TIME_BUDGET" and [p.name for p in world["to"].glob(".staging-*")] == left
+    done = run(world)
+    assert done["outcome"] == "PRESERVED" and done["transfer"]["resumed_from"] == left[0] and not list(world["to"].glob(".staging-*"))
 
 
 def test_the_sibling_state_of_the_share_holds_the_transfer(tmp_path):
@@ -269,7 +275,7 @@ def test_retention_keeps_the_newest_verified_preserved_copies_and_nothing_else_i
     outs = []
     for day in ("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"):
         assert backup.run_backup(store.root, backup_root, keep=7, today=day)["outcome"] == "COPIED"
-        outs.append(preserve.run_preserve(backup_root, to, keep=2, require_other_volume=False))
+        outs.append(preserve.run_preserve(backup_root, to, keep=2, require_other_volume=False, refresh_days=0))
     assert [o["outcome"] for o in outs] == ["PRESERVED"] * 4
     last = outs[-1]["retention"]
     assert last["verified"][:2] == ["2026-12-04", "2026-12-03"] and sorted(p.name for p in to.iterdir() if p.is_dir()) == \
@@ -280,7 +286,7 @@ def test_retention_keeps_the_newest_verified_preserved_copies_and_nothing_else_i
     # more than the copy, its record and the owner marker: kept back
     (to / "2026-12-03" / "operator-note.txt").write_text("hands off", encoding="utf-8")
     assert backup.run_backup(store.root, backup_root, keep=7, today="2026-12-05")["outcome"] == "COPIED"
-    after = preserve.run_preserve(backup_root, to, keep=1, require_other_volume=False)["retention"]
+    after = preserve.run_preserve(backup_root, to, keep=1, require_other_volume=False, refresh_days=0)["retention"]
     assert [r["dir"] for r in after["removed"]] == ["2026-12-04"] and [k["dir"] for k in after["kept_back"]] == ["2026-12-03"]
     assert (to / "2026-12-05" / preserve.RECORD).exists()
     with pytest.raises(ValueError):
@@ -529,15 +535,19 @@ def dead_lock(to: Path) -> None:
                                                 "process_started": 1}), encoding="utf-8")
 
 
-def test_a_verification_out_of_time_keeps_the_staging_and_the_next_run_finishes_it_without_a_second_transfer(tmp_path, monkeypatch):
+def test_a_stopped_verification_keeps_the_staging_and_the_next_run_finishes_it_without_a_second_transfer(tmp_path, monkeypatch):
     w = two_state_world(tmp_path)
     calls = counting_copy(monkeypatch)
-    out = run(w, verify_max_minutes=1e-9)
+    real_state = verify.verify_state
+    monkeypatch.setattr(verify, "verify_state", lambda store, state, **kw: {"ok": False, "outcome": verify.INCOMPLETE,
+                                                                             "stopped": "the hold applies"})
+    out = run(w)
+    monkeypatch.setattr(verify, "verify_state", real_state)
     assert out["outcome"] == "STOPPED_TIME_BUDGET" and preserve.EXIT_CODES[out["outcome"]] == 3 and out["resumable"] is True
     assert len(calls) == 1 and not (w["to"] / "2026-12-17").exists()
     stage = w["to"] / out["staging_left"]
     marker = json.loads((stage / preserve.OWNER).read_text(encoding="utf-8"))
-    assert marker["state"] == "VERIFY_STOPPED" and marker["verify_attempts"] == 1 and "time budget" in marker["stopped"]
+    assert marker["state"] == "VERIFY_STOPPED" and marker["verify_attempts"] == 1 and "hold applies" in marker["stopped"]
     assert not (w["to"] / preserve.LOCK).exists()
     job = json.loads((w["backup"] / preserve.STATE).read_text(encoding="utf-8"))["pending"]
     assert job["state"] == "PENDING_PRESERVATION" and job["last_outcome"] == "STOPPED_TIME_BUDGET"
@@ -589,6 +599,110 @@ def test_evidence_on_a_copy_is_only_continued_on_request(tmp_path):
     assert verify.verify_states(store, [state], resume=True)["ok"]
     with pytest.raises(ValueError):
         verify.verify_states(store, [state])
+
+
+def test_the_same_content_is_not_transferred_again_and_a_new_release_is(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    assert run(w)["outcome"] == "PRESERVED"
+    calls = counting_copy(monkeypatch)
+    assert backup.run_backup(w["store"].root, w["backup"], keep=7, today="2026-12-18")["outcome"] == "COPIED"
+    out = run(w)                                             # a newer backup date, the same releases and the same current corpus
+    assert out["outcome"] == "ALREADY_PRESERVED" and calls == [c for c in calls if "d_backup" in str(c[1])]
+    assert out["covered"]["date"] == "2026-12-18" and out["covered"]["preserved_date"] == "2026-12-17"
+    assert sorted(p.name for p in w["to"].iterdir() if p.is_dir()) == ["2026-12-17"]
+    status = preserve.status(w["backup"])
+    assert status["protection"] == "FULL" and status["pending"] == [] and status["covered_without_a_new_copy"]["date"] == "2026-12-18"
+    held = run(w, hold=lambda: ("DEFERRED_RESOURCE_PRIORITY", "window"))            # the local record answers, the share is not touched
+    assert held["outcome"] == "ALREADY_PRESERVED" and "share was not contacted" in held["basis"]
+    R.freeze_release(Store(w["store"].root), S.load(SPEC), from_state="s2", release_id="r1",
+                     decision={"id": "D-1", "by": "test", "at": "2026-12-18T10:00:00+01:00"}, without_layers=["meta"])
+    assert backup.run_backup(w["store"].root, w["backup"], keep=7, today="2026-12-19")["outcome"] == "COPIED"
+    new = run(w)
+    assert new["outcome"] == "PRESERVED" and new["preserved"]["releases"] == ["r1"]
+
+
+def test_an_old_preserved_copy_is_made_again(tmp_path):
+    w = two_state_world(tmp_path)
+    assert run(w)["outcome"] == "PRESERVED"
+    assert backup.run_backup(w["store"].root, w["backup"], keep=7, today="2026-12-18")["outcome"] == "COPIED"
+    assert run(w, refresh_days=0)["outcome"] == "PRESERVED"
+
+
+def test_what_was_begun_is_finished_before_a_newer_backup_date(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real_state = verify.verify_state
+    monkeypatch.setattr(verify, "verify_state", lambda store, state, **kw: {"ok": False, "outcome": verify.INCOMPLETE, "stopped": "held"})
+    assert run(w)["resumable"] is True
+    monkeypatch.setattr(verify, "verify_state", real_state)
+    assert backup.run_backup(w["store"].root, w["backup"], keep=7, today="2026-12-18")["outcome"] == "COPIED"
+    out = run(w)
+    assert out["outcome"] == "PRESERVED" and out["date"] == "2026-12-17" and out["newer_backup_waits"] == "2026-12-18"
+    assert out["staging"]["removed"] == [] and (w["to"] / "2026-12-17" / preserve.RECORD).exists()
+
+
+def test_historical_states_are_listed_as_not_verified_until_a_budget_verifies_them(tmp_path):
+    store = two_states(tmp_path / "work")
+    spec = S.load(SPEC)
+    documents, cluster_of, binding, groups = R.binding_of(store, "s2")
+    intake = Intake(store, spec, intake_id="in-s3", staging=True)
+    intake.add_document(*doc(9, month="2026-12"))
+    intake.close()
+    R.freeze(store, spec, state_id="s3", kind="working_state", documents=documents + intake.order,
+             cluster_of={**cluster_of, **intake.cluster_of}, binding={**binding, **intake.binding}, previous="s2")
+    backup_root = tmp_path / "d_backup" / "csd"
+    backup_root.parent.mkdir()
+    assert backup.run_backup(Store(store.root).root, backup_root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+    (tmp_path / "share").mkdir()
+    out = preserve.run_preserve(backup_root, tmp_path / "share" / "csd", require_other_volume=False)
+    assert out["outcome"] == "PRESERVED"
+    rec = preserve.read_record(tmp_path / "share" / "csd" / "2026-12-17")
+    assert rec["required_states"]["states"] == {"s1": "base", "s3": "head"} and rec["verification_complete"] is False
+    assert rec["other_states"] == {"total": 1, "verified": 0, "not_verified": ["s2"]} and "s2" not in rec["verified"]
+    copy = Store(tmp_path / "share" / "csd" / "2026-12-17" / "store")
+    assert verify.check_seal(copy, "s2"), "nothing is claimed for a state that was not verified"
+    assert out["preserved"]["other_states_not_verified"] == 1 and out["preserved"]["file_fixity"] == "PASS"
+    assert verify.verify_state(copy, "s2")["ok"]                     # it can be verified later on this copy
+
+
+def test_an_object_no_verified_state_binds_is_still_hashed_and_a_damaged_one_fails(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real = preserve._verify_copy
+
+    def damage_then_verify(source, copy_dir, **kw):
+        stray = copy_dir / "objects" / "00" / ("0" * 64 + ".parquet")
+        stray.parent.mkdir(parents=True, exist_ok=True)
+        stray.write_bytes(b"not what its name says")
+        (source / stray.relative_to(copy_dir)).parent.mkdir(parents=True, exist_ok=True)
+        (source / stray.relative_to(copy_dir)).write_bytes(b"not what its name says")
+        return real(source, copy_dir, **kw)
+
+    monkeypatch.setattr(preserve, "_verify_copy", damage_then_verify)
+    out = run(w)
+    assert out["outcome"] == "VERIFY_FAILED" and not (w["to"] / "2026-12-17").exists() and list(w["to"].glob(".failed-*"))
+
+
+def test_a_file_already_read_on_the_copy_is_not_read_again(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real_state = verify.verify_state
+    monkeypatch.setattr(verify, "verify_state", lambda store, state, **kw: {"ok": False, "outcome": verify.INCOMPLETE, "stopped": "held"})
+    first = run(w)
+    stage = w["to"] / first["staging_left"]
+    rows = [json.loads(x) for x in (stage / preserve.LEDGER).read_text(encoding="utf-8").splitlines()]
+    assert rows and all(r["sha256"] and r["size"] >= 0 for r in rows)
+    monkeypatch.setattr(verify, "verify_state", real_state)
+    from coprepan.csd import identity
+
+    read = []
+    real_hash = identity.sha256_file
+    monkeypatch.setattr(identity, "sha256_file", lambda path: (read.append(str(path)), real_hash(path))[1])
+    with open(stage / preserve.LEDGER, "a", encoding="utf-8") as handle:
+        handle.write('{"path": "cut of')                      # a run cut off while writing: completed lines stand
+    with open(stage / "store" / "EVIDENCE.jsonl", "a", encoding="utf-8") as handle:
+        handle.write('{"statement": "fix')
+    assert run(w)["outcome"] == "PRESERVED"
+    again = [p for p in read if str(stage.name) in p and any(p.replace("\\", "/").endswith(r["path"]) for r in rows)
+             and "seals" not in p and "segments" not in p]
+    assert again == [], again[:5]
 
 
 class Killed(BaseException):

@@ -665,7 +665,10 @@ def _protection(roots: Roots, state_id: str) -> dict[str, Any]:
     newest = max(holding)
     out = {"backup": {"state": "VERIFIED", "verified_at": holding[newest].get("at"), "copy": newest}}
     last = preserve.read_state(roots.csd_backup).get("last_preserved") or {}
-    if last.get("date") in holding and last.get("backup_copy_id") == holding[last["date"]].get("copy_id"):
+    if state_id in (last.get("releases") or []) and last.get("file_fixity") == "PASS":   # policy /2 names what it holds
+        out["preservation"] = {"state": "VERIFIED", "verified_at": last.get("at"), "copy": last.get("date"),
+                               "basis": "the local record of the transfer (preserve_state.json); the share was not contacted"}
+    elif last.get("date") in holding and last.get("backup_copy_id") == holding[last["date"]].get("copy_id"):
         out["preservation"] = {"state": "VERIFIED", "verified_at": last.get("at"), "copy": last["date"],
                                "basis": "the local record of the transfer (preserve_state.json); the share was not contacted"}
     else:
@@ -812,6 +815,22 @@ def load_qualification(path: Path) -> dict[str, Any]:
     return doc
 
 
+def _preservation_debt(roots: Roots) -> list[dict[str, str]]:
+    """What the newest preserved copy was NOT verified for, said wherever the debts are listed (CPD-0070)."""
+    if roots.csd_backup is None:
+        return []
+    from .csd import preserve
+
+    last = preserve.read_state(roots.csd_backup).get("last_preserved") or {}
+    missing = last.get("other_states_not_verified")
+    if not missing:
+        return []
+    return [{"id": "PRESERVATION/historical-states",
+             "text": f"PRESERVATION copy of {last.get('date')}: every file is byte-verified and the release, base and head states are verified "
+                     f"on it; {missing} of {last.get('other_states')} historical working states are not state-verified there.",
+             "source": "csd_backup/preserve_state.json"}]
+
+
 def qualification_block(roots: Roots, table: Mapping[str, Any], processing: Mapping[str, Any], now: datetime) -> dict[str, Any]:
     from . import source_monitor
 
@@ -931,7 +950,8 @@ def export(roots: Roots, out: Path | None = None, *, now: datetime | None = None
     def csd_() -> dict[str, Any]:
         found = csd_block(roots, out, stock_doc, now)
         try:
-            found["validation_debts"] = load_qualification(storage_roots.CHECKOUT / QUALIFICATION_PATH)["validation_debts"]
+            found["validation_debts"] = [*load_qualification(storage_roots.CHECKOUT / QUALIFICATION_PATH)["validation_debts"],
+                                         *_preservation_debt(roots)]
         except (OSError, ValueError, KeyError, ExportRefused) as error:
             found.update(validation_debts=None, validation_debts_reason=roots.scrub(_cause(error)))
         return found
