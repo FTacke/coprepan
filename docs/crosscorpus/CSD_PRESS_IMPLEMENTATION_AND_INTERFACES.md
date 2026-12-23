@@ -178,15 +178,17 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
    file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into
    `<to-root>/.staging-<date>-<token>/store` (copy only). Then the new copy is verified **on the share** (`_verify_copy`,
-   since 2026-12-17, see item 7): (a) its payload is the BACKUP copy's — the same files with the same sizes, and the SHA-256 of
-   every file that is not content-addressed (catalogues, release files, registers); (b) every frozen state is verified on this
-   copy with `verify_state(full=False)`: the copy starts without evidence (copy state is never copied), so the first state hashes
-   every object it binds and checks the content of every part; a later state reuses only **this copy's** fixity evidence (same
-   object, size, mtime) and content evidence (by content digest) and does the rest; (c) every content-addressed file that no
-   state's seal covers is hashed against its name. The new copy gets **its own** `COPY_ID` and its own copy-bound evidence and
-   seals; after that the staging directory is renamed once to `<to-root>/<date>/` and carries `PRESERVE_VERIFIED.json` (the
-   source copy's id and the new copy's own id, which must differ; per state the outcome and whether it was verified now or by
-   the seal of an earlier attempt; the comparison; `attempts`). The only reads from the share are that verification.
+   policy `coprepan-csd-preservation/2`, [CPD-0070](../decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md), since 2026-12-23), in three levels that
+   are reported separately: **file fixity** — its payload is the BACKUP copy's (same files and sizes, SHA-256 of every file that is
+   not content-addressed), and every content-addressed object is hashed against its name, by a state's verification or directly;
+   **required states** — release-pinned, base and head states are verified on this copy (`verify_states`, each distinct object read
+   once) and sealed; **historical working states** — listed as verified or not verified, verified only on an explicit budget
+   (`--verify-max-minutes`, default none). The new copy gets **its own** `COPY_ID`, evidence and seals; after that the staging
+   directory is renamed once to `<to-root>/<date>/` and carries `PRESERVE_VERIFIED.json` (`file_fixity`, `required_states`,
+   `other_states`, `verification_complete`, the two copy ids, `protection_key`) and `FILE_FIXITY.jsonl` (the files already read).
+   **No new copy** is made while the newest preserved copy holds the same releases and the same membership and layer versions of
+   the newest state and is younger than 30 days: the newer BACKUP date is then `ALREADY_PRESERVED` with `covered`, and its
+   additional history is stated as not on PRESERVATION.
 3. **Pending protection job.** Until step 2 has succeeded the verified BACKUP copy is documented as `PENDING_PRESERVATION`
    ("D: only") in `<backup root>/preserve_state.json` and in `csd_press.py preserve-status`: attempts, last outcome and reason.
    **Full protection of a date exists only when both copies are verified.** A bounded, monitored backlog of D:-only state is
@@ -196,16 +198,14 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    08:00-11:30, Europe/Berlin; `--protection-window`), the policy's calendar and quiet windows (`--ignore-windows` is the
    operator's explicit order), the pause file, CO.RA.PAN's observation of the share (`COPREPAN_SIBLING_PRESERVATION_STATE`:
    degraded, slow, recovering) and the share gate's persisted back-off; the same checks run between files while it copies. It is
-   paced to the policy's `backup.max_bytes_per_second` and stops at its `max_minutes`; a stop removes the half-written staging
-   and leaves the pending job standing (exit 3). One run at a time (`.preserve.lock`).
-5. **Restart and integrity.** An own staging leftover (owner marker) of a dead run is promoted by the rename when it already
-   holds the verified record of this date; when it is a transfer of the same date from the same BACKUP copy without a record
-   (a verification that was stopped or killed, or a transfer cut off), its payload is compared with the BACKUP copy (item 2a)
-   and, if equal, **its verification is resumed without a second transfer** — states that already carry a passing seal of
-   this copy are not verified again, and the evidence appended so far counts; otherwise it is removed and the copy is made
-   afresh. The verification is bounded: it re-reads the hold between objects and has its own budget (`--verify-max-minutes`,
-   default 40; with the transfer's policy budget of 90 min inside the task's 2 h 30); a stop keeps the staging (marker
-   `VERIFY_STOPPED`, outcome `STOPPED_TIME_BUDGET` / `STOPPED_HELD` with `resumable`, exit 3) and the pending job. A kill
+   paced to the policy's `backup.max_bytes_per_second` and stops at its `max_minutes`; a stop **keeps** the partial staging, and the
+   next run carries the transfer on (exit 3). One run at a time (`.preserve.lock`).
+5. **Restart and integrity.** An own staging leftover (owner marker) is promoted by the rename when it already holds a verified
+   record; when it is a transfer, complete or not, of a BACKUP copy that still exists, it is carried on — **also when a newer BACKUP
+   date exists**: missing files are copied, files already read on this copy are not read again, states with a passing seal of this
+   copy are not verified again and the evidence appended so far counts (an unterminated last line of a register is dropped).
+   Otherwise it is removed. The required levels have **no time budget** and the task no execution time limit; the protection window,
+   the calendar and quiet windows, the pause file, CO.RA.PAN's observation and the share gate stop between files or objects. A kill
    leaves the lock of a dead process, which the next run takes over (host, pid, process start time), and the staging, which it
    resumes. A foreign staging directory is never touched; a dated
    directory without a record is reported and never overwritten (`BLOCKED_UNRECORDED_PRESENT`); a copy that failed its
