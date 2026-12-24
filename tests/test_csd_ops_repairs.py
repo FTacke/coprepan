@@ -605,6 +605,20 @@ def test_the_rotation_is_bounded_and_resumes(tmp_path):
     assert protection.rotate_copy(copy)["result"] == "PASS"
 
 
+def test_the_rotation_budget_starts_at_the_first_object_not_at_the_loading_of_the_state():
+    from coprepan.csd import protection
+
+    now = [0.0]
+    stop = protection._deadline_stop(300, clock=lambda: now[0])
+    now[0] = 2000.0                      # the state was loaded for longer than the budget
+    assert stop() is None
+    now[0] = 2300.0
+    assert stop() is None
+    now[0] = 2301.0
+    assert "budget" in stop()
+    assert protection._deadline_stop(None, clock=lambda: now[0])() is None
+
+
 def test_a_release_frozen_from_the_head_does_not_put_the_whole_history_beyond_the_time_budget(tmp_path, monkeypatch):
     """Every state names its predecessor: only the release's own states, the start of the chain and the head are always verified."""
     import json
