@@ -4,7 +4,7 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**Newest state, 2026-12-23 (this block overrides the one below where they differ;
+**Newest state, 2026-12-24 (this block overrides the one below where they differ;
 [run report](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md)).**
 - **Releases:** two binding internal CSD releases: `coprepan-csd-2026-12-17.001` (29,633 documents) and
   **`coprepan-csd-2026-12-22.001`** (47,091 documents, manifest `d02573c6…5eaee`, `verify --full` PASS, BACKUP copy verified
@@ -18,9 +18,18 @@ this file is right and the other document has a defect.
 - **Backup directories:** the four unfinished backups of 18 to 21 December (13.8 GB) were **deleted on 2026-12-23 at 07:06**
   after proof that the verified backup of 22 December covers them, on the operator's decision. Only `2026-12-17`, `2026-12-22`
   and `2026-12-23` remain in `csd_backup`.
-- **Protection copies:** BACKUP of release 2 is verified. The **PRESERVATION copy (share) of release 2 is still open**:
-  `preserve_state.json` still names the copy of 2026-12-17 as the last preserved one; the task `COPREPAN_CSDPreserve` is
-  scheduled for 2026-12-23 12:00.
+- **Protection copies:** both releases have a verified BACKUP copy (`D:`) and a PRESERVATION copy (share). The PRESERVATION copy
+  dated 2026-12-23 was accepted on 2026-12-24 at 12:27 Berlin under
+  [CPD-0070](decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md); record `PRESERVE_VERIFIED.json`
+  (`…/coprepan/csd/2026-12-23`, copy `copy-c0fdc72c…`). It states three levels, and none stands in for another:
+  - *Copy:* file fixity PASS, 9,896 files, 2,630,488,184 bytes, no difference from the BACKUP copy (7,791 files compared by SHA-256,
+    2,105 content-addressed objects hashed against their names).
+  - *Required states:* 6 of 6 verified on this copy: the two releases, `base-1`, `base-2`, and the working states
+    `w-20261222T165702` and `w-20261222T164202`.
+  - *Historical working states:* 505, of which 3 are verified and **502 are not individually verified on the share**. Their files are
+    byte-equal to the BACKUP copy; the record therefore says `verification_complete: false`. They are not called verified anywhere.
+- **Fixity rotation:** passes on BACKUP. Its first run on the PRESERVATION copy (2026-12-24) ended `INCOMPLETE` with 0 objects read
+  again; the budget was changed in `1a89c97`, and no run with that change has been seen yet. This does not touch the acceptance above.
 - **Scientific processing:** the one escalated document (`pe_elperuano`, placeholder publication date of year 1) was
   acknowledged by the operator as excluded for good (`scientific/escalation_decisions.jsonl`, 2026-12-23 07:02 Berlin); it stays
   `ESCALATED`, `needs_a_person` is `false` since 07:49. Result 3 of `CoPrepan-ScientificProcessing` ("a person is needed") is
@@ -28,7 +37,9 @@ this file is right and the other document has a defect.
   `publication-date/1` is in force since CPD-0057.
 - **Observatory:** the task `coprepan-observatory-export` writes the read-only export every 15 minutes
   ([contract](architecture/OBSERVATORY_EXPORT_CONTRACT.md)); CO.RA.PAN's Observatory shows the current generation from it.
-- **Still open:** the PRESERVATION copy of release 2 (task at 12:00), the first run of `COPREPAN_CSDReconcile`.
+- **Reconciliation:** `COPREPAN_CSDReconcile` ran for the first time on 2026-12-23 at 19:50 (return code 0); next run 2026-12-30.
+- **Still open:** a fixity rotation on the PRESERVATION copy that reads objects; the retention decision for historical working
+  states (operator).
 
 **Operating state as of 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
 `audit/cross-corpus-2026-12-21`; dated history: where it differs from the block above — backup "running since 2026-12-21", "not yet

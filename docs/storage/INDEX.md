@@ -1,6 +1,6 @@
 # Storage, Preservation and Provenance — component index
 
-**Status (corrected 2026-12-22, cross-corpus audit finding STO-7): IN OPERATION ON THIS WORKSTATION.** Root resolution,
+**Status (corrected 2026-12-22, cross-corpus audit finding STO-7; CSD copies updated 2026-12-24): IN OPERATION ON THIS WORKSTATION.** Root resolution,
 promotion, the outage spool, the state machine with its ledger, the layer store (§13), the fetch record and the sealed WARC pack
 with its promotion ([acquisition index](../acquisition/INDEX.md)) are tested code **and run against real targets**: the roots of
 this workstation are configured (§19), the PRESERVATION primary is the institutional share (since 2026-10-18, §20.6), BACKUP is on
@@ -10,8 +10,10 @@ own protection path since 2026-12-17: release `coprepan-csd-2026-12-17.001` has 
 share, each verified once under its own copy id; the daily CSD backup (`COPREPAN_CSDBackup`, 22:20) did not complete from
 2026-12-18 to 2026-12-21 and **completes again since the repair** (verified backups of 2026-12-22 and 2026-12-23; the four
 unfinished directories of 18 to 21 December were deleted on 2026-12-23 after proof of coverage; release `coprepan-csd-2026-12-22.001`
-has a verified BACKUP copy, its PRESERVATION copy is still open; see `docs/STATUS.md`, top block),
-`COPREPAN_CSDPreserve` (daily 12:00) transfers verified backups to the share, and the scheduled `CSDReconcile` has not yet run.
+has a verified BACKUP copy and, since 2026-12-24, a PRESERVATION copy: all files equal to BACKUP, all 6 required states verified,
+502 of 505 historical working states not individually verified on the share, CPD-0070; see `docs/STATUS.md`, top block),
+`COPREPAN_CSDPreserve` (daily 12:00) transfers a verified backup to the share when there is something new to protect (CPD-0070), and
+the weekly `CSDReconcile` ran for the first time on 2026-12-23 (return code 0).
 What this header earlier said — "no fixity schedule, no reconciliation and no backup exist; no storage root is configured; nothing
 has been preserved; nothing has run against a real target" — was the state of 2026-10-08 and is **false today**. Not re-checked in
 this correction: whether a fixity schedule for the raw WARC packs exists (§8 names it as Phase 2; treat it as absent until a later
