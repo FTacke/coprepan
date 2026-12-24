@@ -834,6 +834,9 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
     others = [s for s, tier in order if tier == "other"]
     todo = []
     for state in required:
+        reason = stop()                                        # checking a seal reads the share too: the hold applies between states
+        if reason:
+            return incomplete(reason)
         take(state) if sealed(state) else todo.append(state)
     reason = stop()
     if reason:
@@ -849,6 +852,9 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
         sealed_before |= set(res["verified"])
     rest = []
     for state in others:
+        reason = stop()
+        if reason:
+            return incomplete(reason)
         take(state) if sealed(state) else rest.append(state)
     if rest and other_budget is not None:
         res = run(rest, other_budget())
