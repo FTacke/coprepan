@@ -47,6 +47,7 @@ SEAL_SCHEMA = "coprepan-csd-verification-seal/1"
 SEAL_MAX_AGE_DAYS = 7                        # how old a seal a reader accepts by default (CO.RA.PAN SC III: 7-day content check age)
 APPEND_BUFFER_BYTES = 1 << 20
 INCOMPLETE = "INCOMPLETE"                    # the outcome of a run its caller stopped (``stop``): no verdict, no seal
+STRUCTURAL_COLUMNS = ("part_id", "document_id", "row_ix")      # section 5: every segment's own, never a layer's data column
 
 
 class _Evidence:
@@ -307,15 +308,24 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         header = store.segments()[seg]
         tags = types.get(header["table"], {})
         locs = {p["part_id"]: p for p in store.catalogue_parts(seg)}
+        # section 5 gives every segment part_id, document_id and row_ix with fixed types; a catalogue may name them beside the
+        # layer's columns (CO.RA.PAN's do), but they are no data columns: not typed, not decoded, not in the digest (section 3.2)
+        own = [c for c in header["columns"] if c not in STRUCTURAL_COLUMNS]
+        untyped = [c for c in own if c not in tags]
+        if untyped:                     # section 4.2: a data column without a registered type is named, never read as JSON
+            con_problems.append(f"segment {seg}: column(s) without a registered type in table {header['table']}: "
+                                f"{', '.join(untyped)}")
+            con["failed"] += len(todo)
+            continue
         for pid in todo:
             p, key = locs[pid], bound[pid]["document_id"]
             rows = table.slice(p["row_start"], p["rows"]).to_pylist()
             ok = all(r["part_id"] == pid and r["document_id"] == key for r in rows) and \
                 [r["row_ix"] for r in rows] == list(range(len(rows)))
             if ok:
-                decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags.get(c) in ("json", None) else r[c])
-                            for c in header["columns"]} for r in rows]
-                digest = content_digest(key, header["layer"], header["columns"], decoded)
+                decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags[c] in ("json", None) else r[c])
+                            for c in own} for r in rows]
+                digest = content_digest(key, header["layer"], own, decoded)
                 ok = digest == p["content_digest"] and bound_part_id(digest, p["binds"], p.get("anchor")) == pid
             con["checked"] += 1
             con["failed"] += not ok

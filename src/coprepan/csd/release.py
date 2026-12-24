@@ -114,14 +114,52 @@ def check_continuation(store: Store, previous: str, spec: CorpusSpec, spec_chang
                             "under its previous state's own specification unless a change is declared")
 
 
+# contract section 10: the only manifest fields of a PACKAGED or MINIMISED package that are the package's own
+# (``binding_files`` is the earlier form of ``binding`` that section 7 still lets a reader accept)
+PACKAGE_OWN_FIELDS = ("binding", "binding_files", "registry_head", "package_derivation")
+# what the package computes from its own store and must arrive at the release's value: a difference means it does not hold
+# the release's content, and it is refused rather than overwritten
+_PACKAGE_COMPUTED_FIELDS = ("format", "contract_revision", "corpus", "release_id", "freeze_kind", "corpus_spec",
+                            "corpus_spec_file_sha256", "types_sha256", "types_file_sha256", "types", "membership_sha256",
+                            "documents", "groups")
+
+
+def release_fields_differing(package: Mapping[str, Any], release: Mapping[str, Any]) -> list[str]:
+    """The manifest fields a PACKAGED or MINIMISED package must take unchanged from its release and does not (section 10)."""
+    absent = object()
+    return sorted(k for k in set(package) | set(release)
+                  if k not in PACKAGE_OWN_FIELDS and package.get(k, absent) != release.get(k, absent))
+
+
+def _packaged_manifest(own: Mapping[str, Any], release: Mapping[str, Any]) -> dict[str, Any]:
+    """The manifest of a PACKAGED or MINIMISED package: the release's fields, with the package's binding, registry head and
+    derivation. ``frozen_utc``, ``seconds``, ``statistics`` and ``implementation`` therefore describe the release, not the
+    packaging run."""
+    if (own.get("package_derivation") or {}).get("kind") not in ("PACKAGED", "MINIMISED"):
+        raise FreezeRefused("only a PACKAGED or MINIMISED package carries its release's manifest")
+    differing = [k for k in _PACKAGE_COMPUTED_FIELDS if k in release and own.get(k) != release[k]]
+    if {l: v["versions"] for l, v in own["layers"].items()} != {l: v["versions"] for l, v in release["layers"].items()}:
+        differing.append("layers")
+    if set(own["tables"]) != set(release["tables"]):
+        differing.append("tables")
+    if differing:
+        raise FreezeRefused(f"package: it does not hold the release's {', '.join(differing)}")
+    return {**{k: v for k, v in release.items() if k not in PACKAGE_OWN_FIELDS},
+            **{k: own[k] for k in PACKAGE_OWN_FIELDS if k in own}}
+
+
 def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, documents: Sequence[str], cluster_of: Mapping[str, str],
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
            decision: str | None = None, package_derivation: Mapping[str, Any] | None = None,
            spec_change: Mapping[str, Any] | None = None, catalogue=None, locate=None,
            carried: Mapping[tuple[str, str, str], tuple[str, str, str, str, int]] | None = None,
-           carried_pins: Mapping[str, str] | None = None, catalogue_entries=None, parts_count=None) -> dict[str, Any]:
-    """``catalogue`` (segment -> its parts, binds restored) and ``locate`` (part id -> (segment, row_start, rows) of the newest
+           carried_pins: Mapping[str, str] | None = None, catalogue_entries=None, parts_count=None,
+           release_manifest: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """``release_manifest``: the source release's manifest, passed by the packager for a PACKAGED or MINIMISED package; the
+    manifest written is then the release's with this store's binding, registry head and ``package_derivation``.
+
+    ``catalogue`` (segment -> its parts, binds restored) and ``locate`` (part id -> (segment, row_start, rows) of the newest
     available location) default to the store's own readers, which read the catalogue of every segment the binding touches. A
     caller that keeps them (the incremental work index, ``press_incremental``) passes its own; the checks are the same.
 
@@ -373,6 +411,8 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         "statistics": {"parts": len(binding), "segments": len(by_segment), "rows": sum(int(entry[p]["rows"]) for p in binding.values()),
                        "segments_partial": sum(1 for r in seg_rows if r["mode"] == "PARTIAL")},
         "frozen_utc": utc_now(), "seconds": round(time.perf_counter() - started, 3)}
+    if release_manifest is not None:
+        manifest = _packaged_manifest(manifest, release_manifest)
     sha = write_json_once(target / "CSD_RELEASE.json", manifest)
     os.chmod(target / "CSD_RELEASE.json", 0o444)
     store.append_registry({"event": "RELEASE", "release_id": state_id, "freeze_kind": kind, "csd_manifest_sha256": sha,
