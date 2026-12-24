@@ -3,8 +3,8 @@
 ```text
 Status:              PASS. Not claimed: state verification of the 502 historical working states, a proven rotation on the share, a legal or scientific clearance of the package.
 run_started_at:      2026-12-24T11:03:59+01:00 (arrival of the operator's order)
-run_ended_at:        2026-12-24T13:56:00+01:00 (clock reading when the report was closed)
-wall_clock_seconds:  10321
+run_ended_at:        2026-12-24T13:52:52+01:00 (clock reading when the report was closed)
+wall_clock_seconds:  10133
 timezone:            Europe/Berlin
 Kind:                operation (preservation closure) + implementation (package manifest, verifier, rotation budget) + read-only check
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job. External acquisition stays disabled.
