@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-24_coprepan-preservation-closure-and-research-distribution.md](2026-12-24_coprepan-preservation-closure-and-research-distribution.md) | 2026-12-24 — CO.PRE.PAN: preservation closure and research distribution (Session D) | PASS | `fix/csd-package-manifest-2026-12-24` @ `a724a95a5` | 2026-12-24 12:52 |
 | [2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md](2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md) | 2026-12-22 — CO.PRE.PAN: the 48-hour wave `in9b-20261220-48h`, closed, and the receipt-throughput proof against `in8` | PASS | `ops/in9b-48h-closeout` @ `8be343b20` | 2026-12-22 16:22 |
 | [2026-12-22_coprepan-cross-corpus-audit-repairs.md](2026-12-22_coprepan-cross-corpus-audit-repairs.md) | 2026-12-22 — CO.PRE.PAN: repairs of the cross-corpus consistency, architecture and autonomy audit | PASS | `audit/closure-2026-12-22` @ `ab759dc29` | 2026-12-22 22:49 |
 | [2026-12-22_coprepan-consolidation-release2-observatory.md](2026-12-22_coprepan-consolidation-release2-observatory.md) | 2026-12-22 — CO.PRE.PAN: consolidation, second CSD release and the current generation in the Observatory (Session D) | PARTIAL | `ops/consolidation-closure-2026-12-24` @ `6510dd2f1` | 2026-12-24 00:53 |
