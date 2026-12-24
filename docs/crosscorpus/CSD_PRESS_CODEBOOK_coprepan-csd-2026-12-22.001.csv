@@ -1,0 +1,467 @@
+column,code,count,meaning,include
+documents.cohort_state,known,47091,A value is given.,include
+documents.date_basis_state,known,47091,A value is given.,include
+documents.date_state,known,47091,A value is given.,include
+documents.editorial_id_state,known,47091,A value is given.,include
+documents.language_basis_state,known,47091,A value is given.,include
+documents.language_state,known,47091,A value is given.,include
+documents.production_mode_state,known,47091,A value is given.,include
+documents.programme_state,not_applicable,47091,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+documents.region_state,unknown,46977,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.region_state,known,114,A value is given.,include
+documents.section_mapped_state,not_available,47091,The field applies; the stage that would produce it has not delivered one.,include
+documents.section_published_state,known,40213,A value is given.,include
+documents.section_published_state,unknown,6878,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.text_type_tokens_state,known,47091,A value is given.,include
+documents.m_agency_credit_state,unknown,41064,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_agency_credit_state,known,6027,A value is given.,include
+documents.m_ai_disclosure_state,unknown,46856,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_ai_disclosure_state,known,235,A value is given.,include
+documents.m_editorial_scope_state,unknown,27908,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_editorial_scope_state,known,19176,A value is given.,include
+documents.m_editorial_scope_state,undecided,7,The field applies; the value needs a human or scientific decision that has not been made (e.g. conflicting or ambiguous section labels).,include
+documents.m_genre_declared_state,unknown,46947,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_genre_declared_state,known,144,A value is given.,include
+documents.m_genre_placement_state,unknown,44571,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_genre_placement_state,known,2520,A value is given.,include
+documents.m_section_iptc_state,unknown,27430,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+documents.m_section_iptc_state,known,17036,A value is given.,include
+documents.m_section_iptc_state,undecided,2625,The field applies; the value needs a human or scientific decision that has not been made (e.g. conflicting or ambiguous section labels).,include
+outlets.city_state,unknown,81,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+outlets.city_state,known,1,A value is given.,include
+outlets.outlet_group_state,unknown,82,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+outlets.outlet_kind_state,unknown,82,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+outlets.region_state,unknown,79,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+outlets.region_state,known,3,A value is given.,include
+outlets.scope_state,unknown,79,The field applies; the source was consulted or the determination attempted and no defensible value exists. Not a negative.,include
+outlets.scope_state,known,3,A value is given.,include
+sentences.end_ms_state,not_applicable,1200696,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+sentences.next_sentence_id_state,known,987987,A value is given.,include
+sentences.next_sentence_id_state,not_applicable,212709,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+sentences.previous_sentence_id_state,known,987987,A value is given.,include
+sentences.previous_sentence_id_state,not_applicable,212709,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+sentences.start_ms_state,not_applicable,1200696,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+tokens.end_ms_state,not_applicable,29813403,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+tokens.head_token_id_state,known,28612707,A value is given.,include
+tokens.head_token_id_state,not_applicable,1200696,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+tokens.start_ms_state,not_applicable,29813403,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+tokens.xpos_state,known,29813403,A value is given.,include
+units.parent_unit_id_state,not_applicable,8799749,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+units.producer_id_state,not_available,8799749,The field applies; the stage that would produce it has not delivered one.,include
+units.producer_role_state,not_available,8799749,The field applies; the stage that would produce it has not delivered one.,include
+units.production_mode_share_state,not_applicable,8799749,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+units.production_mode_state,known,8799749,A value is given.,include
+units.scope_reason_state,known,8026253,A value is given.,include
+units.scope_reason_state,not_applicable,773496,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+units.text_type_state,not_applicable,8026253,The field has no value for this row by the nature of the row (e.g. a time stamp for written text).,include
+units.text_type_state,known,773496,A value is given.,include
+units.text_type,(null),8026253,"Not a typed unit: navigation, advertising, related links, embeds, excluded blocks. text_type_state = not_applicable.",include
+units.text_type,body,607878,Running text: every BODY block that is not a heading. **The default population.**,include
+units.text_type,subheading,54863,Heading inside the running text. Not a complete population.,include
+units.text_type,title,46637,The headline.,include
+units.text_type,subtitle,32540,Standfirst / bajada / dek set apart by the publisher.,include
+units.text_type,caption,31578,"Photo or video caption reliably attached to the article, credit split off. Conservative and incomplete.",include
+units.surface,auxiliary,8026253,"Not annotated: no sentences, no tokens.",include
+units.surface,primary,607878,Surface of body. Only here can a token be counted.,include
+units.surface,secondary,86441,Surface of subheading and caption.,include
+units.surface,title,79177,Surface of title and subtitle.,include
+sentences.surface,primary,1007394,Sentence of a body unit.,include
+sentences.surface,secondary,102880,Sentence of a subheading or caption.,include
+sentences.surface,title,90422,Sentence of a title or subtitle.,include
+units.scope_status,out_of_scope,8026253,Any other block.,include
+units.scope_status,in_scope,773496,A typed unit (any of the five text types).,include
+units.scope_status,undecided,0,Named in the contract's vocabulary; no further definition.,include
+units.scope_reason,non_body_block,8026253,Out of scope because the block is not part of the article's typed text.,include
+units.scope_reason,(null),773496,No reason: the unit is in scope.,include
+units.scope_reason,technically_unusable,0,Named in the export vocabulary; not defined in the repository.,include
+units.unit_kind,unstructured_text,3619912,Text outside a structuring element.,include
+units.unit_kind,list_item,3277092,List item.,include
+units.unit_kind,paragraph,1101939,Paragraph.,include
+units.unit_kind,heading,677978,Heading (in or outside the article).,include
+units.unit_kind,title,46637,Headline.,include
+units.unit_kind,caption,41110,Figure / media caption.,include
+units.unit_kind,subtitle,32540,Publisher's standfirst.,include
+units.unit_kind,quote_block,2541,Block quotation.,include
+units.nt_kind,paragraph,563767,Paragraph.,include
+units.nt_kind,heading,55030,Heading (in or outside the article).,include
+units.nt_kind,title,46637,Headline.,include
+units.nt_kind,subtitle,32540,Publisher's standfirst.,include
+units.nt_kind,caption,31578,Figure / media caption.,include
+units.nt_kind,list_item,25750,List item.,include
+units.nt_kind,unstructured_text,18866,Text outside a structuring element.,include
+units.nt_kind,quote_block,752,Block quotation.,include
+units.segmentation_nature,editorial,8799749,boundary made by editorial markup,include
+units.block_role,non_body,8057831,"Outside the BODY. **Includes the 31,578 in-scope caption units**, so non_body is not the same as out of scope.",include
+units.block_role,body,662741,In the extracted BODY.,include
+units.block_role,title,79177,Headline or subtitle.,include
+units.block_extra.selection.decision,excluded,89006,Removed from the BODY.,include
+units.block_extra.selection.decision,included,2037,Added to the BODY.,include
+units.block_extra.selection.reason,outlet_template,16752,"Text the same outlet prints in several unrelated articles (labels, promotions).",include
+units.block_extra.selection.reason,module_advertising,14100,Inside an advertising module.,include
+units.block_extra.selection.reason,module_related,11096,Related-article list.,include
+units.block_extra.selection.reason,module_tags,9413,Tag list.,include
+units.block_extra.selection.reason,module_byline,6870,Byline / author element.,include
+units.block_extra.selection.reason,module_social_embed,6513,Embedded social-media post.,include
+units.block_extra.selection.reason,form_control,4922,Form element.,include
+units.block_extra.selection.reason,repeated_label,3740,Short label repeated three or more times.,include
+units.block_extra.selection.reason,module_media_controls,3401,Audio / player controls.,include
+units.block_extra.selection.reason,module_caption,2418,Caption or photo credit (may still be a caption unit).,include
+units.block_extra.selection.reason,module_share,2042,Share bar.,include
+units.block_extra.selection.reason,module_newsletter,1953,Newsletter box.,include
+units.block_extra.selection.reason,stated_article_body,1554,Included: paragraph the page states as part of its article body.,include
+units.block_extra.selection.reason,no_text,1289,No letter or digit.,include
+units.block_extra.selection.reason,trailing_heading,1240,Label heading ending the BODY with no text after it.,include
+units.block_extra.selection.reason,module_channel_promo,1220,Messaging-channel promotion.,include
+units.block_extra.selection.reason,module_page_controls,1004,"Buttons, comment or tool bar.",include
+units.block_extra.selection.reason,duplicate_block,538,Repeat of an earlier BODY block.,include
+units.block_extra.selection.reason,linked_paragraph,267,Included: linked paragraph written as prose.,include
+units.block_extra.selection.reason,provenance_ai_note,234,AI production note (kept in the metadata layer).,include
+units.block_extra.selection.reason,lead_paragraph,216,Included: lead paragraph outside the body container.,include
+units.block_extra.selection.reason,provenance_agency_note,190,"Agency material note (e.g. ""Con información de …"").",include
+units.block_extra.selection.reason,module_date,71,Date line.,include
+units.block_extra.basis,stated_by_page,31806,Subtitle identified from a statement of the page.,include
+units.block_extra.basis,subtitle_markup,734,Subtitle identified from its markup.,include
+documents.nlp_excluded_captions.reason,outside_the_article,6062,Caption block not between the title and the last BODY block.,include
+documents.nlp_excluded_captions.reason,too_short,2993,Fewer than four words.,include
+documents.nlp_excluded_captions.reason,repeated_caption,991,Same caption as an earlier one.,include
+documents.nlp_excluded_captions.reason,credit_line,480,A bare photo / agency credit.,include
+tokens.token_kind,word,26752754,Parser token that is not punctuation (numerals and symbols included).,include
+tokens.token_kind,punctuation,3060649,UPOS PUNCT.,include
+tokens.counted,True,24220450,In the default word denominator.,include
+tokens.counted,False,5592953,"Punctuation, or a word outside BODY.",include
+tokens.upos,NOUN,5915103,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,ADP,4792249,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,DET,3975069,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,PUNCT,3060649,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,PROPN,2620305,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,VERB,2619189,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,ADJ,1976175,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,PRON,1090756,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,CCONJ,885872,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,ADV,784976,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,AUX,627839,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,NUM,579522,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,SCONJ,543118,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,SYM,327718,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,INTJ,8353,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.upos,PART,6510,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,case,4248751,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,det,4016686,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,punct,3171542,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,nmod,2288973,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,obj,1737369,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,amod,1671959,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,nsubj,1545535,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,obl,1368089,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,ROOT,1200696,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,flat,1075054,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,conj,1052787,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,mark,900516,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,cc,897626,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,advmod,819193,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,acl,517576,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,advcl,465966,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,appos,458094,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,nummod,356664,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,fixed,350015,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,aux,328657,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,ccomp,308000,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,cop,236823,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,xcomp,218300,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,compound,168072,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,expl:pass,111940,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,expl:pv,101409,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,iobj,79026,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,csubj,58378,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,parataxis,25908,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,dep,20912,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.deprel,expl:impers,12887,Universal Dependencies / instrument label; not individually defined in the repository,include
+tokens.ent_type,(empty string),26040237,No entity.,include
+tokens.ent_type,MISC,1321599,Model label (conventionally other); not defined in the repository.,include
+tokens.ent_type,LOC,997228,Model label (conventionally location); not defined in the repository.,include
+tokens.ent_type,PER,799823,Entity label of the model (conventionally person); not defined in the repository.,include
+tokens.ent_type,ORG,654516,Model label (conventionally organisation); not defined in the repository.,include
+tokens.ent_iob,O,26040237,Outside an entity (IOB convention).,include
+tokens.ent_iob,I,1999824,Inside an entity.,include
+tokens.ent_iob,B,1773342,First token of an entity.,include
+documents.modality,written,47091,Written text.,include
+documents.production_mode,written_edited,47091,"Declared by corpus design, never inferred (CPD-0008). Also on every unit. Not comparable with spoken values.",include
+documents.provenance_class,native_v3,47091,Acquired and processed by the current pipeline.,include
+documents.provenance_class,legacy_refetched,0,A legacy address fetched again by the current pipeline.,include
+documents.provenance_class,legacy_text_reannotated,0,"Legacy extracted text annotated again; no source object, known extraction defects.",include
+documents.provenance_class,legacy_frozen,0,The legacy corpus as annotated on 2026-06-13.,include
+documents.cohort,2026-Q4,47091,Calendar quarter of the publication date (CPD-0056).,include
+documents.language_basis,declared_by_page,47091,"language is what the page declares (html lang), not identified from the text.",include
+documents.language_basis,identified,0,Named in the export vocabulary (language identified instead of declared); not defined further.,include
+documents.language,es,38369,language as declared by the page,include
+documents.language,es-PA,2603,language as declared by the page,include
+documents.language,es-GT,1539,language as declared by the page,include
+documents.language,es-EC,1317,language as declared by the page,include
+documents.language,es-HN,954,language as declared by the page,include
+documents.language,es-BO,738,language as declared by the page,include
+documents.language,es-CO,467,language as declared by the page,include
+documents.language,es-UY,415,language as declared by the page,include
+documents.language,es-PE,186,language as declared by the page,include
+documents.language,es-CR,182,language as declared by the page,include
+documents.language,es-CL,171,language as declared by the page,include
+documents.language,es-ES,129,language as declared by the page,include
+documents.language,es-US,9,language as declared by the page,include
+documents.language,es-AR,6,language as declared by the page,include
+documents.language,spanish,3,language as declared by the page,include
+documents.language,es-MX,3,language as declared by the page,include
+documents.pd_verdict,IN_QUARTER,47091,Every deciding statement lies in the quarter in force at acquisition and nothing claims an earlier one. **The only verdict that admits.**,include
+documents.pd_verdict,OUTSIDE_QUARTER,0,Every deciding statement lies before that quarter.,include
+documents.pd_verdict,UNKNOWN,0,No usable statement.,include
+documents.pd_verdict,CONTRADICTORY,0,"Statements disagree, an address or feed claims an earlier quarter, or a date lies after retrieval.",include
+documents.pd_reason,published_in_the_quarter,47091,Admitting reason.,include
+documents.pd_basis,json_ld,45539,datePublished of the article's schema.org block.,include
+documents.pd_basis,html_meta,704,Publication (or generic date) meta field.,include
+documents.pd_basis,open_graph,508,article:published_time.,include
+documents.pd_basis,feed,340,Date a feed or news sitemap states for the address.,include
+documents.date_basis,json_ld,45539,datePublished of the article's schema.org block.,include
+documents.date_basis,html_meta,704,Publication (or generic date) meta field.,include
+documents.date_basis,open_graph,508,article:published_time.,include
+documents.date_basis,feed,340,Date a feed or news sitemap states for the address.,include
+documents.pd_deciding,publication,46751,Decided by a publication statement about this article.,include
+documents.pd_deciding,declared,340,"No publication statement; decided by a declared date (feed, generic field, agreeing <time>).",include
+documents.pd_precision,datetime_with_offset,45477,Date and time with a UTC offset.,include
+documents.pd_precision,datetime_outlet_wall_clock,1613,"Date and time without offset, read as the outlet's local time.",include
+documents.pd_precision,date,1,Day only.,include
+documents.pd_statements.publication.basis,json_ld,47462,datePublished of the article's schema.org block.,include
+documents.pd_statements.publication.basis,open_graph,36576,article:published_time.,include
+documents.pd_statements.publication.basis,html_meta,30735,A publication meta field.,include
+documents.pd_statements.publication.basis,html_time,819,<time> element the page marks as the publication time.,include
+documents.pd_statements.declared.basis,feed,43552,Date a feed or news sitemap states for the address.,include
+documents.pd_statements.declared.basis,html_time,19235,<time> element without that marking (used only when all of a page's agree on one day).,include
+documents.pd_statements.declared.basis,html_meta,7931,"A generic date meta field (date, dc.date).",include
+documents.pd_statements.modification.basis,html_meta,50256,"A modification meta field (article:modified_time, og:updated_time and similar).",include
+documents.pd_statements.modification.basis,json_ld,44488,dateModified of the article's schema.org block.,include
+documents.pd_statements.problem (all kinds),(null),280283,Usable.,include
+documents.pd_statements.problem (all kinds),unreadable,759,Could not be parsed.,include
+documents.pd_statements.problem (all kinds),placeholder,12,A date before 1995 (placeholder).,include
+documents.pd_statements.note (all kinds),(null),278733,None.,include
+documents.pd_statements.note (all kinds),zone_error_after_retrieval,2321,"A few hours ahead of retrieval: treated as the publisher's offset error, day kept.",include
+documents.core_decision,ACCEPT,47091,The adopted text-quality and free-access rules found no objection (content-quality/5).,include
+documents.core_decision,REJECT,0,At least one rejection reason (never a member).,include
+documents.core_decision,UNSURE,0,Free access not evident (never a member).,include
+m_layers.agency-credit/3.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_layers.ai-disclosure/1.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_layers.editorial-scope/1.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_layers.genre-declared/1.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_layers.genre-placement/1.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_layers.section-iptc/1.validation_status,NOT_VALIDATED,47091,no scientific validation of the component,include
+m_agency_credit,efe,3811,EFE,include
+m_agency_credit,afp,1327,AFP,include
+m_agency_credit,ap,476,Associated Press,include
+m_agency_credit,unspecified,287,"Credited as ""Agencias"" without a name",include
+m_agency_credit,europa_press,89,Europa Press,include
+m_agency_credit,colprensa,19,Colprensa,include
+m_agency_credit,ips,12,Inter Press Service,include
+m_agency_credit,acan,10,ACAN,include
+m_agency_credit,aton,9,ATON,include
+m_agency_credit,reuters,6,Reuters,include
+m_agency_credit,dpa,2,dpa,include
+m_agency_credit,xinhua,1,Xinhua,include
+m_layers.agency-credit/3.reason,no_agency_credit_observed,40564,Nothing credits an agency (state unknown).,include
+m_layers.agency-credit/3.reason,(null),6027,A credit was read.,include
+m_layers.agency-credit/3.reason,agency_named_as_quoted_source_only,500,Running text quotes an agency as a source; not a credit (unknown).,include
+m_layers.agency.agency_roles,credited,5628,Named as author or source.,include
+m_layers.agency.agency_roles,co_credited,219,Named together with the outlet's newsroom or publisher.,include
+m_layers.agency.agency_roles,material_source,190,"Named as source of material used (""Con información de …"").",include
+m_layers.agency.use_declared,not_stated,5837,The page does not say how the material was used.,include
+m_layers.agency.use_declared,material_used_declared,190,The page states agency material was used.,include
+m_layers.agency.use_declared,verbatim_declared,0,The page states the agency text is reproduced unchanged.,include
+m_layers.agency.use_declared,edited_declared,0,The page states the newsroom edited or adapted it.,include
+m_layers.agency.basis,json_ld_author,5277,Structured-data author.,include
+m_layers.agency.basis,byline_block,3015,Byline line in the page.,include
+m_layers.agency.basis,meta_author,760,Author meta tag.,include
+m_layers.agency.basis,meta_article_author,614,Article-author meta tag.,include
+m_layers.agency.basis,body_dateline,264,Wire dateline opening the body.,include
+m_layers.agency.basis,material_note,190,Note naming material used.,include
+m_layers.agency.basis,json_ld_creator,25,Structured-data creator.,include
+m_ai_disclosure,translated,151,Stated as translated into Spanish with AI.,include
+m_ai_disclosure,assisted,81,Stated as written with AI help.,include
+m_ai_disclosure,generated,2,Stated as generated by AI.,include
+m_ai_disclosure,unclear,1,AI production note without a clear subject.,include
+m_layers.ai-disclosure/1.reason,no_disclosure_observed,44884,No statement found (unknown).,include
+m_layers.ai-disclosure/1.reason,components_only,1972,"Only a component (audio, image, summary) is declared AI-made, not the article text (unknown).",include
+m_layers.ai-disclosure/1.reason,(null),235,A statement about the article text.,include
+m_layers.ai.components,(empty list),45117,No component.,include
+m_layers.ai.components,audio,1809,Synthetic audio version declared.,include
+m_layers.ai.components,image,165,AI image declared.,include
+m_layers.ai.statements.form,audio,1809,Audio-version statement.,include
+m_layers.ai.statements.form,text_translated,151,Translation statement.,include
+m_layers.ai.statements.form,image,140,Image statement.,include
+m_layers.ai.statements.form,text_assisted,81,Assistance statement.,include
+m_layers.ai.statements.form,image_caption,58,Image statement in a caption.,include
+m_layers.ai.statements.form,text_generated,2,Generation statement.,include
+m_layers.ai.statements.form,unclear,1,Unclear form.,include
+m_layers.ai.statements.scope,audio,1809,About an audio version.,include
+m_layers.ai.statements.scope,article,235,About the article text.,include
+m_layers.ai.statements.scope,image,198,About an image.,include
+m_layers.ai.statements.human_review_stated,False,2082,No human review stated (not: none happened).,include
+m_layers.ai.statements.human_review_stated,True,160,The statement says a person reviewed.,include
+m_editorial_scope,international,7902,Section label names an international reach or another country.,include
+m_editorial_scope,national,7681,"National, or a label naming the outlet's own country.",include
+m_editorial_scope,subnational,2150,Part of a country.,include
+m_editorial_scope,local,1303,Local.,include
+m_editorial_scope,regional,140,Regional.,include
+m_layers.editorial-scope/1.reason,no_scope_label,25012,"Sections published, none names a reach (unknown).",include
+m_layers.editorial-scope/1.reason,(null),19176,Value given.,include
+m_layers.editorial-scope/1.reason,no_section_published,2896,No section published (unknown).,include
+m_layers.editorial-scope/1.reason,conflicting_scope_labels,7,Labels name different reaches (undecided).,include
+m_layers.scope.rule,scope_label,14402,A label naming a reach.,include
+m_layers.scope.rule,outlet_place_label,2444,A place label specific to the outlet.,include
+m_layers.scope.rule,own_country_label,1673,Label names the outlet's country.,include
+m_layers.scope.rule,other_country_label,1001,Label names another country.,include
+m_layers.section.relation,closeMatch,13433,SKOS: the label closely matches the concept.,include
+m_layers.section.relation,broadMatch,4325,SKOS: the concept is broader than the label.,include
+m_layers.section.relation,narrowMatch,0,SKOS: the concept is narrower than the label.,include
+m_layers.section.relation,relatedMatch,0,SKOS: related concept.,include
+m_layers.section.relation,exactMatch,0,SKOS: same concept.,include
+m_layers.section-iptc/1.reason,section_names_no_topic,20025,"Labels name a place, reach or genre, no subject (unknown).",include
+m_layers.section-iptc/1.reason,(null),17036,Value given.,include
+m_layers.section-iptc/1.reason,unmapped_label,3453,Label not in the mapping table (unknown).,include
+m_layers.section-iptc/1.reason,no_section_published,2896,No section published (unknown).,include
+m_layers.section-iptc/1.reason,ambiguous_label,2625,Label known to be ambiguous (undecided).,include
+m_layers.section-iptc/1.reason,generic_or_template_label,1056,Generic or template label (unknown).,include
+m_genre_placement,opinion,2127,Opinion.,include
+m_genre_placement,editorial,182,Editorial.,include
+m_genre_placement,letters,76,Letters.,include
+m_genre_placement,reportage,74,Reportage.,include
+m_genre_placement,analysis,33,Analysis.,include
+m_genre_placement,interview,24,Interview.,include
+m_genre_placement,obituary,15,Obituary.,include
+m_genre_placement,essay,0,Essay.,include
+m_genre_placement,cartoon,0,Cartoon.,include
+m_layers.genre-placement/1.reason,no_genre_section,41675,No section names a genre (unknown).,include
+m_layers.genre-placement/1.reason,no_section_published,2896,No section published (unknown).,include
+m_layers.genre-placement/1.reason,(null),2520,Value given.,include
+m_genre_declared,opinion,126,Opinion.,include
+m_genre_declared,ask_public,9,Call for reader input.,include
+m_genre_declared,background,5,Background piece.,include
+m_genre_declared,analysis,2,Analysis.,include
+m_genre_declared,live_coverage,1,Live coverage.,include
+m_genre_declared,review,1,Review.,include
+m_genre_declared,satire,0,Satire.,include
+m_layers.genre-declared/1.reason,no_genre_declared,45676,No genre declared (unknown).,include
+m_layers.genre-declared/1.reason,genre_values_not_read,1271,Only generic or unmapped values (unknown).,include
+m_layers.genre-declared/1.reason,(null),144,Value given.,include
+m_layers.section-iptc.basis,json_ld_articleSection,37941,Structured data articleSection.,include
+m_layers.section-iptc.basis,meta_article_section,15556,article:section meta.,include
+m_layers.section-iptc.basis,url_path,14820,First address segment (only if the mapping knows it).,include
+m_layers.section-iptc.basis,breadcrumb,14379,Breadcrumb trail.,include
+m_layers.section-iptc.basis,meta_section,2127,section meta.,include
+m_layers.section-iptc.basis,meta_parsely_section,286,parsely-section meta.,include
+decisions.state,DONE_ANNOTATED,47110,"In the quarter, CORE ACCEPT, no hold: annotated. Not all are members (see exclusions).",include
+decisions.state,DONE_NOT_CORE,16790,Not admitted by CORE (REJECT or UNSURE) or not extractable.,include
+decisions.state,HELD_SCIENTIFIC,1375,Under a scientific source hold.,include
+decisions.state,HELD_PUBLICATION_DATE,442,"Publication date outside the quarter, unknown or contradictory.",include
+decisions.state,FAILED,2,"Processing error, retried.",include
+decisions.state,ESCALATED,1,Failed repeatedly; awaits a person.,include
+exclusions.reason,DONE_NOT_CORE,16790,Last ledger state: not CORE.,include
+exclusions.reason,HELD_SCIENTIFIC,1374,Last ledger state: source hold.,include
+exclusions.reason,HELD_PUBLICATION_DATE,442,Last ledger state: publication date gate.,include
+exclusions.reason,superseded_by_newer_version,15,A newer version of the same article is the member.,include
+exclusions.reason,analysis_contract_violation,2,The rows would break the analysis contract (here: an empty lemma); document left out.,include
+exclusions.reason,ESCALATED,1,Last ledger state: escalated.,include
+exclusions.reason,held_since_processing,0,A source hold opened after the document was processed.,include
+decisions.core.decision,ACCEPT,47553,No objection.,include
+decisions.core.decision,UNSURE,10159,"Free access not evident: not admitted, not rejected as bad material.",include
+decisions.core.decision,REJECT,8002,At least one rejection reason.,include
+decisions.core.reasons,too_short,5517,Fewer than 150 words.,include
+decisions.core.reasons,paid_teaser,1307,"Article declared not free and a wall shown, or only the free beginning of a paid article.",include
+decisions.core.reasons,not_running_prose,1049,"Function-word share below 0.30: list, names, menu, or not Spanish.",include
+decisions.core.reasons,live_coverage,443,Live or time-stamped update page.,include
+decisions.core.reasons,gallery_page,299,Photo or media gallery.,include
+decisions.core.reasons,incomplete_against_stated_body,192,Extracted body under half of what the page states.,include
+decisions.core.reasons,no_body,190,No body text.,include
+decisions.core.reasons,repetitive,123,Text repeats itself.,include
+decisions.core.reasons,sponsored,112,Paid content presented as article.,include
+decisions.core.reasons,paywall_text,106,Body is a subscription or login wall.,include
+decisions.core.reasons,index_page,75,"Index, list or search page.",include
+decisions.core.reasons,not_editorial_page,5,"Page about the publication (FAQ, terms, contact).",include
+decisions.core.reasons,page_frame,1,"Body talks about the page (ad blocker, consent).",include
+decisions.core.reasons,http_not_2xx,0,The server answer was not a success.,include
+decisions.core.reasons,not_extracted,0,The page was not extractable.,include
+decisions.core.reasons,template_body,0,Same body under several addresses of one outlet.,include
+decisions.core.reasons,duplicate_of_earlier,0,Same body as an earlier page of the outlet.,include
+decisions.core.unsure,access_unclear,11226,"Page declares the article not free while nothing shows a wall, or shows a wall prompt without declaring anything.",include
+decisions.core.unsure,access_unknown,0,The page's access statements could not be read.,include
+decisions.publication_date.verdict,IN_QUARTER,65272,Every deciding statement lies in the quarter in force at acquisition and nothing claims an earlier one. **The only verdict that admits.**,include
+decisions.publication_date.verdict,UNKNOWN,318,No usable statement.,include
+decisions.publication_date.verdict,OUTSIDE_QUARTER,86,Every deciding statement lies before that quarter.,include
+decisions.publication_date.verdict,CONTRADICTORY,38,"Statements disagree, an address or feed claims an earlier quarter, or a date lies after retrieval.",include
+decisions.publication_date.reason,published_in_the_quarter,65272,Admitting reason.,include
+decisions.publication_date.reason,no_statement,318,No usable date statement.,include
+decisions.publication_date.reason,published_before_the_quarter,86,All deciding dates are earlier.,include
+decisions.publication_date.reason,earlier_quarter_claimed_by_url_path,34,The address path holds a date in an earlier quarter.,include
+decisions.publication_date.reason,statements_disagree_on_the_quarter,4,Deciding statements fall in different quarters.,include
+decisions.publication_date.basis,json_ld,63524,datePublished of the article's schema.org block.,include
+decisions.publication_date.basis,html_meta,865,Publication (or generic date) meta field.,include
+decisions.publication_date.basis,open_graph,624,article:published_time.,include
+decisions.publication_date.basis,feed,383,Date a feed or news sitemap states for the address.,include
+decisions.publication_date.basis,(null),318,No record / no date.,include
+decisions.publication_date.precision,datetime_with_offset,63048,Date and time with a UTC offset.,include
+decisions.publication_date.precision,datetime_outlet_wall_clock,2006,"Date and time without offset, read as the outlet's local time.",include
+decisions.publication_date.precision,date,342,Day only.,include
+decisions.publication_date.precision,(null),318,Not read.,include
+decisions.metadata.status,PROVISIONAL,65717,"The ledger's label at processing time, kept unchanged. It is **not** the layer's status in this release (ACCEPTED_WITH_LIMITATION, CPD-0063).",include
+decisions.scope_version,scientific-processing/3,60269,Processing scope of CPD-0060.,include
+decisions.scope_version,scientific-processing/2,5448,Processing scope of CPD-0057.,include
+decisions.scope_version,scientific-processing/1,3,Processing scope of CPD-0053.,include
+relations.relation,syndicated_copy_of,3770,Documents of different outlets.,include
+relations.relation,duplicate_of,1012,Documents of the same outlet.,include
+relations.relation,earlier_version_of,0,In the contract vocabulary; text-reuse/2 never produces it.,include
+relations.text_match,near_identical,2466,Not exact; each text holds at least 90 % of the other's 8-word sequences.,include
+relations.text_match,contained,1461,Only the shorter text is (almost) wholly inside the longer.,include
+relations.text_match,exact,855,"Identical after technical normalisation (NFC, invisible characters, white space); case, punctuation and wording unchanged.",include
+relations.rule,text-reuse/2,4782,rule version / target is a member,include
+relations.target_in_state,True,4782,rule version / target is a member,include
+outlets.scope,(null),79,registry editorial reach,include
+outlets.scope,regional,3,registry editorial reach,include
+outlets.country_id,ar,6,ISO 3166-1 alpha-2,include
+outlets.country_id,pa,6,ISO 3166-1 alpha-2,include
+outlets.country_id,pe,6,ISO 3166-1 alpha-2,include
+outlets.country_id,ec,5,ISO 3166-1 alpha-2,include
+outlets.country_id,es,5,ISO 3166-1 alpha-2,include
+outlets.country_id,gt,5,ISO 3166-1 alpha-2,include
+outlets.country_id,hn,5,ISO 3166-1 alpha-2,include
+outlets.country_id,pr,4,ISO 3166-1 alpha-2,include
+outlets.country_id,cr,4,ISO 3166-1 alpha-2,include
+outlets.country_id,co,4,ISO 3166-1 alpha-2,include
+outlets.country_id,do,4,ISO 3166-1 alpha-2,include
+outlets.country_id,py,4,ISO 3166-1 alpha-2,include
+outlets.country_id,ve,4,ISO 3166-1 alpha-2,include
+outlets.country_id,uy,3,ISO 3166-1 alpha-2,include
+outlets.country_id,bo,3,ISO 3166-1 alpha-2,include
+outlets.country_id,sv,3,ISO 3166-1 alpha-2,include
+outlets.country_id,cl,3,ISO 3166-1 alpha-2,include
+outlets.country_id,cu,3,ISO 3166-1 alpha-2,include
+outlets.country_id,ni,3,ISO 3166-1 alpha-2,include
+outlets.country_id,mx,2,ISO 3166-1 alpha-2,include
+outlets.corpus_id,coprepan,82,corpus,include
+"decisions.mode, documents.mode",regular,65717,how a processing run was started,appendix
+"decisions.mode, documents.mode",named,3,how a processing run was started,appendix
+documents.scope_version,scientific-processing/3,43196,processing scope the member was processed under,appendix
+documents.scope_version,scientific-processing/2,3895,processing scope the member was processed under,appendix
+documents.nlp_reused,False,46869,annotation taken from the layer store instead of recomputed,appendix
+documents.nlp_reused,True,222,annotation taken from the layer store instead of recomputed,appendix
+decisions.error,(null),65717,processing error message,appendix
+decisions.error,OverflowError: date value out of range,3,processing error message,appendix
+decisions.attempt,(null),65717,retry counter,appendix
+decisions.attempt,1,1,retry counter,appendix
+decisions.attempt,2,1,retry counter,appendix
+decisions.attempt,3,1,retry counter,appendix
+documents.x_extractor,article_html/0.4.2,47091,extractor version,appendix
+documents.x_schema,coprepan-extraction/v3,47091,record schema,appendix
+documents.x_outcome,EXTRACTED,47091,page could be extracted,appendix
+documents.x_reason,not_applicable,47091,reason for a failed extraction (none),appendix
+documents.x_decoding.basis,http_header,43584,where the character set was read,appendix
+documents.x_decoding.basis,html_meta,3507,where the character set was read,appendix
+documents.x_decoding.charset,utf-8,47089,character set used,appendix
+documents.x_decoding.charset,iso8859-15,2,character set used,appendix
+documents.nlp_version,coprepan-nlp/1,47091,annotation stage version,appendix
+documents.m_version,editorial-metadata/3,47091,metadata envelope version,appendix
+documents.core_ruleset,content-quality/5,47091,CORE rule set version,appendix
+documents.pd_rule,publication-date/1,47091,date rule version,appendix
