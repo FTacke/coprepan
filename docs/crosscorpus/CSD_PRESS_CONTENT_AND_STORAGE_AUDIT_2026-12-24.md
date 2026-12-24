@@ -158,7 +158,7 @@ extractor version. That reconstruction was not tested here.
 | effort | none | the `reuse` layer declares `block` as its input, so the contract (§3.5) refuses leaving out `block` alone: a specification change, a test and a new release | a new layer definition, a classification rule that does not exist in reliable form, a new release |
 | reproducibility, later questions | unchanged | non-BODY questions need re-extraction from preservation | unchanged if the layer is archived |
 | rights and access | all text travels together | the sensitive block texts mostly stay at home; typed text still holds some e-mail addresses | allows separate access classes, as good as the split |
-| Studies | unchanged | no reference to the block columns found in the Studies code; to be confirmed by that project | as for 2 |
+| Studies | unchanged | no reader, study or test of that project uses the block columns (its statement of 2026-12-24) | as for 2 |
 
 **Recommendation: option 1.** The saving of option 2 does not justify a rebuild, and option 3 needs a classification that the
 stored facts do not support. None of this blocks research use of the two releases.
