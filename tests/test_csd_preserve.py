@@ -223,7 +223,7 @@ def test_the_hold_refuses_before_the_share_is_touched_and_stops_a_transfer_betwe
     left = [p.name for p in world["to"].iterdir() if p.name != "preserve_log.jsonl"]
     assert len(left) == 1 and left[0].startswith(".staging-2026-12-16-") and stopped["resumable"] is True
     # the time budget ends it the same way, and the next free run finishes the same staging
-    budget = run(world, max_minutes=1e-9)
+    budget = run(world, max_minutes=-1.0)                    # spent before the first file, whatever the clock resolution
     assert budget["outcome"] == "STOPPED_TIME_BUDGET" and [p.name for p in world["to"].glob(".staging-*")] == left
     done = run(world)
     assert done["outcome"] == "PRESERVED" and done["transfer"]["resumed_from"] == left[0] and not list(world["to"].glob(".staging-*"))
@@ -745,6 +745,45 @@ def test_the_verification_order_reads_every_manifest_once_and_sizes_nothing(tmp_
     assert [s for s, _t in order]
     assert len([p for p in read if p.name == "CSD_RELEASE.json"]) == len(order)
     assert not [p for p in listed if p.parent.name == "releases"]
+
+
+def test_the_seals_of_several_states_look_at_each_object_and_catalogue_once(tmp_path, monkeypatch):
+    store = two_states(tmp_path / "work")
+    copy = fresh_copy(store, tmp_path / "copy")
+    assert verify.verify_states(copy, ["s1", "s2"])["ok"]
+    copy = Store(copy.root)
+    looked = []
+    real = verify._catalogue_files
+    monkeypatch.setattr(verify, "_catalogue_files", lambda s, seg: (looked.append(seg), real(s, seg))[1])
+    seen: dict = {}
+    assert verify.check_seal(copy, "s1", seen=seen) == [] and verify.check_seal(copy, "s2", seen=seen) == []
+    assert len(looked) == len(set(looked))
+    looked.clear()
+    victim = next(p for p in (copy.root / "objects").rglob("*.parquet"))
+    os.chmod(victim, 0o644)
+    victim.write_bytes(victim.read_bytes() + b"x")
+    assert any(verify.check_seal(copy, s) for s in ("s1", "s2"))       # without a shared memory a later change is seen
+
+
+def test_the_hold_is_asked_between_the_seals_of_an_earlier_attempt(tmp_path, monkeypatch):
+    w = two_state_world(tmp_path)
+    real_state = verify.verify_state
+    calls = {"n": 0}
+
+    def one_state_then_stop(store, state, **kw):
+        calls["n"] += 1
+        return real_state(store, state, **kw) if calls["n"] == 1 else {"ok": False, "outcome": verify.INCOMPLETE, "stopped": "held"}
+
+    monkeypatch.setattr(verify, "verify_state", one_state_then_stop)
+    assert run(w)["resumable"] is True
+    monkeypatch.setattr(verify, "verify_state", real_state)
+    checked = []
+    real_check = verify.check_seal
+    monkeypatch.setattr(verify, "check_seal", lambda store, state, **kw: (checked.append(state) if "share" in str(store.root) else None,
+                                                                           real_check(store, state, **kw))[1])
+    stops = {"held": True}
+    out = run(w, hold=lambda: ("DEFERRED_RESOURCE_PRIORITY", "quiet window") if stops["held"] and checked else None)
+    assert out["outcome"] == "STOPPED_HELD" and len(checked) <= 1
 
 
 class Killed(BaseException):
