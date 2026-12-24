@@ -10,6 +10,9 @@
     python scripts/csd_press.py restate-status --store <dir> --index <work index> --state <new id> --layer <l> [--layer <l>]
                                                --status <STATUS> --decision <decision ref>
     python scripts/csd_press.py sizes --store <dir>
+    python scripts/csd_press.py releases [--backup-root <backup role>/csd] [--json]
+    python scripts/csd_press.py package --release <id> [--backup-root <backup role>/csd] --out <new dir>
+    python scripts/csd_press.py package --store <dir> --state <id> --out <new dir> [--include-corpus-scoped]
     python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep 7]
     python scripts/csd_press.py preserve --backup-root <backup role>/csd --to-root <PRESERVATION>/csd [--keep 7]
     python scripts/csd_press.py preserve-status --backup-root <backup role>/csd [--to-root <PRESERVATION>/csd --check-share]
@@ -60,6 +63,14 @@ def cut_ledger(ledger: Path, lines: int, workdir: Path) -> Path:
                 break
             dst.write(line)
     return out
+
+
+def _default_backup_root() -> Path:
+    """``csd_backup`` beside the BACKUP root of this checkout's workstation ``.env`` (where the backup task writes)."""
+    from coprepan import storage_roots
+
+    env = storage_roots.workstation_environment(Path(__file__).resolve().parents[1])
+    return storage_roots.resolve_root("BACKUP", env=env, writable=False).parent / "csd_backup"
 
 
 def main(argv=None) -> int:
@@ -249,12 +260,17 @@ def main(argv=None) -> int:
     p.add_argument("--state", required=True)
     p.add_argument("--queries", type=Path, default=Path(__file__).resolve().parent / "csd_press_queries.sql")
     p = sub.add_parser("package", help="an INTERNAL archive package (BagIt + RO-Crate) of a state; never external here")
-    p.add_argument("--store", type=Path, required=True)
-    p.add_argument("--state", required=True)
+    p.add_argument("--store", type=Path)
+    p.add_argument("--state")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cleared", type=Path, help="file with one document id per line (default: every member)")
     p.add_argument("--include-corpus-scoped", action="store_true", help="carry the corpus_scoped tables too")
     p.add_argument("--selection-decision", help="the recorded decision that chose a SUBSET's members/tables (section 10)")
+    p.add_argument("--release", help="operator form: the whole release, built from the newest verified backup copy and verified")
+    p.add_argument("--backup-root", type=Path, help="with --release: the CSD backup directory (default: csd_backup beside the BACKUP root)")
+    p = sub.add_parser("releases", help="READ-ONLY: the releases held by verified backup copies")
+    p.add_argument("--backup-root", type=Path, help="the CSD backup directory (default: csd_backup beside the BACKUP root)")
+    p.add_argument("--json", action="store_true", help="one JSON line (the form a tool reads)")
     a = parser.parse_args(argv)
     if a.log and (sys.stdout is None or sys.stderr is None):
         from datetime import datetime
@@ -264,9 +280,26 @@ def main(argv=None) -> int:
         print(f"--- {datetime.now().astimezone().isoformat(timespec='seconds')} csd_press {a.command}", flush=True)
     if a.command in ("retention-plan", "retention-execute", "retention-restore", "backup-coverage"):
         return _retention_command(a)
+    if a.command == "releases":
+        from coprepan.csd import distribution
+
+        found = distribution.releases(a.backup_root or _default_backup_root())
+        print(json.dumps({"releases": found}, indent=None if a.json else 1, ensure_ascii=False))
+        return 0
+    if a.command == "package" and a.release:
+        from coprepan.csd import distribution
+
+        if a.store or a.state or a.cleared or a.selection_decision:
+            parser.error("--release builds the whole release from a backup copy: no --store, --state, --cleared or --selection-decision")
+        result = distribution.package_release(a.backup_root or _default_backup_root(), a.release, a.out,
+                                              repository=Path(__file__).resolve().parents[1])
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result["ok"] else 1
     if a.command == "package":
         from coprepan.csd import archive, release as R, spec as S
 
+        if not (a.store and a.state):
+            parser.error("package needs --release, or --store and --state")
         store = Store(a.store)
         spec = S.load(json.loads((store.release_dir(a.state) / "CORPUS_SPEC.json").read_text(encoding="utf-8")))
         cleared = None

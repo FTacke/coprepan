@@ -5,7 +5,7 @@ Normative sources: ``docs/architecture/TERMINOLOGY_AND_NAMING.md`` §5.4 (the fo
 byte-level rules implemented here).
 
 This module *computes and checks* ids. It mints nothing: an id belongs to production material only
-when a stage has recorded it, and no such stage exists yet (``docs/STATUS.md``).
+when a stage has recorded it (regular scientific processing does, CPD-0060).
 
 Hash function everywhere: SHA-256, lower-case hexadecimal. A truncated digest is a prefix of it.
 """

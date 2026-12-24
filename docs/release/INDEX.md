@@ -1,7 +1,9 @@
 # Release — component index
 
 **Status: EXPORT OBJECT AND RELEASE MECHANICS IMPLEMENTED, OFFLINE, ON SYNTHETIC PAGES — NOT
-VALIDATED, NOT ACTIVATED. NO RELEASE OF THE CORPUS EXISTS, AND NONE CAN BE BUILT TODAY.** No
+VALIDATED, NOT ACTIVATED. NO RELEASE OF THE CORPUS EXISTS UNDER THIS CONTRACT, AND NONE CAN BE BUILT TODAY.** *2026-12-24:* this page describes the
+native export route of `crosscorpus-release/v1`. Releases of the corpus do exist as scientific datasets (`crosscorpus-scientific-dataset/v1`,
+[CPD-0069](../decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md)). No
 extractor is adopted, no selection policy exists, no exports root is configured. Governing
 decisions: [CPD-0011](../decisions/CPD-0011_native-export-object-and-release-layer-mapping.md)
 (the native export object),
@@ -124,7 +126,7 @@ Mapping of fields: CPD-0011 §8. A date is never guessed; a retrieval date is ne
 | a real export: needs an adopted extractor | Phase 3 |
 | partitioning of an outlet's versions into exports; sizes; cadence | technical, after O-4 |
 | annotation layer of an export (`v2`); token counts | Phase 4 |
-| date parser; outlet time zone for a local calendar date | Phase 3; registry review (O-11) |
+| date parser; outlet time zone for a local calendar date | parser: in force as `publication-date/1` since 2026-12-07 (CPD-0057); registry review (O-11) stays open |
 | selection policy document; one version per document or all | scientific (contract §16 Q6) |
 | exports root and release storage on a real target; distribution | O-3; institutional |
 | the joint freeze of the contract; contract §16 Q1, Q3, Q5–Q10 (*revision 2, 2026-11-14:* also Q11, a grouping key for the versions of one work, which CO.PRE.PAN is asked to propose, and Q12) | joint |

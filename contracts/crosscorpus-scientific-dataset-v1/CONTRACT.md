@@ -1,6 +1,12 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Revision 4 (text 4.0). The adoption status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`. NOT ACTIVATED.**
+**Revision 4 (text 4.1). The adoption and activation status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`.**
+
+Text 4.1 (2026-12-24, clarification; contract revision and every vector of revisions 3 and 4 unchanged) adds §4 points 6 and 7: what a column
+registered as `null` means and when it gets its type, and that `part_id`, `document_id` and `row_ix` are no layer columns. It describes how both
+implementations read existing states; no verdict, digest or identity of an existing state changes. New vectors:
+`conformance/VECTORS_TEXT_4_1.json`. States frozen under text 4.1 record the same `contract_revision` as before. Found when CO.PRE.PAN's verifier
+read a CO.RA.PAN package.
 
 Revision 4 (2026-12-15, CSD Phase III closure) adds §15. It takes the points R4.1, R4.2, R4.4, R4.5, R4.7, R4.8, R4.9 and R4.10 of CO.PRE.PAN's proposal (`CSD_REVISION_4_PROPOSAL_2026-12-15.md`, their branch `arch/crosscorpus-dataset`); **R4.3 (table-level deltas, a binding by reference) is deferred** on both sides (§14 point 9). Vector set 4 is `conformance/VECTORS_REV4.json`; `VECTORS.json` (revision 3) is unchanged. A state records `contract_revision: 4` only if it uses a rule of §15 that changes a verdict (a `references` declaration); every other state keeps `3` and stays readable by a revision-3 reader unless it carries `GROUPS` (§15.8). Adoption of the text is not activation: neither repository may activate it without its own operator decision, and neither may change the other's code.
 
@@ -203,6 +209,13 @@ rewritten, renamed or deleted by an intake.
    a new column or a new table version, never a silent widening. A new column MUST be registered (surveyed) before it is
    ingested.
 5. A column `schema` with one constant value per table MAY be dropped from the parts and re-added by the reader.
+6. (Text 4.1) A column that has no value when it is registered MAY be registered as `null`: "no type observed yet". `null` is not a seventh type.
+   Such a column is stored and read as `json`. Before its first value is written, the column MUST be registered with one of the six types; this
+   first registration is no type change in the sense of point 4. If segments of the store already hold values of the column (as JSON text), that
+   type MUST be `json`. A frozen state keeps the types it was frozen with; a value it holds under `null` is read as `json`.
+7. (Text 4.1) `part_id`, `document_id` and `row_ix` are the structural columns of §5, with the types stated there. They are no layer columns and need
+   no entry in the type registry. The `columns` of a catalogue MAY name them; a reader removes them before it computes a content digest (§3.2) or
+   looks up a type. Every other column of a segment without an entry in the registry is an error, never read as `json`.
 
 ## 5. Segments
 
@@ -613,7 +626,7 @@ delta source.
 `conformance/VECTORS.json` (`revision` = the contract revision) holds the identity vectors: canonical JSON, content digests,
 bound ids, including Unicode, floats, nested values and nulls. From revision 3 it also holds catalogue entries (valid and
 refused), `membership_sha256`, `types_sha256`, registry heads across a seal (valid and refused), and a reader vector (source
-rows and the expected `T_for_documents` results). An independent implementation MUST reproduce every vector. (Revision 4) `conformance/VECTORS_REV4.json` holds the data vectors of §15: the eight reference cases (R4.5), the nine groups cases and the binding order case (R4.2, R4.9), the relation-target cases (R4.4), the reader cases (unknown revision, references undeclared), the copy cases (R4.8) and the epoch cases (R4.10). The prototype's test
+rows and the expected `T_for_documents` results). An independent implementation MUST reproduce every vector. (Text 4.1) `conformance/VECTORS_TEXT_4_1.json` holds the vectors of §4 points 6 and 7. (Revision 4) `conformance/VECTORS_REV4.json` holds the data vectors of §15: the eight reference cases (R4.5), the nine groups cases and the binding order case (R4.2, R4.9), the relation-target cases (R4.4), the reader cases (unknown revision, references undeclared), the copy cases (R4.8) and the epoch cases (R4.10). The prototype's test
 `tests/test_scientific_dataset_prototype_v1.py` checks the vectors and the behaviour (§4, §7, §8, §9) on a synthetic corpus.
 
 ## 14. Open points (for adoption)

@@ -3,8 +3,8 @@
 **Status: NORMATIVE for id serialisation and the canonical URL key (implemented, unit-tested).
 The identity stage — document and version assignment, append-only identity tables, the
 `duplicate_of` and `moved_to` relations — is implemented and tested on recorded exchanges of
-synthetic fixtures only (§7). Syndication clusters are NOT IMPLEMENTED. No id has been minted for
-corpus material.** Governing decisions:
+synthetic fixtures only (§7). Syndication clusters are NOT IMPLEMENTED.** *Corrected 2026-12-24:* ids are minted for corpus material; the releases
+`coprepan-csd-2026-12-17.001` and `-22.001` carry version and work ids (CPD-0057, CPD-0060, CPD-0069). The sentence "No id has been minted" held until then. Governing decisions:
 [CPD-0002](../decisions/CPD-0002_terminology-and-naming-model.md) (forms),
 [CPD-0003](../decisions/CPD-0003_id-serialisation-and-canonical-url-key.md) (bytes),
 [CPD-0005](../decisions/CPD-0005_core-pipeline-contracts.md) §4 (identity policy).
@@ -34,8 +34,8 @@ identity stage still has to build. Terms and forms:
 | `fetch_id`, `channel_id`, `document_id`, `document_version_id`, `unit_id`, `sentence_id`, `token_id`: builders, validators, parser | `src/coprepan/identity.py` | `tests/test_identity.py` |
 | Canonical URL key, rule set `coprepan-url-key/v1` | `src/coprepan/identity.py` | `tests/test_identity.py` (stated cases; properties over 400 generated URLs with a fixed seed) |
 
-**Nothing is minted.** These functions compute and check ids; an id belongs to production material
-only when a stage has recorded it.
+These functions compute and check ids and mint nothing themselves; an id belongs to production material only when a stage has recorded it
+(regular scientific processing does, CPD-0060).
 
 ## 2. Serialisation
 
