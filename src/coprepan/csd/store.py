@@ -193,6 +193,12 @@ class Store:
     def evidence_path(self) -> Path:
         return self.copy_state / "EVIDENCE.jsonl"
 
+    def _require_own_store(self) -> None:
+        """Another implementation's store is read and verified, never written (its STORE.json names who writes it)."""
+        writer = str(self.info.get("implementation") or IMPLEMENTATION)
+        if writer.split("/")[0] != IMPLEMENTATION.split("/")[0]:
+            raise StoreError(f"{self.root}: STORE_OF_OTHER_CORPUS: a store of {writer!r} is not written by {IMPLEMENTATION}")
+
     # --- writer lock ----------------------------------------------------------------------------------------------------------
     @contextmanager
     def writer(self, holder: str) -> Iterator[None]:
@@ -200,6 +206,7 @@ class Store:
         whose owner provably no longer exists (host, pid and process start time recorded here), otherwise a person decides."""
         from .lock_recovery import own_lock_fields
 
+        self._require_own_store()
         lock = self.root / ".writer.lock"
         try:
             with open(lock, "x", encoding="utf-8") as handle:
@@ -229,6 +236,7 @@ class Store:
         the number as text."""
         from .types import TAGS
 
+        self._require_own_store()
         reg = json.loads(canonical(self.types()))
         new, conflicts = [], []
         for table, columns in declared.items():
@@ -387,6 +395,7 @@ class Store:
         segment down to the cleared documents' parts)."""
         if compacted_from and derived_from:
             raise StoreError("a segment is either a compaction output or a minimised rewrite, not both")
+        self._require_own_store()
         import pyarrow as pa
         import pyarrow.parquet as pq
 
@@ -452,6 +461,7 @@ class Store:
     def retire(self, segments: Iterable[str], *, decision: str, actor: str) -> dict[str, Any]:
         """Move segment objects out of service (``retired/``; never deleted) under a recorded decision -- refused unless every part
         they hold has another available location outside the set."""
+        self._require_own_store()
         segments = list(dict.fromkeys(segments))
         if not decision or not str(decision).strip():
             raise StoreError("retirement needs a recorded decision reference")
@@ -515,6 +525,7 @@ class Store:
 
     def append_registry(self, event: Mapping[str, Any]) -> str:
         """Append one event to the open epoch. The first line of an epoch has ``previous_line_sha256: null`` (section 6.4)."""
+        self._require_own_store()
         path = self._registry_path()
         last = self._last_line(path)
         line = canonical({**event, "at_utc": utc_now(), "previous_line_sha256": None if last is None else line_sha256(last)})

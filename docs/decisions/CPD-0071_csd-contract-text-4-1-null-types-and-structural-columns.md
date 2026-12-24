@@ -49,3 +49,5 @@ A local restriction of this implementation's writer, agreed by the operator of t
 verifiers pass. From now on, once a segment of the table carries the column, it can only become `json` or `str` (`str` only while no segment holds a value, as before). Before any segment carries it, every type stays allowed.
 
 Effect to know about: a numeric (or boolean, or list) column that starts empty ends as `json`. Its values read back with their own type; its registry type no longer says which.
+
+Beside this, a store of another implementation is refused for writing (`STORE_OF_OTHER_CORPUS`).

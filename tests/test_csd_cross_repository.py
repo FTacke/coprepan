@@ -106,3 +106,25 @@ def test_a_column_no_segment_carries_still_takes_any_type(tmp_path):
     store = Store(golden(tmp_path, "coprepan"))
     store.register_types({"documents": {"later": None}}, source="test")
     assert store.register_types({"documents": {"later": "int"}}, source="test") == ["documents.later=int"]
+
+
+def files(root: Path) -> dict:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_another_implementations_store_is_read_and_never_written(tmp_path):
+    root = golden(tmp_path, "corapan")
+    before = files(root)
+    store = Store(root)
+    segment = next(iter(store.segments()))
+    writes = [
+        lambda: store.writer("test").__enter__(),
+        lambda: store.register_types({"documents": {"later": "int"}}, source="test"),
+        lambda: store.append_registry({"event": "TEST"}),
+        lambda: store.add_segment(tmp_path / "none", table="documents", layer="doc", columns=[], parts=[], intake="x", cluster="x"),
+        lambda: store.retire([segment], decision="TEST", actor="test"),
+    ]
+    for write in writes:
+        with pytest.raises(StoreError, match="STORE_OF_OTHER_CORPUS"):
+            write()
+    assert files(root) == before
