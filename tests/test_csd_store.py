@@ -1312,6 +1312,44 @@ def test_physically_minimised_package(tmp_path):
     bad = archive.verify_package(tmp_path / "whole", evidence_root=tmp_path / ".whole-second-verifier")
     assert not bad["ok"] and any("does not match" in p for p in bad["problems"])
 
+def test_structural_columns_in_a_catalogue_are_no_data_and_an_untyped_data_column_is_named(tmp_path, monkeypatch):
+    """Sections 3.2, 4.2 and 5: a catalogue may name part_id, document_id and row_ix beside the layer's columns (CO.RA.PAN's do);
+    they are not decoded and not in the content digest. A data column without a registered type is a named finding, and a changed
+    value is still found."""
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    seg = next(s for s, h in store.segments().items() if h["table"] == "tokens" and h["layer"] == "pos")
+    header = tmp_path / "s" / "segments" / f"{seg}.json"
+    catalogue = json.loads(header.read_text(encoding="utf-8"))
+    catalogue["columns"] = ["part_id", "document_id", "row_ix", *catalogue["columns"]]
+    os.chmod(header, 0o644)
+    header.write_text(json.dumps(catalogue), encoding="utf-8")
+    result = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert result["ok"] and result["content"]["checked"] > 0, result["content"]
+
+    real_types = Store.types
+    monkeypatch.setattr(Store, "types", lambda self: {t: {c: v for c, v in cols.items() if (t, c) != ("tokens", "upos")}
+                                                     for t, cols in real_types(self).items()})
+    refused = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert not refused["ok"] and not refused["content"]["ok"]
+    assert any(p.endswith("without a registered type in table tokens: upos") for p in refused["content"]["problems"]), refused["content"]
+    monkeypatch.undo()
+
+    import pyarrow.parquet as pq
+
+    real_read = pq.read_table
+
+    def changed(*args, **kwargs):
+        table = real_read(*args, **kwargs)
+        if "upos" not in table.column_names:
+            return table
+        values = table.column("upos").to_pylist()
+        return table.set_column(table.column_names.index("upos"), "upos", pa.array(["VERB", *values[1:]], type=pa.string()))
+
+    monkeypatch.setattr(pq, "read_table", changed)
+    found = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert not found["ok"] and any("does not give its digest" in p for p in found["content"]["problems"]), found["content"]
+
+
 def test_whole_package_of_a_release_carries_every_manifest_field(tmp_path, monkeypatch):
     """Section 10: a PACKAGED or MINIMISED package's manifest differs from the release's in binding, registry head and
     package_derivation only; the packaging time is never the freeze time, and the verifier refuses a package that says so."""
