@@ -47,6 +47,7 @@ SEAL_SCHEMA = "coprepan-csd-verification-seal/1"
 SEAL_MAX_AGE_DAYS = 7                        # how old a seal a reader accepts by default (CO.RA.PAN SC III: 7-day content check age)
 APPEND_BUFFER_BYTES = 1 << 20
 INCOMPLETE = "INCOMPLETE"                    # the outcome of a run its caller stopped (``stop``): no verdict, no seal
+STRUCTURAL_COLUMNS = ("part_id", "document_id", "row_ix")      # section 5: every segment's own, never a layer's data column
 
 
 class _Evidence:
@@ -307,15 +308,24 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         header = store.segments()[seg]
         tags = types.get(header["table"], {})
         locs = {p["part_id"]: p for p in store.catalogue_parts(seg)}
+        # section 5 gives every segment part_id, document_id and row_ix with fixed types; a catalogue may name them beside the
+        # layer's columns (CO.RA.PAN's do), but they are no data columns: not typed, not decoded, not in the digest (section 3.2)
+        own = [c for c in header["columns"] if c not in STRUCTURAL_COLUMNS]
+        untyped = [c for c in own if c not in tags]
+        if untyped:                     # section 4.2: a data column without a registered type is named, never read as JSON
+            con_problems.append(f"segment {seg}: column(s) without a registered type in table {header['table']}: "
+                                f"{', '.join(untyped)}")
+            con["failed"] += len(todo)
+            continue
         for pid in todo:
             p, key = locs[pid], bound[pid]["document_id"]
             rows = table.slice(p["row_start"], p["rows"]).to_pylist()
             ok = all(r["part_id"] == pid and r["document_id"] == key for r in rows) and \
                 [r["row_ix"] for r in rows] == list(range(len(rows)))
             if ok:
-                decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags.get(c) in ("json", None) else r[c])
-                            for c in header["columns"]} for r in rows]
-                digest = content_digest(key, header["layer"], header["columns"], decoded)
+                decoded = [{c: (json.loads(r[c]) if r[c] is not None and tags[c] in ("json", None) else r[c])
+                            for c in own} for r in rows]
+                digest = content_digest(key, header["layer"], own, decoded)
                 ok = digest == p["content_digest"] and bound_part_id(digest, p["binds"], p.get("anchor")) == pid
             con["checked"] += 1
             con["failed"] += not ok
@@ -413,7 +423,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
 
 
 def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str | None] | None = None,
-                  max_seconds: float | None = None, must: int = 0, buckets: int = 0) -> dict[str, Any]:
+                  max_seconds: float | None = None, must: int = 0, buckets: int = 0, resume: bool = False) -> dict[str, Any]:
     """Verify the frozen states of ONE NEW copy in one run, each distinct object read once (2026-12-22, OPS-1).
 
     For a copy that has no evidence yet (a controlled copy just made: ``copying.copy_store``), so that every piece of evidence the
@@ -428,13 +438,17 @@ def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str
     ``stop`` and ``max_seconds`` end the run between states (and ``stop`` between objects; ``max_seconds`` only after the first
     ``must`` states, which are always verified): the states not reached are listed in
     ``not_verified`` -- never claimed. A state whose verification fails is listed in ``failed`` and the run goes on, so the
-    report names every failing state. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
+    report names every failing state.
+
+    ``resume`` (2026-12-23): the copy already holds evidence that earlier, stopped runs of this verification wrote ON IT (copy state is
+    never copied); it is read once and continued, exactly as ``verify_state`` continues it. Without ``resume`` a copy with evidence is
+    refused. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
     (id -> the result of ``verify_state``), ``stopped`` and ``ok`` (every state asked for is verified and passed)."""
     ids = list(states)
     store.refresh()
     binding = store.bind_copy()
     ev = _Evidence(store, compact=True)
-    if ev.runs or ev.fixity or ev.content_rows:
+    if not resume and (ev.runs or ev.fixity or ev.content_rows):
         raise ValueError("verify_states is for a copy without earlier evidence (its evidence is reused as this run's own)")
     started = time.perf_counter()
     results: dict[str, dict[str, Any]] = {}
@@ -487,11 +501,15 @@ def _catalogue_files(store: Store, segment: str) -> list[Any]:
     return [sha256_file(header) if header.exists() else None, [ts.st_size, ts.st_mtime_ns] if ts else None]
 
 
-def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False) -> list[str]:
+def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False,
+               seen: dict[tuple[str, str], Any] | None = None) -> list[str]:
     """What stands between a reader and a VERIFIED reading of ``state_id`` on this copy; ``[]`` means none. No object is re-hashed:
     the seal of the last passing verification must name this copy and this manifest, be younger than ``max_age_days``, and every
     verified object and catalogue must still have the size, mtime (and header digest) it had then. Missing, stale or negative
-    evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly."""
+    evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly.
+
+    ``seen``: what a caller that checks several states of one copy in one pass already looked at. States share their objects and
+    catalogues; over a share each is then looked at once, not once per state. Never carried from one run to another."""
     unbound = store.copy_binding_problem()
     if unbound:
         return [f"{state_id}: {unbound}"]
@@ -509,13 +527,18 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     manifest = store.release_dir(state_id) / "CSD_RELEASE.json"
     if not manifest.exists() or sha256_file(manifest) != seal["manifest_sha256"]:
         problems.append(f"{state_id}: the manifest is not the one verified")
+    seen = {} if seen is None else seen
     for seg, (size, mtime) in seal["objects"].items():
-        p = store.object_path(seg)
-        st = os.stat(p) if p.exists() else None
-        if st is None or st.st_size != size or st.st_mtime_ns != mtime:
+        if ("object", seg) not in seen:
+            p = store.object_path(seg)
+            st = os.stat(p) if p.exists() else None
+            seen["object", seg] = (st.st_size, st.st_mtime_ns) if st else None
+        if seen["object", seg] != (size, mtime):
             problems.append(f"segment {seg}: changed or missing since its verification")
     for seg, (header_sha, table_stat) in seal["catalogues"].items():
-        if _catalogue_files(store, seg) != [header_sha, table_stat]:
+        if ("catalogue", seg) not in seen:
+            seen["catalogue", seg] = _catalogue_files(store, seg)
+        if seen["catalogue", seg] != [header_sha, table_stat]:
             problems.append(f"catalogue of {seg}: changed since its verification")
     return problems
 

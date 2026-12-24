@@ -23,9 +23,9 @@
     COPREPAN_CSDCompact    compact-due --index <index>      daily 20:50                               1 h 20 min
     COPREPAN_CSDBackup     backup --to-root <CsdBackupRoot> daily 22:20                               2 h 50 min
                            --keep 7
-    COPREPAN_CSDPreserve   preserve --backup-root           Mon-Fri 12:00                             2 h 30 min
+    COPREPAN_CSDPreserve   preserve --backup-root           Mon-Fri 12:00                             none
                            <CsdBackupRoot> --to-root
-                           <CsdPreservationRoot> --keep 7
+                           <CsdPreservationRoot> --keep 7                                                      (no limit)
     COPREPAN_CSDReconcile  reconcile                        weekly Wednesday 19:50                    1 h
     COPREPAN_CSDLifecycle  lifecycle --keep-last 8          weekly Thursday 19:50                     30 min
 
@@ -178,7 +178,7 @@ function Get-TaskPlan {
         @{ Name = 'COPREPAN_CSDBackup'; Limit = (New-TimeSpan -Hours 2 -Minutes 50); CatchUp = $false
            Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --keep 7"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(22).AddMinutes(20)); When = 'daily 22:20' },
-        @{ Name = 'COPREPAN_CSDPreserve'; Limit = (New-TimeSpan -Hours 2 -Minutes 30); CatchUp = $false
+        @{ Name = 'COPREPAN_CSDPreserve'; Limit = (New-TimeSpan); CatchUp = $true     # no time limit: a copy is finished, or carried on (CPD-0070)
            Args = (Head 'COPREPAN_CSDPreserve') + " preserve --backup-root $(Q $toRoot) --to-root $(Q $toPreserve) --keep 7"
            Trigger = (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At $today.AddHours(12)); When = 'Mon-Fri 12:00' },
         @{ Name = 'COPREPAN_CSDReconcile'; Limit = (New-TimeSpan -Hours 1); CatchUp = $false

@@ -13,7 +13,8 @@ Rules.
   copy's run counter, and alternating between states with a power-of-two bucket count would let a state see the same buckets
   for ever. The bucket count is 17 (prime) for that reason: every object of a state is re-hashed within 17 runs of that state.
 * Bounded by a time budget (default 5 min per copy), checked between objects; the evidence of the objects done is kept and the
-  next run goes on. The structural part of a verification (catalogues, referential pass) is not interruptible.
+  next run goes on. The structural part of a verification (catalogues, referential pass) is not interruptible and does not
+  count against the budget, so that every run that reads the copy also re-reads objects.
 * A copy that does not answer is a **recorded skip**, never a failure of the release or of the run that called this: the share
   is touched only when the caller has just reached it, and every error is caught and recorded. A damaged object is the one
   finding that is not a skip: result ``FAIL``, with the object named.
@@ -39,7 +40,7 @@ from .store import Store, utc_now
 STATUS = "protection_status.json"
 SCHEMA = "coprepan-csd-protection-status/1"
 BUCKETS = 17                              # prime: see the module note
-BUDGET_SECONDS_DEFAULT = 300.0            # per copy; the preserve task's limit (2 h 30) already holds transfer 90 min + verify 40 min
+BUDGET_SECONDS_DEFAULT = 300.0            # per copy, per run: a bounded re-reading, never the whole copy
 ROTATION_STALE_DAYS = 14                  # a copy not rotated for this long is an attention item (a skipped share, a broken task)
 RESULTS = ("PASS", "FAIL", "INCOMPLETE", "SKIPPED", "ERROR")
 
@@ -59,10 +60,18 @@ def read_status(backup_root: Path | str) -> dict[str, Any]:
 
 
 def _deadline_stop(budget_seconds: float | None, clock: Callable[[], float] = time.monotonic) -> Callable[[], str | None]:
-    deadline = None if not budget_seconds else clock() + budget_seconds
+    """The budget bounds the re-reading: its clock starts when it is first asked, before the first object. Loading the state
+    comes earlier and cannot be interrupted; on the share it took longer than the whole budget (2026-12-24: 36 minutes, then
+    stopped with no object done, as it would have every day)."""
+    deadline: float | None = None
 
     def stop() -> str | None:
-        if deadline is not None and clock() > deadline:
+        nonlocal deadline
+        if not budget_seconds:
+            return None
+        if deadline is None:
+            deadline = clock() + budget_seconds
+        if clock() > deadline:
             return f"the fixity rotation's time budget ({budget_seconds:g} s) is spent"
         return None
 
@@ -126,8 +135,10 @@ def _copy_entry(role: str, copy_dir: Path | None, record: Mapping[str, Any] | No
     entry = dict(previous)
     entry.update(role=role, path=str(copy_dir) if copy_dir else previous.get("path"))
     if record:
-        entry.update(copy_id=record.get("copy_id") or entry.get("copy_id"), last_full_verification_utc=record.get("at"),
-                     date=record.get("date") or entry.get("date"))
+        complete = record.get("verification_complete", True)
+        entry.update(copy_id=record.get("copy_id") or entry.get("copy_id"), date=record.get("date") or entry.get("date"),
+                     last_full_verification_utc=record.get("at") if complete else None, last_verification_utc=record.get("at"),
+                     verification_complete=complete)
     rotations = dict(entry.get("last_rotation_by_state") or {})
     if rotation is not None and rotation.get("result") not in ("SKIPPED", "ERROR"):
         if rotation.get("state") and rotation["result"] in ("PASS", "FAIL"):
@@ -138,6 +149,9 @@ def _copy_entry(role: str, copy_dir: Path | None, record: Mapping[str, Any] | No
                      seconds=rotation.get("seconds"), problems=rotation.get("problems"), skip=None)
         if rotation["result"] == "PASS":
             entry["last_pass_utc"] = rotation["at"]
+        elif rotation["result"] == "FAIL":
+            entry["damaged"] = {"at": rotation["at"], "state": rotation.get("state")}     # stays for this copy id: a later PASS of
+                                                                                          # another state does not clear it
     elif rotation is not None:                      # skipped or error: recorded, the earlier findings stay as they were
         entry.update(skip={"at": rotation["at"], "result": rotation["result"], "reason": rotation.get("reason")},
                      last_attempt_result=rotation["result"])

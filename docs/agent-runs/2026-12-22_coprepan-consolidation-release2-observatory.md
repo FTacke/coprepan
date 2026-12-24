@@ -1,9 +1,9 @@
 # 2026-12-22 — CO.PRE.PAN: consolidation, second CSD release and the current generation in the Observatory (Session D)
 
 ```text
-Status:              PARTIAL: the PRESERVATION copy of the new release is still to come (section 9). Every other package is PASS.
+Status:              PARTIAL: release 2 is verified on PRESERVATION; the record of the copy is to be written by the task of 2026-12-24 12:00 (section 11). Every other package is PASS.
 run_started_at:      2026-12-22 15:44:36 (Europe/Berlin), arrival of the operator's order
-run_ended_at:        open
+run_ended_at:        open (closing work of 2026-12-23 and 24, sections 10 and 11)
 timezone:            Europe/Berlin
 Kind:                operation (close-out, merge, activation, release) + implementation (Observatory export and views) + measurement
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider. External acquisition is disabled.
@@ -15,7 +15,7 @@ EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider. Ex
 | A2 CPD-0068 merged and active | PASS for qualification and activation, [own report](2026-12-20_coprepan-local-first-share-outage-resilience.md); a real outage is **not validated** |
 | A3 Audit and closure repairs | PASS, [own report](2026-12-22_coprepan-cross-corpus-audit-repairs.md) (Dataset session); proven in operation here (section 3) |
 | B1 Stock and country balance | PASS |
-| B2 Second binding CSD release | frozen, verified, BACKUP copy verified: PASS; PRESERVATION copy: open |
+| B2 Second binding CSD release | frozen, verified, BACKUP copy verified: PASS; PRESERVATION: the release is verified, the record of the copy follows (section 11) |
 | C, D Observatory | PASS: merged, live, checked on real data |
 
 ## 1. Start and end
@@ -130,12 +130,12 @@ Outlets in brackets: registered ones.
 | Layers | 17, all `ACCEPTED_WITH_LIMITATION`; no layer adopted or raised |
 | Verification | `verify --full` PASS (23:34 to 23:42): 1,136 objects, every part read, no finding |
 | BACKUP | verified 2026-12-23 01:23, `copy-78c44e1ff3364a3a805a91eecf86af9f`, 511 of 511 states, nothing left out |
-| PRESERVATION | open |
+| PRESERVATION | on the share and equal to the BACKUP copy (9,896 files); release sealed `PASS` 2026-12-23 17:28 (`copy-c0fdc72c…`, 1,136 objects); **the record of the copy is not yet written** (section 11) |
 | Readers | CO.PRE.PAN's own views and reference queries; the Studies reader (`phs_csd_open`, exact pin, the layer versions Quick Exploration expects): counted tokens equal the BODY words in both releases |
 | Release 1 | unchanged (seven files compared by SHA-256 before and after); the Studies pins still name it |
 
 **Limitations that go with it:** section labels and agency credit are not usable; reuse is checked for precision only; no component is validated by humans; captions and subheadings are not complete; the country and outlet composition is uneven
-(section 4: the release holds the same documents but two). Excluded: the two documents with an empty lemma and the escalated one with a placeholder date (`pe_elperuano`).
+(section 4: the release holds the same documents but two). Excluded: the two documents with an empty lemma. The document of `pe_elperuano` that stood ESCALATED when the release was frozen is in no release either (section 10).
 
 ## 6. The Observatory
 
@@ -181,14 +181,60 @@ Each merge has the tree that was tested; in CO.RA.PAN `main` had gained only run
 4. **Review the allocation** to outlets with many requests and little corpus text (`co_semana`, `es_el_correo`, `es_abc`, `ar_la_nacion`).
 5. Argentina, the Dominican Republic and Paraguay need no further words for this quarter.
 
-## 9. Open
+## 9. Open at the end of 2026-12-22
 
-* PRESERVATION copy of release 2: task `COPREPAN_CSDPreserve`, 2026-12-23 12:00; needs the share.
-* **Operator decisions:** (a) delete the four unfinished CSD backups of 18 to 21 December (recommended once the new release has both copies); (b) close the escalated `pe_elperuano` document as an exclusion (recommended).
-* A real outage of the share, a reboot with pending preservation and a start without the share remain unvalidated.
+The PRESERVATION copy of release 2, the four unfinished backups and the escalated document: all three are taken up in section 10.
+
+## 10. Closing work of 2026-12-23
+
+**The escalated document** (`ft1:bd4cc4a7…`, `pe_elperuano`, fetched 2026-12-12). The preserved page states a valid publication date, 2026-10-20, three times (JSON-LD, Open Graph, `<time>`); only `dateModified` is the year-1
+placeholder that had caused an `OverflowError`, repaired on 2026-12-22 (ded6b31). On the operator's order a retry was recorded and the regular run of 13:49 processed it: **`DONE_NOT_CORE`** (CORE `content-quality/5` REJECT, `too_short`,
+145 words). No document is escalated now; stock and releases are unchanged. An acknowledgement recorded by this session at 07:02 gave a wrong reason ("cannot be dated"); the decision log keeps both entries.
+
+**Unfinished CSD backups of 18 to 21 December:** deleted by the Dataset session on 2026-12-23 07:06 on the operator's approval, after `backup-coverage --deep` reported all four `COVERED` by the copy of 22 December (its record:
+CO.RA.PAN `docs/agent-runs/2026-12-23_cross-corpus-audit-final-closure.md`). The copies of 17, 22 and 23 December remain. This session deleted nothing.
+
+**Preservation of the CSD.** The run of 12:00 transferred 2.63 GB and compared it with the BACKUP copy without a finding, then ran out of its 40-minute verification budget without having checked one object: the copy was still verified
+state by state (`verify_state`), which with 511 states never reaches the end of the first one. Repaired (204002d: `verify_states`, release-pinned, base and head states first, evidence continued; full suite 3,139 passed, 25 skipped, CSD
+modules 347 passed). A run with a longer budget then sealed, on the share: release 2, release 1, the two states they were frozen from, `base-1` and the newest working state of the copy, that is **every required tier**. The other 505 working
+states take 17 to 32 minutes each over the share; the tool records a copy as preserved only when all are verified. The operator's decision is open (section 11).
+
+**Operating evidence.** CSD cycles since 2026-12-22 18:12: `IDLE` (1 to 2 s) except one `OK` cycle that took up the retried document (`w-20261223T125701`), no failure. CSD backups of 22 and 23 December: every state verified
+(510 and 511), nothing left out. Preservation watch: registered, every 15 minutes, result 0, nothing to report. Observatory export: every block available, release 2 listed. **First regular reconcile**, 2026-12-23 19:50: result 0, the whole
+ledger read (188,063,176 bytes), bindings and groups equal, 47,091 documents, head `w-20261223T125701`.
+
+**Release identity for Studies:** `coprepan-csd-2026-12-22.001`, manifest `d02573c6531378e9953cb4ab90c6500ee283117cfd39a7a77a6f0f385375eaee`, membership `a089522b5a8869951f2e76971eee0f0f5a3c8dd2e28358f508cb8298a9b81a00`. Sent to the Studies
+session; no Studies pin was changed.
+
+## 11. The preservation policy (2026-12-23 and 24)
+
+**Operator decision** (23 December, evening): a policy harmonised with the BACKUP architecture; complete byte integrity of the copy and verification of all required tiers suffice; historical working states are reported separately.
+
+**Against the contract** ([CPD-0070](../decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md)): text 4.0 keeps the kinds of verification apart (§9.2) and qualifies a state from the evidence on its own copy (§15.5); it sets no rule for when a copy counts as
+protected. Therefore three levels are reported separately and nothing is called verified without its own seal: **file fixity** of every file of the copy, **required states** (release-pinned, base, head), **historical working states** (verified or listed as not verified).
+
+**Built** (merged: bfce4b0, 5a37e7e, 7db4002): a copy counts when the first two levels pass; files already read on it are recorded and not read again; a cut-off transfer or verification is carried on and finished before a newer date is begun; no new copy while releases and current
+corpus are unchanged (at most 30 days); the BACKUP retention keeps the source of an unfinished copy; a damaged copy covers nothing; no time budget on the required levels and no time limit on the task `COPREPAN_CSDPreserve` (re-set on this workstation; it now also catches up a missed start).
+An independent read-only review found no way to a false PASS and eight other defects; all are fixed.
+
+**Found while finishing the copy, fixed:** fixing the order of verification read every release manifest twice and sized every file of some hundred candidate states (about an hour over the share); nine seals looked at the same thousand objects and catalogues nine times; checking seals did not ask for
+the quiet windows. My run was still checking seals when the night window of CO.RA.PAN began at 01:15 on 24 December; it was stopped at once (it had only read). Two test faults of the same night: a test that assumed 25 December to be far ahead, and one that depended on the clock's resolution.
+
+**Gates:** full suite 3,141 passed, 25 skipped, and the CSD modules with the CSD interpreter 356 to 359 passed, before each of the three merges.
+
+**State of the copy at 2026-12-24 01:55:** on the share, all 7,791 files that are not content-addressed compared with the BACKUP copy without a difference and recorded; nine states sealed `PASS`, among them every required one (both releases, the two states they were frozen from, `base-1`,
+the newest working state). Still to do: the content-addressed objects no sealed state binds, and the record. The task of 24 December 12:00 does both without a new transfer.
+
+## 12. Open
+
+* The record of the preservation copy (above). Until then the Observatory shows release 2 on PRESERVATION as not yet verified, which is correct for the record it reads.
+* After it: report the record to the Dataset session, which keeps `docs/STATUS.md` and `docs/storage/INDEX.md`; close the worktree `coprepan/obs-export`.
+* 505 historical working states are not state-verified on PRESERVATION. Their retention, and any later verification, are separate decisions.
+* From the research-distribution session (24 December, read-only test package of release 2): `csd/archive.py` stamps a new `frozen_utc` into a PACKAGED or MINIMISED manifest, against contract section 10; package verification takes several times as long as building. Not changed here.
+* A real outage of the share, a reboot with pending preservation and a start without the share remain unvalidated (CPD-0068).
 * The finalizer re-hashes the masters on the share and took 4.7 h for `in9b`; it will grow.
 
 ## Worktrees
 
-Closed: `coprepan/local-resilience`, `coprepan/in9b-closeout`. Open: `coprepan/obs-export` (this report) and `corapan/obs-coprepan`, which was made with a plain `git worktree add` instead of CO.RA.PAN's tool; that tool therefore does not close it
+Closed: `coprepan/local-resilience`, `coprepan/in9b-closeout`. Open (2026-12-24): `coprepan/obs-export` (this report) and `corapan/obs-coprepan`, which was made with a plain `git worktree add` instead of CO.RA.PAN's tool; that tool therefore does not close it
 without an operator authorisation.

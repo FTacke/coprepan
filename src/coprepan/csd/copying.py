@@ -51,7 +51,7 @@ def verification_order(store: Store) -> list[tuple[str, str]]:
 
     states = store.states()
     manifests = {s: json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8")) for s in states}
-    tier: dict[str, str] = {s: "release" for s in lifecycle.plan(store, keep_last=0)["kept"]}
+    tier: dict[str, str] = {s: "release" for s in lifecycle.plan(store, keep_last=0, manifests=manifests, sizes=False)["kept"]}
 
     def parents(s: str) -> list[str]:
         m = manifests[s]

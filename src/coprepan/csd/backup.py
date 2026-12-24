@@ -209,6 +209,15 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
     return out
 
 
+def _unfinished_preservation(root: Path) -> str | None:
+    """The date whose transfer to PRESERVATION is pending, from the preserve step's own local state (``preserve_state.json``)."""
+    try:
+        job = json.loads((Path(root) / "preserve_state.json").read_text(encoding="utf-8")).get("pending")
+        return str(job["date"]) if isinstance(job, dict) and job.get("date") else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
     """Remove the verified copies beyond the newest ``keep`` (by date name). Never today's, never while fewer than ``keep``
     verified copies exist, never a directory holding more than the copy and its record, never the newest copy in which EVERY
@@ -228,6 +237,9 @@ def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
                 kept_back.append({"dir": name, "why": "the newest copy in which every state was verified"})
                 continue
             dated = root / name
+            if name == _unfinished_preservation(root):
+                kept_back.append({"dir": name, "why": "the source of an unfinished preservation: kept until it is finished (CPD-0070)"})
+                continue
             if name == today:                                    # cannot happen with a newest-first keep >= 1; stated anyway
                 kept_back.append({"dir": name, "why": "today's copy is never removed"})
                 continue

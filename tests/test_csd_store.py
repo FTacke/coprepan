@@ -1294,9 +1294,11 @@ def test_physically_minimised_package(tmp_path):
     wman = R.manifest(Store(tmp_path / "whole" / "data"), "s1")
     assert wman["package_derivation"]["kind"] in ("PACKAGED", "MINIMISED") and "selection" not in wman["package_derivation"]
     assert all(wman[f] == s1[f] for f in ("membership_sha256", "types_sha256", "corpus_spec"))
+    assert R.release_fields_differing(wman, s1) == [] and wman["frozen_utc"] == s1["frozen_utc"]
     assert archive.verify_package(tmp_path / "whole")["ok"] and whole["documents"] == 3
     crate = json.loads((tmp_path / "whole" / "data" / "ro-crate-metadata.json").read_text(encoding="utf-8"))
     assert "NOT A RELEASE" in crate["@graph"][1]["description"]
+
     views.connect(tmp_path / "whole" / "data", "s1", whole_release=True, allow_working_state=True, verification="unverified")
     other = S.load({**SPEC, "name": "another/1"})
     with pytest.raises(StoreError):                              # a package is refused for another specification
@@ -1309,6 +1311,79 @@ def test_physically_minimised_package(tmp_path):
     obj.write_bytes(bytes(raw))
     bad = archive.verify_package(tmp_path / "whole", evidence_root=tmp_path / ".whole-second-verifier")
     assert not bad["ok"] and any("does not match" in p for p in bad["problems"])
+
+def test_structural_columns_in_a_catalogue_are_no_data_and_an_untyped_data_column_is_named(tmp_path, monkeypatch):
+    """Sections 3.2, 4.2 and 5: a catalogue may name part_id, document_id and row_ix beside the layer's columns (CO.RA.PAN's do);
+    they are not decoded and not in the content digest. A data column without a registered type is a named finding, and a changed
+    value is still found."""
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    seg = next(s for s, h in store.segments().items() if h["table"] == "tokens" and h["layer"] == "pos")
+    header = tmp_path / "s" / "segments" / f"{seg}.json"
+    catalogue = json.loads(header.read_text(encoding="utf-8"))
+    catalogue["columns"] = ["part_id", "document_id", "row_ix", *catalogue["columns"]]
+    os.chmod(header, 0o644)
+    header.write_text(json.dumps(catalogue), encoding="utf-8")
+    result = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert result["ok"] and result["content"]["checked"] > 0, result["content"]
+
+    real_types = Store.types
+    monkeypatch.setattr(Store, "types", lambda self: {t: {c: v for c, v in cols.items() if (t, c) != ("tokens", "upos")}
+                                                     for t, cols in real_types(self).items()})
+    refused = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert not refused["ok"] and not refused["content"]["ok"]
+    assert any(p.endswith("without a registered type in table tokens: upos") for p in refused["content"]["problems"]), refused["content"]
+    monkeypatch.undo()
+
+    import pyarrow.parquet as pq
+
+    real_read = pq.read_table
+
+    def changed(*args, **kwargs):
+        table = real_read(*args, **kwargs)
+        if "upos" not in table.column_names:
+            return table
+        values = table.column("upos").to_pylist()
+        return table.set_column(table.column_names.index("upos"), "upos", pa.array(["VERB", *values[1:]], type=pa.string()))
+
+    monkeypatch.setattr(pq, "read_table", changed)
+    found = verify.verify_state(Store(tmp_path / "s"), "s1", full=True)
+    assert not found["ok"] and any("does not give its digest" in p for p in found["content"]["problems"]), found["content"]
+
+
+def test_whole_package_of_a_release_carries_every_manifest_field(tmp_path, monkeypatch):
+    """Section 10: a PACKAGED or MINIMISED package's manifest differs from the release's in binding, registry head and
+    package_derivation only; the packaging time is never the freeze time, and the verifier refuses a package that says so."""
+    docs = [doc(1), doc(2), doc(3, country="mx")]
+    store, spec, *_ = build(tmp_path / "s", docs, groups={"run-1": [{"fetch_id": "f1", "state": "DONE_NOT_CORE"}]})
+    R.freeze_release(store, spec, from_state="s1", release_id="r1", without_layers=["meta"],
+                     decision={"id": "TEST-1", "by": "test", "at": "2026-12-15"})
+    spec = S.load(json.loads((store.release_dir("r1") / "CORPUS_SPEC.json").read_text(encoding="utf-8")))
+    source = R.manifest(store, "r1")
+
+    def build_package(name):
+        archive.package(store, spec, "r1", tmp_path / name, cleared=None, external=False, contract_dir=CONTRACT_DIR,
+                        include_corpus_scoped=True)
+        return R.manifest(Store(tmp_path / name / "data"), "r1")
+
+    man = build_package("pkg")
+    assert man["package_derivation"]["kind"] in ("PACKAGED", "MINIMISED")
+    assert R.release_fields_differing(man, source) == []
+    assert {k for k in source if man[k] != source[k]} <= {"binding", "registry_head"}
+    assert man["frozen_utc"] == source["frozen_utc"] and man["statistics"] == source["statistics"]
+    assert man["readings"] == source["readings"] and man["layers"] == source["layers"]
+    checked = archive.verify_package(tmp_path / "pkg")
+    assert checked["ok"], checked
+    # a package written as before (the manifest of the packaging run) is refused, field by field
+    monkeypatch.setattr(R, "_packaged_manifest", lambda own, release: dict(own))
+    old = build_package("old")
+    assert old["frozen_utc"] != source["frozen_utc"]
+    refused = archive.verify_package(tmp_path / "old")
+    assert not refused["ok"]
+    assert any("does not carry the release's frozen_utc" in p for p in refused["problems"]), refused["problems"]
+    monkeypatch.undo()
+    # content that is not the release's is refused at packaging, never overwritten with the release's values
+    with pytest.raises(R.FreezeRefused, match="membership_sha256"):
+        R._packaged_manifest(man, {**source, "membership_sha256": "0" * 64})
 
 
 # --- incremental freeze validation (carried entries) ------------------------------------------------------------------------------

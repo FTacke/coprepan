@@ -172,8 +172,8 @@ def main(argv=None) -> int:
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory on PRESERVATION (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified preserved copies kept (never the newest removed)")
     p.add_argument("--verify-max-minutes", type=float, default=None,
-                   help="the budget of the copy's verification on the share (default 40); a stop keeps the staging and its evidence "
-                        "and the next run continues the verification without copying again")
+                   help="time for verifying HISTORICAL working states of the copy, beyond the file fixity and the release, base and head "
+                        "states, which have no budget (default: none; what is not verified is listed in the record)")
     p.add_argument("--fixity-budget-seconds", type=float, default=None,
                    help="time per protection copy for the bounded fixity rotation after the run (BACKUP always, PRESERVATION only when "
                         "this run reached the share; default 300, 0 = off); the result is in protection_status.json")
@@ -568,8 +568,7 @@ def _preserve_command(a, parser) -> int:
         out = preserve.run_preserve(a.backup_root, a.to_root, keep=a.keep, hold=hold, max_bytes_per_second=budget["max_bytes_per_second"],
                                     max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
                                     on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None,
-                                    verify_max_minutes=a.verify_max_minutes if a.verify_max_minutes is not None
-                                    else preserve.VERIFY_MAX_MINUTES_DEFAULT,
+                                    verify_max_minutes=a.verify_max_minutes,
                                     fixity_budget_seconds=a.fixity_budget_seconds if a.fixity_budget_seconds is not None
                                     else preserve.protection.BUDGET_SECONDS_DEFAULT)
     except StoreError as error:                                  # an unusable root: nothing done

@@ -49,12 +49,16 @@ def pin(store: Store, state: str, *, reason: str, by: str) -> dict[str, Any]:
 
 
 def plan(store: Store, *, keep_last: int = KEEP_LAST_PROPOSAL, recovery: Iterable[str] = (),
-         protected: Mapping[str, str] | None = None) -> dict[str, Any]:
+         protected: Mapping[str, str] | None = None, manifests: Mapping[str, Mapping[str, Any]] | None = None,
+         sizes: bool = True) -> dict[str, Any]:
     """``recovery``: states a work index needs (its head, a begun intake's state). ``protected``: further states and why (a
-    caller's list, e.g. qualification states). Returns every state with its reason to be kept, and the candidates."""
-    manifests = {}
-    for s in store.states():
-        manifests[s] = json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+    caller's list, e.g. qualification states). Returns every state with its reason to be kept, and the candidates. A caller that
+    has read the manifests passes them; one that needs no ``candidate_bytes`` passes ``sizes=False`` (a look at every file of
+    every candidate, expensive over a share)."""
+    if manifests is None:
+        manifests = {}
+        for s in store.states():
+            manifests[s] = json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
     keep: dict[str, list[str]] = {}
 
     def hold(state: str | None, why: str) -> None:
@@ -79,7 +83,8 @@ def plan(store: Store, *, keep_last: int = KEEP_LAST_PROPOSAL, recovery: Iterabl
     candidates = [s for s in working if s not in keep]
     return {"rule": {"keep_last": keep_last, "status": "PROPOSAL" if keep_last == KEEP_LAST_PROPOSAL else "PARAMETER"},
             "states": len(manifests), "kept": {s: keep[s] for s in sorted(keep)}, "candidates": candidates,
-            "candidate_bytes": sum(sum(p.stat().st_size for p in store.release_dir(s).iterdir() if p.is_file()) for s in candidates),
+            "candidate_bytes": sum(sum(p.stat().st_size for p in store.release_dir(s).iterdir() if p.is_file())
+                                   for s in candidates) if sizes else None,
             "action": "none: taking a candidate out of service is a recorded operator decision (a move, never an erasure)"}
 
 
