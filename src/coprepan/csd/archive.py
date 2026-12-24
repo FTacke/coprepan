@@ -136,7 +136,8 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
     segment_map = {**{s: s for s in proof["copied"]}, **{r["from"]: r["to"] for r in proof["rewritten"]}}
     # section 10 (revision 3.2): the package's manifest is derived -- its own binding and registry head, package_derivation,
     # and otherwise the release's fields. PACKAGED: the release's content, every segment copied; MINIMISED: the release's
-    # content, some segments rewritten (where rows lie changes, never which rows); SUBSET: a selection (see above).
+    # content, some segments rewritten (where rows lie changes, never which rows); SUBSET: a selection (see above), whose
+    # manifest describes the package.
     kind = "SUBSET" if subset else "MINIMISED" if proof["rewritten"] else "PACKAGED"
     selection = ({"selection": {"members_kept": len(members), "members_of_release": len(documents),
                                 "tables_left_out": tables_left_out, "decision": selection_decision}} if subset else {})
@@ -144,6 +145,7 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
                       cluster_of={d: cluster_of[d] for d in members}, binding=keep, groups=keep_groups,
                       previous=man.get("previous_release"), provenance=man.get("provenance"),
                       readings=man.get("readings"), decision=man.get("decision"),
+                      release_manifest=None if subset else man,
                       package_derivation={"kind": kind, **selection,
                                           "from_release_manifest_sha256": source_manifest_sha,
                                           "source_registry_head": man["registry_head"],
@@ -151,10 +153,6 @@ def package(store: Store, spec: CorpusSpec, state_id: str, out: Path, *, cleared
                                           "rewritten": len(proof["rewritten"]), "copied": len(proof["copied"]),
                                           "external": external, "cleared_documents": len(members),
                                           "source_documents": len(documents)})
-    if kind != "SUBSET":                    # the release's whole content: its digests, checked here and by the verifier
-        for field in ("membership_sha256", "types_sha256", "corpus_spec"):
-            if frozen[field] != man[field]:
-                raise StoreError(f"package: {kind} must carry the release's {field}; it does not")
     prov = data / "provenance"
     prov.mkdir(parents=True, exist_ok=True)
     for name in ["CSD_RELEASE.json", *R.binding_entries(man)[0], "CORPUS_SPEC.json", "TYPES.json"]:
@@ -302,7 +300,7 @@ def verify_package(out: Path, *, forbidden: Iterable[str] = (), evidence_root: P
                     problems.append(f"{state}: SUBSET without a consistent selection (decision, members kept)")
             else:
                 problems += [f"{state}: {derivation['kind']} does not carry the release's {f}"
-                             for f in ("membership_sha256", "types_sha256", "corpus_spec") if man.get(f) != source_man.get(f)]
+                             for f in R.release_fields_differing(man, source_man)]
             head = derivation.get("source_registry_head")
             if head != source_man["registry_head"]:
                 problems.append(f"{state}: source_registry_head is not the source release's registry_head")
