@@ -562,6 +562,14 @@ def check_release(store: Store, state_id: str, *, spec_sha256: str | None = None
             if facts["references"] and revision < CONTRACT_REVISION_REFERENCES:
                 problems.append(f"{state_id}: declares references but records contract_revision {revision}; "
                                 f"{CONTRACT_REVISION_REFERENCES} is expected (section 15.8)")
+    if not problems and revision >= 3:
+        # section 7 (text 3.3): a manifest MAY repeat a table's document column, and then it equals the frozen
+        # specification's; reading refuses a difference, so verification does too
+        for t in json.loads((d / "CORPUS_SPEC.json").read_text(encoding="utf-8")).get("tables", []):
+            said = ((man.get("tables") or {}).get(t["name"]) or {}).get("doc_column")
+            if said is not None and t.get("doc_column") and said != t["doc_column"]:
+                problems.append(f"{state_id}: table {t['name']}: manifest doc_column {said!r} differs from the frozen "
+                                f"specification's {t['doc_column']!r} (section 7)")
     if not problems:
         docs = pq.read_table(d / "DOCUMENTS.parquet").to_pylist()
         order = [r["document_id"] for r in sorted(docs, key=lambda r: r["doc_order"])]

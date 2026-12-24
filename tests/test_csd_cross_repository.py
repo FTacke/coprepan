@@ -128,3 +128,24 @@ def test_another_implementations_store_is_read_and_never_written(tmp_path):
         with pytest.raises(StoreError, match="STORE_OF_OTHER_CORPUS"):
             write()
     assert files(root) == before
+
+
+@pytest.mark.parametrize("writer", WRITERS)
+def test_verify_fails_on_a_doc_column_reading_refuses(tmp_path, writer):
+    root = golden(tmp_path, writer)
+    path = root / "releases" / "r2" / "CSD_RELEASE.json"
+    man = json.loads(path.read_text(encoding="utf-8"))
+    man["tables"]["tokens"]["doc_column"] = "other_id"
+    path.write_bytes(json.dumps(man, ensure_ascii=False, sort_keys=True, indent=1).encode("utf-8"))
+    registry = root / "REGISTRY.jsonl"
+    lines = registry.read_bytes().rstrip(b"\n").split(b"\n")
+    event = json.loads(lines[-1])                           # r2 is the last line: the lines before it stay as written
+    assert (event["event"], event["release_id"]) == ("RELEASE", "r2")
+    event["csd_manifest_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    lines[-1] = json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    registry.write_bytes(b"".join(x + b"\n" for x in lines))
+    result = verify.verify_state(Store(root), "r2", full=True)
+    assert result["outcome"] == "FAIL", result
+    assert any("doc_column" in p for p in R.check_release(Store(root), "r2"))
+    with pytest.raises(StoreError, match="doc_column"):
+        views.connect(root, "r2", verification="unverified")

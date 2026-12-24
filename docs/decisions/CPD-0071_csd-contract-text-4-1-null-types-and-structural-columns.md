@@ -50,4 +50,4 @@ verifiers pass. From now on, once a segment of the table carries the column, it 
 
 Effect to know about: a numeric (or boolean, or list) column that starts empty ends as `json`. Its values read back with their own type; its registry type no longer says which.
 
-Beside this, a store of another implementation is refused for writing (`STORE_OF_OTHER_CORPUS`).
+Beside this, a store of another implementation is refused for writing (`STORE_OF_OTHER_CORPUS`). Verification refuses a manifest `doc_column` that differs from the frozen specification, as reading already did. No release, digest or verdict of an existing state changes.
