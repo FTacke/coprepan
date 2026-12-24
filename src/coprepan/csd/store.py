@@ -234,7 +234,10 @@ class Store:
                     conflicts.append(f"{table}.{column}: unknown type {tag!r}")
                     continue
                 old = have.get(column, "__absent__")
-                if old == "__absent__" or (old is None and tag is not None):
+                if old is None and tag not in (None, "json") and self._holds_values(table, column):
+                    # section 4 point 6: values stored under a null registration are JSON text, so their type is json
+                    conflicts.append(f"{table}.{column}: segments already hold values as JSON text, the type is json, not {tag}")
+                elif old == "__absent__" or (old is None and tag is not None):
                     have[column] = tag
                     new.append(f"{table}.{column}={tag}")
                 elif tag is not None and tag != old:
@@ -247,6 +250,23 @@ class Store:
                                   "types_sha256": sha256_bytes(canonical(reg).encode("utf-8"))})
             self._types = reg
         return new
+
+    def _holds_values(self, table: str, column: str) -> bool:
+        """Does any segment of ``table`` hold a value of ``column``? A segment that cannot be read counts as holding one: the
+        answer only ever keeps a column from being typed as something other than ``json``."""
+        import pyarrow.parquet as pq
+
+        for sha, header in self.segments().items():
+            if header["table"] != table or column not in header["columns"]:
+                continue
+            path = self.object_path(sha) if self.object_path(sha).is_file() else self.retired_path(sha)
+            try:
+                values = pq.read_table(path, columns=[column]).column(0)
+                if values.null_count != len(values):
+                    return True
+            except (OSError, ValueError, KeyError):
+                return True
+        return False
 
     # --- segments, catalogues, locations (sections 5, 6.1, 6.2) ---------------------------------------------------------------
     def object_path(self, sha: str) -> Path:

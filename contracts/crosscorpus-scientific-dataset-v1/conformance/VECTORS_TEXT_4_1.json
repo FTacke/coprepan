@@ -1,0 +1,149 @@
+{
+ "contract": "crosscorpus-scientific-dataset/v1",
+ "first_registration": [
+  {
+   "conforming": [
+    "str",
+    "json"
+   ],
+   "registered": null,
+   "segments_hold_values": false,
+   "wanted": "str"
+  },
+  {
+   "conforming": [
+    "json"
+   ],
+   "note": "an implementation registers json or refuses; it never registers str",
+   "registered": null,
+   "segments_hold_values": true,
+   "wanted": "str"
+  },
+  {
+   "conforming": [
+    "json"
+   ],
+   "registered": null,
+   "segments_hold_values": true,
+   "wanted": "json"
+  },
+  {
+   "conforming": [
+    null
+   ],
+   "note": "a survey without values changes nothing",
+   "registered": null,
+   "segments_hold_values": true,
+   "wanted": null
+  },
+  {
+   "conforming": [
+    "json"
+   ],
+   "note": "a json column takes any value",
+   "registered": "json",
+   "segments_hold_values": true,
+   "wanted": "str"
+  },
+  {
+   "conforming": [],
+   "note": "section 4 point 4: refused",
+   "registered": "str",
+   "segments_hold_values": true,
+   "wanted": "int"
+  }
+ ],
+ "layer_part": {
+  "catalogue_columns": [
+   "part_id",
+   "document_id",
+   "row_ix",
+   "case_form",
+   "form",
+   "note"
+  ],
+  "content_digest": "e8e9d9c632bffdbabfbb7080c9c06e60efd48c1352d7b89bf424ee40e1209c88",
+  "document_id": "rec-9",
+  "layer": "lexis",
+  "layer_columns": [
+   "case_form",
+   "form",
+   "note"
+  ],
+  "note": "the digest is the same whether or not the catalogue names the structural columns; a value under null reads as JSON",
+  "rows": [
+   {
+    "case_form": null,
+    "form": "Hola",
+    "note": null
+   },
+   {
+    "case_form": "Señor",
+    "form": "señor",
+    "note": null
+   },
+   {
+    "case_form": "a\"b",
+    "form": "«él»",
+    "note": null
+   }
+  ],
+  "stored": {
+   "case_form": [
+    null,
+    "\"Señor\"",
+    "\"a\\\"b\""
+   ],
+   "form": [
+    "Hola",
+    "señor",
+    "«él»"
+   ],
+   "note": [
+    null,
+    null,
+    null
+   ]
+  },
+  "types": {
+   "case_form": null,
+   "form": "str",
+   "note": null
+  }
+ },
+ "revision": 4,
+ "rules": "section 4 points 6 and 7",
+ "structural_columns": [
+  "part_id",
+  "document_id",
+  "row_ix"
+ ],
+ "text_revision": "4.1",
+ "types_sha256": {
+  "types": {
+   "lexis": {
+    "case_form": null,
+    "form": "str",
+    "note": null
+   }
+  },
+  "types_sha256": "66d139060b2a5e5534abad7624fb874c0b72fd4764dae65c0e18eec4cfddcd1e"
+ },
+ "unregistered_column": {
+  "catalogue_columns": [
+   "part_id",
+   "document_id",
+   "row_ix",
+   "case_form",
+   "form",
+   "note",
+   "extra"
+  ],
+  "error_names": "extra",
+  "types": {
+   "case_form": null,
+   "form": "str",
+   "note": null
+  }
+ }
+}

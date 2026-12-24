@@ -1350,6 +1350,37 @@ def test_structural_columns_in_a_catalogue_are_no_data_and_an_untyped_data_colum
     assert not found["ok"] and any("does not give its digest" in p for p in found["content"]["problems"]), found["content"]
 
 
+@pytest.mark.parametrize("case", json.loads((Path(__file__).resolve().parents[1] / "contracts" / "crosscorpus-scientific-dataset-v1"
+                                             / "conformance" / "VECTORS_TEXT_4_1.json").read_text(encoding="utf-8"))["first_registration"],
+                         ids=lambda c: f"{c['registered']}-{c['wanted']}-{c['segments_hold_values']}")
+def test_the_first_registration_of_a_null_column_follows_contract_text_4_1(tmp_path, case):
+    """Section 4 point 6: under null, stored values are JSON text; a column that holds some is never typed str afterwards."""
+    store, *_ = build(tmp_path / "s", [doc(1)])
+    table, column = "documents", "a_column_of_the_case"
+    store.register_types({table: {column: case["registered"]}}, source="vector")
+    store._holds_values = lambda t, c: case["segments_hold_values"]
+    try:
+        store.register_types({table: {column: case["wanted"]}}, source="vector")
+    except StoreError:
+        refused = True
+    else:
+        refused = False
+    now = store.types()[table][column]
+    if case["conforming"]:
+        # a refusal keeps the registry as it was; the vectors allow it ("registers json or refuses")
+        assert now in case["conforming"] or (refused and now == case["registered"])
+    else:
+        assert refused and now == case["registered"]
+    assert now != "str" or "str" in case["conforming"] or case["registered"] == "str"
+
+
+def test_a_column_with_stored_values_is_found_in_the_segments(tmp_path):
+    store, *_ = build(tmp_path / "s", [doc(1), doc(2)])
+    header = next(iter(store.segments().values()))
+    assert any(store._holds_values(header["table"], column) for column in header["columns"])
+    assert store._holds_values(header["table"], "no_such_column") is False
+
+
 def test_whole_package_of_a_release_carries_every_manifest_field(tmp_path, monkeypatch):
     """Section 10: a PACKAGED or MINIMISED package's manifest differs from the release's in binding, registry head and
     package_derivation only; the packaging time is never the freeze time, and the verifier refuses a package that says so."""
