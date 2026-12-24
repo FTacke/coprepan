@@ -52,7 +52,7 @@ its digest in the manifest). Read it from there, never from this text. Its sourc
 
 | | |
 |---|---|
-| document | `document_id` = the **document version id** (`{corpus}:doc:{work}:v:{version}`). The press work id is the column `editorial_id`. |
+| document | `document_id` = the **document version id** (`{outlet_id}:doc:{work}:v:{version}`; *corrected 2026-12-24*, it read `{corpus}:…`). The press work id is the column `editorial_id`. |
 | cluster | `country_id` + `publication_month`; `undated` is a value of its own. `publication_month` lies in the `publication_date` layer of `documents`. |
 | anchors | natural keys: units `unit_id`, sentences `sentence_id`, tokens `token_id`. `documents` and `relations` anchor on `row_ix`. |
 | tables | `documents` (release_wide), `units`, `sentences`, `tokens` (per_document), `relations` (release_wide, one part per subject document; `reuse`, text-reuse/2, PROVISIONAL), and the `corpus_scoped` tables `decisions`, `exclusions`, `outlets`. |

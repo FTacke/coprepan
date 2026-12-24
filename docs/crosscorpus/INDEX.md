@@ -39,6 +39,7 @@ CO.PRE.PAN's own implementation is in `src/coprepan/csd/`.
 | Document | Content |
 |---|---|
 | [`CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md`](CSD_PRESS_IMPLEMENTATION_AND_INTERFACES.md) | implementation, data model, physical storage, interfaces for operation (written 2026-12-15 as "prepared, not activated"; activated 2026-12-17, CPD-0069), reader |
+| [`CSD_PRESS_DICTIONARY_CHECK_2026-12-24.md`](CSD_PRESS_DICTIONARY_CHECK_2026-12-24.md) | the ten press dictionary entries of the studies project checked against release 2: definition, column, values, limits (technical check, no scientific validation) |
 | [`CSD_PRESS_QUALIFICATION_2026-12-14.md`](CSD_PRESS_QUALIFICATION_2026-12-14.md) | qualification items 1–16 and performance on a pinned real data state; evidence in [`csd_qualification/`](csd_qualification/) |
 | [`CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md`](CSD_STORAGE_P1_P5_AND_NATIVE_LAYER_RETENTION_2026-12-14.md) | storage packages P1–P5, retention and native-layer retention (assessment, no migration) |
 | [`CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md`](CSD_REV4_PROPOSAL_CORPUS_SCOPED_AND_TABLE_DELTA_2026-12-14.md) | CO.PRE.PAN's proposal for revision 4 (`corpus_scoped` tables, table deltas), with [vectors](CSD_REV4_PROPOSAL_VECTORS_2026-12-14.json) |

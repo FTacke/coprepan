@@ -6,7 +6,9 @@ maintenance workflow of sources. Nothing here is scientifically qualified or pro
 ## 1. The typed editorial stock
 
 The scientific stock of a document is every reliably identifiable editorial text part, typed, in document order, each unit tied
-to its block (record, digests, provenance). **Implemented:** `src/coprepan/text_types.py` (`text-types/1`).
+to its block (record, digests, provenance). **Implemented:** `src/coprepan/text_types.py` (`text-types/1` when written; *2026-12-24:* in force is
+`text-types/2`, CPD-0048, and the released datasets annotate all five types, subheadings and captions on the surface `secondary`; the paragraph "Through the
+layers" below describes the state of 2026-11-28).
 
 | Text type | Definition | Source in the record |
 |---|---|---|
