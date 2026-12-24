@@ -4,22 +4,47 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**Newest state, 2026-12-23 (this block overrides the one below where they differ;
+**Newest state, 2026-12-24 (this block overrides the one below where they differ;
 [run report](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md)).**
 - **Releases:** two binding internal CSD releases: `coprepan-csd-2026-12-17.001` (29,633 documents) and
   **`coprepan-csd-2026-12-22.001`** (47,091 documents, manifest `d02573c6…5eaee`, `verify --full` PASS, BACKUP copy verified
   2026-12-23). The copies of a release stand in `csd_backup/*/BACKUP_VERIFIED.json` and `csd_backup/preserve_state.json`.
-- **Intakes:** `in9b-20261220-48h` is closed; external acquisition is disabled; no further intake is authorised.
-- **Operation:** the audit repairs are merged. The CSD backup finishes again (2026-12-22 and 2026-12-23, every state verified);
-  a cycle without new data ends `IDLE` and writes no state. CPD-0068 is active, task `coprepan-preservation-watch`.
+- **Intakes:** `in9b-20261220-48h` is finalised and disarmed (2026-12-22); external acquisition is disabled; no further intake is authorised.
+- **Operation:** the audit repairs are merged (`699871c`). CPD-0068 (local-first operation) is merged (`1469224`) and active,
+  task `coprepan-preservation-watch`. The CSD backup finishes again: the first complete verified backup since 2026-12-17 was
+  written on 2026-12-22 (23:32 Berlin, 510 of 510 states), another one on 2026-12-23 (`csd_backup/2026-12-22`, `2026-12-23`,
+  each with `BACKUP_VERIFIED.json`, `ok: true`). A cycle without new data ends `IDLE` and writes no state (cycle status 2026-12-23
+  09:12 Berlin; working head `w-20261222T165702`).
+- **Backup directories:** the four unfinished backups of 18 to 21 December (13.8 GB) were **deleted on 2026-12-23 at 07:06**
+  after proof that the verified backup of 22 December covers them, on the operator's decision. Only `2026-12-17`, `2026-12-22`
+  and `2026-12-23` remain in `csd_backup`.
+- **Protection copies:** both releases have a verified BACKUP copy (`D:`) and a PRESERVATION copy (share). The PRESERVATION copy
+  dated 2026-12-23 was accepted on 2026-12-24 at 12:27 Berlin under
+  [CPD-0070](decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md); record `PRESERVE_VERIFIED.json`
+  (`…/coprepan/csd/2026-12-23`, copy `copy-c0fdc72c…`). It states three levels, and none stands in for another:
+  - *Copy:* file fixity PASS, 9,896 files, 2,630,488,184 bytes, no difference from the BACKUP copy (7,791 files compared by SHA-256,
+    2,105 content-addressed objects hashed against their names).
+  - *Required states:* 6 of 6 verified on this copy: the two releases, `base-1`, `base-2`, and the working states
+    `w-20261222T165702` and `w-20261222T164202`.
+  - *Historical working states:* 505, of which 3 are verified and **502 are not individually verified on the share**. Their files are
+    byte-equal to the BACKUP copy; the record therefore says `verification_complete: false`. They are not called verified anywhere.
+- **Fixity rotation:** passes on BACKUP. Its first run on the PRESERVATION copy (2026-12-24) ended `INCOMPLETE` with 0 objects read
+  again; the budget was changed in `1a89c97`, and no run with that change has been seen yet. This does not touch the acceptance above.
+- **Scientific processing:** the one escalated document (`pe_elperuano`, placeholder publication date of year 1) was
+  acknowledged by the operator as excluded for good (`scientific/escalation_decisions.jsonl`, 2026-12-23 07:02 Berlin); it stays
+  `ESCALATED`, `needs_a_person` is `false` since 07:49. Result 3 of `CoPrepan-ScientificProcessing` ("a person is needed") is
+  therefore out of date. Two documents stay refused by the CSD for an empty lemma (`analysis_contract_violation`).
+  `publication-date/1` is in force since CPD-0057.
 - **Observatory:** the task `coprepan-observatory-export` writes the read-only export every 15 minutes
   ([contract](architecture/OBSERVATORY_EXPORT_CONTRACT.md)); CO.RA.PAN's Observatory shows the current generation from it.
-- **Still open:** one escalated document, four unfinished backup directories of 18 to 21 December (operator), the first run of
-  `COPREPAN_CSDReconcile`.
+- **Reconciliation:** `COPREPAN_CSDReconcile` ran for the first time on 2026-12-23 at 19:50 (return code 0); next run 2026-12-30.
+- **Still open:** a fixity rotation on the PRESERVATION copy that reads objects; the retention decision for historical working
+  states (operator).
 
-**Current operating state, checked 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
-`audit/cross-corpus-2026-12-21`). This block overrides every older "not activated / nothing runs" sentence below; those are the
-dated states they name.**
+**Operating state as of 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
+`audit/cross-corpus-2026-12-21`; dated history: where it differs from the block above — backup "running since 2026-12-21", "not yet
+merged", the escalated document, `in9b` running, four unfinished backups — the block above is the present). It overrides every older
+"not activated / nothing runs" sentence below; those are the dated states they name.**
 - **The CSD is in productive use since 2026-12-17.** Contract text 4.0 is activated at CO.PRE.PAN (operator addenda of 2026-12-17
   and 2026-12-18; recorded retrospectively in [CPD-0069](decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md);
   pin `activated: true`). Release `coprepan-csd-2026-12-17.001` is frozen (2026-12-17 10:13, from `base-2`, 29,633 documents,
@@ -154,8 +179,8 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **What exists:** the passive research inventory of 2026-12-17 (145 known hypotheses, 102 research records, 203 routes) transferred unchanged and hash-pinned; a derived, deduplicated and prioritised candidate inventory with a finding class, state, decision, next step and approvals per entry (`config/source_discovery/portfolio/`); an ordered qualification program with stage ladder, gates and a request cap taken from a precedent; a builder (`scripts/build_discovery_portfolio.py`) that reconciles the research against the repository in four groups (frozen-baseline claims, pinned to the evidence as it was, report DRIFT instead of failing when the repository legitimately changes; each research file against its own summary; invariants; today's observed state) and continues incrementally: a later research file is appended to `inputs.json`, joined by entry key, and a record no review layer assigns yet waits in tranche `U_NEW_RESEARCH_UNASSIGNED`. Regional newspapers are ordinary candidates: regional orientation is a filterable attribute (`REGIONAL`/`NATIONAL`/`NOT_ESTABLISHED` plus a geographic base), not a special profile, stratum or priority factor. Current outputs: version `2026-12-19.1` (rebuilt from the repository of 2026-12-19, entries unchanged, note `docs/intake/qualification/portfolio_rebuild_2026-12-19.md`); `2026-12-17.2` is superseded and kept, `.1` stays as history. Report: `docs/agent-runs/2026-12-17_coprepan-discovery-source-portfolio.md`.
 - **What it does not claim:** that any route works, that any new source is eligible or independent, any expected yield (words are `NOT_YET_MEASURABLE`), or any authorization. Every live step needs the gates the program names.
 
-**Current state of scientific processing (2026-12-10, Session_E; CPD-0060, building on Session_D's CPD-0059). This paragraph is
-the current one; the next ones are history.** `scientific-processing/3` processes the closed runs of a running acquisition: each run
+**State of scientific processing (2026-12-10, Session_E; CPD-0060, building on Session_D's CPD-0059). Dated history, as of
+2026-12-10 ("no release" below is superseded: two CSD releases exist, see the top block). For the present state read the top block.** `scientific-processing/3` processes the closed runs of a running acquisition: each run
 is admitted by its `exchange/v1` unit file (verification `PASS`, authorised intake, every named pack sealed with the stated bytes
 and digest), never from an open pack or the controller's files; the terminal rows of `/2` stand (nothing is processed again). Ticks
 every 15 minutes, 500 documents and 6 threads per batch, never two at once, CO.RA.PAN first. After each tick that ran, a write-once
@@ -181,8 +206,8 @@ and disarmed intake only (500 documents per run, 6 threads, CO.RA.PAN first; bac
 backfill). It rests on a real processing proof of 280 documents (0 failures, idempotent, valid typed export). `content-quality/5`
 leaves about one document in seven `UNSURE` (not annotated). Documents of the wave are still **reserved** (`RSV-2026-12-07-1`, open)
 for the test of `content-quality/6` (not qualified, not adopted; its live access observation is not authorised) and for a second
-metadata control. `section-map/2` is checked; page-level metadata stay provisional. No release: contract revision 3 is not jointly
-adopted. Reports: [`2026-12-07 adoption`](agent-runs/2026-12-07_coprepan-adoption-quarter-and-activation.md),
+metadata control. `section-map/2` is checked; page-level metadata stay provisional. No release (state of 2026-12-09; superseded: CSD releases
+exist since 2026-12-17 under text 4.0, see the top block): contract revision 3 is not jointly adopted. Reports: [`2026-12-07 adoption`](agent-runs/2026-12-07_coprepan-adoption-quarter-and-activation.md),
 [`2026-12-09 proof and activation`](agent-runs/2026-12-09_coprepan-wave-processing-proof-and-activation.md).
 
 **State of the scientific processing path (as of 2026-12-04, Session_E; CPD-0048 to CPD-0050).** The BODY extraction is
