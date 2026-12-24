@@ -234,6 +234,8 @@ the newest working state). Still to do: the content-addressed objects no sealed 
 * A real outage of the share, a reboot with pending preservation and a start without the share remain unvalidated (CPD-0068).
 * The finalizer re-hashes the masters on the share and took 4.7 h for `in9b`; it will grow.
 
+* Forward pointer, 2026-12-24: the record of the copy was written and the packaging fault repaired; see [that run's report](2026-12-24_coprepan-preservation-closure-and-research-distribution.md).
+
 ## Worktrees
 
 Closed: `coprepan/local-resilience`, `coprepan/in9b-closeout`. Open (2026-12-24): `coprepan/obs-export` (this report) and `corapan/obs-coprepan`, which was made with a plain `git worktree add` instead of CO.RA.PAN's tool; that tool therefore does not close it
