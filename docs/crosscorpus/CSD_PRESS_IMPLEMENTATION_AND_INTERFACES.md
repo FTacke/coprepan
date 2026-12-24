@@ -68,8 +68,9 @@ is reproduced from the vectors by CO.PRE.PAN's own code (`tests/test_csd_vectors
 | `copying` | §9.2 | `copy_store`: the controlled copy without copy state; the new copy gets its own `COPY_ID` and is verified in full |
 | `backup` | — | the daily verified copy on D: (`BACKUP_VERIFIED.json`, retention by count) |
 | `preserve` | — | the local-first transfer of that verified copy to PRESERVATION (`PRESERVE_VERIFIED.json`), the pending protection job and the backlog status (§5.1) |
+| `distribution` | §10 | the two calls of an operator tool: the releases held by verified BACKUP copies, and a verified package of one (§5.2) |
 
-Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `restate-status`, `sizes`, `backup`, `preserve`, `preserve-status`). Development environment:
+Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreeze`, `restate-status`, `sizes`, `backup`, `preserve`, `preserve-status`, `releases`, `package`). Development environment:
 `scripts/csd_dev_env.py` (see §8).
 
 ## 3. Data model (`coprepan-press-csd/1-dev`)
@@ -253,6 +254,15 @@ The protection copy of the store is built once, locally, and moved on; it is nev
 The long-term roles of PRESERVATION and BACKUP are unchanged; only the order in which the copies are made and moved is.
 Task: `COPREPAN_CSDPreserve` (`scripts/install_csd_tasks.ps1`, Monday to Friday 12:00; prepared, not registered). Tests:
 `tests/test_csd_preserve.py`.
+
+## 5.2 Handing a release over (operator calls)
+
+The distribution tool itself is CO.RA.PAN's (`scripts/csd_distribution_v1.py` there); it calls two commands here and copies no packaging logic. Nothing runs by itself and no built package is kept by this repository.
+
+* `csd_press.py releases --json` (read only, small files): per release its freeze time, manifest SHA-256, documents, and the newest verified BACKUP copy that holds it, with whether that copy verified the release's state.
+* `csd_press.py package --release <id> --out <new dir>`: the whole release (corpus-scoped tables included, internal) from that copy, verified; the last output line is one JSON object `{ok, release_id, package, bag_manifest_sha256, problems}`. The package takes the name `<new dir>` only when the verification passed.
+
+The backup root defaults to `csd_backup` beside the BACKUP root. Two builds of one release are **not** byte-identical (the package's catalogue headers, registry, `STORE.json`, RO-Crate file and derivation carry the build time): a caller that reuses a package compares the release manifest and keeps the bag digest of the build it kept. A descriptive supplement such as a code book travels beside a package, never inside it.
 
 ## 6. Reader interface (for consumers, Studies included)
 
