@@ -43,7 +43,7 @@ Whether CO.RA.PAN's writer switches to the registration step (it ships switched 
 
 ## Addendum 2026-12-24: a column already written under `null` becomes `json` or `str`
 
-A local restriction of this implementation's writer, agreed by the operator of this repository. The contract text, the vendored bundle and the vectors are unchanged.
+A local restriction of this implementation's writer, agreed with the CO.PRE.PAN session on 2026-12-24 (not an operator decision). The contract text, the vendored bundle and the vectors are unchanged.
 
 `Store.register_types` let a `null` column whose stored values were all `null` become `int`, `bool`, `float` or `list_str`. Segments written under `null` carry the column as text. A state that binds such a segment together with a later `int` segment returns the number as text (`"5"` instead of `5`), and both
 verifiers pass. From now on, once a segment of the table carries the column, it can only become `json` or `str` (`str` only while no segment holds a value, as before). Before any segment carries it, every type stays allowed.
