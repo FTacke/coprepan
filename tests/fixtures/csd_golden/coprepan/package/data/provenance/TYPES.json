@@ -1,0 +1,30 @@
+{
+ "documents": {
+  "core": "str",
+  "country": "str",
+  "meta": "json",
+  "month": "str",
+  "n": "int",
+  "never": null,
+  "nlp_id": "str",
+  "ok": "bool",
+  "score": "float",
+  "tags": "list_str",
+  "title": "json"
+ },
+ "tokens": {
+  "case_form": "json",
+  "feats": "json",
+  "form": "str",
+  "lemmas": "list_str",
+  "start_ms": "int",
+  "token_id": "str",
+  "upos": "str"
+ },
+ "turns": {
+  "core_note": "json",
+  "core_words": "int",
+  "speaker": "str",
+  "weight": "float"
+ }
+}

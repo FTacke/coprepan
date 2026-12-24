@@ -1,0 +1,25 @@
+{
+ "binds_common": {
+  "layer_version": "q/1",
+  "status": "ACCEPTED_WITH_LIMITATION"
+ },
+ "bytes": 1711,
+ "cluster": "mixed",
+ "columns": [
+  "core"
+ ],
+ "intake": "in-s2",
+ "layer": "quality",
+ "parts_count": 2,
+ "parts_table": {
+  "file": "f4bcfe7c56f9b82901cffc39ff820c0af592f9d8e975003e143f3b9396cf3907.parts.parquet",
+  "rows": 2,
+  "sha256": "d951a3daee3f7a770926324dc21587cb2dd967a3d9942a755a2630c0bd370c24"
+ },
+ "row_groups": 1,
+ "rows": 2,
+ "segment": "f4bcfe7c56f9b82901cffc39ff820c0af592f9d8e975003e143f3b9396cf3907",
+ "seq": 8,
+ "table": "documents",
+ "written_utc": "2026-12-24T22:32:42.438773Z"
+}

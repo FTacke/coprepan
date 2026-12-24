@@ -1,0 +1,28 @@
+{
+ "binds_common": {
+  "layer_version": "ud/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2913,
+ "cluster": "mixed",
+ "columns": [
+  "feats",
+  "lemmas",
+  "token_id",
+  "upos"
+ ],
+ "intake": "package:r1",
+ "layer": "pos",
+ "parts_count": 2,
+ "parts_table": {
+  "file": "c59bab6442cf2f1f27651525cc3e2409d5dab01f2426ba10c01757bfdcf05bbd.parts.parquet",
+  "rows": 2,
+  "sha256": "44e11c8e5afce17bf3dbcd7a807ae50eb78a68fbda7c54e1306962dd914cd61c"
+ },
+ "row_groups": 1,
+ "rows": 9,
+ "segment": "c59bab6442cf2f1f27651525cc3e2409d5dab01f2426ba10c01757bfdcf05bbd",
+ "seq": 6,
+ "table": "tokens",
+ "written_utc": "2026-12-24T22:32:42.892964Z"
+}

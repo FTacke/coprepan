@@ -1,0 +1,54 @@
+{
+ "bytes": 4721,
+ "cluster": "mixed",
+ "columns": [
+  "part_id",
+  "document_id",
+  "row_ix",
+  "country",
+  "meta",
+  "month",
+  "n",
+  "never",
+  "nlp_id",
+  "ok",
+  "score",
+  "tags",
+  "title"
+ ],
+ "intake": "intake-s2",
+ "layer": "doc",
+ "parts": [
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "doc/1",
+    "status": "PRODUCTION"
+   },
+   "cluster": "ar|2026-12",
+   "content_digest": "1bc4d8dbe9b719286336c5cb26b91c8cab36f8cc24b8a3ebe0e040792d1782e1",
+   "document_id": "d4",
+   "part_id": "a3a325303eb84731656c74c1b67c7145ddff2d5b",
+   "row_start": 0,
+   "rows": 1
+  },
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "doc/1",
+    "status": "PRODUCTION"
+   },
+   "cluster": "mx|unknown",
+   "content_digest": "234374b10ed0c1eb7b1a5f2ca5f39fb030e1d53ef287e831de277750f9224e14",
+   "document_id": "d2-ñ",
+   "part_id": "77441afa1afab98e4481695634bbc3582b14742e",
+   "row_start": 1,
+   "rows": 1
+  }
+ ],
+ "rows": 2,
+ "segment": "f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe",
+ "seq": 7,
+ "table": "documents",
+ "written_utc": "2026-12-24T22:32:41Z"
+}

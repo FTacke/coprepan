@@ -1,0 +1,288 @@
+{
+ "binding": {
+  "DOCUMENTS": {
+   "file": "DOCUMENTS.parquet",
+   "rows": 2,
+   "sha256": "0ed790c34dd6596d46a5c78e34a0120764710058219c65916108ee17616e7fa2"
+  },
+  "PARTS": {
+   "file": "PARTS.parquet",
+   "rows": 3,
+   "sha256": "bf14e625f790c4e3a55b0c49d17b17db523cbd73e0a335ab3cf6590a3f46b67c"
+  },
+  "SEGMENTS": {
+   "file": "SEGMENTS.parquet",
+   "rows": 8,
+   "sha256": "0e18e623fbd9c89d3c1e37f9458cfb6d5a1159c3452d2427b34034bce90e6dc5"
+  }
+ },
+ "contract_revision": 3,
+ "corpus": "synthetic",
+ "corpus_spec": {
+  "name": "golden-mini/1",
+  "sha256": "7a871713c8ca61517c2c351807851a56a1f622597366234cdc891183c177a1cc"
+ },
+ "corpus_spec_file_sha256": "0b4b24dc0bac45b8526ee0067c2b5408dcbe342368a30c8c7c1e2b6b486e89e4",
+ "documents": 2,
+ "format": "crosscorpus-scientific-dataset/v1",
+ "freeze_kind": "release",
+ "frozen_utc": "2026-12-24T22:32:41Z",
+ "implementation": "corapan/scientific_dataset",
+ "layers": {
+  "corev": {
+   "admission_status": "PRODUCTION",
+   "inputs": [],
+   "scope": "document",
+   "status": "PRODUCTION",
+   "versions": [
+    "core/3"
+   ]
+  },
+  "doc": {
+   "admission_status": "PRODUCTION",
+   "inputs": [],
+   "scope": "document",
+   "status": "PRODUCTION",
+   "versions": [
+    "doc/1"
+   ]
+  },
+  "pos": {
+   "admission_status": "PRODUCTION",
+   "inputs": [
+    "text"
+   ],
+   "scope": "document",
+   "status": "PRODUCTION",
+   "versions": [
+    "ud/1"
+   ]
+  },
+  "quality": {
+   "admission_status": "ACCEPTED_WITH_LIMITATION",
+   "inputs": [],
+   "scope": "document",
+   "status": "ACCEPTED_WITH_LIMITATION",
+   "versions": [
+    "q/1"
+   ]
+  },
+  "text": {
+   "admission_status": "PRODUCTION",
+   "inputs": [],
+   "scope": "document",
+   "status": "PRODUCTION",
+   "versions": [
+    "nlp/1"
+   ]
+  },
+  "turn": {
+   "admission_status": "PRODUCTION",
+   "inputs": [],
+   "scope": "document",
+   "status": "PRODUCTION",
+   "versions": [
+    "turn/1"
+   ]
+  }
+ },
+ "layout": "layered",
+ "membership_sha256": "ec0ef88fee23a468e9abfc969c7069823b1045ae0ae63db507c26f4b25e9611c",
+ "previous_release": "s2",
+ "readings": {
+  "release_decision": {
+   "at": "2026-12-24",
+   "by": "test",
+   "id": "TEST-2"
+  }
+ },
+ "registry_head": {
+  "epoch": 0,
+  "last_line_sha256": "bdb3fb8f7ca2e231356b343030ba9eb7ce9de9219dd16fc2dc1b2d0daca4abc3",
+  "lines": 19
+ },
+ "release_id": "r2",
+ "segments": {
+  "bound_partially": 3,
+  "bound_whole": 5,
+  "bytes_referenced": 19994,
+  "partial_part_rows": 3,
+  "referenced": 8
+ },
+ "source": {
+  "corpus_spec_sha256": "0b4b24dc0bac45b8526ee0067c2b5408dcbe342368a30c8c7c1e2b6b486e89e4",
+  "from_state": "s2",
+  "kind": "csd-delta-source/v1",
+  "previous_release": "s2",
+  "projection": {
+   "corpus_spec_sha256": "7a871713c8ca61517c2c351807851a56a1f622597366234cdc891183c177a1cc",
+   "dir": null,
+   "manifest_sha256": null,
+   "schema": "corapan-release-analysis-projection/v2"
+  },
+  "removed": 1,
+  "source_manifest_sha256": "8819a5fc6a1c9f8bf205f30e6dcb4b66dfc3a582794efa171179f28c2d1d6fdd",
+  "source_release": {
+   "freeze_kind": "release",
+   "release_id": "r1",
+   "release_manifest_sha256": "9917b90854d7b5b2b44206c8b0b57401695a80f1222785ffb13b75fe4c461184"
+  }
+ },
+ "statistics": {
+  "parts_carried_from_previous": 12,
+  "parts_new": 0,
+  "parts_reused": 12,
+  "parts_total": 12,
+  "rows_new": 0,
+  "rows_reused": 38,
+  "segment_bytes_written": 0,
+  "segments_written": 0,
+  "source_files_from_memo": 0,
+  "source_files_read": 0
+ },
+ "tables": {
+  "documents": {
+   "anchor": [
+    "document_id",
+    "row_ix"
+   ],
+   "ascii_only": false,
+   "base": "doc",
+   "columns": [
+    "core",
+    "country",
+    "document_id",
+    "meta",
+    "month",
+    "n",
+    "never",
+    "nlp_id",
+    "ok",
+    "score",
+    "tags",
+    "title"
+   ],
+   "contiguous": true,
+   "doc_order_is_documents_order": true,
+   "eol": "\n",
+   "key_order": null,
+   "kind": "release_wide",
+   "layers": {
+    "doc": [
+     "country",
+     "meta",
+     "month",
+     "n",
+     "never",
+     "nlp_id",
+     "ok",
+     "score",
+     "tags",
+     "title"
+    ],
+    "quality": [
+     "core"
+    ]
+   },
+   "mismatch": 0,
+   "profile": "sorted_compact_utf8",
+   "rows": 2,
+   "schema_constant": null
+  },
+  "tokens": {
+   "anchor": [
+    "token_id"
+   ],
+   "ascii_only": false,
+   "base": "text",
+   "columns": [
+    "case_form",
+    "document_id",
+    "feats",
+    "form",
+    "lemmas",
+    "start_ms",
+    "token_id",
+    "upos"
+   ],
+   "contiguous": true,
+   "doc_order_is_documents_order": true,
+   "eol": "\n",
+   "key_order": null,
+   "kind": "per_document",
+   "layers": {
+    "pos": [
+     "feats",
+     "lemmas",
+     "token_id",
+     "upos"
+    ],
+    "text": [
+     "case_form",
+     "form",
+     "start_ms",
+     "token_id"
+    ]
+   },
+   "mismatch": 0,
+   "profile": "sorted_compact_utf8",
+   "rows": 9,
+   "schema_constant": null
+  },
+  "turns": {
+   "anchor": [
+    "document_id",
+    "row_ix"
+   ],
+   "ascii_only": false,
+   "base": "turn",
+   "columns": [
+    "core_note",
+    "core_words",
+    "document_id",
+    "speaker",
+    "weight"
+   ],
+   "contiguous": true,
+   "doc_order_is_documents_order": true,
+   "eol": "\n",
+   "key_order": null,
+   "kind": "per_document",
+   "layers": {
+    "corev": [
+     "core_note",
+     "core_words"
+    ],
+    "turn": [
+     "speaker",
+     "weight"
+    ]
+   },
+   "mismatch": 0,
+   "profile": "sorted_compact_utf8",
+   "rows": 8,
+   "schema_constant": null
+  }
+ },
+ "timings_seconds": {
+  "documents": 0.01,
+  "freeze": 0.02,
+  "per_document_tables": 0.0,
+  "release_wide_tables": 0.0,
+  "segment_close": 0.0,
+  "total": 0.05,
+  "type_survey": 0.0
+ },
+ "types_file_sha256": "bba46b276b1ee83ce332a68d0dbe1b76cb8b40332c08b2f53fc50e05dfc69b8a",
+ "types_sha256": "6e8ff65b4ab9e590b1691fc2f69aec7e200e41bc546bcabd67cddb88e3f53124",
+ "validation": {
+  "corpus_spec_file_sha256": "0b4b24dc0bac45b8526ee0067c2b5408dcbe342368a30c8c7c1e2b6b486e89e4",
+  "mode": "FULL",
+  "parts_carried_unvalidated": 0,
+  "parts_validated": 12,
+  "problems": 0,
+  "seconds": 0.0,
+  "types_sha256": "6e8ff65b4ab9e590b1691fc2f69aec7e200e41bc546bcabd67cddb88e3f53124",
+  "validator": "csd-binding-validator/v1"
+ }
+}

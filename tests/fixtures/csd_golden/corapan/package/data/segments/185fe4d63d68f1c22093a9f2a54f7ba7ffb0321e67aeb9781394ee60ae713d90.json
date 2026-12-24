@@ -1,0 +1,50 @@
+{
+ "bytes": 2645,
+ "cluster": "mixed",
+ "columns": [
+  "part_id",
+  "document_id",
+  "row_ix",
+  "case_form",
+  "form",
+  "start_ms",
+  "token_id"
+ ],
+ "intake": "intake-s2",
+ "layer": "text",
+ "parts": [
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "nlp/1",
+    "nlp_id": "nlp-4-1",
+    "status": "PRODUCTION"
+   },
+   "cluster": "ar|2026-12",
+   "content_digest": "011d6e99c550050e9dfa876efe1cb0e2995f336310a118bc920a58688fef7504",
+   "document_id": "d4",
+   "part_id": "960a04c557a3fbd290f79caf4b9c38dded5a6130",
+   "row_start": 0,
+   "rows": 4
+  },
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "nlp/1",
+    "nlp_id": "nlp-2-2",
+    "status": "PRODUCTION"
+   },
+   "cluster": "mx|unknown",
+   "content_digest": "5bb7acbd25e8f7934b3e075e6dcf7cc5787343550abcfd2b816d5021a9567ffb",
+   "document_id": "d2-ñ",
+   "part_id": "7e77337abd76f3978f444de26832107960145e24",
+   "row_start": 4,
+   "rows": 5
+  }
+ ],
+ "rows": 9,
+ "segment": "185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90",
+ "seq": 9,
+ "table": "tokens",
+ "written_utc": "2026-12-24T22:32:41Z"
+}

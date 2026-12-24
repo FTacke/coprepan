@@ -1,0 +1,58 @@
+{
+ "bytes": 1557,
+ "cluster": "mixed",
+ "columns": [
+  "part_id",
+  "document_id",
+  "row_ix",
+  "core"
+ ],
+ "intake": "intake-s1",
+ "layer": "quality",
+ "parts": [
+  {
+   "anchor": "a033d62e187e8a1fb5e4e442925ac056b8494116",
+   "binds": {
+    "layer_version": "q/1",
+    "status": "ACCEPTED_WITH_LIMITATION"
+   },
+   "cluster": "ar|2026-12",
+   "content_digest": "a20db508f3af8cf8e4760a3238ba6a9ee3110eac6120237eaa3765e5c56011b9",
+   "document_id": "d1",
+   "part_id": "c6d89dd75482c6dd12db95dd03df2bb3f39ab6e3",
+   "row_start": 0,
+   "rows": 1
+  },
+  {
+   "anchor": "95e6f071ff9919d10d992f8407aab3e741d4353b",
+   "binds": {
+    "layer_version": "q/1",
+    "status": "ACCEPTED_WITH_LIMITATION"
+   },
+   "cluster": "ar|2026-12",
+   "content_digest": "213d64b08423bbebd7f3a19313a38f026e69264c9810350cf15e4d440a050cd8",
+   "document_id": "d3",
+   "part_id": "230694da8c216b26edde5fa2cdd00d2f9e3064b4",
+   "row_start": 1,
+   "rows": 1
+  },
+  {
+   "anchor": "e2c8470c473facb579b287341b1cf244cee6a082",
+   "binds": {
+    "layer_version": "q/1",
+    "status": "ACCEPTED_WITH_LIMITATION"
+   },
+   "cluster": "mx|unknown",
+   "content_digest": "a6d2ce2805116c52bb350b34ca25a02ae9bd70791b1f443118beddc90b821529",
+   "document_id": "d2-ñ",
+   "part_id": "590736b60d5559c9453381b562d8b3fbebbb59aa",
+   "row_start": 2,
+   "rows": 1
+  }
+ ],
+ "rows": 3,
+ "segment": "6c0d159802945b9cc547b7e57cb8ef9ef4fe4ec65dd84c3c010fd4996186c76b",
+ "seq": 2,
+ "table": "documents",
+ "written_utc": "2026-12-24T22:32:40Z"
+}

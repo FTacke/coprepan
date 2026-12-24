@@ -1,0 +1,28 @@
+{
+ "binds_common": {
+  "layer_version": "nlp/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2812,
+ "cluster": "mixed",
+ "columns": [
+  "case_form",
+  "form",
+  "start_ms",
+  "token_id"
+ ],
+ "intake": "in-s2",
+ "layer": "text",
+ "parts_count": 2,
+ "parts_table": {
+  "file": "6164d5097fbfc01395d8f7ebece5b312a6dd1c9ba56227f2c09c25d594ffea95.parts.parquet",
+  "rows": 2,
+  "sha256": "06252102f5b86e02031d64dca46309044c042fac0fbf35f98c9e2d66f5890cea"
+ },
+ "row_groups": 1,
+ "rows": 9,
+ "segment": "6164d5097fbfc01395d8f7ebece5b312a6dd1c9ba56227f2c09c25d594ffea95",
+ "seq": 9,
+ "table": "tokens",
+ "written_utc": "2026-12-24T22:32:42.458783Z"
+}

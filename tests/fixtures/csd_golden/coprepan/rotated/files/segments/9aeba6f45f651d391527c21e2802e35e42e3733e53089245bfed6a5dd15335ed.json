@@ -1,0 +1,28 @@
+{
+ "binds_common": {
+  "layer_version": "core/3",
+  "on:quality": "d6879fda1dc60bee4034793f55e50e143a220572",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2000,
+ "cluster": "mixed",
+ "columns": [
+  "core_note",
+  "core_words"
+ ],
+ "intake": "withdrawal-a248ff8f118e",
+ "layer": "corev",
+ "parts_count": 1,
+ "parts_table": {
+  "file": "9aeba6f45f651d391527c21e2802e35e42e3733e53089245bfed6a5dd15335ed.parts.parquet",
+  "rows": 1,
+  "sha256": "d66001869f5cc4b2c532575ef545a9a82803faf3fc3e32cf819ead4d3dd9837d"
+ },
+ "row_groups": 1,
+ "rows": 3,
+ "segment": "9aeba6f45f651d391527c21e2802e35e42e3733e53089245bfed6a5dd15335ed",
+ "seq": 18,
+ "table": "turns",
+ "withdrawal_of": "284d2c326cf211a3bbd6260ff811aeaa0603583474e90ec9ec075ce8aa5f1f49",
+ "written_utc": "2026-12-24T22:32:43.497234Z"
+}

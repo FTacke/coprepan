@@ -1,0 +1,33 @@
+{
+ "bytes": 1873,
+ "cluster": "ar|2026-12",
+ "columns": [
+  "part_id",
+  "document_id",
+  "row_ix",
+  "speaker",
+  "weight"
+ ],
+ "intake": "intake-s2",
+ "layer": "turn",
+ "parts": [
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "turn/1",
+    "status": "PRODUCTION"
+   },
+   "cluster": "ar|2026-12",
+   "content_digest": "95d16de36e7f1362c07e4be8f1ef1ab033e1012cf900a633725c2c9fee5cbb1d",
+   "document_id": "d4",
+   "part_id": "1d54b5a050bc36257ed664c02591ef66eba7e44f",
+   "row_start": 0,
+   "rows": 5
+  }
+ ],
+ "rows": 5,
+ "segment": "babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b",
+ "seq": 11,
+ "table": "turns",
+ "written_utc": "2026-12-24T22:32:41Z"
+}

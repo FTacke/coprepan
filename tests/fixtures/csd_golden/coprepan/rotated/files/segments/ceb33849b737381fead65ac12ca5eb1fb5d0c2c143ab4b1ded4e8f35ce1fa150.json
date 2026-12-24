@@ -1,0 +1,29 @@
+{
+ "binds_common": {
+  "layer_version": "nlp/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2728,
+ "cluster": "ar|2026-12",
+ "columns": [
+  "case_form",
+  "form",
+  "start_ms",
+  "token_id"
+ ],
+ "intake": "withdrawal-a248ff8f118e",
+ "layer": "text",
+ "parts_count": 2,
+ "parts_table": {
+  "file": "ceb33849b737381fead65ac12ca5eb1fb5d0c2c143ab4b1ded4e8f35ce1fa150.parts.parquet",
+  "rows": 2,
+  "sha256": "ed8f4b5bd05ccbeac6e3f8a43f1dcd74ba92523b1593d986357fbef55f309eff"
+ },
+ "row_groups": 1,
+ "rows": 7,
+ "segment": "ceb33849b737381fead65ac12ca5eb1fb5d0c2c143ab4b1ded4e8f35ce1fa150",
+ "seq": 19,
+ "table": "tokens",
+ "withdrawal_of": "600ee92815e9673b071096db13d64160056fe448eee3341c71ee7e46587d5631",
+ "written_utc": "2026-12-24T22:32:43.545239Z"
+}

@@ -1,0 +1,26 @@
+{
+ "binds_common": {
+  "layer_version": "turn/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2125,
+ "cluster": "mixed",
+ "columns": [
+  "speaker",
+  "weight"
+ ],
+ "intake": "in-s1",
+ "layer": "turn",
+ "parts_count": 3,
+ "parts_table": {
+  "file": "1fe76ebe983b182cc8c23babfe8b75c07ab4b2a6d9048c6a8b0b7fa2a907b31d.parts.parquet",
+  "rows": 3,
+  "sha256": "f606551e14611729d06fcda9f4e7a404c69dc8e88075a4393cb9ef9fe2f2324a"
+ },
+ "row_groups": 1,
+ "rows": 9,
+ "segment": "1fe76ebe983b182cc8c23babfe8b75c07ab4b2a6d9048c6a8b0b7fa2a907b31d",
+ "seq": 5,
+ "table": "turns",
+ "written_utc": "2026-12-24T22:32:42.256945Z"
+}

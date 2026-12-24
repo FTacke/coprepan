@@ -1,0 +1,30 @@
+{
+ "binds_common": {
+  "layer_version": "ud/1",
+  "nlp_id": "nlp-2-2",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2855,
+ "cluster": "mixed",
+ "columns": [
+  "feats",
+  "lemmas",
+  "token_id",
+  "upos"
+ ],
+ "intake": "withdrawal-a248ff8f118e",
+ "layer": "pos",
+ "parts_count": 1,
+ "parts_table": {
+  "file": "42f1cab7a7afd2328905a2ee2268aef40f4db7642e9e1acdb8f07290276ebc3f.parts.parquet",
+  "rows": 1,
+  "sha256": "d05a056471061a4fbe469587d0149330496f7e97b7d8a2bc85cc7bc6afaea3be"
+ },
+ "row_groups": 1,
+ "rows": 5,
+ "segment": "42f1cab7a7afd2328905a2ee2268aef40f4db7642e9e1acdb8f07290276ebc3f",
+ "seq": 17,
+ "table": "tokens",
+ "withdrawal_of": "c59bab6442cf2f1f27651525cc3e2409d5dab01f2426ba10c01757bfdcf05bbd",
+ "written_utc": "2026-12-24T22:32:43.467068Z"
+}

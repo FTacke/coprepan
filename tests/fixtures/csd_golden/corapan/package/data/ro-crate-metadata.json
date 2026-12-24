@@ -1,0 +1,346 @@
+{
+ "@context": "https://w3id.org/ro/crate/1.1/context",
+ "@graph": [
+  {
+   "@id": "ro-crate-metadata.json",
+   "@type": "CreativeWork",
+   "about": {
+    "@id": "./"
+   },
+   "conformsTo": {
+    "@id": "https://w3id.org/ro/crate/1.1"
+   }
+  },
+  {
+   "@id": "./",
+   "@type": "Dataset",
+   "conformsTo": "crosscorpus-scientific-dataset/v1",
+   "datePublished": "2026-12-24",
+   "description": "Canonical scientific dataset release: content-addressed Parquet segments (stand-off layers) and the release's binding; read with views.sql (DuckDB).",
+   "hasPart": [
+    {
+     "@id": "CORPUS_SPEC.json"
+    },
+    {
+     "@id": "REGISTRY.jsonl"
+    },
+    {
+     "@id": "STORE.json"
+    },
+    {
+     "@id": "TYPES.json"
+    },
+    {
+     "@id": "contract/CONTRACT.md"
+    },
+    {
+     "@id": "contract/VECTORS.json"
+    },
+    {
+     "@id": "objects/18/185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90.parquet"
+    },
+    {
+     "@id": "objects/3a/3af4d5c026d0a139d4b23e297f427ece192fbd1a4534c900dc6a8080156bcf1f.parquet"
+    },
+    {
+     "@id": "objects/68/68c382197d1b8555cbe6d6cd2722ed30a3ad52eb90dfe904987feb0b8f8ace91.parquet"
+    },
+    {
+     "@id": "objects/8f/8f240391044e6589d7df672cd065773c5e688c4a0a48bdd91fc37c8208e30ffe.parquet"
+    },
+    {
+     "@id": "objects/ba/babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b.parquet"
+    },
+    {
+     "@id": "objects/d8/d8f1704b5df93b4af778bfe1dab89df27c7954693bd622498eabacc736f58b59.parquet"
+    },
+    {
+     "@id": "objects/f2/f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe.parquet"
+    },
+    {
+     "@id": "provenance/CSD_RELEASE.json"
+    },
+    {
+     "@id": "provenance/DOCUMENTS.parquet"
+    },
+    {
+     "@id": "provenance/PARTS.parquet"
+    },
+    {
+     "@id": "provenance/SEGMENTS.parquet"
+    },
+    {
+     "@id": "provenance/registry/epoch-0000.jsonl"
+    },
+    {
+     "@id": "releases/r1/CORPUS_SPEC.json"
+    },
+    {
+     "@id": "releases/r1/CSD_RELEASE.json"
+    },
+    {
+     "@id": "releases/r1/DOCUMENTS.parquet"
+    },
+    {
+     "@id": "releases/r1/PARTS.parquet"
+    },
+    {
+     "@id": "releases/r1/SEGMENTS.parquet"
+    },
+    {
+     "@id": "releases/r1/TYPES.json"
+    },
+    {
+     "@id": "segments/185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90.json"
+    },
+    {
+     "@id": "segments/3af4d5c026d0a139d4b23e297f427ece192fbd1a4534c900dc6a8080156bcf1f.json"
+    },
+    {
+     "@id": "segments/68c382197d1b8555cbe6d6cd2722ed30a3ad52eb90dfe904987feb0b8f8ace91.json"
+    },
+    {
+     "@id": "segments/8f240391044e6589d7df672cd065773c5e688c4a0a48bdd91fc37c8208e30ffe.json"
+    },
+    {
+     "@id": "segments/babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b.json"
+    },
+    {
+     "@id": "segments/d8f1704b5df93b4af778bfe1dab89df27c7954693bd622498eabacc736f58b59.json"
+    },
+    {
+     "@id": "segments/f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe.json"
+    },
+    {
+     "@id": "views.sql"
+    }
+   ],
+   "identifier": "r1",
+   "name": "synthetic scientific dataset release r1"
+  },
+  {
+   "@id": "CORPUS_SPEC.json",
+   "@type": "File",
+   "contentSize": 3082,
+   "encodingFormat": "application/json",
+   "sha256": "0b4b24dc0bac45b8526ee0067c2b5408dcbe342368a30c8c7c1e2b6b486e89e4"
+  },
+  {
+   "@id": "REGISTRY.jsonl",
+   "@type": "File",
+   "contentSize": 2548,
+   "encodingFormat": "text/plain",
+   "sha256": "a4c976a24c185f8ca7b58abfe4f21c7a5c30121dc8eb320e227c65f5fc4c893b"
+  },
+  {
+   "@id": "STORE.json",
+   "@type": "File",
+   "contentSize": 140,
+   "encodingFormat": "application/json",
+   "sha256": "cc7658bdc85cd02065fa74b8ecc75875d569648cbd69f047aefab90dc974ff7c"
+  },
+  {
+   "@id": "TYPES.json",
+   "@type": "File",
+   "contentSize": 548,
+   "encodingFormat": "application/json",
+   "sha256": "bba46b276b1ee83ce332a68d0dbe1b76cb8b40332c08b2f53fc50e05dfc69b8a"
+  },
+  {
+   "@id": "contract/CONTRACT.md",
+   "@type": "File",
+   "contentSize": 52,
+   "encodingFormat": "text/plain",
+   "sha256": "70d9d8861a09ca94aef8b2e86117242fc35f6e6dd26c77d91d821063899d5536"
+  },
+  {
+   "@id": "contract/VECTORS.json",
+   "@type": "File",
+   "contentSize": 3,
+   "encodingFormat": "application/json",
+   "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  {
+   "@id": "objects/18/185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90.parquet",
+   "@type": "File",
+   "contentSize": 2645,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90"
+  },
+  {
+   "@id": "objects/3a/3af4d5c026d0a139d4b23e297f427ece192fbd1a4534c900dc6a8080156bcf1f.parquet",
+   "@type": "File",
+   "contentSize": 1531,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "3af4d5c026d0a139d4b23e297f427ece192fbd1a4534c900dc6a8080156bcf1f"
+  },
+  {
+   "@id": "objects/68/68c382197d1b8555cbe6d6cd2722ed30a3ad52eb90dfe904987feb0b8f8ace91.parquet",
+   "@type": "File",
+   "contentSize": 2748,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "68c382197d1b8555cbe6d6cd2722ed30a3ad52eb90dfe904987feb0b8f8ace91"
+  },
+  {
+   "@id": "objects/8f/8f240391044e6589d7df672cd065773c5e688c4a0a48bdd91fc37c8208e30ffe.parquet",
+   "@type": "File",
+   "contentSize": 1879,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "8f240391044e6589d7df672cd065773c5e688c4a0a48bdd91fc37c8208e30ffe"
+  },
+  {
+   "@id": "objects/ba/babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b.parquet",
+   "@type": "File",
+   "contentSize": 1873,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b"
+  },
+  {
+   "@id": "objects/d8/d8f1704b5df93b4af778bfe1dab89df27c7954693bd622498eabacc736f58b59.parquet",
+   "@type": "File",
+   "contentSize": 1904,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "d8f1704b5df93b4af778bfe1dab89df27c7954693bd622498eabacc736f58b59"
+  },
+  {
+   "@id": "objects/f2/f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe.parquet",
+   "@type": "File",
+   "contentSize": 4721,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe"
+  },
+  {
+   "@id": "provenance/CSD_RELEASE.json",
+   "@type": "File",
+   "contentSize": 5938,
+   "encodingFormat": "application/json",
+   "sha256": "9917b90854d7b5b2b44206c8b0b57401695a80f1222785ffb13b75fe4c461184"
+  },
+  {
+   "@id": "provenance/DOCUMENTS.parquet",
+   "@type": "File",
+   "contentSize": 1097,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "0ed790c34dd6596d46a5c78e34a0120764710058219c65916108ee17616e7fa2"
+  },
+  {
+   "@id": "provenance/PARTS.parquet",
+   "@type": "File",
+   "contentSize": 1935,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "839d20723533fede64449bab75e95ce655d215b88b190c8297c8a9361cba30dc"
+  },
+  {
+   "@id": "provenance/SEGMENTS.parquet",
+   "@type": "File",
+   "contentSize": 3088,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "e4b58ef37bd751a4c932f539b07ea96b354a6b8966cf9f1e5fb85436744e0f55"
+  },
+  {
+   "@id": "provenance/registry/epoch-0000.jsonl",
+   "@type": "File",
+   "contentSize": 4492,
+   "encodingFormat": "text/plain",
+   "sha256": "ae811522067e62a111fba58eeba379722fb2e2d27ba94d561f8ac489d01471cb"
+  },
+  {
+   "@id": "releases/r1/CORPUS_SPEC.json",
+   "@type": "File",
+   "contentSize": 3082,
+   "encodingFormat": "application/json",
+   "sha256": "0b4b24dc0bac45b8526ee0067c2b5408dcbe342368a30c8c7c1e2b6b486e89e4"
+  },
+  {
+   "@id": "releases/r1/CSD_RELEASE.json",
+   "@type": "File",
+   "contentSize": 6489,
+   "encodingFormat": "application/json",
+   "sha256": "5aa010ba7454b2bc80c73434ba19627be2bbbe6cab35fb3ba086cace81272677"
+  },
+  {
+   "@id": "releases/r1/DOCUMENTS.parquet",
+   "@type": "File",
+   "contentSize": 1097,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "0ed790c34dd6596d46a5c78e34a0120764710058219c65916108ee17616e7fa2"
+  },
+  {
+   "@id": "releases/r1/PARTS.parquet",
+   "@type": "File",
+   "contentSize": 953,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "5f55b6198dd4313e7f7fc499aaea72d8db81f669d9edc77a0cbcedaefce3706d"
+  },
+  {
+   "@id": "releases/r1/SEGMENTS.parquet",
+   "@type": "File",
+   "contentSize": 3067,
+   "encodingFormat": "application/vnd.apache.parquet",
+   "sha256": "87475d3b6850d6e037710e4b995988a2f60824ca9dc02e6fe99cd842e0938fed"
+  },
+  {
+   "@id": "releases/r1/TYPES.json",
+   "@type": "File",
+   "contentSize": 548,
+   "encodingFormat": "application/json",
+   "sha256": "bba46b276b1ee83ce332a68d0dbe1b76cb8b40332c08b2f53fc50e05dfc69b8a"
+  },
+  {
+   "@id": "segments/185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90.json",
+   "@type": "File",
+   "contentSize": 1097,
+   "encodingFormat": "application/json",
+   "sha256": "090c97853c03b6ac8817de3728ea368a8862943bbe50aab0b0b3f7dd9610230e"
+  },
+  {
+   "@id": "segments/3af4d5c026d0a139d4b23e297f427ece192fbd1a4534c900dc6a8080156bcf1f.json",
+   "@type": "File",
+   "contentSize": 1110,
+   "encodingFormat": "application/json",
+   "sha256": "51b76f669baa9005207e30cf3c8f7705dd6cc7c667c0e95a769b6fbd13b53f75"
+  },
+  {
+   "@id": "segments/68c382197d1b8555cbe6d6cd2722ed30a3ad52eb90dfe904987feb0b8f8ace91.json",
+   "@type": "File",
+   "contentSize": 1165,
+   "encodingFormat": "application/json",
+   "sha256": "6104f72343834863fa974a18c92b355cf83604eda899fb1b13420077163d61ac"
+  },
+  {
+   "@id": "segments/8f240391044e6589d7df672cd065773c5e688c4a0a48bdd91fc37c8208e30ffe.json",
+   "@type": "File",
+   "contentSize": 768,
+   "encodingFormat": "application/json",
+   "sha256": "77405fda859926176d7415ae81f122ea1122db2a8e91075b13867592e5d3ceef"
+  },
+  {
+   "@id": "segments/babd90b37cc6542fcab666f4eeb10647f9780ac761aad530b18a3bdf5f8f034b.json",
+   "@type": "File",
+   "contentSize": 686,
+   "encodingFormat": "application/json",
+   "sha256": "781c536fc432c2dbb4a3893cba6562e2b42d29de373569e6b603c184f26dfc15"
+  },
+  {
+   "@id": "segments/d8f1704b5df93b4af778bfe1dab89df27c7954693bd622498eabacc736f58b59.json",
+   "@type": "File",
+   "contentSize": 1228,
+   "encodingFormat": "application/json",
+   "sha256": "a6df5aa061163e2e1e49767018e463af46d14f2c088e32a65bed80e57fdbb4d9"
+  },
+  {
+   "@id": "segments/f28a518f49bd4730b9cce93892f901fdbe7d5bb7ef742f2f6b7c5a8c46ab56fe.json",
+   "@type": "File",
+   "contentSize": 1100,
+   "encodingFormat": "application/json",
+   "sha256": "cb2755df5983993a3c22d0d8bbe917940bdfc4c08200a40520d7ea44e85328ab"
+  },
+  {
+   "@id": "views.sql",
+   "@type": "File",
+   "contentSize": 5332,
+   "encodingFormat": "text/plain",
+   "sha256": "2c4c42ed5b36d4ca7dbb3d74c29a9e8c72701ac207e736ccafd50f40a2317a35"
+  }
+ ]
+}
