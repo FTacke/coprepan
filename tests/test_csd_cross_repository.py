@@ -123,6 +123,7 @@ def test_another_implementations_store_is_read_and_never_written(tmp_path):
         lambda: store.append_registry({"event": "TEST"}),
         lambda: store.add_segment(tmp_path / "none", table="documents", layer="doc", columns=[], parts=[], intake="x", cluster="x"),
         lambda: store.retire([segment], decision="TEST", actor="test"),
+        lambda: R.freeze(store, None, state_id="x1", kind="release", documents=[], cluster_of={}, binding={}),
     ]
     for write in writes:
         with pytest.raises(StoreError, match="STORE_OF_OTHER_CORPUS"):

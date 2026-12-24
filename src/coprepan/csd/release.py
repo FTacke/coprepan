@@ -174,6 +174,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     path). Rules that do not need a catalogue entry (membership,
     withdrawal, groups, rule 6 on the carried status) run on every entry either way. ``catalogue_entries(segment, part ids)``
     and ``parts_count(segment)`` read only what is needed; they default to ``catalogue``."""
+    store._require_own_store()                          # before the first file of the state is written
     import pyarrow as pa
 
     started = time.perf_counter()

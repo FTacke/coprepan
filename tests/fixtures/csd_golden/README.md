@@ -16,6 +16,8 @@ withdrawn, the registry epoch sealed, release `r3` frozen in the next epoch.
 The files are frozen: the digests in the manifests depend on their bytes (`.gitattributes`: `-text`). Copy state is not stored,
 so copy them to a scratch folder before reading or verifying.
 
+The fixtures are 243 files with repository paths of up to 145 characters, so under the Windows path limit of 260 characters keep the folder path of a checkout under 110 characters.
+
 ## Regenerate
 
 With `PYTHONPATH` at the `src` of a checkout of the writer commit and a Python with `pyarrow` and `duckdb`, one writer at a time:
