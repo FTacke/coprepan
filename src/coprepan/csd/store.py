@@ -222,7 +222,11 @@ class Store:
 
     def register_types(self, declared: Mapping[str, Mapping[str, str | None]], *, source: str) -> list[str]:
         """Register column types. A new column is registered; a column registered all-null (``None``) takes its first concrete
-        type; any other change is refused (explicit schema evolution: a new column or a new layer version). Returns what was new."""
+        type; any other change is refused (explicit schema evolution: a new column or a new layer version). Returns what was new.
+
+        Local restriction (CPD-0071, addendum of 2026-12-24): once a segment carries a column registered null, stored as text,
+        that column can only become ``json`` or ``str``. A state binding such a segment and a later ``int`` one would return
+        the number as text."""
         from .types import TAGS
 
         reg = json.loads(canonical(self.types()))
@@ -237,6 +241,8 @@ class Store:
                 if old is None and tag not in (None, "json") and self._holds_values(table, column):
                     # section 4 point 6: values stored under a null registration are JSON text, so their type is json
                     conflicts.append(f"{table}.{column}: segments already hold values as JSON text, the type is json, not {tag}")
+                elif old is None and tag not in (None, "json", "str") and self._carries_column(table, column):
+                    conflicts.append(f"{table}.{column}: segments already carry the column as text, the type is json or str, not {tag}")
                 elif old == "__absent__" or (old is None and tag is not None):
                     have[column] = tag
                     new.append(f"{table}.{column}={tag}")
@@ -250,6 +256,9 @@ class Store:
                                   "types_sha256": sha256_bytes(canonical(reg).encode("utf-8"))})
             self._types = reg
         return new
+
+    def _carries_column(self, table: str, column: str) -> bool:
+        return any(header["table"] == table and column in header["columns"] for header in self.segments().values())
 
     def _holds_values(self, table: str, column: str) -> bool:
         """Does any segment of ``table`` hold a value of ``column``? A segment that cannot be read counts as holding one: the

@@ -88,3 +88,21 @@ def test_a_rotated_store_verifies_reads_and_keeps_the_withdrawal_of_the_sealed_e
             assert rows[table] == [r for r in truth["tables"][table] if r["document_id"] != "d4"]
     assert verify.verify_state(Store(root), "r3", full=True)["outcome"] == "PASS"
     assert decoded(views.connect(root, "r3"), root, "r3") == expected("coprepan")["r3"]
+
+
+def test_a_column_a_segment_carries_as_text_only_becomes_json_or_str(tmp_path):
+    root = golden(tmp_path, "coprepan")                     # documents.never: registered null, all null, carried by segments
+    before = (root / "TYPES.json").read_bytes()
+    for tag in ("int", "float", "bool", "list_str"):
+        with pytest.raises(StoreError, match="the type is json or str"):
+            Store(root).register_types({"documents": {"never": tag}}, source="test")
+    assert (root / "TYPES.json").read_bytes() == before
+    assert Store(root).register_types({"documents": {"never": "str"}}, source="test") == ["documents.never=str"]
+    other = golden(tmp_path / "other", "coprepan")
+    assert Store(other).register_types({"documents": {"never": "json"}}, source="test") == ["documents.never=json"]
+
+
+def test_a_column_no_segment_carries_still_takes_any_type(tmp_path):
+    store = Store(golden(tmp_path, "coprepan"))
+    store.register_types({"documents": {"later": None}}, source="test")
+    assert store.register_types({"documents": {"later": "int"}}, source="test") == ["documents.later=int"]
