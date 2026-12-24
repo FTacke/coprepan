@@ -5,7 +5,13 @@ a rule or a plan. If a document sounds as if something were built, and this file
 this file is right and the other document has a defect.
 
 **Newest state, 2026-12-24 (this block overrides the one below where they differ;
-[run report](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md)).**
+run reports [of 22 to 24 December](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md) and
+[on research readiness](agent-runs/2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md)).**
+- **Contract and documents:** CSD contract text 4.1 is adopted (CPD-0071, revision 4). Release 2 has a
+  [code book](crosscorpus/CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-22.001.md), a technical
+  [check of the ten press dictionary entries](crosscorpus/CSD_PRESS_DICTIONARY_CHECK_2026-12-24.md) and a
+  [content and storage audit](crosscorpus/CSD_PRESS_CONTENT_AND_STORAGE_AUDIT_2026-12-24.md) (recommendation: keep the
+  release structure). No release or definition changed.
 - **Releases:** two binding internal CSD releases: `coprepan-csd-2026-12-17.001` (29,633 documents) and
   **`coprepan-csd-2026-12-22.001`** (47,091 documents, manifest `d02573c6…5eaee`, `verify --full` PASS, BACKUP copy verified
   2026-12-23). The copies of a release stand in `csd_backup/*/BACKUP_VERIFIED.json` and `csd_backup/preserve_state.json`.
@@ -29,7 +35,8 @@ this file is right and the other document has a defect.
   - *Historical working states:* 505, of which 3 are verified and **502 are not individually verified on the share**. Their files are
     byte-equal to the BACKUP copy; the record therefore says `verification_complete: false`. They are not called verified anywhere.
 - **Fixity rotation:** passes on BACKUP. Its first run on the PRESERVATION copy (2026-12-24) ended `INCOMPLETE` with 0 objects read
-  again; the budget was changed in `1a89c97`, and no run with that change has been seen yet. This does not touch the acceptance above.
+  again; the budget was changed in `1a89c97`, and no run with that change has been seen yet (the run of 2026-12-24 12:00
+  started before the change; the next regular one is 2026-12-25 12:00). This does not touch the acceptance above.
 - **Scientific processing:** the one escalated document (`pe_elperuano`, placeholder publication date of year 1) was
   acknowledged by the operator as excluded for good (`scientific/escalation_decisions.jsonl`, 2026-12-23 07:02 Berlin); it stays
   `ESCALATED`, `needs_a_person` is `false` since 07:49. Result 3 of `CoPrepan-ScientificProcessing` ("a person is needed") is
