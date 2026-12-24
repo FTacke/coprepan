@@ -747,6 +747,24 @@ def test_the_verification_order_reads_every_manifest_once_and_sizes_nothing(tmp_
     assert not [p for p in listed if p.parent.name == "releases"]
 
 
+def test_the_seals_of_several_states_look_at_each_object_and_catalogue_once(tmp_path, monkeypatch):
+    store = two_states(tmp_path / "work")
+    copy = fresh_copy(store, tmp_path / "copy")
+    assert verify.verify_states(copy, ["s1", "s2"])["ok"]
+    copy = Store(copy.root)
+    looked = []
+    real = verify._catalogue_files
+    monkeypatch.setattr(verify, "_catalogue_files", lambda s, seg: (looked.append(seg), real(s, seg))[1])
+    seen: dict = {}
+    assert verify.check_seal(copy, "s1", seen=seen) == [] and verify.check_seal(copy, "s2", seen=seen) == []
+    assert len(looked) == len(set(looked))
+    looked.clear()
+    victim = next(p for p in (copy.root / "objects").rglob("*.parquet"))
+    os.chmod(victim, 0o644)
+    victim.write_bytes(victim.read_bytes() + b"x")
+    assert any(verify.check_seal(copy, s) for s in ("s1", "s2"))       # without a shared memory a later change is seen
+
+
 class Killed(BaseException):
     """Stands in for the task scheduler ending the process: nothing after it runs in the killed run."""
 

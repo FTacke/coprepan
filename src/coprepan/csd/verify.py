@@ -491,11 +491,15 @@ def _catalogue_files(store: Store, segment: str) -> list[Any]:
     return [sha256_file(header) if header.exists() else None, [ts.st_size, ts.st_mtime_ns] if ts else None]
 
 
-def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False) -> list[str]:
+def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False,
+               seen: dict[tuple[str, str], Any] | None = None) -> list[str]:
     """What stands between a reader and a VERIFIED reading of ``state_id`` on this copy; ``[]`` means none. No object is re-hashed:
     the seal of the last passing verification must name this copy and this manifest, be younger than ``max_age_days``, and every
     verified object and catalogue must still have the size, mtime (and header digest) it had then. Missing, stale or negative
-    evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly."""
+    evidence is a problem; a reader refuses unless its caller opts in to an unverified reading explicitly.
+
+    ``seen``: what a caller that checks several states of one copy in one pass already looked at. States share their objects and
+    catalogues; over a share each is then looked at once, not once per state. Never carried from one run to another."""
     unbound = store.copy_binding_problem()
     if unbound:
         return [f"{state_id}: {unbound}"]
@@ -513,13 +517,18 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     manifest = store.release_dir(state_id) / "CSD_RELEASE.json"
     if not manifest.exists() or sha256_file(manifest) != seal["manifest_sha256"]:
         problems.append(f"{state_id}: the manifest is not the one verified")
+    seen = {} if seen is None else seen
     for seg, (size, mtime) in seal["objects"].items():
-        p = store.object_path(seg)
-        st = os.stat(p) if p.exists() else None
-        if st is None or st.st_size != size or st.st_mtime_ns != mtime:
+        if ("object", seg) not in seen:
+            p = store.object_path(seg)
+            st = os.stat(p) if p.exists() else None
+            seen["object", seg] = (st.st_size, st.st_mtime_ns) if st else None
+        if seen["object", seg] != (size, mtime):
             problems.append(f"segment {seg}: changed or missing since its verification")
     for seg, (header_sha, table_stat) in seal["catalogues"].items():
-        if _catalogue_files(store, seg) != [header_sha, table_stat]:
+        if ("catalogue", seg) not in seen:
+            seen["catalogue", seg] = _catalogue_files(store, seg)
+        if seen["catalogue", seg] != [header_sha, table_stat]:
             problems.append(f"catalogue of {seg}: changed since its verification")
     return problems
 

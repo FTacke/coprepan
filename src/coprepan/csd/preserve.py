@@ -810,9 +810,11 @@ def _verify_copy(source: Path, copy_dir: Path, *, stop: Callable[[], str | None]
     tiers = dict(order)
     sealed_before = {p.stem for p in (copy_dir / "seals").glob("*.json")} if (copy_dir / "seals").is_dir() else set()
 
+    seen: dict[tuple[str, str], Any] = {}                     # the states share their objects: each is looked at once per run
+
     def sealed(state: str) -> bool:
         return state in sealed_before and copy.copy_id is not None \
-            and not verify.check_seal(copy, state, max_age_days=seal_max_age_days)
+            and not verify.check_seal(copy, state, max_age_days=seal_max_age_days, seen=seen)
 
     def run(states: list[str], halt: Callable[[], str | None]) -> dict[str, Any]:
         res = verify.verify_states(copy, states, stop=halt, resume=True)
