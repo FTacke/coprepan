@@ -30,8 +30,11 @@ The operator's order, verbatim:
 
 1. **[`gold-body-codebook/4`](../intake/validation/GOLD_CODEBOOK_4.md)** states these decisions for references made from now on.
 2. **`content-quality/10`** is the CORE rule set: `/9` plus the rules that passed (reader contributions, company sections, shopping
-   sections, Semana's support line, the archive mark), with two paid labels of `/9` switched off that excluded editorial articles.
-3. **Every rule is bound to one publisher and to what that publisher says about the page.** Five candidate rules failed and are off.
+   sections, Semana's support line, the archive mark).
+3. **Every rule is bound to one publisher and to what that publisher says about the page.** Five candidate rules failed and are off, and
+   so did the branded mark of La Vanguardia (amendment 1). The paid labels of `/9` stay on: the design would have switched two off, which
+   readmitted mostly paid pages ([result](../intake/validation/CQ10_RESULT_2026-12-26.md)). Where the order's points conflict, advertorials
+   stay out, at the cost of some editorial articles under those two labels.
 4. **Archive material keeps its CORE verdict and is marked.** A release carries the list of marked documents; analyses over time leave
    them out.
 5. **Reader contributions are classified** by the reason `reader_contribution` in the ledger and are not part of the press corpus. A

@@ -64,11 +64,10 @@ ARCHIVE_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
 SEMANA_LABEL = "semana_supported_content"
 _SEMANA_LINE = re.compile(r"^\*?\s*contenido elaborado con el apoyo de\b", re.IGNORECASE)
 #: rules removed by the qualification (names of :data:`SECTION_RULES`, :data:`ARCHIVE_RULES` or a label). CQ10 of
-#: 2026-12-26: five section rules failed (editorial pages under them, or pages that are not what the section says), and two
-#: paid labels of ``/9`` excluded two or more editorial articles each in the false-exclusion sample
+#: 2026-12-26: five section rules failed (editorial pages under them, or pages that are not what the section says). The paid
+#: labels of ``/9`` all stay on, although two of them also exclude some editorial articles (design, amendment 1)
 DROPPED_FAMILIES: frozenset[str] = frozenset({
     "branded_elespectador", "branded_lavanguardia", "company_publinews_gt", "letters_elheraldo_hn", "releases_prensa_pa",
-    "vanguardia_offered_by", "endi_presented_by",
 })
 
 
