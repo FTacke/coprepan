@@ -1,11 +1,12 @@
 # 2026-12-26 — CO.PRE.PAN: incremental closing check of an intake, weekly complete integrity check
 
 ```text
-Status:              PASS for the implementation and its offline proofs. Not claimed: any effect in production (nothing is
+Status:              PARTIAL: the two full suites are still due on the final tree (section 7). The implementation and its
+                     targeted proofs pass. Not claimed: any effect in production (nothing is
                      merged, no finalizer has run it, the weekly task is not installed, no complete check of the real
                      workspace has run); the durations on the real stock (estimated, section 5).
 run_started_at:      2026-12-25T23:59:37+01:00
-run_ended_at:        set at the end (section 7)
+run_ended_at:        2026-12-26T00:43:00+01:00 (last clock reading before the last commit)
 timezone:            Europe/Berlin
 Kind:                implementation; nothing merged, pushed, published or activated
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job, no share access.
@@ -19,7 +20,7 @@ Run by a sub-agent. Order: the operator's decision of 25.12.2026, decision
 
 | State | |
 |---|---|
-| Committed | yes, branch `perf/finalizer-scope-2026-12-26` from `main` `30ccc25` |
+| Committed | yes, branch `perf/finalizer-scope-2026-12-26` from `main` `30ccc25`, `origin/main` merged in up to `00bd91a` |
 | Published on `main` | no (not ordered) |
 | Merged into `main` | no |
 | Pushed | no |
@@ -61,7 +62,7 @@ Re-hashed or re-read by an intake's closing check:
 5. **Gone:** a pack or layer answer verified earlier and no longer there is reported as `EVIDENCE LOST`.
 
 The record tables (torn tails, chains, run heads, ledger, requests, identity, candidates, other tables) are checked in full,
-as before. Not listed any more: leftovers on the preservation root (they decide no classification).
+as before. The pack index and manifest of every pack are still read (which fetch is where). Not listed any more: leftovers on the preservation root (they decide no classification).
 
 ## 4. Proofs
 
@@ -118,7 +119,24 @@ presses.
 
 ## 7. Tests and commits
 
-Set at the end of the run.
+Python of `envs\corapan_csd_v1`, `PYTHONPATH` = the clone's `src`, one pytest process at a time, 39 GiB free commit or more.
+
+| Run | Tree | Result (M) |
+|---|---|---|
+| `tests/test_integrity_check.py` (new, release gate) | final | 36 tests, all passing |
+| release gate, whole | `6f5964a` (before the merge) | 1,075 passed, **1 failed**: the deletion ratchet did not name the new module's own removals; named in `0bb9c64` |
+| 9 modules around the changes, after the merge | merge of `ee559d2` | 530 passed, **1 failed**: a heading of the decision record; fixed |
+| 6 modules (contract, CQ10, CSD vectors, integrity, preservation, processing) | `c5ebe07` | 302 passed |
+| contract, CQ10, integrity | `df1f4ad` | 224 passed |
+
+**Still due on the final tree: the whole `release_gate` suite and the whole `foundation_contract` suite.** Session D
+reprocesses documents and cuts a release; until then only targeted modules were ordered. The foundation suite was not run
+at all on this branch.
+
+Commits: `7d51a68` (scope in the audit), `1b99eeb` (finalizer), `d56accd` (command, installer), `c8605c1` (tests), `ac036b9`
+(nothing between two checks, no writer disturbed), `030b832` (processing rows), `e2f92d1` (CPD-0077 and documents),
+`4fb06f3` (leftovers), `6f5964a` (this report), `0bb9c64` (ratchet), `c5ebe07` and `df1f4ad` (merges of `origin/main`;
+registry conflicts resolved in number order, CPD-0077 was free).
 
 ## 8. Open
 
