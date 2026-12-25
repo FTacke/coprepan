@@ -61,3 +61,16 @@ override), one load at a time, at least 20 s between loads of one host, no login
 host's sequence stops at its first walled page, at an access control or at a robots refusal. Caps: 30 page loads per access
 host, 10 for El Observador and 10 for El Espectador (are the opening paragraphs of 0.4.4 shown?); 110 loads and 3,000 transport
 requests in all, 900 per access host, 300 for each of the other two; one block of at most 100 minutes.
+
+## Amendment 1 — round 2 for La Nación AR (written after round 1, before its own sample)
+
+Round 1, content: `access:www.lanacion.com.ar` failed (3 of 30 judged `no`, all daily city weather forecasts built from one
+template). The family is repaired once and tested on a **disjoint** sample, as CPD-0060 did with its second control.
+
+- Added rules, host `www.lanacion.com.ar` only: `weather_template_ln` (`/clima-en-...-hoy-cual-es-el-pronostico`) and
+  `exchange_rate_template_ln` (`/economia/... -hoy-a-cuanto-cotiza | -hoy-precio-cotizacion`), both `service_page`.
+- Sample: 30 documents of the access frame under the repaired rule, none of round 1, same salt with the stratum name
+  `access2:www.lanacion.com.ar`, two blind reviewers as before, adjudication where they differ. Case files hold the full text.
+- Exclusion check of the two new families: up to 20 pages each that `/5` accepts and the rules now reject, one reviewer.
+- Criteria unchanged. A second failure is final: the host is not qualified.
+- The live observation of round 1 stands for the access question (it asks what a reader is shown, not what kind of page it is).

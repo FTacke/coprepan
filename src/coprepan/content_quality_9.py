@@ -61,6 +61,10 @@ SERVICE_PATHS: tuple[tuple[str, str | None, re.Pattern[str]], ...] = (
     ("horoscope", None, _rx(r"/(horoscopos?|horoscopo-[a-z]+)/|/horoscopo-(de-)?(hoy|diario|semanal)")),
     ("exchange_rate_template", "www.clarin.com", _rx(r"/(dolar|euro)-(blue-)?hoy[^/]*(precio|cotiza)|/(dolar|euro)[^/]*-precio-(y-)?cotizacion")),
     ("weather_template", "www.clarin.com", _rx(r"/clima-hoy-[^/]*pronostico")),
+    # round 2 (design amendment of 2026-12-25): the daily templates of La Nacion AR
+    ("weather_template_ln", "www.lanacion.com.ar", _rx(r"/clima-en-[^/]*-hoy-cual-es-el-pronostico")),
+    ("exchange_rate_template_ln", "www.lanacion.com.ar",
+     _rx(r"^/economia/.*(dolar[^/]*-hoy-a-cuanto-cotiza|-hoy-precio-cotizacion)")),
 )
 #: ``/5``'s address rules without the two false matches
 SPONSORED_URL_9 = _rx(r"(/(?:[a-z]+-)?(comercial|marcas)/|/(?:[a-z]+-)?(patrocinado|patrocinados|publirreportajes?|branded)(/|-)|"
@@ -182,14 +186,14 @@ def _apply(decision: dict[str, Any], f: Mapping[str, Any], url: str | None, acce
     # --- false exclusions of /5 ---
     if url is not None and "false_exclusions" not in DROPPED_FAMILIES:
         if "sponsored" in reasons and not f.get("sponsored_hits") and not Q8.branded_content(url) and not SPONSORED_URL_9.search(url):
-            reasons.remove("sponsored")
+            reasons = [x for x in reasons if x != "sponsored"]
         if ("live_coverage" in reasons and Q.LIVE_URL.search(url) and not LIVE_URL_9.search(url)
                 and not Q.LIVE_TITLE.search(f.get("title_text") or "") and not f.get("declares_live_blog")
                 and f.get("timestamp_led_share", 0) <= Q.THRESHOLDS["max_timestamp_led_share"]):
-            reasons.remove("live_coverage")
+            reasons = [x for x in reasons if x != "live_coverage"]
         if ("index_page" in reasons and host == "diariocorreo.pe" and urlsplit(url).path.rstrip("/").endswith("-noticia")
                 and set((access or {}).get("page_types", ())) & Q.INDEX_TYPES == {"ItemList"}):
-            reasons.remove("index_page")
+            reasons = [x for x in reasons if x != "index_page"]
     # --- paid content, notices, service pages ---
     family = paid_family(url)
     labels = [] if "paid_label" in DROPPED_FAMILIES else list((access or {}).get("paid_labels", ()))
@@ -206,7 +210,7 @@ def _apply(decision: dict[str, Any], f: Mapping[str, Any], url: str | None, acce
     # --- the declaration alone, on a verified host ---
     if ("access_unclear" in unsure and host in ACCESS_HOSTS and access is not None
             and (access["declared_not_free"] or access["paywalled_parts"] > 0) and access["paywall_prompt_hits"] == 0):
-        unsure.remove("access_unclear")
+        unsure = [x for x in unsure if x != "access_unclear"]
         found["declaration_not_a_restriction"] = host
     decision["reasons"], decision["unsure"] = reasons, unsure
     decision["evidence"] = dict(decision["evidence"], access=dict(access) if access is not None else None, **found)
