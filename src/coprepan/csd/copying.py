@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from ..ordered_threads import ordered_map
 from .store import Store, StoreError
 
 COPY_STATE_NAMES = ("COPY_ID", "COPY_ID.binding.json", "EVIDENCE.jsonl", ".writer.lock", ".writer.lock.released",
@@ -50,7 +51,11 @@ def verification_order(store: Store) -> list[tuple[str, str]]:
     from . import lifecycle
 
     states = store.states()
-    manifests = {s: json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8")) for s in states}
+
+    def manifest_of(state: str) -> tuple[str, Any]:                    # in a thread: one small file per state
+        return state, json.loads((store.release_dir(state) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
+
+    manifests = dict(ordered_map(manifest_of, states))
     tier: dict[str, str] = {s: "release" for s in lifecycle.plan(store, keep_last=0, manifests=manifests, sizes=False)["kept"]}
 
     def parents(s: str) -> list[str]:

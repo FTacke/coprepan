@@ -32,6 +32,7 @@ import datetime as _dt
 import hashlib
 import json
 import os
+import sys
 import time
 from typing import Any, Callable, Iterable
 
@@ -56,14 +57,16 @@ class _Evidence:
     def __init__(self, store: Store, *, compact: bool = False):
         self.path = store.evidence_path
         self.copy_id = store.copy_id
-        # ``compact`` (2026-12-22, verify_states): keep only what a run that reuses ITS OWN evidence by (digest, object) reads
-        # back -- the set ``content_objects`` -- not the row of every content check. A controlled copy of the real store holds
+        # ``compact`` (2026-12-22, verify_states): keep only what a verification reads back -- the sets ``content_ok`` and
+        # ``content_objects`` -- not the row of every content check (``content``). A controlled copy of the real store holds
         # about a million content rows; kept as dicts they cost over a gigabyte and ended a measured run with a MemoryError
-        # at state 316 of 437 on a machine whose commit limit is shared with the intake.
+        # at state 316 of 437 on a machine whose commit limit is shared with the intake. Since 2026-12-25 every verification
+        # of this module reads the compact form (2.0 million rows: 1.15 GB against 0.4 GB).
         self.compact = compact
         self.content_rows = 0
         self.fixity: dict[str, dict[str, Any]] = {}
         self.content: dict[str, dict[str, Any]] = {}
+        self.content_ok: set[str] = set()       # content digests whose LATEST content row (of any copy) is OK
         self.content_objects: set[tuple[str, str]] = set()   # (content digest, object) with an OK content check on THIS copy
         self.equivalence: dict[str, list[dict[str, Any]]] = {}
         self.runs = 0
@@ -91,11 +94,15 @@ class _Evidence:
             self.fixity[e["object"]] = e
         elif kind == "content":
             self.content_rows += 1
+            digest = e["content_digest"]
             if not self.compact:
-                self.content[e["content_digest"]] = e
+                self.content[digest] = e
+            (self.content_ok.add if e.get("result") == "OK" else self.content_ok.discard)(digest)
             if e.get("copy") == self.copy_id:
-                (self.content_objects.add if e.get("result") == "OK" else self.content_objects.discard)(
-                    (e["content_digest"], e.get("object")))
+                held = e.get("object")
+                if isinstance(held, str):
+                    held = sys.intern(held)              # one string per object, not one per row that names it
+                (self.content_objects.add if e.get("result") == "OK" else self.content_objects.discard)((digest, held))
         elif kind == "equivalence":
             self.equivalence.setdefault(e["content_digest"], []).append(e)
         elif kind == "run":
@@ -121,7 +128,7 @@ def _age_days(utc: str) -> float:
 
 def record_equivalence(store: Store, digests: Iterable[str], *, source: str, method: str, result: str = "OK") -> int:
     """Record that the rows with these content digests equal a named source (a qualification's finding)."""
-    ev = _Evidence(store)
+    ev = _Evidence(store, compact=True)
     rows = [{"statement": "equivalence", "content_digest": d, "source": source, "method": method, "result": result,
              "verified_utc": utc_now(), "verifier": VERIFIER} for d in sorted(set(digests))]
     ev.append(rows)
@@ -159,7 +166,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         out["ok"] = False
         out["seconds"] = round(time.perf_counter() - started, 3)
         return out
-    ev = evidence if evidence is not None and evidence.copy_id == store.copy_id else _Evidence(store)
+    ev = evidence if evidence is not None and evidence.copy_id == store.copy_id else _Evidence(store, compact=True)
     registry_problems = store.check_registry() + ev.problems
     out["registry"] = {"ok": not registry_problems, "problems": registry_problems[:20]}
 
@@ -255,7 +262,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         if content_by_object:             # the same digest read from this very object, on this copy (a relocated part is read again)
             todo = [pid for pid in pids if full or (bound[pid]["content_digest"], seg) not in ev.content_objects]
         else:
-            todo = [pid for pid in pids if full or ev.content.get(bound[pid]["content_digest"], {}).get("result") != "OK"]
+            todo = [pid for pid in pids if full or bound[pid]["content_digest"] not in ev.content_ok]
         if not content:
             todo = []
         e = ev.fixity.get(seg)
@@ -380,7 +387,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         out["relations"] = {"ok": True, "findings": 0, "skipped": "SUBSET package: a selection of the release (section 10)"}
     elif facts["relations"]:
         members = {r["document_id"] for r in pq.read_table(d / "DOCUMENTS.parquet", columns=["document_id"]).to_pylist()}
-        rel = RL.relation_target_findings(store, state_id, binding=bound_keys, members=members, withdrawn=withdrawn_docs, facts=facts)
+        rel = RL.relation_target_findings(store, state_id, binding=bound_keys, members=members, withdrawn=withdrawn_docs, facts=facts,
+                                          available=available)
         out["relations"] = {"ok": rel["ok"], "findings": len(rel["findings"]), "rows_read": rel["rows_read"],
                             "examples": rel["findings"][:5]}
         relations_ok = rel["ok"]
@@ -389,7 +397,7 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
     refs_ok = True
     declared = list(references) if references else facts["references"]
     if declared:
-        found = RL.reference_findings(store, state_id, declared, binding=bound_keys, withdrawn=withdrawn_docs)
+        found = RL.reference_findings(store, state_id, declared, binding=bound_keys, withdrawn=withdrawn_docs, available=available)
         out["references"] = {"declared": len(declared), "ok": found["ok"], "findings": len(found["findings"]),
                              "rows_read": found["rows_read"], "examples": found["findings"][:5]}
         refs_ok = found["ok"]
@@ -404,7 +412,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         seal = {"schema": SEAL_SCHEMA, "state": state_id, "copy": store.copy_id, "verifier": VERIFIER, "outcome": out["outcome"],
                 "verified_utc": utc_now(), "manifest_sha256": sha256_file(d / "CSD_RELEASE.json"),
                 "objects": {s: list(v) for s, v in sorted(stats.items())},
-                "catalogues": {s: _catalogue_files(store, s) for s in sorted(by_seg)}}
+                # the header hash of the bytes this run parsed and verified; check_seal hashes what is on disk then
+                "catalogues": {s: _catalogue_files(store, s, header_sha=store.header_sha256(s)) for s in sorted(by_seg)}}
         seal_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = seal_path.with_suffix(".tmp")
         tmp.write_text(canonical(seal) + "\n", encoding="utf-8", newline="\n")
@@ -493,12 +502,18 @@ def _seal_path(store: Store, state_id: str):
     return store.evidence_path.parent / "seals" / f"{state_id}.json"
 
 
-def _catalogue_files(store: Store, segment: str) -> list[Any]:
-    """The header's SHA-256 and the parts table's size and mtime (its hash is checked on every read anyway)."""
-    header = store.root / "segments" / f"{segment}.json"
+def _catalogue_files(store: Store, segment: str, *, header_sha: str | None = None) -> list[Any]:
+    """The header's SHA-256 and the parts table's size and mtime (its hash is checked on every read anyway). ``header_sha``:
+    the hash of the header the caller has read and verified; left out, the header is read and hashed here."""
     table = store.root / "segments" / f"{segment}.parts.parquet"
-    ts = os.stat(table) if table.exists() else None
-    return [sha256_file(header) if header.exists() else None, [ts.st_size, ts.st_mtime_ns] if ts else None]
+    try:
+        ts = os.stat(table)
+    except (FileNotFoundError, NotADirectoryError):
+        ts = None
+    if header_sha is None:
+        header = store.root / "segments" / f"{segment}.json"
+        header_sha = sha256_file(header) if header.exists() else None
+    return [header_sha, [ts.st_size, ts.st_mtime_ns] if ts else None]
 
 
 def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AGE_DAYS, accept_withdrawn_parts: bool = False,

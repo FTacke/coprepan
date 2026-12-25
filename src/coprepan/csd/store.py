@@ -34,6 +34,7 @@ from typing import Any, Iterable, Iterator, Mapping
 
 import uuid
 
+from ..ordered_threads import ordered_map
 from . import CONTRACT_REVISION
 from .identity import canonical, epoch_files, line_sha256, registry_head_problems, sha256_bytes, sha256_file
 
@@ -45,6 +46,15 @@ CATALOGUE_FORM = "json-header+parquet-parts/1"
 
 class StoreError(RuntimeError):
     pass
+
+
+def _file_names(directory: Path) -> set[str]:
+    """The names of the files of one directory from one listing (normalised as the file system compares them)."""
+    try:
+        with os.scandir(directory) as entries:
+            return {os.path.normcase(entry.name) for entry in entries if entry.is_file()}
+    except (FileNotFoundError, NotADirectoryError):
+        return set()
 
 
 def utc_now() -> str:
@@ -99,6 +109,7 @@ class Store:
         self.copy_id = copy_id.read_text(encoding="utf-8").strip() if copy_id.exists() else None
         self._withdrawn: dict[str, dict[str, Any]] | None = None
         self._segments: dict[str, dict[str, Any]] | None = None
+        self._header_sha: dict[str, str] = {}          # header file name -> SHA-256 of the bytes ``segments()`` parsed
         self._locations: dict[str, list[tuple[int, str, int, int]]] | None = None
         self._types: dict[str, dict[str, str | None]] | None = None
 
@@ -106,6 +117,7 @@ class Store:
         """Drop what this instance has cached (catalogue, locations, types, withdrawals), so the next read sees the store as it
         is on disk -- another writer (another instance, another process) may have added segments since."""
         self._withdrawn = self._segments = self._locations = self._types = None
+        self._header_sha = {}
 
     def ensure_copy_id(self) -> str:
         """Give this copy its ``COPY_ID`` if it has none (a store written before revision 3, or a package opened with an outside
@@ -313,13 +325,21 @@ class Store:
     def segments(self) -> dict[str, dict[str, Any]]:
         """Catalogue headers by segment id."""
         if self._segments is None:
-            self._segments = {}
+            segments: dict[str, dict[str, Any]] = {}
+            digests: dict[str, str] = {}
             d = self.root / "segments"
             if d.exists():
-                for p in d.glob("*.json"):
-                    header = json.loads(p.read_text(encoding="utf-8"))
-                    self._segments[header["segment"]] = header
+                for name, data in ordered_map(lambda p: (p.name, p.read_bytes()), list(d.glob("*.json"))):
+                    header = json.loads(data.decode("utf-8"))
+                    segments[header["segment"]] = header
+                    digests[name] = sha256_bytes(data)
+            self._segments, self._header_sha = segments, digests        # whole or not at all
         return self._segments
+
+    def header_sha256(self, sha: str) -> str | None:
+        """SHA-256 of the header file of ``sha`` as ``segments()`` read and parsed it in this instance; ``None`` when it was
+        not read from disk here (a segment added since)."""
+        return self._header_sha.get(f"{sha}.json")
 
     def _catalogue_rows(self, sha: str, columns: list[str] | None = None) -> list[dict[str, Any]]:
         """The raw catalogue rows of one segment, in either form of section 6.2 (3.3): a header with embedded ``parts``
@@ -329,15 +349,27 @@ class Store:
         if "parts" in header:
             rows = [dict(p) for p in header["parts"]]
             return [{k: r.get(k) for k in columns} for r in rows] if columns else rows
+        return self._parts_table(sha, columns).to_pylist()
+
+    def _parts_table(self, sha: str, columns: list[str] | None = None) -> Any:
+        """The parts table of one segment from **one** read: the bytes that are hashed are the bytes that are parsed. Checked on
+        every read, never cached. Safe to call from several threads once ``segments()`` is loaded."""
+        import pyarrow as pa
         import pyarrow.parquet as pq
 
-        table = header.get("parts_table")
+        table = self.segments()[sha].get("parts_table")
         if not isinstance(table, dict) or not table.get("file") or not table.get("sha256"):
             raise StoreError(f"catalogue of {sha} has neither parts nor a parts_table")
         path = self.root / "segments" / Path(table["file"]).name
-        if not path.is_file() or sha256_file(path) != table["sha256"]:      # on every read, never cached
+        try:
+            data = path.read_bytes()
+        except OSError:
+            if path.is_file():                      # there and unreadable: the error itself, as before
+                raise
+            data = None
+        if data is None or sha256_bytes(data) != table["sha256"]:
             raise StoreError(f"catalogue parts table of {sha} does not match its header")
-        return pq.read_table(path, columns=columns).to_pylist()
+        return pq.read_table(pa.BufferReader(data), columns=columns)
 
     def catalogue_parts(self, sha: str) -> list[dict[str, Any]]:
         """The parts of one segment, binds restored: ``binds_common`` merged with each part's own binds (both forms)."""
@@ -359,8 +391,13 @@ class Store:
             lacking = [sha for sha, h in self.segments().items() if not isinstance(h.get("seq"), int)]
             if lacking:                     # section 5: seq orders the segments; relocation needs it (newest available)
                 raise StoreError(f"{len(lacking)} catalogue(s) without seq (section 5), e.g. {lacking[0]}")
-            for header in sorted(self.segments().values(), key=lambda h: h["seq"]):
-                for r in self._catalogue_rows(header["segment"], columns=["part_id", "row_start", "rows"]):
+            wanted = ["part_id", "row_start", "rows"]
+
+            def read(header: dict[str, Any]) -> tuple[dict[str, Any], Any]:     # in a thread: file read, hash, parquet
+                return header, None if "parts" in header else self._parts_table(header["segment"], wanted)
+
+            for header, table in ordered_map(read, sorted(self.segments().values(), key=lambda h: h["seq"])):
+                for r in self._catalogue_rows(header["segment"], columns=wanted) if table is None else table.to_pylist():
                     if r.get("row_start") is None or r.get("rows") is None:
                         raise StoreError(f"catalogue of {header['segment']}: part {r.get('part_id')} without row_start/rows (section 5)")
                     loc.setdefault(r["part_id"], []).append((header["seq"], header["segment"], int(r["row_start"]),
@@ -372,9 +409,13 @@ class Store:
         return part_id in self.location_index()
 
     def available_segments(self) -> set[str]:
-        """The catalogued segments whose object is in service (``available``): one look per SEGMENT, for a caller that resolves
-        many parts at once (``current_location(..., available=)``) -- on a network share a look per part is the cost."""
-        return {sha for sha in self.segments() if self.available(sha)}
+        """The catalogued segments whose object is in service (``available``): one listing per object directory (at most 256),
+        for a caller that resolves many parts at once (``current_location(..., available=)``) -- on a network share a look per
+        part, and a look per segment, is the cost."""
+        shas = list(self.segments())
+        prefixes = sorted({sha[:2] for sha in shas})
+        names = dict(zip(prefixes, list(ordered_map(lambda aa: _file_names(self.root / "objects" / aa), prefixes))))
+        return {sha for sha in shas if os.path.normcase(f"{sha}.parquet") in names[sha[:2]]}
 
     def current_location(self, part_id: str, *, available: set[str] | None = None) -> tuple[str, int, int]:
         """(segment, row_start, rows) of the newest AVAILABLE segment holding the part; fail closed when there is none.
