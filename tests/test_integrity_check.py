@@ -180,6 +180,20 @@ def test_a_master_preserved_since_the_last_check_is_read_on_the_root(tmp_path):
     assert again["ledger_and_packs"]["preserved_but_master_does_not_verify"]
 
 
+def test_a_complete_check_in_between_does_not_hide_a_newly_preserved_master(tmp_path):
+    with LocalSite() as site:
+        script(site)
+        one = Pass(tmp_path / "w", site)
+        one.acquire()
+        world = World(tmp_path / "w", one)
+        closing(world, intake_id="in-before")
+        one.preserve()
+    assert complete(world)["result"] == integrity.OK            # it reads no master
+    change_one_byte(world.root / one.promotion.relative_path)
+    diagnosis, _ = closing(world, intake_id="in-after", at=T0 + timedelta(days=2))
+    assert diagnosis["ledger_and_packs"]["preserved_but_master_does_not_verify"], found(diagnosis)
+
+
 @pytest.mark.parametrize("what", ["pack", "layer_answer"])
 def test_an_object_that_was_verified_and_is_gone_is_reported(world, what):
     assert complete(world)["result"] == integrity.OK
@@ -312,6 +326,43 @@ def test_an_object_that_changes_while_it_is_read_is_in_flight_and_not_damaged(wo
     monkeypatch.setattr(recovery, "_read_slot", lambda store, slot: "unverifiable" if slot.name == moving[0].split("/")[1] else real(store, slot))
     receipt = complete(world, sleep=lambda seconds: None)          # unchanged around the read: the finding counts
     assert receipt["result"] == integrity.FINDINGS and receipt["in_flight_not_judged"] == []
+
+
+def test_an_open_pack_that_is_being_written_is_not_opened(tmp_path):
+    with LocalSite() as site:
+        script(site)
+        one = Pass(tmp_path / "w", site)
+        one.acquire()
+    world = World(tmp_path / "w", one)
+    opened = world.workspace.packs / f"{one.pack_id}.warc.gz.open"
+    with open(opened, "ab") as handle:
+        handle.write(b"half a record")                         # as a writer leaves it in the middle of an append
+    receipt = complete(world)
+    assert receipt["result"] == integrity.OK and receipt["in_flight_not_judged"] == [f"pack {one.pack_id}"], receipt["findings"]
+    hours_ago = (datetime.now(timezone.utc) - integrity.OPEN_PACK_QUIET * 2).timestamp()
+    os.utime(opened, (hours_ago, hours_ago))                     # nobody has written it for two hours
+    receipt = complete(world)
+    assert receipt["result"] == integrity.FINDINGS and receipt["in_flight_not_judged"] == []
+    assert any(one.pack_id in text for text in receipt["findings"]["needs_repair"]), receipt["findings"]
+
+
+def test_sealing_waits_for_a_reader_that_holds_the_open_pack(tmp_path, monkeypatch):
+    with LocalSite() as site:
+        script(site)
+        one = Pass(tmp_path / "w", site)
+        one.acquire()
+    refusals = []
+    real = os.replace
+
+    def held_twice(source, target):
+        if str(source).endswith(".warc.gz.open") and len(refusals) < 2:
+            refusals.append(source)
+            raise PermissionError("held by a reader")
+        return real(source, target)
+
+    monkeypatch.setattr(os, "replace", held_twice)
+    one.preserve()
+    assert len(refusals) == 2 and (one.workspace.packs / f"{one.pack_id}.pack.json").is_file()
 
 
 # --- interruption ----------------------------------------------------------------------------------------------------------

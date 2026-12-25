@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 from . import acquisition, naming
-from .canonical import append_lock, canonical_json, line_json, record_json, sha256_bytes, sha256_file, write_bytes_atomic
+from .canonical import append_lock, canonical_json, line_json, record_json, replace_with_retry, sha256_bytes, sha256_file, write_bytes_atomic
 from .identity import format_instant
 
 PACK_MANIFEST_SCHEMA = naming.schema_id("pack", 1)
@@ -500,7 +500,7 @@ def seal(directory: Path, identifier: str, *, sealed_at: datetime) -> dict[str, 
         if paths["sealed"].exists():
             raise PackError(f"{identifier}: both an open and a sealed file exist")
         entries = scan(paths["open"], identifier)
-        os.replace(paths["open"], paths["sealed"])
+        replace_with_retry(paths["open"], paths["sealed"])      # a reader beside the writer (CPD-0077) delays it
     elif paths["sealed"].exists():
         entries = scan(paths["sealed"], identifier)
     else:

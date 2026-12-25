@@ -54,6 +54,7 @@ RECEIPTS = "receipts"
 OLD_AFTER = timedelta(days=8)                 # a weekly check, and one day of catch-up
 RESUME_WITHIN = timedelta(hours=72)           # an interrupted complete check carries on within this, else it starts again
 IN_FLIGHT_RETRIES, IN_FLIGHT_PAUSE = 5, 2.0   # an object that changes while it is read is read again
+OPEN_PACK_QUIET = timedelta(hours=1)           # an open pack written more recently is being written: not opened
 OK, FINDINGS, OLD, MISSING, FAILED = "OK", "FINDINGS", "OLD", "MISSING", "FAILED"
 
 _FETCH = re.compile(rb"ft1:[0-9a-f]{64}")
@@ -219,6 +220,14 @@ def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches
             "new_rows": new_rows}
 
 
+def preserved_since(root: Path, anchor: Mapping[str, Any] | None) -> set[str]:
+    """The packs that ledger rows after ``anchor`` report as preserved; none without an anchor that holds."""
+    path = root / evidence.LEDGER
+    if not path.is_file() or not _holds(path, anchor):
+        return set()
+    return {m.decode("ascii") for line in _lines_from(path, anchor["size"]) if b'"RAW_PRESERVED"' in line for m in _PACK.findall(line)}
+
+
 # --- what has been verified ---------------------------------------------------------------------------------------------
 
 
@@ -238,20 +247,24 @@ def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
     """What the last complete check and the closing checks since then verified. ``exclude``: an intake whose own closing
     record is not counted, so that its finalization run again reads what it read before."""
     out: dict[str, Any] = {"complete_started_at": None, "closing_checks": 0, "anchors": {}, "packs": {}, "layers": {}, "versions": {},
-                           "masters_failed": []}
+                           "masters_failed": [], "masters_anchor": None}
     base = _read_json(_directory(root) / COMPLETE_COVERAGE)
     rows: list[dict[str, Any]] = []
     if base is not None and base.get("schema") == COVERAGE_SCHEMA:
         rows.append(base)
         out["complete_started_at"] = base.get("started_at")
-    closing = []
+    closing, latest = [], None
     for path in sorted(_directory(root).glob("closing-*.state")):
         row = _read_json(path)
         if row is None or row.get("schema") != COVERAGE_SCHEMA or row.get("intake_id") == exclude:
             continue
+        if latest is None or str(row.get("at")) > str(latest.get("at")):
+            latest = row
         if out["complete_started_at"] is None or str(row.get("at")) >= out["complete_started_at"]:
             closing.append(row)
     out["closing_checks"] = len(closing)
+    # the complete check reads no master: it must not move the point from which newly preserved packs are looked for
+    out["masters_anchor"] = ((latest or {}).get("anchors") or {}).get(evidence.LEDGER)
     for row in rows + sorted(closing, key=lambda r: str(r.get("at"))):
         for name, failed in (row.get("failed") or {}).items():       # read and not verified: no longer on the list
             for key in failed:
@@ -419,6 +432,7 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
     anchors = table_anchors(root)
     packs, layers = list_packs(objects.packs), list_layers(objects.layers)
     refs = references(root, coverage["anchors"], own_fetches, {key.split("/", 1)[1] for key in layers})
+    refs["named_packs"] |= preserved_since(root, coverage["masters_anchor"])
     masters = set(own_packs)
     scope = ClosingScope(packs, layers, coverage=coverage, own_packs=set(own_packs), own_fetches=set(own_fetches), refs=refs,
                          masters=masters)
@@ -530,6 +544,10 @@ class CompleteScope(_Listed):
             out.append((path.name, stat.st_size, stat.st_mtime_ns))
         return out
 
+    def _being_written(self, directory: Path, identifier: str) -> bool:
+        written = max((mtime for _name, _size, mtime in self._files_of(directory, identifier)), default=0)
+        return time.time() - written / 1e9 < OPEN_PACK_QUIET.total_seconds()
+
     def _settled(self, read: Callable[[], Any], failed: Callable[[Any], bool], look: Callable[[], Any]) -> tuple[Any, bool]:
         """``(result, settled)``: a finding counts only when the object did not change around the read."""
         result = None
@@ -545,6 +563,11 @@ class CompleteScope(_Listed):
 
     def read_pack(self, directory, identifier):
         held = self.listed_packs[identifier]
+        if not held["sealed"] and self._being_written(directory, identifier):
+            # not opened at all: while it is open here, Windows refuses the writer the rename that seals it
+            self.in_flight.append(f"pack {identifier}")
+            self.in_flight_packs.add(identifier)
+            return identifier, {"state": "IN_FLIGHT"}, [], None
         if held["sealed"] and self.done["packs"].get(identifier) == held["signature"]:
             self.resumed["packs"] += 1
             self.verified_packs[identifier] = held["signature"]
@@ -744,8 +767,9 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
             heads = evidence.heads(copy)
             anchors = table_anchors(copy)
             objects = Workspace(root)
-            packs, layers = list_packs(objects.packs), list_layers(objects.layers)
+            # before the listing: a closing check that ends meanwhile may have verified objects the listing has not
             earlier = load_coverage(root)
+            packs, layers = list_packs(objects.packs), list_layers(objects.layers)
             scope = CompleteScope(packs, layers, done=progress.done, progress=progress.add, pause=pause, sleep=sleep)
             parts: dict[str, float] = {}
             try:
