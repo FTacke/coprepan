@@ -1,0 +1,42 @@
+{
+ "schema": "coprepan-access-check-authorization/v1",
+ "authorization_id": "DACA-2026-12-25-1",
+ "kind": "DELEGATED_ACCESS_CHECK_AUTHORIZATION",
+ "issued_on": "2026-12-25",
+ "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+ "issued_to": "Claude Code agent (Claude Sonnet 5.6), agent session COPREPAN_Session D of 2026-12-25 in this repository",
+ "source": {
+  "form": "Written brief given by the operator in the agent session on 2026-12-25 (evening), opening 'Bearbeite die verbleibenden CO.PRE.PAN-Punkte aus dem Cross-Corpus-Audit vom 24./25.12.2026.' The clauses are quoted, not paraphrased. This record is written by the commissioned agent from that brief: it is the agent's transcription of the operator's commission, not a document signed by the operator, and it grants nothing the brief does not.",
+  "authorising_clauses": [
+   "Eine gezielte Live-Untersuchung problematischer Verlage ist autorisiert, insbesondere Semana, La Nación und Perfil. Bestehende Akquisitions- und Zugriffsregeln bleiben verbindlich. Keine Umgehung von Zugangsbeschränkungen."
+  ]
+ },
+ "agent_reading_of_the_brief": "The brief names no budget. The caps below are the ones of the frozen design CQ9_QUALIFICATION_DESIGN_2026-12-25.md, chosen by the agent after the model of CPD-0058 (30 documents per host). The two further outlets (uy_el_observador, co_el_espectador, 10 loads each) are read as covered by 'insbesondere': they are the publishers the two candidates of the same brief change.",
+ "valid_from": "2026-12-25T00:00:00",
+ "valid_until": "2026-12-26T12:00:00",
+ "plan": "config/access_checks/ac-2026-12-25-cq9_plan.json",
+ "plan_sha256": "c174bdb4bfa9f241fb056f2d9d3624288214757405207087c5b8ad8adda96eac",
+ "policy_versions": ["canary/2026-10-10.1"],
+ "limits": {"article_navigations_total": 110, "article_navigations_per_access_host": 30, "article_navigations_per_other_outlet": 10,
+            "transport_requests_total": 3000, "block_minutes": 100, "blocks": 1, "concurrent_navigations": 1,
+            "seconds_between_loads_of_one_outlet": 20},
+ "actions_authorized": [
+  "turn external_acquisition on for exactly this one check block and off again",
+  "load the planned URLs of already stored articles in one anonymous headless browser profile per outlet and the robots file of each origin; accept a covering consent dialog once per outlet",
+  "send only requests to the hosts and resource types the plan allows, each counted against the limits",
+  "keep the observed pages, screenshots and the request log outside git as evidence"
+ ],
+ "not_authorized": [
+  "any other outlet or URL; any discovery, feed, sitemap or item acquisition into the corpus or preservation",
+  "any login, registration, subscription or trial; any reset of a profile inside an outlet's sequence; any way around a paywall, a meter, a bot challenge, a captcha, a block, a robots Disallow or a crawl delay",
+  "any request beyond the limits; a second block"
+ ],
+ "stop_conditions": [
+  "any technical gate not met",
+  "an access control, a challenge or a login or paywall redirect on an outlet: no further request to it",
+  "a walled page: the outlet's sequence ends",
+  "the request budget, the navigation limit or the block time is reached",
+  "a refusal by the agent environment's own permission layer: recorded, not worked around"
+ ],
+ "disarming": "After the block, whatever its outcome, external_acquisition is set to disabled, committed, pushed, and read back from the file, HEAD and origin/main."
+}

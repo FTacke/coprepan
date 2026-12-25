@@ -1,0 +1,937 @@
+{
+ "schema": "coprepan-cq9-access-plan/v1",
+ "plan_id": "ac-2026-12-25-cq9",
+ "design": "docs/intake/validation/CQ9_QUALIFICATION_DESIGN_2026-12-25.md",
+ "private_urls_sha256": "6f514db50602fbcf4ed280278d8b8f2543250f5c183552984cd9ad0d3545b54d",
+ "page_caps": {
+  "co_semana": 30,
+  "ar_perfil": 30,
+  "ar_la_nacion": 30,
+  "uy_el_observador": 10,
+  "co_el_espectador": 10
+ },
+ "request_caps": {
+  "co_semana": 900,
+  "ar_perfil": 900,
+  "ar_la_nacion": 900,
+  "uy_el_observador": 300,
+  "co_el_espectador": 300
+ },
+ "budget": {
+  "navigations": 110,
+  "transport_requests": 3000,
+  "issue_stop_total": 2990,
+  "seconds_between_loads_of_one_outlet": 20,
+  "block_seconds": 6000,
+  "no_new_load_after_seconds": 5700
+ },
+ "first_party": {
+  "co_semana": [
+   "semana.com"
+  ],
+  "ar_perfil": [
+   "perfil.com"
+  ],
+  "ar_la_nacion": [
+   "lanacion.com.ar",
+   "lanacion.com"
+  ],
+  "uy_el_observador": [
+   "elobservador.com.uy"
+  ],
+  "co_el_espectador": [
+   "elespectador.com"
+  ]
+ },
+ "judging_rules": {
+  "coverage": "share of the 5-word sequences of the stored article body (article_html/0.4.2 on the development page) found in the live page: 'visible' in rendered, unclipped text after waiting and scrolling; 'delivered' in all DOM text",
+  "page": "not_loaded: no 2xx document, an access control, a refusal or no budget; walled: a covering subscription dialog without a close control, or a wall phrase and visible < 0.9, or visible < 0.5 while delivered >= 0.9; free_complete: visible >= 0.9 and none of the former (a subscription notice that restricts nothing does not count); unresolved: everything else",
+  "outlet": "over the loaded pages that declared themselves not free (at least 2): all free_complete -> declaration_not_a_restriction; all walled -> effective_paywall; first free and a later one walled -> metered_or_mixed; otherwise unresolved"
+ },
+ "wall_phrases_added": [
+  "cre[aá] una cuenta[^.]{0,120}para (?:seguir|continuar) leyendo",
+  "contenido exclusivo(?s:.){0,200}suscr"
+ ],
+ "pages": [
+  {
+   "fetch_id": "ft1:aee1ba3bbfbac00ebfb58d5ddbfa73fb1801529ab605b812e7232ac1b5b9cd2e",
+   "outlet_id": "co_semana",
+   "position": 1,
+   "case_id": "T134",
+   "declared": "not_free",
+   "url_sha256": "af507c1219148142734a20137cb5ea996a3c72563332da3f5f1f8c3981b5fc8e"
+  },
+  {
+   "fetch_id": "ft1:d80374bf35590eedb304d1931acae032101c1497e5da1c656ed7961332ddb051",
+   "outlet_id": "ar_perfil",
+   "position": 1,
+   "case_id": "T044",
+   "declared": "not_free",
+   "url_sha256": "bbfc538bc3a22187e544dc9f8eff3503bbfa0c6582f821304944d70fcf223124"
+  },
+  {
+   "fetch_id": "ft1:2d44f14fd35c3aeeeea825c393656f5a43bfb870fc7215ff84fc0318056ab97b",
+   "outlet_id": "ar_la_nacion",
+   "position": 1,
+   "case_id": "T088",
+   "declared": "not_free",
+   "url_sha256": "6b211ea9e1d5422dcee2342d8caed6a5424fedb5191472faf0ad70f68c0780f8"
+  },
+  {
+   "fetch_id": "ft1:f2950ce26a532c28f59c9053a16a7e8b7ab35ab4b2f54373f138cdfc3a20d09d",
+   "outlet_id": "uy_el_observador",
+   "position": 1,
+   "case_id": "T099",
+   "declared": "free",
+   "url_sha256": "f4902c666d16381d52e5db22803e1b0d3c14b6edd12421cf14afb48f8cf7eff7"
+  },
+  {
+   "fetch_id": "ft1:256ebdc52afbaacee89094efd7d03e8a6f46526df196819f6cfda03579cb4628",
+   "outlet_id": "co_el_espectador",
+   "position": 1,
+   "case_id": "B039",
+   "declared": "not_free",
+   "url_sha256": "ac04cf161feb273503c835b8ced77ac0bd612ff22054ffb6211e53276be74063"
+  },
+  {
+   "fetch_id": "ft1:2c33147d41816f470a653bafe4ff5c167cc70612c4feba4e98d63b0ba5781cfd",
+   "outlet_id": "co_semana",
+   "position": 2,
+   "case_id": "T059",
+   "declared": "not_free",
+   "url_sha256": "aa4c34b5eaa29c86394461f015e4117ae3648180b86fad5559c5313f7e5245b5"
+  },
+  {
+   "fetch_id": "ft1:3382beaa2e313de1cca09a6e24171c98082aded5c0fa63859239b1aaf2d21732",
+   "outlet_id": "ar_perfil",
+   "position": 2,
+   "case_id": "T136",
+   "declared": "not_free",
+   "url_sha256": "ffe03ca3c30e2c087dfba30cd0b9665b036c2fd55c7f9b1eb0845d5f8b1c00a6"
+  },
+  {
+   "fetch_id": "ft1:d68285877e1fe41236366988b5e844af9a0e4ca731942580bcf72f13b775a577",
+   "outlet_id": "ar_la_nacion",
+   "position": 2,
+   "case_id": "T067",
+   "declared": "not_free",
+   "url_sha256": "fa64851f1b018b3f909c560293461eeba518e98ea7e41ba47e5b2b9a224aedfc"
+  },
+  {
+   "fetch_id": "ft1:84fd6de2e3d5ec16cb24b02f33789dacd2b4c1fc769c5e12d45b4a18e263cc3a",
+   "outlet_id": "uy_el_observador",
+   "position": 2,
+   "case_id": "T118",
+   "declared": "free",
+   "url_sha256": "9b7c967f592416eeb01e3def93df73613a0fa67022fb10971496a135b7067094"
+  },
+  {
+   "fetch_id": "ft1:717978e82b3ffa83a971441d70ba04cb0280a2b4d8cda1eb6feff6d536448169",
+   "outlet_id": "co_el_espectador",
+   "position": 2,
+   "case_id": "B015",
+   "declared": "not_free",
+   "url_sha256": "31012d96600df0a5a0d58f40960c491ddfc68a6ebc7bf9b32cd9553e890807b9"
+  },
+  {
+   "fetch_id": "ft1:24cf307d311b81c5a575212a943aa69a842593cd806f9e5151ab5969c6f29892",
+   "outlet_id": "co_semana",
+   "position": 3,
+   "case_id": "T130",
+   "declared": "not_free",
+   "url_sha256": "a7e1a51dec9ab90c71395dddb17ba1649312f6f2f482403780193858c95ea002"
+  },
+  {
+   "fetch_id": "ft1:977ae9f1fbf4a3454a63510f6fb3e44be22dbfa9f6925d4aeb86a71fe5ef079f",
+   "outlet_id": "ar_perfil",
+   "position": 3,
+   "case_id": "T133",
+   "declared": "not_free",
+   "url_sha256": "78c4b41a5ac96527524f7fed08a68171323c14dddbe6b74d7ce87af485224dbf"
+  },
+  {
+   "fetch_id": "ft1:ee7f7247b2a64f5914c5ad8349c7a8429fb2cf64297d395bd0d234a5626c0338",
+   "outlet_id": "ar_la_nacion",
+   "position": 3,
+   "case_id": "T043",
+   "declared": "not_free",
+   "url_sha256": "cb19c3cc947bab72331302d74b157b82919b4ad7cadfae4dae10f7f888f1d5b0"
+  },
+  {
+   "fetch_id": "ft1:ad37d348413150ec35c72d82003cb6673038601140ed5712e981da0eb70b6e8a",
+   "outlet_id": "uy_el_observador",
+   "position": 3,
+   "case_id": "T092",
+   "declared": "free",
+   "url_sha256": "203dbdada34f65fdb34ec19eb994842770610231cb194db19016bbab55123d82"
+  },
+  {
+   "fetch_id": "ft1:c1ac54abab97080370141fd22cdff674bd6afd6851ed19e49fa6b52d58222bfa",
+   "outlet_id": "co_el_espectador",
+   "position": 3,
+   "case_id": "B037",
+   "declared": "not_free",
+   "url_sha256": "7e5f3da464cae96a1a24988b22a156e09e0bf2b417291d58f2437d396c00226b"
+  },
+  {
+   "fetch_id": "ft1:117ed5ef4a7e6f7c493e0c57d099b0a62eec8fa41533440d663b95697afb8697",
+   "outlet_id": "co_semana",
+   "position": 4,
+   "case_id": "T152",
+   "declared": "not_free",
+   "url_sha256": "e8c62a94baae939bd26f3902bda8124934183f9f53a2e6007922eaafbe49aa93"
+  },
+  {
+   "fetch_id": "ft1:483b154990cc80ba9562ab12e8aa8bcbd1f6f10966c181c499b51ecc91a8ba8d",
+   "outlet_id": "ar_perfil",
+   "position": 4,
+   "case_id": "T049",
+   "declared": "not_free",
+   "url_sha256": "89b9d7ec70929c33ae482378738ad23db01704b229af3ad8df160e5a24f99ce2"
+  },
+  {
+   "fetch_id": "ft1:f5f833baa6f404cd17705933da728b732afb5a210883416dae4eafc01b127ff9",
+   "outlet_id": "ar_la_nacion",
+   "position": 4,
+   "case_id": "T034",
+   "declared": "not_free",
+   "url_sha256": "8ebd3c8f71e4e83f528e79b6f4d4e0a6c5ad2282ecc1d24bcedd99aad8338760"
+  },
+  {
+   "fetch_id": "ft1:1e575c8d15fcbbd42da89bf16ed4efa6d17f42b2a78a1408bdb6ac19a1f254f6",
+   "outlet_id": "uy_el_observador",
+   "position": 4,
+   "case_id": "T011",
+   "declared": "free",
+   "url_sha256": "26bd420b9eb76a8a08c4c2d39b81f03086e5f5e1292c75a757eb66040b76bb1c"
+  },
+  {
+   "fetch_id": "ft1:8e08ba0e0708b4026fdf7c8cf80b1cd4f91ab851203bbabc3cf6e9044ee28802",
+   "outlet_id": "co_el_espectador",
+   "position": 4,
+   "case_id": "B030",
+   "declared": "not_free",
+   "url_sha256": "d6d4b5da93f31a5ab921ced8da0560a07dbe935e3aa294369728bd295b90a1ee"
+  },
+  {
+   "fetch_id": "ft1:178f6469e430970048b2ffaa12110c326d66cda3c5f3de025061f10a07f9e878",
+   "outlet_id": "co_semana",
+   "position": 5,
+   "case_id": "T119",
+   "declared": "not_free",
+   "url_sha256": "2e88e5fa49670d081f0943762ff4a743870317cf559a5b4efef1ff9b22d51b04"
+  },
+  {
+   "fetch_id": "ft1:e5c47a717711b59590f295a5b941764befb14e4d2fef192319aa09970e6400f8",
+   "outlet_id": "ar_perfil",
+   "position": 5,
+   "case_id": "T087",
+   "declared": "not_free",
+   "url_sha256": "42d95faefc7019426f84ceec814332753c6405f19d055a1e4bd6f036b97f3c84"
+  },
+  {
+   "fetch_id": "ft1:12d47128a211a942fe8634a565706fb73e6588786d1da7428e00676885a9b85d",
+   "outlet_id": "ar_la_nacion",
+   "position": 5,
+   "case_id": "T125",
+   "declared": "not_free",
+   "url_sha256": "2838450e9049fd71951614da5e199cf8464726ee27176b9fe771ad864bedfcf1"
+  },
+  {
+   "fetch_id": "ft1:90bc7a3265515224d59ecd1657295d8e023f352a07ab2dffec333234f8e7dd6f",
+   "outlet_id": "uy_el_observador",
+   "position": 5,
+   "case_id": "T105",
+   "declared": "free",
+   "url_sha256": "73b61d11b086252f3f95f26e6d296f0cb4172c5cbdaa72e1d99a534dcc21e7f3"
+  },
+  {
+   "fetch_id": "ft1:213eed48c18778745df201191948c559eaa427ad65c26a4305d3865feeb2fc28",
+   "outlet_id": "co_el_espectador",
+   "position": 5,
+   "case_id": "B007",
+   "declared": "not_free",
+   "url_sha256": "94eea7e48baaa0fa166c385acf42b940168feb025567a090e45b83cc85686fcf"
+  },
+  {
+   "fetch_id": "ft1:a3fade373d43639713ab7158f9559c0a4be0abab96ac91de3c78d655cda31067",
+   "outlet_id": "co_semana",
+   "position": 6,
+   "case_id": "T096",
+   "declared": "not_free",
+   "url_sha256": "ccafb98915240a1ab5a56c8305666d51bb28f090b0d728a2fc808e810904549e"
+  },
+  {
+   "fetch_id": "ft1:ee4acd61343661dbd031d2723fc7e67d9e526d8360afeb9f52d7c85ad86660d4",
+   "outlet_id": "ar_perfil",
+   "position": 6,
+   "case_id": "T158",
+   "declared": "not_free",
+   "url_sha256": "eb6516487ca99a1cd2bafd4c4811bf2e47200677b7bb272af895b8e55805c411"
+  },
+  {
+   "fetch_id": "ft1:92e1136ad2b0c07892161d29cf28da229ab01282feca3b2836dab9f079d5b806",
+   "outlet_id": "ar_la_nacion",
+   "position": 6,
+   "case_id": "T103",
+   "declared": "not_free",
+   "url_sha256": "08cce08f3999b84f2f343eec2548bd45faaf9699e9093f2fba1ccc5026f4a76d"
+  },
+  {
+   "fetch_id": "ft1:bd1fa815ad6c6f76e8a86a9707b15a07f42a531e7f5039a188008fc6a926d129",
+   "outlet_id": "uy_el_observador",
+   "position": 6,
+   "case_id": "T026",
+   "declared": "free",
+   "url_sha256": "2f17d85594864d64c9e449bd5a8004e37dc8f9b8fb00bd9681164b354d57f487"
+  },
+  {
+   "fetch_id": "ft1:4a3928d02323571336b0b95ad19191e38a71f7ad3dad8f01538a0281c319a475",
+   "outlet_id": "co_el_espectador",
+   "position": 6,
+   "case_id": "B021",
+   "declared": "free",
+   "url_sha256": "8d5e73b2927cc11e3b8f9694beaae3da3b4c2dac6cfe434bb767efd815361ca4"
+  },
+  {
+   "fetch_id": "ft1:19d44871f1b1291fa013e6c23f82b9a9698326cd457ccd59e198373f3fb38312",
+   "outlet_id": "co_semana",
+   "position": 7,
+   "case_id": "T055",
+   "declared": "not_free",
+   "url_sha256": "3f9d3b0f5595a4bd02c101906945c1f1167b8f56ef2ea6431fc4b87d95f9c438"
+  },
+  {
+   "fetch_id": "ft1:92ce8912458e79080da8a2b8fa6445836bddf9fdb69084bb52713b31ebd8ab47",
+   "outlet_id": "ar_perfil",
+   "position": 7,
+   "case_id": "T039",
+   "declared": "not_free",
+   "url_sha256": "4172f6c2be59e7ec6f116d4ac522f2371c9654c1777ac11699e10a20a6bf3bb7"
+  },
+  {
+   "fetch_id": "ft1:1ce1c3421cb84245f4b6243e73cda13c9c66857f86974d9bd8f37e179ff95245",
+   "outlet_id": "ar_la_nacion",
+   "position": 7,
+   "case_id": "T069",
+   "declared": "not_free",
+   "url_sha256": "575545c7f4a2a91ba7df52b5119a350c0284721721ccbc13b14deaff0c4ae4a8"
+  },
+  {
+   "fetch_id": "ft1:d109190efc7dae1ddd0906eca355b3dd1614af58cffffb8229e3ed8cb6990ab8",
+   "outlet_id": "uy_el_observador",
+   "position": 7,
+   "case_id": "T128",
+   "declared": "free",
+   "url_sha256": "b7f0a96bb85d898dbf0fafb812494314765d489497f1b355ae00c4f197578102"
+  },
+  {
+   "fetch_id": "ft1:c700a0dcbbb18af48a3bdb6265d421efe7d86226cf10922827a0502c3fa5b047",
+   "outlet_id": "co_el_espectador",
+   "position": 7,
+   "case_id": "B009",
+   "declared": "not_free",
+   "url_sha256": "b1f09eec85494acfec7f35f2f6d9d7393c054f4bfa953f1ff9e0b3b23a38acf9"
+  },
+  {
+   "fetch_id": "ft1:c7b720a03e46a4ea8e908bc4396d762d82828335f9be96f6b66f1da3fb9f3b21",
+   "outlet_id": "co_semana",
+   "position": 8,
+   "case_id": "T007",
+   "declared": "not_free",
+   "url_sha256": "72f3e762615e9759e29a2fef6cbbabb8c93d6aca552076bd421f4d51210b0df0"
+  },
+  {
+   "fetch_id": "ft1:f8500757dafb9fdb8d80d031f3e6926fefaab1c4425843c7637bfc8267681ea5",
+   "outlet_id": "ar_perfil",
+   "position": 8,
+   "case_id": "T071",
+   "declared": "not_free",
+   "url_sha256": "e1025ecc2b49464057c700483f75d5bb5270794d993295f111cf0a1d784d7bcd"
+  },
+  {
+   "fetch_id": "ft1:2301e83bae94f35621b3a223e7cbfd3d7b462c402b71685cf9d93128caf9357d",
+   "outlet_id": "ar_la_nacion",
+   "position": 8,
+   "case_id": "T111",
+   "declared": "not_free",
+   "url_sha256": "41f28d312ea34087fb627f0ee4c34f7819ef3dfe18dd934dfc9d9330af4c0d15"
+  },
+  {
+   "fetch_id": "ft1:62ca6ab2c8a57821f3a4633c10fa8df26d998cd2f420babba9631f068d1be120",
+   "outlet_id": "uy_el_observador",
+   "position": 8,
+   "case_id": "T097",
+   "declared": "free",
+   "url_sha256": "fece92cab5a53f57b9238e59c4f8f3904aad307bf4fb68dd4bfb4bf9c9d637f2"
+  },
+  {
+   "fetch_id": "ft1:39ed7147811bc5a2c64bc352c0c8689e872ce7a5f1020c26cd128103ab160712",
+   "outlet_id": "co_el_espectador",
+   "position": 8,
+   "case_id": "B029",
+   "declared": "not_free",
+   "url_sha256": "673da53152bdff947ec2d906da15dcd6c7733484c91b0091e9fce18c735d06b4"
+  },
+  {
+   "fetch_id": "ft1:f93c8095d6ecfa395693a6cc6af44a4f265534292c61f9e624d27b25aec86d32",
+   "outlet_id": "co_semana",
+   "position": 9,
+   "case_id": "T051",
+   "declared": "not_free",
+   "url_sha256": "48b208039091c8cbd93ea6ebed8726c1894de702e7d7954b089dfc1a5c1f705a"
+  },
+  {
+   "fetch_id": "ft1:25c753db9c97c45f6544c2f2020fc2787aeee4d75ded8280f319574f1ed8fd77",
+   "outlet_id": "ar_perfil",
+   "position": 9,
+   "case_id": "T115",
+   "declared": "not_free",
+   "url_sha256": "957099a24d2d8ccb16e3a780be1c0f5d1302be0bd5f6a2c25cdc3cb850210b24"
+  },
+  {
+   "fetch_id": "ft1:98b0177018b52bfc2705b799a4d6ae22d9d903beca188f76a2af41ec8d65819d",
+   "outlet_id": "ar_la_nacion",
+   "position": 9,
+   "case_id": "T143",
+   "declared": "not_free",
+   "url_sha256": "acf7b316fd06634c424e205e77a64a52ccb5579293b884e8ba816dddf132261b"
+  },
+  {
+   "fetch_id": "ft1:4ab812b2e8b47b1a47c144f21deeb7e179eaeb826797ab034f46336f85bc6ebc",
+   "outlet_id": "uy_el_observador",
+   "position": 9,
+   "case_id": "T161",
+   "declared": "free",
+   "url_sha256": "0b4cca74e94fb27e04a822618da99788fe462c94eed92468cbca34c937566b09"
+  },
+  {
+   "fetch_id": "ft1:a82c5780379f230fdf75ff35835d7929d0a438560b30831c50b24697db785b79",
+   "outlet_id": "co_el_espectador",
+   "position": 9,
+   "case_id": "B032",
+   "declared": "not_free",
+   "url_sha256": "bf5082aeab4c69595706e153952fef381c5d644ecda715c6a7bd56625218848d"
+  },
+  {
+   "fetch_id": "ft1:e53b1016cbb8acdb3235584a5372e4d94a520d1a9af8983cee315cbfa15c9182",
+   "outlet_id": "co_semana",
+   "position": 10,
+   "case_id": "T063",
+   "declared": "not_free",
+   "url_sha256": "f9fdec2f29cea2a326f7ace8becdd7806a7cd677b6b82124fd70398363750aae"
+  },
+  {
+   "fetch_id": "ft1:a43bc7963a6c2f3a82a18d4b5100cd0160fe84410740de8df99ec22b6860e544",
+   "outlet_id": "ar_perfil",
+   "position": 10,
+   "case_id": "T009",
+   "declared": "not_free",
+   "url_sha256": "bcbc499afe8ffb183e2d15247e801e33f586eb6330ce17dc4aa89727d8613ac0"
+  },
+  {
+   "fetch_id": "ft1:f0e6e3c4b0e4f03e619765109e979b2a6a0bf518e52e7e029089418077ca59c4",
+   "outlet_id": "ar_la_nacion",
+   "position": 10,
+   "case_id": "T029",
+   "declared": "not_free",
+   "url_sha256": "a1c8e53e066da3f15eafd7f1dc52ca62084de3b88ae36cd9c1b230313e9adfce"
+  },
+  {
+   "fetch_id": "ft1:c51ab063f12e139cecc5207f46242ae0c6ed242b2333a540bb91f70cc27d63b7",
+   "outlet_id": "uy_el_observador",
+   "position": 10,
+   "case_id": "T027",
+   "declared": "free",
+   "url_sha256": "b89369bfd852d5352d4ded5ebdd9dde9b38a9c65b767585e0be7212178a9a086"
+  },
+  {
+   "fetch_id": "ft1:7084b38adf10dc35ac5a138f0d3b3b8dcead12562321cadeacf161aa59145290",
+   "outlet_id": "co_el_espectador",
+   "position": 10,
+   "case_id": "B033",
+   "declared": "not_free",
+   "url_sha256": "9d1a78167564cdb691426ce9f1300e309fd9fb87dbd6e6677272c649461cdb99"
+  },
+  {
+   "fetch_id": "ft1:deb862eea2e7b8bdc5b4c44a58d2c9c3a2d90dd20d5f94eb01a52d23cd8ff8c4",
+   "outlet_id": "co_semana",
+   "position": 11,
+   "case_id": "T091",
+   "declared": "not_free",
+   "url_sha256": "7a6263034f834ba94058ec10fda5efa140b14e10685daeba011da4b1d92607e6"
+  },
+  {
+   "fetch_id": "ft1:37fc0439390c3359b91f8e2a8d1338365c0deaf536204b73b083a8d25476d1da",
+   "outlet_id": "ar_perfil",
+   "position": 11,
+   "case_id": "T124",
+   "declared": "not_free",
+   "url_sha256": "8848d872c04db3c5361ae7f7e1b9116898ee8820e83a73ccc4b04aaebdecbba5"
+  },
+  {
+   "fetch_id": "ft1:b55a789c0fa5a2ca7ddc83fd514f6657a383f35a7de397f48ba215b7781cbd81",
+   "outlet_id": "ar_la_nacion",
+   "position": 11,
+   "case_id": "T076",
+   "declared": "not_free",
+   "url_sha256": "6295572d84a5fdb187ab5dcbe8739e46e57b1cb98b17f3cf12a4b9fc23ceb0b8"
+  },
+  {
+   "fetch_id": "ft1:57440dfce70aea518c75cde4f9c20079ad6fa3d2ff855afaed69687e39243082",
+   "outlet_id": "co_semana",
+   "position": 12,
+   "case_id": "T023",
+   "declared": "not_free",
+   "url_sha256": "bbff5ea9497bdcdadc9508e0b6aafaca2e4ce0d22dc2458885df1a9126da4882"
+  },
+  {
+   "fetch_id": "ft1:40746c1066b662b7728e15eb3bde8ec37aae401dcda6aef5a588bacd8757afcd",
+   "outlet_id": "ar_perfil",
+   "position": 12,
+   "case_id": "T077",
+   "declared": "not_free",
+   "url_sha256": "bf54b3fd93aefc8fabf56b6437d33e172829042a1710a4684a620fa87bf11623"
+  },
+  {
+   "fetch_id": "ft1:29cbbe21be94acdaef52f4629036d3292ce5de811b13a16841eae194d54b0e10",
+   "outlet_id": "ar_la_nacion",
+   "position": 12,
+   "case_id": "T003",
+   "declared": "not_free",
+   "url_sha256": "84bd1419a4713e6a7d0366558ea8e3c25c56d7796e09edf9855b78d4ba37edb4"
+  },
+  {
+   "fetch_id": "ft1:f7e056666807d43da72902be59007bb1d4325f8ea7429fc944b9f33647921932",
+   "outlet_id": "co_semana",
+   "position": 13,
+   "case_id": "T060",
+   "declared": "not_free",
+   "url_sha256": "d44faa0ceb72874b3ea7d29edc5dd1ce22471756377c65cca50e4aa81895dc0f"
+  },
+  {
+   "fetch_id": "ft1:55adbb580e16a88d818436c406e37cb5fa72fbf81ddd534ce0b8ad2937f732cc",
+   "outlet_id": "ar_perfil",
+   "position": 13,
+   "case_id": "T132",
+   "declared": "not_free",
+   "url_sha256": "9d9de83537a857b82718239191ccef0f6021be9a1970697fb269dc46665e2c9a"
+  },
+  {
+   "fetch_id": "ft1:7f51973abdcb7b4e80a764e0ac1689bcd625e4c10bfb7ce33e5c073f5c3a2ed2",
+   "outlet_id": "ar_la_nacion",
+   "position": 13,
+   "case_id": "T038",
+   "declared": "not_free",
+   "url_sha256": "d72ce9b4e0477257acb2dfc264c777f0900b216a2d9053607d19558ab53b36fb"
+  },
+  {
+   "fetch_id": "ft1:394979fabb3c6782b1bc306ae114506e5a270b6818deb127202222c237a6e94f",
+   "outlet_id": "co_semana",
+   "position": 14,
+   "case_id": "T061",
+   "declared": "not_free",
+   "url_sha256": "5f2df0947b31990565864b14fe2f196af6c4dbf97414b214cc48f103b9c16292"
+  },
+  {
+   "fetch_id": "ft1:a253a0866bfc0164ef9b8ddbfdc85525f326a42dc5da05e2d3a0c1a34227af46",
+   "outlet_id": "ar_perfil",
+   "position": 14,
+   "case_id": "T090",
+   "declared": "not_free",
+   "url_sha256": "291eab38e93ca89acea11cb7ea46194b021280fe70ffa733a6522a73be814ce9"
+  },
+  {
+   "fetch_id": "ft1:358b5bbb797fe7d832e62ca0ae15584e1cb7d3712653ac0123e6dde30e45ac08",
+   "outlet_id": "ar_la_nacion",
+   "position": 14,
+   "case_id": "T064",
+   "declared": "not_free",
+   "url_sha256": "773e99ce4e7211083c7948780d9aa181ab195a84302708da57386cfeb8d3ecf8"
+  },
+  {
+   "fetch_id": "ft1:532a4634e2f316a5d8138f4581241f934d0f0f68a13423a90fcb21f1a8adda88",
+   "outlet_id": "co_semana",
+   "position": 15,
+   "case_id": "T144",
+   "declared": "not_free",
+   "url_sha256": "ca1e760eeaa0b03da6030f1c7f1f9a1eb66af1e7b114e4fd6c993a3c68dd97ab"
+  },
+  {
+   "fetch_id": "ft1:48255d8a482f0a0b19e089732917f70c61228e762bd3e0fdbe5f902e75f9a2d0",
+   "outlet_id": "ar_perfil",
+   "position": 15,
+   "case_id": "T145",
+   "declared": "not_free",
+   "url_sha256": "54947ff3985d095e039d9b6732599f749ae27a21d30fd542102a0a1e63a4a2b2"
+  },
+  {
+   "fetch_id": "ft1:3103f62be3e87434aca9f162bf14d63ebe2c49ee83e446f1d44b28990245e735",
+   "outlet_id": "ar_la_nacion",
+   "position": 15,
+   "case_id": "T081",
+   "declared": "not_free",
+   "url_sha256": "fc037a41dfa735e8283f02ad2fdb3a967cc9ec53e9e9bf2f326f4c22e90af7e9"
+  },
+  {
+   "fetch_id": "ft1:e326f96584d241ff034eb59f0583aa3cba7a9e992261071945c80bc088e27524",
+   "outlet_id": "co_semana",
+   "position": 16,
+   "case_id": "T020",
+   "declared": "not_free",
+   "url_sha256": "69407b8e8c7fdd3e4287b32e608d193915308263bccd20150851abd2fca98202"
+  },
+  {
+   "fetch_id": "ft1:becf36fe6bf5069867764db56afd6942542395cd74652c37258be1727d4ad136",
+   "outlet_id": "ar_perfil",
+   "position": 16,
+   "case_id": "T155",
+   "declared": "not_free",
+   "url_sha256": "9050c639c93ea6cd927e1e730159015a91619ab0b0872145187fc978ad392f37"
+  },
+  {
+   "fetch_id": "ft1:1934cd6e052040633f85a5f14f647a16f803c0201c5bcd0e88be5ada0f49e68a",
+   "outlet_id": "ar_la_nacion",
+   "position": 16,
+   "case_id": "T065",
+   "declared": "not_free",
+   "url_sha256": "b7780858f3b3f8dd2c0ebe9dec521269cd13c2e37853aef029936f8c2ef6a2b6"
+  },
+  {
+   "fetch_id": "ft1:bb26263904b696d5dc5907f5564777dd4964fafa4ea3099ff48303681aadac61",
+   "outlet_id": "co_semana",
+   "position": 17,
+   "case_id": "T062",
+   "declared": "not_free",
+   "url_sha256": "6e3eb18f52fd2d7665486e4c6d931a2ae16f7a77327967fc74e79b64168564ee"
+  },
+  {
+   "fetch_id": "ft1:e1cfa3b1efb6950d2db35ad2a1d28dcdd335486002001616aa0b2f44b25518fa",
+   "outlet_id": "ar_perfil",
+   "position": 17,
+   "case_id": "T151",
+   "declared": "not_free",
+   "url_sha256": "6c4bffaefd35870ff021254a0a2281acc2515ba731c7ce60fdac06d92f16b207"
+  },
+  {
+   "fetch_id": "ft1:587b6dc8fa5a29ff3faf8ae10e1c394bdfe4c6f7b125b282fd6abc119caf0751",
+   "outlet_id": "ar_la_nacion",
+   "position": 17,
+   "case_id": "T013",
+   "declared": "not_free",
+   "url_sha256": "2b20d9973f560f67921cdc2b54b4edbb4cd0e7ba52bf8c2315f2a79492ecd4f2"
+  },
+  {
+   "fetch_id": "ft1:832acd46d25c5f60a42fb2b469f831c752020009958284beb2e651eca122f7e0",
+   "outlet_id": "co_semana",
+   "position": 18,
+   "case_id": "T100",
+   "declared": "not_free",
+   "url_sha256": "b563742e3bd6dbb834e160220c43ba232a5315b190f07c101125fd3b25f0f985"
+  },
+  {
+   "fetch_id": "ft1:276b079b84a5d06d439d0b5aa6cc359f8706022b7ee00eac93fa8bc3ef4fffc0",
+   "outlet_id": "ar_perfil",
+   "position": 18,
+   "case_id": "T112",
+   "declared": "not_free",
+   "url_sha256": "f3ba77bbd2429611586b41016a5d7b16851116abafa48462a3496615fa583e6c"
+  },
+  {
+   "fetch_id": "ft1:a4fc6710e0cf70a93838d02636d4fc90d8876f9577533dd24b9a9024bbbc01a7",
+   "outlet_id": "ar_la_nacion",
+   "position": 18,
+   "case_id": "T114",
+   "declared": "not_free",
+   "url_sha256": "23d6954d706f0d18c6b39ae5ddeca088157d5c8fd35dfe8bf589e46eb1d8754f"
+  },
+  {
+   "fetch_id": "ft1:f1d4b3675b3b07dfe6e8bd4a357215a21093633db4284c006d97565d47e8b6ad",
+   "outlet_id": "co_semana",
+   "position": 19,
+   "case_id": "T095",
+   "declared": "not_free",
+   "url_sha256": "4c21f72c7f882f21d1f44e1a65889436fc92dcd0d0b59f1df005b5db70f8d0f9"
+  },
+  {
+   "fetch_id": "ft1:4f55427852607da71703900f3401955d5455078ac1d5d97ffb3c49fe44d1ad75",
+   "outlet_id": "ar_perfil",
+   "position": 19,
+   "case_id": "T068",
+   "declared": "not_free",
+   "url_sha256": "9bde67b242ec566985d40e64512ee4541c10298958eb9c78b7931d4ffe4353b3"
+  },
+  {
+   "fetch_id": "ft1:6dacd9a503682a6ad27e92b8f41b780764ce56fa4c987d224edc4d9dd7d5565f",
+   "outlet_id": "ar_la_nacion",
+   "position": 19,
+   "case_id": "T138",
+   "declared": "not_free",
+   "url_sha256": "e8df55585abea20fbeda6b2ddfcd041e9ab99e58c14987c812b746a22e1e102b"
+  },
+  {
+   "fetch_id": "ft1:81c87b31b63ca0046588d6640359f38a56044a04512806bfb51ecd8b61153ce4",
+   "outlet_id": "co_semana",
+   "position": 20,
+   "case_id": "T019",
+   "declared": "not_free",
+   "url_sha256": "caec2b87a09507eb41688082a30e0d66e92be691985bc6eea491ab2abd291d02"
+  },
+  {
+   "fetch_id": "ft1:bc9789d7de9a84c008a48195c6846ffb52bb51aa390339ca3a53c259c3a8aa5b",
+   "outlet_id": "ar_perfil",
+   "position": 20,
+   "case_id": "T056",
+   "declared": "not_free",
+   "url_sha256": "f79c060f69ff63d4f2b48a7305486874e5907bca09e75e66ecb81aa6b849f03f"
+  },
+  {
+   "fetch_id": "ft1:09104ba09a87c601a008b0583d8db61a6a60d4ccec9a3f5ab45db3b60a97ce44",
+   "outlet_id": "ar_la_nacion",
+   "position": 20,
+   "case_id": "T012",
+   "declared": "not_free",
+   "url_sha256": "1d09999c451b7801b27d6703c3c91a683e020b6d85848984f3a677beb73f5664"
+  },
+  {
+   "fetch_id": "ft1:ec4f6cdb3a7803f70607fac667963968848b108ee3200a37cc3a1085d36c9851",
+   "outlet_id": "co_semana",
+   "position": 21,
+   "case_id": "T109",
+   "declared": "not_free",
+   "url_sha256": "3db5ce1cc484eddeed720563c94f670f59f0594a526fe85f6d433ae1d6e88b50"
+  },
+  {
+   "fetch_id": "ft1:7c1a81460dd288590aa95635e18f70fe63b6d52f2179ae1b05224853cba10dee",
+   "outlet_id": "ar_perfil",
+   "position": 21,
+   "case_id": "T142",
+   "declared": "not_free",
+   "url_sha256": "8ddaadb2fb6730dc4d303626863aa50b4fc01cb8f36f671756e4a2d57a2acd99"
+  },
+  {
+   "fetch_id": "ft1:881d4ace1846380de3035117f5f3126824dd026dcbe45bc5bb8231337c20e63b",
+   "outlet_id": "ar_la_nacion",
+   "position": 21,
+   "case_id": "T150",
+   "declared": "not_free",
+   "url_sha256": "804f536731da27ab366fde98aa7b2c0f42af32085e7df32ede638125cd38c234"
+  },
+  {
+   "fetch_id": "ft1:db65dd0e2efcf867f70be4c018a1c4f23ffb35dce4017aa703bc06aedd5b093d",
+   "outlet_id": "co_semana",
+   "position": 22,
+   "case_id": "T050",
+   "declared": "not_free",
+   "url_sha256": "789110731c43f8af1b0bdc1df16eaf8390c3f98f5f81a74e8e73ce749275fca8"
+  },
+  {
+   "fetch_id": "ft1:2c84c578b79f8ed711409c4aae5bc507641486957bc03baafb5aa439a364ca25",
+   "outlet_id": "ar_perfil",
+   "position": 22,
+   "case_id": "T083",
+   "declared": "not_free",
+   "url_sha256": "0595f9d1a4cc7a0432c9571082eb1521310379f085031b5c86e0a076f3258fe5"
+  },
+  {
+   "fetch_id": "ft1:e4bde31dae0a321b1719eadcd915cedc76cfc013280c2a407cfadba9b98ff6b8",
+   "outlet_id": "ar_la_nacion",
+   "position": 22,
+   "case_id": "T159",
+   "declared": "not_free",
+   "url_sha256": "9e737619cd7a7c5b9fd8ef072f925e5c6dd4d6fb115b2a3b2e6cbf0fae6a61e3"
+  },
+  {
+   "fetch_id": "ft1:1c88ef19c4f08c3088154b8b53386bd7a8507913767b7d86ce32fab11ed62c9d",
+   "outlet_id": "co_semana",
+   "position": 23,
+   "case_id": "T042",
+   "declared": "not_free",
+   "url_sha256": "30b68887fdb1d502d241fc3b5be900e6e290d8cd747a90bd84ab775c1c6eac74"
+  },
+  {
+   "fetch_id": "ft1:ee37548c5ab8bec8177e5a1dc522e4dafa5c21329613b8c7de1b4c9881f2a0cc",
+   "outlet_id": "ar_perfil",
+   "position": 23,
+   "case_id": "T108",
+   "declared": "not_free",
+   "url_sha256": "982d4cc0c2cb8afde955d7ca280486b1b7b815d9da016f2faa25cfb4b11bd9de"
+  },
+  {
+   "fetch_id": "ft1:2214b77eaca2019444464a514db2ea4a739aefdc52bbbc3c9a11b4993f1de750",
+   "outlet_id": "ar_la_nacion",
+   "position": 23,
+   "case_id": "T032",
+   "declared": "not_free",
+   "url_sha256": "c36d8865d9f4ddd94faf4cdcf41a9e34df9c44402a51c890130c7b12f54ccb12"
+  },
+  {
+   "fetch_id": "ft1:607868ee83faace047ce1ea1e52725aa99d98569f16b188b36542544795df6fd",
+   "outlet_id": "co_semana",
+   "position": 24,
+   "case_id": "T033",
+   "declared": "not_free",
+   "url_sha256": "af68350450900b6cb022e142bd73238c2104186505b2601107d758ed5ae06ba0"
+  },
+  {
+   "fetch_id": "ft1:72fecce1aeff78d25f0c1a1cf1b5a1d8208fe63e7053a8c8b52d702d8d02e080",
+   "outlet_id": "ar_perfil",
+   "position": 24,
+   "case_id": "T093",
+   "declared": "not_free",
+   "url_sha256": "e9ee51f2bf9b5afc3ff0f05ef2dd1d38085d27176c0d4176128051c21d1c7788"
+  },
+  {
+   "fetch_id": "ft1:ed6ed40dca57495e249b75a1efc704a3089fa59c94590a1a61cb1ae833f135cc",
+   "outlet_id": "ar_la_nacion",
+   "position": 24,
+   "case_id": "T157",
+   "declared": "not_free",
+   "url_sha256": "d2afd5743abd8876c7bd55952556c1b336fd7230918830c210a27945cead57e1"
+  },
+  {
+   "fetch_id": "ft1:36ccfee8671f27c81e21c88792f2da8651240185c023ca361d64505ef587ad5d",
+   "outlet_id": "co_semana",
+   "position": 25,
+   "case_id": "T154",
+   "declared": "not_free",
+   "url_sha256": "344629b2393e1c505519673b1c5f13a221bdf34403471c69dadd36f225da4d12"
+  },
+  {
+   "fetch_id": "ft1:a43b58fdd9544130f6aec96e2cbb5ed32105ce6d53da29debe66b0b11e55b6f3",
+   "outlet_id": "ar_perfil",
+   "position": 25,
+   "case_id": "T126",
+   "declared": "not_free",
+   "url_sha256": "aeca4133e6d1b9be406b64594d3a8d5cedff38d7d54144efd18fb700e95b193c"
+  },
+  {
+   "fetch_id": "ft1:067a85053675a28dfc346f0e86e00e9c37337b0ee668e17f3e43e506cf4428e1",
+   "outlet_id": "ar_la_nacion",
+   "position": 25,
+   "case_id": "T075",
+   "declared": "not_free",
+   "url_sha256": "964633e8047372cabe9ab0bf060536d0bbdd4c2365236f45425c47000fbd0a08"
+  },
+  {
+   "fetch_id": "ft1:d99aada1b37da5b4a99ed7fa8d948b37f74badac89b632a992d592323b19e8d2",
+   "outlet_id": "co_semana",
+   "position": 26,
+   "case_id": "T122",
+   "declared": "not_free",
+   "url_sha256": "961f5bfb5e7bb264c943c1d79677e6ce32c4fab298b120fad1dc19c83ea8183b"
+  },
+  {
+   "fetch_id": "ft1:43559b7ae2fd6cceccc755916e8030871715650a70ebd9c66bd5abd1de1424b5",
+   "outlet_id": "ar_perfil",
+   "position": 26,
+   "case_id": "T078",
+   "declared": "not_free",
+   "url_sha256": "74e21ec81440f2a1c3120ce446a709b292759371ac8d03470a3750a9a4d270b6"
+  },
+  {
+   "fetch_id": "ft1:5f1aa39089a93971da22752e3765ec308dffcb9a3b7cd46d559339f70a89c49c",
+   "outlet_id": "ar_la_nacion",
+   "position": 26,
+   "case_id": "T028",
+   "declared": "not_free",
+   "url_sha256": "38b50607afb1f200912d1aa0a34c39b852c037b455983e84f58fc1de97b96eff"
+  },
+  {
+   "fetch_id": "ft1:817a4c757da839af6f031c101c9bc601660d49454864e77816ddd5c685989bde",
+   "outlet_id": "co_semana",
+   "position": 27,
+   "case_id": "T098",
+   "declared": "not_free",
+   "url_sha256": "14b141d77b994eec413d95eafd1ebc61ce3a2f5b0858a05ae7f996d2efece4eb"
+  },
+  {
+   "fetch_id": "ft1:affd8b037ee9f9284761c844a7f833bee3d1645e0726087ce9bf567220fc2658",
+   "outlet_id": "ar_perfil",
+   "position": 27,
+   "case_id": "T146",
+   "declared": "not_free",
+   "url_sha256": "d68df6ecb2c13569600fc07d065dc3e7616d337aaaa92a6bdba6ae310fda91b8"
+  },
+  {
+   "fetch_id": "ft1:c86cdad07bcae33e09cb71db7bf8e3b8b15cdff662e925d67b798ddf92427c36",
+   "outlet_id": "ar_la_nacion",
+   "position": 27,
+   "case_id": "T037",
+   "declared": "not_free",
+   "url_sha256": "f960526301a417f76756012a0b303681ec2f979510df6453daf576bee0f7c7fa"
+  },
+  {
+   "fetch_id": "ft1:841b27fc63c3dbf21b437a100b85ddbbfafaabcb1cf7d1e6f969108089c8a622",
+   "outlet_id": "co_semana",
+   "position": 28,
+   "case_id": "T002",
+   "declared": "not_free",
+   "url_sha256": "daee7cfa1a416d63876bc6598c09a428c24524096d87a509ca6252dc2ea5d3d0"
+  },
+  {
+   "fetch_id": "ft1:68af5204db164765454d5375bd89b4cbc9903416a159d1edd4af4fda6043330b",
+   "outlet_id": "ar_perfil",
+   "position": 28,
+   "case_id": "T014",
+   "declared": "not_free",
+   "url_sha256": "4f94f83ff07f3826b342a4acb93b9d864419043389d62564c65a31d29b719ae0"
+  },
+  {
+   "fetch_id": "ft1:418d6fc95a3a0f581958471e069f386eb414916bdce5d179bb765a571a9afaa5",
+   "outlet_id": "ar_la_nacion",
+   "position": 28,
+   "case_id": "T010",
+   "declared": "not_free",
+   "url_sha256": "c5344ddcd59a9255017dfe401a60167c5afbd1debc094f54fc42aa24ec733f51"
+  },
+  {
+   "fetch_id": "ft1:83e050469e879390d8a9649df9c0c83689da4ba424aa66396e5fa86f4aabf1c7",
+   "outlet_id": "co_semana",
+   "position": 29,
+   "case_id": "T117",
+   "declared": "not_free",
+   "url_sha256": "d7050e4c9d4ff4be3f8d9dba43e5b956e5b80eda2376af2dad0618a7c64d5f28"
+  },
+  {
+   "fetch_id": "ft1:68c536896268d4e7789314b315c996a86d9adf7cf1c364247a4909fd5640c33e",
+   "outlet_id": "ar_perfil",
+   "position": 29,
+   "case_id": "T022",
+   "declared": "not_free",
+   "url_sha256": "57e3bd5f7b1397a6e3ee7cb2432ae0c507c947d90cc060136645983a5020ede1"
+  },
+  {
+   "fetch_id": "ft1:f22151b78f78362f92c4b639f1b55c38d616b32ccad41f49bfdf660c8cf2b239",
+   "outlet_id": "ar_la_nacion",
+   "position": 29,
+   "case_id": "T121",
+   "declared": "not_free",
+   "url_sha256": "206401e485fa87c4d713629b21169254a01d5d297e220dbd5fb60864945b7c55"
+  },
+  {
+   "fetch_id": "ft1:d06f374312c8546a16b331d58160ecd764e2351a747445e6904f6ab20b8caec6",
+   "outlet_id": "co_semana",
+   "position": 30,
+   "case_id": "T048",
+   "declared": "not_free",
+   "url_sha256": "c4824d4582f76b4284eaba88070b213a1d412b5d1ab7b7215b0c3a255c41dd27"
+  },
+  {
+   "fetch_id": "ft1:002c6caf315d3366537b8baca34c98138c206627240d811b73e1f24b27b69bdc",
+   "outlet_id": "ar_perfil",
+   "position": 30,
+   "case_id": "T030",
+   "declared": "not_free",
+   "url_sha256": "62ad8ac96b82bf5d72c37cbb81031c7f790d29ce7e5632a8e6fb63f0fcaa0169"
+  },
+  {
+   "fetch_id": "ft1:c79bb835b908210395d7bdadda972eeb37e445595da4b10866f629ef3e70315b",
+   "outlet_id": "ar_la_nacion",
+   "position": 30,
+   "case_id": "T006",
+   "declared": "not_free",
+   "url_sha256": "ee7add3151232348d02fc01e1efb00f5ee9fe8d79997f151b36b67e8a5c23a6e"
+  }
+ ]
+}
