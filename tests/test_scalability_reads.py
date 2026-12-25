@@ -311,6 +311,32 @@ def test_a_verification_reads_each_catalogue_once_and_looks_at_no_object_to_reso
     assert len(asked) == 1
 
 
+def test_a_segment_retired_during_a_verification_is_resolved_again(tmp_path, monkeypatch):
+    pytest.importorskip("pyarrow")
+    pytest.importorskip("duckdb")
+    from coprepan.csd import compaction, relations, verify
+    from coprepan.csd.store import Store
+    from test_csd_store import build, doc
+
+    target = doc(1)[0]
+    built, *_ = build(tmp_path / "store", [doc(1)] + [doc(i, target=target, country=c)
+                                                      for i, c in ((2, "ar"), (3, "mx"), (4, "ar"), (5, "mx"))], staging=True)
+    newest = compaction.compact(built, "relations", "reuse")["written"]     # the newest location; the staging segment holds them too
+    assert len(newest) == 2
+    real, seen = relations.relation_target_findings, []
+
+    def retired_in_between(store, state_id, **given):
+        assert set(newest) <= given["available"]                            # listed at the start of the verification
+        Store(built.root).retire(newest[:1], decision="TEST-RETIRE-DURING", actor="another process")
+        seen.append(real(store, state_id, **given))
+        return seen[-1]
+
+    monkeypatch.setattr(relations, "relation_target_findings", retired_in_between)
+    out = verify.verify_state(Store(built.root), "s1", full=True)
+    assert out["ok"], out
+    assert seen[0]["ok"] and seen[0]["rows_read"] == 4
+
+
 def test_a_damaged_catalogue_is_the_same_refusal_and_leaves_nothing_half_read(tmp_path):
     root = dataset_store(tmp_path)
     from coprepan.csd.store import Store, StoreError

@@ -83,8 +83,12 @@ def column_values(store: Store, binding: Mapping[tuple[str, str, str], str], wan
                   column: str, *, available: set[str] | None = None) -> Iterator[tuple[str, str, str, str, Any]]:
     """``(table, layer, key, part_id, value)`` for every row of the bound parts of the ``(table, layer)`` in ``wanted``. One
     column of each object is read once, however many parts lie in it. ``available``: ``store.available_segments()`` as the
-    caller's pass already took it, so that the objects are looked at once per pass."""
+    caller's pass already took it, so that the objects are looked at once per pass. A segment that another process retired
+    since then is noticed when it is opened: the objects are listed again and its parts resolved once more."""
     import pyarrow.parquet as pq
+
+    def read(sha: str) -> list[Any]:
+        return pq.read_table(store.object_path(sha), columns=[column]).column(column).to_pylist()
 
     by_segment: dict[str, list[tuple[str, str, str, str, int, int]]] = defaultdict(list)
     available = store.available_segments() if available is None else available     # one look per pass, not per part
@@ -93,10 +97,19 @@ def column_values(store: Store, binding: Mapping[tuple[str, str, str], str], wan
             seg, start, rows = store.current_location(pid, available=available)
             by_segment[seg].append((table, layer, key, pid, start, rows))
     for seg in sorted(by_segment):
-        values = pq.read_table(store.object_path(seg), columns=[column]).column(column).to_pylist()
-        for table, layer, key, pid, start, rows in by_segment[seg]:
-            for value in values[start:start + rows]:
-                yield table, layer, key, pid, value
+        try:
+            reads = [(by_segment[seg], read(seg))]
+        except FileNotFoundError:
+            available = store.available_segments()
+            moved: dict[str, list[tuple[str, str, str, str, int, int]]] = defaultdict(list)
+            for table, layer, key, pid, _start, _rows in by_segment[seg]:
+                now, start, rows = store.current_location(pid, available=available)
+                moved[now].append((table, layer, key, pid, start, rows))
+            reads = [(moved[now], read(now)) for now in sorted(moved)]
+        for parts, values in reads:
+            for table, layer, key, pid, start, rows in parts:
+                for value in values[start:start + rows]:
+                    yield table, layer, key, pid, value
 
 
 def relation_target_problems(rows: Iterable[tuple[str, Any]], members: Collection[str], withdrawn: Collection[str] = ()) -> list[str]:
