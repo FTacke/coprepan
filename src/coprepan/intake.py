@@ -1193,6 +1193,8 @@ def run(plan: Mapping[str, Any], state_dir: Path, environment: Environment) -> d
                         env.ledger_cache.forget()                # a repair may have cut the ledger: replay it again
                     loaded = _held_evidence(env, None)          # a repair moved bytes aside: read the evidence again
                 state["last_check"] = (diagnosis.get("check") or {}).get("mode")
+                if (diagnosis.get("check") or {}).get("part_seconds"):
+                    _log(state_dir, f"full workspace audit, seconds per part: {diagnosis['check']['part_seconds']}")
             else:
                 diagnosis = recovery.diagnose(env.workspace.root)
                 if diagnosis["classification"] == recovery.NEEDS_REPAIR:
@@ -2387,8 +2389,13 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
         # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
         # rebuild from every preserved pack) is the operator-ordered audit `scripts/preservation_audit.py`, never part of a
         # regular finalizer -- with a growing corpus on a shared link it is what made a finalizer expensive.
+        diagnosis_parts: dict[str, float] = {}
         with stages("recovery_diagnosis"):
-            diagnosis = recovery.diagnose(env.workspace.root, env.preservation_root(), master_scope=_packs_of(env.workspace, records))
+            diagnosis = recovery.diagnose(env.workspace.root, env.preservation_root(), master_scope=_packs_of(env.workspace, records),
+                                          part_seconds=diagnosis_parts,
+                                          clock=lambda: env.clock().timestamp())    # the clock of stage_seconds, so that the
+                                                                                    # receipt stays repeatable under one clock
+        _log(state_dir, f"recovery diagnosis, seconds per part: {diagnosis_parts}")
         check("recovery_diagnosis", diagnosis["classification"] == recovery.CLEAN,
               f"{diagnosis['classification']}; masters of this intake re-hashed on the root: {diagnosis.get('masters_checked_on_root')}; "
               "identity tables: self-consistency (the rebuild against the root is the separate audit)")
@@ -2430,7 +2437,8 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             "outlets_with_item_pages": len({r["outlet_id"] for r in items if 200 <= (r["response"]["status"] or 0) < 300}),
             "errors": len(state["errors"]), "holds_that_arose": state["holds"], "stopped_because": state.get("stopped_because"),
             "verification": {"status": "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL", "checks": checks},
-            "stage_seconds": dict(stages.seconds), "records_scope": scope}
+            "stage_seconds": dict(stages.seconds), "records_scope": scope,
+            "recovery_diagnosis_part_seconds": diagnosis_parts}    # beside stage_seconds: a breakdown must not be summed with its total
         if outcome == COMPLETED and receipt["verification"]["status"] != "PASS":
             outcome = receipt["outcome"] = "PARTIAL"
         state["status"], state["finalized"] = outcome if outcome != "PARTIAL" else COMPLETED, {"at": receipt["finalized_at_utc"], "outcome": outcome, "verification": receipt["verification"]["status"]}

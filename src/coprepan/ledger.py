@@ -160,6 +160,8 @@ class Ledger:
         self._next_seq = 0
         self._size = 0
         self._chain: str | None = None   # SHA-256 of the last record's line; what the next record must name
+        # state -> subject -> the ``pack_id`` of the first record that took it there; built when first asked, then kept
+        self._entered: dict[str, dict[str, Any]] = {}
         for record in self._read():
             self._apply(record)
 
@@ -210,12 +212,28 @@ class Ledger:
             raise LedgerError(f"{self.path.name}: seq {record.seq} records an illegal transition: {error}") from error
         self._states[record.subject] = record.new_state
         self._next_seq += 1
+        entered = self._entered.get(record.new_state)
+        if entered is not None:
+            entered.setdefault(record.subject, record.details.get("pack_id"))
         if self._track_state is not None:
             if record.new_state == self._track_state:
                 named = record.details.get("pack_id") if isinstance(record.details, Mapping) else None
                 self._tracked[record.subject] = named if isinstance(named, str) else None
             elif current == self._track_state:
                 self._tracked.pop(record.subject, None)
+
+    def pack_named_on(self, subject: str, state: str) -> Any:
+        """The ``pack_id`` named by the first record that took ``subject`` into ``state``; ``None`` when there is none or it
+        named none. For a caller that asks subject by subject: the first question about a state replays the ledger once, every
+        later one is a lookup, and the records this object appends or reads afterwards are added as they come."""
+        entered = self._entered.get(state)
+        if entered is None:
+            entered = {}
+            for record in self.records():
+                if record.new_state == state:
+                    entered.setdefault(record.subject, record.details.get("pack_id"))
+            self._entered[state] = entered
+        return entered.get(subject)
 
     def tracked(self) -> dict[str, str | None]:
         """``{subject: pack_id or None}`` for the subjects now in ``track_state`` (empty when none is tracked)."""

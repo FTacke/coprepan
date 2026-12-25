@@ -127,16 +127,36 @@ class IdentityTables:
             read_rows(self._observations, OBSERVATION_SCHEMA), lambda r: r["fetch_id"], "observations")
         self.versions: dict[str, dict[str, Any]] = {}
         self.version_observations: set[tuple[str, str]] = set()
+        # Two lookups beside the tables, so that a new version does not search every version and a 304 does not sort every
+        # observation: body text -> (position in ``versions``, version, document) in that order; fetch -> its versions.
+        self._by_body: dict[str, list[tuple[int, str, str]]] = {}
+        self._position: dict[str, int] = {}
+        self._versions_of_fetch: dict[str, set[str]] = {}
+        self._versions_of_document: dict[str, list[str]] = {}
         for row in read_rows(self._versions, VERSION_SCHEMA):
-            first = self.versions.setdefault(row["document_version_id"], row)
+            first = self._hold_version(row["document_version_id"], row)
             if (first["document_id"], first["extracted_text_sha256"]) != (row["document_id"], row["extracted_text_sha256"]):
                 raise DocumentIdCollision(f"versions: {row['document_version_id']} stands for two texts or two documents")
-            self.version_observations.add((row["document_version_id"], row["fetch_id"]))
+            self._hold_observation(row["document_version_id"], row["fetch_id"])
         self.relations: list[dict[str, Any]] = read_rows(self._relations, RELATION_SCHEMA)
         self._by_key: dict[tuple[str, str], str] = {}
         for row in self.documents.values():
             if self._by_key.setdefault((row["outlet_id"], row["url_key"]), row["document_id"]) != row["document_id"]:
                 raise DocumentIdCollision(f"documents: {row['url_key']!r} is filed under two ids")
+
+    def _hold_version(self, version: str, row: Mapping[str, Any]) -> dict[str, Any]:
+        """``versions[version]`` is the first row of a version; that row is what the body index points at."""
+        held = self.versions.get(version)
+        if held is None:
+            held = self.versions[version] = row
+            position = self._position[version] = len(self._position)
+            self._by_body.setdefault(row.get("body_text_sha256"), []).append((position, version, row.get("document_id")))
+            self._versions_of_document.setdefault(row.get("document_id"), []).append(version)
+        return held
+
+    def _hold_observation(self, version: str, fetch: str) -> None:
+        self.version_observations.add((version, fetch))
+        self._versions_of_fetch.setdefault(fetch, set()).add(version)
 
     # -- documents -----------------------------------------------------------------------------
 
@@ -229,7 +249,7 @@ class IdentityTables:
         if not isinstance(target, Mapping) or target["fetch_id"] not in self.observations:
             return None
         held = self.observations[target["fetch_id"]]
-        versions = [version for (version, seen) in sorted(self.version_observations) if seen == target["fetch_id"]]
+        versions = sorted(self._versions_of_fetch.get(target["fetch_id"], ()))
         if fetch not in self.observations:
             self.observations[fetch] = append_row(
                 self._observations, OBSERVATION_SCHEMA,
@@ -243,7 +263,7 @@ class IdentityTables:
             if (version, fetch) not in self.version_observations:
                 append_row(self._versions, VERSION_SCHEMA, {**{k: v for k, v in self.versions[version].items() if k != "schema"},
                                                             "fetch_id": fetch, "revalidates_fetch_id": target["fetch_id"]})
-                self.version_observations.add((version, fetch))
+                self._hold_observation(version, fetch)
         return held["document_id"], versions
 
     # -- versions ------------------------------------------------------------------------------
@@ -281,11 +301,12 @@ class IdentityTables:
         # (the relation is written after the version row).
         duplicate_of = None
         if has_body_text:
-            for identifier, other in self.versions.items():
-                if identifier == version:
+            before = self._position.get(version)     # only versions first seen earlier than this one
+            for position, _identifier, other_document in self._by_body.get(body_text_sha256, ()):
+                if before is not None and position >= before:
                     break
-                if other["body_text_sha256"] == body_text_sha256 and other["document_id"] != document:
-                    duplicate_of = other["document_id"]
+                if other_document != document:
+                    duplicate_of = other_document
                     break
         if (version, fetch) not in self.version_observations:
             row = append_row(
@@ -296,8 +317,8 @@ class IdentityTables:
                  "extractor": extractor, "extractor_version": extractor_version,
                  "extraction_fingerprint": require_sha256(extraction_fingerprint, "extraction_fingerprint")},
             )
-            self.versions.setdefault(version, row)
-            self.version_observations.add((version, fetch))
+            self._hold_version(version, row)
+            self._hold_observation(version, fetch)
         if duplicate_of is not None:
             self._relate(RELATION_DUPLICATE_OF, document, duplicate_of,
                          {"document_version_id": version, "body_text_sha256": body_text_sha256})
@@ -321,7 +342,7 @@ class IdentityTables:
 
     def versions_of(self, document: str) -> list[str]:
         """The versions of a document, in the order they were first seen."""
-        return [version for version, row in self.versions.items() if row["document_id"] == document]
+        return list(self._versions_of_document.get(document, ()))
 
     def _relate(self, relation: str, subject: str, target: str, evidence: Mapping[str, Any]) -> None:
         if not is_document_id(subject) or not is_document_id(target) or relation not in RELATIONS:

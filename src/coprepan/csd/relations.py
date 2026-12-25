@@ -80,22 +80,36 @@ def frozen_facts(store: Store, state_id: str) -> dict[str, Any]:
 
 
 def column_values(store: Store, binding: Mapping[tuple[str, str, str], str], wanted: Collection[tuple[str, str]],
-                  column: str) -> Iterator[tuple[str, str, str, str, Any]]:
+                  column: str, *, available: set[str] | None = None) -> Iterator[tuple[str, str, str, str, Any]]:
     """``(table, layer, key, part_id, value)`` for every row of the bound parts of the ``(table, layer)`` in ``wanted``. One
-    column of each object is read once, however many parts lie in it."""
+    column of each object is read once, however many parts lie in it. ``available``: ``store.available_segments()`` as the
+    caller's pass already took it, so that the objects are looked at once per pass. A segment that another process retired
+    since then is noticed when it is opened: the objects are listed again and its parts resolved once more."""
     import pyarrow.parquet as pq
 
+    def read(sha: str) -> list[Any]:
+        return pq.read_table(store.object_path(sha), columns=[column]).column(column).to_pylist()
+
     by_segment: dict[str, list[tuple[str, str, str, str, int, int]]] = defaultdict(list)
-    available = store.available_segments()                 # one look per object, not per part (a round trip each on a share)
+    available = store.available_segments() if available is None else available     # one look per pass, not per part
     for (table, layer, key), pid in sorted(binding.items()):
         if (table, layer) in wanted:
             seg, start, rows = store.current_location(pid, available=available)
             by_segment[seg].append((table, layer, key, pid, start, rows))
     for seg in sorted(by_segment):
-        values = pq.read_table(store.object_path(seg), columns=[column]).column(column).to_pylist()
-        for table, layer, key, pid, start, rows in by_segment[seg]:
-            for value in values[start:start + rows]:
-                yield table, layer, key, pid, value
+        try:
+            reads = [(by_segment[seg], read(seg))]
+        except FileNotFoundError:
+            available = store.available_segments()
+            moved: dict[str, list[tuple[str, str, str, str, int, int]]] = defaultdict(list)
+            for table, layer, key, pid, _start, _rows in by_segment[seg]:
+                now, start, rows = store.current_location(pid, available=available)
+                moved[now].append((table, layer, key, pid, start, rows))
+            reads = [(moved[now], read(now)) for now in sorted(moved)]
+        for parts, values in reads:
+            for table, layer, key, pid, start, rows in parts:
+                for value in values[start:start + rows]:
+                    yield table, layer, key, pid, value
 
 
 def relation_target_problems(rows: Iterable[tuple[str, Any]], members: Collection[str], withdrawn: Collection[str] = ()) -> list[str]:
@@ -106,7 +120,8 @@ def relation_target_problems(rows: Iterable[tuple[str, Any]], members: Collectio
 
 
 def relation_target_findings(store: Store, state_id: str, *, binding: Mapping[tuple[str, str, str], str], members: Collection[str],
-                             withdrawn: Collection[str] | None = None, facts: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                             withdrawn: Collection[str] | None = None, facts: Mapping[str, Any] | None = None,
+                             available: set[str] | None = None) -> dict[str, Any]:
     """R4.4 on a state: every bound row of a release-scope relation layer names a member (or a withdrawn document, which is
     R4.5). ``{"ok", "findings": [str], "rows_read", "layers": [[table, layer]]}``."""
     facts = facts or frozen_facts(store, state_id)
@@ -116,7 +131,7 @@ def relation_target_findings(store: Store, state_id: str, *, binding: Mapping[tu
     if not wanted:
         return out
     members = members if isinstance(members, (set, frozenset, dict)) else set(members)
-    for table, layer, key, _pid, target in column_values(store, binding, wanted, TARGET_COLUMN):
+    for table, layer, key, _pid, target in column_values(store, binding, wanted, TARGET_COLUMN, available=available):
         out["rows_read"] += 1
         if target is not None and target not in members and target not in gone:
             out["findings"].append(f"{RELATION_FINDING}: {table}/{layer} {key} names {target}, which is no member of the state")
@@ -126,7 +141,7 @@ def relation_target_findings(store: Store, state_id: str, *, binding: Mapping[tu
 
 def reference_findings(store: Store, state_id: str, references: Iterable[Mapping[str, Any]], *,
                        binding: Mapping[tuple[str, str, str], str] | None = None,
-                       withdrawn: Iterable[str] | None = None) -> dict[str, Any]:
+                       withdrawn: Iterable[str] | None = None, available: set[str] | None = None) -> dict[str, Any]:
     """Every bound row of ``state_id`` whose declared reference column (or JSON path inside it) names a withdrawn document:
     ``{"ok", "findings": [{table, layer, column, path, rule, part_id, key, value}], "rows_read", "withdrawn_documents"}``.
     Reads only the declared columns of the declared tables, and nothing at all while no document is withdrawn."""
@@ -140,7 +155,8 @@ def reference_findings(store: Store, state_id: str, references: Iterable[Mapping
 
         binding = R.binding_of(store, state_id)[2]
     for ref in refs:
-        for table, layer, key, pid, value in column_values(store, binding, {(ref["table"], ref["layer"])}, ref["column"]):
+        for table, layer, key, pid, value in column_values(store, binding, {(ref["table"], ref["layer"])}, ref["column"],
+                                                           available=available):
             out["rows_read"] += 1
             if ref["path"]:
                 value = json.loads(value) if isinstance(value, str) else value

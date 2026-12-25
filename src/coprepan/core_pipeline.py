@@ -683,8 +683,7 @@ def identify_and_extract(
 
 def _holds_body(ledger: Ledger, preservation_root: Path, target: Mapping[str, Any], workspace: Workspace | None = None) -> bool:
     """Whether the preservation root holds the fetch a 304 names, with the body hash it names."""
-    held = next((record.details.get("pack_id") for record in ledger.records()
-                 if record.subject == target["fetch_id"] and record.new_state == "RAW_PRESERVED"), None)
+    held = ledger.pack_named_on(target["fetch_id"], "RAW_PRESERVED")    # indexed: a 304 does not replay the ledger
     if held is None:
         return False
     try:
