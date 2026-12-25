@@ -4292,5 +4292,256 @@
     "complete": "yes"
    }
   }
- ]
+ ],
+ "amendment_1": {
+  "family": "branded mark of La Vanguardia (-brl)",
+  "sampled": 10,
+  "in_category_both": 8,
+  "editorial_yes_both": 2,
+  "controls": 6,
+  "controls_editorial_both": 6,
+  "passed": false,
+  "cases": [
+   {
+    "case": "M01",
+    "marked": false,
+    "fetch_id": "ft1:656447712c8dbef1cfc7ccab0b4c9d1f8269723a113a63bec838450de257547d",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M02",
+    "marked": false,
+    "fetch_id": "ft1:97ba16cc18eea478649a2753464fbadf2fab99f939d18b6fc575f4d649d46baa",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M03",
+    "marked": true,
+    "fetch_id": "ft1:0c3483ac6c925f8d4cddadd630639d2509cfb9ef6ad40a0e4bbdf87a25e4d43e",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M04",
+    "marked": true,
+    "fetch_id": "ft1:6924a3a8c31e5dc793e949221d62fc7f48c096bfb16b3098b12d392f1c3f8451",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "unsure"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M05",
+    "marked": true,
+    "fetch_id": "ft1:ddc6cbcaaf707f31227db00021ec880ebf204ac273b1fe415d7af08b296af274",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M06",
+    "marked": true,
+    "fetch_id": "ft1:cc0bd6ebd32c9394050fba55be1365b9d84bf320ca98cedb318f4f73250d2d5e",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M07",
+    "marked": true,
+    "fetch_id": "ft1:0e09208de678c5ed957b50c149e4a62d3f6399f96713ec0e4a4e67996b51b299",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M08",
+    "marked": true,
+    "fetch_id": "ft1:3ae01a69bf51105524b55b67922e10e07fae74b3c0d6dfe2b01e0d1f0acaac4e",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M09",
+    "marked": false,
+    "fetch_id": "ft1:41662408aff3264012782d1ed47cf01b45c39ccf6d7bea11663b8461c539efae",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M10",
+    "marked": false,
+    "fetch_id": "ft1:8c4cd1cb5d4801b4ca2d25120b13755ea1483d01e2afac867c9a6a57d6f83edd",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M11",
+    "marked": true,
+    "fetch_id": "ft1:8a7d3cdd679dbebc1744277741bb655bac8ad7e311f2b74534b5681872f1162c",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M12",
+    "marked": true,
+    "fetch_id": "ft1:7ac3474c3cf8f12ea909d5572b4cc0e1aaa138a3aac0a62197e10e352dc77811",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M13",
+    "marked": true,
+    "fetch_id": "ft1:47f641c74ca80248d7cf3f774e3a968a8d520d035dabb1fc0d7303d1847c9662",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M14",
+    "marked": false,
+    "fetch_id": "ft1:8db85129223d44183beecaebf798e06db63ab3e8ebd555d7b7d98aa91d93cf1e",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M15",
+    "marked": true,
+    "fetch_id": "ft1:c62e1146dda155504d834332ced23ca77023ef859181e8187918bd93b556e01e",
+    "a": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "commercial_or_paid",
+     "core": "no",
+     "complete": "yes"
+    }
+   },
+   {
+    "case": "M16",
+    "marked": false,
+    "fetch_id": "ft1:31d6335a96e6eb3134310751749173630b9c5306ded06dcc27aaf8c62a879244",
+    "a": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    },
+    "b": {
+     "category": "editorial",
+     "core": "yes",
+     "complete": "yes"
+    }
+   }
+  ]
+ }
 }
