@@ -8,7 +8,7 @@
  "pipeline": {
   "extractor": "article_html/0.4.2 (co_el_espectador: article_html/0.4.4, CPD-0073)",
   "publication_date": "publication-date/1 (quarter-scope/1): only a date in the quarter in force at the acquisition",
-  "core": "content-quality/9 (adopted, CPD-0073; documents processed before 2026-12-25 keep content-quality/5 unless named to the targeted reprocessing)",
+  "core": "content-quality/10 (adopted, CPD-0076; documents processed earlier keep the rule set of their ledger row unless named to the targeted reprocessing)",
   "text_types": "text-types/2",
   "normalization": "text-normalization/1",
   "nlp": "coprepan-nlp/1",

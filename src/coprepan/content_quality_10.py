@@ -63,8 +63,13 @@ ARCHIVE_RULES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
 )
 SEMANA_LABEL = "semana_supported_content"
 _SEMANA_LINE = re.compile(r"^\*?\s*contenido elaborado con el apoyo de\b", re.IGNORECASE)
-#: rules removed by the qualification (names of :data:`SECTION_RULES`, :data:`ARCHIVE_RULES` or a label)
-DROPPED_FAMILIES: frozenset[str] = frozenset()
+#: rules removed by the qualification (names of :data:`SECTION_RULES`, :data:`ARCHIVE_RULES` or a label). CQ10 of
+#: 2026-12-26: five section rules failed (editorial pages under them, or pages that are not what the section says), and two
+#: paid labels of ``/9`` excluded two or more editorial articles each in the false-exclusion sample
+DROPPED_FAMILIES: frozenset[str] = frozenset({
+    "branded_elespectador", "branded_lavanguardia", "company_publinews_gt", "letters_elheraldo_hn", "releases_prensa_pa",
+    "vanguardia_offered_by", "endi_presented_by",
+})
 
 
 def _parts(url: str | None) -> tuple[str, str]:
@@ -91,7 +96,7 @@ def archive_mark(url: str | None) -> str | None:
 def access_features(html: str, record: Mapping[str, Any] | None = None, url: str | None = None) -> dict[str, Any]:
     """``access-features/4``: ``/3`` with Semana's support line among the paid labels."""
     three = Q9.access_features(html, record, url)
-    labels = list(three["paid_labels"])
+    labels = [label for label in three["paid_labels"] if label not in DROPPED_FAMILIES]
     if (SEMANA_LABEL not in DROPPED_FAMILIES and _parts(url)[0] == "www.semana.com"
             and any(_SEMANA_LINE.match(line) for line in Q9._lines(html))):
         labels = sorted({*labels, SEMANA_LABEL})

@@ -23,7 +23,6 @@ def decide(url: str, html: str = ARTICLE):
     ("https://www.latercera.com/cartas-al-director/noticia/una-carta/", "reader_contribution"),
     ("https://eluniverso.com/opinion/cartas-al-director/una-carta-nota/", "reader_contribution"),
     ("https://www.lavanguardia.com/participacion/retos/20261218/1/reto.html", "reader_contribution"),
-    ("https://www.prensa.com/notas-de-prensa/una-empresa-abre-tienda/", "company_release"),
     ("https://www.abc.com.py/empresariales/2026/12/18/una-empresa/", "company_release"),
     ("https://www.lavanguardia.com/comprar/moda-belleza/20261009/1/chaquetas-mkt-tohi.html", "commercial_content"),
     ("https://www.lavanguardia.com/vida/formacion/20261222/1/curso-mkt-esic.html", "commercial_content"),
@@ -69,3 +68,11 @@ def test_a_dropped_rule_decides_nothing(monkeypatch: pytest.MonkeyPatch) -> None
 def test_every_reason_is_declared() -> None:
     assert {reason for _, reason, _, _ in Q10.SECTION_RULES} == set(Q10.REASONS_10)
     assert len({name for name, _, _, _ in Q10.SECTION_RULES}) == len(Q10.SECTION_RULES)
+
+
+def test_what_the_qualification_failed_is_off() -> None:
+    assert {"branded_elespectador", "branded_lavanguardia", "company_publinews_gt", "letters_elheraldo_hn",
+            "releases_prensa_pa", "vanguardia_offered_by", "endi_presented_by"} == Q10.DROPPED_FAMILIES
+    assert Q10.section_rules("https://www.publinews.gt/business/2026/11/02/x/") == []
+    page = "<html><body><p>PRESENTADO POR</p></body></html>"
+    assert "endi_presented_by" not in Q10.access_features(page, None, "https://www.elnuevodia.com/noticias/x/")["paid_labels"]
