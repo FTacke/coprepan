@@ -796,3 +796,14 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | feature version | `access-features/2` (`/1` with `paywall_prompt_hits` counted without hidden subtrees; adds `hidden_paywall_prompt_hits`, read by no rule) | same |
 | **hidden by markup** (term) | the `hidden` attribute, inline `display:none` or inline `visibility:hidden` of an element's own attributes; `aria-hidden` is not hiding, style sheets and scripts are not evaluated | same |
 | extractor version | `article_html/0.4.4` (`extraction/3`, `CANDIDATE`): `0.4.2` (not `0.4.3`) with the shown and the metered part of a reading gate read together; hidden text never added, metered text only where the page declares itself free | `extraction_gate.py` |
+
+## 36. Additions of 2026-12-26 (CPD-0077)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| **closing check** (term), check version `closing-check/1` | the finalizer's audit of an intake: the record tables in full, packs, layer answers and masters by what is new or affected | `integrity.py` |
+| **complete check** (term), check version `complete-check/1` | every workspace pack and layer answer and the whole record, on its own, without the writer lock | same |
+| states of the last complete check | `OK` · `FINDINGS` (result) · `OLD` · `MISSING` · `FAILED` (status); none holds anything | same |
+| schema ids minted | `coprepan-integrity-receipt/v1`, `coprepan-integrity-coverage/v1` | same |
+| runtime directory | `<RUNTIME>/checks/integrity/` (coverage caches, progress, attempt marker, `receipts/`, `runs.log`) | same |
+| scheduled task (written, not installed) | `COPREPAN_WorkspaceIntegrity` | `scripts/install_integrity_task.ps1` |

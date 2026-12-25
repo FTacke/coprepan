@@ -16,6 +16,15 @@ this file is right and the other document has a defect.
 - **Still held back:** Perfil and La Nación AR (a registration or subscription wall after some loads); El Observador's
   hidden-element cases (undeclared advertorials).
 
+**Newest state, 2026-12-26 (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-26_incremental-closing-check.md); on a branch until merged).**
+- **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
+  masters only where new or affected. **No production finalizer has run it.**
+- **Weekly complete check** (`scripts/integrity_check.py complete`): implemented and tested on synthetic workspaces; the task
+  is **written and not installed**, and no complete check of the real workspace has run. Until it is installed, a silent change
+  in an old pack copy or layer answer is found by nobody regularly.
+- **Open, operator:** install the task; run one complete check after the merge.
+
 **Newest state, 2026-12-25 (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-audit-merge-fixity-access-losses.md)).**
 - **Audit merge:** the cross-corpus audit's changes are on main (`aed3b83`): golden stores of both dataset writers, verify refuses a
