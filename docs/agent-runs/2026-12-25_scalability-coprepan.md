@@ -19,7 +19,7 @@ report holds its findings and the repairs made after it.
 
 | State | |
 |---|---|
-| Committed | yes, branch `perf/scalability-2026-12-25` from `c58e89d`, with `origin/main` merged in up to `198d082` (`5954ccb`, `88b1e77`, no conflict) |
+| Committed | yes, branch `perf/scalability-2026-12-25` from `c58e89d`, with `main` merged in up to `ceacf59` (`5954ccb`, `88b1e77`, `ddc8ba0`, no conflict) |
 | Published on `main` | no (not ordered) |
 | Merged into `main` | no |
 | Pushed | no |
@@ -55,6 +55,7 @@ runs x stock, and the first hard limit is memory.
 | Duplicate search and 304 lookup | all versions | 11 ms; x20: 81 ms and 3.3 s | **repaired** |
 | Run close, `evidence.heads()` | all record tables, held whole (about 6 GB transient at 3 GB events) | about 4.5 s per close (D) | **repaired** (3.8) |
 | Scientific processing tick and stock | whole processing ledger, parsed several times | 12-13 s, 2.0 GB | open; files owned by another session |
+| Start of a reprocess, `AcquisitionContext` | all discovery events (2.86 GB), held whole | 29.7 GB peak commit | **repaired** (3.10) |
 | CSD state and binding storage | states x stock | 0.75 to 6.5 MB per state | open (decision 2) |
 | Discovery, identity and ledger tables in memory | all rows | 1.2 GB / 0.5 GB / 0.6 GB | open (decision 4) |
 
@@ -173,6 +174,20 @@ holds, was still resolved to and raised `FileNotFoundError`; before, those passe
 now lists again on that error and resolves the segment's parts once more. The test reproduces the failure without the fix.
 The same review found no case up to `cc780bc` where the new code reports OK for something the old code reported.
 
+### 3.10 The acquisition context held every discovery event (`scientific_processing.AcquisitionContext`)
+
+A targeted reprocess started the same evening showed a peak commit of 29.7 GB (M) and 7.5-8 GB afterwards; the workstation ran short of
+memory at 21:07, when a dry run with the same start peak met several test runs. Cause by code reading: the context read
+`discovery/events.jsonl` (2.86 GB) as one text and held every row, to keep a small map of stated dates. It is built whenever
+a document of a legacy pack is processed. The rows are now read one at a time (`d9a6206`, agreed with the session that owns the file).
+
+| | before | after |
+|---|---|---|
+| context from the whole table | 29.7 GB peak of the whole process (live run; not repeated, for lack of memory) | 9.5 s, 0.05 GB peak |
+| three slices of 150 MB (start, middle, end) | same map, same order | same map, same order |
+
+The new test holds the memory below an eighth of the table; it fails against the code before.
+
 ## 4. Equality, damage, interruption
 
 | Proof | Cases | Result |
@@ -204,6 +219,9 @@ log, ledger lookup) and the test of the retired segment fail against the commit 
 | **final code tree `88b1e77`: foundation, two halves in parallel** | 2,462 passed, 16 skipped, **3 failed, 1 error** (11 min 45 s and 6 min 49 s) |
 | the 3 failures again, with the base Python 3.12 (their two files, whole) | 23 passed |
 | the error again (`test_observatory_export_csd.py`, whole) | 5 passed |
+| **merged tree `d9a6206`** (with `ceacf59`): release gate | **1,040 passed**, 2,493 deselected, 7 min 4 s |
+| **merged tree `d9a6206`: foundation in two halves, with `test_incremental_check.py`** | 2,507 passed, 16 skipped, **1 failed** (the same lock race) |
+| its file with the base Python 3.12, twice | 15 passed, 15 passed |
 
 **The three failures are the test environment, not a defect and not the live supervisor or its stop file** (the tests use
 temporary workspaces): `envs\corapan_csd_v1\Scripts\python.exe` is a launcher, so a test's `kill()` ends the launcher while
@@ -226,7 +244,7 @@ in the final tree (`198d082`); the runs on `ae8da14` had CQ9's `enabled` file, i
 suite's network guard.
 
 Changed under `src/coprepan/`: `evidence.py`, `recovery.py`, `http_acquisition.py`, `incremental_check.py`, `intake.py`,
-`document_identity.py`, `ledger.py`, `core_pipeline.py`, `csd/{store,verify,relations,copying}.py`; new: `ordered_threads.py`. Tests: new
+`document_identity.py`, `ledger.py`, `core_pipeline.py`, `scientific_processing.py`, `csd/{store,verify,relations,copying}.py`; new: `ordered_threads.py`. Tests: new
 `tests/test_scalability_reads.py`, one line in `tests/suites/release_gate.txt`. Documentation: this report. No format, schema
 version, verification scope or verifier identity was changed; no dependency was added.
 
@@ -247,7 +265,7 @@ space were deleted at the end.
 
 ## 8. Gates, working tree, next run
 
-Gates: the release gate above, on `88b1e77`; the commits after it change this report only. No production gate was opened or passed; nothing is activated. Scheduled tasks run from the main
+Gates: the release gate above, on `d9a6206`; the commits after it change this report only. No production gate was opened or passed; nothing is activated. Scheduled tasks run from the main
 checkout, so a merge takes effect at their next run; a running intake controller keeps the old code, so merge between intakes.
 
 Working tree of the clone at the end: clean. Main checkout: untouched.
