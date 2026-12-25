@@ -65,6 +65,9 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
 | preserved masters (on the share) | this intake's packs | also: named by new rows, preserved since the last closing check, failed before | none |
 | leftovers on the preservation root (staging files) | listed | not listed (they decide no classification) | not listed |
 
+Each closing check still reads every pack's index and manifest (which fetch is where) and lists every pack and layer
+slot; what it leaves out is the pack bytes and the stored answers.
+
 ## What a damaged old object means now
 
 "Old" = verified before, not touched by the intake. A change that alters size, name or modification time, and a deletion,
@@ -83,7 +86,7 @@ machine is off or busy at 10:00 adds one day. A state older than 8 days is shown
 master with the same bytes (≤ 90 days by the rotation); a layer answer is derived (extraction can be replayed from the
 preserved packs; NLP and enrichment can be processed again), but no second copy exists.
 
-## Alternatives
+## Alternatives considered
 
 - **Keep the full audit in the finalizer.** Rejected by the operator.
 - **A sample of old objects in the closing check.** Not asked for; a sample proves little and the weekly check reads all.
@@ -97,6 +100,8 @@ preserved packs; NLP and enrichment can be processed again), but no second copy 
   **Run `scripts/integrity_check.py complete` once after the merge.**
 - The complete check loads the discovery tables once, like the audit before it (about 5 GB of commit at today's stock,
   derived from 1.3 GB on a quarter of the events).
+- What a complete check found damaged is no longer taken as verified: the next closing checks read it again and report
+  it in their verification, as the full audit did, until it is repaired.
 - It reads beside production at below-normal priority with 2 reader threads. It defers under `PAUSE_IO`, in a quiet window
   of the resource policy and below 8 GiB free commit. The weekend rule of CPD-0035 concerns maintenance on the share; this
   check reads the local disk only, but CO.RA.PAN often processes large holdings at the weekend.

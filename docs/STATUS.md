@@ -4,18 +4,6 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**Newest state, 2026-12-25, evening (this block overrides the ones below where they differ;
-[run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**
-- **Rules in force** ([CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/9`; extractor `article_html/0.4.2`, for
-  `co_el_espectador` `article_html/0.4.4`. Documents processed earlier keep their rule unless the targeted reprocessing named them.
-  Qualified by AI reviewers and one day of live observation, **not by a person** ([result](intake/validation/CQ9_RESULT_2026-12-25.md)).
-- **Targeted reprocessing done** (2,621 documents): working corpus 47,091 to **48,388 documents**, 24,767,492 counted words. The release is
-  unchanged; its [limitations](crosscorpus/CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-22.001.md) list what the new rules would reject.
-- **Press studies (OD-20)** approved in principle and in force in the Studies repository (`PHS-D032`). Coverage gaps: a
-  [proposal](intake/quality/coverage_gaps_and_mitigation_2026-12-25.md).
-- **Still held back:** Perfil and La Nación AR (a registration or subscription wall after some loads); El Observador's
-  hidden-element cases (undeclared advertorials).
-
 **Newest state, 2026-12-26 (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-26_incremental-closing-check.md); on a branch until merged).**
 - **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
@@ -24,6 +12,18 @@ this file is right and the other document has a defect.
   is **written and not installed**, and no complete check of the real workspace has run. Until it is installed, a silent change
   in an old pack copy or layer answer is found by nobody regularly.
 - **Open, operator:** install the task; run one complete check after the merge.
+
+**Newest state, 2026-12-25, evening (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**
+- **Rules in force** ([CPD-0076](decisions/CPD-0076_population-decisions-and-content-quality-10.md), [CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/10`; extractor `article_html/0.4.2`, for
+  `co_el_espectador` `article_html/0.4.4`. Documents processed earlier keep their rule unless the targeted reprocessing named them.
+  Qualified by AI reviewers and one day of live observation, **not by a person** ([result](intake/validation/CQ9_RESULT_2026-12-25.md)).
+- **Targeted reprocessing done** (2,621 documents): working corpus 47,091 to **48,388 documents**, 24,767,492 counted words. The release is
+  unchanged; its [limitations](crosscorpus/CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-22.001.md) list what the new rules would reject.
+- **Press studies (OD-20)** approved in principle and in force in the Studies repository (`PHS-D032`). Coverage gaps: a
+  [proposal](intake/quality/coverage_gaps_and_mitigation_2026-12-25.md).
+- **Still held back:** Perfil and La Nación AR (a registration or subscription wall after some loads); El Observador's
+  hidden-element cases (undeclared advertorials).
 
 **Newest state, 2026-12-25 (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-audit-merge-fixity-access-losses.md)).**

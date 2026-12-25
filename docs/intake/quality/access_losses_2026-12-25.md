@@ -180,7 +180,7 @@ hidden text: the extractor **does** put hidden paragraphs into the BODY (es_abc,
 up-weight freely readable outlets for the same country and sections (a selection change); (iv) stop requesting classes known never
 to be CORE (saves budget, but changes the sampling frame).
 
-**Q4. Permission.** Ask affected publishers for a research / text-and-data-mining permission or a licensed feed. This is the only
+**Q4. Permission.** *Answered 2026-12-26 (CPD-0075): no; publishers are never contacted.* Ask affected publishers for a research / text-and-data-mining permission or a licensed feed. This is the only
 route to the walled text; it needs a decision on terms and a corresponding codebook clause.
 
 **Q5. Adoption and reprocessing.** A repaired rule set is a new version; terminal rows are not reprocessed without a change

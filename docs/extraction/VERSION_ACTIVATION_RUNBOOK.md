@@ -1,6 +1,6 @@
 # Activating a new extractor or CORE version, with targeted reprocessing
 
-**Status: MECHANISM IMPLEMENTED AND TESTED; NOTHING ACTIVATED.** This runbook activates nothing by itself. In force remain
+**Status: MECHANISM IN USE (CPD-0073, CPD-0076).** This runbook activates nothing by itself. What is in force is stated in `adoption.py` and `STATUS.md`; at the time of writing it was
 `article_html/0.4.2` and `content-quality/5`. Activation needs a recorded decision (`CPD`, with the change-decision fields of
 [AGENTS.md](../../AGENTS.md) §11) and the qualification the versions concerned still lack.
 

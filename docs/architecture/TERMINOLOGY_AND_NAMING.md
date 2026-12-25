@@ -792,6 +792,10 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 
 | Kind | Form or values | Defined in |
 |---|---|---|
+| rule set | `content-quality/10` (`/9` plus publisher-bound population rules of codebook/4; CORE rule set in force since 2026-12-26, CPD-0076) | `content_quality_10.py` |
+| CORE reasons of `/10` | `reader_contribution` (written by a reader, classified apart), `company_release` (release or company-news section), `commercial_content` (shopping, offers, branded section) | same |
+| mark | `archive_material`: the publisher files the page as archive material; no rejection, analyses over time leave it out | same |
+| feature version | `access-features/4` (`/3` with Semana's support line among the paid labels) | same |
 | rule set | `content-quality/8` (`/5` with a hidden element not counted as a shown wall and two publishers' brand sections as `sponsored`); not built on `/6` or `/7`; `CANDIDATE` | `content_quality_8.py` |
 | feature version | `access-features/2` (`/1` with `paywall_prompt_hits` counted without hidden subtrees; adds `hidden_paywall_prompt_hits`, read by no rule) | same |
 | **hidden by markup** (term) | the `hidden` attribute, inline `display:none` or inline `visibility:hidden` of an element's own attributes; `aria-hidden` is not hiding, style sheets and scripts are not evaluated | same |

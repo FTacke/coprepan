@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "contracts" / "crosscorpus-scientific-dataset-v1"
 VECTORS = json.loads((BUNDLE / "conformance" / "VECTORS.json").read_text(encoding="utf-8"))
 VECTORS_REV4 = json.loads((BUNDLE / "conformance" / "VECTORS_REV4.json").read_text(encoding="utf-8"))
-ADOPTED_DIGEST = "3e3baa9a0098d573fbd7f32c202ed0920cee1d2d75b13b8fdad737dee3b00e99"      # text 4.1, CO.RA.PAN 6f45362a9 (D220)
+ADOPTED_DIGEST = "aba2663e9853777d41a49ff3bb41801d82bb41f1bdf6ddd08579b201a8219d99"      # text 4.2, CO.RA.PAN bf6947468 (D223)
 VECTORS_41 = json.loads((BUNDLE / "conformance" / "VECTORS_TEXT_4_1.json").read_text(encoding="utf-8"))
 
 
@@ -37,9 +37,10 @@ def test_the_vendored_bundle_is_the_pinned_one():
     activation = pin["joint_adoption"]["activation"]
     assert pin["status"] == "ADOPTED" and pin["joint_adoption"]["activated"] is True
     assert activation["release"] == "coprepan-csd-2026-12-17.001" and activation["coprepan_record"] == "CPD-0069"
-    # the text 4.0 and 3.3 bundles stay named as previous revisions, unchanged
-    assert pin["previous_revisions"][0]["bundle_sha256"] == "7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33"
-    assert pin["previous_revisions"][1]["bundle_sha256"] == "38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398"
+    # the text 4.1, 4.0 and 3.3 bundles stay named as previous revisions, unchanged
+    assert pin["previous_revisions"][0]["bundle_sha256"] == "3e3baa9a0098d573fbd7f32c202ed0920cee1d2d75b13b8fdad737dee3b00e99"
+    assert pin["previous_revisions"][1]["bundle_sha256"] == "7150c214ebb0a3717ad2b19b9eeb51949b7c358ad48a177aca43aa986aed4f33"
+    assert pin["previous_revisions"][2]["bundle_sha256"] == "38a5128ee82f25812af5af344318eda418d6a8e3ca52dc35358554b093dce398"
 
 
 def test_text_4_1_a_null_column_reads_as_json_and_structural_columns_enter_no_digest():
