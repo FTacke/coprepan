@@ -124,7 +124,7 @@ def test_the_fifth_sets_access_features_are_refused_and_missing_ones_are_unsure(
 
 def test_the_candidate_is_in_no_default_and_the_frozen_file_is_unchanged():
     assert "content-quality/8" not in Q.RULESETS
-    assert adoption.CORE == Q.RULESET_5 and adoption.EXTRACTOR == "article_html/0.4.2"
+    assert adoption.CORE != "content-quality/8" and adoption.EXTRACTOR == "article_html/0.4.2"  # /9 reads /8 (CPD-0073)
     freeze = json.loads((REPOSITORY / "docs/intake/validation/CORE_REQUALIFICATION_FREEZE_2026-12-04.json").read_text(encoding="utf-8"))
 
     def find(node):

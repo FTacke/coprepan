@@ -4,6 +4,14 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**Newest state, 2026-12-25, evening (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**
+- **Rules in force** ([CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/9`; extractor `article_html/0.4.2`, for
+  `co_el_espectador` `article_html/0.4.4`. Documents processed earlier keep their rule unless the targeted reprocessing named them.
+  Qualified by AI reviewers and one day of live observation, **not by a person** ([result](intake/validation/CQ9_RESULT_2026-12-25.md)).
+- **Still held back:** Perfil and La Nación AR (a registration or subscription wall after some loads); El Observador's
+  hidden-element cases (undeclared advertorials).
+
 **Newest state, 2026-12-25 (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-audit-merge-fixity-access-losses.md)).**
 - **Audit merge:** the cross-corpus audit's changes are on main (`aed3b83`): golden stores of both dataset writers, verify refuses a
@@ -15,6 +23,10 @@ this file is right and the other document has a defect.
   took about an hour, almost all of it loading the state, which the 300 s budget does not cover.
 - **Access losses:** [study and candidates](intake/quality/access_losses_2026-12-25.md). `content-quality/8` and `article_html/0.4.4` are
   **candidates, not adopted**; the rule in force stays `content-quality/5` on `article_html/0.4.2`, the release is unchanged.
+- **Targeted reprocessing under a new extractor or CORE version:** implemented, **nothing activated** (in force stay
+  `article_html/0.4.2` and `content-quality/5`). Named documents can be processed once more, replay follows the version each ledger
+  row names, and a store can be restated to a per-document version without writing a part. Rehearsed on copies only; the order of an
+  activation is in the [runbook](extraction/VERSION_ACTIVATION_RUNBOOK.md). Open: the decision and the qualification of a version.
 - **Press studies (Studies OD-20):** [measured facts](crosscorpus/CSD_PRESS_OD20_FACTS_coprepan-csd-2026-12-22.001.md). The BODY figures measure
   agreement with an AI-made reference, not with people.
 - **Code book supplements:** recorded in [`CSD_PRESS_SUPPLEMENTS.json`](crosscorpus/CSD_PRESS_SUPPLEMENTS.json); attached to a distribution

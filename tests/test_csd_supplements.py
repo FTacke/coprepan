@@ -27,6 +27,7 @@ def test_every_recorded_supplement_is_the_file_on_disk():
     assert seen and len(seen) == len(set(seen))
 
 
-def test_every_code_book_beside_the_record_is_in_it():
+def test_every_code_book_and_limitation_file_beside_the_record_is_in_it():
     listed = {e["file"] for r in RECORD["releases"] for e in r["supplements"]}
-    assert {p.name for p in CROSSCORPUS.glob("CSD_PRESS_CODEBOOK_*")} == listed
+    beside = [p.name for kind in ("CODEBOOK", "LIMITATIONS") for p in CROSSCORPUS.glob(f"CSD_PRESS_{kind}_*")]
+    assert set(beside) == listed

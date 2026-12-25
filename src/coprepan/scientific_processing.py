@@ -2,13 +2,14 @@
 documents are due, processing them once, and the backlog -- under a versioned scope
 (``config/scientific/processing_scope.json``).
 
-Per document, in order: extraction (``article_html/0.4.2``) → the original publication date and whether it lies in the quarter in
-force at the acquisition (``publication-date/1``) → CORE (the adopted ``content-quality/5``) → scientific holds (source-hold
+Per document, in order: extraction (the extractor ``coprepan.adoption`` names for the outlet) → the original publication date and whether it lies in the quarter in
+force at the acquisition (``publication-date/1``) → CORE (the adopted rule set) → scientific holds (source-hold
 register) → for a document in the quarter with positive CORE and no hold: the typed stock, ``text-normalization/1`` and the NLP
 annotation (write-once layer store). The metadata envelope ``editorial-metadata/3`` is stored for every extracted page
 (**provisional** enrichment). Every outcome is a row of an append-only processing ledger; a document with a terminal row under the
 scope version is never processed again (no double annotation); a failure is retried up to the scope's attempt limit, then
-``ESCALATED`` for a person. Nothing is deleted for any outcome.
+``ESCALATED`` for a person. Nothing is deleted for any outcome. A newer adopted version applies to new documents; processed ones
+are processed once more only when named to :func:`reprocess` (targeted reprocessing), and every row records its own versions.
 
 Eligible: item fetches with a 2xx answer whose fetch is ``RAW_PRESERVED``, fetched at or after the scope's ``fetched_from`` (new
 intake only -- no backfill), never in a run the holdout register lists, never a document an open reservation holds, and in a run
@@ -35,6 +36,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from . import adoption, content_quality as Q, core_pipeline, exclusive, extraction as E, jsonl, layer_store, pack
+from . import pipeline_versions as V
 from . import publication_date as P, reservations, source_monitor
 from .canonical import sha256_bytes
 
@@ -389,7 +391,7 @@ def _slim(record: Mapping[str, Any], pack_id: str) -> dict[str, Any]:
             "request": {"requested_url": record["request"]["requested_url"]}, "_pack_id": pack_id}
 
 
-def legacy_records(workspace: core_pipeline.Workspace, named_packs: Iterable[str]) -> list[dict[str, Any]]:
+def legacy_records(workspace: core_pipeline.Workspace, named_packs: Iterable[str], *, remember: bool = True) -> list[dict[str, Any]]:
     """The item fetches with a 2xx answer in the **sealed** packs that no unit names (the intake before ``exchange/v1``), each with
     its pack. A sealed pack is immutable, so each is read once and kept in ``legacy_packs.json``; an open pack is never read -- it
     may belong to an acquisition that is writing it, and a legacy intake that is still writing blocks processing anyway
@@ -415,7 +417,7 @@ def legacy_records(workspace: core_pipeline.Workspace, named_packs: Iterable[str
             cache["packs"][identifier] = kept
             changed = True
         out.extend(cache["packs"][identifier])
-    if changed:
+    if changed and remember:                    # ``remember=False``: a dry run, which writes nothing
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(cache, sort_keys=True) + "\n", encoding="utf-8")
@@ -476,6 +478,18 @@ def decide_escalation(workspace: core_pipeline.Workspace, scope: Scope, *, fetch
     return row
 
 
+def _candidates(records, preservation, scope: Scope, holdout, register, admitted, units) -> list[dict[str, Any]]:
+    """The eligible legacy records, and the eligible items of the admitted units that no legacy record names, in fetch order."""
+    candidates = eligible(records, preservation, scope, holdout, register, admitted=admitted)
+    if units["admitted"]:
+        delivered = unit_records(units["admitted"])
+        legacy = {r["fetch_id"] for r in candidates}
+        candidates += [r for r in eligible(delivered, {r["fetch_id"]: r["_delivery"]["raw_basis"] for r in delivered}, scope, holdout,
+                                           register, admitted=units["admitted"]) if r["fetch_id"] not in legacy]
+        candidates.sort(key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
+    return candidates
+
+
 def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None,
          ledger: Path | None = None, check_units: bool = True) -> dict[str, Any]:
     """What is due: eligible documents without a terminal row under the scope version or one it carries over (a failure below the
@@ -498,13 +512,7 @@ def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, pres
         open_ = [r for r in eligible(records, assumed, scope, holdout, register, admitted=admitted)
                  if done.get(r["fetch_id"], {}).get("state") not in TERMINAL or r["fetch_id"] in retry]
         preservation = workspace.ledger().states() if open_ else assumed
-    candidates = eligible(records, preservation, scope, holdout, register, admitted=admitted)
-    if units["admitted"]:
-        delivered = unit_records(units["admitted"])
-        legacy = {r["fetch_id"] for r in candidates}
-        candidates += [r for r in eligible(delivered, {r["fetch_id"]: r["_delivery"]["raw_basis"] for r in delivered}, scope, holdout,
-                                           register, admitted=units["admitted"]) if r["fetch_id"] not in legacy]
-        candidates.sort(key=lambda r: (r["fetch_started_at"], r["fetch_id"]))
+    candidates = _candidates(records, preservation, scope, holdout, register, admitted, units)
     due = [r for r in candidates if done.get(r["fetch_id"], {}).get("state") not in TERMINAL or r["fetch_id"] in retry]
     local_admitted = sum(1 for a in units["admitted"].values() if a.get("raw_basis") == LOCAL_VERIFIED)     # runs admitted locally (CPD-0068)
     states: dict[str, int] = {}
@@ -575,17 +583,25 @@ def _record(workspace, ledger: Path, row: Mapping[str, Any]) -> None:
 
 def process_document(record: Mapping[str, Any], path: Path, entry, *, store: layer_store.LayerStore, annotator, holds,
                      section_map, country_id: str, timezone_name: str | None, acquired: Mapping[str, Any],
-                     registry_=None) -> dict[str, Any]:
+                     registry_=None, preview: bool = False, target: tuple[str, str] | None = None) -> dict[str, Any]:
     """One document through the scientific path. Returns the ledger row (without schema and time). Since
     ``scientific-processing/3`` the row names the document (``document_id``: the outlet and the canonical key of its address,
     the identity the export uses) and the digest of its canonical BODY (``text-reuse/2``), so that the stock counts a document
-    once and can show exact reuse without reading a pack again."""
-    from . import enrichment, identity, nlp_annotation as NLP, registry, text_reuse  # noqa: PLC0415
-    from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
+    once and can show exact reuse without reading a pack again.
 
+    The extractor is the one adopted for the outlet and the CORE rule set the adopted one (``coprepan.adoption``). ``preview``
+    (a dry run): the same decisions, nothing is derived into the layer store and nothing annotated; a document that would be
+    annotated is returned as ``DONE_ANNOTATED`` without an ``nlp`` entry. Such a row is never written to a ledger, and only a
+    preview may take another ``target`` (extractor, rule set) than the adopted one."""
+    from . import enrichment, identity, nlp_annotation as NLP, registry, text_reuse  # noqa: PLC0415
+
+    if target is not None and not preview:
+        raise ValueError("only a preview takes a target of its own: processing takes the adopted versions")
+    name, rules_name = target or (V.adopted_extractor(record["outlet_id"]), adoption.CORE)
+    extractor, rules = V.extractor(name), V.ruleset(rules_name)
     stored = pack.read_fetch_record(path, entry)
     body = pack.read_body(path, entry)
-    extracted = ARTICLE_4_2.run(body, body_sha256=stored["body_sha256"], **core_pipeline._extraction_arguments(stored))
+    extracted = extractor.run(body, body_sha256=stored["body_sha256"], **core_pipeline._extraction_arguments(stored))
     rec = extracted.record
     url = record["request"]["requested_url"]
     reg = registry_ or registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
@@ -597,9 +613,9 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
         document_id = None
     row: dict[str, Any] = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
                            "document_id": document_id,
-                           "extractor": "article_html/0.4.2", "extraction_payload_sha256": sha256_bytes(extracted.payload)}
+                           "extractor": extractor.stage_version, "extraction_payload_sha256": sha256_bytes(extracted.payload)}
     if rec["outcome"] != E.OUTCOME_EXTRACTED:
-        return {**row, "state": DONE_NOT_CORE, "core": {"ruleset": adoption.CORE, "decision": "REJECT", "reason": rec.get("reason")}}
+        return {**row, "state": DONE_NOT_CORE, "core": {"ruleset": rules.name, "decision": "REJECT", "reason": rec.get("reason")}}
     row["body_canonical_sha256"] = text_reuse.canonical_sha256(E.body_text(rec["blocks"]))
     try:
         html, _ = E._decode(E.decode_content(body, stored["response"].get("content_encoding") or "identity"),
@@ -612,14 +628,15 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
                                                          "quarter_in_force", "deciding", "url_path_date")}
     row["publication_date"]["statements"] = dated["statements"]
     f = Q.features(rec, http_status=record["response"]["status"], html=html)
-    core = Q.assess(f, url=url, ruleset=adoption.CORE, access=Q.access_features(html, rec) if html is not None else None)
-    row["core"] = {"ruleset": adoption.CORE, "decision": core["decision"], "reasons": core["reasons"], "unsure": core.get("unsure", [])}
-    metadata, metadata_fp, _ = enrichment.derive_stored(store, body_sha256=stored["body_sha256"], extraction_payload=extracted.payload,
-                                                        html=html or "", url=url, outlet_id=record["outlet_id"], country_id=country_id,
-                                                        section_map=section_map, version=enrichment.VERSION_3,
-                                                        provenance_record={"tool": "scientific_processing"})
-    row["metadata"] = {"version": enrichment.VERSION_3, "fingerprint": metadata_fp, "status": "PROVISIONAL",
-                       "section_map_sha256": section_map.sha256}
+    core = rules.assess(f, url=url, access=rules.access_features(html, rec, url) if html is not None else None)
+    row["core"] = {"ruleset": rules.name, "decision": core["decision"], "reasons": core["reasons"], "unsure": core.get("unsure", [])}
+    if not preview:
+        metadata, metadata_fp, _ = enrichment.derive_stored(store, body_sha256=stored["body_sha256"], extraction_payload=extracted.payload,
+                                                            html=html or "", url=url, outlet_id=record["outlet_id"],
+                                                            country_id=country_id, section_map=section_map, version=enrichment.VERSION_3,
+                                                            provenance_record={"tool": "scientific_processing"})
+        row["metadata"] = {"version": enrichment.VERSION_3, "fingerprint": metadata_fp, "status": "PROVISIONAL",
+                           "section_map_sha256": section_map.sha256}
     if dated["verdict"] != P.IN_QUARTER:
         return {**row, "state": HELD_DATE}
     held = source_monitor.is_held(record["outlet_id"], record["fetch_started_at"], holds)
@@ -627,6 +644,8 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
         return {**row, "state": HELD, "hold": held.get("hold_id") or held.get("reason")}
     if core["decision"] != Q.ACCEPT:
         return {**row, "state": DONE_NOT_CORE}
+    if preview:
+        return {**row, "state": DONE_ANNOTATED}
     payload, fingerprint, reused, seconds = NLP.annotate_stored(store, extraction_payload=extracted.payload, annotator=annotator,
                                                                 provenance={"tool": "scientific_processing"})
     return {**row, "state": DONE_ANNOTATED, "nlp": {"fingerprint": fingerprint, "reused": reused, "seconds": round(seconds, 3),
@@ -729,6 +748,173 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
             "seconds": round(time.perf_counter() - started, 1), "backlog_before": planned["backlog"], "units": planned["units"]}
 
 
+# --- targeted reprocessing: named documents, processed once more under the adopted versions ------------------------------------------
+
+REPROCESS = "reprocess"            # the ``mode`` of a ledger row this path writes
+
+
+class ReprocessRefused(ValueError):
+    """The request as a whole is refused; nothing was processed or written."""
+
+
+def _standing(row: Mapping[str, Any]) -> dict[str, Any]:
+    core = row.get("core") or {}
+    return {"state": row["state"], "extractor": row.get("extractor"), "core_ruleset": core.get("ruleset"),
+            "core_decision": core.get("decision"), "body_canonical_sha256": row.get("body_canonical_sha256")}
+
+
+def reprocess(workspace: core_pipeline.Workspace, scope: Scope, *, fetch_ids: Iterable[str], core: str, extractors: Mapping[str, str],
+              decision: str, store_root: Path, dry_run: bool = False, annotator=None, now: datetime | None = None,
+              holdout=None) -> dict[str, Any]:
+    """Process the **named** fetches once more, including ones with a terminal row. Nothing else is taken, now or by a later tick.
+
+    ``core`` and ``extractors`` (``{outlet_id: extractor}``, every outlet of the list) state what the operator expects. A real run
+    refuses unless that is what ``coprepan.adoption`` names, so it never writes a version that is not adopted; a ``dry_run`` may
+    name any registered version and writes nothing at all (no ledger row, no layer object, no cache). ``decision``: the recorded
+    change decision, kept on every row (``reprocess_decision``; AGENTS.md section 11).
+
+    Eligibility is the regular one (:func:`eligible`), and a fetch needs a terminal row under the scope (or a carried) version: one
+    without is the regular run's. A fetch whose last row already has the target extractor and rule set is skipped, so a repeated
+    call writes nothing. A document that fails is reported and **leaves no row**: its earlier row stands. New rows go to the
+    processing ledger under the same lock and keep the delivery and acquisition context."""
+    from .validation_holdout import holdout_runs  # noqa: PLC0415
+
+    wanted = list(dict.fromkeys(f.strip() for f in fetch_ids if f.strip()))
+    if not wanted:
+        raise ReprocessRefused("no fetch id named")
+    try:
+        V.ruleset(core)
+        for name in extractors.values():
+            V.extractor(name)
+    except V.UnknownVersion as error:
+        raise ReprocessRefused(str(error)) from None
+    arguments = dict(wanted=wanted, core=core, extractors=dict(extractors), decision=decision.strip(), store_root=store_root,
+                     dry_run=dry_run, annotator=annotator, holdout=holdout_runs() if holdout is None else holdout)
+    if dry_run:
+        return _reprocess(workspace, scope, **arguments)
+    if not arguments["decision"]:
+        raise ReprocessRefused("reprocessing is made only under a recorded decision (decision reference missing)")
+    if scope.status != "ACTIVE":
+        raise ScopeInactive(f"{scope.version} is {scope.status}: nothing is written to the processing ledger")
+    reason = blocked(workspace, scope, now=now)
+    if reason:
+        return {"started": False, "reason": reason}
+    with exclusive.exclusive(ledger_path(workspace).parent, "scientific processing"):
+        return _reprocess(workspace, scope, **arguments)
+
+
+def _reprocess(workspace, scope: Scope, *, wanted: list[str], core: str, extractors: dict[str, str], decision: str, store_root: Path,
+               dry_run: bool, annotator, holdout) -> dict[str, Any]:
+    from . import editorial_metadata as M, nlp_annotation as NLP, registry, resource_policy as RP  # noqa: PLC0415
+    from .canary_driver import pack_ids  # noqa: PLC0415
+
+    started = time.perf_counter()
+    done = last_state(ledger_rows(workspace), versions_of(scope))
+    admitted = admitted_runs(workspace.root) if scope.admit_completed_intakes else {}
+    units = (unit_admissions(workspace, check=False) if scope.admit_units
+             else {"admitted": {}, "refused": [], "unchecked": 0, "named_packs": set()})
+    records = legacy_records(workspace, units["named_packs"], remember=not dry_run)
+    named = set(wanted)
+    preservation = workspace.ledger().states() if any(r["fetch_id"] in named for r in records) else {}
+    found = {r["fetch_id"]: r for r in _candidates(records, preservation, scope, holdout, reservations.load(), admitted, units)
+             if r["fetch_id"] in named}
+
+    skipped: dict[str, str] = {}
+    due: dict[str, dict[str, Any]] = {}
+    adopted = True
+    mismatches: set[str] = set()
+    for fetch_id in wanted:
+        record, row = found.get(fetch_id), done.get(fetch_id)
+        if record is None:
+            skipped[fetch_id] = "not eligible (unknown, not preserved, holdout, reserved, before fetched_from or run not admitted)"
+            continue
+        if row is None or row["state"] not in TERMINAL:
+            skipped[fetch_id] = "no terminal row: the regular run takes it"
+            continue
+        outlet = record["outlet_id"]
+        if outlet not in extractors:
+            raise ReprocessRefused(f"no expected extractor named for outlet {outlet} (fetch {fetch_id})")
+        if (V.adopted_extractor(outlet), adoption.CORE) != (extractors[outlet], core):
+            adopted = False
+            mismatches.add(f"{outlet}: adopted {V.adopted_extractor(outlet)} / {adoption.CORE}, expected {extractors[outlet]} / {core}")
+        standing = _standing(row)
+        if (standing["extractor"], standing["core_ruleset"]) == (extractors[outlet], core):
+            skipped[fetch_id] = "already at the target"
+            continue
+        due[fetch_id] = record
+    if not adopted and not dry_run:
+        raise ReprocessRefused("the expected target is not what coprepan.adoption names: " + "; ".join(sorted(mismatches)))
+
+    result: dict[str, Any] = {"started": True, "mode": REPROCESS, "dry_run": dry_run, "scope_version": scope.version,
+                              "decision": decision or None, "target": {"core": core, "extractors": extractors}, "adopted": adopted,
+                              "listed": len(wanted), "due": len(due), "written": 0, "states": {}, "documents": [], "skipped": skipped,
+                              "errors": {}, "paused": False}
+    if due:
+        store = annotate = None
+        if not dry_run:
+            Path(store_root).mkdir(parents=True, exist_ok=True)
+            store = layer_store.LayerStore(store_root)
+            annotate = annotator or NLP.Annotator(threads=scope.threads)
+        holds = source_monitor.holds(_REPOSITORY)
+        section_map = M.load_section_map(adoption.SECTION_MAP_QUALIFIED)
+        reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+        country = {o["outlet_id"]: o["country_id"] for o in
+                   json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
+        zones = outlet_zones()
+        context: AcquisitionContext | None = None
+        left = dict(due)
+        located = {r.get("_pack_id") for r in due.values()}
+        order = [p for p in pack_ids(workspace) if p in located or None in located]
+        for identifier in order:
+            if not left or result["paused"]:
+                break
+            sealed = workspace.packs / f"{identifier}.warc.gz"
+            if not sealed.exists():
+                continue
+            for entry in pack.scan(sealed, identifier):
+                record = left.get(entry.fetch_id)
+                if record is None or record.get("_pack_id") not in (None, identifier):
+                    continue
+                if scope.respect_pause and RP.paused(workspace.root):
+                    result["paused"] = True
+                    break
+                del left[entry.fetch_id]
+                fetch_id, outlet = record["fetch_id"], record["outlet_id"]
+                before = done[fetch_id]
+                base = {"scope_version": scope.version, "mode": REPROCESS, "reprocess_decision": decision, "processed_at":
+                        datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+                        "fetch_started_at": record["fetch_started_at"]}
+                if record.get("_delivery"):
+                    base["delivery"] = dict(record["_delivery"])
+                try:
+                    if record.get("_acquired") is not None:
+                        acquired = record["_acquired"]
+                    else:
+                        context = context or acquisition_context(workspace)
+                        acquired = context.of(record)
+                    row = process_document(record, sealed, entry, store=store, annotator=annotate, holds=holds, section_map=section_map,
+                                           country_id=country.get(outlet, "unknown"), timezone_name=zones.get(outlet), acquired=acquired,
+                                           registry_=reg, preview=dry_run,
+                                           target=(extractors[outlet], core) if dry_run else None)
+                    if not dry_run:
+                        _record(workspace, ledger_path(workspace), {**base, **row})
+                        result["written"] += 1
+                except Exception as error:  # noqa: BLE001 -- reported to the caller; no row, the earlier one stands
+                    result["errors"][fetch_id] = f"{type(error).__name__}: {error}"[:500]
+                    continue
+                result["states"][row["state"]] = result["states"].get(row["state"], 0) + 1
+                after = _standing(row)
+                was, will = before["state"] == DONE_ANNOTATED, row["state"] == DONE_ANNOTATED
+                result["documents"].append({"fetch_id": fetch_id, "outlet_id": outlet, "before": _standing(before), "after": after,
+                                            "annotated": ("STAYS" if was and will else "LEAVES" if was else "JOINS" if will
+                                                          else "STAYS_OUT")})
+        if not result["paused"]:
+            for fetch_id in left:
+                result["errors"][fetch_id] = "not found in a sealed pack"
+    result["seconds"] = round(time.perf_counter() - started, 1)
+    return result
+
+
 def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, annotator=None,
          now: datetime | None = None) -> dict[str, Any]:
     """One turn of the operating schedule: at most one bounded regular run, its outcome appended to
@@ -808,6 +994,16 @@ def exportable(rows: Iterable[Mapping[str, Any]], scope_version: str, held, pend
     return chosen, left
 
 
+def replay_extractor(row: Mapping[str, Any]) -> E.Extractor:
+    """The extractor a ledger row was made with: the one that replays it. A row that names none or an unregistered one is refused."""
+    from . import analysis_export  # noqa: PLC0415
+
+    try:
+        return V.extractor(row.get("extractor"))
+    except V.UnknownVersion as error:
+        raise analysis_export.ExportRefused(f"{row.get('fetch_id')}: {error}") from None
+
+
 def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, ledger: Path | None = None,
                       left: dict[str, int] | None = None, reg=None, skip: Iterable[str] = (),
                       left_ids: dict[str, list[str]] | None = None) -> Iterable[dict[str, Any]]:
@@ -822,7 +1018,6 @@ def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store
     from . import analysis_export, identity, nlp_annotation as NLP, registry  # noqa: PLC0415
     from . import quarter as QS  # noqa: PLC0415
     from .canary_driver import fetch_records, pack_ids  # noqa: PLC0415
-    from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
 
     left = {} if left is None else left
     holds = source_monitor.holds(_REPOSITORY)
@@ -864,8 +1059,8 @@ def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store
                 continue
             record = started_at[entry.fetch_id]
             stored = pack.read_fetch_record(sealed, entry)
-            extracted = ARTICLE_4_2.run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
-                                        **core_pipeline._extraction_arguments(stored))
+            extracted = replay_extractor(row).run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
+                                                  **core_pipeline._extraction_arguments(stored))
             if sha256_bytes(extracted.payload) != row["extraction_payload_sha256"]:
                 raise analysis_export.ExportRefused(f"{entry.fetch_id}: the extraction is not the one the ledger row names")
             url = record["request"]["requested_url"]
@@ -938,7 +1133,7 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
             "manifest_sha256": bundle["release"]["manifest_sha256"], "left_out": left}
 
 
-__all__ = ["Scope", "ScopeInactive", "load_scope", "plan", "run", "eligible", "last_state", "blocked", "process_document",
+__all__ = ["reprocess", "ReprocessRefused", "REPROCESS", "replay_extractor", "Scope", "ScopeInactive", "load_scope", "plan", "run","eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
            "intake_running", "tick", "exportable", "export_candidates", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
            "TERMINAL", "RAW_PRESERVED", "LOCAL_VERIFIED", "PENDING_LOCAL", "local_units_allowed", "unit_admissions", "unit_records", "row_raw_basis",

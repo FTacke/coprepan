@@ -9,6 +9,8 @@
                                        [--members <file>]
     python scripts/csd_press.py restate-status --store <dir> --index <work index> --state <new id> --layer <l> [--layer <l>]
                                                --status <STATUS> --decision <decision ref>
+    python scripts/csd_press.py restate-versions --store <dir> --index <work index> --state <new id> --layer <l> [--layer <l>]
+                                                 --decision <decision ref>
     python scripts/csd_press.py sizes --store <dir>
     python scripts/csd_press.py releases [--backup-root <backup role>/csd] [--json]
     python scripts/csd_press.py package --release <id> [--backup-root <backup role>/csd] --out <new dir>
@@ -249,6 +251,14 @@ def main(argv=None) -> int:
     p.add_argument("--layer", action="append", required=True, dest="layers", help="a layer whose status changes (repeatable)")
     p.add_argument("--status", required=True, help="the new admission status (PRODUCTION, ACCEPTED_WITH_LIMITATION, PROVISIONAL)")
     p.add_argument("--decision", default=None, help="the reference of the recorded decision (required)")
+    p = sub.add_parser("restate-versions", help="a declared change of named layers from one constant version to a version per "
+                                                "document: a new working state binding exactly the head's parts under the code's "
+                                                "specification (no part written), frozen with a spec_change")
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--index", type=Path, required=True, help="the work index whose head is restated")
+    p.add_argument("--state", required=True, help="the new working state")
+    p.add_argument("--layer", action="append", required=True, dest="layers", help="a layer whose version becomes per document (repeatable)")
+    p.add_argument("--decision", default=None, help="the reference of the recorded decision (required)")
     p = sub.add_parser("sizes")
     p.add_argument("--store", type=Path, required=True)
     p = sub.add_parser("views-sql")
@@ -383,6 +393,17 @@ def main(argv=None) -> int:
                              "seconds": round(time.perf_counter() - t0, 3)}
         print(json.dumps(out, indent=1, sort_keys=True, default=str))
         return 0 if out["rows_proof"]["identical"] else 1
+    if a.command == "restate-versions":
+        from coprepan.csd import press, restate
+
+        try:
+            out = restate.restate_versions(store_root=a.store, index_path=a.index, state_id=a.state, layers=a.layers,
+                                           decision=a.decision, expected_spec=press.load_spec())
+        except restate.RestateRefused as error:
+            print(json.dumps({"event": "restate-versions", "outcome": "REFUSED", "reason": str(error)}, indent=1))
+            return 3
+        print(json.dumps(out, indent=1, sort_keys=True, default=str))
+        return 0
     if a.command == "sizes":
         print(json.dumps(Store(a.store).sizes(), indent=1))
         return 0

@@ -138,8 +138,9 @@ def test_a_page_without_the_gate_is_read_block_for_block_as_0_4_2_reads_it():
 # --- versions ----------------------------------------------------------------------------------------------------------------
 
 
-def test_the_candidate_is_adopted_nowhere_and_0_4_2_is_untouched():
+def test_the_revision_is_adopted_for_one_outlet_only_and_0_4_2_is_untouched():
     assert G.ARTICLE_4_4.lifecycle == E.LIFECYCLE_CANDIDATE and G.ARTICLE_4_4.stage_version not in E.EXTRACTORS
     assert adoption.EXTRACTOR == "article_html/0.4.2" and B.PREFERRED is B.ARTICLE_4_2
+    assert adoption.EXTRACTOR_BY_OUTLET == {"co_el_espectador": "article_html/0.4.4"}                    # CPD-0073
     assert G.BASE_REVISION == B.REVISIONS["0.4.2"] and "0.4.4" not in B.REVISIONS
     assert json.dumps(body(run(page(gate()), B.ARTICLE_4_2))) == json.dumps(REST)

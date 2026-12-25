@@ -34,6 +34,10 @@ from .identity import canonical, sha256_bytes
 SPEC_NAME = "coprepan-press-csd/1-dev"
 
 _STATE = "str"
+# the version of the extraction and block layers is that of each document: the extractor its ledger row names (the provenance column
+# ``extractor``, which also lies in a layer no release can leave out). A state frozen with the former constant continues by the
+# declared restatement of ``restate.restate_versions``: the same value per document, so every part keeps its id.
+EXTRACTOR_VERSION = {"meta": "extractor"}
 DOC_BASE = ["cohort", "cohort_state", "corpus_id", "country_id", "date", "date_basis", "date_basis_state", "date_state", "editorial_id",
             "editorial_id_state", "language", "language_basis", "language_basis_state", "language_state", "modality", "outlet_id",
             "production_mode", "production_mode_state", "programme", "programme_state", "provenance_class", "region", "region_state",
@@ -125,10 +129,10 @@ def spec_json() -> dict[str, Any]:
             "core": _layer({"meta": "core_ruleset"}, awl),
             "publication_date": _layer({"meta": "pd_rule"}, awl),
             "metadata": _layer({"meta": "m_version"}, awl, pins=["metadata_fingerprint"]),             # CPD-0063
-            "extraction": _layer({"constant": "article_html/0.4.2"}, awl, pins=["extraction_payload_sha256"]),
+            "extraction": _layer(dict(EXTRACTOR_VERSION), awl, pins=["extraction_payload_sha256"]),
             "nlp": _layer({"meta": "nlp_version"}, awl, pins=["nlp_fingerprint"]),
             "unit": _layer(projection, awl, pins=nlp_pins),
-            "block": _layer({"constant": "article_html/0.4.2"}, awl, pins=["extraction_payload_sha256"]),
+            "block": _layer(dict(EXTRACTOR_VERSION), awl, pins=["extraction_payload_sha256"]),
             "unit_text": _layer({"constant": "text-types/2+text-normalization/1"}, awl, pins=nlp_pins),
             "sentence": _layer(projection, awl, pins=nlp_pins),
             "token": _layer(projection, awl, pins=nlp_pins),
@@ -141,7 +145,7 @@ def spec_json() -> dict[str, Any]:
         "documents_table": "documents", "cluster": ["country_id", "publication_month"], "cluster_null": "undated",
         "size": "tokens_total", "rows_per_segment": 4_000_000,
         "compact_tables": ["relations", "decisions", "exclusions", "outlets"],
-        "meta": ["scope_version", "core_ruleset", "pd_rule", "m_version", "nlp_version"],
+        "meta": ["scope_version", "core_ruleset", "pd_rule", "m_version", "nlp_version", EXTRACTOR_VERSION["meta"]],
         "references": [dict(r) for r in REFERENCES],      # text 4.0, section 15.4(a): declared before any withdrawal, in this order
     }
 

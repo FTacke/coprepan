@@ -1,6 +1,6 @@
-"""``content-quality/9`` -- a **candidate** composed for one independent qualification (CPD-0073). Pure.
+"""``content-quality/9`` -- composed for one independent qualification (CPD-0073), reduced to what passed it. Pure.
 
-``/8`` (the adopted ``/5`` with the hidden-element rule and two brand sections) plus, from the quality screen of release
+``/8`` (``/5`` with two brand sections; its hidden-element rule **failed** and is switched off) plus, from the quality screen of release
 ``coprepan-csd-2026-12-22.001``:
 
 * **paid content** the publisher itself marks, by the address of a section (:data:`PAID_PATHS`) or by a label of the page
@@ -12,8 +12,9 @@
 * **the declaration alone** of a host in :data:`ACCESS_HOSTS` no longer holds a page back (the mechanism of ``/6``). A host stays
   in the set only if the live observation of the qualification shows its pages complete.
 
-Every rule family can be switched off by the qualification's outcome: :data:`DROPPED_FAMILIES` names those that failed. The
-frozen ``/5`` (``content_quality.py``) and the candidate ``/8`` are not edited.
+Every rule family can be switched off by the qualification's outcome: :data:`DROPPED_FAMILIES` names those that failed (the
+hidden-element rule of ``/8``: undeclared advertorials on El Observador; the ``Comercial`` content type of El Espectador: half of
+the judged pages were not paid content). The frozen ``/5`` (``content_quality.py``) and the candidate ``/8`` are not edited.
 """
 
 from __future__ import annotations
@@ -29,10 +30,11 @@ from coprepan import content_quality_8 as Q8
 RULESET_9 = "content-quality/9"
 ACCESS_FEATURES_VERSION_3 = "access-features/3"
 
-#: hosts whose "not free" declaration alone no longer makes a page UNSURE (mechanism of ``/6``)
-ACCESS_HOSTS: frozenset[str] = frozenset({"www.semana.com", "www.perfil.com", "www.lanacion.com.ar"})
-#: rule families removed after the qualification (empty while it is open)
-DROPPED_FAMILIES: frozenset[str] = frozenset()
+#: hosts whose "not free" declaration alone no longer makes a page UNSURE (mechanism of ``/6``). Perfil and La Nacion AR were
+#: candidates and showed a metered wall (at the 15th and 13th load of one sequence)
+ACCESS_HOSTS: frozenset[str] = frozenset({"www.semana.com"})
+#: rule families removed after the qualification
+DROPPED_FAMILIES: frozenset[str] = frozenset({"hidden", "espectador_commercial_type"})
 
 
 def _rx(pattern: str) -> re.Pattern[str]:
@@ -167,6 +169,9 @@ def access_features(html: str, record: Mapping[str, Any] | None = None, url: str
     """``access-features/3``: ``/2`` plus what the page says about payment (``paid_labels``) and its ``og:type``. ``url`` is the
     requested address; without it no host-bound label is read."""
     two = Q8.access_features(html, record)
+    if "hidden" in DROPPED_FAMILIES:
+        # every wall prompt of the page counts again, shown or not, as under ``/5``
+        two = {**two, "paywall_prompt_hits": Q.access_features(html, record)["paywall_prompt_hits"], "hidden_paywall_prompt_hits": 0}
     return {**two, "version": ACCESS_FEATURES_VERSION_3, "paid_labels": paid_labels(html, url), "og_type": _meta(html).get("og:type")}
 
 
