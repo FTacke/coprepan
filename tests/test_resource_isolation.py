@@ -6,10 +6,12 @@ of the "preservation root" are counted by instrumenting the functions that touch
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -538,6 +540,17 @@ def test_a_time_budget_inside_the_fixity_slice_ends_the_slice_and_keeps_the_rece
     run = incremental(primary, backup, tmp_path, "t", monotonic=lambda: next(ticks), limits={"max_minutes": 1})
     assert run["ok"] and not run["stopped"] and run["tree_sha256"]
     assert run["fixity"]["checked"] == 0 and run["fixity"]["behind_plan"]
+
+
+def test_the_scheduled_script_runs_incrementally_with_the_policy_in_force(backup_roots, tmp_path):
+    primary, backup = backup_roots
+    spec = importlib.util.spec_from_file_location("preservation_backup_cli_incremental", REPO / "scripts" / "preservation_backup.py")
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    policy = R.load_policy(REPO / "config" / "resource_policy.json")
+    doc, ok = cli._incremental(SimpleNamespace(holding="PRODUCTION"), primary, backup, tmp_path, policy, None)
+    assert ok and doc["resource_policy"] == policy.version
+    assert doc["run"]["fixity"]["checked"] == doc["run"]["objects"] and not doc["run"]["fixity"]["behind_plan"]   # 6 objects, floor 300
 
 
 def test_an_incremental_run_needs_a_verified_receipt_of_this_primary(backup_roots, tmp_path):
