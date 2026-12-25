@@ -146,6 +146,94 @@ def test_a_pause_stops_a_run_and_its_documents_stay_due(ws, monkeypatch):
     assert result["processed"] == 1 and result["paused"] is True and len(SP.ledger_rows(ws)) == 1
 
 
+# --- the ledger, parsed once per tick ----------------------------------------------------------------------------------------
+
+
+def _write_ledger(ws, rows, *, mode="ab", tail=b""):
+    path = SP.ledger_path(ws)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open(mode) as out:
+        out.write(b"".join((json.dumps(r, sort_keys=True) + "\n").encode("utf-8") for r in rows) + tail)
+    return path
+
+
+def test_a_view_sees_what_was_appended_parses_each_line_once_and_leaves_out_what_no_tick_step_reads(ws, monkeypatch):
+    view = SP.LedgerView(SP.ledger_path(ws))
+    assert view.rows() == [] and view.sha256 is None
+    full = {**_row("a"), "metadata": {"fingerprint": "f"}, "publication_date": {"date": "2026-12-09", "statements": [{"v": "x"}]}}
+    path = _write_ledger(ws, [full])
+    parsed, real = [], json.loads
+    monkeypatch.setattr(SP.json, "loads", lambda text, *a, **k: parsed.append(1) or real(text, *a, **k))
+    first = view.rows()
+    assert first == [_row("a")] and view.sha256 == sha256_bytes(path.read_bytes())
+    _write_ledger(ws, [_row("b")])                                                           # appended by anybody, at any time
+    assert [r["fetch_id"] for r in view.rows()] == ["a", "b"] and len(first) == 1 and view.sha256 == sha256_bytes(path.read_bytes())
+    assert len(view.rows()) == 2 and len(parsed) == 2
+    monkeypatch.undo()
+    assert SP.ledger_rows(ws)[0] == full                                                     # the ledger and ledger_rows are unchanged
+
+
+def test_a_view_reads_a_replaced_or_shortened_ledger_again(ws):
+    view = SP.LedgerView(SP.ledger_path(ws))
+    _write_ledger(ws, [_row("a"), _row("b")])
+    assert len(view.rows()) == 2
+    path = _write_ledger(ws, [_row("c")], mode="wb")
+    assert [r["fetch_id"] for r in view.rows()] == ["c"] and view.sha256 == sha256_bytes(path.read_bytes())
+    _write_ledger(ws, [_row("d"), _row("e"), _row("f")], mode="wb")                          # longer, but not a continuation
+    assert [r["fetch_id"] for r in view.rows()] == ["d", "e", "f"]
+    path.unlink()
+    assert view.rows() == [] and view.sha256 is None
+
+
+def test_an_incomplete_last_row_raises_every_time_and_is_read_once_it_is_whole(ws):
+    view = SP.LedgerView(SP.ledger_path(ws))
+    whole = json.dumps(_row("b"), sort_keys=True).encode("utf-8") + b"\n"
+    path = _write_ledger(ws, [_row("a")], tail=whole[:20])
+    for read in (view.rows, view.rows, lambda: SP.ledger_rows(ws)):
+        with pytest.raises(ValueError):
+            read()
+    with path.open("ab") as out:
+        out.write(whole[20:])
+    assert [r["fetch_id"] for r in view.rows()] == ["a", "b"] and view.sha256 == sha256_bytes(path.read_bytes())
+
+
+def test_a_tick_parses_each_ledger_row_once_and_its_stock_holds_the_rows_it_wrote(ws, monkeypatch):
+    earlier = [_row(f"old{i}") for i in range(5)]
+    _write_ledger(ws, earlier)
+    X.write_unit(ws.root, _unit(items=2))
+    planned = SP.plan(ws, SCOPE, records=[], holdout=_holdout())
+    monkeypatch.setattr(SP, "plan", _planned_from(planned))
+    monkeypatch.setattr(SP, "blocked", lambda *a, **k: None)
+    monkeypatch.setattr(SP.pack, "scan", lambda path, identifier: [type("E", (), {"fetch_id": r["fetch_id"]})() for r in planned["due"]])
+    monkeypatch.setattr(__import__("coprepan.editorial_metadata", fromlist=["x"]), "load_section_map", lambda *a: None)
+    monkeypatch.setattr(SP.source_monitor, "holds", lambda root=None: [])
+    monkeypatch.setattr(SP, "process_document", lambda record, *a, **k: {
+        "fetch_id": record["fetch_id"], "outlet_id": "uy_x", "run_id": record["run_id"], "state": "DONE_NOT_CORE"})
+    parsed, real = [], json.loads
+
+    def loads(text, *a, **k):
+        if '"fetch_id"' in str(text) and '"scope_version"' in str(text):       # a processing ledger row, not a unit file
+            parsed.append(1)
+        return real(text, *a, **k)
+    monkeypatch.setattr(SP.json, "loads", loads)
+    outcome = SP.tick(ws, SCOPE, store_root=ws.root / "layers", annotator=object())
+    monkeypatch.undo()
+    assert outcome["state"] == "RAN" and outcome["processed"] == 2 and "error" not in outcome["stock"], outcome
+    assert len(parsed) == len(earlier) + 2
+    stock = json.loads(next(X.stock_directory(ws.root).glob("*.json")).read_text(encoding="utf-8"))
+    assert stock["ledger"] == {"rows": 7, "sha256": sha256_bytes(SP.ledger_path(ws).read_bytes())}
+
+
+def _planned_from(planned):
+    """``plan`` with its ledger read kept and the eligibility of the synthetic unit fixed."""
+    def plan(workspace, scope, *, ledger=None, view=None, **kwargs):
+        rows = view.rows() if view is not None else SP.ledger_rows(workspace, ledger)
+        done = SP.last_state(rows, SP.versions_of(scope))
+        due = [r for r in planned["due"] if r["fetch_id"] not in done]
+        return {**planned, "due": due, "backlog": len(due), "escalated": []}
+    return plan
+
+
 # --- stock ------------------------------------------------------------------------------------------------------------------
 
 
@@ -206,7 +294,7 @@ def test_the_stock_is_written_once_per_state_and_read_back_by_acquisition(ws, mo
 def _fixed(ws, rows):
     real = ST.compute
 
-    def compute(workspace, scope, now=None, planned=None):
+    def compute(workspace, scope, now=None, planned=None, view=None):
         return real(ws, SCOPE, now=now, rows=list(rows), holds=[], planned=_planned())
     return compute
 
