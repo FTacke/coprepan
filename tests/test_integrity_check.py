@@ -164,6 +164,24 @@ def test_damage_in_an_older_object_that_new_rows_refer_to_is_found(world, what):
     assert record["read"]["because"][kind].get("named_by_new_rows"), record["read"]["because"]
 
 
+def test_an_older_layer_answer_that_a_new_processing_row_names_is_read(world):
+    processing = world.workspace.root / "scientific" / "processing.jsonl"
+    processing.parent.mkdir(parents=True, exist_ok=True)
+    stored = sorted(answers(world.workspace).items())
+    first, second = stored[0], stored[1]
+    processing.write_bytes(b'{"nlp":{"fingerprint":"' + first[0].split("/")[1].encode() + b'"}}\n')
+    assert complete(world)["result"] == integrity.OK
+    _, record = closing(world, intake_id="in-quiet")          # nothing was appended since: nothing is pulled in
+    assert record["read"]["layer_answers"] == {}
+    with open(processing, "ab") as handle:
+        handle.write(b'{"nlp":{"fingerprint":"' + second[0].split("/")[1].encode() + b'"}}\n')
+    change_one_byte(first[1])
+    change_one_byte(second[1])
+    diagnosis, record = closing(world)
+    assert record["read"]["because"]["layer_answers"] == {"named_by_new_rows": 1}
+    assert diagnosis["layers"]["answers_that_do_not_verify"] == [second[0].split("/")[1][:16]], found(diagnosis)
+
+
 def test_a_master_preserved_since_the_last_check_is_read_on_the_root(tmp_path):
     with LocalSite() as site:
         script(site)

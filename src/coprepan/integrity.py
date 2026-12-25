@@ -47,6 +47,7 @@ COMPLETE_VERSION = "complete-check/1"
 RECEIPT_SCHEMA = naming.schema_id("integrity-receipt", 1)
 COVERAGE_SCHEMA = naming.schema_id("integrity-coverage", 1)
 DIRECTORY = "checks/integrity"
+REFERENCING = "scientific"                     # its tables name stored objects (recovery.NOT_THE_ACQUISITIONS)
 COMPLETE_COVERAGE = "coverage-complete.state"
 PROGRESS = "progress.state"
 ATTEMPT = "attempt.json"
@@ -138,6 +139,12 @@ def _relative_tables(root: Path) -> list[str]:
     return [path.relative_to(root).as_posix() for path in recovery._tables(root)]
 
 
+def _referencing_tables(root: Path) -> list[str]:
+    """Tables that are no part of the acquisition record (nothing checks them here) but whose rows name objects of the
+    workspace: the ledger of scientific processing, whose documents rest on stored layer answers."""
+    return [path.relative_to(root).as_posix() for path in sorted((root / REFERENCING).glob("*.jsonl"))]
+
+
 def _end_of_lines(path: Path, size: int) -> tuple[int, int]:
     """``(bytes up to the last complete line, length of that line)`` within the first ``size`` bytes."""
     window = 1 << 16
@@ -163,8 +170,8 @@ def anchor_of(path: Path) -> dict[str, Any]:
     return {"size": size, "last_len": length, "last_sha": sha256_bytes(last)}
 
 
-def table_anchors(root: Path) -> dict[str, dict[str, Any]]:
-    return {relative: anchor_of(root / relative) for relative in _relative_tables(root)}
+def table_anchors(root: Path, tables: Callable[[Path], list[str]] = _relative_tables) -> dict[str, dict[str, Any]]:
+    return {relative: anchor_of(root / relative) for relative in tables(root)}
 
 
 def _holds(path: Path, anchor: Mapping[str, Any] | None) -> bool:
@@ -186,9 +193,10 @@ def _lines_from(path: Path, offset: int) -> Iterator[bytes]:
 def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches: set[str],
                fingerprints: set[str]) -> dict[str, Any]:
     """What the rows appended since ``anchors`` name: fetches, packs, layer slots (a slot is named by its fingerprint:
-    of the 64-digit values only those in ``fingerprints`` are kept). A table without an anchor, or whose anchor no longer holds, is read as all new. ``preserved`` and
-    ``named_since`` come **only** from rows after an anchor that holds: they decide which masters are read on the share,
-    and a missing anchor must never turn into a read of the whole share."""
+    of the 64-digit values only those in ``fingerprints`` are kept). A table without an anchor, or whose anchor no longer
+    holds, is read as all new. ``named_fetches`` and ``named_packs`` decide which masters are read on the share: they come
+    **only** from rows of the acquisition record after an anchor that holds, so that a missing anchor, or a large
+    reprocessing, never turns into a read of the whole share."""
     fetches: set[str] = set()
     packs: set[str] = set()
     hexes: set[str] = set()
@@ -196,7 +204,8 @@ def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches
     named_packs: set[str] = set()
     preserved: set[str] = set()
     new_rows = 0
-    for relative in _relative_tables(root):
+    record = _relative_tables(root)
+    for relative in record + _referencing_tables(root):
         path = root / relative
         anchor = anchors.get(relative)
         held = _holds(path, anchor)
@@ -207,7 +216,7 @@ def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches
             fetches |= found
             packs |= named
             hexes.update(fingerprints.intersection(m.decode("ascii") for m in _HEX.findall(line)))
-            if held:
+            if held and relative in record:
                 named_fetches |= found
                 named_packs |= named
                 if relative == evidence.LEDGER and b'"RAW_PRESERVED"' in line:
@@ -429,7 +438,7 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
     root = Path(workspace_root)
     objects = Workspace(root)
     coverage = load_coverage(root, exclude=intake_id)
-    anchors = table_anchors(root)
+    anchors = {**table_anchors(root), **table_anchors(root, _referencing_tables)}
     packs, layers = list_packs(objects.packs), list_layers(objects.layers)
     refs = references(root, coverage["anchors"], own_fetches, {key.split("/", 1)[1] for key in layers})
     refs["named_packs"] |= preserved_since(root, coverage["masters_anchor"])
@@ -765,10 +774,11 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
             copy = holder / "record"
             table_bytes = snapshot(root, copy, pause=pause, sleep=sleep)
             heads = evidence.heads(copy)
-            anchors = table_anchors(copy)
+            anchors = table_anchors(copy)          # of the copy: rows appended later are new to the next closing check
             objects = Workspace(root)
             # before the listing: a closing check that ends meanwhile may have verified objects the listing has not
             earlier = load_coverage(root)
+            referencing = table_anchors(root, _referencing_tables)      # before the listing, as the record's copy
             packs, layers = list_packs(objects.packs), list_layers(objects.layers)
             scope = CompleteScope(packs, layers, done=progress.done, progress=progress.add, pause=pause, sleep=sleep)
             parts: dict[str, float] = {}
@@ -810,7 +820,8 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
         kept_packs = {i: s for i, s in earlier["packs"].items() if i not in packs}
         kept_layers = {k: s for k, s in earlier["layers"].items() if layers.get(k, (None,))[0] is None}
         write_bytes_atomic(directory / COMPLETE_COVERAGE, canonical_json(
-            {"schema": COVERAGE_SCHEMA, "version": COMPLETE_VERSION, "started_at": progress.started_at, "anchors": anchors,
+            {"schema": COVERAGE_SCHEMA, "version": COMPLETE_VERSION, "started_at": progress.started_at,
+             "anchors": {**anchors, **referencing},
              "packs": {**kept_packs, **scope.verified_packs}, "layers": {**kept_layers, **scope.verified_layers},
              "versions": scope.verified_versions}))
         (directory / PROGRESS).unlink(missing_ok=True)      # this module's own cache and marker
