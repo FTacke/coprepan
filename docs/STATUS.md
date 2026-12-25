@@ -4,6 +4,24 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**Newest state, 2026-12-25 (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-25_coprepan-audit-merge-fixity-access-losses.md)).**
+- **Audit merge:** the cross-corpus audit's changes are on main (`aed3b83`): golden stores of both dataset writers, verify refuses a
+  differing `doc_column`, another corpus's store is never written, a null column a segment carries becomes `json` or `str` only.
+- **Fixity rotation of the preservation backup** ([CPD-0072](decisions/CPD-0072_fixity-rotation-by-due-date.md), policy 2026-12-25.1):
+  a run re-reads what the 90-day due dates require. 42,493 of 49,393 objects fall due together on 2027-02-11; computed, about 1,466
+  objects a weekday run until then, 838 afterwards. **No production run with the plan has been seen**; the first is 2026-12-28.
+- **Fixity rotation of the dataset copies:** proven on the share (preserve run 2026-12-25, PRESERVATION `PASS`, 64 objects re-read). The run
+  took about an hour, almost all of it loading the state, which the 300 s budget does not cover.
+- **Access losses:** [study and candidates](intake/quality/access_losses_2026-12-25.md). `content-quality/8` and `article_html/0.4.4` are
+  **candidates, not adopted**; the rule in force stays `content-quality/5` on `article_html/0.4.2`, the release is unchanged.
+- **Press studies (Studies OD-20):** [measured facts](crosscorpus/CSD_PRESS_OD20_FACTS_coprepan-csd-2026-12-22.001.md). The BODY figures measure
+  agreement with an AI-made reference, not with people.
+- **Code book supplements:** recorded in [`CSD_PRESS_SUPPLEMENTS.json`](crosscorpus/CSD_PRESS_SUPPLEMENTS.json); attached to a distribution
+  offer only at the next offer change.
+- **Open, operator:** the questions Q1 to Q5 of the access study (live observation per publisher class, restricted pages, population,
+  publisher permission, adoption and reprocessing); Studies OD-20; the retention of historical working states.
+
 **Newest state, 2026-12-24 (this block overrides the one below where they differ;
 run reports [of 22 to 24 December](agent-runs/2026-12-22_coprepan-consolidation-release2-observatory.md) and
 [on research readiness](agent-runs/2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md)).**
@@ -45,8 +63,8 @@ run reports [of 22 to 24 December](agent-runs/2026-12-22_coprepan-consolidation-
 - **Observatory:** the task `coprepan-observatory-export` writes the read-only export every 15 minutes
   ([contract](architecture/OBSERVATORY_EXPORT_CONTRACT.md)); CO.RA.PAN's Observatory shows the current generation from it.
 - **Reconciliation:** `COPREPAN_CSDReconcile` ran for the first time on 2026-12-23 at 19:50 (return code 0); next run 2026-12-30.
-- **Still open:** a fixity rotation on the PRESERVATION copy that reads objects; the retention decision for historical working
-  states (operator).
+- **Still open then:** a fixity rotation on the PRESERVATION copy that reads objects (done 2026-12-25, block above); the retention
+  decision for historical working states (operator).
 
 **Operating state as of 2026-12-22 about 00:15 (Europe/Berlin; written by the cross-corpus audit repair, branch
 `audit/cross-corpus-2026-12-21`; dated history: where it differs from the block above — backup "running since 2026-12-21", "not yet
