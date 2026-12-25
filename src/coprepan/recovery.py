@@ -13,11 +13,17 @@ Two functions, deliberately unequal:
 Everything else is either completed by simply running the interrupted step again (each step
 recognises its own finished work), or needs a person: lost evidence, a master that no longer
 verifies, two rows that contradict each other. Those are reported and left exactly as found.
+
+**What is re-hashed is asked of a scope** (CPD-0077). :class:`ReadEverything`, the default, is the full
+audit: every pack, every layer answer, every version's extraction layer. :mod:`coprepan.integrity`
+supplies the two others: the closing check of an intake, which re-hashes new, changed and newly
+referenced objects only, and the complete check, which reads everything beside production.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections import Counter
 from pathlib import Path
@@ -27,7 +33,7 @@ from . import acquisition, document_identity, evidence, extraction, identity, la
 from .core_pipeline import AREA_INDEXES, AREA_PACKS, Workspace
 from .exclusive import exclusive
 from .jsonl import JsonlError, TornTail, iter_chained
-from .ordered_threads import ordered_map
+from .ordered_threads import READ_WORKERS, ordered_map
 
 DIAGNOSIS_SCHEMA = naming.schema_id("workspace-diagnosis", 1)
 CLEAN, RESUMABLE, NEEDS_REPAIR, DAMAGED = "CLEAN", "INCOMPLETE_RESUMABLE", "NEEDS_REPAIR", "DAMAGED"
@@ -42,16 +48,25 @@ NOT_THE_ACQUISITIONS = ("scientific", "work", "review", "csd")
 
 
 def _tables(root: Path) -> list[Path]:
-    """Every append-only line file of the acquisition's record (pack indexes are written whole, not appended)."""
-    return sorted(path for path in root.rglob("*.jsonl")
-                  if not {"packs", "layers"} & set(path.relative_to(root).parts) and ".torn-" not in path.name
-                  and path.relative_to(root).parts[0] not in NOT_THE_ACQUISITIONS
-                  and not any(".rebuild-" in part or ".replaced-" in part for part in path.relative_to(root).parts))
+    """Every append-only line file of the acquisition's record (pack indexes are written whole, not appended). Directories
+    that hold none are not entered: walking packs and layers to discard what is found there took two listings of every
+    layer slot."""
+    found: list[Path] = []
+    for directory, subdirectories, files in os.walk(root):
+        relative = Path(directory).relative_to(root).parts
+        subdirectories[:] = [d for d in subdirectories if d not in ("packs", "layers") and ".rebuild-" not in d and ".replaced-" not in d
+                             and not (not relative and d in NOT_THE_ACQUISITIONS)]
+        found += [Path(directory) / name for name in files if name.lower().endswith(".jsonl") and ".torn-" not in name
+                  and ".rebuild-" not in name and ".replaced-" not in name]
+    return sorted(found)
 
 
 def _torn(path: Path) -> bool:
-    data = path.read_bytes()
-    return bool(data) and not data.endswith(b"\n")
+    with open(path, "rb") as handle:
+        if handle.seek(0, os.SEEK_END) == 0:
+            return False
+        handle.seek(-1, os.SEEK_END)
+        return handle.read(1) != b"\n"
 
 
 def _pack_ids(directory: Path) -> list[str]:
@@ -104,6 +119,54 @@ def _read_slot(store: layer_store.LayerStore, slot: Path) -> str | None:
     return None
 
 
+class ReadEverything:
+    """The full audit's scope: every object is read. A narrower scope overrides what it answers differently; the order of
+    the passes and every check on what is read stay those of :func:`diagnose`."""
+
+    def prepare(self, objects: Workspace, book: Any) -> None:
+        """Called once, after the ledger was read and before any object."""
+
+    def pack_ids(self, directory: Path) -> list[str]:
+        return _pack_ids(directory)
+
+    def read_pack(self, directory: Path, identifier: str) -> tuple[str, dict[str, Any], list[Any] | None, tuple[str, str] | None]:
+        return _read_pack(directory, identifier)
+
+    def undecided(self, fetch_id: str) -> bool:
+        """True when the pack of this fetch could not be read to the end because a writer was appending to it."""
+        return False
+
+    def layer_slots(self, layers: Path) -> list[Path]:
+        return sorted(path for path in layers.glob("*/*/*") if path.is_dir() and path.parent.parent.name != ".staging")
+
+    def read_slot(self, store: layer_store.LayerStore, slot: Path) -> str | None:
+        return _read_slot(store, slot)
+
+    def reads_version(self, version: str, row: dict[str, Any]) -> bool:
+        """Whether this identity row is held against its extraction layer by reading it."""
+        return True
+
+    def holds_slot(self, stage: str, fingerprint: str) -> bool:
+        """For a version that is not read: whether its layer slot is there."""
+        raise NotImplementedError("a scope that does not read a version must say whether its slot is there")
+
+    def version_verified(self, version: str, row: dict[str, Any]) -> None:
+        """A version that was held against its extraction layer and fits it."""
+
+    def masters_failed(self, packs: list[str]) -> None:
+        """The packs of ``RAW_PRESERVED`` fetches whose preserved master does not verify, all of them."""
+
+    def findings(self) -> list[str]:
+        """What the scope itself found beyond the passes (objects verified earlier that are gone)."""
+        return []
+
+    def leftovers(self, root: Path, preservation_root: Path | None) -> dict[str, Any]:
+        bases = [root] + ([Path(preservation_root)] if preservation_root is not None else [])
+        return {"staging_files": sum(len(list(base.rglob("*.part-*"))) for base in bases),
+                "identity_rebuilds": sorted(path.name for path in root.glob("identity.*") if path.is_dir()),
+                "torn_sidecars": sorted(path.name for base in bases for path in base.rglob("*.torn-*"))}
+
+
 class _Parts:
     """Seconds spent in each part of one diagnosis, written into the caller's dictionary as each part ends. A measurement
     beside the diagnosis, never part of it: two diagnoses of one workspace stay equal."""
@@ -126,7 +189,8 @@ class _Parts:
 
 def diagnose(workspace_root: Path, preservation_root: Path | None = None, registry: Any = None,
              extractor: extraction.Extractor = extraction.BASELINE, *, master_scope: set[str] | None = None,
-             part_seconds: dict[str, float] | None = None, clock: Callable[[], float] | None = None) -> dict[str, Any]:
+             part_seconds: dict[str, float] | None = None, clock: Callable[[], float] | None = None,
+             scope: ReadEverything | None = None, objects_root: Path | None = None, workers: int = READ_WORKERS) -> dict[str, Any]:
     """What an interrupted (or healthy) workspace holds. Read-only; takes no lock.
 
     ``part_seconds``: filled with the seconds of each part as it ends (2026-12-25: a finalizer spent 16,798 s here and
@@ -140,9 +204,15 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
     "ledger against the root"; ``None`` is every pack the ledger relates (a full fixity read of the root -- an explicit,
     operator-ordered check, never a regular cycle). A finalizer names the packs of its own run. Packs outside the scope
     are reported as ``masters_not_checked``, never as verified.
+
+    ``scope`` (CPD-0077): what is re-hashed; without it everything (the full audit). ``objects_root``: the workspace whose
+    packs and layers are read, when the record tables below ``workspace_root`` are a snapshot of it (the complete check
+    beside a writer). ``workers``: reading threads.
     """
     workspace = Workspace(Path(workspace_root))
     root = workspace.root
+    objects = workspace if objects_root is None else Workspace(Path(objects_root))
+    scope = ReadEverything() if scope is None else scope
     needs_repair: list[str] = []      # repair() handles these
     resumable: list[str] = []         # running the step again completes these
     damaged: list[str] = []           # a person has to look
@@ -171,12 +241,14 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
         unreadable["ledgers/preservation.jsonl"] = str(error)
         damaged.append(f"ledger is not a consistent record: {error}")
     parts.done("ledger")
+    scope.prepare(objects, book)
 
     # --- packs ---
     packs: dict[str, dict[str, Any]] = {}
     in_pack: dict[str, tuple[str, str]] = {}
     # Each pack is read and hashed on its own, a few side by side; what is appended below is appended in pack order.
-    for identifier, info, entries, finding in ordered_map(lambda i: _read_pack(workspace.packs, i), _pack_ids(workspace.packs)):
+    for identifier, info, entries, finding in ordered_map(lambda i: scope.read_pack(objects.packs, i), scope.pack_ids(objects.packs),
+                                                         workers=workers):
         if entries is not None:
             in_pack.update({entry.fetch_id: (identifier, entry.outcome) for entry in entries})
         if finding is not None:
@@ -216,12 +288,13 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             held = in_pack.get(fetch_id)
             if state == "FETCH_PLANNED":
                 relation["in_pack_ledger_planned" if held else "planned_without_bytes"].append(fetch_id)
-            elif state in _HELD and held is None and not torn_packs:
+            elif state in _HELD and held is None and not torn_packs and not scope.undecided(fetch_id):
                 relation["ledger_claims_bytes_no_pack_has"].append(fetch_id)
             elif state == "PRESERVATION_PENDING" and held and in_scope(held[0]) and master_ok(held[0]):
                 relation["pending_and_master_verifies"].append(fetch_id)
             elif state == "RAW_PRESERVED" and preservation_root is not None and held and in_scope(held[0]) and not master_ok(held[0]):
                 relation["preserved_but_master_does_not_verify"].append(fetch_id)
+        scope.masters_failed(sorted({in_pack[f][0] for f in relation["preserved_but_master_does_not_verify"]}))
         out["masters_checked_on_root"] = len(verified)
         out["masters_not_checked"] = len(not_checked)
         if relation["in_pack_ledger_planned"]:
@@ -328,7 +401,7 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
         try:
             tables = document_identity.IdentityTables(workspace.identity)
             missing = []
-            store = workspace.layer_store() if workspace.layers.is_dir() else None
+            store = objects.layer_store() if objects.layers.is_dir() else None
             wrong_ids = []   # an id is derived from what it identifies: a row whose id no longer fits was changed
             for document, row in sorted(tables.documents.items()):
                 if identity.document_id(row["outlet_id"], row["url_key"]) != document:
@@ -337,12 +410,17 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
                 try:
                     if identity.document_version_id(row["document_id"], row["extracted_text_sha256"]) != version:
                         wrong_ids.append(version)
-                    if store is None or store.get(extraction.STAGE, row["extraction_fingerprint"]) is None:
+                    if not scope.reads_version(version, row):
+                        if store is None or not scope.holds_slot(extraction.STAGE, row["extraction_fingerprint"]):
+                            missing.append(version)
+                    elif store is None or store.get(extraction.STAGE, row["extraction_fingerprint"]) is None:
                         missing.append(version)
                     else:
                         stored = json.loads(store.read(extraction.STAGE, row["extraction_fingerprint"]).decode("utf-8"))
                         if (stored.get("extracted_text_sha256"), stored.get("body_text_sha256")) != (row["extracted_text_sha256"], row["body_text_sha256"]):
                             missing.append(version)   # the layer verifies, but it is not the text this version names
+                        else:
+                            scope.version_verified(version, row)
                 except (layer_store.LayerStoreError, ValueError, TypeError):
                     missing.append(version)
             not_preserved = sorted(fetch for (_, fetch) in tables.version_observations
@@ -416,11 +494,11 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
 
     # --- layers ---
     conflicts, unverifiable, staging = [], [], 0
-    if workspace.layers.is_dir():
-        store = workspace.layer_store()
-        staging = len(list((workspace.layers / ".staging").glob("*"))) if (workspace.layers / ".staging").is_dir() else 0
-        slots = sorted(path for path in workspace.layers.glob("*/*/*") if path.is_dir() and path.parent.parent.name != ".staging")
-        for slot, finding in zip(slots, ordered_map(lambda s: _read_slot(store, s), slots)):
+    if objects.layers.is_dir():
+        store = objects.layer_store()
+        staging = len(list((objects.layers / ".staging").glob("*"))) if (objects.layers / ".staging").is_dir() else 0
+        slots = scope.layer_slots(objects.layers)
+        for slot, finding in zip(slots, ordered_map(lambda s: scope.read_slot(store, s), slots, workers=workers)):
             if finding is not None:
                 (conflicts if finding == "conflict" else unverifiable).append(slot.name[:16])
     if conflicts:
@@ -431,10 +509,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
     parts.done("layers")
 
     # --- leftovers that are never read as data ---
-    bases = [root] + ([Path(preservation_root)] if preservation_root is not None else [])
-    out["leftovers"] = {"staging_files": sum(len(list(base.rglob("*.part-*"))) for base in bases),
-                        "identity_rebuilds": sorted(path.name for path in root.glob("identity.*") if path.is_dir()),
-                        "torn_sidecars": sorted(path.name for base in bases for path in base.rglob("*.torn-*"))}
+    damaged += scope.findings()
+    out["leftovers"] = scope.leftovers(objects.root, preservation_root)
     parts.done("leftovers")
 
     out["needs_repair"], out["resumable"], out["damaged"] = needs_repair, resumable, damaged
@@ -463,4 +539,4 @@ def repair(workspace_root: Path) -> dict[str, Any]:
     return {"moved_aside": moved, "nothing_else_changed": True}
 
 
-__all__ = ["diagnose", "repair", "CLEAN", "RESUMABLE", "NEEDS_REPAIR", "DAMAGED", "TornTail"]
+__all__ = ["diagnose", "repair", "ReadEverything", "CLEAN", "RESUMABLE", "NEEDS_REPAIR", "DAMAGED", "TornTail"]
