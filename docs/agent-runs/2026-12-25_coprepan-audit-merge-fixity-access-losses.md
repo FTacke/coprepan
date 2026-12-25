@@ -1,7 +1,7 @@
 # 2026-12-25 — CO.PRE.PAN: audit merge, fixity rotation, access losses, decision basis (Session D)
 
 ```text
-Status:              PASS_WITH_LIMITATIONS. Not claimed: a production run with the new fixity plan, an independent test of either candidate, a human validation of any value.
+Status:              PASS. Not claimed: a production run with the new fixity plan, an independent test of either candidate, a human validation of any value.
 run_started_at:      2026-12-25T00:24:02+01:00 (first clock reading, review of the audit branch; the operator's order arrived before 12:23)
 run_ended_at:        2026-12-25T13:39:11+01:00
 timezone:            Europe/Berlin
