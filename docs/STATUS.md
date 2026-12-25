@@ -15,6 +15,10 @@ this file is right and the other document has a defect.
   took about an hour, almost all of it loading the state, which the 300 s budget does not cover.
 - **Access losses:** [study and candidates](intake/quality/access_losses_2026-12-25.md). `content-quality/8` and `article_html/0.4.4` are
   **candidates, not adopted**; the rule in force stays `content-quality/5` on `article_html/0.4.2`, the release is unchanged.
+- **Targeted reprocessing under a new extractor or CORE version:** implemented, **nothing activated** (in force stay
+  `article_html/0.4.2` and `content-quality/5`). Named documents can be processed once more, replay follows the version each ledger
+  row names, and a store can be restated to a per-document version without writing a part. Rehearsed on copies only; the order of an
+  activation is in the [runbook](extraction/VERSION_ACTIVATION_RUNBOOK.md). Open: the decision and the qualification of a version.
 - **Press studies (Studies OD-20):** [measured facts](crosscorpus/CSD_PRESS_OD20_FACTS_coprepan-csd-2026-12-22.001.md). The BODY figures measure
   agreement with an AI-made reference, not with people.
 - **Code book supplements:** recorded in [`CSD_PRESS_SUPPLEMENTS.json`](crosscorpus/CSD_PRESS_SUPPLEMENTS.json); attached to a distribution

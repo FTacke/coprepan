@@ -24,6 +24,7 @@ storage of extractions and replay. Design background:
 | Baseline extractor `baseline_html/0.1.0` (standard library HTML parser) | `src/coprepan/extraction.py` | same |
 | Storage under a fingerprint; replay from the preservation root | `src/coprepan/core_pipeline.py`, `src/coprepan/layer_store.py` | `tests/test_core_pipeline.py` |
 | Extractor lifecycle | `src/coprepan/extraction.py` | `tests/test_admission_eval.py` |
+| Activating a new extractor or CORE version and reprocessing named documents ([runbook](VERSION_ACTIVATION_RUNBOOK.md)); nothing activated | `src/coprepan/pipeline_versions.py`, `scientific_processing.reprocess`, `csd/restate.py` | `tests/test_targeted_reprocessing.py` |
 | Evaluation harness, metrics, review package | `src/coprepan/extraction_eval.py` | `tests/test_admission_eval.py` |
 | Gold-sample design (no sample) | [`GOLD_SAMPLE_DESIGN.md`](GOLD_SAMPLE_DESIGN.md) | — |
 | Extractor candidates for Phase 3 (a survey, and since 2026-10-08 the selection of the first comparison) | [`EXTRACTOR_CANDIDATES.md`](EXTRACTOR_CANDIDATES.md) | — |
