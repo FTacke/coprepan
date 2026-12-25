@@ -49,8 +49,8 @@ def process(tmp_path, monkeypatch):
 
 def test_a_current_free_article_is_annotated_under_the_adopted_rule_with_its_date(process):
     row = process(page())
-    assert row["state"] == SP.DONE_ANNOTATED and row["core"] == {"ruleset": "content-quality/10", "decision": "ACCEPT", "reasons": [], "unsure": []}
-    assert adoption.CORE == "content-quality/10"
+    assert row["state"] == SP.DONE_ANNOTATED and row["core"] == {"ruleset": "content-quality/11", "decision": "ACCEPT", "reasons": [], "unsure": []}
+    assert adoption.CORE == "content-quality/11"
     assert (row["publication_date"]["verdict"], row["publication_date"]["date"], row["publication_date"]["quarter_in_force"]) == \
         ("IN_QUARTER", "2026-12-08", "2026-Q4")
     assert row["metadata"]["status"] == "PROVISIONAL"

@@ -792,7 +792,8 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 
 | Kind | Form or values | Defined in |
 |---|---|---|
-| rule set | `content-quality/10` (`/9` plus publisher-bound population rules of codebook/4; CORE rule set in force since 2026-12-26, CPD-0076) | `content_quality_10.py` |
+| rule set | `content-quality/10` (`/9` plus publisher-bound population rules of codebook/4; CORE rule set for a few minutes on 2026-12-26, CPD-0076) | `content_quality_10.py` |
+| rule set | `content-quality/11` (`/10` with every paid label of `/9` on again; CORE rule set in force since 2026-12-26, CPD-0076) | `content_quality_11.py` |
 | CORE reasons of `/10` | `reader_contribution` (written by a reader, classified apart), `company_release` (release or company-news section), `commercial_content` (shopping, offers, branded section) | same |
 | mark | `archive_material`: the publisher files the page as archive material; no rejection, analyses over time leave it out | same |
 | feature version | `access-features/4` (`/3` with Semana's support line among the paid labels) | same |

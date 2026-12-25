@@ -72,8 +72,7 @@ def test_every_reason_is_declared() -> None:
 
 def test_what_the_qualification_failed_is_off() -> None:
     assert {"branded_elespectador", "branded_lavanguardia", "company_publinews_gt", "letters_elheraldo_hn",
-            "releases_prensa_pa"} == Q10.DROPPED_FAMILIES
+            "releases_prensa_pa", "vanguardia_offered_by", "endi_presented_by"} == Q10.DROPPED_FAMILIES
     assert Q10.section_rules("https://www.publinews.gt/business/2026/11/02/x/") == []
     page = "<html><body><p>PRESENTADO POR</p></body></html>"
-    # amendment 1: the paid labels stay on
-    assert "endi_presented_by" in Q10.access_features(page, None, "https://www.elnuevodia.com/noticias/x/")["paid_labels"]
+    assert "endi_presented_by" not in Q10.access_features(page, None, "https://www.elnuevodia.com/noticias/x/")["paid_labels"]

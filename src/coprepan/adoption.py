@@ -6,7 +6,7 @@ their time and are not this register; the modules of frozen candidates are not e
 
 from __future__ import annotations
 
-from . import content_quality_10 as _Q10
+from . import content_quality_11 as _Q11
 
 EXTRACTOR = "article_html/0.4.2"                    # CPD-0048
 # Outlets whose adopted extractor is another one than EXTRACTOR: {outlet_id: "article_html/x.y.z"}. Empty: none. Activating a version
@@ -14,7 +14,7 @@ EXTRACTOR = "article_html/0.4.2"                    # CPD-0048
 # they are until they are named to the targeted reprocessing (docs/extraction/VERSION_ACTIVATION_RUNBOOK.md). Every name must be
 # registered in coprepan.pipeline_versions.
 EXTRACTOR_BY_OUTLET: dict[str, str] = {"co_el_espectador": "article_html/0.4.4"}                    # CPD-0073
-CORE = _Q10.RULESET_10                               # CPD-0076 (population decisions of 2026-12-26); before: /9 (CPD-0073), /5
+CORE = _Q11.RULESET_11                               # CPD-0076 (population decisions of 2026-12-26); before: /9 (CPD-0073), /5
 CORE_DECISION = "CPD-0076"
 CORE_QUALIFIED_ON = "docs/intake/validation/CQ10_RESULT_2026-12-26.md"
 TEXT_TYPES = "text-types/2"                          # CPD-0048

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Any, Callable, Mapping
 
-from . import adoption, content_quality as Q, content_quality_8 as Q8, content_quality_9 as Q9, content_quality_10 as Q10, extraction as E
+from . import adoption, content_quality as Q, content_quality_8 as Q8, content_quality_9 as Q9, content_quality_10 as Q10, content_quality_11 as Q11, extraction as E
 from .extraction_body import ARTICLE_4_2
 from .extraction_gate import ARTICLE_4_4
 
@@ -50,6 +50,7 @@ RULESETS: Mapping[str, Ruleset] = {r.name: r for r in (
     _module_ruleset(Q8.RULESET_8, Q8),
     Ruleset(Q9.RULESET_9, Q9.access_features, Q9.assess, Q9.assess_corpus),
     Ruleset(Q10.RULESET_10, Q10.access_features, Q10.assess, Q10.assess_corpus),
+    Ruleset(Q11.RULESET_11, Q11.access_features, Q11.assess, Q11.assess_corpus),
 )}
 
 
