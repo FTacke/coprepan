@@ -28,7 +28,9 @@ that makes an export, a release, a dataset or a deletion approval takes ``RAW_PR
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -95,6 +97,71 @@ def ledger_rows(workspace: core_pipeline.Workspace, ledger: Path | None = None) 
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _view_row(row: dict[str, Any]) -> dict[str, Any]:
+    """A row as :class:`LedgerView` holds it: without the metadata envelope reference and the statements of the publication date, which
+    no reader of a view uses (the statements were about half of the ledger's bytes on 2026-12-26). The ledger itself is untouched."""
+    row.pop("metadata", None)
+    stated = row.get("publication_date")
+    if stated:
+        stated.pop("statements", None)
+    return row
+
+
+class LedgerView:
+    """The processing ledger parsed once and then extended by what was appended: one object serves every step of a tick.
+
+    Each call of :meth:`rows` looks at the file again and reads what follows the last line it took, so a row appended since --
+    by this process or by another -- is there, as with a fresh :func:`ledger_rows`. Nothing rests on the writer lock (a tick does
+    not hold it between its steps). It rests on the ledger being append-only: a file that was replaced, has become shorter or no
+    longer has the last line where it was is read again from the start; a row rewritten further up in place would not be seen.
+    The rows are :func:`_view_row` rows -- whoever needs a whole row (an export, a reprocessing) takes :func:`ledger_rows`.
+    ``sha256``: the digest of the bytes the last :meth:`rows` stands for, ``None`` for a missing or empty ledger."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self._reset()
+
+    def _reset(self) -> None:
+        self._rows: list[dict[str, Any]] = []
+        self._offset, self._last, self._file = 0, b"", None
+        self._digest = hashlib.sha256()
+        self.sha256: str | None = None
+
+    def rows(self) -> list[dict[str, Any]]:
+        try:
+            handle = open(self.path, "rb", buffering=1 << 20)
+        except FileNotFoundError:
+            self._reset()
+            return []
+        tail = b""
+        with handle:
+            status = os.fstat(handle.fileno())
+            identity = (status.st_dev, status.st_ino)
+            if self._offset:
+                handle.seek(self._offset - len(self._last))
+                if identity != self._file or status.st_size < self._offset or handle.read(len(self._last)) != self._last:
+                    self._reset()
+            self._file = identity
+            handle.seek(self._offset)
+            while self._offset < status.st_size:
+                line = handle.readline()
+                if not line.endswith(b"\n"):
+                    tail = line                       # no newline (yet): looked at now, not kept
+                    break
+                if line.strip():                      # a line that cannot be read raises here and again at the next call
+                    self._rows.append(_view_row(json.loads(line.decode("utf-8"))))
+                self._digest.update(line)
+                self._offset, self._last = self._offset + len(line), line
+        rows, digest = list(self._rows), self._digest
+        if tail:
+            if tail.strip():
+                rows.append(_view_row(json.loads(tail.decode("utf-8"))))     # an incomplete row raises, as in ledger_rows
+            digest = digest.copy()
+            digest.update(tail)
+        self.sha256 = digest.hexdigest() if self._offset or tail else None
+        return rows
 
 
 def last_state(rows: Iterable[Mapping[str, Any]], scope_version: str | Iterable[str]) -> dict[str, dict[str, Any]]:
@@ -495,15 +562,16 @@ def _candidates(records, preservation, scope: Scope, holdout, register, admitted
 
 
 def plan(workspace: core_pipeline.Workspace, scope: Scope, *, records=None, preservation=None, holdout=None,
-         ledger: Path | None = None, check_units: bool = True) -> dict[str, Any]:
+         ledger: Path | None = None, check_units: bool = True, view: LedgerView | None = None) -> dict[str, Any]:
     """What is due: eligible documents without a terminal row under the scope version or one it carries over (a failure below the
     limit is due again). Under a scope that admits units, the items of admitted closed runs come from their unit files alone.
 
-    The preservation ledger is read only when a legacy document is not done yet: the units say what is preserved for theirs."""
+    The preservation ledger is read only when a legacy document is not done yet: the units say what is preserved for theirs.
+    ``view``: the caller's view of the processing ledger (then ``ledger`` is not read on its own)."""
     from .validation_holdout import holdout_runs  # noqa: PLC0415
 
     holdout = holdout_runs() if holdout is None else holdout
-    done = last_state(ledger_rows(workspace, ledger), versions_of(scope))
+    done = last_state(ledger_rows(workspace, ledger) if view is None else view.rows(), versions_of(scope))
     retry = escalation_standing(done, escalation_decisions(workspace))["retry"]       # an ESCALATED document a person sent back
     admitted = admitted_runs(workspace.root) if scope.admit_completed_intakes else {}
     units = (unit_admissions(workspace, check=check_units) if scope.admit_units
@@ -657,11 +725,13 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
 
 
 def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, regular: bool, only: Iterable[str] | None = None,
-        limit: int | None = None, annotator=None, now: datetime | None = None, ledger: Path | None = None) -> dict[str, Any]:
+        limit: int | None = None, annotator=None, now: datetime | None = None, ledger: Path | None = None,
+        view: LedgerView | None = None) -> dict[str, Any]:
     """Process what is due. ``regular`` runs refuse an inactive scope; a non-regular run (a canary or a dry run) must name its
     documents (``only``) and is recorded as such. Only such a named run may keep its rows in a ledger of its own (a test);
     a regular run writes the processing ledger. One processing run at a time: a second one is refused, so that no document is
-    taken twice (the lock is the processing ledger's own -- it does not stop acquisition or preservation)."""
+    taken twice (the lock is the processing ledger's own -- it does not stop acquisition or preservation). ``view``: the caller's
+    view of that same ledger (a tick's), so that it is parsed once."""
     if regular and scope.status != "ACTIVE":
         raise ScopeInactive(f"{scope.version} is {scope.status}: regular processing is not activated")
     if not regular and not only:
@@ -674,13 +744,14 @@ def run(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, r
     target = Path(ledger) if ledger is not None else ledger_path(workspace)
     with exclusive.exclusive(target.parent, "scientific processing"):
         return _run_locked(workspace, scope, store_root=store_root, regular=regular, only=only, limit=limit, annotator=annotator,
-                           ledger=target)
+                           ledger=target, view=LedgerView(target) if view is None else view)
 
 
-def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, only, limit, annotator, ledger: Path) -> dict[str, Any]:
+def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, only, limit, annotator, ledger: Path,
+                view: LedgerView) -> dict[str, Any]:
     from . import editorial_metadata as M, nlp_annotation as NLP  # noqa: PLC0415
 
-    planned = plan(workspace, scope, ledger=ledger)
+    planned = plan(workspace, scope, ledger=ledger, view=view)
     due = planned["due"]
     if only is not None:
         wanted = set(only)
@@ -698,7 +769,7 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     country ={o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
     from . import registry  # noqa: PLC0415
     reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
-    failures = {f: row["failures"] for f, row in last_state(ledger_rows(workspace, ledger), versions_of(scope)).items()}
+    failures = {f: row["failures"] for f, row in last_state(view.rows(), versions_of(scope)).items()}
     zones = outlet_zones()
     context: AcquisitionContext | None = None     # read only for a legacy document: a unit carries what its date rule needs
     counts: dict[str, int] = {}
@@ -924,12 +995,15 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
     """One turn of the operating schedule: at most one bounded regular run, its outcome appended to
     ``<workspace>/scientific/ticks.jsonl``. ``attention.json`` beside it says whether a person is needed
     (``needs_a_person``): after a run that failed as a whole, with a document at the attempt limit, or with an intake that stays
-    undisarmed and silent (:func:`stale_intake`). Only a completed clean run says no again."""
+    undisarmed and silent (:func:`stale_intake`). Only a completed clean run says no again.
+
+    The processing ledger is parsed once: the run, the escalations and the stock share one :class:`LedgerView`."""
     directory = ledger_path(workspace).parent
+    view = LedgerView(ledger_path(workspace))
     outcome: dict[str, Any] = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                                "scope_version": scope.version}
     try:
-        result = run(workspace, scope, store_root=store_root, regular=True, annotator=annotator, now=now)
+        result = run(workspace, scope, store_root=store_root, regular=True, annotator=annotator, now=now, view=view)
     except ScopeInactive:
         outcome["state"] = "INACTIVE"
     except exclusive.WorkspaceBusy:
@@ -945,7 +1019,7 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
             for key in ("units", "paused"):
                 if result.get(key) is not None:
                     outcome[key] = result[key]
-    last = last_state(ledger_rows(workspace), versions_of(scope))
+    last = last_state(view.rows(), versions_of(scope))
     escalated = sorted(f for f, row in last.items() if row["state"] == ESCALATED)
     standing = escalation_standing(last, escalation_decisions(workspace))
     outcome["escalated"] = len(escalated)
@@ -962,7 +1036,7 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
         from . import scientific_stock  # noqa: PLC0415
         try:
             with exclusive.exclusive(directory, "scientific stock"):
-                outcome["stock"] = scientific_stock.write(workspace, scope)
+                outcome["stock"] = scientific_stock.write(workspace, scope, view=view)
         except exclusive.WorkspaceBusy:
             outcome["stock"] = {"written": None, "reason": "busy"}
         except Exception as error:  # noqa: BLE001 -- recorded and escalated
@@ -1137,7 +1211,7 @@ def export(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path
             "manifest_sha256": bundle["release"]["manifest_sha256"], "left_out": left}
 
 
-__all__ = ["reprocess", "ReprocessRefused", "REPROCESS", "replay_extractor", "Scope", "ScopeInactive", "load_scope", "plan", "run","eligible", "last_state", "blocked", "process_document",
+__all__ = ["LedgerView", "reprocess", "ReprocessRefused", "REPROCESS", "replay_extractor", "Scope", "ScopeInactive", "load_scope", "plan", "run","eligible", "last_state", "blocked", "process_document",
            "admitted_runs", "intake_authorizations", "outlet_zones", "acquisition_context", "AcquisitionContext", "HELD_DATE",
            "intake_running", "tick", "exportable", "export_candidates", "export", "ledger_path", "ledger_rows", "DONE_ANNOTATED", "DONE_NOT_CORE", "HELD", "FAILED", "ESCALATED",
            "TERMINAL", "RAW_PRESERVED", "LOCAL_VERIFIED", "PENDING_LOCAL", "local_units_allowed", "unit_admissions", "unit_records", "row_raw_basis",
