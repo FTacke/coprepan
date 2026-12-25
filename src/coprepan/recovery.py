@@ -18,14 +18,16 @@ verifies, two rows that contradict each other. Those are reported and left exact
 from __future__ import annotations
 
 import json
+import time
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import acquisition, document_identity, evidence, extraction, identity, layer_store, ledger as ledger_module, naming, pack, preservation
 from .core_pipeline import AREA_INDEXES, AREA_PACKS, Workspace
 from .exclusive import exclusive
-from .jsonl import JsonlError, TornTail, read_chained
+from .jsonl import JsonlError, TornTail, iter_chained
+from .ordered_threads import ordered_map
 
 DIAGNOSIS_SCHEMA = naming.schema_id("workspace-diagnosis", 1)
 CLEAN, RESUMABLE, NEEDS_REPAIR, DAMAGED = "CLEAN", "INCOMPLETE_RESUMABLE", "NEEDS_REPAIR", "DAMAGED"
@@ -58,9 +60,77 @@ def _pack_ids(directory: Path) -> list[str]:
     return sorted({path.name.split(".")[0] for path in directory.iterdir() if pack.is_pack_id(path.name.split(".")[0])})
 
 
+def _read_pack(directory: Path, identifier: str) -> tuple[str, dict[str, Any], list[Any] | None, tuple[str, str] | None]:
+    """One pack's ``(identifier, state, entries, finding)``; ``finding`` is ``(list, message)`` or ``None``. Reads only, so it
+    runs beside others."""
+    paths = pack._paths(directory, identifier)
+    info: dict[str, Any] = {}
+    finding: tuple[str, str] | None = None
+    entries = None
+    try:
+        if paths["manifest"].exists():
+            pack.verify_sealed(directory, identifier)
+            info["state"], entries = "SEALED", pack.read_index(directory, identifier)
+        elif paths["sealed"].exists():
+            info["state"], entries = "SEALED_WITHOUT_MANIFEST", pack.scan(paths["sealed"], identifier)
+            finding = ("resumable", f"{identifier}: sealing was interrupted after the rename; seal again")
+        elif paths["open"].exists() and paths["open"].stat().st_size == 0:
+            info["state"], entries = "OPEN_EMPTY", []
+        else:
+            info["state"], entries = "OPEN", pack.scan(paths["open"], identifier)
+        info["fetches"] = len(entries)
+    except pack.PackTornTail as tail:
+        info.update(state="OPEN_TORN_TAIL" if not paths["sealed"].exists() else "SEALED_DAMAGED", offset=tail.offset)
+        finding = ("needs_repair" if info["state"] == "OPEN_TORN_TAIL" else "damaged",
+                   f"{identifier}: incomplete fetch at offset {tail.offset}")
+    except (pack.PackError, OSError, ValueError, KeyError) as error:
+        info.update(state="DAMAGED", error=str(error))
+        finding = ("damaged", f"{identifier}: {error}")
+    return identifier, info, entries, finding
+
+
+def _read_slot(store: layer_store.LayerStore, slot: Path) -> str | None:
+    """``"conflict"``, ``"unverifiable"`` or ``None`` for one layer slot: every stored answer is re-read and hashed, whether or
+    not anything points at it. Reads only, so it runs beside others."""
+    if sum(1 for answer in slot.iterdir() if (answer / layer_store.MARKER_NAME).is_file()) > 1:
+        return "conflict"
+    try:
+        if store.get(slot.parent.parent.name, slot.name) is not None:
+            store.read(slot.parent.parent.name, slot.name)
+        elif any(slot.iterdir()) and store.get(slot.parent.parent.name, slot.name) is None:     # looked twice: an answer is
+            return "unverifiable"                                 # renamed in whole, perhaps between the two; else not an answer
+    except (layer_store.LayerStoreError, ValueError):
+        return "unverifiable"
+    return None
+
+
+class _Parts:
+    """Seconds spent in each part of one diagnosis, written into the caller's dictionary as each part ends. A measurement
+    beside the diagnosis, never part of it: two diagnoses of one workspace stay equal."""
+
+    def __init__(self, out: dict[str, float] | None, clock: Callable[[], float] | None = None) -> None:
+        self.clock = time.monotonic if clock is None else clock
+        self.out, self.since = out if out is not None else {}, self.clock()
+
+    def done(self, name: str) -> None:
+        now = self.clock()
+        self.out[name] = round(self.out.get(name, 0.0) + now - self.since, 3)
+        self.since = now
+
+    def carve(self, name: str, began: float) -> None:
+        """Count the time since ``began`` as ``name``, not as the part it happened inside."""
+        spent = self.clock() - began
+        self.out[name] = round(self.out.get(name, 0.0) + spent, 3)
+        self.since += spent
+
+
 def diagnose(workspace_root: Path, preservation_root: Path | None = None, registry: Any = None,
-             extractor: extraction.Extractor = extraction.BASELINE, *, master_scope: set[str] | None = None) -> dict[str, Any]:
+             extractor: extraction.Extractor = extraction.BASELINE, *, master_scope: set[str] | None = None,
+             part_seconds: dict[str, float] | None = None, clock: Callable[[], float] | None = None) -> dict[str, Any]:
     """What an interrupted (or healthy) workspace holds. Read-only; takes no lock.
+
+    ``part_seconds``: filled with the seconds of each part as it ends (2026-12-25: a finalizer spent 16,798 s here and
+    nothing recorded where), read from ``clock`` (seconds; the process's monotonic clock when left out).
 
     With ``registry`` and ``preservation_root`` the identity tables are also held against a rebuild
     from the preserved evidence (:mod:`coprepan.identity_rebuild`); without them they are checked
@@ -77,6 +147,7 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
     resumable: list[str] = []         # running the step again completes these
     damaged: list[str] = []           # a person has to look
     out: dict[str, Any] = {"schema": DIAGNOSIS_SCHEMA}
+    parts = _Parts(part_seconds, clock)
 
     # --- append-only files ---
     torn, unreadable = [], {}
@@ -86,6 +157,7 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             torn.append(name)
     out["torn_tails"] = torn
     needs_repair += [f"torn tail: {name}" for name in torn]
+    parts.done("torn_tails")
 
     # --- ledger ---
     book = None
@@ -98,34 +170,20 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
         out["ledger"] = "UNREADABLE"
         unreadable["ledgers/preservation.jsonl"] = str(error)
         damaged.append(f"ledger is not a consistent record: {error}")
+    parts.done("ledger")
 
     # --- packs ---
     packs: dict[str, dict[str, Any]] = {}
     in_pack: dict[str, tuple[str, str]] = {}
-    for identifier in _pack_ids(workspace.packs):
-        paths = pack._paths(workspace.packs, identifier)
-        info: dict[str, Any] = {}
-        try:
-            if paths["manifest"].exists():
-                pack.verify_sealed(workspace.packs, identifier)
-                info["state"], entries = "SEALED", pack.read_index(workspace.packs, identifier)
-            elif paths["sealed"].exists():
-                info["state"], entries = "SEALED_WITHOUT_MANIFEST", pack.scan(paths["sealed"], identifier)
-                resumable.append(f"{identifier}: sealing was interrupted after the rename; seal again")
-            elif paths["open"].exists() and paths["open"].stat().st_size == 0:
-                info["state"], entries = "OPEN_EMPTY", []
-            else:
-                info["state"], entries = "OPEN", pack.scan(paths["open"], identifier)
-            info["fetches"] = len(entries)
+    # Each pack is read and hashed on its own, a few side by side; what is appended below is appended in pack order.
+    for identifier, info, entries, finding in ordered_map(lambda i: _read_pack(workspace.packs, i), _pack_ids(workspace.packs)):
+        if entries is not None:
             in_pack.update({entry.fetch_id: (identifier, entry.outcome) for entry in entries})
-        except pack.PackTornTail as tail:
-            info.update(state="OPEN_TORN_TAIL" if not paths["sealed"].exists() else "SEALED_DAMAGED", offset=tail.offset)
-            (needs_repair if info["state"] == "OPEN_TORN_TAIL" else damaged).append(f"{identifier}: incomplete fetch at offset {tail.offset}")
-        except (pack.PackError, OSError, ValueError, KeyError) as error:
-            info.update(state="DAMAGED", error=str(error))
-            damaged.append(f"{identifier}: {error}")
+        if finding is not None:
+            {"resumable": resumable, "needs_repair": needs_repair, "damaged": damaged}[finding[0]].append(finding[1])
         packs[identifier] = info
     out["packs"] = packs
+    parts.done("packs")
 
     # --- ledger against packs and against the preservation root ---
     relation: dict[str, list[str]] = {"in_pack_ledger_planned": [], "ledger_claims_bytes_no_pack_has": [],
@@ -137,11 +195,13 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
 
         def master_ok(identifier: str) -> bool:
             if identifier not in verified:
+                began = parts.clock()
                 try:
                     verified[identifier] = preservation_root is not None and all(
                         preservation.verify_master(preservation_root, area, identifier) for area in (AREA_PACKS, AREA_INDEXES))
                 except preservation.PreservationError:
                     verified[identifier] = False
+                parts.carve("masters_on_root", began)
             return verified[identifier]
 
         not_checked: set[str] = set()
@@ -176,6 +236,7 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             damaged.append("RAW_PRESERVED fetches whose preserved master does not verify")
     out["ledger_and_packs"] = {key: len(value) for key, value in relation.items()}
     out["fetch_ids"] = {key: value[:20] for key, value in relation.items() if value}
+    parts.done("ledger_against_packs")
 
     # --- runs and requests ---
     try:
@@ -186,7 +247,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             resumable.append("runs without a result: interrupted or still running")
         if out["runs_without_record"]:
             resumable.append("a run directory without a run record: the start itself was interrupted; start the run again")
-        altered, head_problems = [], []
+        altered, head_problems, closed = [], [], []
+        unusable = (OSError, ValueError, AttributeError, acquisition.AcquisitionError, acquisition.RunStateError)
         for directory in sorted(p for p in runs.iterdir() if (p / "run.json").exists()) if runs.is_dir() else []:
             try:
                 record = json.loads((directory / "run.json").read_text(encoding="utf-8"))
@@ -194,10 +256,19 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
                     altered.append(directory.name)
                 result = acquisition.read_run_result(root, directory.name)
                 if result is not None:   # the heads recorded when the run closed anchor the newest rows of the chains
-                    for problem in evidence.mismatches(root, result.get("evidence_heads", {})):
-                        head_problems.append(f"{directory.name}: {problem}")
-            except (OSError, ValueError, AttributeError, acquisition.AcquisitionError, acquisition.RunStateError):
+                    closed.append((directory.name, result.get("evidence_heads", {})))
+            except unusable:
                 altered.append(directory.name)
+        parts.done("run_records")
+        # one streaming read per table for the heads of all runs, not one read of every table per run
+        check = evidence.HeadCheck(root, [heads for _, heads in closed])
+        for name, heads in closed:
+            try:
+                for problem in check.mismatches(heads):
+                    head_problems.append(f"{name}: {problem}")
+            except unusable:
+                altered.append(name)
+        parts.done("evidence_heads")
         out["run_records_that_do_not_verify"] = sorted(set(altered))
         out["evidence_heads_that_do_not_hold"] = head_problems
         if head_problems:
@@ -228,6 +299,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
                 unreadable["requests/requests.jsonl"] = f"{type(error).__name__}: {error}"
                 damaged.append(f"requests/requests.jsonl: its rows are not request-log rows: {error}")
 
+    parts.done("requests")
+
     # --- identity tables: derived state, held against the evidence when it is given ---
     rebuilt = None
     if registry is not None and preservation_root is not None:
@@ -242,6 +315,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
         elif rebuilt["status"] == identity_rebuild.REBUILDABLE:
             (needs_repair if unreadable_tables else resumable).append(
                 "identity tables are " + ("unreadable" if unreadable_tables else "incomplete") + " and rebuildable from the preserved evidence")
+
+    parts.done("identity_rebuild")
 
     # --- identity tables and the layers they point at ---
     identity_torn = any(name.startswith("identity/") for name in torn)
@@ -284,6 +359,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             if rebuilt is None:   # with the evidence at hand, the rebuild above decides what this means
                 damaged.append(f"identity tables contradict themselves: {error}")
 
+    parts.done("identity")
+
     # --- chained primary-evidence tables: every row must authenticate the rows before it ---
     chained = evidence.chained_tables()
     chain_breaks = []
@@ -292,12 +369,14 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
         if name in torn or not path.exists():
             continue
         try:
-            read_chained(path, schema)
+            for _row in iter_chained(path, schema):    # the checks of read_chained without holding the rows (events: ~14 GB)
+                pass
         except JsonlError as error:
             unreadable[name] = str(error)
             chain_breaks.append(name)
             damaged.append(f"{name}: {error}")
     out["chain_broken_or_unreadable"] = chain_breaks
+    parts.done("chains")
 
     # --- derived tables: the candidates must be what the evidence gives ---
     candidates = root / "discovery" / "candidates.jsonl"
@@ -314,6 +393,8 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             unreadable["discovery/candidates.jsonl"] = f"{type(error).__name__}: {error}"
             damaged.append(f"discovery/candidates.jsonl: {error}")
 
+    parts.done("candidates")
+
     # --- every other table must at least be readable as lines ---
     for path in _tables(root):
         name = path.relative_to(root).as_posix()
@@ -327,34 +408,30 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
             unreadable[name] = str(error)
             damaged.append(f"{name}: {error}")
     out["unreadable"] = unreadable
+    parts.done("other_tables")
 
     # --- layers ---
     conflicts, unverifiable, staging = [], [], 0
     if workspace.layers.is_dir():
         store = workspace.layer_store()
         staging = len(list((workspace.layers / ".staging").glob("*"))) if (workspace.layers / ".staging").is_dir() else 0
-        for slot in sorted(path for path in workspace.layers.glob("*/*/*") if path.is_dir() and path.parent.parent.name != ".staging"):
-            if sum(1 for answer in slot.iterdir() if (answer / layer_store.MARKER_NAME).is_file()) > 1:
-                conflicts.append(slot.name[:16])
-                continue
-            try:   # every stored answer is re-read and hashed, whether or not anything points at it
-                if store.get(slot.parent.parent.name, slot.name) is not None:
-                    store.read(slot.parent.parent.name, slot.name)
-                elif any(slot.iterdir()) and store.get(slot.parent.parent.name, slot.name) is None:   # looked twice: an
-                    unverifiable.append(slot.name[:16])   # answer is renamed in whole, perhaps between the two; else not an answer
-            except (layer_store.LayerStoreError, ValueError):
-                unverifiable.append(slot.name[:16])
+        slots = sorted(path for path in workspace.layers.glob("*/*/*") if path.is_dir() and path.parent.parent.name != ".staging")
+        for slot, finding in zip(slots, ordered_map(lambda s: _read_slot(store, s), slots)):
+            if finding is not None:
+                (conflicts if finding == "conflict" else unverifiable).append(slot.name[:16])
     if conflicts:
         damaged.append("layer slots holding more than one answer")
     if unverifiable:
         damaged.append("stored layer answers that do not verify")
     out["layers"] = {"slots_with_several_answers": conflicts, "answers_that_do_not_verify": unverifiable, "abandoned_writes": staging}
+    parts.done("layers")
 
     # --- leftovers that are never read as data ---
     bases = [root] + ([Path(preservation_root)] if preservation_root is not None else [])
     out["leftovers"] = {"staging_files": sum(len(list(base.rglob("*.part-*"))) for base in bases),
                         "identity_rebuilds": sorted(path.name for path in root.glob("identity.*") if path.is_dir()),
                         "torn_sidecars": sorted(path.name for base in bases for path in base.rglob("*.torn-*"))}
+    parts.done("leftovers")
 
     out["needs_repair"], out["resumable"], out["damaged"] = needs_repair, resumable, damaged
     out["classification"] = DAMAGED if damaged else NEEDS_REPAIR if needs_repair else RESUMABLE if resumable else CLEAN

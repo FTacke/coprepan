@@ -156,15 +156,18 @@ def unfinished_requests(workspace: Workspace) -> list[dict[str, Any]]:
     return [row for row in rows if row["event"] == EVENT_PLANNED and row["request_id"] not in finished]
 
 
-def derived_candidates(workspace: Workspace) -> dict[str, list[dict[str, Any]]]:
+def derived_candidates(workspace: Workspace, tables: discovery.DiscoveryTables | None = None) -> dict[str, list[dict[str, Any]]]:
     """Every candidate row the evidence supports, by candidate id (CPD-0010).
 
     A candidate is derived state: either its first discovery event gave rise to it, or a request
     that was permanently redirected did (the request log row carries the target and its key).
     Both can name one candidate, in which case whichever came first made it and either row is
     consistent.
+
+    ``tables``: the discovery tables the caller has just read, so that they are not read twice (the event table is
+    gigabytes); left out, they are read here.
     """
-    tables = discovery_tables(workspace)
+    tables = discovery_tables(workspace) if tables is None else tables
     out: dict[str, list[dict[str, Any]]] = {
         identifier: [discovery.candidate_from_event(event)] for identifier, event in tables._first_event.items()}
     rows = request_rows(workspace)
@@ -181,7 +184,8 @@ def derived_candidates(workspace: Workspace) -> dict[str, list[dict[str, Any]]]:
 
 def candidate_consistency(workspace: Workspace) -> dict[str, list[str]]:
     """The stored candidate table against what the evidence supports. Reads only."""
-    derived, stored = derived_candidates(workspace), discovery_tables(workspace).candidates
+    tables = discovery_tables(workspace)
+    derived, stored = derived_candidates(workspace, tables), tables.candidates
     return {
         "missing": sorted(set(derived) - set(stored)),
         "unsupported": sorted(set(stored) - set(derived)),
@@ -196,7 +200,8 @@ def complete_candidates(workspace: Workspace) -> list[str]:
     a row: a stored candidate that the evidence does not support is reported by
     :func:`candidate_consistency` and left for a person.
     """
-    derived, tables = derived_candidates(workspace), discovery_tables(workspace)
+    tables = discovery_tables(workspace)
+    derived = derived_candidates(workspace, tables)
     added = []
     for identifier in sorted(set(derived) - set(tables.candidates)):
         tables.add_candidate(derived[identifier][0])

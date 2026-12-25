@@ -629,8 +629,10 @@ def checkpoint(workspace_root: Path, state: CheckState | None = None, *, now: da
         try:
             delta, diagnosis = _incremental(root, state, now=now, audit=audit)
         except Exception as finding:  # noqa: BLE001 -- whatever the incremental check cannot classify, the full audit does
-            diagnosis = recovery.diagnose(root)
-            diagnosis["check"] = {"mode": "full", "version": CHECK_VERSION, "why": f"the incremental check found: {finding}"}
+            parts: dict[str, float] = {}
+            diagnosis = recovery.diagnose(root, part_seconds=parts)
+            diagnosis["check"] = {"mode": "full", "version": CHECK_VERSION, "why": f"the incremental check found: {finding}",
+                                  "part_seconds": parts}
             if diagnosis["classification"] in (recovery.CLEAN, recovery.RESUMABLE):
                 _rebase(root, state, now, diagnosis)
             else:
@@ -639,8 +641,9 @@ def checkpoint(workspace_root: Path, state: CheckState | None = None, *, now: da
         state.apply(delta)
         _persist(root, state, delta)
         return diagnosis, state
-    diagnosis = recovery.diagnose(root)
-    diagnosis["check"] = {"mode": "full", "version": CHECK_VERSION, "why": why}
+    parts = {}
+    diagnosis = recovery.diagnose(root, part_seconds=parts)
+    diagnosis["check"] = {"mode": "full", "version": CHECK_VERSION, "why": why, "part_seconds": parts}
     if diagnosis["classification"] in (recovery.CLEAN, recovery.RESUMABLE):
         _rebase(root, state, now, diagnosis)
     return diagnosis, state
