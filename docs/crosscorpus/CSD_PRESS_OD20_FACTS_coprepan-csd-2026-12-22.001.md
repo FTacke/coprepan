@@ -400,6 +400,8 @@ For the four outlets with 0 reference words, the two pages were index or video p
 | index_page | 47 |
 | not_editorial_page | 1 |
 
+How this relates to the [access-loss study](../intake/quality/access_losses_2026-12-25.md): its 10,159 `access_unclear` pages are pages whose **verdict** is *unsure* for this reason, held outlets included; the 10,225 here are not-admitted rows **carrying** the reason (9,226 unsure and 999 rejected for another reason too), held rows excluded.
+
 *T16 · release `coprepan-csd-2026-12-22.001` · manifest sha256 `d02573c6531378e9953cb4ab90c6500ee283117cfd39a7a77a6f0f385375eaee` · validated against: CORE rule: agent reference on the reserve, no human validation; per-outlet shares: not validated · aggregate, safe to quote in Studies: yes (no article text or titles)*
 
 `access_unclear` (page declares itself not free, no wall visible): the 8 largest.
