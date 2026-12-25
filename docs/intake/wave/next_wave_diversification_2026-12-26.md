@@ -11,7 +11,7 @@ Mexico, Chile, Uruguay, Nicaragua, El Salvador and Bolivia; (2) examine register
 or large acquisition without approval; (4) **publishers are never contacted**, neither for permission nor about access
 restrictions; restrictions are respected, nothing is circumvented; remaining gaps are accepted and offset later by other media.
 
-**Overruled by decision (4)** (those documents are not edited here): the "ask the publisher for written permission" option of
+**Overruled by decision (4)** (marked there under CPD-0075): the "ask the publisher for written permission" option of
 [`coverage_gaps_and_mitigation_2026-12-25.md`](../quality/coverage_gaps_and_mitigation_2026-12-25.md) (section 2, metered or
 registration walls), question Q4 of [`access_losses_2026-12-25.md`](../quality/access_losses_2026-12-25.md), and "ask the
 publisher" in section 7 of the run report of 2026-12-25 on qualification and activation.
