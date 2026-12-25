@@ -151,7 +151,11 @@ def answered_candidates(workspace: Workspace) -> set[str]:
 
 def unfinished_requests(workspace: Workspace) -> list[dict[str, Any]]:
     """Requests that were planned and never ended: the process stopped in between."""
-    rows = request_rows(workspace)
+    return unfinished_of(request_rows(workspace))
+
+
+def unfinished_of(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """:func:`unfinished_requests` of rows the caller has already read."""
     finished = {row["request_id"] for row in rows if row["event"] == EVENT_FINISHED}
     return [row for row in rows if row["event"] == EVENT_PLANNED and row["request_id"] not in finished]
 

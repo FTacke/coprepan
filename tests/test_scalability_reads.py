@@ -13,11 +13,12 @@ import io
 import os
 import random
 import time
+import tracemalloc
 from pathlib import Path
 
 import pytest
 
-from coprepan import document_identity, evidence, http_acquisition as H, jsonl, recovery
+from coprepan import core_pipeline as C, document_identity, evidence, http_acquisition as H, ledger, recovery
 from coprepan.identity import OutletUrlRules
 from coprepan.ordered_threads import ordered_map
 from test_core_pipeline import Canary
@@ -113,6 +114,93 @@ def test_the_candidate_checks_load_the_discovery_tables_once(tmp_path, monkeypat
     assert len(loads) == 2
 
 
+# --- the heads recorded at a close, the request log, a 304 -------------------------------------------------------------------
+
+
+def test_the_heads_at_a_close_are_taken_from_a_stream(tmp_path, monkeypatch):
+    path = tmp_path / "discovery" / "events.jsonl"
+    path.parent.mkdir(parents=True)
+    rows = [f'{{"row":{n},"filling":"{"x" * 4000}"}}'.encode() + b"\n" for n in range(3000)]     # about 12 MB
+    path.write_bytes(b"".join(rows) + b'{"row":"incomplete')
+    (tmp_path / "admission").mkdir()
+    (tmp_path / "admission" / "labels.jsonl").write_bytes(b"")                                    # empty: not listed
+    (tmp_path / "requests").mkdir()
+    (tmp_path / "requests" / "requests.jsonl").write_bytes(b'{"never ended')                      # no complete row
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", lambda self: pytest.fail(f"{self.name} loaded whole"))
+        tracemalloc.start()
+        try:
+            out = evidence.heads(tmp_path)
+            _now, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+    assert out == {"discovery/events.jsonl": {"rows": 3000, "head_sha256": sha(rows[-1])}}
+    assert peak < 4_000_000, peak
+    assert evidence.mismatches(tmp_path, out) == []
+
+
+class NeverSearched(list):
+    def index(self, *_):
+        raise AssertionError("the request log was searched row by row")
+
+    __contains__ = index
+
+
+def test_the_pending_requests_of_the_full_audit_are_found_by_index(tmp_path, monkeypatch):
+    rng = random.Random(11)
+    rows = []
+    for n in range(400):
+        url, kind = f"https://www.diario-ejemplo.test/{rng.randrange(30)}", rng.choice(["item", "feed"])
+        rows.append({"event": "PLANNED", "request_id": f"r{n}", "url": url, "fetch_kind": kind})
+        if rng.random() < 0.6:
+            rows.append({"event": "FINISHED", "request_id": f"r{n}", "url": url, "fetch_kind": kind})
+    # as it was defined: an intent without an end, unless the same address was asked again later and that request ended
+    finished = {r["request_id"] for r in rows if r["event"] == "FINISHED"}
+    unfinished = [r for r in rows if r["event"] == "PLANNED" and r["request_id"] not in finished]
+    pending = [r for r in unfinished
+               if not any(e["event"] == "FINISHED" and (e["url"], e["fetch_kind"]) == (r["url"], r["fetch_kind"]) and at > rows.index(r)
+                          for at, e in enumerate(rows))]
+    assert 0 < len(pending) < len(unfinished)
+    (tmp_path / "requests").mkdir()
+    (tmp_path / "requests" / "requests.jsonl").write_bytes(b"")
+    monkeypatch.setattr(H, "request_rows", lambda ws: NeverSearched(rows))
+    out = recovery.diagnose(tmp_path)
+    assert (out["requests_planned_without_end"], out["interrupted_requests_repeated_later"]) == (
+        len(pending), len(unfinished) - len(pending))
+    assert H.unfinished_requests(C.Workspace(tmp_path)) == unfinished
+
+
+def test_a_304_asks_the_ledger_by_subject_and_replays_it_once(tmp_path, monkeypatch):
+    path = tmp_path / "preservation.jsonl"
+    book = ledger.Ledger(path, ledger.PRESERVATION)
+
+    def preserve(subject, pack_id):
+        for state in ("DISCOVERED", "FETCH_PLANNED", "FETCHED", "RAW_VERIFIED", "PRESERVATION_PENDING", "RAW_PRESERVED"):
+            book.transition(subject, state, details={"pack_id": pack_id} if state == "RAW_PRESERVED" and pack_id else {})
+
+    preserve("a", "pack-1"), preserve("b", None)
+    book.transition("c", "DISCOVERED")
+    book = ledger.Ledger(path, ledger.PRESERVATION)                             # as a later process opens it
+    real, replays = ledger.Ledger.records, []
+    monkeypatch.setattr(ledger.Ledger, "records", lambda self: (replays.append(1), real(self))[1])
+
+    def scan(subject):
+        return next((r.details.get("pack_id") for r in real(book)
+                     if r.subject == subject and r.new_state == "RAW_PRESERVED"), None)
+
+    def asked():
+        return [book.pack_named_on(s, "RAW_PRESERVED") for s in ("a", "b", "c", "d", "e")]
+
+    assert asked() == [scan(s) for s in ("a", "b", "c", "d", "e")] == ["pack-1", None, None, None, None]
+    preserve("d", "pack-2")                                                     # appended by this object
+    other = ledger.Ledger(path, ledger.PRESERVATION)                            # and by another one, then read here
+    for state in ("DISCOVERED", "FETCH_PLANNED", "FETCHED", "RAW_VERIFIED", "PRESERVATION_PENDING", "RAW_PRESERVED"):
+        other.transition("e", state, details={"pack_id": "pack-3"})
+    assert book.refresh() == 6
+    assert asked() == [scan(s) for s in ("a", "b", "c", "d", "e")] == ["pack-1", None, None, "pack-2", "pack-3"]
+    assert len(replays) == 1
+
+
 # --- the identity lookups ---------------------------------------------------------------------------------------------------
 
 
@@ -147,6 +235,7 @@ def test_a_new_version_and_a_304_look_up_and_do_not_search(tmp_path):
     assert version(1, documents[1], b"t1", b"same").duplicate_of == documents[0]
     version(2, documents[2], b"t2", b"other")
     version(2, documents[2], b"t2b", b"same")                                   # a second version of one fetch
+    versions_in_order = [v for v, row in tables.versions.items() if row["document_id"] == documents[2]]
     tables = document_identity.IdentityTables(tmp_path)                         # the lookups as a new process builds them
     tables.versions, tables.version_observations = NeverWalked(tables.versions), NeverSorted(tables.version_observations)
     # the first document that showed the body, among the versions seen before this one
@@ -157,6 +246,7 @@ def test_a_new_version_and_a_304_look_up_and_do_not_search(tmp_path):
          "request": {"requested_url": "https://www.diario-ejemplo.test/nota-2"},
          "response": {"final_url": "https://www.diario-ejemplo.test/nota-2"}})
     assert document == documents[2] and len(versions) == 2 and versions == sorted(versions)
+    assert tables.versions_of(documents[2]) == versions_in_order and tables.versions_of("uy_portal:doc:none") == []
 
 
 # --- reading in threads -----------------------------------------------------------------------------------------------------

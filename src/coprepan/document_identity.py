@@ -132,6 +132,7 @@ class IdentityTables:
         self._by_body: dict[str, list[tuple[int, str, str]]] = {}
         self._position: dict[str, int] = {}
         self._versions_of_fetch: dict[str, set[str]] = {}
+        self._versions_of_document: dict[str, list[str]] = {}
         for row in read_rows(self._versions, VERSION_SCHEMA):
             first = self._hold_version(row["document_version_id"], row)
             if (first["document_id"], first["extracted_text_sha256"]) != (row["document_id"], row["extracted_text_sha256"]):
@@ -150,6 +151,7 @@ class IdentityTables:
             held = self.versions[version] = row
             position = self._position[version] = len(self._position)
             self._by_body.setdefault(row.get("body_text_sha256"), []).append((position, version, row.get("document_id")))
+            self._versions_of_document.setdefault(row.get("document_id"), []).append(version)
         return held
 
     def _hold_observation(self, version: str, fetch: str) -> None:
@@ -340,7 +342,7 @@ class IdentityTables:
 
     def versions_of(self, document: str) -> list[str]:
         """The versions of a document, in the order they were first seen."""
-        return [version for version, row in self.versions.items() if row["document_id"] == document]
+        return list(self._versions_of_document.get(document, ()))
 
     def _relate(self, relation: str, subject: str, target: str, evidence: Mapping[str, Any]) -> None:
         if not is_document_id(subject) or not is_document_id(target) or relation not in RELATIONS:

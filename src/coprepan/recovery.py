@@ -280,18 +280,22 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
     requests = root / "requests" / "requests.jsonl"
     if requests.exists() and "requests/requests.jsonl" not in torn:
         try:
-            from .http_acquisition import request_rows, unfinished_requests
+            from .http_acquisition import request_rows, unfinished_of
             rows = request_rows(workspace)
-            position = {id(row): number for number, row in enumerate(rows)}
-            ended = [(row["url"], row["fetch_kind"], position[id(row)]) for row in rows if row["event"] == "FINISHED"]
             # An intent without an end stays on record for good: the request may or may not have
             # been sent. Once the same URL has been asked again and that request has ended, the
             # old intent is history, not an open task.
-            pending = [row for row in unfinished_requests(workspace)
-                       if row not in rows or not any(url == row["url"] and kind == row["fetch_kind"] and at > rows.index(row)
-                                                     for url, kind, at in ended)]
+            ended: dict[str, dict[str, int]] = {}            # url -> fetch kind -> position of its last end
+            position: dict[int, int] = {}
+            for number, row in enumerate(rows):
+                position[id(row)] = number
+                if row["event"] == "FINISHED":
+                    ended.setdefault(row["url"], {})[row["fetch_kind"]] = number
+            unfinished = unfinished_of(rows)
+            pending = [row for row in unfinished
+                       if not (ended and row["url"] in ended and ended[row["url"]].get(row["fetch_kind"], -1) > position[id(row)])]
             out["requests_planned_without_end"] = len(pending)
-            out["interrupted_requests_repeated_later"] = len(unfinished_requests(workspace)) - len(pending)
+            out["interrupted_requests_repeated_later"] = len(unfinished) - len(pending)
             if pending:
                 resumable.append("requests were planned and have no end on record: the request may or may not have been sent")
         except (JsonlError, KeyError, TypeError, ValueError) as error:

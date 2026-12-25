@@ -29,22 +29,29 @@ def chained_tables() -> dict[str, str]:
             "admission/labels.jsonl": admission.LABEL_SCHEMA}
 
 
-def _lines(path: Path) -> list[bytes]:
-    data = path.read_bytes()
-    return data.split(b"\n")[:-1] if data.endswith(b"\n") else data.split(b"\n")[:-1]
+def _tail(path: Path) -> tuple[int, bytes]:
+    """``(complete lines, the last of them with its newline)`` of one table, read as a stream that holds one line."""
+    count, last = 0, b""
+    with open(path, "rb", buffering=1 << 20) as handle:
+        for line in handle:
+            if not line.endswith(b"\n"):        # an incomplete last line is not a row
+                break
+            count, last = count + 1, line
+    return count, last
 
 
 def heads(workspace_root: Path) -> dict[str, dict[str, Any]]:
     """``{path: {"rows": n, "head_sha256": hash of the last complete line}}`` of every chained
-    table that exists and is not empty. Reads the files; verifies nothing.
+    table that exists and is not empty. Reads the files; verifies nothing. Called at every close of a run, so the tables are
+    streamed, not loaded (they are gigabytes).
     """
     out = {}
     for relative in (*chained_tables(), LEDGER):
         path = Path(workspace_root) / relative
         if path.exists():
-            lines = _lines(path)
-            if lines:
-                out[relative] = {"rows": len(lines), "head_sha256": sha256_bytes(lines[-1] + b"\n")}
+            count, last = _tail(path)
+            if count:
+                out[relative] = {"rows": count, "head_sha256": sha256_bytes(last)}
     return out
 
 
