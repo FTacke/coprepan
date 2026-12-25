@@ -9,6 +9,10 @@ this file is right and the other document has a defect.
 - **Rules in force** ([CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/9`; extractor `article_html/0.4.2`, for
   `co_el_espectador` `article_html/0.4.4`. Documents processed earlier keep their rule unless the targeted reprocessing named them.
   Qualified by AI reviewers and one day of live observation, **not by a person** ([result](intake/validation/CQ9_RESULT_2026-12-25.md)).
+- **Targeted reprocessing done** (2,621 documents): working corpus 47,091 to **48,388 documents**, 24,767,492 counted words. The release is
+  unchanged; its [limitations](crosscorpus/CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-22.001.md) list what the new rules would reject.
+- **Press studies (OD-20)** approved in principle and in force in the Studies repository (`PHS-D032`). Coverage gaps: a
+  [proposal](intake/quality/coverage_gaps_and_mitigation_2026-12-25.md).
 - **Still held back:** Perfil and La Nación AR (a registration or subscription wall after some loads); El Observador's
   hidden-element cases (undeclared advertorials).
 
