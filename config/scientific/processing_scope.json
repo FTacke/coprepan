@@ -6,9 +6,9 @@
  "note": "The versioned scope of regular scientific processing of new, safely stored intake. scientific-processing/3 (CPD-0060) adds the closed runs of a running acquisition under exchange/v1 (CPD-0059): a run is admitted by its unit file (closed, verification PASS at the preservation root, authorised in this repository under the authorisation it names, no holdout, every named pack sealed with the bytes and digest the unit states) and processed while its intake still runs. The terminal rows of scientific-processing/2 stand (carry_over_from): nothing is processed again. Activated on the conditions of CPD-0060 (technical validation, joint start gates with acquisition); the pipeline is that of /2 unchanged. A changed scope is a new version; a document processed under one version is not reprocessed under another without a change decision (AGENTS.md section 11).",
  "carry_over_from": ["scientific-processing/2"],
  "pipeline": {
-  "extractor": "article_html/0.4.2",
+  "extractor": "article_html/0.4.2 (co_el_espectador: article_html/0.4.4, CPD-0073)",
   "publication_date": "publication-date/1 (quarter-scope/1): only a date in the quarter in force at the acquisition",
-  "core": "content-quality/5 (adopted, CPD-0057)",
+  "core": "content-quality/9 (adopted, CPD-0073; documents processed before 2026-12-25 keep content-quality/5 unless named to the targeted reprocessing)",
   "text_types": "text-types/2",
   "normalization": "text-normalization/1",
   "nlp": "coprepan-nlp/1",

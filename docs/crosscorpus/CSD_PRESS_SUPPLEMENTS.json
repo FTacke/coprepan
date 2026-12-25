@@ -14,6 +14,16 @@
      "file": "CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-22.001.md",
      "bytes": 45168,
      "sha256": "b99a678252c4cd5ad8b0c5bfe732a1cc14d5c91eb084fee769a9d5f5ccdb1479"
+    },
+    {
+     "file": "CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-22.001.md",
+     "bytes": 4251,
+     "sha256": "0c578d9d0e28a3c32fb67a01f92cba6f0c428afaa1369f6bf7f30dc57217b2c7"
+    },
+    {
+     "file": "CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-22.001_documents.csv",
+     "bytes": 52161,
+     "sha256": "3a0c6f5f5875f91eba179d434b8bdca1a83789798f8fbb3dccc1560c0a684698"
     }
    ]
   }
