@@ -399,6 +399,7 @@ class Reads:
 
 
 def incremental(primary, backup, tmp_path, name, **kw):
+    kw.setdefault("clock", lambda: datetime(2026, 11, 16, 8, tzinfo=timezone.utc))        # three days after the full run
     return B.run_incremental(primary, backup, scratch=tmp_path / f"scratch-{name}", limits={**LIMITS, **kw.pop("limits", {})}, **kw)
 
 
@@ -488,8 +489,55 @@ def test_a_run_stops_at_its_budget_or_a_refusal_claims_nothing_and_resumes(backu
     resumed = incremental(primary, backup, tmp_path, "s2")
     assert resumed["ok"] and resumed["counts"].get(M.COPIED, 0) < 5          # what the stopped run copied is not copied again
     ticks = iter(range(0, 10_000, 3600))
+    (primary / "preservation" / "raw" / "late.bin").write_bytes(b"still to be copied")
     timed = incremental(primary, backup, tmp_path, "s3", monotonic=lambda: next(ticks), limits={"max_minutes": 1})
     assert timed["stopped"] and timed["stop_reason"].startswith("TIME_BUDGET")
+
+
+def test_the_fixity_plan_follows_the_due_dates_and_no_fixed_number():
+    def plan(stamps, today, reserve=0):
+        return B.fixity_plan(stamps, today=today, cycle_days=90, maintenance_days=B.MAINTENANCE_DAYS, reserve_runs=reserve)
+
+    friday = datetime(2026, 12, 25).date()
+    backlog = ["2026-11-13T05:04:18Z"] * 6400                      # due 2027-02-11: 35 weekday runs from that Friday, both ends
+    assert plan(backlog, friday)["objects"] == 183 and plan(backlog, friday)["binding_due_date"] == "2027-02-11"
+    assert plan(backlog, friday, reserve=5)["objects"] == 214      # over 30 runs
+    assert plan(["2026-12-25T07:00:00Z"] * 6400, friday)["objects"] == 100       # nothing pressing: 6400 over 64 runs of a cycle
+    assert plan(["2026-01-01T00:00:00Z"] * 50, friday)["objects"] == 50          # overdue: all of it
+    assert plan(["", "not a time"], friday)["objects"] == 2
+    assert plan([], friday)["objects"] == 0
+
+
+def test_following_the_plan_reads_every_object_within_the_cycle_while_the_stock_grows():
+    stamps = ["2026-11-13"] * 5000
+    day, oldest, largest = datetime(2026, 12, 25).date(), 0, 0
+    for _ in range(400):
+        if day.weekday() < 5:
+            n = B.fixity_plan(stamps, today=day, cycle_days=90, maintenance_days=B.MAINTENANCE_DAYS, reserve_runs=5)["objects"]
+            stamps.sort()
+            oldest = max(oldest, (day - datetime.fromisoformat(stamps[n - 1 if n else 0]).date()).days,
+                         (day - datetime.fromisoformat(stamps[0]).date()).days)
+            stamps[:n] = [day.isoformat()] * n
+            stamps += [day.isoformat()] * 20                     # new objects, verified when they are copied
+            largest = max(largest, n)
+        day += timedelta(days=1)
+    assert oldest <= 90 and largest < len(stamps) / 20
+
+
+def test_a_run_reads_more_than_the_floor_when_the_cycle_needs_it(backup_roots, tmp_path):
+    primary, backup = backup_roots
+    two_days_before_due = lambda: datetime(2027, 2, 10, 8, tzinfo=timezone.utc)
+    run = incremental(primary, backup, tmp_path, "due", clock=two_days_before_due, limits={"fixity_bytes_per_run": 1})
+    fixity = run["fixity"]
+    assert fixity["plan"]["objects"] == 3 and fixity["checked"] == 3 and not fixity["behind_plan"]   # 6 objects, 2 runs left
+
+
+def test_a_time_budget_inside_the_fixity_slice_ends_the_slice_and_keeps_the_receipt(backup_roots, tmp_path):
+    primary, backup = backup_roots
+    ticks = iter(range(0, 10_000, 3600))
+    run = incremental(primary, backup, tmp_path, "t", monotonic=lambda: next(ticks), limits={"max_minutes": 1})
+    assert run["ok"] and not run["stopped"] and run["tree_sha256"]
+    assert run["fixity"]["checked"] == 0 and run["fixity"]["behind_plan"]
 
 
 def test_an_incremental_run_needs_a_verified_receipt_of_this_primary(backup_roots, tmp_path):

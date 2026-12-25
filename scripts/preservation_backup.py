@@ -150,7 +150,7 @@ def _full(args, primary: Path, backup: Path, evidence: Path | None) -> tuple[dic
 def _incremental(args, primary: Path, backup: Path, evidence: Path | None, policy: R.ResourcePolicy, stop) -> tuple[dict, bool]:
     with tempfile.TemporaryDirectory(prefix="coprepan-restore-") as scratch:
         run = B.run_incremental(primary, backup, scratch=Path(scratch) / "restore", limits=policy.backup, stop=stop, holding=args.holding,
-                                progress=lambda m: print(m, flush=True))
+                                progress=lambda m: print(m, flush=True), maintenance_days=policy.calendar.days)
     print(json.dumps({k: v for k, v in run.items() if k not in ("problems", "restore_test")}), flush=True)
     doc = {"written_at": B._now(), "mode": B.MODE_INCREMENTAL, "role": "BACKUP", "of": f"the PRESERVATION primary of the {args.holding} holding",
            "corpus": "coprepan", "holding": args.holding, "primary_target_id": run["primary_target_id"], "objects": run["objects"],

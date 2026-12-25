@@ -1,9 +1,9 @@
 {
   "schema": "coprepan-resource-policy/v1",
-  "version": "2026-12-20.1",
+  "version": "2026-12-25.1",
   "status": "DECIDED",
-  "decision": "CPD-0068 (amends CPD-0051, CPD-0035)",
-  "previous_version": "2026-12-04.1 (CPD-0051: slow_share). 2026-12-20.1 adds local_first: local-first operation against a temporary outage of the share (start without the share, dual-copy bounds, local units for processing); pending, floors and everything else unchanged",
+  "decision": "CPD-0072 (amends CPD-0068, CPD-0051, CPD-0035, CPD-0033)",
+  "previous_version": "2026-12-20.1 (CPD-0068: local_first). 2026-12-25.1: backup.fixity_objects_per_run (capped by fixity_bytes_per_run) becomes the least a run re-reads; the run reads more where the due dates of the fixity_cycle_max_days cycle require, with fixity_reserve_runs runs held back for runs that do not happen (the calendar's failure_missed_slots); everything else unchanged",
   "local_first": {
     "version": "local-first/1",
     "start_without_share": true,
@@ -58,6 +58,7 @@
     "fixity_objects_per_run": 300,
     "fixity_bytes_per_run": 268435456,
     "fixity_cycle_max_days": 90,
+    "fixity_reserve_runs": 5,
     "restore_samples": 10,
     "receipt_failure_hours": 336
   },
