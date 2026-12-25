@@ -1,5 +1,7 @@
 # Access and coverage gaps by country, and ways to reduce them (2026-12-25)
 
+> **2026-12-26, [CPD-0075](../../decisions/CPD-0075_no-publisher-contact-accept-access-gaps-diversify.md):** publishers are never contacted. The option below to ask one for permission is **overruled**; such gaps are accepted and offset by other media.
+
 A proposal. Nothing here is decided, and nothing was requested from any publisher for it. Sources: the outlet registry (137
 entries), the source holds, the document counts of release `coprepan-csd-2026-12-22.001`, and the verdicts of
 `content-quality/5` over the 65,715 ledger fetches up to 2026-12-23. "Held by declaration" means that at least half of an
@@ -39,7 +41,7 @@ outlet has no fetched page differs (no usable channel, access control, not yet i
 |---|---|---|
 | one outlet carries a country (mx, cl, sv, uy, ni, bo) | qualify a second and third accessible quality outlet there first; candidates are the registered outlets without pages, each after a passive check and then a bounded live check | a registered outlet is not known to be open or usable |
 | declaration without a shown wall (es: el_correo, abc, el_mundo, eldiario_es; uy; mx: noroeste) | a live observation per host, as for Semana; adopt only a host that shows no wall | Perfil and La Nación show that a wall can come after a dozen free loads |
-| metered or registration walls (Perfil, La Nación AR) | ask the publisher for written permission for research use; otherwise report the gap | no circumvention, no reading of quotas as free access without the operator's decision on codebook §4.6 |
+| metered or registration walls (Perfil, La Nación AR) | ~~ask the publisher~~ (overruled, CPD-0075); accept and report the gap, offset it with other media | no circumvention, no reading of quotas as free access without the operator's decision on codebook §4.6 |
 | December carries 71 % of the words | spread later waves over the whole quarter and fix per-week targets; analyses state month shares or stratify | past weeks can only be added where feeds or sitemaps still list them (not verified) |
 | short complete articles excluded (150 words) | a population decision; 3,972 free pages were `too_short`, 37 of a sample of 48 judged complete by an AI reviewer | lowering the threshold changes the population for all outlets |
 

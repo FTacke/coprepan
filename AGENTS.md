@@ -160,6 +160,9 @@ here-strings mangle line breaks, backslashes, quotes and line endings here.
 - **Never bypass an access control**: no authentication circumvention, no paywall evasion, no
   header spoofing to impersonate another client, no CAPTCHA solving, no rate-limit evasion. A
   refusal is recorded as a refusal with its evidence.
+- **Never contact a publisher** ([CPD-0075](docs/decisions/CPD-0075_no-publisher-contact-accept-access-gaps-diversify.md)): no
+  permission request, no licensed feed, no question about an access restriction, and no draft of one. An access gap is accepted,
+  stated as a limitation and offset later by other suitable media.
 - The acquisition policy (robots and opt-out handling, crawler identity and contact, retention of
   raw copies) is an **open institutional decision**. Do not guess it, and do not encode a guess as
   a default. A configured policy that is not enforced by tested code is a defect.
