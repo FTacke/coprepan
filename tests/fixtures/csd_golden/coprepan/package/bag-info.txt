@@ -1,0 +1,5 @@
+Bagging-Date: 2026-12-24
+External-Identifier: r1
+Payload-Oxum: 106264.43
+Bag-Software-Agent: coprepan-csd archive/1
+Internal-Sender-Description: internal package of synthetic release r1

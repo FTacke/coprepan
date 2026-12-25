@@ -1,0 +1,54 @@
+{
+ "bytes": 2599,
+ "cluster": "mx|unknown",
+ "columns": [
+  "part_id",
+  "document_id",
+  "row_ix",
+  "case_form",
+  "form",
+  "start_ms",
+  "token_id"
+ ],
+ "compacted_from": [
+  "185fe4d63d68f1c22093a9f2a54f7ba7ffb0321e67aeb9781394ee60ae713d90",
+  "dfcb837181ce0c3e7fea84c94853cee9a4ab7cefaa02dc2c19823086dde093ca"
+ ],
+ "intake": "compaction",
+ "layer": "text",
+ "parts": [
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "nlp/1",
+    "nlp_id": "nlp-2-1",
+    "status": "PRODUCTION"
+   },
+   "cluster": "mx|unknown",
+   "content_digest": "0507bfc6afca27b0a1225b3bebc2718c64353391f554176bd48fbff236632a9c",
+   "document_id": "d2-ñ",
+   "part_id": "1abca22d157ed0f106f38b60229a057620dca602",
+   "row_start": 0,
+   "rows": 5
+  },
+  {
+   "anchor": null,
+   "binds": {
+    "layer_version": "nlp/1",
+    "nlp_id": "nlp-2-2",
+    "status": "PRODUCTION"
+   },
+   "cluster": "mx|unknown",
+   "content_digest": "5bb7acbd25e8f7934b3e075e6dcf7cc5787343550abcfd2b816d5021a9567ffb",
+   "document_id": "d2-ñ",
+   "part_id": "7e77337abd76f3978f444de26832107960145e24",
+   "row_start": 5,
+   "rows": 5
+  }
+ ],
+ "rows": 10,
+ "segment": "4f2a89e2b1e4d94fd230a43554491ab431fb6117b1aaa47ac12a5c6b954bc7d1",
+ "seq": 14,
+ "table": "tokens",
+ "written_utc": "2026-12-24T22:32:41Z"
+}

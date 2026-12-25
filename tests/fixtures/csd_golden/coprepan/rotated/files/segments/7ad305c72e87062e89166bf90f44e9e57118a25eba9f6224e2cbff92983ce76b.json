@@ -1,0 +1,26 @@
+{
+ "binds_common": {
+  "layer_version": "q/1",
+  "status": "ACCEPTED_WITH_LIMITATION"
+ },
+ "bytes": 1680,
+ "cluster": "mixed",
+ "columns": [
+  "core"
+ ],
+ "intake": "withdrawal-a248ff8f118e",
+ "layer": "quality",
+ "parts_count": 1,
+ "parts_table": {
+  "file": "7ad305c72e87062e89166bf90f44e9e57118a25eba9f6224e2cbff92983ce76b.parts.parquet",
+  "rows": 1,
+  "sha256": "3cfefb12adf75f45795fb30152a7286f6f8c631f91cc1ab9657d961f6b0e75d5"
+ },
+ "row_groups": 1,
+ "rows": 1,
+ "segment": "7ad305c72e87062e89166bf90f44e9e57118a25eba9f6224e2cbff92983ce76b",
+ "seq": 16,
+ "table": "documents",
+ "withdrawal_of": "f4bcfe7c56f9b82901cffc39ff820c0af592f9d8e975003e143f3b9396cf3907",
+ "written_utc": "2026-12-24T22:32:43.428633Z"
+}

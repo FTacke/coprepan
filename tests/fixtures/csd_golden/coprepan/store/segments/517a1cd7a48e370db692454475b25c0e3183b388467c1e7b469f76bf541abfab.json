@@ -1,0 +1,34 @@
+{
+ "binds_common": {
+  "layer_version": "doc/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 4816,
+ "cluster": "mixed",
+ "columns": [
+  "country",
+  "meta",
+  "month",
+  "n",
+  "never",
+  "nlp_id",
+  "ok",
+  "score",
+  "tags",
+  "title"
+ ],
+ "intake": "in-s1",
+ "layer": "doc",
+ "parts_count": 3,
+ "parts_table": {
+  "file": "517a1cd7a48e370db692454475b25c0e3183b388467c1e7b469f76bf541abfab.parts.parquet",
+  "rows": 3,
+  "sha256": "188165b5b431eba749facbbc47b3da27b5eae9c3a61069f870f7a9e86c72296f"
+ },
+ "row_groups": 1,
+ "rows": 3,
+ "segment": "517a1cd7a48e370db692454475b25c0e3183b388467c1e7b469f76bf541abfab",
+ "seq": 1,
+ "table": "documents",
+ "written_utc": "2026-12-24T22:32:42.174758Z"
+}

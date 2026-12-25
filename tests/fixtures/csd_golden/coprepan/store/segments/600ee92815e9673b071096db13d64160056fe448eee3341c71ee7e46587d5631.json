@@ -1,0 +1,32 @@
+{
+ "binds_common": {
+  "layer_version": "nlp/1",
+  "status": "PRODUCTION"
+ },
+ "bytes": 2828,
+ "cluster": "ar|2026-12",
+ "columns": [
+  "case_form",
+  "form",
+  "start_ms",
+  "token_id"
+ ],
+ "compacted_from": [
+  "363837283821201af3008a82fa215fa692163d282f8c3a4caa6d1b5fa44c2af4",
+  "6164d5097fbfc01395d8f7ebece5b312a6dd1c9ba56227f2c09c25d594ffea95"
+ ],
+ "intake": "compaction-b95b07fb9eb7",
+ "layer": "text",
+ "parts_count": 3,
+ "parts_table": {
+  "file": "600ee92815e9673b071096db13d64160056fe448eee3341c71ee7e46587d5631.parts.parquet",
+  "rows": 3,
+  "sha256": "d7d815af328069bd3074c722afb4011fdef79d99a9dab8a128041247510795f3"
+ },
+ "row_groups": 1,
+ "rows": 11,
+ "segment": "600ee92815e9673b071096db13d64160056fe448eee3341c71ee7e46587d5631",
+ "seq": 13,
+ "table": "tokens",
+ "written_utc": "2026-12-24T22:32:43.109599Z"
+}

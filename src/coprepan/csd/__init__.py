@@ -22,4 +22,4 @@ CONTRACT_TEXT_REVISION = "4.1"
 CONTRACT_COMMIT = "6f45362a90e9ea03770c56c9a587fb74786ba059"
 # revisions a reader of this implementation accepts, in every read path (section 7: an unknown revision is refused)
 READABLE_REVISIONS = (2, 3, 4)
-STATUS = "IMPLEMENTED_ADOPTED_JOINTLY_NOT_ACTIVATED"
+STATUS = "IMPLEMENTED_ADOPTED_JOINTLY_ACTIVATED"

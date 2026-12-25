@@ -193,6 +193,12 @@ class Store:
     def evidence_path(self) -> Path:
         return self.copy_state / "EVIDENCE.jsonl"
 
+    def _require_own_store(self) -> None:
+        """Another implementation's store is read and verified, never written (its STORE.json names who writes it)."""
+        writer = str(self.info.get("implementation") or IMPLEMENTATION)
+        if writer.split("/")[0] != IMPLEMENTATION.split("/")[0]:
+            raise StoreError(f"{self.root}: STORE_OF_OTHER_CORPUS: a store of {writer!r} is not written by {IMPLEMENTATION}")
+
     # --- writer lock ----------------------------------------------------------------------------------------------------------
     @contextmanager
     def writer(self, holder: str) -> Iterator[None]:
@@ -200,6 +206,7 @@ class Store:
         whose owner provably no longer exists (host, pid and process start time recorded here), otherwise a person decides."""
         from .lock_recovery import own_lock_fields
 
+        self._require_own_store()
         lock = self.root / ".writer.lock"
         try:
             with open(lock, "x", encoding="utf-8") as handle:
@@ -222,9 +229,14 @@ class Store:
 
     def register_types(self, declared: Mapping[str, Mapping[str, str | None]], *, source: str) -> list[str]:
         """Register column types. A new column is registered; a column registered all-null (``None``) takes its first concrete
-        type; any other change is refused (explicit schema evolution: a new column or a new layer version). Returns what was new."""
+        type; any other change is refused (explicit schema evolution: a new column or a new layer version). Returns what was new.
+
+        Local restriction (CPD-0071, addendum of 2026-12-24): once a segment carries a column registered null, stored as text,
+        that column can only become ``json`` or ``str``. A state binding such a segment and a later ``int`` one would return
+        the number as text."""
         from .types import TAGS
 
+        self._require_own_store()
         reg = json.loads(canonical(self.types()))
         new, conflicts = [], []
         for table, columns in declared.items():
@@ -237,6 +249,8 @@ class Store:
                 if old is None and tag not in (None, "json") and self._holds_values(table, column):
                     # section 4 point 6: values stored under a null registration are JSON text, so their type is json
                     conflicts.append(f"{table}.{column}: segments already hold values as JSON text, the type is json, not {tag}")
+                elif old is None and tag not in (None, "json", "str") and self._carries_column(table, column):
+                    conflicts.append(f"{table}.{column}: segments already carry the column as text, the type is json or str, not {tag}")
                 elif old == "__absent__" or (old is None and tag is not None):
                     have[column] = tag
                     new.append(f"{table}.{column}={tag}")
@@ -250,6 +264,9 @@ class Store:
                                   "types_sha256": sha256_bytes(canonical(reg).encode("utf-8"))})
             self._types = reg
         return new
+
+    def _carries_column(self, table: str, column: str) -> bool:
+        return any(header["table"] == table and column in header["columns"] for header in self.segments().values())
 
     def _holds_values(self, table: str, column: str) -> bool:
         """Does any segment of ``table`` hold a value of ``column``? A segment that cannot be read counts as holding one: the
@@ -378,6 +395,7 @@ class Store:
         segment down to the cleared documents' parts)."""
         if compacted_from and derived_from:
             raise StoreError("a segment is either a compaction output or a minimised rewrite, not both")
+        self._require_own_store()
         import pyarrow as pa
         import pyarrow.parquet as pq
 
@@ -443,6 +461,7 @@ class Store:
     def retire(self, segments: Iterable[str], *, decision: str, actor: str) -> dict[str, Any]:
         """Move segment objects out of service (``retired/``; never deleted) under a recorded decision -- refused unless every part
         they hold has another available location outside the set."""
+        self._require_own_store()
         segments = list(dict.fromkeys(segments))
         if not decision or not str(decision).strip():
             raise StoreError("retirement needs a recorded decision reference")
@@ -506,6 +525,7 @@ class Store:
 
     def append_registry(self, event: Mapping[str, Any]) -> str:
         """Append one event to the open epoch. The first line of an epoch has ``previous_line_sha256: null`` (section 6.4)."""
+        self._require_own_store()
         path = self._registry_path()
         last = self._last_line(path)
         line = canonical({**event, "at_utc": utc_now(), "previous_line_sha256": None if last is None else line_sha256(last)})

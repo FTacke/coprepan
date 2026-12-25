@@ -1,0 +1,1413 @@
+{
+ "r1": {
+  "documents_in_order": [
+   "d2-ñ",
+   "d4"
+  ],
+  "tables": {
+   "documents": [
+    {
+     "core": "ACCEPT",
+     "country": "mx",
+     "document_id": "d2-ñ",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": null,
+     "n": 0,
+     "never": null,
+     "nlp_id": "nlp-2-2",
+     "ok": false,
+     "score": 1e+21,
+     "tags": null,
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d4",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": 1099511627776,
+     "never": null,
+     "nlp_id": "nlp-4-1",
+     "ok": false,
+     "score": 0.1,
+     "tags": [
+      "a",
+      "ü"
+     ],
+     "title": "He said \"sí\""
+    }
+   ],
+   "tokens": [
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 2,
+     "token_id": "d2-ñ:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 102,
+     "token_id": "d2-ñ:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 202,
+     "token_id": "d2-ñ:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 302,
+     "token_id": "d2-ñ:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 4
+     },
+     "form": "v2",
+     "lemmas": [
+      "v2",
+      ""
+     ],
+     "start_ms": 402,
+     "token_id": "d2-ñ:T:4",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d4:T:0",
+     "upos": null
+    },
+    {
+     "case_form": "Yo",
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d4:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d4:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d4:T:3",
+     "upos": "NOUN"
+    }
+   ],
+   "turns": [
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d2-ñ",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d2-ñ",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d2-ñ",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d4",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": 5,
+     "core_words": 1,
+     "document_id": "d4",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d4",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": 3,
+     "document_id": "d4",
+     "speaker": "S3",
+     "weight": 0.75
+    },
+    {
+     "core_note": null,
+     "core_words": 4,
+     "document_id": "d4",
+     "speaker": "S4",
+     "weight": 1.0
+    }
+   ]
+  }
+ },
+ "r2": {
+  "documents_in_order": [
+   "d2-ñ",
+   "d4"
+  ],
+  "tables": {
+   "documents": [
+    {
+     "core": "ACCEPT",
+     "country": "mx",
+     "document_id": "d2-ñ",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": null,
+     "n": 0,
+     "never": null,
+     "nlp_id": "nlp-2-2",
+     "ok": false,
+     "score": 1e+21,
+     "tags": null,
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d4",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": 1099511627776,
+     "never": null,
+     "nlp_id": "nlp-4-1",
+     "ok": false,
+     "score": 0.1,
+     "tags": [
+      "a",
+      "ü"
+     ],
+     "title": "He said \"sí\""
+    }
+   ],
+   "tokens": [
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 2,
+     "token_id": "d2-ñ:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 102,
+     "token_id": "d2-ñ:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 202,
+     "token_id": "d2-ñ:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 302,
+     "token_id": "d2-ñ:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 4
+     },
+     "form": "v2",
+     "lemmas": [
+      "v2",
+      ""
+     ],
+     "start_ms": 402,
+     "token_id": "d2-ñ:T:4",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d4:T:0",
+     "upos": null
+    },
+    {
+     "case_form": "Yo",
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d4:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d4:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d4:T:3",
+     "upos": "NOUN"
+    }
+   ],
+   "turns": [
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d2-ñ",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d2-ñ",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d2-ñ",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d4",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": 5,
+     "core_words": 1,
+     "document_id": "d4",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d4",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": 3,
+     "document_id": "d4",
+     "speaker": "S3",
+     "weight": 0.75
+    },
+    {
+     "core_note": null,
+     "core_words": 4,
+     "document_id": "d4",
+     "speaker": "S4",
+     "weight": 1.0
+    }
+   ]
+  }
+ },
+ "r3": {
+  "documents_in_order": [
+   "d1",
+   "d2-ñ"
+  ],
+  "tables": {
+   "documents": [
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d1",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": -7,
+     "never": null,
+     "nlp_id": "nlp-1-1",
+     "ok": true,
+     "score": 1e-07,
+     "tags": [],
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "mx",
+     "document_id": "d2-ñ",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": null,
+     "n": 0,
+     "never": null,
+     "nlp_id": "nlp-2-2",
+     "ok": false,
+     "score": 1e+21,
+     "tags": null,
+     "title": null
+    }
+   ],
+   "tokens": [
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d1:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d1:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d1:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d1:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 2,
+     "token_id": "d2-ñ:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 102,
+     "token_id": "d2-ñ:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 202,
+     "token_id": "d2-ñ:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 302,
+     "token_id": "d2-ñ:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 4
+     },
+     "form": "v2",
+     "lemmas": [
+      "v2",
+      ""
+     ],
+     "start_ms": 402,
+     "token_id": "d2-ñ:T:4",
+     "upos": null
+    }
+   ],
+   "turns": [
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d1",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d1",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d2-ñ",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d2-ñ",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d2-ñ",
+     "speaker": "S2",
+     "weight": 0.5
+    }
+   ]
+  }
+ },
+ "s1": {
+  "documents_in_order": [
+   "d1",
+   "d2-ñ",
+   "d3"
+  ],
+  "tables": {
+   "documents": [
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d1",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": -7,
+     "never": null,
+     "nlp_id": "nlp-1-1",
+     "ok": true,
+     "score": 1e-07,
+     "tags": [],
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "mx",
+     "document_id": "d2-ñ",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": null,
+     "n": 0,
+     "never": null,
+     "nlp_id": "nlp-2-1",
+     "ok": false,
+     "score": 1e+21,
+     "tags": null,
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d3",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": 9007199254740991,
+     "never": null,
+     "nlp_id": "nlp-3-1",
+     "ok": true,
+     "score": -0.5,
+     "tags": [
+      "x"
+     ],
+     "title": null
+    }
+   ],
+   "tokens": [
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d1:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d1:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d1:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d1:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d2-ñ:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d2-ñ:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d2-ñ:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d2-ñ:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 4
+     },
+     "form": "v1",
+     "lemmas": [
+      "v1",
+      ""
+     ],
+     "start_ms": 401,
+     "token_id": "d2-ñ:T:4",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d3",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d3:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d3",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d3:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d3",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d3:T:2",
+     "upos": null
+    }
+   ],
+   "turns": [
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d1",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d1",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d2-ñ",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d2-ñ",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d2-ñ",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d3",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d3",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d3",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": 3,
+     "document_id": "d3",
+     "speaker": "S3",
+     "weight": 0.75
+    }
+   ]
+  }
+ },
+ "s2": {
+  "documents_in_order": [
+   "d1",
+   "d2-ñ",
+   "d4"
+  ],
+  "tables": {
+   "documents": [
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d1",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": -7,
+     "never": null,
+     "nlp_id": "nlp-1-1",
+     "ok": true,
+     "score": 1e-07,
+     "tags": [],
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "mx",
+     "document_id": "d2-ñ",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": null,
+     "n": 0,
+     "never": null,
+     "nlp_id": "nlp-2-2",
+     "ok": false,
+     "score": 1e+21,
+     "tags": null,
+     "title": null
+    },
+    {
+     "core": "ACCEPT",
+     "country": "ar",
+     "document_id": "d4",
+     "meta": {
+      "LOW": {
+       "k": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "MID": 65,
+      "q": "'\"\\/\n"
+     },
+     "month": "2026-12",
+     "n": 1099511627776,
+     "never": null,
+     "nlp_id": "nlp-4-1",
+     "ok": false,
+     "score": 0.1,
+     "tags": [
+      "a",
+      "ü"
+     ],
+     "title": "He said \"sí\""
+    }
+   ],
+   "tokens": [
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d1:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d1:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d1:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d1",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d1:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 2,
+     "token_id": "d2-ñ:T:0",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 102,
+     "token_id": "d2-ñ:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 202,
+     "token_id": "d2-ñ:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 302,
+     "token_id": "d2-ñ:T:3",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d2-ñ",
+     "feats": {
+      "a": "ñ",
+      "b": 4
+     },
+     "form": "v2",
+     "lemmas": [
+      "v2",
+      ""
+     ],
+     "start_ms": 402,
+     "token_id": "d2-ñ:T:4",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": null,
+     "form": "Señal",
+     "lemmas": [
+      "señal",
+      ""
+     ],
+     "start_ms": 1,
+     "token_id": "d4:T:0",
+     "upos": null
+    },
+    {
+     "case_form": "Yo",
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 1
+     },
+     "form": "de",
+     "lemmas": null,
+     "start_ms": 101,
+     "token_id": "d4:T:1",
+     "upos": "NOUN"
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 2
+     },
+     "form": "«radio»\t",
+     "lemmas": [
+      "«radio»\t",
+      ""
+     ],
+     "start_ms": 201,
+     "token_id": "d4:T:2",
+     "upos": null
+    },
+    {
+     "case_form": null,
+     "document_id": "d4",
+     "feats": {
+      "a": "ñ",
+      "b": 3
+     },
+     "form": "",
+     "lemmas": [
+      "",
+      ""
+     ],
+     "start_ms": 301,
+     "token_id": "d4:T:3",
+     "upos": "NOUN"
+    }
+   ],
+   "turns": [
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d1",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d1",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d2-ñ",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": null,
+     "core_words": 1,
+     "document_id": "d2-ñ",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d2-ñ",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": null,
+     "document_id": "d4",
+     "speaker": "S0",
+     "weight": 0.0
+    },
+    {
+     "core_note": 5,
+     "core_words": 1,
+     "document_id": "d4",
+     "speaker": "S1",
+     "weight": 0.25
+    },
+    {
+     "core_note": null,
+     "core_words": 2,
+     "document_id": "d4",
+     "speaker": "S2",
+     "weight": 0.5
+    },
+    {
+     "core_note": null,
+     "core_words": 3,
+     "document_id": "d4",
+     "speaker": "S3",
+     "weight": 0.75
+    },
+    {
+     "core_note": null,
+     "core_words": 4,
+     "document_id": "d4",
+     "speaker": "S4",
+     "weight": 1.0
+    }
+   ]
+  }
+ }
+}

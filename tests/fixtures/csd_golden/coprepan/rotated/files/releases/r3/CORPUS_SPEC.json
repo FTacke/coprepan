@@ -1,0 +1,123 @@
+{
+ "cluster": [
+  "country",
+  "month"
+ ],
+ "cluster_null": "unknown",
+ "corpus": "synthetic",
+ "documents_table": "documents",
+ "layers": {
+  "corev": {
+   "on_document_layers": [
+    "quality"
+   ],
+   "status": "PRODUCTION",
+   "version": {
+    "constant": "core/3"
+   }
+  },
+  "doc": {
+   "status": "PRODUCTION",
+   "version": {
+    "constant": "doc/1"
+   }
+  },
+  "pos": {
+   "inputs": [
+    "text"
+   ],
+   "pins": [
+    "nlp_id"
+   ],
+   "status": "PRODUCTION",
+   "version": {
+    "constant": "ud/1"
+   }
+  },
+  "quality": {
+   "status": "ACCEPTED_WITH_LIMITATION",
+   "version": {
+    "constant": "q/1"
+   }
+  },
+  "text": {
+   "pins": [
+    "nlp_id"
+   ],
+   "status": "PRODUCTION",
+   "version": {
+    "constant": "nlp/1"
+   }
+  },
+  "turn": {
+   "status": "PRODUCTION",
+   "version": {
+    "constant": "turn/1"
+   }
+  }
+ },
+ "name": "golden-mini/1",
+ "tables": [
+  {
+   "base": "doc",
+   "doc_column": "document_id",
+   "kind": "release_wide",
+   "layers": {
+    "doc": [
+     "country",
+     "month",
+     "nlp_id",
+     "title",
+     "never",
+     "score",
+     "n",
+     "ok",
+     "tags",
+     "meta"
+    ],
+    "quality": [
+     "core"
+    ]
+   },
+   "name": "documents"
+  },
+  {
+   "anchor": [
+    "token_id"
+   ],
+   "base": "text",
+   "doc_column": "document_id",
+   "kind": "per_document",
+   "layers": {
+    "pos": [
+     "upos",
+     "feats",
+     "lemmas"
+    ],
+    "text": [
+     "token_id",
+     "form",
+     "start_ms",
+     "case_form"
+    ]
+   },
+   "name": "tokens"
+  },
+  {
+   "base": "turn",
+   "doc_column": "document_id",
+   "kind": "per_document",
+   "layers": {
+    "corev": [
+     "core_words",
+     "core_note"
+    ],
+    "turn": [
+     "speaker",
+     "weight"
+    ]
+   },
+   "name": "turns"
+  }
+ ]
+}

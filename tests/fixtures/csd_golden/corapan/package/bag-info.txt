@@ -1,0 +1,5 @@
+Bag-Software-Agent: corapan scientific_dataset/archive (corapan-csd/v0-prototype)
+Bagging-Date: 2026-12-24
+External-Identifier: r1
+Payload-Oxum: 78715.33
+Internal-Sender-Description: CSD release r1 (corpus synthetic); minimised release package

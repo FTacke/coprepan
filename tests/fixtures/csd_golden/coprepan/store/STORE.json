@@ -1,0 +1,6 @@
+{
+ "catalogue_form": "json-header+parquet-parts/1",
+ "created_utc": "2026-12-24T22:32:41.858872Z",
+ "format": "crosscorpus-scientific-dataset/v1",
+ "implementation": "coprepan-csd/0.2"
+}

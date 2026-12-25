@@ -1,0 +1,185 @@
+{
+ "cluster": [
+  "country",
+  "month"
+ ],
+ "cluster_null": "unknown",
+ "compact_tables": [],
+ "corpus": "synthetic",
+ "documents_table": "documents",
+ "layers": {
+  "corev": {
+   "area": null,
+   "inputs": [],
+   "instrument": null,
+   "on_document_layers": [
+    "quality"
+   ],
+   "pins": [],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "PRODUCTION",
+   "validation": null,
+   "version": {
+    "constant": "core/3"
+   }
+  },
+  "doc": {
+   "area": null,
+   "inputs": [],
+   "instrument": null,
+   "on_document_layers": [],
+   "pins": [],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "PRODUCTION",
+   "validation": null,
+   "version": {
+    "constant": "doc/1"
+   }
+  },
+  "pos": {
+   "area": null,
+   "inputs": [
+    "text"
+   ],
+   "instrument": null,
+   "on_document_layers": [],
+   "pins": [
+    "nlp_id"
+   ],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "PRODUCTION",
+   "validation": null,
+   "version": {
+    "constant": "ud/1"
+   }
+  },
+  "quality": {
+   "area": null,
+   "inputs": [],
+   "instrument": null,
+   "on_document_layers": [],
+   "pins": [],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "ACCEPTED_WITH_LIMITATION",
+   "validation": null,
+   "version": {
+    "constant": "q/1"
+   }
+  },
+  "text": {
+   "area": null,
+   "inputs": [],
+   "instrument": null,
+   "on_document_layers": [],
+   "pins": [
+    "nlp_id"
+   ],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "PRODUCTION",
+   "validation": null,
+   "version": {
+    "constant": "nlp/1"
+   }
+  },
+  "turn": {
+   "area": null,
+   "inputs": [],
+   "instrument": null,
+   "on_document_layers": [],
+   "pins": [],
+   "role": null,
+   "scientific_id": null,
+   "scope": "document",
+   "status": "PRODUCTION",
+   "validation": null,
+   "version": {
+    "constant": "turn/1"
+   }
+  }
+ },
+ "meta": [],
+ "name": "golden-mini/1",
+ "size": null,
+ "size_per_segment": 0.0,
+ "tables": [
+  {
+   "anchor": null,
+   "base": "doc",
+   "doc_column": "document_id",
+   "kind": "release_wide",
+   "layer_patterns": {},
+   "layers": {
+    "doc": [
+     "country",
+     "month",
+     "nlp_id",
+     "title",
+     "never",
+     "score",
+     "n",
+     "ok",
+     "tags",
+     "meta"
+    ],
+    "quality": [
+     "core"
+    ]
+   },
+   "name": "documents",
+   "source": "projection"
+  },
+  {
+   "anchor": [
+    "token_id"
+   ],
+   "base": "text",
+   "doc_column": "document_id",
+   "kind": "per_document",
+   "layer_patterns": {},
+   "layers": {
+    "pos": [
+     "upos",
+     "feats",
+     "lemmas"
+    ],
+    "text": [
+     "token_id",
+     "form",
+     "start_ms",
+     "case_form"
+    ]
+   },
+   "name": "tokens",
+   "source": "projection"
+  },
+  {
+   "anchor": null,
+   "base": "turn",
+   "doc_column": "document_id",
+   "kind": "per_document",
+   "layer_patterns": {},
+   "layers": {
+    "corev": [
+     "core_words",
+     "core_note"
+    ],
+    "turn": [
+     "speaker",
+     "weight"
+    ]
+   },
+   "name": "turns",
+   "source": "projection"
+  }
+ ]
+}

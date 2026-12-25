@@ -40,3 +40,14 @@ before this date carry the 4.0 text under `data/contract` and remain valid.
 ## Not decided here
 
 Whether CO.RA.PAN's writer switches to the registration step (it ships switched off there; its record says so).
+
+## Addendum 2026-12-24: a column already written under `null` becomes `json` or `str`
+
+A local restriction of this implementation's writer, agreed with the CO.PRE.PAN session on 2026-12-24 (not an operator decision). The contract text, the vendored bundle and the vectors are unchanged.
+
+`Store.register_types` let a `null` column whose stored values were all `null` become `int`, `bool`, `float` or `list_str`. Segments written under `null` carry the column as text. A state that binds such a segment together with a later `int` segment returns the number as text (`"5"` instead of `5`), and both
+verifiers pass. From now on, once a segment of the table carries the column, it can only become `json` or `str` (`str` only while no segment holds a value, as before). Before any segment carries it, every type stays allowed.
+
+Effect to know about: a numeric (or boolean, or list) column that starts empty ends as `json`. Its values read back with their own type; its registry type no longer says which.
+
+Beside this, a store of another implementation is refused for writing (`STORE_OF_OTHER_CORPUS`). Verification refuses a manifest `doc_column` that differs from the frozen specification, as reading already did. No release, digest or verdict of an existing state changes.
