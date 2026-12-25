@@ -10,15 +10,17 @@ from __future__ import annotations
 import builtins
 import collections
 import io
+import json
 import os
 import random
 import time
 import tracemalloc
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from coprepan import core_pipeline as C, document_identity, evidence, http_acquisition as H, ledger, recovery
+from coprepan import core_pipeline as C, document_identity, evidence, http_acquisition as H, ledger, recovery, scientific_processing as SP
 from coprepan.identity import OutletUrlRules
 from coprepan.ordered_threads import ordered_map
 from test_core_pipeline import Canary
@@ -44,6 +46,38 @@ def counted_opens(monkeypatch, where) -> collections.Counter:
 
 def sha(line: bytes) -> str:
     return evidence.sha256_bytes(line)
+
+
+# --- what the acquisition recorded about a fetch ----------------------------------------------------------------------------
+
+
+def test_the_acquisition_context_holds_no_more_than_one_event_at_a_time(tmp_path, monkeypatch):
+    """Held whole, the events took ten times their size in memory (29.7 GB on 2026-12-25) to keep a small map of dates."""
+    discovery = tmp_path / "discovery"
+    discovery.mkdir()
+    inputs = [{"input_fetch_id": "f0", "format": "rss"}, {"input_fetch_id": "f1", "format": "html"},
+              {"input_fetch_id": "f2", "format": "sitemap_urlset"}]
+    (discovery / "inputs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in inputs), encoding="utf-8")
+    events = [{"input_fetch_id": f"f{n % 3}", "candidate_id": f"c{n % 40}" if n % 7 else None, "filler": "x" * 4000,
+               "hints": {"published": f"2026-12-{1 + n % 5:02d}"} if n % 4 else None} for n in range(2000)]
+    (discovery / "events.jsonl").write_text("\n".join(json.dumps(r) for r in events) + "\n\n", encoding="utf-8")
+    monkeypatch.setattr(H, "request_rows", lambda workspace: [{"candidate_id": "c1", "fetch_ids": ["a", "b"]}, {"fetch_ids": ["c"]}])
+
+    expected: dict[str, list[str]] = {}
+    for row in events:
+        stated = (row["hints"] or {}).get("published")
+        if stated and row["candidate_id"] and row["input_fetch_id"] in ("f0", "f2") and stated not in expected.setdefault(row["candidate_id"], []):
+            expected[row["candidate_id"]].append(stated)
+
+    tracemalloc.start()
+    try:
+        context = SP.acquisition_context(SimpleNamespace(root=tmp_path))
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert context.feed == expected and list(context.feed) == list(expected)
+    assert context.candidate == {"a": "c1", "b": "c1"}
+    assert peak < (discovery / "events.jsonl").stat().st_size / 8
 
 
 # --- the recorded heads of the closed runs ----------------------------------------------------------------------------------
