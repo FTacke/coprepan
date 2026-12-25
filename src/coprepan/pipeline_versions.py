@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Any, Callable, Mapping
 
-from . import adoption, content_quality as Q, content_quality_8 as Q8, extraction as E
+from . import adoption, content_quality as Q, content_quality_8 as Q8, content_quality_9 as Q9, extraction as E
 from .extraction_body import ARTICLE_4_2
 from .extraction_gate import ARTICLE_4_4
 
@@ -23,8 +23,8 @@ class UnknownVersion(ValueError):
 
 @dataclass(frozen=True)
 class Ruleset:
-    """One CORE rule set: ``access_features(html, record)``, ``assess(features, extracted=, url=, access=)`` and
-    ``assess_corpus(pages)``."""
+    """One CORE rule set: ``access_features(html, record, url)``, ``assess(features, extracted=, url=, access=)`` and
+    ``assess_corpus(pages)``. The address reaches the access features because a rule set may read host-bound page labels."""
 
     name: str
     access_features: Callable[..., dict[str, Any]]
@@ -32,16 +32,23 @@ class Ruleset:
     assess_corpus: Callable[..., dict[str, dict[str, Any]]]
 
 
+def _without_address(access_features: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    """An ``access_features`` that reads the page and the record only."""
+    return lambda html, record=None, url=None: access_features(html, record)
+
+
 def _module_ruleset(name: str, module: Any) -> Ruleset:
     """A rule set that is a module of its own with the interface of ``content_quality_8``."""
-    return Ruleset(name, module.access_features, module.assess, module.assess_corpus)
+    return Ruleset(name, _without_address(module.access_features), module.assess, module.assess_corpus)
 
 
 EXTRACTORS: Mapping[str, E.Extractor] = {e.stage_version: e for e in (ARTICLE_4_2, ARTICLE_4_4)}
 
 RULESETS: Mapping[str, Ruleset] = {r.name: r for r in (
-    Ruleset(Q.RULESET_5, Q.access_features, partial(Q.assess, ruleset=Q.RULESET_5), partial(Q.assess_corpus, ruleset=Q.RULESET_5)),
+    Ruleset(Q.RULESET_5, _without_address(Q.access_features), partial(Q.assess, ruleset=Q.RULESET_5),
+            partial(Q.assess_corpus, ruleset=Q.RULESET_5)),
     _module_ruleset(Q8.RULESET_8, Q8),
+    Ruleset(Q9.RULESET_9, Q9.access_features, Q9.assess, Q9.assess_corpus),
 )}
 
 

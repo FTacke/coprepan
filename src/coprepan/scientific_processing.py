@@ -628,7 +628,7 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
                                                          "quarter_in_force", "deciding", "url_path_date")}
     row["publication_date"]["statements"] = dated["statements"]
     f = Q.features(rec, http_status=record["response"]["status"], html=html)
-    core = rules.assess(f, url=url, access=rules.access_features(html, rec) if html is not None else None)
+    core = rules.assess(f, url=url, access=rules.access_features(html, rec, url) if html is not None else None)
     row["core"] = {"ruleset": rules.name, "decision": core["decision"], "reasons": core["reasons"], "unsure": core.get("unsure", [])}
     if not preview:
         metadata, metadata_fp, _ = enrichment.derive_stored(store, body_sha256=stored["body_sha256"], extraction_payload=extracted.payload,

@@ -78,7 +78,6 @@ def test_the_article_list_of_diariocorreo_is_not_an_index_page() -> None:
 @pytest.mark.parametrize("html, url, label", [
     (ld('{"@type":"AdvertiserContentArticle"}'), "https://www.clarin.com/x/nota", "ld_advertiser_article"),
     (ld('{"@type":"NewsArticle","author":{"name":"Brand Studio"}}'), "https://www.clarin.com/x/nota", "ld_brand_author"),
-    ('<meta name="cXenseParse:esp-tipo_de_contenido" content="Comercial">', "https://www.elespectador.com/x/nota", "espectador_commercial_type"),
     ("<p>Redactor Branded Content</p>", "https://www.eluniversal.com.mx/x/nota", "universal_branded_byline"),
     ("<span>Ofrecido por Alguien</span>", "https://www.lavanguardia.com/x/nota.html", "vanguardia_offered_by"),
 ])
@@ -95,8 +94,8 @@ def test_a_label_binds_only_its_host_and_running_text_is_not_a_label() -> None:
 
 @pytest.mark.parametrize("url, decision", [
     ("https://www.semana.com/nacion/articulo/x/202612/", Q.ACCEPT),
-    ("https://www.perfil.com/noticias/x", Q.ACCEPT),
-    ("https://www.lanacion.com.ar/politica/x-nid1/", Q.ACCEPT),
+    ("https://www.perfil.com/noticias/x", Q.UNSURE),
+    ("https://www.lanacion.com.ar/politica/x-nid1/", Q.UNSURE),
     ("https://www.abc.es/espana/x.html", Q.UNSURE),
 ])
 def test_the_declaration_alone_holds_back_only_on_unverified_hosts(url: str, decision: str) -> None:
@@ -105,7 +104,16 @@ def test_the_declaration_alone_holds_back_only_on_unverified_hosts(url: str, dec
 
 def test_a_shown_wall_still_rejects_on_a_verified_host() -> None:
     html = NOT_FREE.replace("<p>Texto.</p>", "<p>Contenido exclusivo para suscriptores</p>")
-    assert decide("https://www.perfil.com/noticias/x", html)["decision"] == Q.REJECT
+    assert decide("https://www.semana.com/nacion/articulo/x/202612/", html)["decision"] == Q.REJECT
+
+
+def test_the_failed_families_decide_nothing() -> None:
+    commercial = '<meta name="cXenseParse:esp-tipo_de_contenido" content="Comercial">'
+    assert decide("https://www.elespectador.com/x/nota", commercial)["decision"] == Q.ACCEPT
+    hidden = ARTICLE.replace("<p>Texto.</p>", "<div hidden>Contenido exclusivo para suscriptores</div><p>Texto.</p>")
+    url = "https://www.elobservador.com.uy/nacional/x-n1"
+    assert Q9.access_features(hidden, url=url)["paywall_prompt_hits"] == Q.access_features(hidden)["paywall_prompt_hits"] > 0
+    assert decide(url, hidden)["decision"] == Q.UNSURE
 
 
 def test_older_access_features_are_refused() -> None:
