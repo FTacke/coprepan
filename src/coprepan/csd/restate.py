@@ -19,6 +19,10 @@ the new head only after the freeze. An interruption before the freeze leaves the
 unbound, and are found again by identity); a state frozen but not committed is adopted on the rerun only if it is exactly the
 state recomputed. An intake refuses to run while a restatement is begun.
 
+:func:`restate_versions` is the second declared step: a layer whose version was one constant of the specification gets the version
+of each document (the extraction and block layers, for a change of extractor). It writes and rebinds no part -- the new state
+binds exactly the head's parts, after proving that an intake under the new specification would bind each of them so.
+
 :func:`layer_rows_digest` is the proof that the rows did not change: one digest per layer over every bound part's stored cell
 values (JSON text as stored), computed from each state's own binding files.
 """
@@ -41,6 +45,7 @@ from .store import Store, StoreError, utc_now
 from .work_index import WorkIndex, WorkIndexError
 
 KIND = "restate"
+VERSION_PROVENANCE_KIND = "csd-version-restatement/v1"
 PROVENANCE_KIND = "csd-status-restatement/v1"
 
 
@@ -115,6 +120,89 @@ def _frozen_spec(store: Store, state_id: str) -> dict[str, Any]:
     if S.load(raw).sha256() != man["corpus_spec"]["sha256"]:
         raise StoreError(f"{state_id}: CORPUS_SPEC.json is not the specification the state names")
     return raw
+
+
+def _freeze_and_move_head(idx: WorkIndex, store: Store, *, state_id: str, previous: str, head: Mapping[str, Any], prev: Mapping,
+                          new_binding: Mapping, documents: list[str], cluster_of: Mapping[str, str], groups: Mapping[str, list[str]],
+                          new_spec: S.CorpusSpec, old_man: Mapping[str, Any], spec_change: Mapping[str, str],
+                          provenance: Mapping[str, Any], adopt: bool, intake_no: int, cursor_offset: int,
+                          journal: Mapping[str, Any], fail_at: str | None, timings: dict[str, float]) -> tuple[dict, dict, list]:
+    """The end of a restatement: the new binding located, frozen as a working state continuing ``previous`` under ``new_spec``
+    (a declared ``spec_change``), and the index's head moved to it in one transaction. Returns ``(frozen, head change, segments
+    newly catalogued)``."""
+    t = timings
+    # --- locations: carried from the head when still available, else the newest available location ---------------------------
+    synced = idx.sync_catalogue(store)
+    avail: dict[str, bool] = {}
+
+    def available(seg: str) -> bool:
+        if seg not in avail:
+            avail[seg] = store.available(seg)
+        return avail[seg]
+
+    located: dict[tuple[str, str, str], tuple] = {}
+    for k, pid in new_binding.items():
+        p = prev[k]
+        if p[0] == pid and available(p[1]):
+            located[k] = tuple(p[:4])
+            continue
+        where = next(((s, a, n) for s, a, n in idx.locations(pid) if available(s)), None)
+        if where is None:
+            raise WorkIndexError(f"part {pid}: no available location")
+        located[k] = (pid, *where)
+    starts = {v[0]: (v[1], v[2], v[3]) for v in located.values()}
+    if fail_at == "before_freeze":
+        raise RuntimeError("injected failure before the freeze (test)")
+
+    t0 = time.perf_counter()
+    if adopt:
+        frozen = _adopt(store, state_id, documents, cluster_of, new_binding, groups)
+        man = R.manifest(store, state_id)
+        if man["corpus_spec"]["sha256"] != new_spec.sha256() or man.get("previous_release") != previous or \
+                (man.get("provenance") or {}).get("spec_change", {}).get("from_spec_sha256") != spec_change["from_spec_sha256"]:
+            raise WorkIndexError(f"{state_id} is frozen but is not this restatement: a person decides")
+        frozen["freeze_validation"] = {"mode": "adopted"}
+    else:
+        frozen = R.freeze(store, new_spec, state_id=state_id, kind="working_state", documents=documents, cluster_of=cluster_of,
+                          binding=new_binding, groups=groups, previous=previous,
+                          provenance=dict(provenance),
+                          readings=old_man.get("readings"), spec_change=spec_change,
+                          catalogue=idx.catalogue, locate=lambda pid: starts[pid],
+                          catalogue_entries=idx.catalogue_entries, parts_count=idx.parts_count)
+    t["freeze"] = round(time.perf_counter() - t0, 3)
+    if fail_at == "after_freeze":
+        raise RuntimeError("injected failure after the freeze, before the index commits (test)")
+
+    # --- the index: head binding (with catalogue values), head, validation record, journal -- one transaction ----------------
+    t0 = time.perf_counter()
+    need: dict[str, set[str]] = {}
+    for k, v in located.items():
+        p = prev[k]
+        if p[0] == v[0] and p[1] == v[1]:
+            located[k] = (*v[:4], p[4], p[5])
+        else:
+            need.setdefault(v[1], set()).add(v[0])
+    values = {}
+    for seg, pids in need.items():
+        for e in idx.catalogue_entries(seg, pids):
+            values[(seg, e["part_id"])] = (str(e["binds"]["layer_version"]), e["binds"]["status"])
+    for k, v in located.items():
+        if len(v) == 4:
+            located[k] = (*v, *values[(v[1], v[0])])
+    head_change = idx.set_head(located, groups, old=prev)
+    idx.put("head", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"]})
+    if adopt:
+        idx.db.execute("DELETE FROM meta WHERE key='head_validation'")        # the next freeze validates in full
+    else:
+        idx.put("head_validation", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"], "validator": R.FREEZE_VALIDATOR,
+                                    "spec_sha256": new_spec.sha256(), "types_sha256": frozen["types_sha256"],
+                                    "binding_sha256": WorkIndex.binding_digest(located), "mode": frozen["freeze_validation"]["mode"]})
+    idx.journal_end(intake_no, "ADOPTED" if adopt else "COMMITTED", cursor_offset,
+                    {"kind": KIND, "state": state_id, "manifest_sha256": frozen["manifest_sha256"], "from_state": previous,
+                     **journal})
+    idx.commit()
+    t["index"] = round(time.perf_counter() - t0, 3)
+    return frozen, head_change, synced
 
 
 def restate_status(*, store_root: Path | str, index_path: Path | str, state_id: str, layers: Sequence[str], status: str,
@@ -225,82 +313,17 @@ def restate_status(*, store_root: Path | str, index_path: Path | str, state_id: 
         changed = {k: intake.binding[k] for k in targets}
         new_binding.update(changed)
 
-        # --- locations: carried from the head when still available, else the newest available location ---------------------------
-        synced = idx.sync_catalogue(store)
-        avail: dict[str, bool] = {}
-
-        def available(seg: str) -> bool:
-            if seg not in avail:
-                avail[seg] = store.available(seg)
-            return avail[seg]
-
-        located: dict[tuple[str, str, str], tuple] = {}
-        for k, pid in new_binding.items():
-            p = prev[k]
-            if p[0] == pid and available(p[1]):
-                located[k] = tuple(p[:4])
-                continue
-            where = next(((s, a, n) for s, a, n in idx.locations(pid) if available(s)), None)
-            if where is None:
-                raise WorkIndexError(f"part {pid}: no available location")
-            located[k] = (pid, *where)
-        starts = {v[0]: (v[1], v[2], v[3]) for v in located.values()}
-        if fail_at == "before_freeze":
-            raise RuntimeError("injected failure before the freeze (test)")
-
-        t0 = time.perf_counter()
         spec_change = {"from_spec_sha256": old_man["corpus_spec"]["sha256"], "reason": reason}
-        if adopt:
-            frozen = _adopt(store, state_id, documents, cluster_of, new_binding, groups)
-            man = R.manifest(store, state_id)
-            if man["corpus_spec"]["sha256"] != new_spec.sha256() or man.get("previous_release") != previous or \
-                    (man.get("provenance") or {}).get("spec_change", {}).get("from_spec_sha256") != spec_change["from_spec_sha256"]:
-                raise WorkIndexError(f"{state_id} is frozen but is not this restatement: a person decides")
-            frozen["freeze_validation"] = {"mode": "adopted"}
-        else:
-            frozen = R.freeze(store, new_spec, state_id=state_id, kind="working_state", documents=documents, cluster_of=cluster_of,
-                              binding=new_binding, groups=groups, previous=previous,
-                              provenance={"kind": PROVENANCE_KIND, "builder": "restate", "from_state": previous,
-                                          "from_state_manifest_sha256": head["manifest_sha256"], "decision": decision,
-                                          "layers": {l: {"table": tables[l].name, "from_status": before[l], "to_status": status,
-                                                         **counts[l]} for l in layers},
-                                          "intake": receipt["intake"], "rows_recomputed": 0},
-                              readings=old_man.get("readings"), spec_change=spec_change,
-                              catalogue=idx.catalogue, locate=lambda pid: starts[pid],
-                              catalogue_entries=idx.catalogue_entries, parts_count=idx.parts_count)
-        t["freeze"] = round(time.perf_counter() - t0, 3)
-        if fail_at == "after_freeze":
-            raise RuntimeError("injected failure after the freeze, before the index commits (test)")
-
-        # --- the index: head binding (with catalogue values), head, validation record, journal -- one transaction ----------------
-        t0 = time.perf_counter()
-        need: dict[str, set[str]] = {}
-        for k, v in located.items():
-            p = prev[k]
-            if p[0] == v[0] and p[1] == v[1]:
-                located[k] = (*v[:4], p[4], p[5])
-            else:
-                need.setdefault(v[1], set()).add(v[0])
-        values = {}
-        for seg, pids in need.items():
-            for e in idx.catalogue_entries(seg, pids):
-                values[(seg, e["part_id"])] = (str(e["binds"]["layer_version"]), e["binds"]["status"])
-        for k, v in located.items():
-            if len(v) == 4:
-                located[k] = (*v, *values[(v[1], v[0])])
-        head_change = idx.set_head(located, groups, old=prev)
-        idx.put("head", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"]})
-        if adopt:
-            idx.db.execute("DELETE FROM meta WHERE key='head_validation'")        # the next freeze validates in full
-        else:
-            idx.put("head_validation", {"state": state_id, "manifest_sha256": frozen["manifest_sha256"], "validator": R.FREEZE_VALIDATOR,
-                                        "spec_sha256": new_spec.sha256(), "types_sha256": frozen["types_sha256"],
-                                        "binding_sha256": WorkIndex.binding_digest(located), "mode": frozen["freeze_validation"]["mode"]})
-        idx.journal_end(intake_no, "ADOPTED" if adopt else "COMMITTED", cursor_offset,
-                        {"kind": KIND, "state": state_id, "manifest_sha256": frozen["manifest_sha256"], "from_state": previous,
-                         "decision": decision, "layers": layers, "status": status})
-        idx.commit()
-        t["index"] = round(time.perf_counter() - t0, 3)
+        provenance = {"kind": PROVENANCE_KIND, "builder": "restate", "from_state": previous,
+                      "from_state_manifest_sha256": head["manifest_sha256"], "decision": decision,
+                      "layers": {l: {"table": tables[l].name, "from_status": before[l], "to_status": status, **counts[l]}
+                                 for l in layers},
+                      "intake": receipt["intake"], "rows_recomputed": 0}
+        frozen, head_change, synced = _freeze_and_move_head(
+            idx, store, state_id=state_id, previous=previous, head=head, prev=prev, new_binding=new_binding, documents=documents,
+            cluster_of=cluster_of, groups=groups, new_spec=new_spec, old_man=old_man, spec_change=spec_change, provenance=provenance,
+            adopt=adopt, intake_no=intake_no, cursor_offset=cursor_offset,
+            journal={"decision": decision, "layers": layers, "status": status}, fail_at=fail_at, timings=t)
     except BaseException:
         idx.rollback()
         idx.close()
@@ -314,6 +337,157 @@ def restate_status(*, store_root: Path | str, index_path: Path | str, state_id: 
             "parts_rebound": len(changed), "parts_unchanged": len(new_binding) - len(changed), "receipt": receipt,
             "catalogues_synced": len(synced), "freeze_validation": frozen["freeze_validation"], **head_change,
             "timings": t, "seconds": round(time.perf_counter() - started, 3), "finished_utc": utc_now()}
+
+
+def restated_version_spec_raw(raw: Mapping[str, Any], expected: S.CorpusSpec, layers: Sequence[str]) \
+        -> tuple[dict[str, Any], dict[str, tuple[str, str]]]:
+    """The specification ``raw`` with the named layers' version changed from a constant to the documents column ``expected`` takes
+    it from (and that column named in ``meta``), nothing else; and per layer ``(former constant, column)``."""
+    if not layers:
+        raise RestateRefused("no layer named")
+    out = json.loads(canonical(raw))
+    change: dict[str, tuple[str, str]] = {}
+    for name in sorted(set(layers)):
+        if name not in out["layers"] or name not in expected.layers:
+            raise RestateRefused(f"{name}: no layer of the specification")
+        old, new = out["layers"][name]["version"], dict(expected.layers[name].version)
+        if set(old) != {"constant"} or set(new) != {"meta"}:
+            raise RestateRefused(f"{name}: only a change from a constant version to a per-document one is restated ({old} -> {new})")
+        change[name] = (old["constant"], new["meta"])
+        out["layers"][name]["version"] = new
+        if new["meta"] not in out.get("meta", []):
+            out["meta"] = [*out.get("meta", []), new["meta"]]
+    return out, change
+
+
+def restate_versions(*, store_root: Path | str, index_path: Path | str, state_id: str, layers: Sequence[str], decision: str,
+                     expected_spec: S.CorpusSpec, fail_at: str | None = None) -> dict[str, Any]:
+    """Restate the named layers from one constant version to a version **per document**, from the index's head into the new
+    working state ``state_id`` under ``expected_spec`` (the code's specification).
+
+    No part is written and none rebound: the new state binds exactly the head's parts. It is made only if that is what an intake
+    under the new specification would bind -- every bound part of the named layers carries the former constant as its version,
+    and so does the version column of its document; otherwise it is refused before anything is written. Crash safety, the journal
+    and the move of the index's head are those of :func:`restate_status`."""
+    if not str(decision or "").strip():
+        raise RestateRefused("a specification change is made only under a recorded decision (decision reference missing)")
+    layers = sorted(set(layers))
+    started = time.perf_counter()
+    t: dict[str, float] = {}
+    idx = WorkIndex(index_path)
+    lock = contextlib.ExitStack()
+    try:
+        store = Store(store_root)
+        lock.enter_context(store.writer(f"csd restate-versions {state_id}"))
+        head = idx.get("head")
+        if not head:
+            raise RestateRefused("the work index has no head state to restate")
+        previous = head["state"]
+        if previous not in store.states() or _sha_file(store.release_dir(previous) / "CSD_RELEASE.json") != head["manifest_sha256"]:
+            raise WorkIndexError(f"the index's head {previous} is not the state frozen in this store")
+        begun = idx.begun()
+        adopt = False
+        if begun:
+            if begun.get("kind") != KIND or begun["state_id"] != state_id:
+                raise WorkIndexError(f"journal entry {begun['intake_no']} ({begun.get('kind', 'intake')} of {begun['state_id']}) is "
+                                     "begun and not committed: resume it with its own command first")
+            if state_id in store.states():
+                adopt = True
+            else:
+                idx.journal_end(begun["intake_no"], "ABANDONED", None, {"kind": KIND, "reason": "not frozen; redone"})
+        elif state_id in store.states():
+            raise RestateRefused(f"{state_id} is already frozen in this store")
+        old_man = R.manifest(store, previous)
+        new_raw, change = restated_version_spec_raw(_frozen_spec(store, previous), expected_spec, layers)
+        new_spec = S.load(new_raw)
+        if expected_spec.sha256() != new_spec.sha256():
+            raise RestateRefused(f"the restated specification {new_spec.sha256()[:12]} is not the expected one "
+                                 f"{expected_spec.sha256()[:12]}: the head's specification differs from it by more than the "
+                                 "version of the named layers")
+        owner = {l: table for table in new_spec.tables for l in table.layers}
+        if any(owner[l].kind == "corpus_scoped" for l in layers):
+            raise RestateRefused("a layer of a corpus_scoped table has no version per document")
+
+        idx.begin()
+        t0 = time.perf_counter()
+        idx.sync_catalogue(store)
+        prev = idx.head_binding()
+        carried, why = proven_carry(idx.get("head_validation"), head, prev)
+        if carried is None:
+            raise WorkIndexError(f"the index's head binding is not proven ({why}): reconcile it before a restatement")
+        documents, cluster_of, groups = _members(store, previous)
+        dtable = new_spec.table(new_spec.documents_table)
+        if {k[2] for k in prev if k[0] == dtable.name and k[1] == dtable.base} != set(documents) or \
+                {tb: sorted(v) for tb, v in groups.items()} != idx.head_groups():
+            raise WorkIndexError(f"the index's head binding does not hold the members and groups of {previous}")
+        t["read_head"] = round(time.perf_counter() - t0, 3)
+
+        # --- what an intake under the new specification would bind: the same version per document -----------------------------
+        t0 = time.perf_counter()
+        import pyarrow.parquet as pq
+
+        values: dict[str, dict[str, str]] = {}
+        for column in sorted({c for _old, c in change.values()}):
+            holder = next((l for l, cols in dtable.layers.items() if column in cols), None)
+            if holder is None:
+                raise RestateRefused(f"{column}: not a column of the documents table")
+            by_seg: dict[str, list[tuple[str, int]]] = {}
+            for key, v in prev.items():
+                if key[0] == dtable.name and key[1] == holder:
+                    by_seg.setdefault(v[1], []).append((key[2], int(v[2])))
+            values[column] = {}
+            for seg, wanted in by_seg.items():
+                data = pq.read_table(store.object_path(seg), columns=[column]).column(column)
+                for document, start in wanted:
+                    values[column][document] = data[start].as_py()
+        counts = {l: {"parts": 0, "rows": 0} for l in layers}
+        differing: list[str] = []
+        for key, v in prev.items():
+            if key[1] not in change:
+                continue
+            old, column = change[key[1]]
+            if v[4] != old or values[column].get(key[2]) != old:
+                differing.append(f"{key[1]}/{key[2]}: part version {v[4]}, document {column} {values[column].get(key[2])}")
+            counts[key[1]]["parts"] += 1
+            counts[key[1]]["rows"] += int(v[3])
+        if differing:
+            raise RestateRefused(f"{len(differing)} part(s) would not be bound so by an intake, e.g. {sorted(differing)[0]}")
+        t["verify_versions"] = round(time.perf_counter() - t0, 3)
+
+        reason = (f"declared version change of layer(s) {', '.join(layers)}: "
+                  + ", ".join(f"{l} constant {change[l][0]} -> per document ({change[l][1]})" for l in layers)
+                  + f" (decision {decision}); no part rewritten")
+        cursor_offset = idx.cursor()["offset"]
+        intake_no = begun["intake_no"] if adopt else None
+        if intake_no is None:                          # committed before the store is touched, as an intake's journal entry is
+            idx.commit()
+            intake_no = idx.journal_begin(state_id, cursor_offset, kind=KIND)
+            idx.begin()
+        new_binding = {k: v[0] for k, v in prev.items()}
+        spec_change = {"from_spec_sha256": old_man["corpus_spec"]["sha256"], "reason": reason}
+        provenance = {"kind": VERSION_PROVENANCE_KIND, "builder": "restate", "from_state": previous,
+                      "from_state_manifest_sha256": head["manifest_sha256"], "decision": decision,
+                      "layers": {l: {"table": owner[l].name, "from_version": {"constant": change[l][0]},
+                                     "to_version": {"meta": change[l][1]}, **counts[l]} for l in layers},
+                      "rows_recomputed": 0}
+        frozen, head_change, synced = _freeze_and_move_head(
+            idx, store, state_id=state_id, previous=previous, head=head, prev=prev, new_binding=new_binding, documents=documents,
+            cluster_of=cluster_of, groups=groups, new_spec=new_spec, old_man=old_man, spec_change=spec_change, provenance=provenance,
+            adopt=adopt, intake_no=intake_no, cursor_offset=cursor_offset,
+            journal={"decision": decision, "layers": layers, "change": "version"}, fail_at=fail_at, timings=t)
+    except BaseException:
+        idx.rollback()
+        idx.close()
+        lock.close()
+        raise
+    lock.close()
+    idx.close()
+    return {"state": state_id, "previous": previous, "manifest_sha256": frozen["manifest_sha256"], "adopted": adopt,
+            "spec_sha256": {"from": old_man["corpus_spec"]["sha256"], "to": new_spec.sha256()}, "spec_change_reason": reason,
+            "layers": {l: {"from_version": change[l][0], "version_column": change[l][1], **counts[l]} for l in layers},
+            "parts_rebound": 0, "parts_unchanged": len(new_binding), "catalogues_synced": len(synced),
+            "freeze_validation": frozen["freeze_validation"], **head_change, "timings": t,
+            "seconds": round(time.perf_counter() - started, 3), "finished_utc": utc_now()}
 
 
 def layer_rows_digest(store_root: Path | str, state_id: str, layers: Sequence[str]) -> dict[str, dict[str, Any]]:
@@ -372,4 +546,5 @@ def rows_identical(a: Mapping[str, Mapping[str, Any]], b: Mapping[str, Mapping[s
                                     and a[l]["rows"] == b[l]["rows"] for l in a)
 
 
-__all__ = ["restate_status", "restated_spec_raw", "layer_rows_digest", "rows_identical", "RestateRefused", "KIND"]
+__all__ = ["restate_status", "restate_versions", "restated_version_spec_raw", "restated_spec_raw", "layer_rows_digest",
+           "rows_identical", "RestateRefused", "KIND"]

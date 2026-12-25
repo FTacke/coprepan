@@ -239,13 +239,12 @@ def _record(idx: WorkIndex, fetch_id: str) -> dict[str, Any] | None:
 def _read_candidate(ctx: _Context, row: Mapping[str, Any], record: Mapping[str, Any], entry, *, extraction_only: bool = False):
     from .. import analysis_export, enrichment, identity, nlp_annotation as NLP, pack
     from .. import quarter as QS
-    from ..extraction_body import ARTICLE_4_2
     from .. import core_pipeline
 
     sealed = ctx.workspace.packs / f"{record['_pack_id']}.warc.gz"
     stored = pack.read_fetch_record(sealed, entry)
-    extracted = ARTICLE_4_2.run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
-                                **core_pipeline._extraction_arguments(stored))
+    extracted = ctx.SP.replay_extractor(row).run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
+                                                  **core_pipeline._extraction_arguments(stored))
     if hashlib.sha256(extracted.payload).hexdigest() != row["extraction_payload_sha256"]:
         raise analysis_export.ExportRefused(f"{row['fetch_id']}: the extraction is not the one the ledger row names")
     url = record["request"]["requested_url"]
@@ -313,7 +312,7 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         begun = idx.begun()
         if begun and begun.get("kind") == "restate":   # a declared status change is resumed by its own step, never adopted here
             raise WorkIndexError(f"a status restatement to {begun['state_id']} was begun and did not commit; rerun it "
-                                 "(csd_press restate-status) before the next intake")
+                                 "(csd_press restate-status or restate-versions, the one that was begun) before the next intake")
         if begun:                                  # a crash after the journal was begun: was the state frozen?
             if begun["state_id"] in store.states():
                 adopt = begun["state_id"]

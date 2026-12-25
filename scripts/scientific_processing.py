@@ -10,13 +10,19 @@
     python scripts/scientific_processing.py escalation --runtime <workspace> --fetch-id <id> --action retry|acknowledge --by <name> --reason <text>
                                                                                                  (a decision on an ESCALATED document)
     python scripts/scientific_processing.py schedule register|remove|status [--runtime <workspace> --store <layer store>]
+    python scripts/scientific_processing.py reprocess --runtime <workspace> --store <layer store> --only <fetch ids file> --core <rule set>
+                                            --expect <outlet_id>=<extractor> [--expect ...] [--decision <CPD ref>] [--dry-run] [--threads N]
 
 ``status`` reads only (it checks no new unit). ``run`` and ``tick`` write the layer store they are given and the processing ledger
 ``<workspace>/scientific/processing.jsonl``; ``tick`` also appends to ``ticks.jsonl``, says in ``attention.json`` there whether a
 person is needed and, after a run under a scope that admits units, writes the stock (``scientific/stock/history/``, CPD-0060).
 ``export`` writes the analysis bundle of what that ledger holds as annotated, and nothing else. ``identity`` appends to
 ``scientific/identity.jsonl`` the document identity and BODY digest of rows written before ``scientific-processing/3`` (no
-document is processed again). ``schedule register`` creates the Windows task that runs ``tick`` every quarter of an hour
+document is processed again).
+``reprocess`` processes the named fetches once more, including terminal ones, under the adopted versions (targeted reprocessing,
+docs/extraction/VERSION_ACTIVATION_RUNBOOK.md): ``--core`` and ``--expect`` state the expected target and a real run refuses another
+than the adopted one; ``--dry-run`` writes nothing and may name any registered version. Exit codes: 0, 1 (a document failed or the run
+was paused), 2 (refused), 3 (blocked), 4 (busy). ``schedule register`` creates the Windows task that runs ``tick`` every quarter of an hour
 (``MultipleInstances IgnoreNew``: batches never overlap); it is refused while the scope is INACTIVE and from a linked worktree (the
 task would die with it).
 """
@@ -89,6 +95,31 @@ def _schedule(arguments, scope: SP.Scope) -> int:
     return 0 if done.returncode == 0 else 1
 
 
+def _reprocess(arguments, scope: SP.Scope, workspace) -> int:
+    from coprepan import exclusive  # noqa: PLC0415
+
+    pairs = [value.partition("=") for value in arguments.expect]
+    if any(not outlet or not name for outlet, _eq, name in pairs) or len({o for o, _e, _n in pairs}) != len(pairs):
+        print(json.dumps({"refused": "--expect takes OUTLET=EXTRACTOR, each outlet once"}))
+        return 2
+    if arguments.threads:
+        scope = SP.Scope(**{**scope.__dict__, "threads": arguments.threads})
+    try:
+        result = SP.reprocess(workspace, scope, fetch_ids=arguments.only.read_text(encoding="utf-8").splitlines(), core=arguments.core,
+                              extractors={outlet: name for outlet, _eq, name in pairs}, decision=arguments.decision,
+                              store_root=arguments.store, dry_run=arguments.dry_run)
+    except (SP.ReprocessRefused, SP.ScopeInactive) as error:
+        print(json.dumps({"refused": str(error)}))
+        return 2
+    except exclusive.WorkspaceBusy as error:
+        print(json.dumps({"busy": str(error)}))
+        return 4
+    print(json.dumps(result, indent=1))
+    if not result["started"]:
+        return 3
+    return 1 if result["errors"] or result["paused"] else 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -120,6 +151,16 @@ def main(argv=None) -> int:
     p.add_argument("--action", choices=("retry", "acknowledge"), required=True)
     p.add_argument("--by", required=True)
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("reprocess", help="process named documents once more under the adopted versions (targeted reprocessing)")
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--only", type=Path, required=True, help="a file of fetch ids, one per line")
+    p.add_argument("--core", required=True, help="the expected CORE rule set")
+    p.add_argument("--expect", action="append", required=True, metavar="OUTLET=EXTRACTOR",
+                   help="the expected extractor of an outlet (repeatable; every outlet of the list)")
+    p.add_argument("--decision", default="", help="the recorded change decision (required without --dry-run)")
+    p.add_argument("--dry-run", action="store_true", help="write nothing; report what would change")
+    p.add_argument("--threads", type=int, default=None, help="annotator threads (default: the scope's)")
     p = sub.add_parser("schedule")
     p.add_argument("action", choices=("register", "remove", "status"))
     p.add_argument("--runtime", type=Path, default=None)
@@ -129,6 +170,8 @@ def main(argv=None) -> int:
     if arguments.command == "schedule":
         return _schedule(arguments, scope)
     workspace = core_pipeline.Workspace(arguments.runtime)
+    if arguments.command == "reprocess":
+        return _reprocess(arguments, scope, workspace)
     if arguments.command == "tick":
         if sys.stdout is None or sys.stderr is None:          # the windowless interpreter of the task: keep what libraries print
             log = workspace.root / "scientific" / "tick.log"

@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from . import core_pipeline, source_monitor
+from . import adoption, core_pipeline, source_monitor
 from . import scientific_processing as SP
 from .canonical import sha256_bytes
 from .quarter import Quarter, quarter_of
@@ -226,7 +226,8 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
         "data_as_of": max(processed_at) if processed_at else None,
         "valid_until_hint": None,
         "pipeline": {"scope_version": scope.version, "carried_over": sorted(scope.carries), "core": "content-quality (adopted, per row)",
-                     "extractor": "article_html/0.4.2", "publication_date": "publication-date/1"},
+                     "extractor": adoption.EXTRACTOR, "publication_date": "publication-date/1",
+                     **({"extractor_by_outlet": dict(adoption.EXTRACTOR_BY_OUTLET)} if adoption.EXTRACTOR_BY_OUTLET else {})},
         "target_body_words_per_country": TARGET_BODY_WORDS,
         "countries": [{"country_id": c, **v, "attainment": round(v["body_words"] / TARGET_BODY_WORDS, 4)} for c, v in sorted(countries.items())],
         "rows": table,
@@ -289,7 +290,6 @@ def backfill_identity(workspace: core_pipeline.Workspace, scope: SP.Scope, *, li
     again: the extraction is re-run only to read its BODY, and its payload must be the one the row names."""
     from . import extraction as E, identity, pack, registry, text_reuse  # noqa: PLC0415
     from .canonical import sha256_bytes as digest  # noqa: PLC0415
-    from .extraction_body import ARTICLE_4_2  # noqa: PLC0415
 
     known = identities(workspace)
     last = SP.last_state(SP.ledger_rows(workspace), SP.versions_of(scope))
@@ -321,8 +321,8 @@ def backfill_identity(workspace: core_pipeline.Workspace, scope: SP.Scope, *, li
                         "fetch_started_at": record["fetch_started_at"], "body_canonical_sha256": None}
                 if row["state"] == SP.DONE_ANNOTATED:
                     stored = pack.read_fetch_record(sealed, entry)
-                    extracted = ARTICLE_4_2.run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
-                                                **core_pipeline._extraction_arguments(stored))
+                    extracted = SP.replay_extractor(row).run(pack.read_body(sealed, entry), body_sha256=stored["body_sha256"],
+                                                          **core_pipeline._extraction_arguments(stored))
                     if digest(extracted.payload) != row.get("extraction_payload_sha256"):
                         mismatched += 1
                         line["body_canonical_sha256_refused"] = "the extraction is not the one the row names"

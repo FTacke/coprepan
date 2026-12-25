@@ -9,6 +9,11 @@ from __future__ import annotations
 from . import content_quality as _Q
 
 EXTRACTOR = "article_html/0.4.2"                    # CPD-0048
+# Outlets whose adopted extractor is another one than EXTRACTOR: {outlet_id: "article_html/x.y.z"}. Empty: none. Activating a version
+# for new documents is a change of this mapping (or of EXTRACTOR / CORE), with its decision; documents already processed stay as
+# they are until they are named to the targeted reprocessing (docs/extraction/VERSION_ACTIVATION_RUNBOOK.md). Every name must be
+# registered in coprepan.pipeline_versions.
+EXTRACTOR_BY_OUTLET: dict[str, str] = {}
 CORE = _Q.RULESET_5                                  # CPD-0057 (operator decision of 2026-12-07); before: content-quality/4
 CORE_DECISION = "CPD-0057"
 CORE_QUALIFIED_ON = "docs/intake/validation/qualification_2026-12-07/core_result.json"
@@ -18,4 +23,4 @@ CODEBOOK = "gold-body-codebook/3"                    # CPD-0057, for references 
 # so every layer mapped with it stays provisional.
 SECTION_MAP_QUALIFIED = "config/taxonomy/section-map_2.json"
 
-__all__ = ["EXTRACTOR", "CORE", "CORE_DECISION", "CORE_QUALIFIED_ON", "TEXT_TYPES", "CODEBOOK", "SECTION_MAP_QUALIFIED"]
+__all__ = ["EXTRACTOR", "EXTRACTOR_BY_OUTLET", "CORE", "CORE_DECISION", "CORE_QUALIFIED_ON", "TEXT_TYPES", "CODEBOOK", "SECTION_MAP_QUALIFIED"]
