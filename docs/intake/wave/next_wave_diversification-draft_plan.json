@@ -1,0 +1,337 @@
+{
+  "budget": {
+    "backlog_items_per_outlet_cycle": 360,
+    "clarification_items_per_outlet_cycle": 3,
+    "cycle_seconds": 3600,
+    "discovery_max_bytes": 8388608,
+    "discovery_max_candidates": 1000,
+    "discovery_max_depth": 2,
+    "discovery_max_documents": 4,
+    "drain_seconds": 1800,
+    "duration_seconds": 259200,
+    "item_requests_per_origin": 800,
+    "item_requests_per_outlet": 720,
+    "item_requests_per_outlet_hour": 360,
+    "items_per_outlet_cycle": 360,
+    "limit_window_seconds": 86400,
+    "requests_per_window": 1500,
+    "target_body_words_per_country": 2000000,
+    "total_requests": 3000,
+    "transport_requests_per_origin": 1000,
+    "transport_requests_per_outlet": 900
+  },
+  "controller": "intake-controller/6",
+  "derived_from": {
+    "outlets_added": {},
+    "outlets_dropped": [
+      "ar_clarin",
+      "ar_el_tribuno",
+      "ar_infobae",
+      "ar_la_nacion",
+      "ar_perfil",
+      "ar_rio_negro",
+      "bo_el_deber",
+      "cl_la_tercera",
+      "co_diario_del_huila",
+      "co_el_espectador",
+      "co_elpais",
+      "co_semana",
+      "cr_crhoy",
+      "cr_delfino_cr",
+      "cr_el_mundo",
+      "cr_el_observador",
+      "cu_14ymedio",
+      "cu_havanatimes",
+      "cu_trabajadores",
+      "do_diario_libre",
+      "do_el_nacional",
+      "do_hoy",
+      "do_listin_diario",
+      "ec_el_comercio",
+      "ec_el_mercurio",
+      "ec_el_universo",
+      "ec_la_republica_ec",
+      "ec_primicias",
+      "es_abc",
+      "es_el_correo",
+      "es_eldiario_es",
+      "es_la_vanguardia",
+      "gt_elsiglo",
+      "gt_emisoras_unidas",
+      "gt_lahora",
+      "gt_prensa_libre",
+      "gt_publinews",
+      "hn_contracorriente",
+      "hn_el_heraldo",
+      "hn_hondudiario",
+      "hn_radio_progreso",
+      "mx_el_universal",
+      "ni_confidencial",
+      "pa_critica",
+      "pa_diaadia",
+      "pa_el_siglo",
+      "pa_la_prensa",
+      "pa_metro_libre",
+      "pa_midiario",
+      "pa_panama_america",
+      "pe_diario_los_andes",
+      "pe_diario_uno",
+      "pe_diariocorreo",
+      "pe_el_buho",
+      "pe_elperuano",
+      "pe_la_republica",
+      "pr_el_nuevo_dia",
+      "pr_es_noticia",
+      "pr_metro_puerto_rico",
+      "pr_noticel",
+      "py_abc_color",
+      "py_la_nacion",
+      "py_ultima_hora",
+      "sv_el_diario_de_hoy",
+      "uy_diario_cambio",
+      "uy_montevideo_portal",
+      "ve_correo_del_caroni",
+      "ve_el_nacional",
+      "ve_eldiario",
+      "ve_ultimas_noticias"
+    ],
+    "plan": "config/intake/plans/in9b-20261220-48h.json",
+    "plan_file_sha256": "34c39a81f8e01c94e39fe3765b2aa6f11de6594d5e588b794f69dd1c0a1eb31a",
+    "qualification_runs": [],
+    "registry_sha256": "4027d6046a7540db54ce06157f56f8e774d66bb6aadb370343dc4e284bb5dc6c"
+  },
+  "intake_id": "in10-diversification-draft",
+  "left_out": {},
+  "outlets": [
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": "bo_lostiempos-candidate-rules/v1",
+      "channels": [
+        {
+          "channel_id": "bo_lostiempos:ch:section_page_q001",
+          "entries_last": 229,
+          "kind": "section_page",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://www.lostiempos.com/ultimas-noticias"
+        },
+        {
+          "channel_id": "bo_lostiempos:ch:section_page_r001",
+          "entries_last": 228,
+          "kind": "section_page",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://www.lostiempos.com/etiqueta/pagina-siete"
+        }
+      ],
+      "country_id": "bo",
+      "outlet_id": "bo_lostiempos",
+      "robots_crawl_delay_seconds_observed": 10.0,
+      "tier": "A",
+      "web_origins": [
+        "https://www.lostiempos.com",
+        "https://lostiempos.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "cl_cooperativa:ch:rss_r001",
+          "entries_last": 15,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml"
+        }
+      ],
+      "country_id": "cl",
+      "outlet_id": "cl_cooperativa",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.cooperativa.cl"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "cl_la_discusion:ch:rss_r001",
+          "entries_last": 10,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://ladiscusion.cl/feed/"
+        }
+      ],
+      "country_id": "cl",
+      "outlet_id": "cl_la_discusion",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://ladiscusion.cl"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "ni_nicaragua_investiga:ch:rss_r001",
+          "entries_last": 13,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://nicaraguainvestiga.com/feed/"
+        }
+      ],
+      "country_id": "ni",
+      "outlet_id": "ni_nicaragua_investiga",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://nicaraguainvestiga.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": null,
+      "channels": [
+        {
+          "channel_id": "sv_diario_co_latino:ch:rss_r001",
+          "entries_last": 10,
+          "kind": "rss",
+          "poll_class": "feed",
+          "poll_seconds": 3600,
+          "url": "https://www.diariocolatino.com/feed"
+        }
+      ],
+      "country_id": "sv",
+      "outlet_id": "sv_diario_co_latino",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://www.diariocolatino.com"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": "sv_diario_el_mundo-candidate-rules/v1",
+      "channels": [
+        {
+          "channel_id": "sv_diario_el_mundo:ch:section_page_r001",
+          "entries_last": 94,
+          "kind": "section_page",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://diario.elmundo.sv/nacionales"
+        }
+      ],
+      "country_id": "sv",
+      "outlet_id": "sv_diario_el_mundo",
+      "robots_crawl_delay_seconds_observed": null,
+      "tier": "A",
+      "web_origins": [
+        "https://diario.elmundo.sv"
+      ]
+    },
+    {
+      "allowance": {
+        "item_requests": 400,
+        "item_requests_per_hour": 60,
+        "items_per_cycle": 60
+      },
+      "bulk_channels_not_polled": [],
+      "candidate_rule": "uy_el_telegrafo-candidate-rules/v1",
+      "channels": [
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r001",
+          "entries_last": 223,
+          "kind": "archive",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://www.eltelegrafo.com/archivo/"
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r002",
+          "entries_last": 150,
+          "kind": "archive",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://www.eltelegrafo.com/2026/10/"
+        },
+        {
+          "channel_id": "uy_el_telegrafo:ch:archive_r003",
+          "entries_last": 143,
+          "kind": "archive",
+          "poll_class": "listing",
+          "poll_seconds": 7200,
+          "url": "https://www.eltelegrafo.com/2026/11/"
+        }
+      ],
+      "country_id": "uy",
+      "outlet_id": "uy_el_telegrafo",
+      "robots_crawl_delay_seconds_observed": 10.0,
+      "tier": "A",
+      "web_origins": [
+        "https://www.eltelegrafo.com"
+      ]
+    }
+  ],
+  "policy_version": "canary/2026-10-10.1",
+  "poll_seconds_by_class": {
+    "bulk": 43200,
+    "feed": 3600,
+    "large_sitemap": 21600,
+    "listing": 7200,
+    "sitemap": 3600,
+    "sitemap_index": 21600
+  },
+  "schema": "coprepan-intake-plan/v1",
+  "totals": {
+    "channels": 10,
+    "countries": [
+      "bo",
+      "cl",
+      "ni",
+      "sv",
+      "uy"
+    ],
+    "outlets": 7,
+    "tier_a": 7,
+    "tier_b": 0
+  }
+}
