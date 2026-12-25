@@ -1,0 +1,4296 @@
+{
+ "schema": "coprepan-cq10-review/v1",
+ "reviewers": "AI agents, blind to rule verdicts; no human review",
+ "rules": {
+  "archive_elnacional_ve": {
+   "reason": "archive_material",
+   "population": 47,
+   "sampled": 12,
+   "in_category_both": 12,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "branded_elespectador": {
+   "reason": "commercial_content",
+   "population": 8,
+   "sampled": 8,
+   "in_category_both": 7,
+   "editorial_yes_both": 1,
+   "passed": false
+  },
+  "branded_lavanguardia": {
+   "reason": "commercial_content",
+   "population": 12,
+   "sampled": 8,
+   "in_category_both": 6,
+   "editorial_yes_both": 2,
+   "passed": false
+  },
+  "company_abc_py": {
+   "reason": "company_release",
+   "population": 6,
+   "sampled": 6,
+   "in_category_both": 6,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "company_elcomercio_ec": {
+   "reason": "company_release",
+   "population": 5,
+   "sampled": 5,
+   "in_category_both": 5,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "company_eldeber": {
+   "reason": "company_release",
+   "population": 15,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "company_elheraldo_hn": {
+   "reason": "company_release",
+   "population": 10,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "company_publinews_gt": {
+   "reason": "company_release",
+   "population": 15,
+   "sampled": 8,
+   "in_category_both": 5,
+   "editorial_yes_both": 2,
+   "passed": false
+  },
+  "letters_clarin": {
+   "reason": "reader_contribution",
+   "population": 7,
+   "sampled": 7,
+   "in_category_both": 7,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "letters_elcomercio_ec": {
+   "reason": "reader_contribution",
+   "population": 6,
+   "sampled": 6,
+   "in_category_both": 5,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "letters_elheraldo_hn": {
+   "reason": "reader_contribution",
+   "population": 10,
+   "sampled": 8,
+   "in_category_both": 0,
+   "editorial_yes_both": 1,
+   "passed": false
+  },
+  "letters_eluniverso": {
+   "reason": "reader_contribution",
+   "population": 37,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "letters_latercera": {
+   "reason": "reader_contribution",
+   "population": 68,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "letters_rionegro": {
+   "reason": "reader_contribution",
+   "population": 2,
+   "sampled": 2,
+   "in_category_both": 2,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "readers_lavanguardia": {
+   "reason": "reader_contribution",
+   "population": 61,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "releases_prensa_pa": {
+   "reason": "company_release",
+   "population": 6,
+   "sampled": 6,
+   "in_category_both": 5,
+   "editorial_yes_both": 1,
+   "passed": false
+  },
+  "replies_prensa_pa": {
+   "reason": "reader_contribution",
+   "population": 3,
+   "sampled": 3,
+   "in_category_both": 3,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "semana_supported_content": {
+   "reason": "sponsored",
+   "population": 18,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "shop_abc_es": {
+   "reason": "commercial_content",
+   "population": 9,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "shop_eluniversal_mx": {
+   "reason": "commercial_content",
+   "population": 3,
+   "sampled": 3,
+   "in_category_both": 3,
+   "editorial_yes_both": 0,
+   "passed": true
+  },
+  "shop_lavanguardia": {
+   "reason": "commercial_content",
+   "population": 74,
+   "sampled": 8,
+   "in_category_both": 8,
+   "editorial_yes_both": 0,
+   "passed": true
+  }
+ },
+ "labels": {
+  "universal_branded_byline": {
+   "sampled": 10,
+   "editorial_yes_both": 0
+  },
+  "body_text_rule": {
+   "sampled": 1,
+   "editorial_yes_both": 1
+  },
+  "vanguardia_offered_by": {
+   "sampled": 7,
+   "editorial_yes_both": 2
+  },
+  "endi_presented_by": {
+   "sampled": 3,
+   "editorial_yes_both": 2
+  },
+  "lanacion_py_sponsored_line": {
+   "sampled": 2,
+   "editorial_yes_both": 0
+  },
+  "ld_advertiser_article": {
+   "sampled": 2,
+   "editorial_yes_both": 1
+  }
+ },
+ "short_study": {
+  "sampled": 40,
+  "editorial_and_complete_both": 14,
+  "population": 3971
+ },
+ "control": {
+  "sampled": 30,
+  "outside_editorial_both": 0,
+  "population": 47966
+ },
+ "category_agreement": [
+  230,
+  240
+ ],
+ "cases": [
+  {
+   "case": "K001",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:060a19a13c7fe7b7e214d605e20f557120fcd78230cb00cce41189e29d3e3517",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K002",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:e3d6babee1fdccc994f92924b2db6f6537716af50d0b7d3ffa70622a0847819f",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K003",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "gt_prensa_libre",
+   "fetch_id": "ft1:ecf2ff5572ff481a252e051e95a470e272000c9d582dca91b309e0e12f74ba0d",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K004",
+   "stratum": "R",
+   "rule": "company_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:b12916b60a2eb0a2bc919c6d3422093dd93af53d987d20ff2a4786b9c6c76ec6",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K005",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "uy_el_observador",
+   "fetch_id": "ft1:eee42f5abe7c28d1d31c0bc3239ca3ea40cae7fb92d3c08d581db4dd411e2afc",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K006",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:17bd516ab13c4b30f8ce731aaaf8e5d9a3a761e618438121a652a6a1b3100825",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K007",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_hoy",
+   "fetch_id": "ft1:5ab81039bc56546e78cf7763045933d4793ea52714f3fea35daa614c7ac3ec5f",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K008",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pr_metro_puerto_rico",
+   "fetch_id": "ft1:33bcc232f47cfef0c9bc47c525fe807eb2207424f64232388216633b7613ae0c",
+   "a": {
+    "category": "editorial",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K009",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:88f05450fc80128f5bf56c1af7c49f04e35309d725c070e76ff8f9057210eab8",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K010",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:46985faeed927de7971e717327515d70d3053a1615b49694a921d375ad0399a7",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K011",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pe_el_buho",
+   "fetch_id": "ft1:311a70062ba9a16352591985a1e5ea792643e75437afd21df13c8fbc072a5b25",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K012",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_el_siglo",
+   "fetch_id": "ft1:50198a2cf6852cb75d7963a284ebed6e8a90c63b1fc6dfb29cc97dd6b47b1366",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K013",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:ffffb672733fc107ad952f65625ce5b477d6776cff79ad06434ed28153c3d8a8",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K014",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:582045aa65bab827aab266217c79d1e6739155c05472c7e232f525bacce47d11",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K015",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "py_ultima_hora",
+   "fetch_id": "ft1:0ed1a16e1fc332d4c868516809cba00057baabc9e41e0e16f06084a44edde05d",
+   "a": {
+    "category": "editorial",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K016",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:5ce320f73a3a5770862aac5eee07da9891992346688e46637526d874338b6aec",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K017",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:9ec5d5db4742fb70dec9dba154e24e05642a1b8982cccd6e40fc24ae0c009a30",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K018",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pe_diariocorreo",
+   "fetch_id": "ft1:a327e6af4a7be91fcf9b363031f170eeb465b9d98888b4342a9cd77348c8c132",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K019",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:116a5358b121b737b1135ae1728e966cd5d824fa93b13fac710a2e2a8cf4b954",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K020",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:ce04a13078b7125d4d65f9710b61791b3bbcbf98c9bdc2f2e6bcf150eb8cb7b2",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K021",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:d209603043905232842ac474fc5a3016056e16333b5e4a059e16a7b648ffe90e",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K022",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:e175450250afca833351d02e2e089be85c9c6f4401befa4cf82b1f2530c840c9",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K023",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:5da30ddd558aeca22c23d433fed77ccf09cab34384cc612506d57b343c153ae7",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K024",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:872fe341109fa287c6c4cc3c69a8cb7deebd8173e0ab364317de5ddc7addd074",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K025",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_critica",
+   "fetch_id": "ft1:331288816fd0ce17ecc85ce50828fe773905e5a789f325a35e7e198953a56af3",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K026",
+   "stratum": "R",
+   "rule": "replies_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:eda76bdb32653bc7ed0b0d98c5847dd6793070cb57a3d67d07b71b3da3f2e08d",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K027",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pe_la_republica",
+   "fetch_id": "ft1:6aa7b365ba4f8a2fbd860db1d77dac2104f7f7564c4d6651a5406a69c2aaf428",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K028",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:8efa54dc5e2281ad6fc2200d406019be7b2f909676697b3bc17f0c80b0c18da4",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K029",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:b6f1d49c1ff16536bc6a00060120ce7ab27c1fe8109d09411f7705bd3e6e6ced",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K030",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:f8ba825e8b0f65f4b352f46a49c50462868fdd65bad60bd0b9c8dbe27c84a261",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K031",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:e99f2d5716795374491d757ef041882738f7686b3d61740534d7223b8236b3ee",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K032",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:deb2bbb7491bc51746d806765de56187e746bb7a2b141ce03af2ee222ea318c9",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K033",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "es_el_correo",
+   "fetch_id": "ft1:3341eb02d457f528fad88fe67efbf228b7bdb990c031cd6bd627793e01099eef",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K034",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:0abdd0a26d30c5938b748905ee7b5210aedcbd9aeb1aef289863a654dc6a4ef3",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K035",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_metro_libre",
+   "fetch_id": "ft1:a1f1666172ec0ebf1c4c94dfdd112a573dd646d17b90042b7b867203cce39c10",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K036",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:f34221cb03eb0c1822912763718ae9a2bf163c2b32e13ac6a75940bcda859453",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K037",
+   "stratum": "R",
+   "rule": "shop_eluniversal_mx",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:3b25a9d441437aca05d16f9685cf6440952e2d30444a2faf1b93dd5dcf81c3b6",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K038",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:a7b14e67d2d38b3b355ba0c6933cf56aff3abe00256a9d0fd1b88bd22e3d5112",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K039",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "ar_infobae",
+   "fetch_id": "ft1:baf36556870bee7201c0389456eea8641146276a2aff2108f17fdd59478f9ec7",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K040",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:62f491939633174a5df9499df8993c88460b0248aeb6e0ba5aeb4ca45c2c52ae",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K041",
+   "stratum": "R",
+   "rule": "replies_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:4b44b97cf432bfda4c9f285eaee07d3dfca98dbd6246388bb07ae2a7a9853861",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K042",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:d5a92bb9d447db79ce9684b6c03ec91b5a4f392e6e50a331bf1259aae34f5f06",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K043",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:8eb41309d16cc1acfc72090bdd4f52c03666dc1a62be5c8a625dd46359eff8d7",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K044",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:f5f05b269d575bee99b848b776453083bf7c8dc6ac4029507d0fe1fd6fa145f5",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K045",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:5e5d25f135125aac442fb3046aad244187a6a5471490c367698719ba7aa8dd53",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K046",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:5a340573ba6b53c03a2990a2c5f45db73acd3efd49b687a72c6b8d64ce62b263",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K047",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:d2ba6ef591603dff5eeffcc74cba2c1ae597176a96d50400fffe8c0753bf90cc",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K048",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_hoy",
+   "fetch_id": "ft1:6bd0f222e547f07c5d5e687532728a9deb69aa4ad5ca131cda915754b0b7106e",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K049",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:ae221634d7c8fbf86ade0297bf9dbe40a86991099dd6968f060abe560a8ee858",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K050",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:297425dabd997840db7ec4045178e86d02a2d91b582eb171e0f7c7483384a4e1",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K051",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:6a9a0bac16f1e8b22c1a86376b8c8e36602d932a6f55d0ce5c6e9a99880164fa",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K052",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:f97cf567d8c59712a5277f04f3dae569d70a0fc6b9c6a7a9051b9d3dcd20ddc0",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K053",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:d618de39b65122b442b90daf0c2daeebf776041a421959f0108ad194f1d5448d",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K054",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pa_metro_libre",
+   "fetch_id": "ft1:b29eb6da15ebc7e8dbcddde7c4ba283b4b478af84b99d6582238db7362e9481a",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K055",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:07e1616c367f005546c43938cfbbd918ebc02eaa5b55bbfd5e9e09ae6b649220",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K056",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:017ac88cd296e49edaa7cb263a478b692d96da4ab77f57b1ffeca6798a8eeab2",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K057",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pa_critica",
+   "fetch_id": "ft1:5c886f4564f4519854d74a41a7d8ecad7bf20829134af02268f68109b40f25be",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K058",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:41ff984ae315027810892f10ed65890b9e4d28372ef65613687ab8983214588e",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K059",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:775b160559da8d76b7b0227d8264e74a9f51c5c63875842df9e214300aaa0187",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K060",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:dec16745ca0189a0197cc1b83a87a848b6fc405da8bbd27728ac412921545230",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K061",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:bfeb5e4652ed6eae378cd08f5b970e9454d5319039efc5dd7f3c55af11759df4",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K062",
+   "stratum": "R",
+   "rule": "company_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:6d992749d58b92a3551e325ffc9c5d19e06b242b735cc9ded1cf9184ef1a5833",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K063",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:e7bbdd76bd3ea685c74ac0095096eba29180c095ec8e1227375e242f199196a7",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K064",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:56f8737f2eb69decd4f985beaa598a600758575cdab4720847b0e9e00d50947b",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K065",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:d3ceb8cf55fa8dd8bcadb0f7cccac7890d0845c1d12bd773c8d6d385aefd1ceb",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K066",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:d59b1abdd3ae5b99fb0cecb9c44f8cf98b9bff82dae0a0c38ea28c17f90946a7",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K067",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:52ab2da8d9200a13792516eab6b01ccbf70fcff4a136c4d377bb3c0d476efea1",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K068",
+   "stratum": "R",
+   "rule": "shop_eluniversal_mx",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:7ccdaae2627961f5ed6ab9e87aa7819fe148e5774a924d06300fcd4975f2d0ef",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K069",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:48db5a6716372c990bae114396480e7bf76c8e03c62dbb3715872b7d0a1acea2",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K070",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "py_la_nacion",
+   "fetch_id": "ft1:7d4c4280510eab14ba61e73b1bf13df2ff7cd6da2957f9f308e4f69f3c36e98c",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K071",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:b8787e171f6e1362f8951ae67b474c326e846b542ebdc51f5ce1cc236b6cb561",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K072",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:8aa7355a9e5eb801c723afb7c64d3c9c0ae9f467efc9a7ee5999799f0587567e",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K073",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:19399ff7cd9c16171c3a8333bf55814ae2c0fb2e2ed279ec6faecba03794e980",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K074",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:488e69995481f6574aeb9b07dc3a9f43bca2dd2b1f94acc027dc83413ee6c342",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K075",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:824386353cd44e4040e4bc0378d865a655200bf24b305f999d72b6a3c0bdbb4c",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K076",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pa_critica",
+   "fetch_id": "ft1:80971bb8295caa5f2da89ab4ca62b06e6f87f3a9e89cb5faf15ad1e86265bda7",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K077",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:8041102cf490531a7e708910ccde78d7cda63566af284bbdcecae5e9e646d968",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K078",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:b7291a1d9b86dd27d4f8bc1469f428387817d606db66c4a32ce59a910ac946e4",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K079",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:11c97cfbcfee82d6e5c79a1548d6236654ed6938b97e76934bf6414b8f37146d",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K080",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:f2ae0de5be1c0826623a460bafa7a192331e87d2372d54387c00a883cba75219",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K081",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:36e612e5b901bf8d5baad23a9eb35834696c3bea84e7246ca2c26bb492eeff5f",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K082",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:5b2a44d361565c9d641d6437d2acc4614ded513f2e74f272f72156354d5fb85e",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K083",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "py_la_nacion",
+   "fetch_id": "ft1:0e858459c6efdd91e460e3fd2240902af55e026cc3b63f9eac565d44526dafa3",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K084",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:fc64c7990b286f20bd744e767491e06755b5c43a380aea02aa9a67bcb6c56850",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K085",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:11ac55a0905acd11b260f52f3f98cea5d3113cac18aab4ec8db3551fc95a832a",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K086",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:c690cccd4d0a095c0177955de58f95cd4ef280d42466f001fd257fdfad435d5b",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K087",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:48b78c276cab00cbcaa2b438b9949bff8c8d326754c44fd096a7d683142346c6",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K088",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:bef1ae78a962c2c196907bad9ef8feefe56f8dc4cb6cab70267ca10cc869b66e",
+   "a": {
+    "category": "archive_material",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "unsure",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K089",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pe_diario_los_andes",
+   "fetch_id": "ft1:23559cabe31dd1372606cde41fd28ab190e7cb1ddf47aea67885b5c3927a3c38",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K090",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:a4d3bf950e2917b96d98a42e70f8d8d0b1d3480b95583acdeaf893f9837bd520",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K091",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:95d24b911204ca8f460fbba2776aa24d26cca72528b8a9da415fb36bcad55a8e",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K092",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:aa42c915ece12ebabc5bad29a852057e863359a298418d5bcc202ae1b98caf40",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K093",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "py_la_nacion",
+   "fetch_id": "ft1:69c7963a6fc23afffa2e4754230e35dea27e51b82f7891a66266929f214f10a9",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K094",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:01ca4754900196571f9d30b2b6da3d3b9102c70fb78d2cc03e8e55763b2af3a7",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K095",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:197f08cc17909ffa481a1973fd7d645229a56f853e153bf9d35d63d004049aab",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K096",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:9fd34256afaab2347ca73ae54916e294597926bb0297df245bda46a34771ea28",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K097",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:dc7bcc0eaa755468a75996bb1e7252ed777ec6681df18e029effc3af0ad10e8d",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K098",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "py_la_nacion",
+   "fetch_id": "ft1:78445e4205e8c307479d2e0b847cfa032e0102bd2f0e210e8cfa3bf1b211ef9d",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K099",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:3d56a9d6fed8fa106fd3dda218f89aae36e81172cd8743c3bc9c74eebd19c77c",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K100",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:ef7903f50d4a1a66247c31bc1d4bfc2901aab14c9157d349eb3a183ee88f9042",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K101",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:5fd6342bb8aba93a3029929f38cd58eb7f5a94fba4f7976f04ca95067e490e12",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K102",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:64d1b163c95c60a583e2ba87ae1b1807508c733e8080ea84097912ce7d28ed2f",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K103",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:e6e0e1d845dd4b062a8c9c415b72b4191174b1100f84f1c79fcfd59f818ab082",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K104",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:34facd8f78e73ca29adbe6c9864535eb5bd9488b6ee032481a1c56a67cb05a94",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K105",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:8291da132561bd162328d39ed4b2136fb80fc7f635f8c12abe244603b4795f24",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K106",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_el_siglo",
+   "fetch_id": "ft1:83d60cb04297f9a3155e20137425494e41396723cf372c2319feb4eea176d5e6",
+   "a": {
+    "category": "editorial",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K107",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:7bdf424e3c5bd8a2812441e3b02daed4504910adcc7bf2c578bc993fe422e583",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K108",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:36c662b3e943fbddb1fdd2519d7c8b97ceea61bf7950f61821124e8fa30d343f",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K109",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_critica",
+   "fetch_id": "ft1:5d4ca8d55caac37934935e48efc437975f653e57d6eebae7a87a24b7319639bb",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K110",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:658f2e08d9030faf249dc75792152e094f1ac38bf1e4e621f47c236fbadec3d9",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K111",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:e2ecc855f4f3ca137a680d2c4eb8c0d7f7b688468c1304121b77d42a1cb32892",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K112",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pr_metro_puerto_rico",
+   "fetch_id": "ft1:f84f1724a5ad72fa470cb7d0d2a0b1299dec0fec27ff15023e37e8da1e4a7b7b",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K113",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:a6fd9bd640e60c4871191083268f080c7268fa9c0b3f6f3103f52fd1e9e206b1",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K114",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:3a35e43424b9dee3b0fc8a92953a925338db5cad274055db8b57b2b64df07c06",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K115",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:7db7dea2cc26a23c664e11f0b59d49e879ecb69e27d9a79d9cb11bd07e7e2a6a",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K116",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "gt_prensa_libre",
+   "fetch_id": "ft1:654ec6e3d6556a83e8e7cd5e2779d6daf2aed06a859adf1bf53e4092120872df",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K117",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:72b9a4164684e4e2371ca2c07fefab6fadc86baad3835a4dab40781b0ec4dbf7",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K118",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:cc1e575ebb724f9d08f3f09b1accef0a8c91543b5a59bdc7d35e902bd05c6c5d",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K119",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:181117d8a9632c38f3be42a72a0a719c61c3b29d69e92ab875b9b1e196dde231",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K120",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:e9add9a82535a87a79792e30a199780493bdfec24f478c0dc3d50ebcfd418f20",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K121",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:cb586e913cc796f33664168d847180e373bc163b8b46c2e21a9785877da4f673",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K122",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "gt_prensa_libre",
+   "fetch_id": "ft1:fb789532ade5993a7da97256a1b053c2aa93a9d147cd38ddcc966e50d9fc1d8f",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K123",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:97a5a3e531e2b411e99ad6c7a3331a977f96fd2a637127f35731d5f53d1b8c3e",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K124",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "bo_lostiempos",
+   "fetch_id": "ft1:872d75c4eea733a3391688aac6f35888718a389053b8b7b1b27ce3bee3bb1957",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K125",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:d37b6436abc4a5556e41ab89b6ab843ae3dd3ee759a213ddd2eae14726248479",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K126",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_el_siglo",
+   "fetch_id": "ft1:545f98eec770f6ba2967b5b3af1e2260ca5f7d62829c58aff25600497a5b54c1",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K127",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:12c43cc907da5ba9e8490f904a9c90423f82c2d7624ddf07eafb617244e4fec0",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K128",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "py_ultima_hora",
+   "fetch_id": "ft1:0dadf61fc52357377390977086526c2c4822d37f36c18ead78bdd348fda5f01c",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K129",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:0e7d52bde81e791c27d94dc31ab595e5f5c1bbe4e97068c6d79eb2c39aa3527c",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K130",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:1fe1ec44e3c22e4db5f0d6b9a59a0728b6ce7d8b06df7a673ae38eeff01098d5",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K131",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:728d34991b732a5c482c1bed35ee8b717538e54d6bc25733d82190a849c9fd34",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K132",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:eacce3c16b11716e5668e184013362991832d8317f2f39d1992cfb05011d9a0f",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K133",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:2b33e1793938c2b02d897ab46b120d77f6ba154193d2c23012b229ea47c1905b",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K134",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:9b2d2bf234115d9b1e3ac990fc815796bde036b7faf422c71e9af65d7a7d64ab",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K135",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_critica",
+   "fetch_id": "ft1:0c278de5e28931771ccbda8101d7cbdb403cc47f8a07a02a25ab2b8a41d1ad0f",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K136",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "cr_crhoy",
+   "fetch_id": "ft1:e34d71ac51123670dee325017066f95550b3cf99205250f34352ce2c745aa7d6",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K137",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:83564f21a1ca6280befd670909c2b78f059a7da837d22dea2fa61a18da73db6f",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K138",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:8a6198b761854faf943c3fd196fc200e1aa57df66299717172957665a982f25a",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K139",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:51f97a601d8e5c9bd183a5adb5ec95196f57d238b65d6481ab81084694377387",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K140",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:56d09a7aa04843273694280fa2c550237e70aef78109a4743e1956fdf1d76dcf",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K141",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:1969a2c13b0be9aead284e1c7a26ac42dd22fbc6fc9a3c0a0d20ea015b2f5313",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K142",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:6161c7ee9a4078323559707d102596213d108aa8aac1193bca2ed7447b7f5ef8",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K143",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:f9987404822c6344e64e42cf491779cefdb7594e5f38492d43ef465f40fee549",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K144",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:e33bfa09f99e2e10c5fd9f090df23d03fa096e9992b949ef4fbeff7b8d17f7f9",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K145",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "py_la_nacion",
+   "fetch_id": "ft1:652eb0a4e021214e4b7e05d5bf3ba5286342838aae6926795da6205ba4248746",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K146",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:5fe97a7b589ee0a9264a209cdedc511493ce91ae60e96c6793cb0f9263da4f2a",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K147",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:4b311b4e87efba96ac446038ad22fe28a5ce2a6959d2cce6e3bdd2f35f97087f",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K148",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:6daf376ed4bb843df957fed40173c53d824fea78ab839fa77edd743aa38a6302",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K149",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:35266a425c32e5f993c735bb7fdaf051472adf61cfa32033ffa839fb42e1a8f4",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K150",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:e46740a8dbc9cc5d75c41ab8444dc83551c1959cfceb76ae6521565d55c8f230",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K151",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:88f8e8bbefbf03b4e31cfee50bdd4a918b1fa9a37ae3b27e180fbbdb4b9772a8",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K152",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:d55a91987ced202c4af53f42d39840cac208f01e6eaba98be4feba65750af618",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K153",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "co_elpais",
+   "fetch_id": "ft1:2edd54fe900123b7882c25014936cb0831e719ddae1debf7095c5c74432915fe",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K154",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:4a4abde345fbafc14b02ef74ebdb58dfe83f6ead8cdd727f733be52617d61957",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K155",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:5a2cdc83d35e0639ebf01d0cf6f0490a099ddc033fe54cbde9fc03862ffea0e4",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K156",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:55eb514a97bd779f0551a2787f726ebd853c68cf76d4ded614ae2d4aaa69e720",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K157",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "pe_diario_los_andes",
+   "fetch_id": "ft1:b633cec906deacc529a0146d0f01b5faeab45b3e54df8cdbb161ba72170120f0",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K158",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:42daafcf5422e09caf7bf9d0f37f458bd65ee6ba3a8cc9030fa44c542b0600bc",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K159",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:163859e2be5bca687e333db449505712466bfc7c3941bafc27d97b724b539e35",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K160",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:7a90d2a62b8675be74c50da1efdac805fc6af52a1326b1fa820224dbef2cba27",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K161",
+   "stratum": "R",
+   "rule": "company_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:f8b3f7749d6611867fe3674eb282016987a7e20b2962e380e6657de163b3eed3",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K162",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:6bc55827d023a06ea4cc18b228b3a9d9c290c157a125e91e48c9ae40cefd65eb",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K163",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "do_diario_libre",
+   "fetch_id": "ft1:d347fcd7f6d235e38aa1a6463a37da551e05b6cb55d911b92a2d4d1bf43b3599",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K164",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:c49d868f82f5b6d6be81e89048254b19ca3ec4c23069b062f0a022c6d79ca6d8",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K165",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:74deb61adac2fcccb8579212cdb4d15637c0cfb77353767da9e26ac015e0288b",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K166",
+   "stratum": "R",
+   "rule": "shop_eluniversal_mx",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:e57b30d70661979a91a24f91d11383713207172be334c08cd658df796fb051b4",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K167",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:94410177609d8702d23fb3ad2a53d357d640cad609b35b714efcc15e5415e751",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K168",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:7a69348a94ed30076f1d8f3f955b410dc3189f9e7a830169c0e0b2201c8fb075",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K169",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:d71e6b320c37cc8c0cdcdd287de23eef1b97d36628f6a1b97166221c8252eaa0",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K170",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:5062ee15b10069772f47a0c5d640d8442499d08c3c79bc46ee23fb4b9b728818",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K171",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:d370c0ed7cb04aa64e30ac0d79cd39c38f424078629327dd71a70e792c7a9812",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K172",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:b766b979bcf3780924ce4a97706b4e688be48fd528e5525836ea7240b34d0fd5",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K173",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:f44bda43765c694c7e266d87418590753ed398446d55b906be9db9cdf26185aa",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K174",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:70d1e729ff1c5154c698d9db89de04248c2dac0a84cc9c497dfb7cb07eac976a",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K175",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:2cff6c751ae9f404f870f0c77ff565ca3b9ab647dd8f7e480627e8961a0591f8",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K176",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:d8a7021ff6812eb21d6d08329609acfb9059740f68ed8d45007b051d7d814c55",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K177",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pr_el_nuevo_dia",
+   "fetch_id": "ft1:015a3aea6025ab4d360025169e9b8bd7747a720c54470aa90718a97fa976cbcc",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K178",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:6a61d8eec16b79e9ade0ce02a55829c6e3efe1dcd2206949be247d11baee672a",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K179",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_metro_libre",
+   "fetch_id": "ft1:9a709570f6dfedb9158f605f38dd8afec9d722fdcf7e1900f658ee810bb18127",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K180",
+   "stratum": "R",
+   "rule": "letters_rionegro",
+   "outlet_id": "ar_rio_negro",
+   "fetch_id": "ft1:5ef92b866991d5882ad3e4aaabbc59355f8e1e7e9a82d2c401b907babd3cac91",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K181",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:3fa605c023af458eb0e00ba1f3e41cb0de3500a5305dd33b67416c2c6f347b58",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K182",
+   "stratum": "R",
+   "rule": "replies_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:c01614b7c6ac76c96e778478f5ed2adbc9f10af83fd62c4ec929e5a808ae9c9d",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K183",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_midiario",
+   "fetch_id": "ft1:fd7f5ae6c4cc20acee77c45accb54da102b9efa9c267fbe7b1f5ba1539a903f1",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K184",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:84146f54d0d81cfe1bcbccc22d153317438c7c1531bfa3a4b1ec0970e94bf178",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K185",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:0eb4cbb61aacf6e43dccc3b72f4075ba0a82eaba35ab6f09eb54c245a993c13e",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K186",
+   "stratum": "R",
+   "rule": "shop_abc_es",
+   "outlet_id": "es_abc",
+   "fetch_id": "ft1:af3bcf21783657b9747e93baf4e3fc9ecfecf3a47614cd9cd88121b6a7fefbc3",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K187",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:105ba7e16c7b12f765da3bc25dc6c64502936528788cd6f2a50a127df2bc071d",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K188",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:0c7bbc4b39cb58a701b117b2831b5b4624f0cccf51909008b60fcbe58e1f3135",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K189",
+   "stratum": "R",
+   "rule": "company_abc_py",
+   "outlet_id": "py_abc_color",
+   "fetch_id": "ft1:6ac77e9c09a4dcb2ce83f8beb51d8f91d98de658dc37f94113628851409087d9",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K190",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:3f1284759d288aad4b3690eacbc556351ea45331578048b6490d8be9ee58d3ab",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K191",
+   "stratum": "R",
+   "rule": "company_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:ec49d095b6534d7e19a08d18b34eccce4055ae69d8566b640f35c33674bf8f82",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K192",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:87b5d3d05a7d2212de1d877c3c3665a9f467073026c9085d5250eea91711fcb0",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K193",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:c456ea631e526d7ec27de785b5598ada898dea1c9e8e091306257b748ab57548",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K194",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:1f7a79089257403b2528b0da968be6c7692fd1f5d95efeb8fca29e8f2f5358e9",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K195",
+   "stratum": "R",
+   "rule": "archive_elnacional_ve",
+   "outlet_id": "ve_el_nacional",
+   "fetch_id": "ft1:5afc3eef6799367a6471fed8a25341f1a932267b339b740f923398509c3eabab",
+   "a": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "archive_material",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K196",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:4a4c2d2c7aa85283804e5e3e607b0648ab11f29995157278dd5799eacab184cd",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K197",
+   "stratum": "R",
+   "rule": "readers_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:2268cc8cd2ce92ccb78c0d70fb43f5406a155996c6cf4656f919967623976a27",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K198",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:95f75958a2d8d50c24e8435f804fbc1d65b67d28f5573370cae91a8229ae8ed4",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K199",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "do_diario_libre",
+   "fetch_id": "ft1:df33cc2de6175a3ce7b710818fe09b053fa63110cf681fe7f6abf41495547a95",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K200",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:e2ceee4ac803e61a7ff6ba5224cc2c2dc7a2436fa3ceac5c1d759fca0df80c43",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K201",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:a96d5d8e4cd9d1c4a262e998258a980209da07679039c6b41ec1af638ae3ed88",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K202",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:eafe49b22cd45118241fa29966405086bad938b1b5f66df99036eedd2a644e19",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K203",
+   "stratum": "R",
+   "rule": "company_publinews_gt",
+   "outlet_id": "gt_publinews",
+   "fetch_id": "ft1:13dc7129d2a721d983d2707d9f2edf04d92f3f468f0197799d9a511d209fc7b1",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K204",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:c9a6a9a91547633fd407af8790403b6db3cb858945cac6b881e72637c74a6eb0",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K205",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:a80efd16c786a8739e8cee2628083fc3f34f48076b8b9067bca3ff636e16e55e",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K206",
+   "stratum": "R",
+   "rule": "company_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:ba90e79638710894b925c9c827f145d25ecca7055120d9d27437d9dbeecd997f",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K207",
+   "stratum": "R",
+   "rule": "letters_latercera",
+   "outlet_id": "cl_la_tercera",
+   "fetch_id": "ft1:fe8bb2c9bd4f0925d43ee78f4d96b2f98fbd8c44a5930015b9c22deefcd61a98",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K208",
+   "stratum": "R",
+   "rule": "letters_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:1fcb1d06ae4927f4c518806d9f7a146cb1160d1f4103a468ff621ce1895bf0b6",
+   "a": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "unsure",
+    "core": "unsure",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K209",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:c1c76dfa6826b95a4c8a7224619e0487fa2c419a18521ed77b6ed7143660c656",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K210",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "ve_eldiario",
+   "fetch_id": "ft1:ccd489e284acaa74d0d1011389f62f589fff0f7b527114560c2ba3e1acc03533",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K211",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:adeccf47f113fa3c4260b2834bc433befeeddd2ca8502949919984cb248d7330",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K212",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:0a47f45f0dfacd910afdabed15ca697d2b713d56239b077836490072a044b537",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K213",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:5f124fc648eca6b661a7bf1ee37a192e445132dd267f742de0a1789e9465e957",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K214",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:2ff76cd6065b0f6e55178ce797bfd91abc6fc5b48cb4819f4c19a45f1e6f7433",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K215",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:d86c0975b9d686c77261f3d380a377c4f5969605535e766e28646d7a8c622561",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K216",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:634b2b1166391724c4bd2c3949ddba17948424058689399f33ba36a4ef8cec56",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K217",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:d3cdcaefcd61f4e42c1956cfb8aa2d8d3b25404a44754e80c6b39f1a11b9cdd9",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K218",
+   "stratum": "R",
+   "rule": "letters_rionegro",
+   "outlet_id": "ar_rio_negro",
+   "fetch_id": "ft1:468f2398d3b0bbaaddf345be9ee34537f638cc70d0bcb6445260eb5b5ea81efa",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K219",
+   "stratum": "E",
+   "rule": "E",
+   "outlet_id": "mx_el_universal",
+   "fetch_id": "ft1:f2ea91e4f7aa7cdd7829f08a547b5fb340be6103e2e295e695e5f21eb9b90d4f",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K220",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:37214463a405b4c36d7f0bd956d2093b4f5a12101979ef240af45d8e535d13d0",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K221",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "py_ultima_hora",
+   "fetch_id": "ft1:2179c0a7495cbd86862f0664a3b573e69e7704c2e3357de90f1aff5450ab67aa",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K222",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "ar_la_nacion",
+   "fetch_id": "ft1:0916bc45bcd264cc5ee2fad3318848b66f969dfcf810dd96e7d673fb956fa0da",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K223",
+   "stratum": "R",
+   "rule": "letters_clarin",
+   "outlet_id": "ar_clarin",
+   "fetch_id": "ft1:55306ec83c729a3c3506c09a97848bb13c225562845dd2747d8e1b432c4414d7",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K224",
+   "stratum": "R",
+   "rule": "shop_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:c62814df5886bf4633ca6285894fc3fe3dc36ed87b7e4cd28fa349f3ef41fa35",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K225",
+   "stratum": "R",
+   "rule": "branded_lavanguardia",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:7a746f25209c6b2a9b18b92ce9f71baff4c5c3cd22b4facf3b61ac6513de547f",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K226",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "cr_crhoy",
+   "fetch_id": "ft1:4be38f4c37a13dfb0bb3e750fa5bd21603870a7c9586999596e3acf1f38e33b0",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K227",
+   "stratum": "R",
+   "rule": "releases_prensa_pa",
+   "outlet_id": "pa_la_prensa",
+   "fetch_id": "ft1:4710587ee2acd2fe797301ebfc99c30de5f70f5337e3c3411589e2161ff16640",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K228",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "do_listin_diario",
+   "fetch_id": "ft1:cbbc2b795517a1490666998a6293a52e1fb645fd5bbf84943300f2cd32e61921",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K229",
+   "stratum": "R",
+   "rule": "company_elheraldo_hn",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:86eebe973df9feb878043a82b58e850651a88bfae80a4fb9b7a9b5d4628ae678",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K230",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "pa_metro_libre",
+   "fetch_id": "ft1:93a4ed87c1e0aaf963beb9a37626332207e743710f1ac78fe9e57ba3a89772fa",
+   "a": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "no",
+    "complete": "unsure"
+   }
+  },
+  {
+   "case": "K231",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:a05b6b670415f20e5838293a70278e82684c945dd73ce8904b8742aaf2ecc539",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K232",
+   "stratum": "S",
+   "rule": "S",
+   "outlet_id": "hn_el_heraldo",
+   "fetch_id": "ft1:f5f0a982c0f2264bad5905c248cfce2dd798f2ced5f25dbdbfe1fb63ddf85a47",
+   "a": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   },
+   "b": {
+    "category": "other_non_editorial",
+    "core": "no",
+    "complete": "no"
+   }
+  },
+  {
+   "case": "K233",
+   "stratum": "R",
+   "rule": "branded_elespectador",
+   "outlet_id": "co_el_espectador",
+   "fetch_id": "ft1:c78878ef9bee34de8b3a3d1103624a110bbbe74179869d3784ede0384be5ff71",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K234",
+   "stratum": "C",
+   "rule": "control",
+   "outlet_id": "es_la_vanguardia",
+   "fetch_id": "ft1:3f18a18cf8551955289adbe49ecb11de72d21692fcb3a8d52440850827249998",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K235",
+   "stratum": "R",
+   "rule": "letters_elcomercio_ec",
+   "outlet_id": "ec_el_comercio",
+   "fetch_id": "ft1:dc921bacb8fb17c23a49f476e6f2ec47bda6fec3c45ec3e06400f5b7b51f7146",
+   "a": {
+    "category": "editorial",
+    "core": "yes",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K236",
+   "stratum": "R",
+   "rule": "company_eldeber",
+   "outlet_id": "bo_el_deber",
+   "fetch_id": "ft1:721788954b0099422de0899f9d1b1609ec466afb984d293fb096348b51d852c3",
+   "a": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "company_release",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K237",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:8118981952cf022410e98e5818429f45daa708ebdd82a842251466a3225567ac",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K238",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:07f1db5267ea91d82552b97672fb3e0b593c8e6e61bf01f461084fbe96d08705",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K239",
+   "stratum": "L",
+   "rule": "semana_supported_content",
+   "outlet_id": "co_semana",
+   "fetch_id": "ft1:37706c090a30b0b5df42a59fca839057132c5d507149b8b983b61575237d2a9a",
+   "a": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "commercial_or_paid",
+    "core": "no",
+    "complete": "yes"
+   }
+  },
+  {
+   "case": "K240",
+   "stratum": "R",
+   "rule": "letters_eluniverso",
+   "outlet_id": "ec_el_universo",
+   "fetch_id": "ft1:9a5533ce197032a00ca992a5bd6d36633abf70f938a8add4ab661491638911bf",
+   "a": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   },
+   "b": {
+    "category": "reader_contribution",
+    "core": "no",
+    "complete": "yes"
+   }
+  }
+ ]
+}
