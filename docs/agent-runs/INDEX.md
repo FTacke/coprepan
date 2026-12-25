@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-25_coprepan-audit-merge-fixity-access-losses.md](2026-12-25_coprepan-audit-merge-fixity-access-losses.md) | 2026-12-25 — CO.PRE.PAN: audit merge, fixity rotation, access losses, decision basis (Session D) | PASS | `ops/fixity-and-decision-basis-2026-12-25` @ `a53049598` | 2026-12-25 12:39 |
 | [2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md](2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md) | 2026-12-24 — CO.PRE.PAN: research readiness, dictionary and content audit (Session D) | PASS | `ops/research-readiness-2026-12-24` @ `e78b74f0d` | 2026-12-24 14:02 |
 | [2026-12-24_coprepan-preservation-closure-and-research-distribution.md](2026-12-24_coprepan-preservation-closure-and-research-distribution.md) | 2026-12-24 — CO.PRE.PAN: preservation closure and research distribution (Session D) | PASS | `fix/csd-package-manifest-2026-12-24` @ `a724a95a5` | 2026-12-24 12:52 |
 | [2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md](2026-12-22_coprepan-in9b-48h-wave-and-production-proof.md) | 2026-12-22 — CO.PRE.PAN: the 48-hour wave `in9b-20261220-48h`, closed, and the receipt-throughput proof against `in8` | PASS | `ops/in9b-48h-closeout` @ `8be343b20` | 2026-12-22 16:22 |
