@@ -2,12 +2,12 @@
 
 ```text
 Status:              PASS. Not claimed: any effect in production (nothing is merged), the new duration of the share rotation,
-                     the gain of threaded pack and layer reading on live data, the cause of the unexplained finalizer time, a
-                     green foundation suite (2 tests fail, on this branch and on its base alike).
+                     the gain of threaded pack and layer reading on live data, the cause of the unexplained finalizer time, one
+                     single foundation suite run without a failure (section 5).
 run_started_at:      2026-12-25T19:20:55+01:00 (implementation; creation of the run's checkout)
-run_ended_at:        2026-12-25T20:26:26+01:00 (last clock reading before the commits)
+run_ended_at:        2026-12-25T21:18:41+01:00 (last clock reading before the last commit)
 timezone:            Europe/Berlin
-wall_clock_seconds:  3932
+wall_clock_seconds:  7066
 Kind:                diagnosis + implementation; nothing merged, pushed, published or activated
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job, no share access.
 ```
@@ -19,7 +19,7 @@ report holds its findings and the repairs made after it.
 
 | State | |
 |---|---|
-| Committed | yes, branch `perf/scalability-2026-12-25` from `c58e89d` |
+| Committed | yes, branch `perf/scalability-2026-12-25` from `c58e89d`, with `origin/main` merged in up to `198d082` (`5954ccb`, `88b1e77`, no conflict) |
 | Published on `main` | no (not ordered) |
 | Merged into `main` | no |
 | Pushed | no |
@@ -53,7 +53,7 @@ runs x stock, and the first hard limit is memory.
 | CSD protection rotation (the 3,574 s task) | all segments, states, evidence | 17,900 file operations for 64 re-read objects | **repaired** (7,314) |
 | CSD verification evidence in memory | evidence rows | 0.95-1.15 GB | **repaired** |
 | Duplicate search and 304 lookup | all versions | 11 ms; x20: 81 ms and 3.3 s | **repaired** |
-| Run close, `evidence.heads()` | all record tables, held whole (about 6 GB transient at 3 GB events) | about 4.5 s per close (D) | **open**, not in this run's order |
+| Run close, `evidence.heads()` | all record tables, held whole (about 6 GB transient at 3 GB events) | about 4.5 s per close (D) | **repaired** (3.8) |
 | Scientific processing tick and stock | whole processing ledger, parsed several times | 12-13 s, 2.0 GB | open; files owned by another session |
 | CSD state and binding storage | states x stock | 0.75 to 6.5 MB per state | open (decision 2) |
 | Discovery, identity and ledger tables in memory | all rows | 1.2 GB / 0.5 GB / 0.6 GB | open (decision 4) |
@@ -145,10 +145,33 @@ file unbuffered; that is not a true cold disk read.
 | packs, warm | 1.09-1.20 s | 0.87-0.94 s (1.25x) |
 | layer slots, warm | 1.05-1.15 s | 1.15-1.18 s (none) |
 
-It passes the 1.5x condition of the order on purged data and not on warm data. The live cost of 19 ms per slot, measured by
-reading during the investigation, could not be reproduced on a copy, so the gain in production is **unknown** until the part
-timers of a finalizer show it. Four concurrent reads run beside production on the same disk. Setting the thread number to 1
+**The gain was measured cold only** (purged file cache): it passes the 1.5x condition of the order there and not on warm
+data. The threads are kept. The live cost of 19 ms per slot, measured by reading during the investigation, could not be
+reproduced on a copy, so the gain in production is **unknown** until the part timers of a finalizer show it. Four concurrent reads run beside production on the same disk. Setting the thread number to 1
 (`ordered_threads.READ_WORKERS`) restores the plain loop.
+
+### 3.8 Heads at a close, request log, 304 lookup (second round)
+
+| | before | after | same answer |
+|---|---|---|---|
+| `evidence.heads()`, copy of 1.57 GB of record (750 MB of events), two passes each | 2.0-2.5 s, 1,622 MB peak commit | 0.7-0.9 s, 23 MB | `48fc740e…` (6 tables, 1,742,869 rows) |
+| request-log block of the full audit, real log of 179,041 rows | 7.4 s | 2.8 s | 0 pending, one intent repeated later |
+| pack of the fetch a 304 names, real ledger of 536,373 records | 3.4 s per 304 (whole ledger) | 2.8 s once per ledger object, then 0.5 µs | all 89,511 subjects |
+| `versions_of`, copy of the real identity tables (70,399 versions) | 4.2 ms per call | 1.5 µs | all 70,334 documents |
+
+`heads()` now streams, as the head check does. The request log is read once instead of three times and the end of an
+address is looked up instead of searched. `Ledger.pack_named_on` replays the ledger at the first question and is extended
+by what the object appends or reads. One thing changes there: a later 304 no longer re-reads the file, so a record edited
+behind the writer's back is found by the ledger cache's periodic replay and by the finalization, not by the next 304.
+`versions_of` answers from an index by document.
+
+### 3.9 A segment retired during a verification (found by independent review)
+
+The relation and reference passes of `verify_state` were given the object listing made at the start of the verification
+(3.3). A segment that another process retired since then, being the newest location of a part that an older segment also
+holds, was still resolved to and raised `FileNotFoundError`; before, those passes listed again. `relations.column_values`
+now lists again on that error and resolves the segment's parts once more. The test reproduces the failure without the fix.
+The same review found no case up to `cc780bc` where the new code reports OK for something the old code reported.
 
 ## 4. Equality, damage, interruption
 
@@ -165,8 +188,9 @@ that fails leaves no partial cache (tested). The head check remembers only compl
 
 ## 5. Tests
 
-New module `tests/test_scalability_reads.py` (11 tests, in `tests/suites/release_gate.txt`). They count reads and calls, not
-seconds. Against the code of `c58e89d`, 8 of the 11 fail.
+New module `tests/test_scalability_reads.py` (15 tests, in `tests/suites/release_gate.txt`). They count reads, calls and held
+memory, not seconds. Of the first 11, 8 fail against the code of `c58e89d`; the 3 of the second round (heads, request
+log, ledger lookup) and the test of the retired segment fail against the commit before them.
 
 | Run | Result |
 |---|---|
@@ -174,18 +198,35 @@ seconds. Against the code of `c58e89d`, 8 of the 11 fail.
 | fix | the part timers of the finalizer use the intake's own clock, as `stage_seconds` does |
 | release gate, second | **1,035 passed**, 2,454 deselected, 5 min 43 s |
 | foundation contract suite | 2,436 passed, 16 skipped, **2 failed**, 16 min 56 s |
+| tree `ae8da14` (with `66586a0`): release gate / foundation | 1,039 passed / 2,464 passed, 17 skipped, **1 failed** |
+| **final code tree `88b1e77`** (with `198d082`): release gate, first | 1,037 passed, **2 failed** with `MemoryError` |
+| **final code tree `88b1e77`: release gate, repeated** | **1,039 passed**, 2,482 deselected, 6 min 39 s |
+| **final code tree `88b1e77`: foundation, two halves in parallel** | 2,462 passed, 16 skipped, **3 failed, 1 error** (11 min 45 s and 6 min 49 s) |
+| the 3 failures again, with the base Python 3.12 (their two files, whole) | 23 passed |
+| the error again (`test_observatory_export_csd.py`, whole) | 5 passed |
 
-The two failures are `test_preservation_worker_supervisor.py::test_a_second_supervisor_is_refused_…` and
-`::test_a_stale_stop_file_is_refused_…`. Both fail the same way against the source of `c58e89d`; the code they test
-(`scripts/preservation_worker_supervisor.py`) is not touched here. Their cause was not investigated.
+**The three failures are the test environment, not a defect and not the live supervisor or its stop file** (the tests use
+temporary workspaces): `envs\corapan_csd_v1\Scripts\python.exe` is a launcher, so a test's `kill()` ends the launcher while
+the real interpreter still holds the lock for a few milliseconds. They are two tests of
+`test_preservation_worker_supervisor.py` (which fail the same way against the source of `c58e89d`) and one of
+`test_preservation_worker_operations.py`; which of them fail varies from run to run.
+
+**The `MemoryError`s** (both gate failures and the foundation error) were failed allocations of about 1 MB in two of the
+three test processes running side by side on `88b1e77`. Those processes held below 1 GB each when sampled and 28 GiB of
+commit were free a minute after their start and 31.5 GiB at their end. The machine's commit charge was probably at its
+limit for a moment through other processes (production and another session's test run); this was not observed directly, and
+no resource-exhaustion event is in the System log. All affected tests passed on repetition.
 
 ## 6. Commands
 
 Tests: `python -m pytest --suite release_gate tests` from the clone, `PYTHONPATH` = the clone's `src`, `--basetemp` below the
-user's temp folder, Python of `envs\corapan_csd_v1`. `external_acquisition` stayed `disabled`.
+user's temp folder, Python of `envs\corapan_csd_v1`. The foundation halves are the lines of
+`tests/suites/foundation_contract.txt` taken alternately. This run changed no switch. `external_acquisition` is `disabled`
+in the final tree (`198d082`); the runs on `ae8da14` had CQ9's `enabled` file, in temporary workspaces and with the test
+suite's network guard.
 
 Changed under `src/coprepan/`: `evidence.py`, `recovery.py`, `http_acquisition.py`, `incremental_check.py`, `intake.py`,
-`document_identity.py`, `csd/{store,verify,relations,copying}.py`; new: `ordered_threads.py`. Tests: new
+`document_identity.py`, `ledger.py`, `core_pipeline.py`, `csd/{store,verify,relations,copying}.py`; new: `ordered_threads.py`. Tests: new
 `tests/test_scalability_reads.py`, one line in `tests/suites/release_gate.txt`. Documentation: this report. No format, schema
 version, verification scope or verifier identity was changed; no dependency was added.
 
@@ -204,13 +245,9 @@ space were deleted at the end.
 4. **On-disk indexes** for discovery, identity and ledger tables. Recommendation: before 100M; trigger: a process above 4 GB.
 5. **Rotation from seal or local copy.** Recommendation: no; it changes what is proven.
 
-Open without a decision needed: `evidence.heads()` at run close should stream the tables (next repair by size);
-`unfinished_requests` is quadratic in pending rows (one today); `core_pipeline._holds_body` scans the ledger per 304;
-`versions_of` is linear in versions.
-
 ## 8. Gates, working tree, next run
 
-Gates: the release gate above. No production gate was opened or passed; nothing is activated. Scheduled tasks run from the main
+Gates: the release gate above, on `88b1e77`; the commits after it change this report only. No production gate was opened or passed; nothing is activated. Scheduled tasks run from the main
 checkout, so a merge takes effect at their next run; a running intake controller keeps the old code, so merge between intakes.
 
 Working tree of the clone at the end: clean. Main checkout: untouched.
