@@ -331,6 +331,18 @@ class _Listed(recovery.ReadEverything):
     def pack_ids(self, directory: Path) -> list[str]:
         return sorted(self.listed_packs)
 
+    def leftovers(self, root, preservation_root):
+        """The workspace without its layer store (abandoned writes there are counted beside), and no preservation root:
+        a walk of both grows with the stock, and leftovers decide no classification."""
+        staging, sidecars = 0, []
+        for directory, subdirectories, files in os.walk(root):
+            if Path(directory) == root:
+                subdirectories[:] = [d for d in subdirectories if d != "layers"]
+            staging += sum(1 for name in files if ".part-" in name)
+            sidecars += [name for name in files if ".torn-" in name]
+        return {"staging_files": staging, "identity_rebuilds": sorted(p.name for p in root.glob("identity.*") if p.is_dir()),
+                "torn_sidecars": sorted(sidecars)}
+
     def _pack_ok(self, identifier: str) -> None:
         if self.listed_packs[identifier]["sealed"]:
             self.verified_packs[identifier] = self.listed_packs[identifier]["signature"]
@@ -413,18 +425,6 @@ class ClosingScope(_Listed):
     def findings(self):
         lost = _gone(self.coverage, self.listed_packs, self.listed_layers)
         return [f"EVIDENCE LOST: {len(lost)} objects verified earlier are gone: {lost[:5]}"] if lost else []
-
-    def leftovers(self, root, preservation_root):
-        """The record's own directories and the packs; the layer store (its abandoned writes are counted beside) and the
-        preservation root are not walked. Leftovers decide no classification."""
-        staging, sidecars = 0, []
-        for directory, subdirectories, files in os.walk(root):
-            if Path(directory) == root:
-                subdirectories[:] = [d for d in subdirectories if d != "layers"]
-            staging += sum(1 for name in files if ".part-" in name)
-            sidecars += [name for name in files if ".torn-" in name]
-        return {"staging_files": staging, "identity_rebuilds": sorted(p.name for p in root.glob("identity.*") if p.is_dir()),
-                "torn_sidecars": sorted(sidecars)}
 
 
 # --- the closing check --------------------------------------------------------------------------------------------------

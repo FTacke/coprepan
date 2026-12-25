@@ -7,9 +7,8 @@ reads that grew with the whole workspace or with the number of packs are bounded
 * the target's identity marker is read from the share once, not once per pack (``open_preserved_pack(cache=...)``);
 * a sealed pack is read once per ``publish_units`` call, not once per run that touches it.
 
-Unchanged, on purpose: every master of the intake's own packs is re-hashed on the share (``recovery.diagnose`` with ``master_scope``), and the
-local audit of the whole workspace (``diagnose``): CPD-0037 keeps the finalizer's audit, and replacing it by the incremental check is an
-operator decision (``docs/intake/preservation_async_design_2026-12-19.md``, D-F1).
+Unchanged, on purpose: every master of the intake's own packs is re-hashed on the share (``recovery.diagnose`` with ``master_scope``). The local
+audit of the finalizer re-reads what is new or affected since CPD-0077, which closed D-F1 (``tests/test_integrity_check.py``).
 """
 
 from __future__ import annotations
