@@ -35,11 +35,13 @@ institutional link every day (78 min for 395 MB on 2026-11-13, growing with the 
   primary no longer holds is ``MISSING_ON_PRIMARY`` -- a finding for a person, and nothing is removed.
 * **full revalidation stays required** for: a primary with another identity (a migration, §11), a journal row that is torn or
   absent, any problem of a previous run, and the operator's ``--full``. And it is **spread over time**: every run re-hashes a
-  budgeted slice of objects on **both** roots, past the client cache, oldest verification first (``_backup/fixity.jsonl``); the
-  status reports the oldest verification and flags a cycle longer than the policy's maximum. A stored digest never stands in for
-  that re-read.
+  slice of objects on **both** roots, past the client cache, oldest verification first (``_backup/fixity.jsonl``). The slice is
+  computed from the due dates (CPD-0072, :func:`fixity_plan`): what each run has to read so that every object is read again within
+  the policy's cycle, never less than the policy's floor. The status reports the plan, whether the run fell behind it, the oldest
+  verification and a cycle longer than the maximum. A stored digest never stands in for that re-read.
 * **bounded.** Sequential, throttled to the policy's bytes per second, a time budget, and a stop predicate (the operator's pause
-  file, a quiet window of CO.RA.PAN, the share gate). A run that stops is resumable: what it copied is journalled, nothing is
+  file, a quiet window of CO.RA.PAN, the share gate). A time budget that ends inside the fixity slice ends the slice only: what was
+  copied and verified keeps its receipt, and the next run's plan is larger. A run that stops is resumable: what it copied is journalled, nothing is
   claimed, no receipt is written.
 * **the receipt** of an incremental run says so (``mode``), names the evidence basis, the slice re-verified today, the oldest
   verification and the last full run; its ``tree_sha256`` is the digest of the full inventory, so an unchanged primary gives the
@@ -50,18 +52,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import time
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from . import naming, preservation_migration as M, preservation_target, release_contract, storage_roots
 
 SCHEMA = naming.schema_id("primary-backup", 1)
 MARKER = "BACKUP_ROOT.json"
+MAINTENANCE_DAYS = ("mon", "tue", "wed", "thu", "fri")
+MAINTENANCE_DAYS_ALL = MAINTENANCE_DAYS + ("sat", "sun")
 STATE = "_backup"
 RECEIPT = "backup_receipt.json"
 JOURNAL = "journal.jsonl"
@@ -508,7 +513,8 @@ def read_last_run(root: Path | None) -> dict[str, Any] | None:
 
 def run_incremental(primary: Path, root: Path, *, scratch: Path, limits: Mapping[str, int], stop: Callable[[], str | None] | None = None,
                     holding: str = "PRODUCTION", clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
-                    monotonic: Callable[[], float] = time.monotonic, progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+                    monotonic: Callable[[], float] = time.monotonic, progress: Callable[[str], None] | None = None,
+                    maintenance_days: Sequence[str] = MAINTENANCE_DAYS) -> dict[str, Any]:
     """One incremental backup run (see the module's documentation). Returns the run document; ``doc["ok"]`` says whether a
     receipt may be written from it. Writes only to the BACKUP root (objects, journal, fixity log) and ``scratch``."""
     primary, root = Path(primary), Path(root)
@@ -623,7 +629,8 @@ def run_incremental(primary: Path, root: Path, *, scratch: Path, limits: Mapping
                 progress(f"{dict(counts)}")
     finally:
         journal.close()
-    fixity = _fixity_rotation(primary, root, inventory, previous, limits, halted, rate, run_id)
+    fixity = _fixity_rotation(primary, root, inventory, previous, limits, halted, lambda: not stop_reason and monotonic() >= deadline,
+                              rate, run_id, started.date(), maintenance_days)
     problems += fixity.pop("problems")
     restore = _restore_rotation(root, inventory, scratch, samples=limits["restore_samples"], salt=run_id)
     complete = not stop_reason and len(inventory) == len(listed) and not problems
@@ -644,19 +651,65 @@ def run_incremental(primary: Path, root: Path, *, scratch: Path, limits: Mapping
             "ok": ok}
 
 
+def fixity_plan(last_read: Sequence[str], *, today: date, cycle_days: int, maintenance_days: Sequence[str],
+                reserve_runs: int) -> dict[str, Any]:
+    """How many objects one run has to re-read, oldest first, so that every object is read again no later than ``cycle_days``
+    after its last re-read (CPD-0072). ``last_read``: per object the time of its last re-read. Sizes do not enter: the due date of
+    an object does not depend on them, and the run's time budget bounds what large objects cost.
+
+    For every due date the objects due by then are spread over the maintenance runs from ``today`` to that date, less
+    ``reserve_runs`` for runs that do not happen; the largest such share binds. The share of a full cycle (all objects over all
+    runs of a cycle) is a lower bound, so that the work stays spread once a backlog is read. An object whose time cannot be read,
+    or that is overdue, is due in this run."""
+    if not last_read or cycle_days <= 0:
+        return {"objects": 0, "binding_due_date": None, "runs_to_due_date": None, "runs_per_cycle": None}
+    days = {MAINTENANCE_DAYS_ALL.index(d) for d in maintenance_days}
+    due = []
+    for stamp in last_read:
+        try:
+            due.append(date.fromisoformat(stamp[:10]) + timedelta(days=cycle_days))
+        except ValueError:
+            due.append(today)
+    due.sort()
+    runs_per_cycle = max(1, cycle_days * len(days) // 7)
+    objects = math.ceil(len(due) / runs_per_cycle)
+    binding, binding_runs, runs, day = None, None, 0, today
+    for done, deadline in enumerate(due, 1):
+        if done < len(due) and due[done] == deadline:
+            continue
+        while day <= deadline:
+            runs += day.weekday() in days
+            day += timedelta(days=1)
+        usable = max(1, runs - reserve_runs)
+        if math.ceil(done / usable) > objects:
+            objects, binding, binding_runs = math.ceil(done / usable), deadline.isoformat(), runs
+    return {"objects": objects, "binding_due_date": binding, "runs_to_due_date": binding_runs,
+            "runs_per_cycle": runs_per_cycle}
+
+
 def _fixity_rotation(primary: Path, root: Path, inventory: Mapping[str, tuple[str, int]], previous: Mapping[str, Any],
-                     limits: Mapping[str, int], halted: Callable[[], bool], rate: "M._Rate", run_id: str) -> dict[str, Any]:
-    """Re-hash a budgeted slice of objects on both roots, past the client cache, oldest verification first. An object never
-    re-hashed since the last full run counts as verified at that run (the full run re-hashed every object on both roots)."""
+                     limits: Mapping[str, int], halted: Callable[[], bool], out_of_time: Callable[[], bool], rate: "M._Rate",
+                     run_id: str, today: date, maintenance_days: Sequence[str]) -> dict[str, Any]:
+    """Re-hash the slice of objects this run has to read (:func:`fixity_plan`) on both roots, past the client cache, oldest
+    verification first. The policy's ``fixity_objects_per_run`` (capped by ``fixity_bytes_per_run``) is the least a run reads; the
+    plan reads more when the cycle needs it. An object never re-hashed since the last full run counts as verified at that run (the
+    full run re-hashed every object on both roots)."""
     baseline_at = previous.get("last_full_verification_at") or previous.get("written_at") or ""
     log = load_fixity(root)
-    order = sorted(inventory, key=lambda p: (log.get(p, baseline_at), p))
+    # equal times (everything since the last full run): by digest, so that a run has a fair mix of sizes and kinds; by path, the
+    # small manifests would all come first and the large packs all at the end of the cycle
+    order = sorted(inventory, key=lambda p: (log.get(p, baseline_at), inventory[p][0], p))
+    plan = fixity_plan([log.get(p, baseline_at) for p in order], today=today,
+                       cycle_days=limits["fixity_cycle_max_days"], maintenance_days=maintenance_days,
+                       reserve_runs=limits.get("fixity_reserve_runs", 0))
     checked, checked_bytes, problems = 0, 0, []
     journal = M._Journal(root / STATE / FIXITY_LOG)
     try:
         for path in order:
             sha, size = inventory[path]
-            if checked >= limits["fixity_objects_per_run"] or (checked and checked_bytes + size > limits["fixity_bytes_per_run"]) or halted():
+            floor_read = checked >= limits["fixity_objects_per_run"] or (checked and checked_bytes + size > limits["fixity_bytes_per_run"])
+            plan_read = checked >= plan["objects"]
+            if (floor_read and plan_read) or out_of_time() or halted():
                 break
             rate.take(size)
             try:
@@ -687,6 +740,7 @@ def _fixity_rotation(primary: Path, root: Path, inventory: Mapping[str, tuple[st
         except ValueError:
             age_days = None
     return {"checked": checked, "checked_bytes": checked_bytes, "reread": "uncached, both roots", "oldest_verification_at": oldest,
+            "plan": plan, "behind_plan": checked < plan["objects"],
             "oldest_verification_age_days": age_days, "cycle_max_days": limits["fixity_cycle_max_days"],
             "cycle_overdue": age_days is not None and age_days > limits["fixity_cycle_max_days"], "problems": problems}
 

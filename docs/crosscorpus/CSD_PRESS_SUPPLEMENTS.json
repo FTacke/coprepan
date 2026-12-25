@@ -1,0 +1,21 @@
+{
+ "about": "Files that travel beside a CO.PRE.PAN release in the research distribution (offer entry `supplements`: file, bytes, sha256). They explain a release and are no part of its identity. The distribution names each file <release_id>.<file name>. A file listed here is never edited in place: a correction is a new file name.",
+ "releases": [
+  {
+   "release_id": "coprepan-csd-2026-12-22.001",
+   "release_manifest_sha256": "d02573c6531378e9953cb4ab90c6500ee283117cfd39a7a77a6f0f385375eaee",
+   "supplements": [
+    {
+     "file": "CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-22.001.csv",
+     "bytes": 43128,
+     "sha256": "206284682677b2e8ebe14234e26259bb5a6d0d882176338512449671e37d1577"
+    },
+    {
+     "file": "CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-22.001.md",
+     "bytes": 45168,
+     "sha256": "b99a678252c4cd5ad8b0c5bfe732a1cc14d5c91eb084fee769a9d5f5ccdb1479"
+    }
+   ]
+  }
+ ]
+}

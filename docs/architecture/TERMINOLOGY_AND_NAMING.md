@@ -785,3 +785,14 @@ Terms of the discovery portfolio (`config/source_discovery/portfolio/`, `scripts
 | perspective key | the `release_id`, or `ws-<first 16 hex of membership_sha256>` for the working state; a file name, never a citable id | same |
 | evidence kind | `HUMAN_VALIDATION`, `AGENT_REFERENCE`, `TECHNICAL_CHECK`, `OPERATOR_DECISION`; an agent reference is never `HUMAN_VALIDATION` | same |
 | acquisition state shown | `INTAKE_RUNNING`, `FINALIZING`, `IDLE` | same |
+
+## 35. Additions of 2026-12-25 (access-loss candidates, no decision)
+
+Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/5`; nothing here is adopted, activated or applied to stored material.
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| rule set | `content-quality/8` (`/5` with a hidden element not counted as a shown wall and two publishers' brand sections as `sponsored`); not built on `/6` or `/7`; `CANDIDATE` | `content_quality_8.py` |
+| feature version | `access-features/2` (`/1` with `paywall_prompt_hits` counted without hidden subtrees; adds `hidden_paywall_prompt_hits`, read by no rule) | same |
+| **hidden by markup** (term) | the `hidden` attribute, inline `display:none` or inline `visibility:hidden` of an element's own attributes; `aria-hidden` is not hiding, style sheets and scripts are not evaluated | same |
+| extractor version | `article_html/0.4.4` (`extraction/3`, `CANDIDATE`): `0.4.2` (not `0.4.3`) with the shown and the metered part of a reading gate read together; hidden text never added, metered text only where the page declares itself free | `extraction_gate.py` |

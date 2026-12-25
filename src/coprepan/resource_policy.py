@@ -212,6 +212,7 @@ class ResourcePolicy:
 
 
 _BACKUP_KEYS = ("workers", "max_bytes_per_second", "max_minutes", "fixity_objects_per_run", "fixity_bytes_per_run", "fixity_cycle_max_days",
+                "fixity_reserve_runs",
                 "restore_samples", "receipt_failure_hours")
 _PENDING_KEYS = ("max_packs", "max_bytes", "max_age_hours", "catch_up_packs_per_hour", "cache_warm_reads_per_hour")
 _CALENDAR_KEYS = ("timezone", "days", "scheduled_start", "missed_slot_grace_minutes", "warning_missed_slots", "failure_missed_slots", "why",
