@@ -61,6 +61,23 @@ def doc(i: int, *, country="ar", month="2026-12", words=("Hola", "señor"), sect
     return dvid, tables
 
 
+@pytest.mark.parametrize("kind", ["release", "working_state"])
+def test_holding_is_stated_for_a_press_release_only(tmp_path, kind):
+    """Section 7 (text 4.2, CPD-0074): every member of the press corpus is press; a working state states nothing."""
+    raw = json.loads(json.dumps(SPEC))
+    raw["corpus"] = R.OWN_CORPUS
+    raw["layers"]["meta"]["status"] = "ACCEPTED_WITH_LIMITATION"
+    spec = S.load(raw)
+    store = Store(tmp_path / "s", create=True)
+    store.register_types(TYPES, source="test")
+    intake = Intake(store, spec, intake_id="in-h")
+    intake.add_document(*doc(1))
+    intake.close()
+    R.freeze(store, spec, state_id="h1", kind=kind, documents=intake.order, cluster_of=intake.cluster_of, binding=intake.binding,
+             readings={"release_decision": {"id": "TEST", "by": "test", "at": "2026-12-26"}} if kind == "release" else None)
+    assert R.manifest(store, "h1").get("holding") == ("PRESS" if kind == "release" else None)
+
+
 def build(root: Path, docs, *, state="s1", staging=False, previous=None, kind="working_state", decision=None, groups=None):
     store = Store(root, create=True)
     spec = S.load(SPEC)
@@ -623,6 +640,7 @@ def test_release_frozen_from_a_working_state(tmp_path):
     assert set(Store(store.root).segments()) == segments_before               # no part added
     man = R.manifest(store, "r1")
     assert man["freeze_kind"] == "release" and man["previous_release"] == "w1"
+    assert "holding" not in man and "holding" not in R.manifest(store, "w1")   # section 7 (text 4.2): press releases only
     assert man["provenance"]["from_state"] == "w1" and man["readings"]["release_decision"] == decision
     assert man["documents"] == 2 and rel["membership_sha256"] != R.manifest(store, "w1")["membership_sha256"]
     con = views.connect(store.root, "r1", verification="unverified")                                     # a release is read without opting in

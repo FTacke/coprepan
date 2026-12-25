@@ -31,7 +31,7 @@ equivalence test and the tense bridge.
 ACTIVATED at CO.PRE.PAN on 2026-12-17 by operator decision (recorded retrospectively in
 [CPD-0069](../decisions/CPD-0069_csd-contract-activation-recorded-retrospectively.md); pin `activated: true`): release
 `coprepan-csd-2026-12-17.001` is frozen, the CSD cycle, backup and preserve tasks run. Validation debt stays open (CPD-0069).
-R4.3 deferred, R4.5 point 1 open. (CO.RA.PAN's joint status file `CSD_V1_ADOPTION.json` still reads `NOT_ACTIVATED`; that is
+R4.3 deferred, R4.5 point 1 open. Text 4.1 (CPD-0071, a clarification) and **text 4.2 ([CPD-0074](../decisions/CPD-0074_csd-contract-text-4-2-holding-key.md), the optional manifest key `holding`; CO.RA.PAN D223) are in force**; releases frozen here from 2026-12-26 on state `holding: PRESS`. (CO.RA.PAN's joint status file `CSD_V1_ADOPTION.json` still reads `NOT_ACTIVATED`; that is
 its side to correct.)** The contract text itself still carries its pinned "DRAFT" header line until the next text revision. Canonical home: CO.RA.PAN. A
 verbatim pinned copy is at [`contracts/crosscorpus-scientific-dataset-v1/`](../../contracts/crosscorpus-scientific-dataset-v1/CONTRACT.md);
 CO.PRE.PAN's own implementation is in `src/coprepan/csd/`.

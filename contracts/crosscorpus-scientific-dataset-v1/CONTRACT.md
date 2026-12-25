@@ -1,6 +1,9 @@
 # `crosscorpus-scientific-dataset/v1` — canonical scientific dataset and release (shared core)
 
-**Revision 4 (text 4.1). The adoption and activation status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`.**
+**Revision 4 (text 4.2). The adoption and activation status is kept outside this text, in `docs/crosscorpus/CSD_V1_ADOPTION.json`.**
+
+Text 4.2 (2026-12-25, additive; contract revision and every vector unchanged) names the manifest key `holding` in §7. Releases frozen
+before it stay valid and unchanged; no verdict, digest or identity of an existing state changes.
 
 Text 4.1 (2026-12-24, clarification; contract revision and every vector of revisions 3 and 4 unchanged) adds §4 points 6 and 7: what a column
 registered as `null` means and when it gets its type, and that `part_id`, `document_id` and `row_ix` are no layer columns. It describes how both
@@ -426,6 +429,7 @@ are informative:
 | `tables` | `{table: {kind, base, anchor, columns, layers, …}}`. A table's document column is the `doc_column` of that table in the release's `CORPUS_SPEC.json` (§11). The manifest MAY repeat it as `tables[t].doc_column`; if it does, both MUST be equal |
 | `layers` | `{layer: {versions, admission_status, inputs, scope, …}}`. `versions` is the sorted list of the binding (payload) versions bound in the release. `status` MAY repeat `admission_status`. The §3.5 metadata is optional |
 | `freeze_kind`, `release_id`, `corpus`, `previous_release` | as named above |
+| `holding` | (text 4.2) optional. The holding every member of the release belongs to: `PRODUCTION`, `HISTORIC` or `PRESS`. A writer MUST NOT state it when members belong to more than one holding. A reader MUST NOT infer the holding from a path or a release id. Absent: nothing is stated. A reader MAY read a value only for a release the corpus names as frozen before the key existed; for any other it MUST NOT assume a single holding |
 
 A reader MAY accept, for stores of its own corpus frozen before these names were fixed (2026-12-15), the earlier forms:
 `binding_files {"<NAME>.parquet": sha256}` (CO.PRE.PAN) and `layers[l].version` (CO.RA.PAN). A v1 writer writes only the

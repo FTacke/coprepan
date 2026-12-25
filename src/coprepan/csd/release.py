@@ -18,7 +18,7 @@ import os
 import time
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import CONTRACT_REVISION, CONTRACT_REVISION_REFERENCES, READABLE_REVISIONS
+from . import CONTRACT_REVISION, CONTRACT_REVISION_REFERENCES, HOLDING, READABLE_REVISIONS
 from .identity import canonical, membership_sha256, sha256_bytes, sha256_file, types_sha256
 from .spec import CorpusSpec
 from .store import FORMAT, IMPLEMENTATION, Store, StoreError, utc_now, write_json_once
@@ -393,6 +393,8 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
         "format": FORMAT, "contract_revision": CONTRACT_REVISION_REFERENCES if spec.references else CONTRACT_REVISION,
         "implementation": IMPLEMENTATION, "corpus": spec.corpus,
         "release_id": state_id, "freeze_kind": kind, "decision": decision, "previous_release": previous,
+        # section 7 (text 4.2): stated for a release of the press corpus, whose members are all of one holding
+        **({"holding": HOLDING} if kind == "release" and spec.corpus == "coprepan" else {}),
         "corpus_spec": {"name": spec.name, "sha256": spec.sha256()}, "corpus_spec_file_sha256": spec_file_sha,
         "types_sha256": types_sha256(bound_types), "types_file_sha256": types_file_sha, "types": bound_types,
         "registry_head": head, "membership_sha256": membership_sha256(documents),
