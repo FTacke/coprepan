@@ -127,7 +127,7 @@ def _health(roots, runtime, policy, gate, environment) -> dict[str, Any]:
     files only."""
     from datetime import datetime, timezone
 
-    from coprepan import core_pipeline, primary_backup, resource_policy
+    from coprepan import core_pipeline, integrity, primary_backup, resource_policy
 
     now = datetime.now(timezone.utc)
     pending = None
@@ -145,7 +145,12 @@ def _health(roots, runtime, policy, gate, environment) -> dict[str, Any]:
     acquisition = _acquisition(runtime)
     actions = list(backup.get("operator_action") or []) + [f"free space: {reason}" for reason in floors.values() if reason]
     actions += acquisition.pop("operator_action")
+    # CPD-0077: the age and result of the last complete integrity check -- an observation for the operator, never a hold
+    complete = integrity.complete_status(runtime, now) if runtime is not None else None
+    if complete is not None and integrity.attention(complete):
+        actions.append(integrity.attention(complete))
     return {"operations": {
+                "complete_integrity_check": complete or "RUNTIME not available",
                 "acquisition": acquisition["state"], "acquisition_detail": acquisition,
                 "pending_preservation": pending, "free_space_floors": {role: reason or "OK" for role, reason in floors.items()},
                 "share_gate": "OPEN" if gate_status and not gate_status["closed_because"] else (gate_status or {}).get("closed_because") or "RUNTIME not available",

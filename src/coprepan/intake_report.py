@@ -257,6 +257,17 @@ def render(receipt: Mapping[str, Any], measurement: Mapping[str, Any], plan: Map
     for check in receipt["verification"]["checks"]:
         add(f"| `{check['check']}` | {check['status']} | {str(check['detail']).replace('|', '/')} |")
     add("")
+    closing = receipt.get("closing_check")           # CPD-0077; an older receipt has none: its audit re-hashed the whole workspace
+    if closing:
+        complete, skipped = closing["complete_check"], closing["not_reread"]
+        add(f"Closing check `{closing['version']}` (basis: {closing['basis']}). Re-read: {closing['read']['packs']} packs, "
+            f"{sum(closing['read']['layer_answers'].values())} layer answers, {closing['read']['masters_on_root']} masters on the root. "
+            f"**Not re-read:** {skipped['packs']} packs ({skipped['pack_bytes']} bytes), {sum(skipped['layer_answers'].values())} layer answers, "
+            f"{skipped['version_layer_relations']} version-to-layer relations, {skipped['masters_on_root']} masters on the root.")
+        since = f", ended {complete['ended_at']}, result {complete['result']}" if complete.get("ended_at") else ""
+        add("")
+        add(f"Last complete integrity check: **{complete['state']}**{since}.")
+        add("")
     add("## What was fetched")
     add("")
     add(f"- Item pages requested {totals['items_requested']}, answered 2xx {totals['items_2xx']}, technically usable under the experimental extractor {totals['technically_usable']}")

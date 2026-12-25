@@ -1024,7 +1024,8 @@ def command_status(arguments, repository: Path) -> int:
         state = intake.read_state(path.parent)
         line = intake.status_line(state, datetime.now(timezone.utc))
         line.update({"switch_in_file": O.switch_state(policy=repository / POLICY_RELATIVE), "disarmed": state.get("disarmed"), "state_file": str(path),
-                     "scheduled_task": task_exists(state["intake_id"]) if os.name == "nt" else None, "stopped_because": state.get("stopped_because")})
+                     "scheduled_task": task_exists(state["intake_id"]) if os.name == "nt" else None, "stopped_because": state.get("stopped_because"),
+                     "complete_check": intake.complete_check_line(Path(runtime), datetime.now(timezone.utc))})
         print(json.dumps(line, indent=2, ensure_ascii=False))
     return 0
 

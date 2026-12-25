@@ -36,7 +36,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
-               http_acquisition, incremental_check, local_first, naming, outage_spool, pack, policy as policy_module, preservation,
+               http_acquisition, incremental_check, integrity, local_first, naming, outage_spool, pack, policy as policy_module, preservation,
                preservation_worker, quarter, quarter_intake, recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
@@ -2386,19 +2386,25 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             check("preservation_readback_and_fixity", not problems and (bodies > 0 or not expected), f"{bodies} bodies read back {source}; {len(bodyless)} packs without a body (only failed answers) are not on the root, as they should be; {problems[:5] or 'all verify'}")
             check("raw_preserved_matches_verified_bytes", claimed <= verified, f"{len(claimed & verified)} of {len(claimed)} RAW_PRESERVED answers have verified preserved bytes")
         # CPD-0033: the masters of this intake's own packs are re-hashed on the root, and the identity tables are checked for
-        # self-consistency; every other pack of the workspace is not read. A whole-root read (every master, the identity
-        # rebuild from every preserved pack) is the operator-ordered audit `scripts/preservation_audit.py`, never part of a
-        # regular finalizer -- with a growing corpus on a shared link it is what made a finalizer expensive.
+        # self-consistency. A whole-root read (every master, the identity rebuild from every preserved pack) is the
+        # operator-ordered audit `scripts/preservation_audit.py`, never part of a regular finalizer -- with a growing corpus
+        # on a shared link it is what made a finalizer expensive.
+        # CPD-0077: every record table is checked in full; re-hashed are the packs, layer answers and masters that this intake
+        # wrote, that are new or changed since they were last verified, or that rows appended since then name. The rest of the
+        # stock is the weekly complete check's (`scripts/integrity_check.py`), whose state the receipt names; it is no gate.
         diagnosis_parts: dict[str, float] = {}
         with stages("recovery_diagnosis"):
-            diagnosis = recovery.diagnose(env.workspace.root, env.preservation_root(), master_scope=_packs_of(env.workspace, records),
-                                          part_seconds=diagnosis_parts,
-                                          clock=lambda: env.clock().timestamp())    # the clock of stage_seconds, so that the
-                                                                                    # receipt stays repeatable under one clock
+            diagnosis, closing = integrity.closing_check(
+                env.workspace.root, env.preservation_root(), intake_id=plan["intake_id"], own_packs=_packs_of(env.workspace, records),
+                own_fetches={r["fetch_id"] for r in records}, now=env.clock(), part_seconds=diagnosis_parts,
+                clock=lambda: env.clock().timestamp())    # the clock of stage_seconds, so that the receipt stays repeatable
         _log(state_dir, f"recovery diagnosis, seconds per part: {diagnosis_parts}")
+        _log(state_dir, f"closing check: {integrity.describe(closing)}")
         check("recovery_diagnosis", diagnosis["classification"] == recovery.CLEAN,
-              f"{diagnosis['classification']}; masters of this intake re-hashed on the root: {diagnosis.get('masters_checked_on_root')}; "
-              "identity tables: self-consistency (the rebuild against the root is the separate audit)")
+              f"{diagnosis['classification']}; masters re-hashed on the root (this intake's and those new rows name): "
+              f"{diagnosis.get('masters_checked_on_root')}; "
+              "identity tables: self-consistency (the rebuild against the root is the separate audit); "
+              f"{integrity.describe(closing)}")
         with stages("budget_accounting"):
             used = used_from_evidence(env.workspace, state["run_ids"], env.clock(), records=records)    # the intake's own records, read once above
         budget = IntakeBudget(**plan["budget"])
@@ -2436,7 +2442,9 @@ def finalize(plan: Mapping[str, Any], state_dir: Path, environment: Environment,
             "response_classes": dict(sorted(Counter(str((r.get("response") or {}).get("status")) if r["outcome"] == acquisition.OUTCOME_FETCHED else f"failed:{r.get('failure_reason')}" for r in records).items())),
             "outlets_with_item_pages": len({r["outlet_id"] for r in items if 200 <= (r["response"]["status"] or 0) < 300}),
             "errors": len(state["errors"]), "holds_that_arose": state["holds"], "stopped_because": state.get("stopped_because"),
-            "verification": {"status": "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL", "checks": checks},
+            "verification": {"status": "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL", "checks": checks,
+                             "scope": integrity.CLOSING_VERSION},    # a receipt without it: the whole workspace was re-hashed
+            "closing_check": closing,
             "stage_seconds": dict(stages.seconds), "records_scope": scope,
             "recovery_diagnosis_part_seconds": diagnosis_parts}    # beside stage_seconds: a breakdown must not be summed with its total
         if outcome == COMPLETED and receipt["verification"]["status"] != "PASS":
@@ -2586,6 +2594,13 @@ def lifecycle(state: Mapping[str, Any]) -> dict[str, Any]:
                         "reason": state.get("finalization_waits") or ("the acquisition is still open" if running else "not finalized yet")}
     return {"acquisition": acquisition, "preservation": preservation, "finalization": finalization, "release_eligible": verified,
             "preservation_mode": state.get("preservation_mode")}
+
+
+def complete_check_line(runtime: Path, now: datetime) -> dict[str, Any]:
+    """CPD-0077: the last complete integrity check of the workspace, for an operator's status output. Never a hold."""
+    status = integrity.complete_status(runtime, now)
+    return {**{name: status.get(name) for name in ("state", "ended_at", "result", "age_days", "unfinished_attempt_since")},
+            "attention": integrity.attention(status)}
 
 
 def status_line(state: Mapping[str, Any], now: datetime) -> dict[str, Any]:
