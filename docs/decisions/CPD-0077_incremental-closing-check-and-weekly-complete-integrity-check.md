@@ -5,12 +5,12 @@
 | Date | 2026-12-26 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
 | Decided by | the operator, 25.12.2026: the closing check of an intake concentrates on new and changed data and on the dependencies they affect; a complete integrity check of the whole stock stays regular, weekly in particular. Number and terms agreed with the session that runs CO.PRE.PAN |
-| Kind | change of a verification scope · new operation (`complete-check/1`) |
-| Scope | the finalizer of an intake (`src/coprepan/intake.py`); `src/coprepan/integrity.py`; `scripts/integrity_check.py` and its task installer |
+| Kind | change of a verification scope · new operation (`complete-check/1`) · change of when the controller's full audit is due |
+| Scope | the finalizer of an intake (`src/coprepan/intake.py`); `src/coprepan/integrity.py`; `scripts/integrity_check.py` and its task installer; the age test of `incremental_check.checkpoint` |
 | Builds on / amends / supersedes | amends the finalizer scope of CPD-0033 §"finalizer" and CPD-0037 (the finalizer's audit; D-F1 of `preservation_async_design_2026-12-19.md`, closed by this); builds on CPD-0009, CPD-0010, CPD-0065 |
-| Does not change | any preserved byte, pack, layer, ledger row or manifest; the preservation contracts; the backup and its fixity rotation; `recovery.diagnose` without a scope (the full audit); `incremental-check/1` inside the controller; any receipt written before |
+| Does not change | any preserved byte, pack, layer, ledger row or manifest; the preservation contracts; the backup and its fixity rotation; `recovery.diagnose` without a scope (the full audit); what `incremental-check/1` checks (only when its weekly full audit is due, point 8); any receipt written before |
 | Run report | [`docs/agent-runs/2026-12-26_incremental-closing-check.md`](../agent-runs/2026-12-26_incremental-closing-check.md) |
-| Evidence | `tests/test_integrity_check.py`; the run report |
+| Evidence | `tests/test_integrity_check.py`, `tests/test_incremental_check.py`; the run report |
 
 ## Context
 
@@ -33,17 +33,26 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
      labels of the intake's own fetches, however old the row. New rows of the ledger of scientific processing
      (`scientific/processing.jsonl`), which is no part of the acquisition record and is not checked here, pull in the packs
      and layer answers they name in the same way (never a master);
-   - the preserved masters of packs that rows appended since the last check name, of packs preserved since the last
-     *closing* check, and of any master that did not verify last time;
+   - on the share, besides the intake's own: the masters of packs that rows of the **preservation ledger** appended since
+     the last check name, or that were preserved since the last *closing* check, and every master that did not verify, or
+     could not be read (damaged workspace pack, unreadable ledger), last time. Another intake's pack is read only once the
+     ledger calls it `RAW_PRESERVED` with no promotion still open; its later row brings it in. Rows of other tables (a
+     relabelling of the stock) read no master;
    - every identity version whose row is new or changed, belongs to the intake's fetches, or whose layer answer was read.
-2. **An object verified earlier and now gone is damage** (`EVIDENCE LOST`).
+2. **An object verified earlier and now gone is damage** (`EVIDENCE LOST`), reported by every closing check until a
+   complete check has named it in its receipt; then it leaves the list of verified objects. What the record still needs
+   stays reported by the ledger and identity relations. There is no acknowledgement command.
 3. **The complete check (`complete-check/1`)** re-reads every workspace pack and layer answer and the whole record, on its
    own (`scripts/integrity_check.py complete`). It takes no writer lock; the record tables are read from a copy cut at
    their last complete line at the start; an object that changes while it is read is read again and, if it keeps changing,
    listed as in flight, never as damage; an open pack written within the last hour is not opened. An interrupted run
    carries on within 72 hours. It writes a receipt (start, end, scope, counts, findings, code version, record heads).
 4. **What was verified** is kept under `<RUNTIME>/checks/integrity/` with the signature of each object's files. These are
-   caches: missing or unreadable means more is read.
+   caches: each carries the SHA-256 of its content, and one that is missing, unreadable or does not fit means more is read;
+   a receipt that cannot be used counts as `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
+   clock. What a complete check could not verify stays off the list until a check that **started after it ended** has
+   verified it (a closing check that ran beside it does not override its finding). The complete check writes its coverage
+   before its receipt.
 5. **The intake's receipt** states `verification.scope = "closing-check/1"` and a `closing_check` block: what was read,
    how many packs, layer answers, relations and masters were **not** read, and state, date and result of the last complete
    check. A missing, older than 8 days or failed complete check is shown in the intake report,
@@ -53,6 +62,12 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
 7. **No controller version and no receipt schema version changes.** A controller version governs what a plan requests; this
    changes only what a finalization re-reads, for whatever plan is finalized by this code. The receipt's new fields are
    additions; a receipt **without** `closing_check` was written by an audit that re-hashed the whole workspace.
+8. **The controller's weekly full audit** (`incremental-check/1`, at an intake start more than 7 days after the last one)
+   is not due while a complete check stands in for it: the newest receipt, of the expected schema and version, result `OK`,
+   started not after now and at most 8 days ago, with no layer answer left in flight. This concerns the age alone: a
+   missing, broken or invalidated check state and every incremental finding run the full audit as before. No rebase of the
+   check state is added: on the real state of 2026-12-22 (145.9 MB) only 1.6 % of it repeats what an earlier row said, and
+   a replay takes 1.4 s (measured on a copy).
 
 ## Before and after
 
@@ -62,7 +77,7 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
 | workspace packs | all | this intake's, new or changed, named by new rows, open | all |
 | layer answers (extraction, NLP, enrichment) | all | new or changed, named by new rows | all |
 | identity version against its layer | all | new, changed, own, or layer read | all |
-| preserved masters (on the share) | this intake's packs | also: named by new rows, preserved since the last closing check, failed before | none |
+| preserved masters (on the share) | this intake's packs | also: named by new ledger rows, preserved since the last closing check, failed or unread before | none |
 | leftovers on the preservation root (staging files) | listed | not listed (they decide no classification) | not listed |
 
 Each closing check still reads every pack's index and manifest (which fetch is where) and lists every pack and layer
@@ -79,12 +94,29 @@ machine is off or busy at 10:00 adds one day. A state older than 8 days is shown
 |---|---|---|---|
 | record table, run record | every closing check; the complete check | next intake end, at most 7 days | at the next intake (controller checks and finalizer) |
 | workspace pack (not of the intake) | complete check | about 8 days | **nobody regularly**: only the controller's weekly full audit, which runs only while intakes run, or the next reader |
-| layer answer (not of the intake) | complete check; its next reader (the layer store hashes at every read) | about 8 days | **nobody regularly**, as above. Layers are in no backup |
+| layer answer (not of the intake) | complete check; its next reader (the layer store hashes at every read) | about 8 days | **nobody regularly**, as above. No second copy of the answer exists (table below) |
 | preserved master, raw index, preservation manifest (both roots) | the backup's fixity rotation (CPD-0072), unchanged | 90 days | 90 days |
 
 **The installation of the weekly task is therefore part of this decision's effect.** A workspace pack has a preserved
-master with the same bytes (≤ 90 days by the rotation); a layer answer is derived (extraction can be replayed from the
-preserved packs; NLP and enrichment can be processed again), but no second copy exists.
+master with the same bytes (≤ 90 days by the rotation).
+
+### Second copies of the layer answers (checked 2026-12-26 in the code)
+
+The layer answers live in `<RUNTIME>/layers` only. The preservation backup copies the **PRESERVATION root**
+(`scripts/preservation_backup.py`, `_primary`; `primary_backup.py` additionally leaves out its `csd/` directory), and no code of this repository
+copies the workspace's layers there or anywhere else. The CSD store holds tables **derived** from them for the documents of
+a release (block texts, normalised unit texts, sentences, tokens, publisher metadata: `csd/press.py`), with its own BACKUP and
+PRESERVATION copies (`csd/backup.py`, `csd/preserve.py`); it is not the answer and cannot put it back, and it holds nothing
+of documents outside a release.
+
+| Layer (`layers/…`) | Second copy of the answer | Content elsewhere | Rebuilt locally, without a paid call |
+|---|---|---|---|
+| `extraction` | none | released documents: block texts in the CSD store | yes: from the preserved pack bodies with the extractor version the identity row names (the versions are in the code, their templates in `config/extraction/`). Not re-proven here for every old version |
+| `nlp_annotation` | none | released documents: unit texts, sentences, tokens in the CSD store | yes: the pinned local instrument (`es_dep_news_trf` and `es_core_news_lg` 3.8.0, spaCy 3.8.15, CPU); costs computing time; byte identity between runs is not proven |
+| `enrichment` | none | released documents: publisher metadata in the CSD store | yes: a pure derivation from the page, its extraction record and the section map (`enrichment.derive`) |
+
+No module of `src/coprepan` calls a paid provider for any of the three. Backups of the machine made outside this repository
+were not checked.
 
 ## Alternatives considered
 
@@ -105,7 +137,15 @@ preserved packs; NLP and enrichment can be processed again), but no second copy 
 - It reads beside production at below-normal priority with 2 reader threads. It defers under `PAUSE_IO`, in a quiet window
   of the resource policy and below 8 GiB free commit. The weekend rule of CPD-0035 concerns maintenance on the share; this
   check reads the local disk only, but CO.RA.PAN often processes large holdings at the weekend.
-- `pack.seal` retries its rename for a moment when a reader holds the open pack.
+- `pack.seal` retries its rename when a reader holds the open pack, for about 6 s in all; a reader that holds it longer
+  still fails the seal, which is then repeated.
+- A complete check carried on after an interruption counts what the earlier attempt read, so its evidence for an object can
+  be up to 72 h older than its end; `started_at` (of the first attempt) is what the age test uses.
+- A complete check that is killed between writing its coverage and its receipt leaves the previous receipt as the newest
+  one: the closing checks already report what it could not verify, the next run is still due, but until then that older
+  `OK` receipt can stand in for the controller's full audit (point 8).
+- Another intake's pack whose promotion stays half-recorded is read on the share by no closing check until the
+  preservation worker has finished it.
 
 ## Rollback
 
@@ -115,6 +155,4 @@ with `install_integrity_task.ps1 -Uninstall`, if it was installed. No data migra
 
 ## Not decided here
 
-- The controller's own weekly full audit (`incremental-check/1`, CPD-0037) is unchanged: an intake that starts more than
-  7 days after the last one still reads everything once. Whether a recent complete check may count for it is open.
 - A second copy of layers; an on-disk index for the discovery tables (open in the scalability report).

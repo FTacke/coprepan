@@ -21,7 +21,8 @@ this file is right and the other document has a defect.
 
 **Also 2026-12-26, on a branch until merged ([run report](agent-runs/2026-12-26_incremental-closing-check.md)).**
 - **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
-  masters only where new or affected. **No production finalizer has run it.**
+  masters only where new or affected. A recent complete check also counts for the controller's weekly full audit.
+  **No production finalizer has run it.**
 - **Weekly complete check** (`scripts/integrity_check.py complete`): implemented and tested on synthetic workspaces; the task
   is **written and not installed**, and no complete check of the real workspace has run. Until it is installed, a silent change
   in an old pack copy or layer answer is found by nobody regularly.

@@ -1,12 +1,11 @@
 # 2026-12-26 — CO.PRE.PAN: incremental closing check of an intake, weekly complete integrity check
 
 ```text
-Status:              PARTIAL: the two full suites are still due on the final tree (section 7). The implementation and its
-                     targeted proofs pass. Not claimed: any effect in production (nothing is
-                     merged, no finalizer has run it, the weekly task is not installed, no complete check of the real
-                     workspace has run); the durations on the real stock (estimated, section 5).
+Status:              PARTIAL: the review's findings are fixed and both full suites have run (section 7). Not claimed: any effect in
+                     production (nothing is merged, no finalizer has run it, the weekly task is not installed, no complete
+                     check of the real workspace has run); the durations on the real stock (estimated, section 5).
 run_started_at:      2026-12-25T23:59:37+01:00
-run_ended_at:        2026-12-26T00:43:00+01:00 (last clock reading before the last commit)
+run_ended_at:        2026-12-26T01:25:49+01:00 (last clock reading before the last commit)
 timezone:            Europe/Berlin
 Kind:                implementation; nothing merged, pushed, published or activated
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job, no share access.
@@ -20,7 +19,7 @@ Run by a sub-agent. Order: the operator's decision of 25.12.2026, decision
 
 | State | |
 |---|---|
-| Committed | yes, branch `perf/finalizer-scope-2026-12-26` from `main` `30ccc25`, `origin/main` merged in up to `00bd91a` |
+| Committed | yes, branch `perf/finalizer-scope-2026-12-26` from `main` `30ccc25`, `origin/main` merged in up to `b09c8bf` |
 | Published on `main` | no (not ordered) |
 | Merged into `main` | no |
 | Pushed | no |
@@ -35,6 +34,7 @@ space and deleted).
 | File | Change |
 |---|---|
 | `src/coprepan/recovery.py` | `diagnose` asks a scope what to re-hash (`ReadEverything` = the full audit, the default) |
+| `src/coprepan/incremental_check.py` | the age test of the weekly full audit accepts a recent complete check |
 | `src/coprepan/integrity.py` (new) | closing check, complete check, coverage, status |
 | `src/coprepan/intake.py`, `intake_report.py` | the finalizer runs the closing check; receipt `verification.scope`, `closing_check`; report paragraph |
 | `src/coprepan/pack.py` | the rename that seals a pack is retried (a reader may hold the open file) |
@@ -42,8 +42,6 @@ space and deleted).
 | `scripts/intake_operator.py`, `scripts/storage_contract.py` | age and result of the last complete check in `status` |
 | `tests/test_integrity_check.py` (new, release gate), `tests/test_finalizer_io.py` (docstring) | |
 | docs | CPD-0077, registry, architecture index, storage §8 and §21.2, terminology §36, status |
-
-`incremental_check.py` is unchanged.
 
 ## 3. The closing check's dependencies (derived from the code)
 
@@ -56,10 +54,12 @@ Re-hashed or re-read by an intake's closing check:
 3. **Named by rows appended since the last check**, in any record table and in `scientific/processing.jsonl`: packs by pack id
    or through a fetch id's ledger row (ledger transitions, requests and their `revalidates`, discovery inputs and events by
    `input_fetch_id`, identity observations and versions, admission labels); layer answers by their 64-digit fingerprint.
-4. **Masters on the share:** own packs; packs that new rows of the acquisition record name (not the processing ledger); packs
-   that ledger rows report `RAW_PRESERVED` since the last *closing* check (a complete check reads no master and does not move
-   that point); masters that did not verify last time.
-5. **Gone:** a pack or layer answer verified earlier and no longer there is reported as `EVIDENCE LOST`.
+4. **Masters on the share:** own packs. Of other intakes: packs that new rows of the preservation ledger name, packs that
+   ledger rows report `RAW_PRESERVED` since the last *closing* check (a complete check reads no master and does not move
+   that point), and masters that did not verify or could not be read last time; each only once the ledger says
+   `RAW_PRESERVED` with no promotion open.
+5. **Gone:** a pack or layer answer verified earlier and no longer there is reported as `EVIDENCE LOST`, until a complete
+   check has named it in its receipt.
 
 The record tables (torn tails, chains, run heads, ledger, requests, identity, candidates, other tables) are checked in full,
 as before. The pack index and manifest of every pack are still read (which fetch is where). Not listed any more: leftovers on the preservation root (they decide no classification).
@@ -102,16 +102,28 @@ Real stock: 12,360 workspace packs (5.35 GB, M), about 184,000 layer slots (scal
 
 No finalizer or complete check was run on the real stock.
 
+**Check state without weekly rebases** (M, the real `verified-3.state` of 2026-12-22 read, and replayed on a copy): 145.9 MB,
+of which the full row 95.1 MB and the delta rows 50.8 MB; only 2.4 MB (1.6 %) repeat what an earlier row said; replay 1.4 s.
+A rebase would not make it smaller, so none was added. `checks/` holds four such files, 281 MB, one per full audit.
+
 ## 6. Detection delay of a silent change (size and time unchanged)
 
 | Object class | With the weekly task | Without it |
 |---|---|---|
 | record tables, run records | next intake end; at most 7 days | next intake |
 | **workspace pack copies not of the running intake** | about 8 days | **nobody regularly** (only the controller's weekly full audit while intakes run, or the next reader) |
-| **layer answers not of the running intake** | about 8 days | **nobody regularly**, as above. No backup rotation reads them; they are in no backup |
+| **layer answers not of the running intake** | about 8 days | **nobody regularly**, as above. No backup rotation reads them; no second copy of an answer exists (below) |
 | preserved masters, raw index, manifests | 90 days (backup fixity rotation, CPD-0072), unchanged | 90 days |
 
 "About 8 days" = 7 days to the slot plus the run; each day the machine is off or busy at 10:00 adds one.
+
+**Second copies of the layer answers** (checked in the code; table in CPD-0077): the answers of `extraction`,
+`nlp_annotation` and `enrichment` exist only in `<RUNTIME>/layers`. The preservation backup copies the PRESERVATION root
+(`scripts/preservation_backup.py` `_primary`, `primary_backup.py` `PRIMARY_SKIPPED_DIRECTORIES`), which holds no layer. The
+CSD store and its BACKUP and PRESERVATION copies hold tables derived from them for released documents only
+(`csd/press.py`: block texts, unit texts, sentences, tokens, publisher metadata), from which an answer cannot be put back.
+All three can be rebuilt locally without a paid call (extraction from the preserved packs with the extractor version in the
+code; NLP with the pinned local spaCy instrument, computing time, byte identity not proven; enrichment as a pure derivation).
 
 **Checked:** no existing job re-reads all layers and packs. `CSDReconcile` and `CSDLifecycle` are CSD only; the preservation
 backup reads the preservation primary and its backup, not the workspace; press building reads layers of the documents it
@@ -119,24 +131,51 @@ presses.
 
 ## 7. Tests and commits
 
-Python of `envs\corapan_csd_v1`, `PYTHONPATH` = the clone's `src`, one pytest process at a time, 39 GiB free commit or more.
+Python of `envs\corapan_csd_v1`, `PYTHONPATH` = the clone's `src`.
 
 | Run | Tree | Result (M) |
 |---|---|---|
-| `tests/test_integrity_check.py` (new, release gate) | final | 36 tests, all passing |
-| release gate, whole | `6f5964a` (before the merge) | 1,075 passed, **1 failed**: the deletion ratchet did not name the new module's own removals; named in `0bb9c64` |
-| 9 modules around the changes, after the merge | merge of `ee559d2` | 530 passed, **1 failed**: a heading of the decision record; fixed |
-| 6 modules (contract, CQ10, CSD vectors, integrity, preservation, processing) | `c5ebe07` | 302 passed |
-| contract, CQ10, integrity | `df1f4ad` | 224 passed |
+| release gate, whole | `479da33` (merge of `origin/main` `4d34f7f`) | 1,116 passed, 0 failed (375 s) |
+| foundation contract, whole, two halves in parallel | same | 2,546 passed, 4 failed, 16 skipped (124 modules plus `test_incremental_check.py`; 661 s for the longer half) |
 
-**Still due on the final tree: the whole `release_gate` suite and the whole `foundation_contract` suite.** Session D
-reprocesses documents and cuts a release; until then only targeted modules were ordered. The foundation suite was not run
-at all on this branch.
+The 4 failures, followed up: three are the known lock races of `test_preservation_worker_supervisor.py` and
+`test_preservation_worker_operations.py` (both files with the base Python 3.12: 23 passed). The fourth,
+`test_relative_links_resolve`, was `main`'s own state at `4d34f7f`: `docs/STATUS.md` linked a run report that was
+published only afterwards. `origin/main` up to `b09c8bf` (that report and its index line, docs only) was merged
+(`e62f4ac`); `tests/test_repository_contract.py` there: 171 passed.
+
+Both suites ran side by side with other sessions' test runs on the machine; 35.8 GiB of commit were free at the
+start. Earlier targeted runs (trees before the review) are in the history of this file.
 
 Commits: `7d51a68` (scope in the audit), `1b99eeb` (finalizer), `d56accd` (command, installer), `c8605c1` (tests), `ac036b9`
 (nothing between two checks, no writer disturbed), `030b832` (processing rows), `e2f92d1` (CPD-0077 and documents),
-`4fb06f3` (leftovers), `6f5964a` (this report), `0bb9c64` (ratchet), `c5ebe07` and `df1f4ad` (merges of `origin/main`;
-registry conflicts resolved in number order, CPD-0077 was free).
+`4fb06f3` (leftovers), `6f5964a` (report), `0bb9c64` (ratchet), `c5ebe07` and `df1f4ad` (merges), `255da0d` (report),
+`f77e8b3` (review findings), `adc559b` (age test), `479da33` (merge of `4d34f7f`), `e62f4ac` (merge of `b09c8bf`), then
+this update.
+
+### The independent review of `255da0d`
+
+Each test named below is in `tests/test_integrity_check.py` and fails on `255da0d`, unless marked otherwise.
+
+| Finding | Fixed how | Test |
+|---|---|---|
+| H1: a closing check beside the complete check overrode its finding | the coverage carries what could not be verified and where the complete check ended; only a check that started after that restores it | `test_a_closing_check_beside_the_complete_check_does_not_override_what_it_finds` |
+| M1: another intake's half-recorded promotion failed this intake | another intake's pack is read on the root only once the ledger says `RAW_PRESERVED` with no promotion open | `test_another_intakes_promotion_without_its_last_row_is_no_finding_here` |
+| M2: a failed master was forgotten after a complete check | failed masters are taken from the latest closing record; one that could not be read is carried over too | `test_a_failed_master_is_not_forgotten_by_a_complete_check`, `test_a_master_that_could_not_be_read_is_read_by_a_later_check` |
+| M3: a vanished object failed every later intake | reported until a complete check's receipt names it | `test_what_is_gone_is_reported_until_a_complete_check_has_reported_it` |
+| M4: a damaged cache made findings or raised | every `.state` file carries a SHA-256; wrong shapes mean reading more; an unusable receipt is `FAILED` | `test_a_damaged_cache_file_means_reading_more_and_never_a_finding` (the `not_json` case also passed before), `test_a_receipt_that_cannot_be_used_is_a_failed_check_and_stops_nothing` |
+| M5: the tests dated closing checks before the complete check | one injected clock for both | all tests of the module |
+| L1: killed between receipt and coverage hid the findings | coverage before receipt; what is gone is forgotten only once the receipt exists | `test_a_complete_check_killed_between_its_two_writes_hides_nothing` |
+| L2: a progress file that was not resumed still counted | nothing of it is kept | `test_a_damaged_line_of_the_progress_file_resumes_nothing` |
+| L3: a relabelling read the masters of the stock | masters of other intakes are named by preservation ledger rows only | `test_rows_of_a_reprocessing_read_no_master_on_the_share` |
+| L4: document | the review's text of L4 did not reach this run; documented in CPD-0077, Consequences: the retry budget of a seal, the age of a resumed check, the window between coverage and receipt, a half-recorded pack | none |
+| L5: a clock set back reordered the checks | a sequence number beside `at` | `test_a_clock_set_back_does_not_reorder_the_checks`, `test_a_check_dated_before_the_complete_check_but_made_after_it_counts` |
+| L6: stray `found ={` | corrected | - |
+| not noticed by the tests: `failed` missing, `masters_failed` forgotten, resume ignoring signatures | tests added (they pass on `255da0d`, which did not have these faults); nine mutations of the fixed module are each caught | `test_damage_a_closing_check_found_is_reported_by_the_next_one_too`, `test_what_a_check_found_between_two_attempts_of_a_complete_check_stays_found`, `test_a_failed_master_is_not_forgotten_by_a_complete_check`, `test_an_object_that_changed_between_two_attempts_is_read_by_the_second` |
+
+The operator's age rule (separate commit): `tests/test_incremental_check.py`,
+`test_a_recent_complete_check_stands_in_for_a_full_audit_due_by_age`, `test_a_complete_check_stands_in_for_nothing_else`
+(eight cases), `test_a_pack_left_in_flight_does_not_stop_a_complete_check_from_standing_in`.
 
 ## 8. Open
 
@@ -144,11 +183,9 @@ registry conflicts resolved in number order, CPD-0077 was free).
   `.venv\Scripts\pythonw.exe` or `-Pythonw`) and **run one complete check after the merge**: the first closing check without
   any coverage reads everything, as before.
 - **Merge between two intakes**: a running controller keeps the old code.
-- The controller's weekly full audit (`incremental-check/1`) is unchanged: an intake starting more than 7 days after the last
-  one still reads everything once. Recommendation: let a recent `OK` complete check count, after the first real runs.
 - Saturday 10:00 against the weekend: CPD-0035 excludes maintenance on the share at weekends; this check reads the local disk
   only, but CO.RA.PAN often processes large holdings then. The check runs below normal priority with 2 readers.
 - The finalizer's part timers of the next intake show what the record tables cost; they still grow with the record.
-- Layer answers have no second copy. Whether that matters is the operator's (extraction can be replayed, NLP repeated).
+- Layer answers have no second copy. Whether that matters is the operator's (all three kinds can be rebuilt locally).
 - The complete check's receipts and the closing checks' caches accumulate under `<RUNTIME>/checks/integrity/`; nothing prunes
   them.

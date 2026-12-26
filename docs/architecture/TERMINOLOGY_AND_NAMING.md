@@ -810,5 +810,5 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | **complete check** (term), check version `complete-check/1` | every workspace pack and layer answer and the whole record, on its own, without the writer lock | same |
 | states of the last complete check | `OK` · `FINDINGS` (result) · `OLD` · `MISSING` · `FAILED` (status); none holds anything | same |
 | schema ids minted | `coprepan-integrity-receipt/v1`, `coprepan-integrity-coverage/v1` | same |
-| runtime directory | `<RUNTIME>/checks/integrity/` (coverage caches, progress, attempt marker, `receipts/`, `runs.log`) | same |
+| runtime directory | `<RUNTIME>/checks/integrity/` (coverage caches, sequence number, progress, attempt marker, `receipts/`, `runs.log`) | same |
 | scheduled task (written, not installed) | `COPREPAN_WorkspaceIntegrity` | `scripts/install_integrity_task.ps1` |
