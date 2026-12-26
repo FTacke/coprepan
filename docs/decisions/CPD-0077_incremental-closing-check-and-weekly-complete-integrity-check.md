@@ -48,11 +48,15 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
    listed as in flight, never as damage; an open pack written within the last hour is not opened. An interrupted run
    carries on within 72 hours. It writes a receipt (start, end, scope, counts, findings, code version, record heads).
 4. **What was verified** is kept under `<RUNTIME>/checks/integrity/` with the signature of each object's files. These are
-   caches: each carries the SHA-256 of its content, and one that is missing, unreadable or does not fit means more is read;
-   a receipt that cannot be used counts as `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
+   caches: each carries the SHA-256 of its content. While one that is there is unreadable or does not fit, **nothing counts as
+   verified**: the closing check reads everything, says so and names the file, and reports nothing as gone on the strength
+   of the other files. The state stays until the folder is reset. **A reset means removing the whole folder
+   `checks/integrity/`, not single files** (a removed coverage file would let older records vouch again); the receipts in it
+   are the history of the complete checks, keep a copy. A receipt that cannot be used counts as `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
    clock. What a complete check could not verify stays off the list until a check that **started after it ended** has
-   verified it (a closing check that ran beside it does not override its finding). The complete check writes its coverage
-   before its receipt.
+   verified it (a closing check that ran beside it does not override its finding). What a closing check could not verify
+   stays off the list too when its record is older than the complete check or is the running intake's own earlier one,
+   unless a later check verified it. The complete check writes its coverage before its receipt.
 5. **The intake's receipt** states `verification.scope = "closing-check/1"` and a `closing_check` block: what was read,
    how many packs, layer answers, relations and masters were **not** read, and state, date and result of the last complete
    check. A missing, older than 8 days or failed complete check is shown in the intake report,
@@ -64,7 +68,8 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
    additions; a receipt **without** `closing_check` was written by an audit that re-hashed the whole workspace.
 8. **The controller's weekly full audit** (`incremental-check/1`, at an intake start more than 7 days after the last one)
    is not due while a complete check stands in for it: the newest receipt, of the expected schema and version, result `OK`,
-   started not after now and at most 8 days ago, with no layer answer left in flight. This concerns the age alone: a
+   started not after now and at most 8 days ago, with no layer answer left in flight, and the complete check's coverage,
+   where readable, names that receipt (else a later complete check was stopped before writing its own). This concerns the age alone: a
    missing, broken or invalidated check state and every incremental finding run the full audit as before. No rebase of the
    check state is added: on the real state of 2026-12-22 (145.9 MB) only 1.6 % of it repeats what an earlier row said, and
    a replay takes 1.4 s (measured on a copy).
@@ -139,11 +144,14 @@ were not checked.
   check reads the local disk only, but CO.RA.PAN often processes large holdings at the weekend.
 - `pack.seal` retries its rename when a reader holds the open pack, for about 6 s in all; a reader that holds it longer
   still fails the seal, which is then repeated.
-- A complete check carried on after an interruption counts what the earlier attempt read, so its evidence for an object can
-  be up to 72 h older than its end; `started_at` (of the first attempt) is what the age test uses.
-- A complete check that is killed between writing its coverage and its receipt leaves the previous receipt as the newest
-  one: the closing checks already report what it could not verify, the next run is still due, but until then that older
-  `OK` receipt can stand in for the controller's full audit (point 8).
+- A complete check carried on after an interruption counts what the earlier attempt read; it may be resumed up to 72 h
+  after its start, so its evidence for an object can be older than its end by 72 h plus the resumed run (at most 12 h by
+  the task's limit). A row appended between the first attempt's read of an object and the second attempt's copy of the
+  tables does not make a later closing check read that object again; a silent change in between is found by the next
+  complete check. `started_at` (of the first attempt) is what the age test uses.
+- An unusable cache file makes every closing check read the whole stock until `checks/integrity/` is reset (point 4). The
+  complete check does not remove such a file, and while one is there it reports nothing as gone from the list; what the
+  record needs stays reported by the ledger and identity relations.
 - Another intake's pack whose promotion stays half-recorded is read on the share by no closing check until the
   preservation worker has finished it.
 

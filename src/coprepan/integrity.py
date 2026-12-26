@@ -17,9 +17,9 @@ files (names, sizes, modification times) as listed *before* it was read: ``cover
 check) and one ``closing-<intake>.state`` per intake. The closing check re-reads every object whose signature is not the
 verified one. A change of content that keeps names, sizes and times (bit rot) is not visible to any listing: that is what
 the complete check is for, and what it could not verify stays off the list until a check that started after it ended has
-verified it. These files are caches, never evidence: each carries the SHA-256 of its content, and one that is missing,
-unreadable or does not fit its hash means more is read. Their order is a sequence number (``sequence.state``), not the
-clock.
+verified it. These files are caches, never evidence: each carries the SHA-256 of its content. While one that is there is
+unreadable or does not fit its hash, nothing counts as verified and everything is read; a reset is the removal of the whole
+folder, not of single files. Their order is a sequence number (``sequence.state``), not the clock.
 
 The complete check's receipts (``checks/integrity/receipts/``) are evidence of one run each and are never rewritten. A
 missing, old or failed one is shown and is no gate.
@@ -313,22 +313,23 @@ def _position(directory: Path) -> int:
 
 def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
     """What the last complete check and the closing checks since then verified. ``exclude``: an intake whose own closing
-    record is not counted, so that its finalization run again reads what it read before."""
+    record is not counted as verification, so that its finalization run again reads what it read before. ``unusable``: the
+    coverage files that are there and cannot be read; with one of them nothing counts as verified."""
     directory = _directory(root)
     out: dict[str, Any] = {"complete_started_at": None, "closing_checks": 0, "anchors": {}, "packs": {}, "layers": {}, "versions": {},
-                           "masters_failed": [], "masters_anchor": None}
+                           "masters_failed": [], "masters_anchor": None, "unusable": []}
     base = _coverage_row(directory / COMPLETE_COVERAGE)
     if base is not None:
         out["complete_started_at"] = base["started_at"]
-    closing, latest = [], None
-    for path in sorted(directory.glob("closing-*.state")):
-        row = _coverage_row(path)
-        if row is None or row["intake_id"] == exclude:
+    rows = {path: _coverage_row(path) for path in sorted(directory.glob("closing-*.state"))}
+    closing, unmerged, latest = [], [], None
+    for row in filter(None, rows.values()):
+        if row["intake_id"] == exclude:
+            unmerged.append(row)
             continue
         if latest is None or row["seq"] > latest["seq"]:
             latest = row
-        if base is None or row["seq"] > base["seq"]:
-            closing.append(row)
+        (closing if base is None or row["seq"] > base["seq"] else unmerged).append(row)
     closing.sort(key=lambda r: r["seq"])
     out["closing_checks"] = len(closing)
     if latest is not None:
@@ -336,6 +337,12 @@ def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
         # for, nor forget a master that is still to be read
         out["masters_anchor"] = latest["anchors"].get(evidence.LEDGER)
         out["masters_failed"] = latest["masters_failed"]
+    out["unusable"] = [path.name for path, row in [(directory / COMPLETE_COVERAGE, base), *rows.items()]
+                       if row is None and path.exists()]
+    if out["unusable"]:
+        # what such a file held is unknown: a failure, or that something is gone. Without it the other files could vouch
+        # for a damaged object, or report as gone what was already reported.
+        return out
     for row in ([] if base is None else [base]) + closing:
         for kind in _KINDS:
             for key in row["failed"][kind]:                 # read and not verified: no longer on the list
@@ -351,6 +358,14 @@ def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
         for kind in _KINDS:
             for key in base["failed"][kind] + (base["gone"][kind] if reported else []):
                 if not any(key in row[kind] for row in after):
+                    out[kind].pop(key, None)
+    # a row that is not merged (no newer than the complete check, or this intake's own) may still be the last to have read
+    # an object: what it could not verify stays off the list unless a check after it verified it
+    others = [row for row in filter(None, rows.values()) if row["intake_id"] != exclude]
+    for row in unmerged:
+        for kind in _KINDS:
+            for key in row["failed"][kind]:
+                if not any(key in later[kind] for later in others if later["seq"] > row["seq"]):
                     out[kind].pop(key, None)
     return out
 
@@ -561,7 +576,9 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
     skipped_packs = [identifier for identifier in packs if identifier not in scope.read_packs and packs[identifier]["sealed"]]
     versions = (diagnosis.get("identity") or {}).get("versions", 0)
     complete = complete_status(root, now)
-    basis = ("no complete check and no earlier closing check: everything was read"
+    basis = (f"unusable cache files ({', '.join(coverage['unusable'][:3])}): nothing counted as verified and everything was "
+             f"read; to reset, remove the whole folder {DIRECTORY}" if coverage["unusable"] else
+             "no complete check and no earlier closing check: everything was read"
              if coverage["complete_started_at"] is None and not coverage["closing_checks"] else
              (f"the complete check started {coverage['complete_started_at']}" if coverage["complete_started_at"] else "no complete check")
              + f" and {coverage['closing_checks']} closing checks after it")
@@ -606,9 +623,13 @@ def recent_complete_check(workspace_root: Path, now: datetime) -> str | None:
     """``started_at`` of a complete check that stands in for a full audit that is due by its age alone
     (:mod:`coprepan.incremental_check`), else ``None``. Only the newest receipt counts: of this schema and version, result
     ``OK``, started not after ``now`` and not more than :data:`OLD_AFTER` ago, with no layer answer left in flight (the
-    incremental check re-reads old answers only in rotation)."""
+    incremental check re-reads old answers only in rotation). None either while the coverage names another receipt: a later
+    complete check wrote what it verified and was stopped before its own."""
     receipts = _receipts(_directory(workspace_root))
     if not receipts:
+        return None
+    coverage = _coverage_row(_directory(workspace_root) / COMPLETE_COVERAGE)
+    if coverage is not None and coverage["receipt"] != receipts[-1].name:
         return None
     last = _read_json(receipts[-1])
     try:

@@ -913,3 +913,114 @@ def test_a_receipt_that_cannot_be_used_is_a_failed_check_and_stops_nothing(world
     assert status["state"] == integrity.FAILED and "cannot be used" in integrity.attention(status)
     _, record = closing(world)
     assert record["complete_check"]["state"] == integrity.FAILED
+
+
+# --- what a row that is not merged still says, unusable caches, and a receipt that was never written --------------------------
+
+
+def beside_the_read_of(monkeypatch, identifier: str, do):
+    """Run ``do`` once, just before the pack ``identifier`` is read."""
+    real, done = recovery._read_pack, []
+
+    def reading(directory, name):
+        if name == identifier and not done:
+            done.append(None)
+            do()
+        return real(directory, name)
+
+    monkeypatch.setattr(recovery, "_read_pack", reading)
+
+
+def test_a_finding_of_a_closing_check_that_started_before_the_complete_check_stays(world, monkeypatch):
+    old = world.add_pack(30)
+    assert complete(world)["result"] == integrity.OK
+
+    def complete_then_damage():                      # it starts after the closing check, and reads the object while whole
+        assert complete(world, workers=1)["result"] == integrity.OK
+        change_one_byte(world.workspace.packs / f"{old}.warc.gz")
+
+    beside_the_read_of(monkeypatch, old, complete_then_damage)
+    first, _ = closing(world, own_packs={old}, intake_id="in-A")
+    monkeypatch.undo()
+    assert first["classification"] in BAD, found(first)
+    after, _ = closing(world, intake_id="in-B")
+    assert after["classification"] in BAD, found(after)
+
+
+def test_a_finalization_run_again_still_reads_what_it_could_not_verify(world, monkeypatch):
+    assert complete(world)["result"] == integrity.OK
+    slot = nlp_answer(world)                          # new since the complete check
+    payload = next(slot.rglob(layer_store.PAYLOAD_NAME))
+    real, first = recovery._read_slot, []
+
+    def reading(store, path):
+        finding = real(store, path)
+        if path.name == slot.name and not first:      # the complete check has read it; then it is damaged and A reads it
+            first.append(None)
+            change_one_byte(payload)
+            first[0] = closing(world, intake_id="in-A")[0]["classification"]
+        return finding
+
+    monkeypatch.setattr(recovery, "_read_slot", reading)
+    assert complete(world, workers=1)["result"] == integrity.OK
+    monkeypatch.undo()
+    assert first[0] in BAD
+    again, _ = closing(world, intake_id="in-A")
+    assert again["classification"] in BAD, found(again)
+
+
+def test_a_finding_that_a_later_check_cleared_is_not_read_again_after_a_complete_check(world):
+    assert complete(world)["result"] == integrity.OK
+    change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")
+    assert closing(world, own_packs={world.pack_id}, intake_id="in-A")[0]["classification"] in BAD
+    change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")              # repaired
+    assert closing(world, own_packs={world.pack_id}, intake_id="in-B")[0]["classification"] == recovery.CLEAN
+    assert complete(world)["result"] == integrity.OK
+    _, record = closing(world, intake_id="in-C")
+    assert record["read"]["packs"] == 0 and record["read"]["layer_answers"] == {}, record["read"]
+
+
+@pytest.mark.parametrize("which", ["coverage_of_the_complete_check", "row_that_held_the_failure"])
+def test_an_unusable_cache_file_does_not_let_the_others_vouch_for_a_damaged_object(world, which):
+    old = world.add_pack(30)
+    closing(world, intake_id="in-zero")                             # it verified the object while whole
+    directory = world.workspace.root / integrity.DIRECTORY
+    if which == "coverage_of_the_complete_check":
+        change_one_byte(world.workspace.packs / f"{old}.warc.gz")
+        assert complete(world)["result"] == integrity.FINDINGS
+        (directory / integrity.COMPLETE_COVERAGE).write_bytes(b"{")
+    else:
+        assert complete(world)["result"] == integrity.OK
+        change_one_byte(world.workspace.packs / f"{old}.warc.gz")
+        assert closing(world, own_packs={old}, intake_id="in-A")[0]["classification"] in BAD
+        (directory / "closing-in-A.state").write_bytes(b"{")
+    diagnosis, record = closing(world, intake_id="in-B")
+    assert diagnosis["classification"] in BAD, found(diagnosis)
+    assert record["basis"].startswith("unusable cache files") and record["not_reread"]["packs"] == 0
+
+
+def test_an_unusable_cache_file_reports_nothing_as_gone_that_was_reported_before(world):
+    slot = nlp_answer(world)
+    closing(world, intake_id="in-zero")                             # it lists the answer as verified
+    shutil.rmtree(slot)
+    assert complete(world)["findings"]["vanished"]
+    (world.workspace.root / integrity.DIRECTORY / integrity.COMPLETE_COVERAGE).write_bytes(b"{")
+    diagnosis, _ = closing(world, intake_id="in-A")
+    assert diagnosis["classification"] == recovery.CLEAN and not gone_of_the_coverage(diagnosis), found(diagnosis)
+
+
+def test_an_older_receipt_does_not_stand_in_after_a_complete_check_that_was_stopped_before_its_own(world, monkeypatch):
+    started = complete(world)["started_at"]
+    assert integrity.recent_complete_check(world.workspace.root, world.tick()) == started
+    change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")
+    real = integrity.write_bytes_exclusive
+
+    def no_receipt(path, data):
+        if not path.name.endswith(".diagnosis.json"):
+            raise Stop
+        return real(path, data)
+
+    monkeypatch.setattr(integrity, "write_bytes_exclusive", no_receipt)
+    with pytest.raises(Stop):
+        complete(world)
+    assert integrity.recent_complete_check(world.workspace.root, world.tick()) is None
