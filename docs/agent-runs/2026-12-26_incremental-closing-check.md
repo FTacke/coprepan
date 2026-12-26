@@ -163,12 +163,12 @@ Each test named below is in `tests/test_integrity_check.py` and fails on `255da0
 | M1: another intake's half-recorded promotion failed this intake | another intake's pack is read on the root only once the ledger says `RAW_PRESERVED` with no promotion open | `test_another_intakes_promotion_without_its_last_row_is_no_finding_here` |
 | M2: a failed master was forgotten after a complete check | failed masters are taken from the latest closing record; one that could not be read is carried over too | `test_a_failed_master_is_not_forgotten_by_a_complete_check`, `test_a_master_that_could_not_be_read_is_read_by_a_later_check` |
 | M3: a vanished object failed every later intake | reported until a complete check's receipt names it | `test_what_is_gone_is_reported_until_a_complete_check_has_reported_it` |
-| M4: a damaged cache made findings or raised | every `.state` file carries a SHA-256; wrong shapes mean reading more; an unusable receipt is `FAILED` | `test_a_damaged_cache_file_means_reading_more_and_never_a_finding` (the `not_json` case also passed before), `test_a_receipt_that_cannot_be_used_is_a_failed_check_and_stops_nothing` |
+| M4: a damaged cache made findings or raised | every `.state` file carries a SHA-256; wrong shapes mean reading more (see N2 below); an unusable receipt is `FAILED` | `test_a_damaged_cache_file_means_reading_more_and_never_a_finding` (the `not_json` case also passed before), `test_a_receipt_that_cannot_be_used_is_a_failed_check_and_stops_nothing` |
 | M5: the tests dated closing checks before the complete check | one injected clock for both | all tests of the module |
 | L1: killed between receipt and coverage hid the findings | coverage before receipt; what is gone is forgotten only once the receipt exists | `test_a_complete_check_killed_between_its_two_writes_hides_nothing` |
 | L2: a progress file that was not resumed still counted | nothing of it is kept | `test_a_damaged_line_of_the_progress_file_resumes_nothing` |
 | L3: a relabelling read the masters of the stock | masters of other intakes are named by preservation ledger rows only | `test_rows_of_a_reprocessing_read_no_master_on_the_share` |
-| L4: document | the review's text of L4 did not reach this run; documented in CPD-0077, Consequences: the retry budget of a seal, the age of a resumed check, the window between coverage and receipt, a half-recorded pack | none |
+| L4: document | CPD-0077, Consequences (the wording is the re-review's, below) | none |
 | L5: a clock set back reordered the checks | a sequence number beside `at` | `test_a_clock_set_back_does_not_reorder_the_checks`, `test_a_check_dated_before_the_complete_check_but_made_after_it_counts` |
 | L6: stray `found ={` | corrected | - |
 | not noticed by the tests: `failed` missing, `masters_failed` forgotten, resume ignoring signatures | tests added (they pass on `255da0d`, which did not have these faults); nine mutations of the fixed module are each caught | `test_damage_a_closing_check_found_is_reported_by_the_next_one_too`, `test_what_a_check_found_between_two_attempts_of_a_complete_check_stays_found`, `test_a_failed_master_is_not_forgotten_by_a_complete_check`, `test_an_object_that_changed_between_two_attempts_is_read_by_the_second` |
@@ -176,6 +176,18 @@ Each test named below is in `tests/test_integrity_check.py` and fails on `255da0
 The operator's age rule (separate commit): `tests/test_incremental_check.py`,
 `test_a_recent_complete_check_stands_in_for_a_full_audit_due_by_age`, `test_a_complete_check_stands_in_for_nothing_else`
 (eight cases), `test_a_pack_left_in_flight_does_not_stop_a_complete_check_from_standing_in`.
+
+### The re-review of `2104a96` (mergeable; four small changes, `b54ae6c`)
+
+On `2104a96` the new tests give 6 failed, 1 passed; the one that passes guards the clause "unless a later check verified
+them" and fails when that clause is removed. Five mutations of the new code are each caught.
+
+| Finding | Fixed how | Test |
+|---|---|---|
+| N1: a closing record no newer than the complete check, or the running intake's own, was ignored with what it could not verify | those objects stay off the list unless a later check verified them | `test_a_finding_of_a_closing_check_that_started_before_the_complete_check_stays`, `test_a_finalization_run_again_still_reads_what_it_could_not_verify`, `test_a_finding_that_a_later_check_cleared_is_not_read_again_after_a_complete_check` |
+| N2: an unusable coverage file let the other files vouch, or report as gone what was already reported | nothing counts as verified while it is there, the check says so; a reset is the removal of the whole folder (CPD-0077, point 4) | `test_an_unusable_cache_file_does_not_let_the_others_vouch_for_a_damaged_object` (two cases), `test_an_unusable_cache_file_reports_nothing_as_gone_that_was_reported_before` |
+| Gap: a complete check killed between coverage and receipt left an older receipt standing in for the full audit | no receipt stands in while the readable coverage names another one | `test_an_older_receipt_does_not_stand_in_after_a_complete_check_that_was_stopped_before_its_own` |
+| L4: age of a resumed check | CPD-0077, Consequences | none |
 
 ## 8. Open
 
@@ -189,3 +201,5 @@ The operator's age rule (separate commit): `tests/test_incremental_check.py`,
 - Layer answers have no second copy. Whether that matters is the operator's (all three kinds can be rebuilt locally).
 - The complete check's receipts and the closing checks' caches accumulate under `<RUNTIME>/checks/integrity/`; nothing prunes
   them.
+- An unusable cache file there makes every closing check read the whole stock until the folder is reset by hand; the closing
+  check's `basis` names the file. The complete check does not remove it.
