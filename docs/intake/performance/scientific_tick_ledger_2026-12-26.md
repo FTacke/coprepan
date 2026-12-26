@@ -1,6 +1,6 @@
 # One scientific tick parses the processing ledger once (2026-12-26)
 
-Measurement and change note; on branch `perf/tick-ledger-2026-12-26`, not activated by being written.
+Measurement and change note; merged to `main` on 2026-12-26 (branch `perf/tick-ledger-2026-12-26`).
 
 ## What was repeated
 

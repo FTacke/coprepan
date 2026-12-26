@@ -26,6 +26,32 @@
      "sha256": "3a0c6f5f5875f91eba179d434b8bdca1a83789798f8fbb3dccc1560c0a684698"
     }
    ]
+  },
+  {
+   "release_id": "coprepan-csd-2026-12-26.001",
+   "release_manifest_sha256": "8215bae1a41db042ead5de961f100bf50c4b1231a1a139992477eee500672279",
+   "supplements": [
+    {
+     "file": "CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-26.001.csv",
+     "bytes": 44003,
+     "sha256": "cec694d675594a8c89aec4b33d1485bca0541e0fad2ec98f2cffe75dc78ebaef"
+    },
+    {
+     "file": "CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-26.001.md",
+     "bytes": 48695,
+     "sha256": "09e356ba6d769fe8c3c6fcc17d408126b40749eed37d987f3bee8613b69cae5c"
+    },
+    {
+     "file": "CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-26.001.md",
+     "bytes": 8305,
+     "sha256": "f63cee38af3a223df05cfb6e3cd7bb20f03625d288322b585cbfd6a4c1844774"
+    },
+    {
+     "file": "CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-26.001_documents.csv",
+     "bytes": 10724,
+     "sha256": "dfdc3e44f7929dde5a649876351dc666a05f80c5d16bf1b38e10aa9deabb3db0"
+    }
+   ]
   }
  ]
 }
