@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from coprepan import incremental_check as I, pack, recovery
+from coprepan import incremental_check as I, integrity, pack, recovery
 from coprepan.canonical import sha256_bytes
 from coprepan.jsonl import CHAIN_FIELD
 from test_canary_driver import Drive, site  # noqa: F401  (the loopback outlet fixture)
@@ -86,6 +86,61 @@ def test_the_full_audit_is_repeated_when_it_is_older_than_a_week(world):
     state = verified(root)
     diagnosis, _ = again(root, state, now=T0 + I.FULL_EVERY + timedelta(minutes=1))
     assert diagnosis["check"]["mode"] == "full" and "older than" in diagnosis["check"]["why"]
+
+
+def completed(world, tmp_path, at):
+    receipt = integrity.complete_check(world.workspace.root, now=at, scratch=tmp_path / "scratch", pause=0)
+    assert receipt["result"] == integrity.OK, receipt["findings"]
+    return receipt
+
+
+DUE = T0 + I.FULL_EVERY + timedelta(days=1)                       # the last full audit is eight days old
+
+
+def test_a_recent_complete_check_stands_in_for_a_full_audit_due_by_age(world, tmp_path):
+    root = world.workspace.root
+    state = verified(root)
+    receipt = completed(world, tmp_path, DUE - timedelta(days=2))
+    diagnosis, state = again(root, state, now=DUE)
+    assert diagnosis["check"]["mode"] == "incremental" and state.full_at.startswith("2026-11-15"), diagnosis["check"]
+    assert diagnosis["check"]["full_audit_not_due_because_of_the_complete_check_of"] == receipt["started_at"]
+    diagnosis, _ = again(root, state, now=DUE - timedelta(days=2) + integrity.OLD_AFTER + timedelta(minutes=1))
+    assert diagnosis["check"]["mode"] == "full" and "older than" in diagnosis["check"]["why"]       # it is old itself
+
+
+@pytest.mark.parametrize("why_not", ["findings", "in_the_future", "layer_in_flight", "other_version", "other_schema",
+                                     "a_newer_unusable_receipt", "no_state", "a_finding_of_the_incremental_check"])
+def test_a_complete_check_stands_in_for_nothing_else(world, tmp_path, why_not):
+    root = world.workspace.root
+    state = verified(root)
+    completed(world, tmp_path, DUE + timedelta(days=1) if why_not == "in_the_future" else DUE - timedelta(days=2))
+    directory = root / integrity.DIRECTORY / integrity.RECEIPTS
+    path = next(directory.glob("complete-*.json"))
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    changes = {"findings": {"result": integrity.FINDINGS}, "layer_in_flight": {"in_flight_not_judged": ["layer extraction/ab"]},
+               "other_version": {"check_version": "complete-check/0"}, "other_schema": {"schema": "coprepan/other/1"}}
+    if why_not in changes:
+        path.write_text(json.dumps({**receipt, **changes[why_not]}), encoding="utf-8")
+    elif why_not == "a_newer_unusable_receipt":
+        (directory / "complete-9.json").write_text("{", encoding="utf-8")
+    elif why_not == "no_state":
+        (root / "checks" / "verified-0.state").unlink()
+        state = None
+    elif why_not == "a_finding_of_the_incremental_check":
+        with open(root / "requests" / "requests.jsonl", "ab") as handle:
+            handle.write(b'{"half')
+    diagnosis, _ = again(root, state, now=DUE)
+    assert diagnosis["check"]["mode"] == "full", diagnosis["check"]
+
+
+def test_a_pack_left_in_flight_does_not_stop_a_complete_check_from_standing_in(world, tmp_path):
+    root = world.workspace.root
+    state = verified(root)
+    completed(world, tmp_path, DUE - timedelta(days=2))
+    path = next((root / integrity.DIRECTORY / integrity.RECEIPTS).glob("complete-*.json"))
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**receipt, "in_flight_not_judged": ["pack pk1-uy_diario_ejemplo-20261115-000"]}), encoding="utf-8")
+    assert again(root, state, now=DUE)[0]["check"]["mode"] == "incremental"
 
 
 @pytest.mark.parametrize("damage", ["garbage", "torn", "foreign_version"])

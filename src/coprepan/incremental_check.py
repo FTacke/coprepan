@@ -19,7 +19,9 @@ that depends only on what is new:
 Bit rot of old, unchanged objects is not visible to an incremental check -- only a re-read proves fixity, and only for the
 moment of that re-read. Two things cover it: a **rotating audit** that re-verifies a bounded number of the longest-unaudited
 sealed packs and layer answers at every incremental check (a guaranteed share, never starved), and the **full audit**
-(``recovery.diagnose``) whenever there is no valid check state or the last full audit is older than ``FULL_EVERY``.
+(``recovery.diagnose``) whenever there is no valid check state or the last full audit is older than ``FULL_EVERY``. For
+that age alone a recent complete check of the workspace counts (CPD-0077, ``integrity.recent_complete_check``): it re-read
+every object beside the writer. A missing, broken or invalidated state, and every finding, still mean a full audit.
 
 Any finding of an incremental check -- a broken anchor, a torn tail, a chain break, a pack that does not verify, a ledger
 transition that does not fit, an unsupported candidate -- is never classified here: the full ``recovery.diagnose`` runs and
@@ -30,7 +32,8 @@ table of the workspace, and a damaged state must never make the workspace look d
 full audit, a delta row after an incremental check). It is a cache of verification evidence, never primary evidence: a
 missing, torn, broken or foreign state file only means that the next check is a full audit. It is loaded once per process and
 extended in memory; a check costs what was appended since the last one (plus the name listings of the pack and layer
-directories, which read names, not files).
+directories, which read names, not files). It is compacted only by a full audit; with fewer of those it grows by the rows
+of the new data (measured 2026-12-26 on 146 MB: 1.6 % of it repeats what an earlier row said, a replay takes 1.4 s).
 """
 
 from __future__ import annotations
@@ -42,7 +45,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from . import acquisition, discovery, evidence, identity, layer_store, naming, pack, recovery
+from . import acquisition, discovery, evidence, identity, integrity, layer_store, naming, pack, recovery
 from .canonical import canonical_json, sha256_bytes
 from .core_pipeline import Workspace
 from .identity import format_instant
@@ -614,17 +617,20 @@ def checkpoint(workspace_root: Path, state: CheckState | None = None, *, now: da
                audit: AuditBudget = AuditBudget(), full_every: timedelta = FULL_EVERY) -> tuple[dict[str, Any], CheckState]:
     """The check a writer makes between its stages. Returns the diagnosis (``recovery.diagnose``'s schema) and the state.
 
-    Full audit (``recovery.diagnose``) when there is no valid state, the last full audit is older than ``full_every``, or the
-    incremental check meets anything it does not classify. Otherwise only what is new, plus the rotating audit.
+    Full audit (``recovery.diagnose``) when there is no valid state, the last full audit is older than ``full_every`` and no
+    recent complete check stands in for it, or the incremental check meets anything it does not classify. Otherwise only
+    what is new, plus the rotating audit.
     """
     root = Path(workspace_root)
     now = now or datetime.now(timezone.utc)
     state = state if state is not None else load(root)
-    why = None
+    why = covered = None
     if not state.valid:
         why = state.reason or "no check state"
     elif state.full_at is None or now - datetime.fromisoformat(state.full_at.replace("Z", "+00:00")) > full_every:
-        why = f"the last full audit is older than {full_every.days} days"
+        covered = integrity.recent_complete_check(root, now) if state.full_at is not None else None
+        if covered is None:
+            why = f"the last full audit is older than {full_every.days} days"
     if why is None:
         try:
             delta, diagnosis = _incremental(root, state, now=now, audit=audit)
@@ -638,6 +644,8 @@ def checkpoint(workspace_root: Path, state: CheckState | None = None, *, now: da
             else:
                 state.valid, state.reason = False, f"after a {diagnosis['classification']} full audit"
             return diagnosis, state
+        if covered is not None:
+            diagnosis["check"]["full_audit_not_due_because_of_the_complete_check_of"] = covered
         state.apply(delta)
         _persist(root, state, delta)
         return diagnosis, state

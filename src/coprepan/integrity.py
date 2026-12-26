@@ -596,12 +596,37 @@ def describe(record: Mapping[str, Any]) -> str:
 # --- the last complete check --------------------------------------------------------------------------------------------
 
 
+def _receipts(directory: Path) -> list[Path]:
+    """The receipts of complete checks, the newest last."""
+    found = (directory / RECEIPTS).glob("complete-*.json") if (directory / RECEIPTS).is_dir() else []
+    return sorted(path for path in found if not path.name.endswith(".diagnosis.json"))
+
+
+def recent_complete_check(workspace_root: Path, now: datetime) -> str | None:
+    """``started_at`` of a complete check that stands in for a full audit that is due by its age alone
+    (:mod:`coprepan.incremental_check`), else ``None``. Only the newest receipt counts: of this schema and version, result
+    ``OK``, started not after ``now`` and not more than :data:`OLD_AFTER` ago, with no layer answer left in flight (the
+    incremental check re-reads old answers only in rotation)."""
+    receipts = _receipts(_directory(workspace_root))
+    if not receipts:
+        return None
+    last = _read_json(receipts[-1])
+    try:
+        if (last["schema"], last["check_version"], last["result"]) != (RECEIPT_SCHEMA, COMPLETE_VERSION, OK):
+            return None
+        if any(entry.startswith("layer ") for entry in last["in_flight_not_judged"]):
+            return None
+        age = now - datetime.fromisoformat(last["started_at"].replace("Z", "+00:00"))
+        return last["started_at"] if timedelta(0) <= age <= OLD_AFTER else None
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
 def complete_status(workspace_root: Path, now: datetime) -> dict[str, Any]:
     """``OK`` · ``OLD`` (older than :data:`OLD_AFTER`) · ``FAILED`` (the last one found something) · ``MISSING``. From the
     receipts alone; an attempt that started after the last receipt and has none is named."""
     directory = _directory(workspace_root)
-    receipts = sorted((directory / RECEIPTS).glob("complete-*.json")) if (directory / RECEIPTS).is_dir() else []
-    receipts = [path for path in receipts if not path.name.endswith(".diagnosis.json")]
+    receipts = _receipts(directory)
     out: dict[str, Any] = {"state": MISSING, "ended_at": None, "result": None, "receipt": None}
     if receipts:
         last = _read_json(receipts[-1])
@@ -958,5 +983,6 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
 
 
 __all__ = ["CLOSING_VERSION", "COMPLETE_VERSION", "OLD_AFTER", "Refused", "closing_check", "complete_check", "complete_status",
-           "attention", "describe", "load_coverage", "list_packs", "list_layers", "references", "snapshot", "table_anchors",
+           "attention", "describe", "load_coverage",
+           "recent_complete_check", "list_packs", "list_layers", "references", "snapshot", "table_anchors",
            "ClosingScope", "CompleteScope"]
