@@ -5,7 +5,7 @@ Status:              PARTIAL: the review's findings are fixed and both full suit
                      production (nothing is merged, no finalizer has run it, the weekly task is not installed, no complete
                      check of the real workspace has run); the durations on the real stock (estimated, section 5).
 run_started_at:      2026-12-25T23:59:37+01:00
-run_ended_at:        2026-12-26T01:25:49+01:00 (last clock reading before the last commit)
+run_ended_at:        2026-12-26T01:59:52+01:00 (last clock reading before the last commit)
 timezone:            Europe/Berlin
 Kind:                implementation; nothing merged, pushed, published or activated
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job, no share access.
@@ -147,11 +147,27 @@ published only afterwards. `origin/main` up to `b09c8bf` (that report and its in
 Both suites ran side by side with other sessions' test runs on the machine; 35.8 GiB of commit were free at the
 start. Earlier targeted runs (trees before the review) are in the history of this file.
 
+After the re-review, on `30984fe` (code `b54ae6c`; `origin/main` is still `b09c8bf`, already merged), 2026-12-26 01:44-02:00,
+at most three test runs on the machine at a time, at least 44 GiB of commit free (M):
+
+| Run | Result |
+|---|---|
+| repository contract, integrity, content quality 10, incremental check | 300 passed (51 s) |
+| release gate, whole | 1,122 passed, 1 failed (339 s) |
+| foundation contract, two halves (124 modules plus `test_incremental_check.py`) | 2,548 passed, 2 failed, 16 skipped (589 s for the longer half) |
+| the three `test_preservation_worker*.py` files again, base Python 3.12 | 32 passed |
+
+The 3 failures are process-lock tests, in files this branch does not change:
+`test_preservation_worker.py::test_a_second_worker_process_is_refused_at_once` and two of
+`test_preservation_worker_supervisor.py`. Each found a lock still held that the test expected to be free. Probable cause
+(not proven): the virtual environment's `python.exe` is a launcher, and killing it does not wait for the child that holds
+the lock.
+
 Commits: `7d51a68` (scope in the audit), `1b99eeb` (finalizer), `d56accd` (command, installer), `c8605c1` (tests), `ac036b9`
 (nothing between two checks, no writer disturbed), `030b832` (processing rows), `e2f92d1` (CPD-0077 and documents),
 `4fb06f3` (leftovers), `6f5964a` (report), `0bb9c64` (ratchet), `c5ebe07` and `df1f4ad` (merges), `255da0d` (report),
 `f77e8b3` (review findings), `adc559b` (age test), `479da33` (merge of `4d34f7f`), `e62f4ac` (merge of `b09c8bf`), then
-this update.
+the reports after it, `b54ae6c` (the re-review's changes), `30984fe` (report), then this update.
 
 ### The independent review of `255da0d`
 
