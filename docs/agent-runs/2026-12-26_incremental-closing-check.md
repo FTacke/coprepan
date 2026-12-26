@@ -5,7 +5,7 @@ Status:              PARTIAL: the review's findings are fixed and both full suit
                      production (nothing is merged, no finalizer has run it, the weekly task is not installed, no complete
                      check of the real workspace has run); the durations on the real stock (estimated, section 5).
 run_started_at:      2026-12-25T23:59:37+01:00
-run_ended_at:        2026-12-26T01:59:52+01:00 (last clock reading before the last commit)
+run_ended_at:        2026-12-26T02:11:51+01:00 (last clock reading before the last commit)
 timezone:            Europe/Berlin
 Kind:                implementation; nothing merged, pushed, published or activated
 EXTERNAL_API_USAGE = NONE. No publisher request, no intake, no paid provider, no HPC job, no share access.
@@ -167,7 +167,8 @@ Commits: `7d51a68` (scope in the audit), `1b99eeb` (finalizer), `d56accd` (comma
 (nothing between two checks, no writer disturbed), `030b832` (processing rows), `e2f92d1` (CPD-0077 and documents),
 `4fb06f3` (leftovers), `6f5964a` (report), `0bb9c64` (ratchet), `c5ebe07` and `df1f4ad` (merges), `255da0d` (report),
 `f77e8b3` (review findings), `adc559b` (age test), `479da33` (merge of `4d34f7f`), `e62f4ac` (merge of `b09c8bf`), then
-the reports after it, `b54ae6c` (the re-review's changes), `30984fe` (report), then this update.
+the reports after it, `b54ae6c` (the re-review's changes), `30984fe` and `74f1b25` (report), `945813f` (self-healing), `456ac84` (what
+vanished), `d46b5e2` (report), then this update.
 
 ### The independent review of `255da0d`
 
@@ -224,6 +225,11 @@ Found while checking what the move loses (M, one-off experiments, not in the sui
   answer removed meanwhile gave `OK` and was forgotten. Fixed in the commit after the healing:
   `test_the_complete_check_reports_what_vanished_although_a_closing_record_is_unusable`. Left: with the complete check's own
   coverage unusable, what vanished since is not reported from the list.
+
+On `d46b5e2` (M), at most two test processes of this run, beside another session's gate: repository contract, integrity,
+incremental check and content quality 10: 308 passed (before the two commits, same content); release gate in two halves:
+1,131 passed, 0 failed (231 s for the longer half). The foundation contract was not repeated: since its run only
+`integrity.py`, its tests (release gate), CPD-0077 and this report changed.
 
 ## 8. Open
 
