@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md](2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md) | 2026-12-26 — CO.PRE.PAN: population decisions, contract text 4.2, release 3 and the open points of 25 December (Session D) | PARTIAL | `main` @ `b0bd7c942` | 2026-12-26 00:21 |
 | [2026-12-25_coprepan-qualification-activation-and-press-limitations.md](2026-12-25_coprepan-qualification-activation-and-press-limitations.md) | 2026-12-25 — CO.PRE.PAN: qualification and activation of the access and extraction rules, press limitations (Session D) | PARTIAL | `sci/cq8-a044-qualification-2026-12-25` @ `2454c7f95` | 2026-12-25 22:39 |
 | [2026-12-25_coprepan-audit-merge-fixity-access-losses.md](2026-12-25_coprepan-audit-merge-fixity-access-losses.md) | 2026-12-25 — CO.PRE.PAN: audit merge, fixity rotation, access losses, decision basis (Session D) | PASS | `ops/fixity-and-decision-basis-2026-12-25` @ `a53049598` | 2026-12-25 12:39 |
 | [2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md](2026-12-24_coprepan-research-readiness-dictionary-and-content-audit.md) | 2026-12-24 — CO.PRE.PAN: research readiness, dictionary and content audit (Session D) | PASS | `ops/research-readiness-2026-12-24` @ `e78b74f0d` | 2026-12-24 14:02 |
