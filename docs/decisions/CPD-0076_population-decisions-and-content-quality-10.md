@@ -1,4 +1,4 @@
-# CPD-0076 — Population decisions, codebook/4, `content-quality/10` adopted, and a targeted reprocessing
+# CPD-0076 — Population decisions, codebook/4, `content-quality/11` adopted, and a targeted reprocessing
 
 | Field | Value |
 |---|---|
@@ -29,8 +29,9 @@ The operator's order, verbatim:
 ## Decision
 
 1. **[`gold-body-codebook/4`](../intake/validation/GOLD_CODEBOOK_4.md)** states these decisions for references made from now on.
-2. **`content-quality/10`** is the CORE rule set: `/9` plus the rules that passed (reader contributions, company sections, shopping
-   sections, Semana's support line, the archive mark).
+2. **`content-quality/11`** is the CORE rule set: `/9` plus the rules that passed (reader contributions, company sections, shopping
+   sections, Semana's support line, the archive mark). `/10`, the same with two paid labels of `/9` switched off, was in force for a few
+   minutes and wrote 379 rows; it stays registered so that those rows keep their meaning.
 3. **Every rule is bound to one publisher and to what that publisher says about the page.** Five candidate rules failed and are off, and
    so did the branded mark of La Vanguardia (amendment 1). The paid labels of `/9` stay on: the design would have switched two off, which
    readmitted mostly paid pages ([result](../intake/validation/CQ10_RESULT_2026-12-26.md)). Where the order's points conflict, advertorials

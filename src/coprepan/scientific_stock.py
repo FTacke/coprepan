@@ -24,7 +24,6 @@ from typing import Any, Iterable, Mapping
 
 from . import adoption, core_pipeline, source_monitor
 from . import scientific_processing as SP
-from .canonical import sha256_bytes
 from .quarter import Quarter, quarter_of
 
 COUNTING_RULE = "crosscorpus-token-denominator/v2"
@@ -91,16 +90,19 @@ def csd_refused(workspace: core_pipeline.Workspace) -> dict[str, Any]:
 
 
 def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned: Mapping[str, Any] | None = None,
-            rows: list[Mapping[str, Any]] | None = None, holds=None, root: Path = SP._REPOSITORY) -> dict[str, Any]:
+            rows: list[Mapping[str, Any]] | None = None, holds=None, root: Path = SP._REPOSITORY,
+            view: SP.LedgerView | None = None) -> dict[str, Any]:
     """The stock document (without ``generated_at``-dependent file name). ``planned`` is a :func:`SP.plan` result (its due list is
-    the pending part); ``rows`` the processing ledger."""
+    the pending part); ``rows`` the processing ledger, else it is read through ``view`` (the caller's, or one of its own) -- once,
+    for the stock and for the plan."""
     now = now or _now()
     quarter = quarter_of(now.date())
-    ledger = SP.ledger_path(workspace)
-    raw = ledger.read_bytes() if rows is None and ledger.exists() else b""
-    rows = SP.ledger_rows(workspace) if rows is None else rows
+    digest = None                                  # rows handed in: the stock does not say which bytes they are
+    if rows is None:
+        view = SP.LedgerView(SP.ledger_path(workspace)) if view is None else view
+        rows, digest = view.rows(), view.sha256
     holds = source_monitor.holds(root) if holds is None else holds
-    planned = SP.plan(workspace, scope, check_units=False) if planned is None else planned
+    planned = SP.plan(workspace, scope, check_units=False, view=view) if planned is None else planned
     country = _country(root)
     known = identities(workspace)
     last = SP.last_state(rows, SP.versions_of(scope))
@@ -243,7 +245,7 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
                          "rows_without_document_identity": identity_missing, "documents_local_basis": local_documents,
                          "escalated": len(planned.get("escalated") or []),
                          "csd_refused": csd_refused(workspace)},
-        "ledger": {"rows": len(rows), "sha256": sha256_bytes(raw) if raw else None},
+        "ledger": {"rows": len(rows), "sha256": digest},
         "runs_accounted": sorted(runs),
     }
 
@@ -252,13 +254,14 @@ def _content(doc: Mapping[str, Any]) -> str:
     return json.dumps({k: v for k, v in doc.items() if k not in ("generated_at", "valid_until")}, sort_keys=True)
 
 
-def write(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned=None, force: bool = False) -> dict[str, Any]:
+def write(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned=None, force: bool = False,
+          view: SP.LedgerView | None = None) -> dict[str, Any]:
     """Make the stock and write it as a new history file (write-once, atomic) -- unless it is unchanged and the newest file is
     younger than :data:`REWRITE_MINUTES`. Returns ``{"written": path | None, ...}``. The file validates as ``exchange/v1`` reads it."""
     from . import exchange as X  # noqa: PLC0415
 
     now = now or _now()
-    doc = compute(workspace, scope, now=now, planned=planned)
+    doc = compute(workspace, scope, now=now, planned=planned, view=view)
     doc["generated_at"] = _iso(now)
     doc["valid_until"] = _iso(now + X.STOCK_MAX_AGE)
     doc.pop("valid_until_hint", None)

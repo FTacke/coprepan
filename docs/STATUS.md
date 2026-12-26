@@ -5,7 +5,21 @@ a rule or a plan. If a document sounds as if something were built, and this file
 this file is right and the other document has a defect.
 
 **Newest state, 2026-12-26 (this block overrides the ones below where they differ;
-[run report](agent-runs/2026-12-26_incremental-closing-check.md); on a branch until merged).**
+[run report](agent-runs/2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md)).**
+- **Release 3** `coprepan-csd-2026-12-26.001`: 48,064 documents, 82 outlets, 24,539,136 counted words, manifest `8215bae1…2279`,
+  `verify` PASS, `holding: PRESS`. [What changed and what it cannot do](crosscorpus/CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-26.001.md),
+  [code book](crosscorpus/CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-26.001.md). Release 2 is unchanged. Studies pins were not changed.
+- **Rules in force** ([CPD-0076](decisions/CPD-0076_population-decisions-and-content-quality-10.md)): CORE `content-quality/11`;
+  extractors as before. Reader contributions, company sections, shopping sections and Semana's support line are out; archive
+  reprints are marked. 324 documents left the working corpus (48,388 to 48,064). Five candidate rules failed and are off.
+- **Contract:** CSD text 4.2 adopted ([CPD-0074](decisions/CPD-0074_csd-contract-text-4-2-holding-key.md)).
+- **Publishers are never contacted**; access gaps are accepted and balanced with other outlets
+  ([CPD-0075](decisions/CPD-0075_no-publisher-contact-accept-access-gaps-diversify.md)).
+- **Next wave:** [prepared, not armed](intake/wave/next_wave_diversification_2026-12-26.md). The quarter ends on 2026-12-31.
+- **Open:** human review of the rules of 25 and 26 December (release limitations, section 6); arming of a wave; Perfil and La Nación AR
+  stay held back.
+
+**Also 2026-12-26, on a branch until merged ([run report](agent-runs/2026-12-26_incremental-closing-check.md)).**
 - **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
   masters only where new or affected. **No production finalizer has run it.**
 - **Weekly complete check** (`scripts/integrity_check.py complete`): implemented and tested on synthetic workspaces; the task
@@ -13,9 +27,9 @@ this file is right and the other document has a defect.
   in an old pack copy or layer answer is found by nobody regularly.
 - **Open, operator:** install the task; run one complete check after the merge.
 
-**Newest state, 2026-12-25, evening (this block overrides the ones below where they differ;
+**State of 2026-12-25, evening (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**
-- **Rules in force** ([CPD-0076](decisions/CPD-0076_population-decisions-and-content-quality-10.md), [CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/10`; extractor `article_html/0.4.2`, for
+- **Rules then in force** ([CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/9`; extractor `article_html/0.4.2`, for
   `co_el_espectador` `article_html/0.4.4`. Documents processed earlier keep their rule unless the targeted reprocessing named them.
   Qualified by AI reviewers and one day of live observation, **not by a person** ([result](intake/validation/CQ9_RESULT_2026-12-25.md)).
 - **Targeted reprocessing done** (2,621 documents): working corpus 47,091 to **48,388 documents**, 24,767,492 counted words. The release is
