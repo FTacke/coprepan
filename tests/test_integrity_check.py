@@ -1024,3 +1024,116 @@ def test_an_older_receipt_does_not_stand_in_after_a_complete_check_that_was_stop
     with pytest.raises(Stop):
         complete(world)
     assert integrity.recent_complete_check(world.workspace.root, world.tick()) is None
+
+
+# --- a finished complete check moves unusable coverage files aside -------------------------------------------------------------
+
+
+def checks_of(world) -> Path:
+    return world.workspace.root / integrity.DIRECTORY
+
+
+def test_a_finished_complete_check_moves_an_unusable_row_aside_and_the_next_closing_check_reads_its_own_again(world):
+    closing(world, intake_id="in-a")
+    row = checks_of(world) / "closing-in-a.state"
+    row.write_bytes(b"not a row")
+    diagnosis, record = closing(world, intake_id="in-b")
+    assert record["basis"].startswith("unusable cache files") and record["not_reread"]["packs"] == 0
+
+    receipt = complete(world)
+
+    assert receipt["result"] == integrity.OK and receipt["unusable_cache_files"] == {"moved_aside": [row.name], "not_moved": []}
+    assert not row.exists() and (checks_of(world) / (row.name + ".damaged")).read_bytes() == b"not a row"
+    written = integrity._receipts(checks_of(world))[-1]
+    assert json.loads(written.read_bytes()) == receipt
+    diagnosis, record = closing(world, intake_id="in-c")
+    assert not record["basis"].startswith("unusable") and record["not_reread"]["packs"] > 0
+    assert record["read"]["packs"] == 0 and integrity.load_coverage(world.workspace.root)["unusable"] == []
+    assert "unusable_cache_files" not in complete(world)
+
+
+@pytest.mark.parametrize("which", ["new", "changed"])
+def test_an_unusable_file_that_is_new_or_changed_since_the_complete_check_started_stays(world, monkeypatch, which):
+    row = checks_of(world) / "closing-in-late.state"
+    if which == "changed":
+        row.parent.mkdir(parents=True, exist_ok=True)
+        row.write_bytes(b"damaged before")
+    identifier = sorted(integrity.list_packs(world.workspace.packs))[0]
+    beside_the_read_of(monkeypatch, identifier, lambda: (row.parent.mkdir(parents=True, exist_ok=True),
+                                                         row.write_bytes(b"written beside the check")))
+
+    receipt = complete(world)
+
+    assert "unusable_cache_files" not in receipt and row.read_bytes() == b"written beside the check"
+    assert not list(checks_of(world).glob("*.damaged"))
+    monkeypatch.undo()
+    assert complete(world)["unusable_cache_files"]["moved_aside"] == [row.name]          # it was there when this one started
+
+
+def test_a_file_that_appeared_between_two_attempts_of_a_complete_check_stays(world, monkeypatch):
+    before = checks_of(world) / "closing-in-before.state"
+    before.parent.mkdir(parents=True, exist_ok=True)
+    before.write_bytes(b"damaged before the first attempt")
+    stop_after(monkeypatch, 1)
+    with pytest.raises(Stop):
+        complete(world)
+    monkeypatch.undo()
+    between = checks_of(world) / "closing-in-between.state"            # the first attempt's reads are older than this row
+    between.write_bytes(b"damaged between the attempts")
+
+    receipt = complete(world)
+
+    assert receipt["resumed_at"] and receipt["unusable_cache_files"]["moved_aside"] == [before.name]
+    assert between.exists()
+
+
+def test_a_file_that_cannot_be_moved_aside_is_only_reported(world, monkeypatch):
+    closing(world, intake_id="in-a")
+    row = checks_of(world) / "closing-in-a.state"
+    row.write_bytes(b"not a row")
+    real = os.replace
+
+    def held(source, target):
+        if str(target).endswith(".damaged"):
+            raise PermissionError("held by another program")
+        real(source, target)
+
+    monkeypatch.setattr(os, "replace", held)
+
+    receipt = complete(world)
+
+    assert receipt["result"] == integrity.OK and row.exists()
+    assert receipt["unusable_cache_files"] == {"moved_aside": [], "not_moved": [f"{row.name}: PermissionError"]}
+    assert json.loads(integrity._receipts(checks_of(world))[-1].read_bytes()) == receipt
+    diagnosis, record = closing(world, intake_id="in-b")
+    assert record["basis"].startswith("unusable cache files") and record["not_reread"]["packs"] == 0
+
+
+def test_a_complete_check_with_findings_moves_the_file_aside_and_its_findings_stay_reported(world):
+    closing(world, intake_id="in-a")
+    row = checks_of(world) / "closing-in-a.state"
+    row.write_bytes(b"not a row")
+    identifier = sorted(integrity.list_packs(world.workspace.packs))[0]
+    change_one_byte(pack._paths(world.workspace.packs, identifier)["sealed"])
+
+    receipt = complete(world)
+
+    assert receipt["result"] == integrity.FINDINGS and receipt["unusable_cache_files"]["moved_aside"] == [row.name]
+    diagnosis, record = closing(world, intake_id="in-b")
+    assert identifier in found(diagnosis) and not record["basis"].startswith("unusable")
+    assert record["read"]["packs"] == 1                                                  # that one, and not the stock
+
+
+def test_a_failed_master_of_another_intake_stays_reported_after_its_damaged_row_was_moved_aside(world):
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")                                 # the older row from which the master is derived again
+    other = world.add_pack(12)
+    change_one_byte(master_of(world, other))
+    assert unverified_masters(closing(world, intake_id="in-A")[0])
+    (checks_of(world) / "closing-in-A.state").write_bytes(b"not a row")
+
+    assert complete(world)["unusable_cache_files"]["moved_aside"] == ["closing-in-A.state"]      # it reads no master
+
+    for intake in ("in-C", "in-D"):
+        diagnosis, record = closing(world, intake_id=intake)
+        assert not record["basis"].startswith("unusable") and unverified_masters(diagnosis), (intake, found(diagnosis))

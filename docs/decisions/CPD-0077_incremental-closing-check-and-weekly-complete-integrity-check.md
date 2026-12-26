@@ -50,9 +50,17 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
 4. **What was verified** is kept under `<RUNTIME>/checks/integrity/` with the signature of each object's files. These are
    caches: each carries the SHA-256 of its content. While one that is there is unreadable or does not fit, **nothing counts as
    verified**: the closing check reads everything, says so and names the file, and reports nothing as gone on the strength
-   of the other files. The state stays until the folder is reset. **A reset means removing the whole folder
-   `checks/integrity/`, not single files** (a removed coverage file would let older records vouch again); the receipts in it
-   are the history of the complete checks, keep a copy. A receipt that cannot be used counts as `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
+   of the other files. **The next finished complete check heals this by itself**, whatever its result: after its coverage and
+   its receipt it moves every coverage file that cannot be read, and is still as listed when the check started (name, size,
+   time; for a check carried on, the start of its first attempt), to `<name>.damaged` (kept, one generation, read by
+   nothing). A file that is new or changed since stays for the following check, a readable one is not touched, and a move
+   that fails is no error: the same run adds what was moved and what was not to its receipt (`unusable_cache_files`). What
+   such a file held is older than the check's start, so the check has read those objects itself. It reads no master: a
+   failed master of another intake is derived again from an older readable closing record (that record's failed masters and
+   the ledger rows since); if the unreadable record had no readable one before it, no later closing check reads that master
+   (the intake that found it has it in its receipt; the backup's fixity rotation covers masters). Nobody removes single
+   coverage files by hand: a removed one would let older records vouch again. A receipt that cannot be used counts as
+   `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
    clock. What a complete check could not verify stays off the list until a check that **started after it ended** has
    verified it (a closing check that ran beside it does not override its finding). What a closing check could not verify
    stays off the list too when its record is older than the complete check or is the running intake's own earlier one,
@@ -149,9 +157,9 @@ were not checked.
   the task's limit). A row appended between the first attempt's read of an object and the second attempt's copy of the
   tables does not make a later closing check read that object again; a silent change in between is found by the next
   complete check. `started_at` (of the first attempt) is what the age test uses.
-- An unusable cache file makes every closing check read the whole stock until `checks/integrity/` is reset (point 4). The
-  complete check does not remove such a file, and while one is there it reports nothing as gone from the list; what the
-  record needs stays reported by the ledger and identity relations.
+- An unusable cache file makes every closing check read the whole stock until the next finished complete check has moved it
+  aside (point 4). While it is there nothing is reported as gone from the list; what the record needs stays reported by the
+  ledger and identity relations.
 - Another intake's pack whose promotion stays half-recorded is read on the share by no closing check until the
   preservation worker has finished it.
 

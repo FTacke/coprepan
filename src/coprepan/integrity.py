@@ -18,10 +18,11 @@ check) and one ``closing-<intake>.state`` per intake. The closing check re-reads
 verified one. A change of content that keeps names, sizes and times (bit rot) is not visible to any listing: that is what
 the complete check is for, and what it could not verify stays off the list until a check that started after it ended has
 verified it. These files are caches, never evidence: each carries the SHA-256 of its content. While one that is there is
-unreadable or does not fit its hash, nothing counts as verified and everything is read; a reset is the removal of the whole
-folder, not of single files. Their order is a sequence number (``sequence.state``), not the clock.
+unreadable or does not fit its hash, nothing counts as verified and everything is read; the next finished complete check
+moves it aside to ``<name>.damaged``, which nothing reads. Their order is a sequence number (``sequence.state``), not the
+clock.
 
-The complete check's receipts (``checks/integrity/receipts/``) are evidence of one run each and are never rewritten. A
+The complete check's receipts (``checks/integrity/receipts/``) are evidence of one run each; none is rewritten after its run. A
 missing, old or failed one is shown and is no gate.
 """
 
@@ -54,6 +55,7 @@ REFERENCING = "scientific"                     # its tables name stored objects 
 COMPLETE_COVERAGE = "coverage-complete.state"
 PROGRESS = "progress.state"
 ATTEMPT = "attempt.json"
+SET_ASIDE = ".damaged"                         # an unusable coverage file a complete check moved out of the way
 SEQUENCE = "sequence.state"                    # the order of the coverage files: a clock set back does not reorder them
 RECEIPTS = "receipts"
 _KINDS = ("packs", "layers", "versions")
@@ -300,6 +302,35 @@ def _coverage_row(path: Path) -> dict[str, Any] | None:
     except (KeyError, TypeError, AttributeError):
         return None
     return row if ok else None
+
+
+def _coverage_files(directory: Path) -> dict[str, list[int]]:
+    """``{name: [size, modification time]}`` of the coverage files that are there."""
+    out = {}
+    for path in (directory / COMPLETE_COVERAGE, *directory.glob("closing-*.state")):
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+        out[path.name] = [stat.st_size, stat.st_mtime_ns]
+    return out
+
+
+def _set_aside_unusable(directory: Path, listed: Mapping[str, list[int]]) -> dict[str, list[str]]:
+    """Move out of the way, to ``<name>.damaged`` (one generation, read by nothing), the coverage files that cannot be read
+    and are still as ``listed`` when the complete check started. What such a file held is older than that start, so the
+    check has read the objects itself since. A file that is new or changed since stays, a readable one always does."""
+    there, moved, kept = _coverage_files(directory), [], []
+    for name, as_listed in sorted(listed.items()):
+        if there.get(name) != as_listed or _coverage_row(directory / name) is not None:
+            continue
+        try:
+            os.replace(directory / name, directory / (name + SET_ASIDE))
+        except OSError as error:
+            kept.append(f"{name}: {type(error).__name__}")
+        else:
+            moved.append(name)
+    return {"moved_aside": moved, "not_moved": kept} if moved or kept else {}
 
 
 def _position(directory: Path) -> int:
@@ -576,8 +607,8 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
     skipped_packs = [identifier for identifier in packs if identifier not in scope.read_packs and packs[identifier]["sealed"]]
     versions = (diagnosis.get("identity") or {}).get("versions", 0)
     complete = complete_status(root, now)
-    basis = (f"unusable cache files ({', '.join(coverage['unusable'][:3])}): nothing counted as verified and everything was "
-             f"read; to reset, remove the whole folder {DIRECTORY}" if coverage["unusable"] else
+    basis = (f"unusable cache files in {DIRECTORY} ({', '.join(coverage['unusable'][:3])}): nothing counted as verified and "
+             "everything was read; the next finished complete check moves them aside" if coverage["unusable"] else
              "no complete check and no earlier closing check: everything was read"
              if coverage["complete_started_at"] is None and not coverage["closing_checks"] else
              (f"the complete check started {coverage['complete_started_at']}" if coverage["complete_started_at"] else "no complete check")
@@ -799,12 +830,14 @@ class CompleteScope(_Listed):
 
 
 class _Progress:
-    """What an attempt has verified, appended in batches: the cache from which an interrupted attempt carries on."""
+    """What an attempt has verified, appended in batches: the cache from which an interrupted attempt carries on. Its
+    first line keeps what was taken when the check started (``coverage_files``: the coverage files there then)."""
 
-    def __init__(self, path: Path, started_at: str, now: datetime, sequence: int) -> None:
+    def __init__(self, path: Path, started_at: str, now: datetime, sequence: int, coverage_files: dict[str, list[int]]) -> None:
         self.path, self.lock, self.buffer = path, threading.Lock(), []
         self.done: dict[str, dict[str, str]] = {kind: {} for kind in _KINDS}
         self.started_at, self.sequence, self.resumed = started_at, sequence, False
+        self.coverage_files = coverage_files
         try:
             head, *batches = [_opened(line) for line in path.read_bytes().split(b"\n")[:-1]]
             if (now - datetime.fromisoformat(head["started_at"].replace("Z", "+00:00")) <= RESUME_WITHIN
@@ -813,11 +846,13 @@ class _Progress:
                     for kind, key, signature in batch:          # a damaged line opens as None: nothing is resumed
                         self.done[kind][key] = signature
                 self.started_at, self.sequence, self.resumed = head["started_at"], head["seq"], True
+                self.coverage_files = head.get("coverage_files", {})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
         if not self.resumed:
             self.done = {kind: {} for kind in _KINDS}
-            write_bytes_atomic(path, _sealed({"version": COMPLETE_VERSION, "started_at": started_at, "seq": sequence}) + b"\n")
+            head = {"version": COMPLETE_VERSION, "started_at": started_at, "seq": sequence, "coverage_files": coverage_files}
+            write_bytes_atomic(path, _sealed(head) + b"\n")
         else:
             data = path.read_bytes()
             if not data.endswith(b"\n"):       # a half line of the interrupted attempt
@@ -930,7 +965,7 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
         began, start = clock(), moment()
         # coverage files with a higher number were written by checks that started after this one (an attempt carried on
         # keeps the number of its start)
-        progress = _Progress(directory / PROGRESS, format_instant(start), start, _position(directory))
+        progress = _Progress(directory / PROGRESS, format_instant(start), start, _position(directory), _coverage_files(directory))
         write_bytes_atomic(directory / ATTEMPT, record_json({"started_at": progress.started_at}))
         holder = scratch / f"coprepan-integrity-{sha256_bytes(str(root.resolve()).encode('utf-8'))[:12]}"
         shutil.rmtree(holder, ignore_errors=True)      # this check's own copy, left by an attempt that was killed
@@ -998,6 +1033,15 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
                                  "versions": sorted(scope.versions_read - set(scope.verified_versions))},
                       "gone": {"packs": gone_packs, "layers": gone_layers, "versions": []}})
         write_bytes_exclusive(directory / RECEIPTS / f"complete-{stamp}.json", record_json(receipt))
+        # only now, with the coverage and the receipt on disk and whatever the result: an unusable coverage file would make
+        # every closing check read everything for ever. What became of them is added to this receipt before the run ends.
+        aside = _set_aside_unusable(directory, progress.coverage_files)
+        if aside:
+            receipt["unusable_cache_files"] = aside
+            try:
+                write_bytes_atomic(directory / RECEIPTS / f"complete-{stamp}.json", record_json(receipt))
+            except OSError:
+                pass                                   # the receipt stands as written
         (directory / PROGRESS).unlink(missing_ok=True)      # this module's own cache and marker
         (directory / ATTEMPT).unlink(missing_ok=True)
     return receipt
