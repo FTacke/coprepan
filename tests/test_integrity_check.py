@@ -1137,3 +1137,18 @@ def test_a_failed_master_of_another_intake_stays_reported_after_its_damaged_row_
     for intake in ("in-C", "in-D"):
         diagnosis, record = closing(world, intake_id=intake)
         assert not record["basis"].startswith("unusable") and unverified_masters(diagnosis), (intake, found(diagnosis))
+
+
+def test_the_complete_check_reports_what_vanished_although_a_closing_record_is_unusable(world):
+    assert complete(world)["result"] == integrity.OK
+    slot = nlp_answer(world)
+    closing(world, intake_id="in-a")                                    # verified
+    closing(world, intake_id="in-b")
+    (checks_of(world) / "closing-in-b.state").write_bytes(b"not a row")
+    shutil.rmtree(slot)
+
+    receipt = complete(world)
+
+    assert receipt["result"] == integrity.FINDINGS and len(receipt["findings"]["vanished"]) == 1, receipt["findings"]
+    assert receipt["unusable_cache_files"]["moved_aside"] == ["closing-in-b.state"]
+    assert not gone_of_the_coverage(closing(world, intake_id="in-c")[0])                 # reported, once

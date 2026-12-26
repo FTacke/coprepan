@@ -59,7 +59,10 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
    failed master of another intake is derived again from an older readable closing record (that record's failed masters and
    the ledger rows since); if the unreadable record had no readable one before it, no later closing check reads that master
    (the intake that found it has it in its receipt; the backup's fixity rotation covers masters). Nobody removes single
-   coverage files by hand: a removed one would let older records vouch again. A receipt that cannot be used counts as
+   coverage files by hand: a removed one would let older records vouch again. What vanished cannot be read again, so the
+   complete check reports it from the readable files although a closing record is unusable; only when its own earlier
+   coverage is the unusable file can it not, and what vanished before it is then reported by no check from this list. A
+   receipt that cannot be used counts as
    `FAILED`. Checks are ordered by a sequence number (`sequence.state`), not by the
    clock. What a complete check could not verify stays off the list until a check that **started after it ended** has
    verified it (a closing check that ran beside it does not override its finding). What a closing check could not verify
@@ -158,8 +161,8 @@ were not checked.
   tables does not make a later closing check read that object again; a silent change in between is found by the next
   complete check. `started_at` (of the first attempt) is what the age test uses.
 - An unusable cache file makes every closing check read the whole stock until the next finished complete check has moved it
-  aside (point 4). While it is there nothing is reported as gone from the list; what the record needs stays reported by the
-  ledger and identity relations.
+  aside (point 4). While it is there closing checks report nothing as gone from the list; what the record needs stays
+  reported by the ledger and identity relations.
 - Another intake's pack whose promotion stays half-recorded is read on the share by no closing check until the
   preservation worker has finished it.
 

@@ -342,10 +342,11 @@ def _position(directory: Path) -> int:
     return max((max(row["seq"], row.get("seq_end", 0)) for row in rows if row is not None), default=0)
 
 
-def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
+def load_coverage(root: Path, *, exclude: str | None = None, despite_unusable_rows: bool = False) -> dict[str, Any]:
     """What the last complete check and the closing checks since then verified. ``exclude``: an intake whose own closing
     record is not counted as verification, so that its finalization run again reads what it read before. ``unusable``: the
-    coverage files that are there and cannot be read; with one of them nothing counts as verified."""
+    coverage files that are there and cannot be read; with one of them nothing counts as verified -- except, with
+    ``despite_unusable_rows``, what the readable files hold while the complete check's own coverage is not among them."""
     directory = _directory(root)
     out: dict[str, Any] = {"complete_started_at": None, "closing_checks": 0, "anchors": {}, "packs": {}, "layers": {}, "versions": {},
                            "masters_failed": [], "masters_anchor": None, "unusable": []}
@@ -370,7 +371,7 @@ def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
         out["masters_failed"] = latest["masters_failed"]
     out["unusable"] = [path.name for path, row in [(directory / COMPLETE_COVERAGE, base), *rows.items()]
                        if row is None and path.exists()]
-    if out["unusable"]:
+    if out["unusable"] and not (despite_unusable_rows and COMPLETE_COVERAGE not in out["unusable"]):
         # what such a file held is unknown: a failure, or that something is gone. Without it the other files could vouch
         # for a damaged object, or report as gone what was already reported.
         return out
@@ -980,7 +981,9 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
             anchors = table_anchors(copy)          # of the copy: rows appended later are new to the next closing check
             objects = Workspace(root)
             # before the listing: a closing check that ends meanwhile may have verified objects the listing has not
-            earlier = load_coverage(root)
+            # only what is gone is taken from it, and that cannot be read again: an unusable closing record does not
+            # silence it. The complete check's own coverage says what was reported; without it nothing is named.
+            earlier = load_coverage(root, despite_unusable_rows=True)
             referencing = table_anchors(root, _referencing_tables)      # before the listing, as the record's copy
             packs, layers = list_packs(objects.packs), list_layers(objects.layers)
             scope = CompleteScope(packs, layers, done=progress.done, progress=progress.add, pause=pause, sleep=sleep)
