@@ -15,8 +15,11 @@ heads, ledger, requests, candidates, identity) is made by both, in full. They di
 **No object falls between the two.** ``checks/integrity/`` holds what was verified, each object with the signature of its
 files (names, sizes, modification times) as listed *before* it was read: ``coverage-complete.state`` (the last complete
 check) and one ``closing-<intake>.state`` per intake. The closing check re-reads every object whose signature is not the
-verified one. These files are caches, never evidence: missing or unreadable means more is read. A change of content that
-keeps names, sizes and times (bit rot) is not visible to any listing: that is what the complete check is for.
+verified one. A change of content that keeps names, sizes and times (bit rot) is not visible to any listing: that is what
+the complete check is for, and what it could not verify stays off the list until a check that started after it ended has
+verified it. These files are caches, never evidence: each carries the SHA-256 of its content, and one that is missing,
+unreadable or does not fit its hash means more is read. Their order is a sequence number (``sequence.state``), not the
+clock.
 
 The complete check's receipts (``checks/integrity/receipts/``) are evidence of one run each and are never rewritten. A
 missing, old or failed one is shown and is no gate.
@@ -51,7 +54,9 @@ REFERENCING = "scientific"                     # its tables name stored objects 
 COMPLETE_COVERAGE = "coverage-complete.state"
 PROGRESS = "progress.state"
 ATTEMPT = "attempt.json"
+SEQUENCE = "sequence.state"                    # the order of the coverage files: a clock set back does not reorder them
 RECEIPTS = "receipts"
+_KINDS = ("packs", "layers", "versions")
 OLD_AFTER = timedelta(days=8)                 # a weekly check, and one day of catch-up
 RESUME_WITHIN = timedelta(hours=72)           # an interrupted complete check carries on within this, else it starts again
 IN_FLIGHT_RETRIES, IN_FLIGHT_PAUSE = 5, 2.0   # an object that changes while it is read is read again
@@ -194,18 +199,16 @@ def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches
                fingerprints: set[str]) -> dict[str, Any]:
     """What the rows appended since ``anchors`` name: fetches, packs, layer slots (a slot is named by its fingerprint:
     of the 64-digit values only those in ``fingerprints`` are kept). A table without an anchor, or whose anchor no longer
-    holds, is read as all new. ``named_fetches`` and ``named_packs`` decide which masters are read on the share: they come
-    **only** from rows of the acquisition record after an anchor that holds, so that a missing anchor, or a large
-    reprocessing, never turns into a read of the whole share."""
+    holds, is read as all new. ``named_fetches`` and ``named_packs`` decide which masters of other intakes are read on the
+    share: they come **only** from rows of the preservation ledger after an anchor that holds, so that neither a missing
+    anchor nor a reprocessing (which writes no ledger row) turns into a read of the share."""
     fetches: set[str] = set()
     packs: set[str] = set()
     hexes: set[str] = set()
     named_fetches: set[str] = set()
     named_packs: set[str] = set()
-    preserved: set[str] = set()
     new_rows = 0
-    record = _relative_tables(root)
-    for relative in record + _referencing_tables(root):
+    for relative in _relative_tables(root) + _referencing_tables(root):
         path = root / relative
         anchor = anchors.get(relative)
         held = _holds(path, anchor)
@@ -216,16 +219,14 @@ def references(root: Path, anchors: Mapping[str, Mapping[str, Any]], own_fetches
             fetches |= found
             packs |= named
             hexes.update(fingerprints.intersection(m.decode("ascii") for m in _HEX.findall(line)))
-            if held and relative in record:
+            if held and relative == evidence.LEDGER:
                 named_fetches |= found
                 named_packs |= named
-                if relative == evidence.LEDGER and b'"RAW_PRESERVED"' in line:
-                    preserved |= named
         if relative in _ROWS_NAMING_LAYERS and held and own_fetches:
             for line in _lines_from(path, 0):
                 if any(m.decode("ascii") in own_fetches for m in _FETCH.findall(line)):
                     hexes.update(fingerprints.intersection(m.decode("ascii") for m in _HEX.findall(line)))
-    return {"fetches": fetches, "packs": packs, "hexes": hexes, "named_fetches": named_fetches, "named_packs": named_packs | preserved,
+    return {"fetches": fetches, "packs": packs, "hexes": hexes, "named_fetches": named_fetches, "named_packs": named_packs,
             "new_rows": new_rows}
 
 
@@ -247,48 +248,122 @@ def _directory(root: Path) -> Path:
 def _read_json(path: Path) -> dict[str, Any] | None:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return None
     return value if isinstance(value, dict) else None
+
+
+def _sealed(content: Any) -> bytes:
+    """A cache record with the hash of its content."""
+    return canonical_json({"content": content, "sha256": sha256_bytes(canonical_json(content))})
+
+
+def _opened(data: bytes) -> Any:
+    """The content of a sealed cache record, ``None`` when it is not one whose hash fits."""
+    try:
+        value = json.loads(data.decode("utf-8"))
+        if value["sha256"] == sha256_bytes(canonical_json(value["content"])):
+            return value["content"]
+    except (ValueError, KeyError, TypeError, RecursionError):
+        pass
+    return None
+
+
+def _read_state(path: Path) -> Any:
+    try:
+        return _opened(path.read_bytes())
+    except OSError:
+        return None
+
+
+def _write_state(path: Path, content: Any) -> None:
+    write_bytes_atomic(path, _sealed(content))
+
+
+def _names(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def _coverage_row(path: Path) -> dict[str, Any] | None:
+    """One coverage file, or ``None`` when it is missing, damaged or not of the expected shape: more is read then."""
+    row = _read_state(path)
+    try:
+        ok = (row["schema"] == COVERAGE_SCHEMA and type(row["seq"]) is int
+              and all(0 <= a["last_len"] <= a["size"] and isinstance(a["last_sha"], str) for a in row["anchors"].values())
+              and all(isinstance(value, str) for kind in _KINDS for value in row[kind].values())
+              and all(_names(row["failed"][kind]) for kind in _KINDS))
+        if path.name == COMPLETE_COVERAGE:
+            ok = (ok and type(row["seq_end"]) is int and isinstance(row["started_at"], str) and isinstance(row["receipt"], str)
+                  and all(_names(row["gone"][kind]) for kind in _KINDS))
+        else:
+            ok = ok and isinstance(row["intake_id"], str) and _names(row["masters_failed"])
+    except (KeyError, TypeError, AttributeError):
+        return None
+    return row if ok else None
+
+
+def _position(directory: Path) -> int:
+    """The highest sequence number given out: the counter, or failing that the highest on a coverage file."""
+    counter = _read_state(directory / SEQUENCE)
+    if type(counter) is int:
+        return counter
+    rows = [_coverage_row(path) for path in (directory / COMPLETE_COVERAGE, *directory.glob("closing-*.state"))]
+    return max((max(row["seq"], row.get("seq_end", 0)) for row in rows if row is not None), default=0)
 
 
 def load_coverage(root: Path, *, exclude: str | None = None) -> dict[str, Any]:
     """What the last complete check and the closing checks since then verified. ``exclude``: an intake whose own closing
     record is not counted, so that its finalization run again reads what it read before."""
+    directory = _directory(root)
     out: dict[str, Any] = {"complete_started_at": None, "closing_checks": 0, "anchors": {}, "packs": {}, "layers": {}, "versions": {},
                            "masters_failed": [], "masters_anchor": None}
-    base = _read_json(_directory(root) / COMPLETE_COVERAGE)
-    rows: list[dict[str, Any]] = []
-    if base is not None and base.get("schema") == COVERAGE_SCHEMA:
-        rows.append(base)
-        out["complete_started_at"] = base.get("started_at")
+    base = _coverage_row(directory / COMPLETE_COVERAGE)
+    if base is not None:
+        out["complete_started_at"] = base["started_at"]
     closing, latest = [], None
-    for path in sorted(_directory(root).glob("closing-*.state")):
-        row = _read_json(path)
-        if row is None or row.get("schema") != COVERAGE_SCHEMA or row.get("intake_id") == exclude:
+    for path in sorted(directory.glob("closing-*.state")):
+        row = _coverage_row(path)
+        if row is None or row["intake_id"] == exclude:
             continue
-        if latest is None or str(row.get("at")) > str(latest.get("at")):
+        if latest is None or row["seq"] > latest["seq"]:
             latest = row
-        if out["complete_started_at"] is None or str(row.get("at")) >= out["complete_started_at"]:
+        if base is None or row["seq"] > base["seq"]:
             closing.append(row)
+    closing.sort(key=lambda r: r["seq"])
     out["closing_checks"] = len(closing)
-    # the complete check reads no master: it must not move the point from which newly preserved packs are looked for
-    out["masters_anchor"] = ((latest or {}).get("anchors") or {}).get(evidence.LEDGER)
-    for row in rows + sorted(closing, key=lambda r: str(r.get("at"))):
-        for name, failed in (row.get("failed") or {}).items():       # read and not verified: no longer on the list
-            for key in failed:
-                out[name].pop(key, None)
-        for name in ("anchors", "packs", "layers", "versions"):
-            out[name].update(row.get(name) or {})
-        if "masters_failed" in row:
-            out["masters_failed"] = row["masters_failed"]
+    if latest is not None:
+        # the complete check reads no master: it must neither move the point from which newly preserved packs are looked
+        # for, nor forget a master that is still to be read
+        out["masters_anchor"] = latest["anchors"].get(evidence.LEDGER)
+        out["masters_failed"] = latest["masters_failed"]
+    for row in ([] if base is None else [base]) + closing:
+        for kind in _KINDS:
+            for key in row["failed"][kind]:                 # read and not verified: no longer on the list
+                out[kind].pop(key, None)
+            out[kind].update(row[kind])
+        out["anchors"].update(row["anchors"])
+    if base is not None:
+        # a check that ran beside the complete check may have read an object before it was damaged: what the complete check
+        # could not verify stays off the list unless a check that started after it ended verified it. What it found gone is
+        # forgotten only once its receipt says so.
+        after = [row for row in closing if row["seq"] > base["seq_end"]]
+        reported = (directory / RECEIPTS / base["receipt"]).is_file()
+        for kind in _KINDS:
+            for key in base["failed"][kind] + (base["gone"][kind] if reported else []):
+                if not any(key in row[kind] for row in after):
+                    out[kind].pop(key, None)
     return out
 
 
+def _missing(coverage: Mapping[str, Any], packs: Mapping[str, Any], layers: Mapping[str, tuple[str | None, Path]]) -> tuple[list[str], list[str]]:
+    """``(pack ids, layer keys)`` that were verified earlier and are not there."""
+    return (sorted(set(coverage["packs"]) - set(packs)),
+            [key for key in sorted(coverage["layers"]) if layers.get(key, (None,))[0] is None])
+
+
 def _gone(coverage: Mapping[str, Any], packs: Mapping[str, Any], layers: Mapping[str, tuple[str | None, Path]]) -> list[str]:
-    lost = [f"pack {identifier}" for identifier in sorted(set(coverage["packs"]) - set(packs))]
-    lost += [f"layer answer {key}" for key in sorted(coverage["layers"]) if layers.get(key, (None,))[0] is None]
-    return lost
+    lost_packs, lost_layers = _missing(coverage, packs, layers)
+    return [f"pack {identifier}" for identifier in lost_packs] + [f"layer answer {key}" for key in lost_layers]
 
 
 # --- the scopes ---------------------------------------------------------------------------------------------------------
@@ -370,9 +445,12 @@ class ClosingScope(_Listed):
         self.coverage, self.own_packs, self.own_fetches, self.refs, self.masters = coverage, own_packs, own_fetches, refs, masters
         self.why: dict[str, Counter] = {"packs": Counter(), "layer_answers": Counter()}
         self.failed_masters: list[str] = []
+        self.masters_read: dict[str, bool] = {}
+        self.wanted: set[str] = set()                    # the masters that were to be read
+        self.preserved: set[str] | None = None           # packs the ledger calls preserved; None while it cannot be read
 
-    def masters_failed(self, packs):
-        self.failed_masters = list(packs)
+    def masters_checked(self, verified, failed):
+        self.masters_read, self.failed_masters = dict(verified), list(failed)
 
     def prepare(self, objects: Workspace, book: Any) -> None:
         super().prepare(objects, book)
@@ -391,11 +469,20 @@ class ClosingScope(_Listed):
                 self.read_slots.add(key)
                 self.fingerprints_read.add(key.split("/", 1)[1])
                 self.why["layer_answers"][why] += 1
-        # the masters on the share: this intake's packs, those that rows appended since a known point name, and any that
-        # did not verify last time
-        self.masters.update(self.coverage["masters_failed"])
-        self.masters.update(self.refs["named_packs"])
-        self.masters.update(self.fetch_packs[f] for f in self.refs["named_fetches"] if f in self.fetch_packs)
+        # the masters on the share: this intake's packs, those that ledger rows appended since a known point name, and any
+        # that did not verify, or could not be read, last time
+        others = set(self.coverage["masters_failed"]) | set(self.refs["named_packs"])
+        others |= {self.fetch_packs[f] for f in self.refs["named_fetches"] if f in self.fetch_packs}
+        self.wanted = set(self.masters) | others
+        if book is not None:
+            states = book.states()
+
+            def in_state(state: str) -> set[str]:
+                return {self.fetch_packs[f] for f, held in states.items() if held == state and f in self.fetch_packs}
+
+            self.preserved = in_state("RAW_PRESERVED")
+            # another intake's promotion that is not recorded to the end is the preservation worker's, not a finding here
+            self.masters.update((others & self.preserved) - in_state("PRESERVATION_PENDING"))
 
     def read_pack(self, directory, identifier):
         held = self.listed_packs[identifier]
@@ -437,6 +524,12 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
     ledger; nothing but this module's own cache is written."""
     root = Path(workspace_root)
     objects = Workspace(root)
+    directory = _directory(root)
+    try:                                              # taken before anything is read: the place of this check among the others
+        sequence: int | None = _position(directory) + 1
+        _write_state(directory / SEQUENCE, sequence)
+    except OSError:
+        sequence = None                               # no record of this check then: the next one reads more
     coverage = load_coverage(root, exclude=intake_id)
     anchors = {**table_anchors(root), **table_anchors(root, _referencing_tables)}
     packs, layers = list_packs(objects.packs), list_layers(objects.layers)
@@ -447,13 +540,22 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
                          masters=masters)
     diagnosis = recovery.diagnose(root, preservation_root, master_scope=masters, part_seconds=part_seconds, clock=clock, scope=scope)
 
-    write_bytes_atomic(_directory(root) / f"closing-{intake_id}.state", canonical_json(
-        {"schema": COVERAGE_SCHEMA, "version": CLOSING_VERSION, "intake_id": intake_id, "at": format_instant(now), "anchors": anchors,
-         "packs": scope.verified_packs, "layers": scope.verified_layers, "versions": scope.verified_versions,
-         "failed": {"packs": sorted(scope.read_packs - set(scope.verified_packs)),
-                    "layers": sorted(scope.read_slots - set(scope.verified_layers)),
-                    "versions": sorted(scope.versions_read - set(scope.verified_versions))},
-         "masters_failed": scope.failed_masters}))
+    # a master that was to be read and was not (its workspace pack is damaged, the ledger cannot be read) is carried over,
+    # or the anchor moves past the row that named it
+    unread = scope.wanted - set(scope.masters_read if preservation_root is not None else ())
+    if scope.preserved is not None:                # what the ledger does not call preserved, a later row of it names
+        unread &= scope.preserved
+    row = {"schema": COVERAGE_SCHEMA, "version": CLOSING_VERSION, "intake_id": intake_id, "seq": sequence, "at": format_instant(now),
+           "anchors": anchors, "packs": scope.verified_packs, "layers": scope.verified_layers, "versions": scope.verified_versions,
+           "failed": {"packs": sorted(scope.read_packs - set(scope.verified_packs)),
+                      "layers": sorted(scope.read_slots - set(scope.verified_layers)),
+                      "versions": sorted(scope.versions_read - set(scope.verified_versions))},
+           "masters_failed": sorted(set(scope.failed_masters) | unread)}
+    if sequence is not None:
+        try:
+            _write_state(directory / f"closing-{intake_id}.state", row)
+        except OSError:
+            pass                                   # a cache: without it the next check reads more
 
     answers = {key for key, (signature, _) in layers.items() if signature is not None}
     skipped_packs = [identifier for identifier in packs if identifier not in scope.read_packs and packs[identifier]["sealed"]]
@@ -476,6 +578,7 @@ def closing_check(workspace_root: Path, preservation_root: Path | None, *, intak
                        "layer_answers": dict(sorted(Counter(key.split("/")[0] for key in answers - scope.read_slots).items())),
                        "version_layer_relations": max(0, versions - len(scope.versions_read)),
                        "masters_on_root": diagnosis.get("masters_not_checked", 0),
+                       "masters_carried_over": len(unread),
                        "preservation_root_leftovers": "not listed"},
     }
     return diagnosis, record
@@ -485,8 +588,9 @@ def describe(record: Mapping[str, Any]) -> str:
     """One line of a closing record, for a check's detail text and a log."""
     skipped, complete = record["not_reread"], record["complete_check"]
     since = f" of {complete['ended_at']}" if complete.get("ended_at") else ""
+    carried = f" ({skipped['masters_carried_over']} still to be read)" if skipped.get("masters_carried_over") else ""
     return (f"not re-read: {skipped['packs']} packs, {sum(skipped['layer_answers'].values())} layer answers, "
-            f"{skipped['masters_on_root']} masters on the root; last complete check: {complete['state']}{since}")
+            f"{skipped['masters_on_root']} masters on the root{carried}; last complete check: {complete['state']}{since}")
 
 
 # --- the last complete check --------------------------------------------------------------------------------------------
@@ -502,12 +606,15 @@ def complete_status(workspace_root: Path, now: datetime) -> dict[str, Any]:
     if receipts:
         last = _read_json(receipts[-1])
         out["receipt"] = f"{DIRECTORY}/{RECEIPTS}/{receipts[-1].name}"
-        if last is None or last.get("schema") != RECEIPT_SCHEMA:
-            out["state"] = FAILED
-        else:
+        try:
+            if last["schema"] != RECEIPT_SCHEMA:
+                raise ValueError("not a receipt")
             ended = datetime.fromisoformat(last["ended_at"].replace("Z", "+00:00"))
-            out.update(ended_at=last["ended_at"], result=last["result"], age_days=round((now - ended).total_seconds() / 86400, 1),
-                       state=FAILED if last["result"] != OK else OLD if now - ended > OLD_AFTER else OK)
+            result, age = str(last["result"]), now - ended
+            out.update(ended_at=last["ended_at"], result=result, age_days=round(age.total_seconds() / 86400, 1),
+                       state=FAILED if result != OK else OLD if age > OLD_AFTER else OK)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            out.update(state=FAILED, unusable=True)
     attempt = _read_json(directory / ATTEMPT)
     if attempt is not None:
         out["unfinished_attempt_since"] = attempt.get("started_at")
@@ -521,6 +628,8 @@ def attention(status: Mapping[str, Any]) -> str | None:
     tail = f" (an attempt started {unfinished} has not finished)" if unfinished else ""
     if state == OK:
         return None
+    if state == FAILED and status.get("unusable"):
+        return f"the receipt of the last complete integrity check cannot be used: {status.get('receipt')}{tail}"
     if state == FAILED:
         return f"the last complete integrity check found damage: read {status.get('receipt')}{tail}"
     if state == OLD:
@@ -542,6 +651,8 @@ class CompleteScope(_Listed):
         self.in_flight: list[str] = []
         self.in_flight_packs: set[str] = set()
         self.resumed: Counter = Counter()
+        self.failed_packs: set[str] = set()
+        self.failed_slots: set[str] = set()
 
     def _files_of(self, directory: Path, identifier: str) -> list[tuple[str, int, int]]:
         out = []
@@ -579,8 +690,12 @@ class CompleteScope(_Listed):
             return identifier, {"state": "IN_FLIGHT"}, [], None
         if held["sealed"] and self.done["packs"].get(identifier) == held["signature"]:
             self.resumed["packs"] += 1
-            self.verified_packs[identifier] = held["signature"]
-            return _listed_pack(directory, identifier)
+            listed = _listed_pack(directory, identifier)
+            if listed[3] is None:
+                self.verified_packs[identifier] = held["signature"]
+            else:
+                self.failed_packs.add(identifier)
+            return listed
         result, settled = self._settled(lambda: recovery._read_pack(directory, identifier), lambda r: r[3] is not None,
                                         lambda: self._files_of(directory, identifier))
         if not settled:
@@ -591,6 +706,8 @@ class CompleteScope(_Listed):
             self._pack_ok(identifier)
             if held["sealed"]:
                 self.progress("packs", identifier, held["signature"])
+        else:
+            self.failed_packs.add(identifier)
         return result
 
     def undecided(self, fetch_id):
@@ -616,6 +733,8 @@ class CompleteScope(_Listed):
             self._slot_ok(_key(slot))
             if _key(slot) in self.verified_layers:
                 self.progress("layers", _key(slot), self.verified_layers[_key(slot)])
+        else:
+            self.failed_slots.add(_key(slot))
         return finding
 
     def reads_version(self, version, row):
@@ -636,22 +755,23 @@ class CompleteScope(_Listed):
 class _Progress:
     """What an attempt has verified, appended in batches: the cache from which an interrupted attempt carries on."""
 
-    def __init__(self, path: Path, started_at: str, now: datetime) -> None:
+    def __init__(self, path: Path, started_at: str, now: datetime, sequence: int) -> None:
         self.path, self.lock, self.buffer = path, threading.Lock(), []
-        self.done: dict[str, dict[str, str]] = {"packs": {}, "layers": {}, "versions": {}}
-        self.started_at, self.resumed = started_at, False
+        self.done: dict[str, dict[str, str]] = {kind: {} for kind in _KINDS}
+        self.started_at, self.sequence, self.resumed = started_at, sequence, False
         try:
-            lines = path.read_bytes().split(b"\n")[:-1]
-            head = json.loads(lines[0])
-            if now - datetime.fromisoformat(head["started_at"].replace("Z", "+00:00")) <= RESUME_WITHIN and head["version"] == COMPLETE_VERSION:
-                for line in lines[1:]:
-                    for kind, key, signature in json.loads(line):
+            head, *batches = [_opened(line) for line in path.read_bytes().split(b"\n")[:-1]]
+            if (now - datetime.fromisoformat(head["started_at"].replace("Z", "+00:00")) <= RESUME_WITHIN
+                    and head["version"] == COMPLETE_VERSION and type(head["seq"]) is int):
+                for batch in batches:
+                    for kind, key, signature in batch:          # a damaged line opens as None: nothing is resumed
                         self.done[kind][key] = signature
-                self.started_at, self.resumed = head["started_at"], True
-        except (OSError, ValueError, KeyError, IndexError, TypeError):
+                self.started_at, self.sequence, self.resumed = head["started_at"], head["seq"], True
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
         if not self.resumed:
-            write_bytes_atomic(path, canonical_json({"version": COMPLETE_VERSION, "started_at": started_at}) + b"\n")
+            self.done = {kind: {} for kind in _KINDS}
+            write_bytes_atomic(path, _sealed({"version": COMPLETE_VERSION, "started_at": started_at, "seq": sequence}) + b"\n")
         else:
             data = path.read_bytes()
             if not data.endswith(b"\n"):       # a half line of the interrupted attempt
@@ -666,7 +786,7 @@ class _Progress:
     def _flush(self) -> None:
         if self.buffer:
             with open(self.path, "ab") as handle:
-                handle.write(canonical_json(self.buffer) + b"\n")
+                handle.write(_sealed(self.buffer) + b"\n")
             self.buffer = []
 
     def flush(self) -> None:
@@ -762,7 +882,9 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
         raise Refused("the scratch folder lies inside the workspace")
     with exclusive(directory, "complete integrity check"):
         began, start = clock(), moment()
-        progress = _Progress(directory / PROGRESS, format_instant(start), start)
+        # coverage files with a higher number were written by checks that started after this one (an attempt carried on
+        # keeps the number of its start)
+        progress = _Progress(directory / PROGRESS, format_instant(start), start, _position(directory))
         write_bytes_atomic(directory / ATTEMPT, record_json({"started_at": progress.started_at}))
         holder = scratch / f"coprepan-integrity-{sha256_bytes(str(root.resolve()).encode('utf-8'))[:12]}"
         shutil.rmtree(holder, ignore_errors=True)      # this check's own copy, left by an attempt that was killed
@@ -786,6 +908,7 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
                 diagnosis = recovery.diagnose(copy, scope=scope, objects_root=root, part_seconds=parts, clock=clock, workers=workers)
             finally:
                 progress.flush()
+            position_end = _position(directory)
         finally:
             shutil.rmtree(holder, ignore_errors=True)
         vanished = _gone(earlier, packs, layers)
@@ -815,15 +938,20 @@ def complete_check(workspace_root: Path, *, now: datetime | None = None, clock: 
             detail = {name: value for name, value in diagnosis.items() if name != "packs"}
             detail["packs_not_sealed_or_damaged"] = {k: v for k, v in diagnosis["packs"].items() if v.get("state") != "SEALED"}
             write_bytes_exclusive(directory / RECEIPTS / f"complete-{stamp}.diagnosis.json", record_json(detail))
+        # the coverage before the receipt: killed in between, the findings are still read again and the check is still due.
+        # What is gone stays on the list until the receipt that names it exists (load_coverage).
+        gone_packs, gone_layers = _missing(earlier, packs, layers)
+        _write_state(directory / COMPLETE_COVERAGE,
+                     {"schema": COVERAGE_SCHEMA, "version": COMPLETE_VERSION, "seq": progress.sequence, "seq_end": position_end,
+                      "started_at": progress.started_at, "ended_at": format_instant(end), "receipt": f"complete-{stamp}.json",
+                      "anchors": {**anchors, **referencing},
+                      "packs": {**{i: earlier["packs"][i] for i in gone_packs}, **scope.verified_packs},
+                      "layers": {**{k: earlier["layers"][k] for k in gone_layers}, **scope.verified_layers},
+                      "versions": scope.verified_versions,
+                      "failed": {"packs": sorted(scope.failed_packs), "layers": sorted(scope.failed_slots),
+                                 "versions": sorted(scope.versions_read - set(scope.verified_versions))},
+                      "gone": {"packs": gone_packs, "layers": gone_layers, "versions": []}})
         write_bytes_exclusive(directory / RECEIPTS / f"complete-{stamp}.json", record_json(receipt))
-        # what is gone stays on the list of verified objects, so that it is reported until it is back
-        kept_packs = {i: s for i, s in earlier["packs"].items() if i not in packs}
-        kept_layers = {k: s for k, s in earlier["layers"].items() if layers.get(k, (None,))[0] is None}
-        write_bytes_atomic(directory / COMPLETE_COVERAGE, canonical_json(
-            {"schema": COVERAGE_SCHEMA, "version": COMPLETE_VERSION, "started_at": progress.started_at,
-             "anchors": {**anchors, **referencing},
-             "packs": {**kept_packs, **scope.verified_packs}, "layers": {**kept_layers, **scope.verified_layers},
-             "versions": scope.verified_versions}))
         (directory / PROGRESS).unlink(missing_ok=True)      # this module's own cache and marker
         (directory / ATTEMPT).unlink(missing_ok=True)
     return receipt

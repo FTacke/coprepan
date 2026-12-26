@@ -265,7 +265,7 @@ def test_the_only_removals_elsewhere_are_the_named_ones():
         "integrity.py": [("complete_check", "rmtree"), ("complete_check", "rmtree"),   # its own copy of the record below the scratch folder
                          ("complete_check", "unlink"), ("complete_check", "unlink")],  # its own progress cache and attempt marker (CPD-0077)
     }
-    found ={path.name: sorted(deleting_calls(path.name)) for path in sorted(SRC.glob("*.py"))}
+    found = {path.name: sorted(deleting_calls(path.name)) for path in sorted(SRC.glob("*.py"))}
     assert {name: calls for name, calls in found.items() if calls} == expected
     assert len(found) >= 35
 

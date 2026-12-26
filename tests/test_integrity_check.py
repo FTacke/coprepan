@@ -17,6 +17,8 @@ import pytest
 from coprepan import acquisition, admission, core_pipeline as C, extraction, integrity, layer_store, pack, recovery, resource_policy
 from coprepan import intake as I, intake_report
 from coprepan.acquisition import RecordedExchange
+from coprepan.jsonl import append_chained
+from coprepan.ledger import Ledger
 from support_http import LocalSite
 from test_core_pipeline import OUTLET, T0, WWW, make_registry
 from test_finalizer_io import finished
@@ -49,6 +51,15 @@ class World:
         self.base, self.one = base, one
         self.workspace, self.root = C.Workspace(base / "workspace"), base / "preservation_root"
         self.registry, self.pack_id = one.registry, one.pack_id
+        self._now = datetime.now(timezone.utc)
+
+    def tick(self) -> datetime:
+        """The clock of the checks: one minute later every time, so that what runs later is dated later."""
+        self._now += timedelta(minutes=1)
+        return self._now
+
+    def identifier(self, days_ago: int) -> str:
+        return pack.pack_id(OUTLET, (T0 - timedelta(days=days_ago)).strftime("%Y%m%d"))
 
     def label(self):
         """A later processing step of older documents: new rows that name their fetches and layer answers."""
@@ -67,12 +78,12 @@ class World:
                                     status=200, response_headers=(("Content-Type", "text/html; charset=utf-8"),),
                                     body=body.encode("utf-8"), channel_id=f"{OUTLET}:ch:rss_001")
         C.acquire_recorded(self.workspace, self.registry, run, OUTLET, [exchange])
-        identifier = pack.pack_id(OUTLET, at.strftime("%Y%m%d"))
+        identifier = self.identifier(days_ago)
+        acquisition.close_run(self.workspace.root, run, finished_at=at + timedelta(hours=1), status="COMPLETED", counts={},
+                              pack_ids=[identifier])
         C.seal_and_preserve(self.workspace, identifier, preservation_root=self.root, now=at + timedelta(hours=8))
         C.identify_and_extract(self.workspace, self.registry, preservation_root=self.root, identifier=identifier,
                                extractor=extraction.BASELINE, now=at + timedelta(hours=9))
-        acquisition.close_run(self.workspace.root, run, finished_at=at + timedelta(hours=9), status="COMPLETED", counts={},
-                              pack_ids=[identifier])
         return identifier
 
 
@@ -98,14 +109,22 @@ def answers(workspace) -> dict[str, Path]:
             if signature is not None}
 
 
-def closing(world, *, own_packs=(), own_fetches=(), intake_id="in-test", at=T0 + timedelta(days=1)):
+def answer_of(world, text: str) -> Path:
+    """The payload of the first stored extraction answer that holds ``text``."""
+    return next(payload for key, payload in sorted(answers(world.workspace).items())
+                if key.startswith(extraction.STAGE + "/") and text in payload.read_text(encoding="utf-8"))
+
+
+def closing(world, *, own_packs=(), own_fetches=(), intake_id="in-test", at=None):
     return integrity.closing_check(world.workspace.root, world.root, intake_id=intake_id, own_packs=set(own_packs),
-                                   own_fetches=set(own_fetches), now=at)
+                                   own_fetches=set(own_fetches), now=world.tick() if at is None else at)
 
 
 def complete(world, **kwargs):
     kwargs.setdefault("scratch", world.base / "scratch")
     kwargs.setdefault("pause", 0)
+    if "now" not in kwargs:
+        kwargs["now"] = world.tick()
     return integrity.complete_check(world.workspace.root, **kwargs)
 
 
@@ -208,7 +227,7 @@ def test_a_complete_check_in_between_does_not_hide_a_newly_preserved_master(tmp_
         one.preserve()
     assert complete(world)["result"] == integrity.OK            # it reads no master
     change_one_byte(world.root / one.promotion.relative_path)
-    diagnosis, _ = closing(world, intake_id="in-after", at=T0 + timedelta(days=2))
+    diagnosis, _ = closing(world, intake_id="in-after")
     assert diagnosis["ledger_and_packs"]["preserved_but_master_does_not_verify"], found(diagnosis)
 
 
@@ -596,3 +615,301 @@ def test_the_installer_registers_nothing_unless_told_to():
     text = (REPO / "scripts" / "install_integrity_task.ps1").read_text(encoding="utf-8")
     assert "complete --if-due" in text and "-StartWhenAvailable" in text and "IgnoreNew" in text and "-RunLevel Limited" in text
     assert text.count("Register-ScheduledTask -TaskName") == 1 and "if ($Plan -or $Install)" in text
+
+
+# --- the order of two checks, and what one of them could not verify ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("what", ["pack", "layer_answer"])
+def test_a_closing_check_beside_the_complete_check_does_not_override_what_it_finds(world, monkeypatch, what):
+    old = world.add_pack(30)
+    target = world.workspace.packs / f"{old}.warc.gz" if what == "pack" else answer_of(world, "Nota 30")
+    real, beside = recovery._read_pack, []
+
+    def reading(directory, identifier):
+        if not beside:                              # a closing check verifies everything, then the object is damaged
+            beside.append(None)
+            beside[0] = closing(world, intake_id="in-beside")[0]["classification"]
+            change_one_byte(target)
+        return real(directory, identifier)
+
+    monkeypatch.setattr(recovery, "_read_pack", reading)
+    assert complete(world, workers=1)["result"] == integrity.FINDINGS
+    monkeypatch.undo()
+    assert beside == [recovery.CLEAN]
+    after, _ = closing(world, intake_id="in-after")
+    assert after["classification"] in BAD, found(after)
+
+    change_one_byte(target)                          # repaired: a check that starts now verifies it, and it counts again
+    repaired, _ = closing(world, intake_id="in-repaired")
+    assert repaired["classification"] == recovery.CLEAN, found(repaired)
+    quiet, record = closing(world, intake_id="in-quiet")
+    assert quiet["classification"] == recovery.CLEAN and record["read"]["packs"] == 0 and record["read"]["layer_answers"] == {}
+
+
+def test_what_a_check_found_between_two_attempts_of_a_complete_check_stays_found(world, monkeypatch):
+    old = world.add_pack(30)
+    stop_after(monkeypatch, 0)                        # the packs are verified and written to the progress file
+    with pytest.raises(Stop):
+        complete(world, workers=1)
+    monkeypatch.undo()
+    change_one_byte(world.workspace.packs / f"{old}.warc.gz")
+    between, _ = closing(world, intake_id="in-between")           # reads everything: nothing was recorded as verified
+    assert between["classification"] in BAD
+    assert complete(world, workers=1)["counts"]["read_in_an_earlier_attempt"]["packs"] == 2
+    after, _ = closing(world, intake_id="in-after")
+    assert after["classification"] in BAD, found(after)
+
+
+@pytest.mark.parametrize("what", ["pack", "layer_answer"])
+def test_damage_a_closing_check_found_is_reported_by_the_next_one_too(world, what):
+    assert complete(world)["result"] == integrity.OK
+    world.label()                                                 # rows that name the objects: the first check reads them
+    if what == "pack":
+        change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")
+    else:
+        for payload in answers(world.workspace).values():
+            change_one_byte(payload)
+    first, _ = closing(world, intake_id="in-first")
+    assert first["classification"] in BAD, found(first)
+    second, _ = closing(world, intake_id="in-second")              # no row names them any more; the listing is unchanged
+    assert second["classification"] in BAD, found(second)
+
+
+def test_a_clock_set_back_does_not_reorder_the_checks(world):
+    assert closing(world, intake_id="in-ahead", at=world.tick() + timedelta(days=10))[0]["classification"] == recovery.CLEAN
+    change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")
+    assert complete(world)["result"] == integrity.FINDINGS
+    later, _ = closing(world, intake_id="in-later")               # the check of before is dated after the complete check
+    assert later["classification"] in BAD, found(later)
+
+
+def test_a_check_dated_before_the_complete_check_but_made_after_it_counts(world):
+    assert complete(world)["result"] == integrity.OK
+    world.add_pack(20)
+    closing(world, intake_id="in-new", at=T0 - timedelta(days=30))
+    _, record = closing(world, intake_id="in-next")
+    assert record["read"]["packs"] == 0 and record["read"]["layer_answers"] == {}, record["read"]
+
+
+# --- masters of other intakes ------------------------------------------------------------------------------------------------
+
+
+def master_of(world, identifier: str) -> Path:
+    return next(world.root.rglob(f"{identifier}.warc.gz"))
+
+
+def unverified_masters(diagnosis) -> int:
+    return diagnosis["ledger_and_packs"]["preserved_but_master_does_not_verify"]
+
+
+def test_another_intakes_promotion_without_its_last_row_is_no_finding_here(world, monkeypatch):
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")
+    real = Ledger.transition
+
+    def interrupted(self, subject, state, **arguments):
+        if state == "RAW_PRESERVED":
+            raise Stop                                # the master is promoted; the ledger still says pending
+        return real(self, subject, state, **arguments)
+
+    monkeypatch.setattr(Ledger, "transition", interrupted)
+    with pytest.raises(Stop):
+        world.add_pack(5)
+    monkeypatch.undo()
+    other = world.identifier(5)
+    diagnosis, record = closing(world, own_packs={world.pack_id}, own_fetches=world.fetches(), intake_id="in-A")
+    assert diagnosis["classification"] == recovery.CLEAN, found(diagnosis)
+    assert record["read"]["masters_on_root"] == 1
+
+    C.seal_and_preserve(world.workspace, other, preservation_root=world.root, now=T0)      # the worker finishes
+    change_one_byte(master_of(world, other))
+    diagnosis, _ = closing(world, intake_id="in-B")                # its later row brings it in
+    assert unverified_masters(diagnosis), found(diagnosis)
+
+
+def test_a_failed_master_is_not_forgotten_by_a_complete_check(world):
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")
+    other = world.add_pack(12)
+    change_one_byte(master_of(world, other))
+    for intake in ("in-A", "in-B"):
+        diagnosis, _ = closing(world, intake_id=intake)
+        assert unverified_masters(diagnosis), (intake, found(diagnosis))
+    assert complete(world)["result"] == integrity.OK               # it reads no master
+    diagnosis, _ = closing(world, intake_id="in-C")
+    assert unverified_masters(diagnosis), found(diagnosis)
+
+
+@pytest.mark.parametrize("unreadable", ["workspace_pack", "ledger"])
+def test_a_master_that_could_not_be_read_is_read_by_a_later_check(world, unreadable):
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")
+    other = world.add_pack(12)
+    change_one_byte(master_of(world, other))
+    damaged = (world.workspace.packs / f"{other}.warc.gz" if unreadable == "workspace_pack"
+               else world.workspace.root / "ledgers" / "preservation.jsonl")
+    change_one_byte(damaged)
+    diagnosis, record = closing(world, intake_id="in-A")
+    assert diagnosis["classification"] in BAD and not unverified_masters(diagnosis), found(diagnosis)
+    change_one_byte(damaged)                                        # repaired
+    diagnosis, _ = closing(world, intake_id="in-B")
+    assert unverified_masters(diagnosis), found(diagnosis)
+    assert record["not_reread"]["masters_carried_over"] >= 1        # and the first check said so
+
+
+def test_rows_of_a_reprocessing_read_no_master_on_the_share(world):
+    packs = [world.pack_id] + [world.add_pack(days) for days in (20, 21, 22)]
+    world.label()
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")
+    table = world.workspace.root / "admission" / "labels.jsonl"
+    row = json.loads(table.read_bytes().splitlines()[0])
+    row = {name: value for name, value in row.items() if name not in ("schema", "previous_row_sha256", "previous_record_sha256")}
+    for identifier in packs:                                         # as a relabelling of the stock under new rules appends
+        for fetch_id in sorted(fetches_of(world.workspace, identifier)):
+            append_chained(table, admission.LABEL_SCHEMA, {**row, "fetch_id": fetch_id, "ruleset": "new/2"})
+    diagnosis, record = closing(world, intake_id="in-A")
+    assert diagnosis["classification"] == recovery.CLEAN, found(diagnosis)
+    assert record["read"]["packs"] == len(packs)                      # the workspace packs are re-read, locally
+    assert record["read"]["masters_on_root"] == 0 and record["not_reread"]["masters_carried_over"] == 0
+
+
+# --- what is gone ------------------------------------------------------------------------------------------------------------
+
+
+def nlp_answer(world) -> Path:
+    """A stored answer that no record needs; returns its slot."""
+    fingerprint = layer_store.fingerprint("nlp", "x/1", {"a": "0" * 64})
+    world.workspace.layer_store().put("nlp", fingerprint, b"{}")
+    return world.workspace.layers / "nlp" / fingerprint[:2] / fingerprint
+
+
+def gone_of_the_coverage(diagnosis) -> list[str]:
+    return [text for text in diagnosis["damaged"] if "verified earlier" in text]
+
+
+@pytest.mark.parametrize("what", ["nlp_answer", "pack", "extraction_answer"])
+def test_what_is_gone_is_reported_until_a_complete_check_has_reported_it(world, what):
+    slot = nlp_answer(world)
+    if what == "extraction_answer":
+        slot = answer_of(world, "").parents[1]
+    assert complete(world)["result"] == integrity.OK
+    if what == "pack":
+        for path in world.workspace.packs.glob(f"{world.pack_id}.*"):
+            path.unlink()
+    else:
+        shutil.rmtree(slot)
+    for intake in ("in-A", "in-B"):
+        diagnosis, _ = closing(world, intake_id=intake)
+        assert gone_of_the_coverage(diagnosis), (intake, found(diagnosis))
+    assert complete(world)["findings"]["vanished"]
+    diagnosis, _ = closing(world, intake_id="in-C")
+    assert not gone_of_the_coverage(diagnosis), found(diagnosis)
+    if what == "nlp_answer":
+        assert diagnosis["classification"] == recovery.CLEAN, found(diagnosis)
+    elif what == "pack":                                             # what the record needs stays reported by the record
+        assert diagnosis["classification"] == recovery.DAMAGED
+        assert diagnosis["ledger_and_packs"]["ledger_claims_bytes_no_pack_has"], found(diagnosis)
+    else:
+        assert diagnosis["classification"] in BAD
+        assert diagnosis["identity"]["versions_without_verifying_extraction"], found(diagnosis)
+
+
+# --- a complete check that is killed, and damaged caches ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("what", ["damaged", "gone"])
+def test_a_complete_check_killed_between_its_two_writes_hides_nothing(world, monkeypatch, what):
+    slot = nlp_answer(world)
+    assert complete(world)["result"] == integrity.OK
+    if what == "damaged":
+        change_one_byte(world.workspace.packs / f"{world.pack_id}.warc.gz")
+    else:
+        shutil.rmtree(slot)
+    written: list[str] = []
+
+    def second_dies(real):
+        def write(path, data):
+            receipt = path.parent.name == integrity.RECEIPTS and not path.name.endswith(".diagnosis.json")
+            if receipt or path.name == integrity.COMPLETE_COVERAGE:
+                if written:
+                    raise Stop
+                written.append(path.name)
+            return real(path, data)
+
+        return write
+
+    for name in ("write_bytes_atomic", "write_bytes_exclusive"):
+        monkeypatch.setattr(integrity, name, second_dies(getattr(integrity, name)))
+    with pytest.raises(Stop):
+        complete(world)
+    monkeypatch.undo()
+    diagnosis, _ = closing(world, intake_id="in-A")
+    assert diagnosis["classification"] in BAD, found(diagnosis)
+    assert integrity.complete_status(world.workspace.root, world.tick())["unfinished_attempt_since"]
+    receipt = complete(world)                                        # the attempt is carried on and reports it
+    assert receipt["result"] == integrity.FINDINGS
+    diagnosis, _ = closing(world, intake_id="in-B")
+    assert (diagnosis["classification"] in BAD) == (what == "damaged"), found(diagnosis)
+
+
+def test_a_damaged_line_of_the_progress_file_resumes_nothing(world, monkeypatch):
+    total = len(answers(world.workspace))
+    stop_after(monkeypatch, 3)
+    with pytest.raises(Stop):
+        complete(world, workers=1)
+    monkeypatch.undo()
+    with open(world.workspace.root / integrity.DIRECTORY / integrity.PROGRESS, "ab") as handle:
+        handle.write(b"{damaged\n")
+    second = stop_after(monkeypatch, total + 1)
+    receipt = complete(world, workers=1)
+    assert receipt["resumed_at"] is None and receipt["counts"]["read_in_an_earlier_attempt"] == {} and len(second) == total
+
+
+def test_an_object_that_changed_between_two_attempts_is_read_by_the_second(world, monkeypatch):
+    old = world.add_pack(30)
+    stop_after(monkeypatch, 0)
+    with pytest.raises(Stop):
+        complete(world, workers=1)
+    monkeypatch.undo()
+    path = world.workspace.packs / f"{old}.warc.gz"
+    change_one_byte(path)
+    os.utime(path, ns=(path.stat().st_atime_ns, path.stat().st_mtime_ns + 1_000_000_000))
+    receipt = complete(world, workers=1)
+    assert receipt["resumed_at"] and receipt["counts"]["read_in_an_earlier_attempt"]["packs"] == 1
+    assert receipt["result"] == integrity.FINDINGS and any(old in text for text in receipt["findings"]["damaged"])
+
+
+@pytest.mark.parametrize("damage", ["one_character", "wrong_shape", "wrong_shape_with_its_hash", "not_json"])
+def test_a_damaged_cache_file_means_reading_more_and_never_a_finding(world, damage):
+    assert complete(world)["result"] == integrity.OK
+    closing(world, intake_id="in-zero")
+    directory = world.workspace.root / integrity.DIRECTORY
+    files = [directory / integrity.COMPLETE_COVERAGE, directory / "closing-in-zero.state"]
+    wrong = {"schema": integrity.COVERAGE_SCHEMA, "layers": [1], "packs": {}}
+    if damage == "one_character":                      # a slot name in the record of what was verified
+        key = sorted(answers(world.workspace))[0]
+        changed = key[:-1] + ("0" if key[-1] != "0" else "1")
+        for path in files:
+            path.write_bytes(path.read_bytes().replace(key.encode(), changed.encode()))
+    else:
+        for path in files + [directory / "sequence.state"]:
+            path.write_bytes(json.dumps(wrong).encode() if damage == "wrong_shape"
+                             else integrity._sealed(wrong) if damage == "wrong_shape_with_its_hash" else b"\xff\xfe{")
+    diagnosis, record = closing(world, intake_id="in-A")
+    assert diagnosis["classification"] == recovery.CLEAN, found(diagnosis)
+    if damage != "one_character":
+        assert record["not_reread"]["packs"] == 0 and record["not_reread"]["layer_answers"] == {}
+
+
+@pytest.mark.parametrize("receipt", ['{"schema": SCHEMA}', '{"schema": SCHEMA, "ended_at": "2026-12-26T00:00:00", "result": "OK"}',
+                                     '{"schema": SCHEMA, "ended_at": 5, "result": "OK"}', "[1]", "{"])
+def test_a_receipt_that_cannot_be_used_is_a_failed_check_and_stops_nothing(world, receipt):
+    assert complete(world)["result"] == integrity.OK
+    directory = world.workspace.root / integrity.DIRECTORY / integrity.RECEIPTS
+    (directory / "complete-9.json").write_text(receipt.replace("SCHEMA", json.dumps(integrity.RECEIPT_SCHEMA)), encoding="utf-8")
+    status = integrity.complete_status(world.workspace.root, world.tick())
+    assert status["state"] == integrity.FAILED and "cannot be used" in integrity.attention(status)
+    _, record = closing(world)
+    assert record["complete_check"]["state"] == integrity.FAILED

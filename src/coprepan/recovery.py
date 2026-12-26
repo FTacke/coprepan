@@ -27,7 +27,7 @@ import os
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from . import acquisition, document_identity, evidence, extraction, identity, layer_store, ledger as ledger_module, naming, pack, preservation
 from .core_pipeline import AREA_INDEXES, AREA_PACKS, Workspace
@@ -153,8 +153,9 @@ class ReadEverything:
     def version_verified(self, version: str, row: dict[str, Any]) -> None:
         """A version that was held against its extraction layer and fits it."""
 
-    def masters_failed(self, packs: list[str]) -> None:
-        """The packs of ``RAW_PRESERVED`` fetches whose preserved master does not verify, all of them."""
+    def masters_checked(self, verified: Mapping[str, bool], failed: list[str]) -> None:
+        """``verified``: every pack whose master was read on the root, and whether it verified. ``failed``: the packs of
+        ``RAW_PRESERVED`` fetches whose preserved master does not verify."""
 
     def findings(self) -> list[str]:
         """What the scope itself found beyond the passes (objects verified earlier that are gone)."""
@@ -294,7 +295,7 @@ def diagnose(workspace_root: Path, preservation_root: Path | None = None, regist
                 relation["pending_and_master_verifies"].append(fetch_id)
             elif state == "RAW_PRESERVED" and preservation_root is not None and held and in_scope(held[0]) and not master_ok(held[0]):
                 relation["preserved_but_master_does_not_verify"].append(fetch_id)
-        scope.masters_failed(sorted({in_pack[f][0] for f in relation["preserved_but_master_does_not_verify"]}))
+        scope.masters_checked(verified, sorted({in_pack[f][0] for f in relation["preserved_but_master_does_not_verify"]}))
         out["masters_checked_on_root"] = len(verified)
         out["masters_not_checked"] = len(not_checked)
         if relation["in_pack_ledger_planned"]:
