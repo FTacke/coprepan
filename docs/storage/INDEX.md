@@ -210,6 +210,10 @@ Retention rules:
   remote restore verified. **A copy that cannot be verified is not a backup**; a refreshed backup
   does not inherit an old confirmation.
 - A **restore test** is part of the Phase-2 gate.
+- **The runtime workspace** (CPD-0077): the closing check of an intake re-reads the packs and layer answers that are new or
+  affected; `scripts/integrity_check.py complete`, weekly, re-reads all of them and the record. The preserved masters are the
+  fixity rotation's (CPD-0072). Layer answers have no second copy: they are derived and can be rebuilt locally (table in
+  CPD-0077).
 
 ## 9. Provenance chain
 
@@ -727,7 +731,7 @@ windows. Every value is a scenario assumption whose basis the file names; it is 
 | promotion of a new pack (`preserve_pack`) | one resolution (probe, marker, write probe), the landing and the unbuffered re-read of pack and index (P2), **one listing per area** and the manifests not yet in the local index | the share gate (no contact while it backs off); the intake's own budgets |
 | derivation right after a promotion | none (the workspace copy that hashes to the masters just verified; manifests from the local index) | — |
 | every other derived read, replay, drain, the intake's own read-back | the masters re-hashed on the root, as always | the reader's scope (one pack, one intake) |
-| an intake's finalizer | its own packs' masters | its own packs |
+| an intake's finalizer | the masters of its own packs, of packs that new ledger rows name, of packs preserved since the last closing check, and any that failed or could not be read before (CPD-0077) | those packs |
 | the scheduled backup (`INCREMENTAL`) | one listing of the primary; the new objects (two reads each); a fixity slice of ≤ 300 objects / 256 MiB, unbuffered | 1 worker, 2 MiB/s, 90 min, the quiet windows, the gate, `PAUSE_IO`, the sibling advisory, the BACKUP floor, one run per root (lock) |
 | `run --full`, `scripts/preservation_audit.py` | every object (the operator's explicit order) | the same windows, gate and pause, unless `--ignore-windows` |
 | `scripts/storage_contract.py status` | one resolution of each role, none of PRESERVATION while the gate is closed | — |

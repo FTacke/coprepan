@@ -19,6 +19,15 @@ this file is right and the other document has a defect.
 - **Open:** human review of the rules of 25 and 26 December (release limitations, section 6); arming of a wave; Perfil and La Nación AR
   stay held back.
 
+**Also 2026-12-26, on a branch until merged ([run report](agent-runs/2026-12-26_incremental-closing-check.md)).**
+- **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
+  masters only where new or affected. A recent complete check also counts for the controller's weekly full audit.
+  **No production finalizer has run it.**
+- **Weekly complete check** (`scripts/integrity_check.py complete`): implemented and tested on synthetic workspaces; the task
+  is **written and not installed**, and no complete check of the real workspace has run. Until it is installed, a silent change
+  in an old pack copy or layer answer is found by nobody regularly.
+- **Open, operator:** install the task; run one complete check after the merge.
+
 **State of 2026-12-25, evening (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**
 - **Rules then in force** ([CPD-0073](decisions/CPD-0073_content-quality-9-and-article-html-0-4-4-adopted.md)): CORE `content-quality/9`; extractor `article_html/0.4.2`, for

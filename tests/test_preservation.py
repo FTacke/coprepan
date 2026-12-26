@@ -262,6 +262,8 @@ def test_the_only_removals_elsewhere_are_the_named_ones():
         "preservation_migration.py": [("_discard_own_temporary", "unlink")],   # its own unpublished temporary file only (CPD-0030)
         "primary_backup.py": [("_discard_restored", "unlink")],                # the restore test's own restored files only (Phase D)
         "observatory_export.py": [("_drop_unreferenced", "unlink")],           # its own composition files of superseded working states only
+        "integrity.py": [("complete_check", "rmtree"), ("complete_check", "rmtree"),   # its own copy of the record below the scratch folder
+                         ("complete_check", "unlink"), ("complete_check", "unlink")],  # its own progress cache and attempt marker (CPD-0077)
     }
     found = {path.name: sorted(deleting_calls(path.name)) for path in sorted(SRC.glob("*.py"))}
     assert {name: calls for name, calls in found.items() if calls} == expected
