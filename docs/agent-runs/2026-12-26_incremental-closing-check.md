@@ -201,9 +201,29 @@ them" and fails when that clause is removed. Five mutations of the new code are 
 | Finding | Fixed how | Test |
 |---|---|---|
 | N1: a closing record no newer than the complete check, or the running intake's own, was ignored with what it could not verify | those objects stay off the list unless a later check verified them | `test_a_finding_of_a_closing_check_that_started_before_the_complete_check_stays`, `test_a_finalization_run_again_still_reads_what_it_could_not_verify`, `test_a_finding_that_a_later_check_cleared_is_not_read_again_after_a_complete_check` |
-| N2: an unusable coverage file let the other files vouch, or report as gone what was already reported | nothing counts as verified while it is there, the check says so; a reset is the removal of the whole folder (CPD-0077, point 4) | `test_an_unusable_cache_file_does_not_let_the_others_vouch_for_a_damaged_object` (two cases), `test_an_unusable_cache_file_reports_nothing_as_gone_that_was_reported_before` |
+| N2: an unusable coverage file let the other files vouch, or report as gone what was already reported | nothing counts as verified while it is there, the check says so (healing: below) | `test_an_unusable_cache_file_does_not_let_the_others_vouch_for_a_damaged_object` (two cases), `test_an_unusable_cache_file_reports_nothing_as_gone_that_was_reported_before` |
 | Gap: a complete check killed between coverage and receipt left an older receipt standing in for the full audit | no receipt stands in while the readable coverage names another one | `test_an_older_receipt_does_not_stand_in_after_a_complete_check_that_was_stopped_before_its_own` |
 | L4: age of a resumed check | CPD-0077, Consequences | none |
+
+### Self-healing of an unusable cache file (ordered before the merge)
+
+A finished complete check, whatever its result, moves the unusable coverage files that were there when it started to
+`<name>.damaged` (CPD-0077, point 4). Tests: `test_a_finished_complete_check_moves_an_unusable_row_aside_and_the_next_closing_check_reads_its_own_again`,
+`test_an_unusable_file_that_is_new_or_changed_since_the_complete_check_started_stays`,
+`test_a_file_that_appeared_between_two_attempts_of_a_complete_check_stays`,
+`test_a_file_that_cannot_be_moved_aside_is_only_reported`,
+`test_a_complete_check_with_findings_moves_the_file_aside_and_its_findings_stay_reported`,
+`test_a_failed_master_of_another_intake_stays_reported_after_its_damaged_row_was_moved_aside`; all fail without the change.
+
+Found while checking what the move loses (M, one-off experiments, not in the suite):
+
+- A failed master of another intake stays reported when an older closing record is readable. With no readable one before the
+  unreadable record, the next closing check no longer reads it, with or without the healing. Not changed: the alternative is
+  a read of masters on the share because a cache is missing.
+- Since `b54ae6c` a complete check that ran while a closing record was unusable reported nothing as gone: a verified layer
+  answer removed meanwhile gave `OK` and was forgotten. Fixed in the commit after the healing:
+  `test_the_complete_check_reports_what_vanished_although_a_closing_record_is_unusable`. Left: with the complete check's own
+  coverage unusable, what vanished since is not reported from the list.
 
 ## 8. Open
 
@@ -217,5 +237,6 @@ them" and fails when that clause is removed. Five mutations of the new code are 
 - Layer answers have no second copy. Whether that matters is the operator's (all three kinds can be rebuilt locally).
 - The complete check's receipts and the closing checks' caches accumulate under `<RUNTIME>/checks/integrity/`; nothing prunes
   them.
-- An unusable cache file there makes every closing check read the whole stock until the folder is reset by hand; the closing
-  check's `basis` names the file. The complete check does not remove it.
+- An unusable cache file there makes every closing check read the whole stock until the next finished complete check (at
+  most about a week); the closing check's `basis` names the file. `*.damaged` files are kept and nothing prunes them (one per
+  name).
