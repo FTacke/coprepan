@@ -168,8 +168,9 @@ def main(argv=None) -> int:
     p.add_argument("--to", type=Path, required=True, help="a directory that does not exist yet")
     p.add_argument("--state", action="append", default=None, help="states to verify on the copy (default: all)")
     p = sub.add_parser("backup", help="the daily controlled backup (D7): copy-store into <to-root>/<local date>/store unless today's "
-                                      "copy is already verified, a record beside it only once verified, then the verified copies "
-                                      "beyond the newest --keep removed (receipted in <to-root>/backup_log.jsonl)")
+                                      "copy exists (an incompletely verified one is continued), a record beside it once the required "
+                                      "states pass, then the verified copies beyond the newest --keep removed (receipted in "
+                                      "<to-root>/backup_log.jsonl)")
     p.add_argument("--store", type=Path, required=True)
     p.add_argument("--to-root", type=Path, required=True, help="the CSD directory of the BACKUP role (its parent must exist)")
     p.add_argument("--keep", type=int, default=7, help="verified copies kept (never today's removed; nothing removed below this)")
@@ -177,6 +178,9 @@ def main(argv=None) -> int:
     p.add_argument("--verify-budget-minutes", type=float, default=None,
                    help="time for verifying the states beyond the release, base and head states (always verified); states left "
                         "out are named in the record as NOT verified (default: 90)")
+    p.add_argument("--reverify-days", type=float, default=None,
+                   help="the longest a state whose inputs are unchanged is carried without its own full verification (CPD-0079; "
+                        "default: 30, a proposal)")
     p = sub.add_parser("preserve", help="the local-first PRESERVATION step: the newest verified backup copy is copied (copy-store: "
                                         "own copy id, own bounded and resumable verification) to <to-root>/<date>/store with "
                                         "PRESERVE_VERIFIED.json, "
@@ -470,7 +474,7 @@ def main(argv=None) -> int:
         if a.keep < 1:
             parser.error("--keep must be at least 1")
         try:
-            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date,
+            out = backup.run_backup(a.store, a.to_root, keep=a.keep, today=a.date, reverify_days=a.reverify_days,
                                     verify_budget_seconds=(a.verify_budget_minutes * 60 if a.verify_budget_minutes is not None
                                                            else backup.VERIFY_BUDGET_SECONDS_DEFAULT))
         except StoreError as error:                              # an unreachable or forbidden backup root: nothing done
@@ -495,7 +499,12 @@ def main(argv=None) -> int:
             finally:
                 db.close()
         protected = dict(x.split("=", 1) for x in a.protect)
-        print(json.dumps(lifecycle.plan(Store(a.store), keep_last=a.keep_last, recovery=recovery, protected=protected), indent=1))
+        try:
+            out = lifecycle.plan(Store(a.store), keep_last=a.keep_last, recovery=recovery, protected=protected)
+        except lifecycle.LifecycleRefused as error:              # fail closed: no candidate list at all
+            print(json.dumps({"event": "lifecycle", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+            return 3
+        print(json.dumps(out, indent=1))
         return 0
     if a.command == "compact-due":
         from coprepan.csd import compaction
@@ -525,11 +534,15 @@ def main(argv=None) -> int:
 def _retention_command(a) -> int:
     """Retention planning (read-only), the guarded execution and the unfinished-backup coverage check. Exit codes: 0 done / nothing to do /
     covered, 1 failed, 3 refused, blocked, partial or not covered (a person or the next window may act)."""
-    from coprepan.csd import backup_coverage, retention
+    from coprepan.csd import backup_coverage, lifecycle, retention
 
     if a.command == "retention-plan":
         store = Store(a.store)
-        facts = retention.gather(store, index_path=a.index, backup_root=a.backup_root, require_preservation=not a.no_require_preservation)
+        try:
+            facts = retention.gather(store, index_path=a.index, backup_root=a.backup_root, require_preservation=not a.no_require_preservation)
+        except lifecycle.LifecycleRefused as error:
+            print(json.dumps({"event": "retention-plan", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+            return 3
         out: dict = {"event": "retention-plan", "read_only": True, "store": str(a.store),
                      "effects": retention.effects(store, keep_last=a.keep_last, facts=facts)}
         if a.retain_days is not None:

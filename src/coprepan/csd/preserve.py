@@ -241,6 +241,7 @@ def check_source(dated: Path, record: dict[str, Any], *, max_age_days: float = S
     has its own seal that still matches the objects' sizes and mtimes, and the copy still holds as many files and bytes as the
     record says the verified copy had."""
     from . import copying, verify
+    from .identity import sha256_file
 
     store_dir = Path(dated) / COPY_DIR
     try:
@@ -259,8 +260,22 @@ def check_source(dated: Path, record: dict[str, Any], *, max_age_days: float = S
     states = store.states()
     if not states:
         problems.append("the copy holds no state")
+    # CPD-0079: a carried state has no seal on this copy (its manifest must be the one carried); a state the record lists as not
+    # verified claims nothing -- the PRESERVATION copy is verified on its own and compared file by file with this one
+    carried = record.get("carried") or {}
+    unverified = {x.get("state") for x in record.get("not_verified") or []}
+    for sha, seen in (record.get("unsealed_objects") or {}).items():
+        st = verify.object_stat(store, sha)
+        if seen is None or st is None or list(st) != list(seen):
+            problems.append(f"segment {sha}: changed or missing since it was hashed on this copy")
     for state in states:
+        if state in unverified:
+            continue
         try:
+            if state in carried:
+                if sha256_file(store.release_dir(state) / "CSD_RELEASE.json") != carried[state].get("manifest_sha256"):
+                    problems.append(f"{state}: the manifest is not the one carried")
+                continue
             problems += verify.check_seal(store, state, max_age_days=max_age_days)
         except (OSError, ValueError, KeyError) as error:
             problems.append(f"{state}: the seal cannot be read ({type(error).__name__}: {error})"[:300])

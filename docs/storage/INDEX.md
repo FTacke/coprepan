@@ -862,3 +862,29 @@ The share stays the only preservation target; what changes is what CO.PRE.PAN do
   drain does the same for packs preserved without a receipt. Both run through `outage_spool.drain`, idempotent across crashes.
 - **What never moves without the share:** `RAW_PRESERVED`, regular units, the finalizer's verification, release, export, the
   cross-corpus dataset, deletion approvals, the backup.
+
+## 24. The daily CSD backup copy and its working states (CPD-0079, 2026-12-27)
+
+**Status: implemented and tested on synthetic stores; no production run yet.** Record: [CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md).
+
+`COPREPAN_CSDBackup` makes a full copy of the CSD store into `csd_backup/<date>/store` and keeps the newest 7 verified copies
+(`csd/backup.py`). Its `BACKUP_VERIFIED.json` says, per copy:
+
+| Key | Meaning |
+|---|---|
+| `verified` | states verified on this copy; each has its seal here |
+| `carried` | unchanged states resting on a full verification of an earlier copy, at most 30 days old; no seal here; a reader refuses them until `verify` |
+| `not_verified` | neither, with the reason |
+| `verification_complete` | true only when `not_verified` is empty |
+| `oldest_verification_utc` | the oldest full verification any claim rests on |
+
+Order of a run: release, base and head states; new; changed; left out by the run before; past the age; a slice of the oldest current
+states. An incomplete copy is continued by a second run on the same day (`RESUMED`); the next day's copy takes up what was left.
+A failure withdraws the record (`BACKUP_VERIFY_FAILED.json`) and logs `state_failed`.
+
+Restoring from a dated copy: copy the store, then `csd_press.py verify` for each state that is to be read; carried states have no seal.
+
+**Working states.** `csd_press.py lifecycle` (weekly, read-only) keeps releases and every state they name, chain starts, restatements
+with the state they restate, pins (`STATE_PINS.jsonl`), the work index's head and begun intake, and the newest 8. It refuses
+(exit 3, no list) when a release record cannot be established. Retiring a state stays a recorded operator decision
+(`retention-plan` / `retention-execute` / `retention-restore`, a move into an archive); nothing is deleted.
