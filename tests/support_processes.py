@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
 CHILD = Path(__file__).with_name("adversarial_child.py")
+SOURCE = Path(__file__).resolve().parents[1] / "src"
 ENVIRONMENT = {**{k: v for k, v in os.environ.items() if not (k.startswith("COPREPAN_") and k.endswith("_ROOT"))},
                "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
 
@@ -69,3 +72,47 @@ def race(kind: str, base: Path, workers: int) -> list[dict]:
     time.sleep(1.0)               # every worker has imported and is polling the gate
     gate.write_text("go", encoding="utf-8")
     return [finish(process) for process in processes]
+
+
+# --- a process that holds a writer lock -------------------------------------------------------------------------------------
+
+LOCK_HOLDER = textwrap.dedent("""
+    import os, sys, time
+    from pathlib import Path
+    from coprepan.exclusive import exclusive
+
+    with exclusive(Path(sys.argv[1]), "a holder"):
+        print(os.getpid(), flush=True)
+        time.sleep(120)
+""")
+LAUNCHER = "import subprocess, sys; sys.exit(subprocess.call([sys.executable, sys.argv[1], sys.argv[2]], stdout=sys.stdout))"
+KILL = getattr(signal, "SIGKILL", signal.SIGTERM)     # on Windows either is ``TerminateProcess``: nothing of the process runs any more
+
+
+def hold(tmp_path: Path, directory: Path, *, through_launcher: bool = False) -> subprocess.Popen:
+    """A real process holding the writer lock of ``directory``; ``holder_pid`` is the process that holds it.
+
+    That is not always the process ``Popen`` started: the interpreter of a virtual environment on Windows is a launcher
+    whose child is the interpreter. ``through_launcher`` builds such a chain by hand, so the case exists under every
+    interpreter.
+    """
+    script = tmp_path / "holder.py"
+    script.write_text(LOCK_HOLDER, encoding="utf-8")
+    command = [sys.executable, str(script), str(directory)]
+    if through_launcher:
+        command = [getattr(sys, "_base_executable", None) or sys.executable, "-c", LAUNCHER, str(script), str(directory)]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, env={**ENVIRONMENT, "PYTHONPATH": str(SOURCE)})
+    process.holder_pid = int(process.stdout.readline())
+    return process
+
+
+def release(process: subprocess.Popen) -> None:
+    """Kill the process that holds the lock and wait until it has ended.
+
+    Killing only the started process is not the same: behind a launcher the holder ends afterwards, if at all, and the lock
+    is still held when the test asks for it (measured 2026-12-27 under a virtual environment: 12 of 40 times right after
+    ``wait()``). A launcher ends when its child has ended, so waiting for it then waits for both.
+    """
+    if process.poll() is None:
+        os.kill(process.holder_pid, KILL)
+    process.wait(timeout=30)

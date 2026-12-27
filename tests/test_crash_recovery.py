@@ -13,7 +13,7 @@ target, or against a real server.
 
 import pytest
 
-from support_processes import ChildFailed, child, kill_at, start
+from support_processes import ChildFailed, child, kill_at, release, start
 
 CLEAN, RESUMABLE, NEEDS_REPAIR, DAMAGED = "CLEAN", "INCOMPLETE_RESUMABLE", "NEEDS_REPAIR", "DAMAGED"
 COMPARED = ("ledger", "identity", "layers", "masters")
@@ -176,11 +176,12 @@ def test_replay_needs_no_network_and_changes_no_preserved_byte(tmp_path):
 
 def test_a_second_process_is_refused_while_one_writes_and_admitted_when_it_has_died(tmp_path):
     holder = start("hold", tmp_path)
-    while not (tmp_path / "AT_CRASHPOINT").exists():
+    said = tmp_path / "AT_CRASHPOINT"
+    while not (said.exists() and said.read_text(encoding="utf-8")):
         assert holder.poll() is None
+    holder.holder_pid = int(said.read_text(encoding="utf-8"))
     with pytest.raises(ChildFailed, match="WorkspaceBusy"):
         child("pipeline", tmp_path)                                            # refused at once, nothing written
     assert not (tmp_path / "workspace" / "ledgers").exists()
-    holder.kill()
-    holder.wait(timeout=30)
+    release(holder)
     assert child("pipeline", tmp_path)["results"] == 8                         # no stale lock: the system released it

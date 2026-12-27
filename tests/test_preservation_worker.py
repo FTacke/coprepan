@@ -11,6 +11,7 @@ from __future__ import annotations
 import inspect
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import pytest
 
 from coprepan import canary_driver as D, extraction, preservation, preservation_worker as W
 from coprepan.storage_roots import StorageRefusal
+from support_processes import KILL, hold, release
 from test_canary_driver import site  # noqa: F401  (the loopback outlet fixture)
 from test_deferred_preservation import deferred_run
 
@@ -138,33 +140,50 @@ def test_a_pack_whose_content_is_refused_is_recorded_and_skipped_until_an_operat
 
 
 def test_a_second_worker_process_is_refused_at_once(tmp_path, site):  # noqa: F811
-    import subprocess
-    import sys
-    import textwrap
     from coprepan.exclusive import WorkspaceBusy
 
     run, pack_id = pending(tmp_path, site)
-    holder = tmp_path / "holder.py"
-    holder.write_text(textwrap.dedent("""
-        import sys, time
-        from pathlib import Path
-        from coprepan.exclusive import exclusive
-        with exclusive(Path(sys.argv[1]), "the first worker"):
-            print("held", flush=True)
-            time.sleep(60)
-    """), encoding="utf-8")
-    source = str(Path(W.__file__).parents[1])
-    process = subprocess.Popen([sys.executable, str(holder), str(W.worker_directory(run.workspace))], stdout=subprocess.PIPE, text=True,
-                               env={**os.environ, "PYTHONPATH": source})
+    holder = hold(tmp_path, W.worker_directory(run.workspace))                                  # the first worker
     try:
-        assert process.stdout.readline().strip() == "held"
         with pytest.raises(WorkspaceBusy):
             step(run)
         assert W.queue(run.workspace) == [pack_id] and not any(run.root.iterdir())            # refused before any contact
     finally:
-        process.kill()
-        process.wait()
+        release(holder)
     assert step(run)["receipted"] == [pack_id]                                                  # the lock went with its process
+
+
+def test_the_lock_stays_with_the_process_that_holds_it_when_only_its_launcher_ends(tmp_path):
+    """The interpreter of a Windows virtual environment is a launcher: ending what was started is not ending the holder."""
+    from coprepan.exclusive import WorkspaceBusy, exclusive
+
+    directory = tmp_path / "workspace"
+
+    def free() -> bool:
+        try:
+            with exclusive(directory, "the next writer"):
+                return True
+        except WorkspaceBusy:
+            return False
+
+    holder = hold(tmp_path, directory, through_launcher=True)
+    try:
+        assert holder.holder_pid != holder.pid and not free()
+    finally:
+        release(holder)
+    assert free()                                                                               # at once: the holder has ended
+
+    holder = hold(tmp_path, directory, through_launcher=True)
+    holder.kill()                                                                               # the launcher alone, what the tests did
+    holder.wait(timeout=30)
+    try:
+        assert not free()                                                                       # one writer at a time: still held
+    finally:
+        os.kill(holder.holder_pid, KILL)
+    deadline = time.monotonic() + 30
+    while not free():
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
 
 
 def test_the_worker_takes_no_workspace_lock_for_the_share_and_deletes_nothing():

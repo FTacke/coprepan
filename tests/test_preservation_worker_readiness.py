@@ -9,16 +9,13 @@ from __future__ import annotations
 
 import dataclasses
 import json
-import os
-import subprocess
-import sys
-import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from coprepan import canary_driver as D, core_pipeline, preservation, preservation_worker as W, resource_policy as R, storage_roots
+from support_processes import hold, release
 from test_canary_driver import site  # noqa: F401  (the loopback outlet fixture)
 from test_preservation_worker import NOW, pending
 from test_preservation_worker_cli import cli
@@ -26,17 +23,6 @@ from test_preservation_worker_cli import cli
 REPO = Path(__file__).resolve().parents[1]
 CONFIGURED = {"COPREPAN_PRESERVATION_ROOT": "the-preservation-share"}           # a name, never a path: the check must not resolve it
 GREEN = {"environment": CONFIGURED, "task": lambda: False, "processes": lambda: []}
-
-HOLDER = textwrap.dedent("""
-    import sys, time
-    from pathlib import Path
-    from coprepan.exclusive import exclusive
-
-    with exclusive(Path(sys.argv[1]), "a holder"):
-        print("held", flush=True)
-        time.sleep(120)
-""")
-
 
 class Share:
     """The PRESERVATION root as the controller hands it over: ``held()`` is the gate's local answer; *calling* it would contact the share."""
@@ -65,19 +51,6 @@ def check(workspace, **kwargs):
     kwargs.setdefault("probes", GREEN)
     rows = cli.readiness(workspace, kwargs.pop("env", None) or environment(workspace), {"RUNTIME": workspace.root}, **kwargs)
     return {name: (status, detail) for status, name, detail in rows}
-
-
-def hold(tmp_path, directory):
-    script = tmp_path / "holder.py"
-    script.write_text(HOLDER, encoding="utf-8")
-    process = subprocess.Popen([sys.executable, str(script), str(directory)], stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONPATH": str(REPO / "src")})
-    assert process.stdout.readline().strip() == "held"
-    return process
-
-
-def release(process):
-    process.kill()
-    process.wait()
 
 
 def snapshot(root):
