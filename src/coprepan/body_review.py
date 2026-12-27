@@ -17,6 +17,12 @@ preferred extractor and gates, and writes, outside the repository:
   BODY status) and why each case was drawn. The reviewer sees a case's machine labels only after closing that case (or in an
   explicitly separate diagnostic mode, whose judgments are marked and never scored as gold).
 
+**A population check** (2026-12-27, the rules of 25 and 26 December) is a package of the same kind whose cases carry no block to
+label and ask ``questions: ["category"]`` (the categories of ``gold-body-codebook/4``) beside completeness and CORE; a note is
+required unless the answer is editorial and CORE. Its manifest says ``reveal: after_all_closed``: no machine label of any case is
+served while a case is still open, so that a reviewer learns nothing from the rules while judging the remaining cases. Sampling
+and scoring are :mod:`coprepan.rules_check`.
+
 **Judgments.** Every answer is an event in ``judgments/events.jsonl`` (appended and synced), each bound to the package, the case,
 the fetch, the raw body digest, the extractor version and -- for a block -- the block index and the SHA-256 of its text; the
 current state is folded from the log (``judgments/latest.json`` is a convenience copy, written atomically). A correction is a
@@ -64,9 +70,14 @@ CORE_LABELS = ("yes", "no", "unsure")
 PAGE_TYPES = ("news_report", "opinion", "interview", "feature", "live_ticker", "preview_or_service", "recipe_or_howto",
               "sports_with_tables", "list_or_ranking", "gallery_or_video", "agency_wire", "sponsored_or_press_release",
               "paywall_or_teaser", "section_or_index_page", "not_an_article")
+# the categories of gold-body-codebook/4, asked only of a case that names "category" in its ``questions``
+CATEGORIES = ("editorial", "reader_contribution", "company_release", "commercial_or_paid", "archive_material",
+              "other_non_editorial", "unsure")
+REVEAL_AFTER_ALL = "after_all_closed"
 EVENT_KINDS = ("label_block", "title", "completeness", "missing_add", "missing_remove", "core", "page_types", "comment",
-               "finalize", "reopen", "position", "reveal")
-JUDGMENT_KINDS = ("label_block", "title", "completeness", "missing_add", "missing_remove", "core", "page_types", "comment")
+               "category", "finalize", "reopen", "position", "reveal")
+JUDGMENT_KINDS = ("label_block", "title", "completeness", "missing_add", "missing_remove", "core", "page_types", "comment",
+                  "category")
 MAX_QUOTE_CHARACTERS = 4000
 MAX_TEXT_CHARACTERS = 2000
 CONTEXT_BLOCKS = 3                 # text blocks shown before the first and after the last machine candidate
@@ -439,6 +450,12 @@ def check_event(package: Package, event: Mapping[str, Any]) -> dict[str, Any]:
                 or len(other) > MAX_TEXT_CHARACTERS:
             raise ReviewError(f"not a page-type answer: {values!r}")
         clean = {"values": sorted(set(values), key=PAGE_TYPES.index), "other": other.strip()}
+    elif kind == "category":
+        if "category" not in case.get("questions", ()):
+            raise ReviewError(f"{case_id}: this case asks no category")
+        if payload.get("value") not in CATEGORIES + (None,):
+            raise ReviewError(f"not a category: {payload.get('value')!r}")
+        clean = {"value": payload.get("value")}
     elif kind == "comment":
         text = payload.get("text") or ""
         if not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS:
@@ -450,7 +467,8 @@ def check_event(package: Package, event: Mapping[str, Any]) -> dict[str, Any]:
 def fold(package: Package, events: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
     """The current answers per case, replayed from the events in order."""
     state: dict[str, dict[str, Any]] = {cid: {"blocks": {}, "title": None, "completeness": None, "missing": {}, "core": None,
-                                              "page_types": {"values": [], "other": ""}, "comment": "", "finalized": False,
+                                              "page_types": {"values": [], "other": ""}, "comment": "", "category": None,
+                                              "finalized": False,
                                               "revealed": False, "revised_after_reveal": False, "events": 0,
                                               "first_at": None, "finalized_at": None}
                                         for cid in package.case_ids}
@@ -487,6 +505,8 @@ def fold(package: Package, events: Iterable[Mapping[str, Any]]) -> dict[str, dic
             s["page_types"] = {"values": p["values"], "other": p["other"]}
         elif kind == "comment":
             s["comment"] = p["text"]
+        elif kind == "category":
+            s["category"] = p["value"]
         elif kind == "finalize":
             s["finalized"], s["finalized_at"] = True, e["at"]
         elif kind == "reopen":
@@ -505,11 +525,15 @@ def open_items(case: Mapping[str, Any], s: Mapping[str, Any]) -> list[str]:
         out.append(f"blocks_unlabelled:{len(unlabelled)}")
     if case["title_blocks"] and s["title"] is None:
         out.append("title")
+    asks_category = "category" in case.get("questions", ())
+    if asks_category and not s.get("category"):
+        out.append("category")
     if not s["completeness"]:
         out.append("completeness")
     if not s["core"]:
         out.append("core")
-    elif s["core"]["value"] in ("no", "unsure") and not s["core"]["reason"]:
+    elif (s["core"]["value"] in ("no", "unsure") or (asks_category and s.get("category") not in (None, "editorial"))) \
+            and not s["core"]["reason"]:
         out.append("core_reason")
     return out
 
@@ -604,7 +628,8 @@ def export(package: Package, journal: Journal) -> dict[str, Any]:
                       "title": s["title"], "completeness": s["completeness"], "missing": list(s["missing"].values()),
                       "core": s["core"], "page_types": s["page_types"], "comment": s["comment"],
                       "blind": modes <= {"blind"} and not s["revised_after_reveal"], "mode": "diagnostic" if "diagnostic" in modes else "blind",
-                      "revised_after_reveal": s["revised_after_reveal"], "first_at": s["first_at"], "finalized_at": s["finalized_at"]})
+                      "revised_after_reveal": s["revised_after_reveal"], "first_at": s["first_at"], "finalized_at": s["finalized_at"],
+                      **({"category": s["category"]} if "category" in case.get("questions", ()) else {})})
     out = {"schema": EXPORT_SCHEMA, "package_id": package.package_id, "case_listing_sha256": package.manifest["case_listing_sha256"],
            "exported_at": _now(), "events": len(journal.events), "events_sha256": _sha(log), "torn_lines_left_out": journal.torn,
            "cases_total": len(package.case_ids), "cases_closed": len(cases), "cases": cases}
@@ -636,6 +661,8 @@ def validate_export(package: Package, data: Mapping[str, Any]) -> None:
             raise ReviewError(f"{c['case_id']}: no valid CORE answer")
         if case["title_blocks"] and c["title"] not in TITLE_LABELS:
             raise ReviewError(f"{c['case_id']}: no valid title answer")
+        if "category" in case.get("questions", ()) and c.get("category") not in CATEGORIES:
+            raise ReviewError(f"{c['case_id']}: no valid category answer")
 
 
 def _wilson(k: int, n: int, z: float = 1.959964) -> list[float] | None:
@@ -656,6 +683,8 @@ def score(package: Package, data: Mapping[str, Any], *, include_not_blind: bool 
     on the effective sample size (blocks are clustered in cases); the targeted component gives counts only -- it is not a sample
     of the population. The package's pages were read during development: DEVELOPMENT_DIAGNOSTIC, not an independent holdout."""
     validate_export(package, data)
+    if package.manifest.get("task"):
+        raise ReviewError(f"a {package.manifest['task']} package is scored by scripts/rules_check.py, not as a BODY review")
     key = package.key()
     comp: dict[str, Counter] = {"random": Counter(), "targeted": Counter()}
     words: dict[str, Counter] = {"random": Counter(), "targeted": Counter()}
@@ -800,7 +829,8 @@ def make_server(package: Package, *, host: str = "127.0.0.1", port: int = 0, dia
                 return self._json(200, {"package_id": package.package_id, "cases": package.case_ids, "versions": m.get("versions"),
                                         "created_at": m.get("created_at"), "diagnostic": diagnostic,
                                         "vocabulary": {"block": BLOCK_LABELS, "title": TITLE_LABELS, "completeness": COMPLETENESS,
-                                                       "core": CORE_LABELS, "page_types": PAGE_TYPES},
+                                                       "core": CORE_LABELS, "page_types": PAGE_TYPES, "category": CATEGORIES},
+                                        "task": m.get("task"), "reveal": m.get("reveal"),
                                         "torn_lines_left_out": journal.torn})
             if path == "/api/state":
                 return self._json(200, journal.state)
@@ -812,6 +842,9 @@ def make_server(package: Package, *, host: str = "127.0.0.1", port: int = 0, dia
                 if parts[3:] == ["machine"]:
                     if not (journal.state[cid]["finalized"] or journal.state[cid]["revealed"] or diagnostic):
                         return self._json(HTTPStatus.FORBIDDEN, {"error": "the machine labels are shown after the case is closed"})
+                    if package.manifest.get("reveal") == REVEAL_AFTER_ALL and not diagnostic \
+                            and not all(journal.state[c]["finalized"] or journal.state[c]["revealed"] for c in package.case_ids):
+                        return self._json(HTTPStatus.FORBIDDEN, {"error": "the machine labels are shown after every case is closed"})
                     if not journal.state[cid]["revealed"]:
                         journal.append({"kind": "reveal", "case_id": cid})
                     k = package.key()[cid]
@@ -855,4 +888,4 @@ def make_server(package: Package, *, host: str = "127.0.0.1", port: int = 0, dia
 __all__ = ["Package", "Journal", "ReviewError", "sanitize", "shown_blocks", "case_material", "draw", "write_package",
            "check_event", "fold", "open_items", "export", "validate_export", "score", "make_server", "fold_text", "text_sha256",
            "PACKAGE_SCHEMA", "CASE_SCHEMA", "KEY_SCHEMA", "EVENT_SCHEMA", "EXPORT_SCHEMA", "RESULT_SCHEMA", "BLOCK_LABELS",
-           "TITLE_LABELS", "COMPLETENESS", "CORE_LABELS", "PAGE_TYPES", "SOURCE_CSP"]
+           "TITLE_LABELS", "COMPLETENESS", "CORE_LABELS", "PAGE_TYPES", "CATEGORIES", "REVEAL_AFTER_ALL", "SOURCE_CSP"]

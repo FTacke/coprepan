@@ -1,0 +1,317 @@
+{
+ "schema": "coprepan-rules-check-design/v1",
+ "label": "rules of 2026-12-25/26",
+ "created_at": "2026-12-27T10:22:58+00:00",
+ "seed": 20261227,
+ "frame_sha256": "089efa6ed31ff39c6100ffc11e5afc1ea22675571bc4deebc722fb82ad5c306a",
+ "ledger": {
+  "cutoff": "2026-12-27T00:00:00Z",
+  "rows": 68776,
+  "bytes": 197248975,
+  "prefix_sha256": "8e043d4341178461ec71ee9c1731f08b5acd512f56be763e24eafb8cf42c9bf6"
+ },
+ "adopted_core": "content-quality/11",
+ "earlier_core": "content-quality/5",
+ "frame_documents": 63879,
+ "frame_counts": {
+  "None:None": 10836,
+  "admitted:access_relaxation": 1892,
+  "admitted:false_exclusion_corrected": 51,
+  "body:changed": 24,
+  "body:unchanged": 569,
+  "kept:kept": 46014,
+  "kept_doubtful:brand_mark": 13,
+  "kept_doubtful:candidate_branded_elespectador": 8,
+  "kept_doubtful:candidate_branded_lavanguardia": 12,
+  "kept_doubtful:candidate_company_publinews_gt": 15,
+  "kept_doubtful:candidate_letters_elheraldo_hn": 10,
+  "kept_doubtful:candidate_releases_prensa_pa": 6,
+  "marked:archive_material": 47,
+  "removed:commercial_content": 86,
+  "removed:company_release": 36,
+  "removed:paid_label": 192,
+  "removed:paid_notice": 20,
+  "removed:paid_section": 106,
+  "removed:reader_contribution": 184,
+  "removed:semana_support_line": 18,
+  "removed:service_page": 333,
+  "short:too_short": 4000
+ },
+ "documents_not_decided_as_their_row_says": 0,
+ "selection": "within a stratum, the n units with the smallest SHA-256 of 'seed|stratum|document'; inclusion probability n/N",
+ "packages": {
+  "core": {
+   "package_id": "d733e61c5ea8b8d98462e1ad",
+   "cases": 199,
+   "case_listing_sha256": "c54870e991cdbdb9500c3d425228d3c6c2ac8580af6a3b932fa91636c4555f48",
+   "strata": {
+    "service_page|ar_clarin": {
+     "domain": "removed",
+     "family": "service_page",
+     "N": 252,
+     "n": 11
+    },
+    "service_page|otros": {
+     "domain": "removed",
+     "family": "service_page",
+     "N": 81,
+     "n": 3
+    },
+    "paid_section|co_semana": {
+     "domain": "removed",
+     "family": "paid_section",
+     "N": 38,
+     "n": 5
+    },
+    "paid_section|es_eldiario_es": {
+     "domain": "removed",
+     "family": "paid_section",
+     "N": 19,
+     "n": 3
+    },
+    "paid_section|otros": {
+     "domain": "removed",
+     "family": "paid_section",
+     "N": 49,
+     "n": 6
+    },
+    "paid_label|es_la_vanguardia": {
+     "domain": "removed",
+     "family": "paid_label",
+     "N": 46,
+     "n": 4
+    },
+    "paid_label|mx_el_universal": {
+     "domain": "removed",
+     "family": "paid_label",
+     "N": 94,
+     "n": 9
+    },
+    "paid_label|otros": {
+     "domain": "removed",
+     "family": "paid_label",
+     "N": 30,
+     "n": 3
+    },
+    "paid_label|pr_el_nuevo_dia": {
+     "domain": "removed",
+     "family": "paid_label",
+     "N": 22,
+     "n": 2
+    },
+    "semana_support_line|co_semana": {
+     "domain": "removed",
+     "family": "semana_support_line",
+     "N": 18,
+     "n": 6
+    },
+    "paid_notice|ar_la_nacion": {
+     "domain": "removed",
+     "family": "paid_notice",
+     "N": 15,
+     "n": 3
+    },
+    "paid_notice|otros": {
+     "domain": "removed",
+     "family": "paid_notice",
+     "N": 5,
+     "n": 2
+    },
+    "reader_contribution|cl_la_tercera": {
+     "domain": "removed",
+     "family": "reader_contribution",
+     "N": 68,
+     "n": 7
+    },
+    "reader_contribution|ec_el_universo": {
+     "domain": "removed",
+     "family": "reader_contribution",
+     "N": 37,
+     "n": 3
+    },
+    "reader_contribution|es_la_vanguardia": {
+     "domain": "removed",
+     "family": "reader_contribution",
+     "N": 61,
+     "n": 6
+    },
+    "reader_contribution|otros": {
+     "domain": "removed",
+     "family": "reader_contribution",
+     "N": 18,
+     "n": 2
+    },
+    "company_release|bo_el_deber": {
+     "domain": "removed",
+     "family": "company_release",
+     "N": 15,
+     "n": 4
+    },
+    "company_release|hn_el_heraldo": {
+     "domain": "removed",
+     "family": "company_release",
+     "N": 10,
+     "n": 3
+    },
+    "company_release|otros": {
+     "domain": "removed",
+     "family": "company_release",
+     "N": 11,
+     "n": 3
+    },
+    "commercial_content|es_la_vanguardia": {
+     "domain": "removed",
+     "family": "commercial_content",
+     "N": 74,
+     "n": 8
+    },
+    "commercial_content|otros": {
+     "domain": "removed",
+     "family": "commercial_content",
+     "N": 12,
+     "n": 2
+    },
+    "access_relaxation|co_semana": {
+     "domain": "admitted",
+     "family": "access_relaxation",
+     "N": 1892,
+     "n": 18
+    },
+    "false_exclusion_corrected|otros": {
+     "domain": "admitted",
+     "family": "false_exclusion_corrected",
+     "N": 19,
+     "n": 4
+    },
+    "false_exclusion_corrected|pe_diariocorreo": {
+     "domain": "admitted",
+     "family": "false_exclusion_corrected",
+     "N": 32,
+     "n": 6
+    },
+    "archive_material|ve_el_nacional": {
+     "domain": "marked",
+     "family": "archive_material",
+     "N": 47,
+     "n": 6
+    },
+    "too_short|otros": {
+     "domain": "short",
+     "family": "too_short",
+     "N": 4000,
+     "n": 10
+    },
+    "brand_mark": {
+     "domain": "kept_doubtful",
+     "family": "brand_mark",
+     "N": 13,
+     "n": 5
+    },
+    "candidate_branded_elespectador": {
+     "domain": "kept_doubtful",
+     "family": "candidate_branded_elespectador",
+     "N": 8,
+     "n": 3
+    },
+    "candidate_branded_lavanguardia": {
+     "domain": "kept_doubtful",
+     "family": "candidate_branded_lavanguardia",
+     "N": 12,
+     "n": 3
+    },
+    "candidate_company_publinews_gt": {
+     "domain": "kept_doubtful",
+     "family": "candidate_company_publinews_gt",
+     "N": 15,
+     "n": 3
+    },
+    "candidate_letters_elheraldo_hn": {
+     "domain": "kept_doubtful",
+     "family": "candidate_letters_elheraldo_hn",
+     "N": 10,
+     "n": 3
+    },
+    "candidate_releases_prensa_pa": {
+     "domain": "kept_doubtful",
+     "family": "candidate_releases_prensa_pa",
+     "N": 6,
+     "n": 3
+    },
+    "kept|ar_clarin": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 1172,
+     "n": 3
+    },
+    "kept|ar_rio_negro": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 724,
+     "n": 3
+    },
+    "kept|cl_la_tercera": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 1617,
+     "n": 3
+    },
+    "kept|co_semana": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 404,
+     "n": 3
+    },
+    "kept|ec_el_universo": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 1195,
+     "n": 3
+    },
+    "kept|es_la_vanguardia": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 1316,
+     "n": 3
+    },
+    "kept|hn_el_heraldo": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 905,
+     "n": 3
+    },
+    "kept|mx_el_universal": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 1740,
+     "n": 3
+    },
+    "kept|otros": {
+     "domain": "kept",
+     "family": "kept",
+     "N": 36941,
+     "n": 16
+    }
+   }
+  },
+  "body": {
+   "package_id": "b01ee1a40410df610e0cecb5",
+   "cases": 18,
+   "case_listing_sha256": "ca78210066f07383a1fe52300d602caf47e4c2ab38a919c3130161bf25ebf220",
+   "strata": {
+    "changed": {
+     "domain": "body",
+     "family": "changed",
+     "N": 24,
+     "n": 12
+    },
+    "unchanged": {
+     "domain": "body",
+     "family": "unchanged",
+     "N": 569,
+     "n": 6
+    }
+   }
+  }
+ },
+ "sampled_cases_the_rules_decide_differently_from_their_domain": 0
+}

@@ -78,3 +78,56 @@ python scripts/gold_review.py score   --package <package> --gold <gold> --predic
 `freeze` accepts no open case of its scope (all, or replicates 1..N); afterwards the package takes no answer. `predict` refuses
 unless the gold is the frozen one, tracked and unchanged against `HEAD`. Nothing here decides acceptance; the result is weighed
 by the operator (plan §7).
+
+## 5. The human check of the rules changed on 2026-12-25/26 (prepared 2026-12-27, not yet reviewed)
+
+Do `content-quality/9`–`/11` (CPD-0073, CPD-0076) and `article_html/0.4.4` remove, admit and keep what they should? **No answer
+exists yet.** Only a person's judgments count here; no model output may be entered as one. The result changes no rule and not the
+sealed release.
+
+**Package** (publisher text, outside the repository):
+`C:\dev\panhispanic_media_corpora\coprepan_workspace\review\rules_check_2026-12-27`. What was drawn, with every stratum's frame
+size N and sample size n: [`RULES_CHECK_2026-12-27/design.json`](RULES_CHECK_2026-12-27/design.json) (seed 20261227).
+
+| Part | Cases | What is sampled (pages in the frame → cases) |
+|---|---|---|
+| `core`: removed | 95 | service page 333 → 14, paid label 192 → 18, reader contribution 184 → 18, paid section 106 → 14, commercial 86 → 10, company release 36 → 10, paid notice 20 → 5, support line 18 → 6 |
+| `core`: newly admitted | 28 | relaxed access rule 1,892 → 18, corrected false exclusion 51 → 10 |
+| `core`: control | 40 | kept by both the earlier and the adopted rules, 46,014 → 40 |
+| `core`: doubtful or marked | 26 | brand mark kept 13 → 5, candidate rules not adopted 51 → 15, archive mark 47 → 6 |
+| `core`: too short | 10 | 4,000 → 10 (not a changed rule) |
+| `body` (`0.4.4` against `0.4.2`) | 18 | text changed 24 → 12, unchanged 569 → 6 |
+
+The frame is the processing ledger up to 2026-12-27 00:00 UTC (not release membership). A page is counted under the **first**
+change that removed it, so the split by family differs from the release limitations §6; the total of 975 removals is the same.
+Within a stratum the draw is a seeded hash order, so each case has a known inclusion probability n/N.
+
+**Start** (from a checkout that contains `scripts/rules_check.py`; an older `body_review` cannot show these cases):
+
+```
+python scripts/body_review.py serve --package "C:\dev\panhispanic_media_corpora\coprepan_workspace\review\rules_check_2026-12-27\core"
+python scripts/body_review.py serve --package "C:\dev\panhispanic_media_corpora\coprepan_workspace\review\rules_check_2026-12-27\body" --port 8767
+python scripts/rules_check.py status --check "C:\dev\panhispanic_media_corpora\coprepan_workspace\review\rules_check_2026-12-27"
+```
+
+- **`core`** (`http://127.0.0.1:8765/`), per page: **category** (keys 1–7), **completeness** (V = complete), **CORE** (Y / N / U)
+  and a short note unless the answer is "editorial" and CORE "yes". No blocks are marked. `?` opens the instructions.
+- **`body`** (`http://127.0.0.1:8767/`): mark blocks and answer the case questions as in the BODY reviewer (`?` shows the keys).
+- **Blind:** no rule or machine decision is shown until every case of that part is closed. Do not open `sealed\`, `manifest.json`,
+  `frame.jsonl` or `design.json` before finishing, and do not look up pages in the corpus. Do not use `--diagnostic`.
+- Answers are saved at once; stop with Ctrl+C at any time. A case judged after its labels were shown counts as not blind.
+
+**Effort (estimate, not measured):** 199 pages × 1.5–3 min ≈ 5–10 h, plus 18 BODY cases × 3–6 min ≈ 1–2 h; together about
+**6–12 hours**, best in several sittings. (The 199 pages hold about 117,000 article words; the median is 447.)
+
+**Score**, once every case of **both** parts is closed; before that the command refuses and writes nothing:
+
+```
+python scripts/rules_check.py score --check "C:\dev\panhispanic_media_corpora\coprepan_workspace\review\rules_check_2026-12-27" --reviewer "<name>" --out docs/intake/validation/RULES_CHECK_2026-12-27/result.json
+```
+
+**What it can and cannot show.** Estimates are weighted by stratum, with 95 % intervals. Small samples give wide intervals: even
+with no error found, the 95 % upper bound on the error rate is still about 5 % for the 95 removed pages together (unequal
+weights, effective n ≈ 69), 18 % for a family of 18 cases, 28 % for one of 10, and 14 % for the 40 kept pages (effective n ≈ 24).
+A miss rate of up to that size among the kept pages can therefore not be ruled out. One reviewer gives no agreement measure. The
+rules were developed on this corpus, so this is not an independent holdout.
