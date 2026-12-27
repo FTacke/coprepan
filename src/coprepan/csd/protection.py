@@ -137,7 +137,9 @@ def _copy_entry(role: str, copy_dir: Path | None, record: Mapping[str, Any] | No
     if record:
         complete = record.get("verification_complete", True)
         entry.update(copy_id=record.get("copy_id") or entry.get("copy_id"), date=record.get("date") or entry.get("date"),
-                     last_full_verification_utc=record.get("at") if complete else None, last_verification_utc=record.get("at"),
+                     # a record with carried states (CPD-0079): the oldest full verification any of its claims rests on
+                     last_full_verification_utc=(record.get("oldest_verification_utc") if record.get("carried") else record.get("at"))
+                     if complete else None, last_verification_utc=record.get("at"),
                      verification_complete=complete)
     rotations = dict(entry.get("last_rotation_by_state") or {})
     if rotation is not None and rotation.get("result") not in ("SKIPPED", "ERROR"):

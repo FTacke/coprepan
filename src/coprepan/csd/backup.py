@@ -2,12 +2,13 @@
 backup root, and a bounded number of verified copies kept.
 
     <root>/<YYYY-MM-DD>/store                  the copy, made by ``copying.copy_store`` (which verifies it in full)
-    <root>/<YYYY-MM-DD>/BACKUP_VERIFIED.json   the durable proof, written only after that verification passed
+    <root>/<YYYY-MM-DD>/BACKUP_VERIFIED.json   the durable proof, written once the required states passed and updated while the
+                                               others are verified (``backup_verify``, CPD-0079)
     <root>/backup_log.jsonl                    one JSON line per run and per removal (append-only)
 
 ``copy_store`` itself leaves no durable proof outside the copy: its verdict is its return value (``ok``); the copy's own
 ``COPY_ID``/``EVIDENCE.jsonl``/``seals`` are written by ``verify`` on the copy whatever the outcome. So this module writes
-``BACKUP_VERIFIED.json`` beside the copy (outside the copied store) only when ``copy_store`` returned ``ok``. A dated directory
+``BACKUP_VERIFIED.json`` beside the copy (outside the copied store) only when the required states passed and nothing failed. A dated directory
 without it -- an interrupted copy, a failed verification -- is never counted, never reused and never removed: it stays for a
 person and is reported.
 
@@ -32,7 +33,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from .store import StoreError, utc_now
+from .store import Store, StoreError, utc_now
 
 RECORD = "BACKUP_VERIFIED.json"
 STARTED = "BACKUP_STARTED.json"          # 2026-12-22: written into the dated directory BEFORE the copy; names the process
@@ -41,7 +42,8 @@ COPY_DIR = "store"
 CREATED_BY = "csd_press backup"
 KEEP_DEFAULT = 7
 STALE_HOURS_DEFAULT = 36                 # a newest verified copy older than this is an attention item (status, exit code)
-VERIFY_BUDGET_SECONDS_DEFAULT = 5400     # time for the ``other`` tier of states after the release/base/head states (task limit 2 h 50)
+VERIFY_BUDGET_SECONDS_DEFAULT = 5400     # time of the verification; the release/base/head states are done whatever it says (task limit 2 h 50)
+RETRACTED = "BACKUP_VERIFY_FAILED.json"  # a record published during a run that then found a failure, set aside under this name
 DATE_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -200,7 +202,13 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
         except (TypeError, ValueError):
             age = None
         out.update(newest_verified=newest[0], newest_verified_at=at, age_hours=age,
-                   verified_states=len(newest[1].get("verified") or {}), not_verified_states=len(newest[1].get("not_verified") or []))
+                   verified_states=len(newest[1].get("verified") or {}), carried_states=len(newest[1].get("carried") or {}),
+                           not_verified_states=len(newest[1].get("not_verified") or []))
+        if not newest[1].get("verification_complete", True):
+            complete = next((n for n in sorted(seen["verified"], reverse=True)
+                             if (read_record(root / n) or {}).get("verification_complete", True)), None)
+            out["attention"].append(f"VERIFICATION_INCOMPLETE: {out['not_verified_states']} state(s) of the {newest[0]} copy are not "
+                                    f"verified (the next run carries on); newest complete copy: {complete}")
         if age is None or age > stale_hours:
             out["attention"].append(f"STALE_BACKUP: the newest verified copy ({newest[0]}) is {age} h old (limit {stale_hours} h)")
     if seen["unverified"]:
@@ -264,20 +272,26 @@ def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
 
 
 def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT, today: str | None = None,
-               verify_budget_seconds: float | None = VERIFY_BUDGET_SECONDS_DEFAULT) -> dict[str, Any]:
-    """One daily backup run. ``outcome``: ``COPIED`` (a new verified copy), ``ALREADY_VERIFIED`` (today's copy exists; no copy),
+               verify_budget_seconds: float | None = VERIFY_BUDGET_SECONDS_DEFAULT,
+               reverify_days: float | None = None, now: _dt.datetime | None = None) -> dict[str, Any]:
+    """One daily backup run. ``outcome``: ``COPIED`` (a new verified copy), ``RESUMED`` (today's copy existed with states not yet
+    verified; their verification was continued), ``ALREADY_VERIFIED`` (today's copy is completely verified; no copy),
     ``VERIFY_FAILED`` (copied, not verified: no record, nothing pruned), ``COPY_FAILED`` (the copy raised; what it wrote stays,
-    without a record), ``BLOCKED_LOCK`` (the store's writer lock is held:
-    nothing copied), ``BLOCKED_UNVERIFIED_PRESENT`` (today's directory holds a copy without a record: left for a person).
+    without a record), ``BLOCKED_ACTIVE`` (today's copy is being verified by another run), ``BLOCKED_LOCK`` (the store's writer
+    lock is held: nothing copied), ``BLOCKED_UNVERIFIED_PRESENT`` (today's directory holds a copy without a record: left for a person).
 
     The run first writes a STARTED record (pid, host, process start) into the log and a marker into the dated directory; a later
     run clears an unverified directory only if that marker proves this module made it and died there (:func:`clear_interrupted`).
-    ``verify_budget_seconds`` bounds the time for the states beyond the release, base and head states (``copying.copy_store``);
-    the record names the states verified and the states not verified."""
-    from . import copying
+    The verification is incremental and resumable (``backup_verify``, CPD-0079): ``verify_budget_seconds`` bounds its time beyond
+    the release, base and head states; ``reverify_days`` is the longest a state is carried without its own full verification; the
+    record names the states verified on the copy, the states carried and the states not verified."""
+    from . import backup_verify, copying
 
     if keep < 1:
         raise ValueError("keep must be at least 1")
+    reverify_days = backup_verify.REVERIFY_DAYS_DEFAULT if reverify_days is None else float(reverify_days)
+    if reverify_days < 1:
+        raise ValueError("reverify_days must be at least 1")
     from ..primary_backup import MARKER as PRESERVATION_BACKUP_MARKER
 
     root = Path(root)
@@ -304,8 +318,62 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
         _append_log(root, {k: v for k, v in result.items() if k != "copy"} | {"copy_ok": (result.get("copy") or {}).get("ok")})
         return result
 
-    if read_record(dated):
-        return finish("ALREADY_VERIFIED", do_prune=True, record=read_record(dated))
+    def write_record(rec: dict[str, Any]) -> None:
+        tmp = dated / (RECORD + ".tmp")
+        with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, dated / RECORD)
+
+    def verify(head: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
+        def retract() -> None:
+            if (dated / RECORD).is_file():
+                os.replace(dated / RECORD, dated / RETRACTED)
+
+        out = backup_verify.verify_copy(root, dated, budget_seconds=verify_budget_seconds, reverify_days=reverify_days,
+                                        publish=lambda fields: write_record({**head, **fields}), retract=retract,
+                                        previous=previous, now=now)
+        if not out["ok"]:
+            retract()
+        return out
+
+    from .lock_recovery import judge, own_lock_fields, this_host
+
+    def mark_started() -> dict[str, Any]:
+        started = {"created_by": CREATED_BY, "date": today, "at": utc_now(), "store": str(store), **own_lock_fields()}
+        _write_marker(dated, started)                            # a killed run leaves this: its owner can be proven dead
+        return started
+
+    already = read_record(dated)
+    if already:
+        if already.get("verification_complete", True):
+            return finish("ALREADY_VERIFIED", do_prune=True, record=already)
+        refused = _resume_problem(dated, already)
+        if refused:
+            return finish("ALREADY_VERIFIED", do_prune=True, record=already, resume_refused=refused[:300])
+        marker = read_started(dated)
+        if marker and not marker.get("ended"):                   # a run may still be writing this copy's evidence
+            orphaned, why = judge(marker, host=this_host())
+            if not orphaned:
+                return finish("BLOCKED_ACTIVE", do_prune=False,
+                              blocker=f"another run is verifying {dated} (or cannot be proven dead: {why}): not continued now")
+        _append_log(root, {"event": "backup_resumed", **mark_started()})
+        try:
+            out = verify({**already, "verification_resumed_at": utc_now()}, already)
+        except (StoreError, OSError) as error:                   # what was published stays: it claims only what was verified
+            _end_marker(dated, "RESUME_INTERRUPTED")
+            return finish("COPY_FAILED", do_prune=False, blocker=f"{type(error).__name__}: {str(error)[:300]}")
+        except BaseException:
+            _end_marker(dated, "INTERRUPTED")
+            raise
+        result["copy"] = out
+        if not out["ok"]:
+            _end_marker(dated, "VERIFY_FAILED")
+            return finish("VERIFY_FAILED", do_prune=False,
+                          blocker=f"the copy {dated / COPY_DIR} did not verify on resume: no record, left in place for a person")
+        _end_marker(dated, "RESUMED")
+        return finish("RESUMED", do_prune=True, record=read_record(dated))
     cleanup = clear_interrupted(root)                            # only what this module provably made and abandoned
     if cleanup["removed"] or cleanup["kept"]:
         result["interrupted_copies"] = cleanup
@@ -313,12 +381,8 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
         return finish("BLOCKED_UNVERIFIED_PRESENT", do_prune=False,
                       blocker=f"{dated} exists without a verification record (an interrupted copy or a failed verification): "
                               "left in place for a person; no further copy today")
-    from .lock_recovery import own_lock_fields
-
     dated.mkdir(exist_ok=True)
-    started = {"created_by": CREATED_BY, "date": today, "at": utc_now(), "store": str(store), **own_lock_fields()}
-    _write_marker(dated, started)                                # a killed run leaves this: its owner can be proven dead
-    _append_log(root, {"event": "backup_started", **started})
+    _append_log(root, {"event": "backup_started", **mark_started()})
 
     def discard_marker_only() -> None:
         if dated.exists() and sorted(p.name for p in dated.iterdir()) == [STARTED]:
@@ -326,7 +390,10 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
             dated.rmdir()                                        # the directory this run just made, nothing copied
 
     try:
-        out = copying.copy_store(store, dated / COPY_DIR, verify_budget_seconds=verify_budget_seconds)
+        copied = copying.copy_store(store, dated / COPY_DIR, verify_copy=False)
+        head = {"created_by": CREATED_BY, "date": today, "at": utc_now(), "ok": True, "source": str(store), "copy": COPY_DIR,
+                "files_copied": copied.get("files_copied"), "bytes_copied": copied.get("bytes_copied")}
+        out = verify(head, None)
     except StoreError as error:
         discard_marker_only()
         if dated.exists():
@@ -339,33 +406,30 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
         if dated.exists():
             _end_marker(dated, "COPY_FAILED")
         return finish("COPY_FAILED", do_prune=False, blocker=f"{type(error).__name__}: {str(error)[:300]}")
-    result["copy"] = out
-    if not out.get("ok"):
+    except BaseException:                                        # a published record stays usable and resumable
+        if (dated / RECORD).is_file():
+            _end_marker(dated, "INTERRUPTED")
+        raise
+    result["copy"] = {**{k: v for k, v in copied.items() if k not in ("verified", "ok", "note")}, **out}
+    if not out["ok"]:
         _end_marker(dated, "VERIFY_FAILED")
         return finish("VERIFY_FAILED", do_prune=False,
                       blocker=f"the copy {dated / COPY_DIR} did not verify: no record, left in place for a person")
-    complete = bool(out.get("complete"))
-    record = {"created_by": CREATED_BY, "date": today, "at": utc_now(), "ok": True, "source": str(store),
-              "copy": COPY_DIR, "copy_id": out.get("copy_id"), "files_copied": out.get("files_copied"),
-              "bytes_copied": out.get("bytes_copied"), "verified": out.get("verified"),
-              "not_verified": out.get("not_verified") or [], "verification_complete": complete,
-              "verification_scope": ("every frozen state of the copy" if complete else
-                                     f"{len(out.get('verified') or {})} states (release-pinned, base and head states first); "
-                                     f"{len(out.get('not_verified') or [])} states NOT verified (listed): only the verified states "
-                                     "and the objects they reference are claimed"),
-              "verification": out.get("verification")}
-    tmp = dated / (RECORD + ".tmp")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(record, indent=1, sort_keys=True) + "\n")
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(tmp, dated / RECORD)
     _end_marker(dated, "COPIED")
-    return finish("COPIED", do_prune=True, record=record)
+    return finish("COPIED", do_prune=True, record=read_record(dated))
 
 
-EXIT_CODES = {"COPIED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "BLOCKED_LOCK": 3,
-              "BLOCKED_UNVERIFIED_PRESENT": 3}
+def _resume_problem(dated: Path, record: dict[str, Any]) -> str | None:
+    """Why the verification of an existing copy cannot be continued (``None``: it can)."""
+    try:
+        copy = Store(dated / COPY_DIR)
+        return copy.copy_binding_problem() or (None if copy.copy_id == record.get("copy_id") else "the record names another copy")
+    except (StoreError, OSError, ValueError) as error:
+        return f"{type(error).__name__}: {error}"
+
+
+EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "BLOCKED_LOCK": 3,
+              "BLOCKED_UNVERIFIED_PRESENT": 3, "BLOCKED_ACTIVE": 3}
 
 __all__ = ["run_backup", "prune", "classify", "read_record", "read_started", "clear_interrupted", "newest_verified", "status",
            "RECORD", "STARTED", "LOG", "COPY_DIR", "EXIT_CODES", "KEEP_DEFAULT", "STALE_HOURS_DEFAULT"]
