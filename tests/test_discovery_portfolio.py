@@ -6,15 +6,19 @@ disposition, a next step and its approvals; a hold, a scientific review and a de
 entry is authorised for a request; a second research file with new and updated records is really processed (joined by key,
 only the changed entries differ, new records wait for a tranche); a legitimate change of an evidence file is reported as
 drift and does not fail the build, while a wrong claim against unchanged evidence does; regional orientation is a
-filterable attribute and neither a special profile nor a reason for a lower priority.
+filterable attribute and neither a special profile nor a reason for a lower priority. Of the delivery of 2026-12-27:
+the delivered files are unchanged, the research file is their conversion, every candidate is carried once with one
+portfolio status, and nothing held, excluded, undecided or already collected is queued for a new qualification.
 The builder reads files only. It is run here on the tracked evidence and on synthetic files in ``tmp_path``.
 """
 
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
 import importlib.util
+import io
 import json
 import re
 from collections import Counter
@@ -26,6 +30,7 @@ REPO = Path(__file__).resolve().parents[1]
 PORTFOLIO = REPO / "config" / "source_discovery" / "portfolio"
 INPUTS = PORTFOLIO / "inputs.json"
 BUILDER = REPO / "scripts" / "build_discovery_portfolio.py"
+CONVERTER = REPO / "scripts" / "convert_deep_discovery_2026_12_27.py"
 OUT = "config/source_discovery/portfolio/"
 
 
@@ -237,8 +242,8 @@ def test_regional_orientation_is_a_filterable_attribute_not_a_profile_a_stratum_
 
 # --- a second research file, really processed ---------------------------------------------------------------
 def _second_file(tmp_path: Path, declared_wrong: bool = False) -> Path:
-    """a later research file: the first one re-issued with one updated record and one new record."""
-    doc = copy.deepcopy(load(REPO / load(INPUTS)["research_files"][0]["file"]))
+    """a later research file: the latest one re-issued with one updated record and one new record."""
+    doc = copy.deepcopy(load(REPO / load(INPUTS)["research_files"][-1]["file"]))
     doc["date"] = "2026-12-18"
     updated = False
     uy = None
@@ -286,7 +291,8 @@ def test_a_second_research_file_with_new_and_updated_records_is_processed(tmp_pa
     prog = json.loads(out[OUT + "qualification_program_test.1.json"])
     assert inv["reconciliation"]["mismatches"] == []                       # no frozen number breaks the build
     checks = inv["reconciliation"]["checks"]
-    assert any(c["id"].startswith("I2:") and c["result"] == "PASS" for c in checks)   # the second file against its own summary
+    n = len(load(INPUTS)["research_files"]) + 1                             # the number of the appended file
+    assert any(c["id"].startswith(f"I{n}:") and c["result"] == "PASS" for c in checks)   # the second file against its own summary
     assert all(c["source"].endswith("Discovery_2026-12-17.json") for c in checks if c["group"] == "FROZEN_BASELINE")
     old = {e["entry_key"]: e["entry_hash"] for sec in ("hypotheses", "research_records", "routes") for e in base[sec]}
     new = {e["entry_key"]: e["entry_hash"] for sec in ("hypotheses", "research_records", "routes") for e in inv[sec]}
@@ -300,7 +306,7 @@ def test_a_second_research_file_with_new_and_updated_records_is_processed(tmp_pa
     assert fresh["finding_class"] == "NEW_SOURCE" and fresh["tranche"] == "U_NEW_RESEARCH_UNASSIGNED"
     assert fresh["review_state"] == "NEEDS_TRANCHE_REVIEW"
     assert fresh["profile_proposal"]["regional_orientation"]["scope"] == "NOT_ESTABLISHED"
-    assert len(by_id["CR-R02"]["research_revisions"]) == 2 and len(fresh["research_revisions"]) == 1
+    assert len(by_id["CR-R02"]["research_revisions"]) == n and len(fresh["research_revisions"]) == 1
     assert all(r["probe_status"] == "NOT_PROBED" and r["request_authorized"] is False for r in inv["routes"])
     unassigned = next(t for t in prog["tranches"] if t["tranche"] == "U_NEW_RESEARCH_UNASSIGNED")
     assert [e["research_id"] for e in unassigned["entries"]] == ["UY-R90"]
@@ -311,7 +317,7 @@ def test_a_second_research_file_with_new_and_updated_records_is_processed(tmp_pa
 def test_a_research_file_that_misstates_its_own_summary_is_caught(tmp_path):
     out = builder().produce(str(_second_file(tmp_path, declared_wrong=True)))
     inv = json.loads(out[OUT + "portfolio_inventory_test.1.json"])
-    assert inv["reconciliation"]["mismatches"] == ["I2:research_records"]
+    assert inv["reconciliation"]["mismatches"] == [f"I{len(load(INPUTS)['research_files']) + 1}:research_records"]
 
 
 # --- legitimate repository change versus a wrong claim -----------------------------------------------------
@@ -367,5 +373,73 @@ def test_no_absolute_workstation_path_and_no_network_in_the_builder_or_the_outpu
     source = BUILDER.read_text(encoding="utf-8")
     for module in ("socket", "requests", "urllib.request", "http.client", "httpx", "subprocess"):
         assert not re.search(rf"^\s*(import|from)\s+{re.escape(module)}\b", source, re.MULTILINE), module
-    for path in (BUILDER, INPUTS, inventory_path(), program_path(), PORTFOLIO / "reviews_2026-12-17.json"):
+    research = [REPO / spec["file"] for spec in load(INPUTS)["research_files"]]
+    reviews = [REPO / f for f in load(INPUTS)["review_layers"]]
+    for path in (BUILDER, CONVERTER, INPUTS, inventory_path(), program_path(), *research, *reviews):
         assert not re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/]", path.read_text(encoding="utf-8")), path.name
+
+
+# --- the delivery of 2026-12-27 ------------------------------------------------------------------------------
+DELIVERY = REPO / "docs" / "corpus_supply" / "research" / "external_2026-12-27"
+
+
+def converter():
+    spec = importlib.util.spec_from_file_location("convert_deep_discovery_under_test", CONVERTER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def delivered_candidates() -> dict[str, dict]:
+    raw = (DELIVERY / "CO.PRE.PAN_Deep_Discovery_2026-12-27_Kandidaten.csv").read_bytes().decode("utf-8-sig")
+    return {row["outlet_id"]: row for row in csv.DictReader(io.StringIO(raw))}
+
+
+def test_the_delivered_files_are_unchanged_and_the_research_file_is_their_conversion():
+    module = converter()
+    for rel, pin in module.PINS.items():
+        assert hashlib.sha256((REPO / rel).read_bytes()).hexdigest() == pin, rel
+    assert (REPO / module.OUT).read_bytes() == module.convert().encode("utf-8")
+    doc = load(REPO / module.OUT)
+    records = [r for c in doc["countries"] for r in c["research_candidates"]]
+    assert not [r["research_id"] for r in records if r["request_authorized"]]
+    assert not [t["url"] for r in records for t in r["route_candidates"] if t["request_authorized"]]
+    # a proposed identifier of an outlet nobody knew is not adopted
+    new = [r for r in records if r["delivery"]["discovery_status"] == "NEW_DISCOVERY"]
+    assert new and all(r["existing_outlet_id"] is None for r in new)
+
+
+def test_every_delivered_candidate_has_one_status_and_nothing_held_or_undecided_is_queued():
+    inv, prog = load(inventory_path()), load(program_path())
+    candidates = delivered_candidates()
+    delivered = {x["delivery"]["delivery_outlet_id"]: x for x in inv["research_records"] if "delivery" in x}
+    assert sorted(delivered) == sorted(candidates)
+    statuses = set(builder().PORTFOLIO_STATUSES)
+    assert all(x["portfolio_status"] in statuses and x["portfolio_status_reason"] for x in delivered.values())
+    live = {e["research_id"] for t in prog["tranches"] for e in t["entries"] if "research_id" in e and e["live_candidate"]}
+    for oid, x in delivered.items():
+        if x["portfolio_status"] in ("HELD_OR_EXCLUDED", "OPERATOR_DECISION", "QUALIFIED_NOT_ADMITTED"):
+            assert x["research_id"] not in live, oid
+            assert not set(x["approvals_needed"]) & {"G_LIVE", "G_REG", "G_BACKFILL"}, oid
+        if candidates[oid]["priority_class"] == "C":   # special populations: never in a tranche that leads to collection
+            assert x["portfolio_status"] in ("OPERATOR_DECISION", "QUALIFIED_NOT_ADMITTED", "HELD_OR_EXCLUDED"), oid
+        if x["portfolio_status"] == "NEW":
+            assert x["registry_status_now"] == "not_in_registry" and x["existing_outlet_id"] is None, oid
+        if x["portfolio_status"] in ("ACTIVE", "QUALIFIED_NOT_ADMITTED", "REGISTERED_TECHNICAL_PROBLEM"):
+            assert x["registry_status_now"] == "registered", oid
+    assert delivered["mx_chiapas_paralelo"]["decision"] == "OPERATOR_DECISION_FIRST"   # admission only, no retest
+
+
+def test_the_shortlist_names_only_carried_routes_and_queues_nothing_blocked():
+    inv, prog = load(inventory_path()), load(program_path())
+    by_id = {x["research_id"]: x for x in inv["research_records"]}
+    routes = {(r["research_id"], r["url"]) for r in inv["routes"]}
+    assert prog["shortlist"]
+    assert len({e["research_id"] for e in prog["shortlist"]}) == len(prog["shortlist"])
+    for e in prog["shortlist"]:
+        assert e["request_authorized"] is False
+        assert all((e["research_id"], t["url"]) in routes for t in e["first_checks"]), e["research_id"]
+        assert by_id[e["research_id"]]["portfolio_status"] not in ("HELD_OR_EXCLUDED", "ACTIVE"), e["research_id"]
+        if by_id[e["research_id"]]["portfolio_status"] in ("OPERATOR_DECISION", "QUALIFIED_NOT_ADMITTED"):
+            assert e["step"] == "ADMISSION_DECISION", e["research_id"]
+    assert sum(1 for e in prog["shortlist"] if e["country_id"] == "mx" and e["step"] != "ADMISSION_DECISION") >= 6

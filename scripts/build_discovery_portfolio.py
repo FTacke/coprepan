@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Offline builder of the source discovery portfolio (Session_Discovery, 2026-12-17).
+"""Offline builder of the source discovery portfolio (Session_Discovery, 2026-12-17; delivery of 2026-12-27).
 
-Joins the research inventory of 2026-12-17 (passive research, RESEARCH_ONLY) with the repository's own
+Joins the pinned research files (2026-12-17 and the converted delivery of 2026-12-27; RESEARCH_ONLY) with the repository's own
 evidence (registry, dispositions, October readiness, IN5 plan, scientific stock, holds) and writes
 
 * ``config/source_discovery/portfolio/portfolio_inventory_<version>.json``  -- the deduplicated, prioritised
@@ -40,7 +40,7 @@ INPUTS = f"{PORTFOLIO_DIR}/inputs.json"
 VERSION = "2026-12-17.1"
 SCHEMA_INVENTORY = "coprepan-discovery-portfolio/v1"
 SCHEMA_PROGRAM = "coprepan-discovery-qualification-program/v1"
-RULES_VERSION = "discovery-portfolio-rules/1"
+RULES_VERSION = "discovery-portfolio-rules/2"
 BALANCE_RULE = "balance-ordinal/1"
 UNASSIGNED_TRANCHE = "U_NEW_RESEARCH_UNASSIGNED"
 REGIONAL_SCOPES = ("REGIONAL", "NATIONAL", "NOT_ESTABLISHED")
@@ -51,13 +51,19 @@ STATES = (
     "SCIENTIFIC_HOLD_ACTIVE", "ACCESS_HOLD_OCTOBER", "ACCESS_HOLD_WAVE", "POLICY_LIMIT_UNRESOLVED",
     "SCIENTIFIC_USABILITY_OPEN", "PRODUCTIVE_IN_STOCK", "REGISTERED_NOT_YET_YIELDING",
     "PROPOSED_IDENTITY_OR_CHANNEL_OPEN", "HYPOTHESIS_NOT_IN_REGISTRY", "NEW_UNREGISTERED", "DEFERRED",
+    "PRODUCTIVE_SINCE_BASELINE", "ACCESS_HOLD_SINCE_BASELINE",
 )
 DECISIONS = (
     "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES", "HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION",
     "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET", "RESOLVE_IDENTITY_THEN_QUALIFY",
     "PROPOSE_REGISTRATION_THEN_QUALIFY", "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
-    "ADD_ROUTES_CONCENTRATION_LIMITED",
+    "ADD_ROUTES_CONCENTRATION_LIMITED", "OPERATOR_DECISION_FIRST", "ACTIVE_NO_NEW_QUALIFICATION",
 )
+# one per record of a delivery; assigned by the review layer, checked by the builder
+PORTFOLIO_STATUSES = ("ACTIVE", "QUALIFIED_NOT_ADMITTED", "REGISTERED_TECHNICAL_PROBLEM", "KNOWN_UNQUALIFIED", "NEW",
+                      "HELD_OR_EXCLUDED", "OPERATOR_DECISION")
+NOT_LIVE = ("SCIENTIFIC_REVIEW_ON_EXISTING_BYTES", "HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION",
+            "OPERATOR_DECISION_FIRST", "ACTIVE_NO_NEW_QUALIFICATION")
 LEDGER_STATUSES = (
     "SCIENTIFIC_HOLD", "ACCESS_HOLD", "CLOSED_UNSUITABLE", "LEGAL_HOLD", "NO_ORIGIN",
     "PRODUCTIVE_WITH_SCIENTIFIC_USABILITY_PROBLEM", "QUALIFIED_PRODUCTIVE", "REGISTERED_IN_PLAN_NO_ITEMS",
@@ -71,6 +77,7 @@ APPROVALS = {
     "G_SCI": "Session_E scientific requalification (a hold stays until a documented requalification)",
     "G_RULE": "a reviewed candidate rule written from preserved listing bytes (config/candidate_rules.json)",
     "G_IDENT": "identity, origin and publisher imprint documented against the publisher's own pages (offline desk work)",
+    "G_POP": "an operator decision on a special population (exile, state or state-controlled, thematic or institution-published) or an admission, before any qualification (CPD-0019, CPD-0064)",
 }
 STAGE_LADDER = [
     {"stage": "S0", "name": "offline desk", "network": False,
@@ -182,7 +189,7 @@ def load_research(inputs: dict) -> dict:
         f_rec: dict[str, dict] = {}
         for c in doc["countries"]:
             cid = c["country_id"]
-            countries[cid] = {k: v for k, v in c.items() if k not in ("baseline_outlets", "research_candidates")}
+            countries.setdefault(cid, {}).update({k: v for k, v in c.items() if k not in ("baseline_outlets", "research_candidates")})
             for b in c["baseline_outlets"]:
                 hypotheses[b["outlet_id"]] = dict(b, country_id=cid)
                 f_hyp[b["outlet_id"]] = dict(b, country_id=cid)
@@ -243,8 +250,10 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
 
     reg = repo["registry"]
     # --- FILE_INTERNAL: every research file against its own declared summary
+    hyp: dict[str, dict] = {}
     for n, (rel, f) in enumerate(res["by_file"].items(), 1):
-        d, rec, hyp = f["declared"], f["records"], f["hypotheses"]
+        d, rec = f["declared"], f["records"]
+        hyp.update(f["hypotheses"])
         routes_f = [t for r in rec.values() for t in r["route_candidates"]]
         counted = {
             "research_records": len(rec),
@@ -270,7 +279,7 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
             h = hyp.get(ref)
             if h is None or ks is None or ks["registration"] != h["registration"] or ks["disposition"] != h["disposition"]:
                 bad_known.append(r["research_id"])
-        add(f"I{n}:known_status", "FILE_INTERNAL", f"{rel}: known_status of each record equals its baseline hypothesis in the same file",
+        add(f"I{n}:known_status", "FILE_INTERNAL", f"{rel}: known_status of each record equals its baseline hypothesis in the same or an earlier file",
             [], sorted(bad_known), source=rel)
         names = {re.sub(r"\W+", "", h["name"].lower()): i for i, h in hyp.items()}
         dup_names = sorted(f"{r['research_id']}:{r['name']}" for r in rec.values()
@@ -343,7 +352,7 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
             for o in h["origins"]:
                 known_hosts[host_of(o)].add(i)
         for i, o in reg.items():
-            for origin in o.get("origins", []) or []:
+            for origin in o.get("web_origins", []) or []:
                 known_hosts[host_of(origin)].add(i)
         collisions = sorted(f"{rid}:{host_of(r['origin'])}" for rid, r in rec.items()
                             if r.get("existing_outlet_id") is None and host_of(r["origin"]) in known_hosts)
@@ -368,7 +377,7 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
     new_hosts = {r["research_id"]: host_of(r["origin"]) for r in res["records"].values() if r.get("existing_outlet_id") is None}
     reg_hosts = defaultdict(set)
     for i, o in reg.items():
-        for origin in o.get("origins", []) or []:
+        for origin in o.get("web_origins", []) or []:
             reg_hosts[host_of(origin)].add(i)
     add("D06", "OBSERVED_NOW", "a research record without an outlet id now shares its origin host with a registry outlet (reclassify it)", [],
         sorted(f"{rid}:{h}" for rid, h in new_hosts.items() if h in reg_hosts))
@@ -387,6 +396,37 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
             "drift_since_baseline": drift}
 
 
+def status_checks(inv: dict, review: dict) -> list[dict]:
+    """Checks on the records of a delivery, which need the built records: the review layer gives each reviewed one
+    exactly one portfolio status; nothing held, excluded, undecided or already collected is queued for a new
+    qualification (a collected outlet may only get added routes)."""
+    records = inv["research_records"]
+    delivered = [x for x in records if "delivery" in x]
+    statuses = review.get("portfolio_status", {}).get("records", {})
+    missing = sorted(x["research_id"] for x in delivered
+                     if x["tranche"] != UNASSIGNED_TRANCHE and x["portfolio_status"] not in PORTFOLIO_STATUSES)
+    stray = sorted(set(statuses) - {x["research_id"] for x in delivered})
+    queued = sorted(x["research_id"] for x in delivered if x["decision"] not in NOT_LIVE and (
+        x["portfolio_status"] in ("HELD_OR_EXCLUDED", "OPERATOR_DECISION", "QUALIFIED_NOT_ADMITTED")
+        or (x["portfolio_status"] == "ACTIVE" and not x["decision"].startswith("ADD_ROUTES"))))
+    unfit = sorted(x["research_id"] for x in delivered if (
+        x["portfolio_status"] in ("ACTIVE", "QUALIFIED_NOT_ADMITTED", "REGISTERED_TECHNICAL_PROBLEM")
+        and x["registry_status_now"] != "registered")
+        or (x["portfolio_status"] == "NEW" and x["registry_status_now"] != "not_in_registry"))
+
+    def check(cid: str, group: str, claim: str, expected: Any, observed: Any) -> dict:
+        result = "OBSERVED" if expected is None else "PASS" if expected == observed else "MISMATCH"
+        return {"id": cid, "group": group, "claim": claim, "expected": expected, "observed": observed,
+                "result": result, "source": None}
+
+    return [
+        check("V03", "INVARIANT", "every reviewed record of a delivery has exactly one portfolio status", [], missing),
+        check("V04", "INVARIANT", "every portfolio status belongs to a record of a delivery", [], stray),
+        check("V05", "INVARIANT", "nothing held, excluded, undecided or already collected is queued for a new qualification", [], queued),
+        check("D07", "OBSERVED_NOW", "delivery records whose portfolio status does not fit the registry of today (review them)", None, unfit),
+    ]
+
+
 # --- classification -------------------------------------------------------------------------------------
 def classify_route(t: dict, decision: str) -> tuple[str, list[str]]:
     kind, conf = t["kind"], t["confidence"]
@@ -396,6 +436,10 @@ def classify_route(t: dict, decision: str) -> tuple[str, list[str]]:
         return "NOT_USEFUL_UNTIL_SCIENTIFIC_REQUALIFICATION", ["G_SCI"]
     if decision == "DEFERRED_NO_ACQUISITION":
         return "DEFERRED", []
+    if decision == "OPERATOR_DECISION_FIRST":
+        return "AWAITS_OPERATOR_DECISION", ["G_POP"]
+    if decision == "ACTIVE_NO_NEW_QUALIFICATION":
+        return "ACTIVE_OUTLET_NO_NEW_ROUTE_WORK", []
     needs = ["G_LIVE"]
     if conf == "third_party_evidenced":
         return "CONFIRM_FIRST_PARTY_ROUTE_FIRST", ["G_IDENT"] + needs
@@ -462,6 +506,13 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
     top_of = {cid: c["coverage"]["top"] for cid, c in countries.items()}
     top_pct = {cid: c["coverage"]["top_pct"] for cid, c in countries.items()}
 
+    # portfolio status and decision overrides of the review layer (records of a delivery only)
+    statuses = review.get("portfolio_status", {}).get("records", {})
+    overrides = review.get("decision_overrides", {})
+    bad = sorted(rid for rid, d in overrides.items() if rid not in rec or d not in DECISIONS)
+    if bad:
+        raise SystemExit(f"decision overrides of the review layer name an unknown record or decision: {bad}")
+
     out_records: list[dict] = []
     out_routes: list[dict] = []
     route_keys_seen: set[str] = set()
@@ -486,7 +537,13 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
         else:
             raise SystemExit(f"unclassified disposition {disposition} of {rid}")
         # qualification state
+        delivered = r.get("delivery")
+        status = statuses.get(rid) if delivered else None
+        portfolio_status = (status or {}).get("status")
         reg_state = (bl or {}).get("registration")
+        registered_now = repo["registry"].get(r.get("existing_outlet_id"), {}).get("registration_status")
+        if delivered and registered_now:
+            reg_state = registered_now   # the registry of today, not the state at the earlier research file
         words = stock_words(r.get("existing_outlet_id"))
         if disposition == "defer":
             state = "DEFERRED"
@@ -510,15 +567,27 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             state = "HYPOTHESIS_NOT_IN_REGISTRY"
         else:
             state = "NEW_UNREGISTERED"
+        if portfolio_status == "ACTIVE" and state in ("REGISTERED_NOT_YET_YIELDING", "PROPOSED_IDENTITY_OR_CHANNEL_OPEN",
+                                                      "HYPOTHESIS_NOT_IN_REGISTRY", "NEW_UNREGISTERED"):
+            state = "PRODUCTIVE_SINCE_BASELINE"   # the pinned stock is older than the outlet's collection
+        elif delivered and tranche == "H_HOLD_RESPECT" and state not in (
+                "SCIENTIFIC_HOLD_ACTIVE", "ACCESS_HOLD_OCTOBER", "ACCESS_HOLD_WAVE", "POLICY_LIMIT_UNRESOLVED"):
+            state = "ACCESS_HOLD_SINCE_BASELINE"
         # decision
         top_here = bool(r.get("existing_outlet_id")) and r["existing_outlet_id"] == top_of[cid]
         conc = (top_pct[cid] or 0) > 50
-        if tranche == "E0_EXISTING_BYTES":
+        if rid in overrides:
+            decision = overrides[rid]
+        elif tranche == "E0_EXISTING_BYTES":
             decision = "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES"
         elif tranche == "H_HOLD_RESPECT":
             decision = "HOLD_RESPECTED_NO_PROBE"
         elif tranche == "X_DEFER":
             decision = "DEFERRED_NO_ACQUISITION"
+        elif tranche == "O_OPERATOR_DECISION":
+            decision = "OPERATOR_DECISION_FIRST"
+        elif tranche == "A_ACTIVE" or (portfolio_status == "ACTIVE" and finding != "CHANNEL_ADDITION"):
+            decision = "ACTIVE_NO_NEW_QUALIFICATION"
         elif finding == "CHANNEL_ADDITION":
             decision = "ADD_ROUTES_CONCENTRATION_LIMITED" if (top_here and conc) else "ADD_ROUTES_TO_PRODUCTIVE_OUTLET"
         elif state == "REGISTERED_NOT_YET_YIELDING":
@@ -568,12 +637,16 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             approvals += ["G_LIVE"]
         if date_route:
             approvals += ["G_BACKFILL"]
-        if needs_rule and decision not in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES"):
+        if needs_rule and decision not in NOT_LIVE:
             approvals += ["G_RULE"]
         if decision == "HOLD_RESPECTED_NO_PROBE":
             approvals = ["G_HOLD"]
         if decision == "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES":
             approvals = ["G_SCI"]
+        if decision == "OPERATOR_DECISION_FIRST":
+            approvals = ["G_POP"]
+        if decision == "ACTIVE_NO_NEW_QUALIFICATION":
+            approvals = []
         approvals = list(dict.fromkeys(approvals))
         # independence
         grp = group_of.get(rid)
@@ -609,7 +682,7 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
                 "top_outlet_of_country": top_here, "country_top_share_over_50_percent": conc,
                 "date_addressable_route": date_route, "group_overlap_with_outlet_in_stock": bool(peers_with_stock),
                 "supplementary_profile": supplement}
-        if decision in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION"):
+        if decision in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "OPERATOR_DECISION_FIRST"):
             value = "NONE_WHILE_BLOCKED"
         elif decision == "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES":
             value = "RECOVERY_OF_BYTES_ALREADY_HELD"
@@ -638,6 +711,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "PROPOSE_REGISTRATION_THEN_QUALIFY": "S0 imprint, group and independence; registration proposal with unknown attributes left unknown; S2 only after registration and an operator authorization",
             "ADD_ROUTES_TO_PRODUCTIVE_OUTLET": "S0 channel proposal for the registered outlet; S2 qualify the added routes; the added yield is counted separately from the existing channel",
             "ADD_ROUTES_CONCENTRATION_LIMITED": "route work only if it adds documents of the under-served months; no volume expansion of the dominant outlet",
+            "OPERATOR_DECISION_FIRST": "the operator decides on the population or the admission; no registration, request or plan before that",
+            "ACTIVE_NO_NEW_QUALIFICATION": "already collected: nothing to qualify; monitor temporal coverage and concentration",
         }[decision]
         manual = review["manual_notes"].get(rid)
         record = {
@@ -667,7 +742,7 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "balance": {"rule": BALANCE_RULE, "value": value, "components": comp,
                         "words_expected": "NOT_YET_MEASURABLE",
                         "note": "ordinal reading of the components, not a measurement and not a forecast"},
-            "candidate_rule_needed": bool(needs_rule and decision not in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES")),
+            "candidate_rule_needed": bool(needs_rule and decision not in NOT_LIVE),
             "route_keys": route_keys,
             "review_state": ("NEEDS_TRANCHE_REVIEW" if tranche == UNASSIGNED_TRANCHE
                              else "REVIEWED_RULES_PLUS_MANUAL_NOTE" if manual else "REVIEWED_RULE_DERIVED"),
@@ -677,6 +752,13 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "research_revisions": res["revisions"][rid],
             "_sort": (country_rank[cid], feas, r["priority"], rid),
         }
+        if delivered:
+            record["portfolio_status"] = portfolio_status
+            record["portfolio_status_reason"] = (status or {}).get("reason")
+            record["portfolio_status_reason_kind"] = (status or {}).get("reason_kind")
+            record["registry_status_now"] = registered_now or "not_in_registry"
+            record["delivery"] = {k: delivered[k] for k in ("delivery_outlet_id", "priority_class", "discovery_status",
+                                                            "existing_registry_status", "evidence_level")}
         out_records.append(record)
     for x in out_records:
         x["sequence_in_tranche"] = None
@@ -823,6 +905,33 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
 
 
 # --- program --------------------------------------------------------------------------------------------
+def build_shortlist(inv: dict, review: dict) -> list[dict]:
+    """the reviewed shortlist, completed from the built records; a route it names must be a route of that record."""
+    recs = {x["research_id"]: x for x in inv["research_records"]}
+    routes: dict[str, dict[str, dict]] = defaultdict(dict)
+    for t in inv["routes"]:
+        routes[t["research_id"]][t["url"]] = t
+    out = []
+    for e in review.get("shortlist", []):
+        rid = e["research_id"]
+        x = recs.get(rid)
+        if x is None or set(e["first_checks"]) - set(routes[rid]):
+            raise SystemExit(f"the shortlist names a record or route the research files do not carry: {rid}")
+        out.append({
+            "country_id": e["country_id"], "rank": e["rank"], "role": e["role"], "research_id": rid, "name": x["name"],
+            "origin": x["origin"], "existing_outlet_id": x["existing_outlet_id"],
+            "registry_status": x.get("registry_status_now"), "portfolio_status": x.get("portfolio_status"),
+            "tranche": x["tranche"], "decision": x["decision"], "step": e["step"],
+            "publisher_group": x["profile_proposal"]["publisher_group"],
+            "special_profile": x["profile_proposal"]["special_profile"], "approvals_needed": x["approvals_needed"],
+            "first_checks": [{"url": u, "kind": routes[rid][u]["kind"], "confidence": routes[rid][u]["confidence"],
+                              "use": routes[rid][u]["use"]} for u in e["first_checks"]],
+            "first_check_note": e["first_check_note"], "known": e["known"], "risks": e["risks"],
+            "route_count": len(x["route_keys"]), "request_authorized": False,
+        })
+    return out
+
+
 def build_program(inv: dict, review: dict) -> dict:
     recs = {x["research_id"]: x for x in inv["research_records"]}
     ledger = {x["outlet_id"]: x for x in inv["hypotheses"]}
@@ -835,7 +944,7 @@ def build_program(inv: dict, review: dict) -> dict:
         for rid in ids:
             x = recs[rid]
             seq += 1
-            live = x["decision"] not in ("SCIENTIFIC_REVIEW_ON_EXISTING_BYTES", "HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION")
+            live = x["decision"] not in NOT_LIVE
             entries.append({
                 "program_seq": seq, "sequence_in_tranche": x["sequence_in_tranche"], "entry_key": x["entry_key"],
                 "research_id": rid, "country_id": x["country_id"], "name": x["name"],
@@ -864,7 +973,7 @@ def build_program(inv: dict, review: dict) -> dict:
                            "state": e["ledger_status"], "october_not_ready_reason": e["october_not_ready_reason"],
                            "approvals_needed": ["G_IDENT", "G_LIVE"] + (["G_RULE"] if e["october_not_ready_reason"] == "LISTING_NEEDS_RULE" else []),
                            "live_candidate": True, "request_cap_proposed": cap})
-    tranches.append({"tranche": "Q6_REGISTERED_NOT_RESEARCHED", "order": 9, "owner": "Session_D",
+    tranches.append({"tranche": "Q6_REGISTERED_NOT_RESEARCHED", "order": max(t["order"] for t in review["tranches"]) + 1, "owner": "Session_D",
                      "title": "Registered outlets absent from the IN5 plan (earlier plans were not examined) and not in the research records",
                      "rule": "already registered, no access hold, no scientific hold: the cheapest additions to the outlet base; ordered by country attainment; they need an offline desk review (their research gap) before any live step",
                      "entries": q6_entries, "entry_count": len(q6_entries), "live_candidates": len(q6_entries),
@@ -887,11 +996,14 @@ def build_program(inv: dict, review: dict) -> dict:
                          "title": "Records of a later research file that the review layer has not assigned to a tranche",
                          "rule": "derived by rule only; no live candidate and no cap until a reviewer assigns a tranche in a review layer",
                          "entries": entries, "entry_count": len(entries), "live_candidates": 0, "request_cap_total_proposed": 0})
-    live_first = [e for t in tranches if t["tranche"] in ("Q1_PANEL_A", "Q3_PANEL_B") for e in t["entries"]]
+    first = review.get("first_live_authorization") or {
+        "tranches": ["Q1_PANEL_A", "Q3_PANEL_B"],
+        "scope": "Q1_PANEL_A and Q3_PANEL_B (P0 entries of the five weakest countries and of Cuba, Mexico, Puerto Rico), only entries that pass S0, are registered and carry no hold"}
+    live_first = [e for t in tranches if t["tranche"] in first["tranches"] for e in t["entries"] if e["live_candidate"]]
     return {
         "schema": SCHEMA_PROGRAM, "version": VERSION, "rules_version": RULES_VERSION,
         "status": "PROPOSAL: a prepared, ordered qualification program. No stage is authorized; every live stage needs the gates named; nothing here lifts a hold",
-        "date": "2026-12-17", "stage_ladder": STAGE_LADDER, "gates": APPROVALS,
+        "date": review.get("review_date", "2026-12-17"), "stage_ladder": STAGE_LADDER, "gates": APPROVALS,
         "request_cap_precedent": REQUEST_CAP_PRECEDENT,
         "request_cap_note": "request_cap_proposed is the precedent's per-outlet cap applied to each live candidate: an upper bound for authorization drafting, not a forecast of requests, words or documents",
         "stop_rules": [
@@ -911,8 +1023,10 @@ def build_program(inv: dict, review: dict) -> dict:
             "note": "the eight countries with the lowest October plus November share of their counted BODY words that have no route with a date in its address in the research evidence: October and November can only be reached there through listings or feeds, or need a research increment; Costa Rica has no stock and no share",
             "research_increment_hypotheses": sorted(e["outlet_id"] for e in inv["hypotheses"] if e["program_ref"] == "R_RESEARCH_INCREMENT"),
         },
+        "shortlist_note": review.get("shortlist_note"),
+        "shortlist": build_shortlist(inv, review),
         "first_live_authorization_draft": {
-            "scope": "Q1_PANEL_A and Q3_PANEL_B (P0 entries of the five weakest countries and of Cuba, Mexico, Puerto Rico), only entries that pass S0, are registered and carry no hold",
+            "scope": first["scope"],
             "outlets_at_most": len(live_first),
             "request_cap_total_upper_bound": sum(e["request_cap_proposed"] for e in live_first),
             "caps_basis": "per-outlet precedent cap times the number of outlets; the total is an upper bound",
@@ -923,7 +1037,7 @@ def build_program(inv: dict, review: dict) -> dict:
             + ["co_el_nuevo_siglo (scientific hold SH-2026-12-04-1; not a research record)"],
             "Session_E_additional_usability_cases": sorted(e["outlet_id"] for e in inv["hypotheses"]
                                                            if e["program_ref"] == "E_INTERFACE" and not e["researched_in_file"]),
-            "Session_D": "Q1, Q2, Q3, Q3B, Q4, Q5, Q6; H_HOLD_RESPECT questions to the hold owner",
+            "Session_D": "N1 to N4, Q1, Q2, Q3, Q3B, Q4, Q5, Q6; H_HOLD_RESPECT questions to the hold owner",
         },
     }
 
@@ -989,6 +1103,28 @@ def build_markdown(inv: dict, prog: dict, recon: dict) -> str:
               "Append a new research file to `config/source_discovery/portfolio/inputs.json` (sha256 pinned), run `python scripts/build_discovery_portfolio.py --write`, "
               "and `--delta <previous inventory>` to list added, changed and removed entries by `entry_key`. Entries with an unchanged `entry_hash` keep their review; "
               "changed ones are reviewed again; hand-written judgements live in the review layer, keyed by research id.", ""]
+    delivered = [x for x in recs if x.get("portfolio_status")]
+    if delivered:
+        ccs = sorted({x["country_id"] for x in delivered})
+        table = Counter((x["portfolio_status"], x["country_id"]) for x in delivered)
+        lines += ["## 7. The delivery of 2026-12-27 against the repository", "",
+                  f"{len(delivered)} candidates, each with one portfolio status.", "",
+                  md_table(["status", *ccs, "total"],
+                           [[s, *[table[(s, c)] for c in ccs], sum(table[(s, c)] for c in ccs)] for s in PORTFOLIO_STATUSES]
+                           + [["total", *[sum(1 for x in delivered if x["country_id"] == c) for c in ccs], len(delivered)]]), "",
+                  md_table(["id", "name", "cc", "status", "registry", "tranche", "why"],
+                           [[x["research_id"], x["name"], x["country_id"], x["portfolio_status"], x["registry_status_now"],
+                             x["tranche"].split("_")[0], x["portfolio_status_reason"]]
+                            for x in sorted(delivered, key=lambda x: (x["country_id"], PORTFOLIO_STATUSES.index(x["portfolio_status"]),
+                                                                      x["name"]))]), ""]
+    if prog.get("shortlist"):
+        lines += ["## 8. Qualification shortlist", "", prog["shortlist_note"], ""]
+        for cc in dict.fromkeys(e["country_id"] for e in prog["shortlist"]):
+            lines += [f"### {cc}", "",
+                      md_table(["#", "name", "registry", "step", "first checks", "known", "risks"],
+                               [[f"{e['rank']}{' (reserve)' if e['role'] == 'RESERVE' else ''}", e["name"], e["registry_status"], e["step"],
+                                 e["first_check_note"] + "".join(f"; {t['url']}" for t in e["first_checks"]), e["known"], e["risks"]]
+                                for e in prog["shortlist"] if e["country_id"] == cc]), ""]
     return "\n".join(lines)
 
 
@@ -1002,6 +1138,8 @@ def produce(inputs_path: str | None = None) -> dict[str, str]:
     review = read_json(inputs["review_layers"][-1])
     recon = reconcile(res, repo, inputs)
     inv, _ = build(res, repo, review)
+    recon["checks"] += status_checks(inv, review)
+    recon["mismatches"] = [c["id"] for c in recon["checks"] if c["result"] == "MISMATCH"]
     inv["reconciliation"] = recon
     prog = build_program(inv, review)
     for k in ("country_rank", "oct_nov_rank", "tranche_of", "by_tranche"):

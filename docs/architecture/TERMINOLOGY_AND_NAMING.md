@@ -812,3 +812,15 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | schema ids minted | `coprepan-integrity-receipt/v1`, `coprepan-integrity-coverage/v1` | same |
 | runtime directory | `<RUNTIME>/checks/integrity/` (coverage caches, sequence number, progress, attempt marker, `receipts/`, `runs.log`) | same |
 | scheduled task (written, not installed) | `COPREPAN_WorkspaceIntegrity` | `scripts/install_integrity_task.ps1` |
+
+## 37. Additions of 2026-12-27 (delivery of 2026-12-27 in the source portfolio, no decision)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| rules version | `discovery-portfolio-rules/2` (supersedes `/1` for new outputs) | `scripts/build_discovery_portfolio.py` |
+| **portfolio status** (of a delivered candidate) | `ACTIVE`, `QUALIFIED_NOT_ADMITTED`, `REGISTERED_TECHNICAL_PROBLEM`, `KNOWN_UNQUALIFIED`, `NEW`, `HELD_OR_EXCLUDED`, `OPERATOR_DECISION`; exactly one per candidate; a research label, not a registry state or an admission | the review layer, `portfolio_status` |
+| qualification states added | `PRODUCTIVE_SINCE_BASELINE` (collected since the pinned stock), `ACCESS_HOLD_SINCE_BASELINE` | the builder |
+| decisions added | `OPERATOR_DECISION_FIRST`, `ACTIVE_NO_NEW_QUALIFICATION` | the builder |
+| route uses added | `AWAITS_OPERATOR_DECISION`, `ACTIVE_OUTLET_NO_NEW_ROUTE_WORK` | the builder |
+| gate added | `G_POP`: an operator decision on a special population or an admission, before any qualification | the program file |
+| tranches added | `N1_2027Q1_MX`, `N2_2027Q1_PRIORITY2`, `N3_2027Q1_CR`, `N4_2027Q1_RESERVE`, `A_ACTIVE`, `O_OPERATOR_DECISION` | `reviews_2026-12-27.json` |
