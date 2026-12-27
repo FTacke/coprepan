@@ -108,6 +108,39 @@ def test_a_state_past_the_reverification_age_is_verified_again_or_the_copy_says_
     assert out["copy"]["verification"]["planned"]["overdue"] == 2
 
 
+def test_a_carried_proof_that_has_aged_past_the_limit_proves_nothing_even_on_a_complete_copy(tmp_path):
+    store, root = _setup(tmp_path)
+    _run(store, root, "2026-12-01")
+    _run(store, root, "2026-12-02")                              # complete, s2 and s3 carried; then no backup runs any more
+    ref = retention.reference_copy(root, require_preservation=False)["copy"]
+    assert retention.state_proof(store, ref, "s2", now=_later(29))["ok"] is True
+    late = retention.state_proof(store, ref, "s2", now=_later(31))
+    assert late["ok"] is False and late["why"].startswith("CARRIED_PROOF_TOO_OLD")
+    assert retention.state_proof(store, ref, "s4", now=_later(31))["ok"] is True          # verified on the copy itself
+    undated = {**ref, "record": {**ref["record"], "carried": {"s2": {**ref["record"]["carried"]["s2"], "verified_utc": None}}}}
+    assert retention.state_proof(store, undated, "s2")["ok"] is False
+
+
+@pytest.mark.parametrize("damage", ["unreadable", "not_ok", "no_time", "no_fingerprint"])
+def test_a_missing_or_invalid_proof_is_no_basis_and_the_state_is_verified_again(tmp_path, damage):
+    store, root = _setup(tmp_path)
+    _run(store, root, "2026-12-01")
+    path = root / "2026-12-01" / backup.RECORD
+    if damage == "unreadable":
+        path.write_text("{", encoding="utf-8")
+    else:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if damage == "not_ok":
+            record["ok"] = False
+        else:
+            for entry in record["verified"].values():
+                entry.pop("verified_utc" if damage == "no_time" else "fingerprint")
+        path.write_text(json.dumps(record), encoding="utf-8")
+    _out, second = _run(store, root, "2026-12-02")
+    assert second["carried"] == {} and sorted(second["verified"]) == ["r1", "s1", "s2", "s3", "s4"]
+    assert second["verification_complete"] is True
+
+
 def test_the_oldest_carried_states_are_reverified_before_they_all_fall_due(tmp_path):
     store, root = _setup(tmp_path)
     _run(store, root, "2026-12-01")

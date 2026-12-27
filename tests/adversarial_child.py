@@ -393,7 +393,7 @@ def main(argv: list[str]) -> int:
         from coprepan.exclusive import exclusive
         with exclusive(base / "workspace", "held by a test"):
             with _REAL_OPEN(base / "AT_CRASHPOINT", "w", encoding="utf-8") as handle:
-                handle.write("holding")
+                handle.write(str(os.getpid()))
             time.sleep(3600)
         result = {}
     elif command == "replay":

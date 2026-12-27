@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
 from . import backup as B
-from . import compaction, lifecycle
+from . import backup_verify, compaction, lifecycle
 from .identity import canonical, sha256_bytes, sha256_file
 from .store import Store, StoreError, utc_now
 
@@ -158,7 +158,7 @@ def reference_copy(backup_root: Path | str | None, *, require_preservation: bool
                            "verified_states": sorted({s for s, v in (rec.get("verified") or {}).items() if v.get("ok")}
                                                      | set(rec.get("carried") or {})),
                            "carried_states": len(rec.get("carried") or {}),
-                           "preserved": is_preserved, "record": {k: rec.get(k) for k in ("verified", "carried", "at", "date")}}
+                           "preserved": is_preserved, "record": {k: rec.get(k) for k in ("verified", "carried", "at", "date", "reverify_days")}}
             break
     return out
 
@@ -192,15 +192,23 @@ def _family(reasons: list[str]) -> str | None:
     return None
 
 
-def state_proof(store: Store, ref_copy: dict[str, Any] | None, state: str, *, deep: bool = False) -> dict[str, Any]:
-    """Is ``state`` recoverable from the reference copy, byte for byte? Needs: the state verified on that copy, its manifest and
-    binding files there with the same sizes (``deep``: the same SHA-256, read from both sides). ``{"ok": bool, "why": ...}``."""
+def state_proof(store: Store, ref_copy: dict[str, Any] | None, state: str, *, deep: bool = False,
+                now: _dt.datetime | None = None) -> dict[str, Any]:
+    """Is ``state`` recoverable from the reference copy, byte for byte? Needs: the state verified on that copy, or carried there
+    on a full verification no older than the record's limit **when asked** (CPD-0079: a copy does not stay young), its manifest
+    and binding files there with the same sizes (``deep``: the same SHA-256, read from both sides). ``{"ok": bool, "why": ...}``."""
     if not ref_copy:
         return {"ok": False, "why": "NO_REFERENCE_COPY: no complete, verified (and preserved) BACKUP copy"}
     verified = (ref_copy["record"].get("verified") or {}).get(state)
     carried = (ref_copy["record"].get("carried") or {}).get(state)
     if not carried and (not verified or not verified.get("ok")):
         return {"ok": False, "why": f"NOT_VERIFIED_ON_COPY: {state} is not among the states verified on the {ref_copy['date']} copy"}
+    if carried:
+        limit = float(ref_copy["record"].get("reverify_days") or backup_verify.REVERIFY_DAYS_DEFAULT)
+        at = backup_verify._instant(carried.get("verified_utc"))
+        if at is None or ((now or _dt.datetime.now(_dt.timezone.utc)) - at).total_seconds() > limit * 86400:
+            return {"ok": False, "why": f"CARRIED_PROOF_TOO_OLD: the full verification {state} rests on "
+                                        f"({carried.get('verified_utc')}) is older than {limit:g} days or has no time"}
     live, theirs = store.release_dir(state), Path(ref_copy["store"]) / "releases" / state
     for name in STATE_FILES:
         a, b = live / name, theirs / name

@@ -12,10 +12,6 @@ from __future__ import annotations
 
 import dataclasses
 import json
-import os
-import subprocess
-import sys
-import textwrap
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,6 +19,7 @@ from types import SimpleNamespace
 import pytest
 
 from coprepan import canary_driver as D, intake as I, preservation, preservation_worker as W, resource_policy as R
+from support_processes import hold, release
 from test_canary_driver import site  # noqa: F401  (the loopback outlet fixture)
 from test_intake_async_preservation import policy, sim, sites  # noqa: F401  (sites: the fixture)
 from test_intake_interleaved import T0
@@ -31,30 +28,6 @@ from test_preservation_worker_cli import cli
 
 REPO = Path(__file__).resolve().parents[1]
 NOON = datetime(2026, 12, 16, 11, 0, tzinfo=timezone.utc)            # a Wednesday, 12:00 in Berlin: a weekday, no quiet window
-
-HOLDER = textwrap.dedent("""
-    import sys, time
-    from pathlib import Path
-    from coprepan.exclusive import exclusive
-
-    with exclusive(Path(sys.argv[1]), "a worker"):
-        print("held", flush=True)
-        time.sleep(120)
-""")
-
-
-def hold(tmp_path, directory):
-    script = tmp_path / "holder.py"
-    script.write_text(HOLDER, encoding="utf-8")
-    process = subprocess.Popen([sys.executable, str(script), str(directory)], stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONPATH": str(REPO / "src")})
-    assert process.stdout.readline().strip() == "held"
-    return process
-
-
-def release(process):
-    process.kill()
-    process.wait()
-
 
 # --- what a dead process leaves behind -------------------------------------------------------------------------------------------
 

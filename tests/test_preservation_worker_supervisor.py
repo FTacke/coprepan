@@ -22,6 +22,7 @@ from types import SimpleNamespace
 import pytest
 
 from coprepan import core_pipeline, preservation_worker as W
+from support_processes import hold, release
 
 REPO = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("preservation_worker_supervisor_under_test", REPO / "scripts" / "preservation_worker_supervisor.py")
@@ -49,35 +50,9 @@ FAKE_WORKER = textwrap.dedent("""
         sys.exit(3)
 """)
 
-HOLDER = textwrap.dedent("""
-    import sys, time
-    from pathlib import Path
-    from coprepan.exclusive import exclusive
-
-    with exclusive(Path(sys.argv[1]), "a holder"):
-        print("held", flush=True)
-        time.sleep(120)
-""")
-
-
 @pytest.fixture
 def workspace(tmp_path):
     return core_pipeline.Workspace(tmp_path / "ws")
-
-
-def hold(tmp_path, directory):
-    """A real process holding the lock of ``directory`` (what a live worker or supervisor does)."""
-    script = tmp_path / "holder.py"
-    script.write_text(HOLDER, encoding="utf-8")
-    process = subprocess.Popen([sys.executable, str(script), str(directory)], stdout=subprocess.PIPE, text=True,
-                               env={**os.environ, "PYTHONPATH": str(REPO / "src")})
-    assert process.stdout.readline().strip() == "held"
-    return process
-
-
-def release(process):
-    process.kill()
-    process.wait()
 
 
 class Child:

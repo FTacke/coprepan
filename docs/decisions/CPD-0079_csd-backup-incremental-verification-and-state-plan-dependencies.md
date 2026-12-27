@@ -5,7 +5,7 @@
 | Date | 2026-12-27 |
 | Status | `ACTIVE_WITH_VALIDATION_DEBT` |
 | In force | once its branch is merged; nothing is activated before |
-| Decided by | the operator's order of 27.12.2026: the daily CSD backup check must not leave backups permanently unverified, incremental and resumable checks preferred; retention of older working states examined with release dependencies, base states, scientific evidence and recovery kept, nothing irreversible without approval; no new permanent blockers or unnecessary hard limits. **The 30 days, and that a carried state counts towards `verification_complete`, are choices of this record that the operator has not confirmed; merging is that confirmation** |
+| Decided by | the operator's order of 27.12.2026: the daily CSD backup check must not leave backups permanently unverified, incremental and resumable checks preferred; retention of older working states examined with release dependencies, base states, scientific evidence and recovery kept, nothing irreversible without approval; no new permanent blockers or unnecessary hard limits. **The 30 days, and that a carried state counts towards `verification_complete`, are choices of this record that the operator has not confirmed; merging is that confirmation** (confirmed, see the amendment below) |
 | Kind | change of a verification scope · change of the backup record · correction of the working-state plan |
 | Scope | `src/coprepan/csd/backup.py`, `backup_verify.py` (new), `lifecycle.py`; the readers of the record (`preserve.check_source`, `retention.state_proof`, `protection`); `csd_press.py backup --reverify-days` |
 | Builds on / amends / supersedes | amends the BACKUP record of the repair of 2026-12-22 (every state of every copy verified within a time budget) and, for the BACKUP copy only, the reading of CPD-0070 §1; reuses the due-date idea of CPD-0072 |
@@ -34,6 +34,14 @@ The working-state plan (`lifecycle`) kept a release and the two states its recor
 7. **The working-state plan** keeps, besides what it kept: every chain start, every declared restatement and the state it restates, every state a release record names. It names no candidate at all when a manifest cannot be read, a recorded release is missing or
    altered, or a release names a state the store does not hold.
 
+*Amendment 2026-12-27 (operator's order of that day):* the operator accepted in principle "die inkrementelle Verifikation mit
+maximal 30 Tage alten erfolgreichen Vollnachweisen und nachvollziehbarem carried-Status", on two conditions: unchanged states are
+fully verified again at the latest after that time, and a missing or invalid proof never counts as verified. Checked against the
+code: the age counts from the one full verification (never from a carry); a state past it is verified in the next run or listed as
+not verified; a record that cannot be read, is not `ok`, or names no time or input digest is no basis. One gap was closed: the
+retention proof (`retention.state_proof`) accepted a carried state from a complete copy however old the copy had become (no
+later backup run); it now refuses a proof older than the record's limit at the time of asking.
+
 ## Alternatives considered
 
 - **A larger or no time budget.** The cost is states times parts; the budget would be outgrown again, and the task has to end before the night window at 01:15.
@@ -56,4 +64,4 @@ No production run of this code has happened. The first run after the merge finds
 
 ## Not decided here
 
-Which working states are retired, when, and whether anything is ever deleted. Whether the 30 days are right. The verification of historical states on the PRESERVATION copy (CPD-0070 §6). Whether states that a study or a report cites are pinned: none is pinned today.
+Which working states are retired, when, and whether anything is ever deleted. The verification of historical states on the PRESERVATION copy (CPD-0070 §6). Whether states that a study or a report cites are pinned: none is pinned today.
