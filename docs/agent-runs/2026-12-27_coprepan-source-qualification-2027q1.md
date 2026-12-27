@@ -79,7 +79,7 @@ still need a desk check and registration.
   government-directed: the page says "Diario Oficial"; this reading is the agent's), Diario Co Latino (cooperative), Trabajadores
   (trade union; the value was added for it). The other Cuban state media stay `unverified`: no preserved page states their publisher.
 - For CSD and Studies: a versioned side table per registry version (`config/outlet_profiles/`,
-  [interface](../corpus_supply/OUTLET_PROFILE_INTERFACE.md)). The pinned CSD table and the analysis contract are unchanged. The
+  interface `docs/corpus_supply/OUTLET_PROFILE_INTERFACE.md`). The pinned CSD table and the analysis contract are unchanged. The
   Studies session confirmed on 2026-12-27 that a side table is enough for now; its five requirements are built in. Not yet consumed.
 
 ## 5. El Observador (UY) and the own-material gate (CPD-0081)
@@ -90,7 +90,7 @@ still need a desk check and registration.
   public access is not declared (833).
 - Blind review by AI agents, two per case plus adjudication, **no human check**: accepted 30 of 30 articles; listing exclusions 0 of
   19 genuine; advertising exclusions 1 of 20 genuine. All three criteria pass
-  ([result](../intake/validation/CQ12_RESULT_2026-12-27.md), with its limits).
+  (result and its limits: `docs/intake/validation/CQ12_RESULT_2026-12-27.md`).
 - Targeted reprocessing of 903 documents is prepared and **not run**; it follows the merge.
 
 ## 6. Start state
