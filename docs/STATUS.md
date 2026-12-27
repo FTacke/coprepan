@@ -4,16 +4,24 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**2026-12-27, on a branch until merged (`ops/csd-verify-retention-2026-12-27`).**
-- **CSD backup verification** ([CPD-0079](decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md)): incremental and resumable; implemented and tested on synthetic
-  stores. **No production run.** Until the merge the old check runs: its 5,400 s budget had about 1,465 s left on 2026-12-26.
-- **CSD working states:** the plan now keeps chain starts and every release dependency. Read-only on the real store: 517
-  states, 13 kept, 504 candidates (969 MB; 252 of them older than 7 days, 212 MB). **Nothing moved or deleted; no retention
-  decision exists.**
-- **Open, operator:** confirm the 30 days and the counting of carried states (by merging); a retention rule, if wanted.
+**Newest state, 2026-12-27 (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-27_coprepan-operational-closure.md)).**
+- **Workstation-only state backed up** ([CPD-0078](decisions/CPD-0078_backup-of-the-workstation-only-state.md)): 571,628
+  files, 26.5 GB, 3.0 GB stored on `D:`, restored in full once (0 differences); task `COPREPAN_StateBackup` (daily 13:30).
+  **The share copy has not been made yet** (27.12. is a Sunday); the first is due 2026-12-28.
+- **Weekly complete check installed** (task `COPREPAN_WorkspaceIntegrity`, CPD-0077). The check of 26.12. counts for that
+  day's slot; the next run is due Saturday 2027-01-02.
+- **CSD backup verification** ([CPD-0079](decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md)):
+  incremental and resumable, merged. **No production run yet**; the first is 2026-12-27 22:20. The 30-day re-verification age
+  and counting carried states as complete are this run's choices.
+- **CSD working states:** the plan keeps chain starts and every release dependency (read-only on the real store: 517 states,
+  504 candidates, 969 MB). **Nothing moved or deleted; no retention decision exists.**
+- **Release 3** is offered for internal research; Studies imported it from the offer (PASS, their report). Its share copy
+  follows with the CSD preservation run of 2026-12-28.
+- **Next wave:** [still prepared, not armed](intake/wave/next_wave_diversification_2026-12-26.md); validated again on 27.12.
+- **Not yet seen:** the fixity plan's first run (28.12.), an incremental closing check of a real intake (no intake has run).
 
-**Newest state, 2026-12-26 (this block overrides the ones below where they differ;
-[run report](agent-runs/2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md)).**
+**State of 2026-12-26 ([run report](agent-runs/2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md)).**
 - **Release 3** `coprepan-csd-2026-12-26.001`: 48,064 documents, 82 outlets, 24,539,136 counted words, manifest `8215bae1…2279`,
   `verify` PASS, `holding: PRESS`. [What changed and what it cannot do](crosscorpus/CSD_PRESS_LIMITATIONS_coprepan-csd-2026-12-26.001.md),
   [code book](crosscorpus/CSD_PRESS_CODEBOOK_coprepan-csd-2026-12-26.001.md). Release 2 is unchanged. Studies pins were not changed.
@@ -27,14 +35,13 @@ this file is right and the other document has a defect.
 - **Open:** human review of the rules of 25 and 26 December (release limitations, section 6); arming of a wave; Perfil and La Nación AR
   stay held back.
 
-**Also 2026-12-26, on a branch until merged ([run report](agent-runs/2026-12-26_incremental-closing-check.md)).**
+**Also 2026-12-26, merged to `main` the same night ([run report](agent-runs/2026-12-26_incremental-closing-check.md); the
+task and the complete check have followed, see above).**
 - **Closing check of an intake** ([CPD-0077](decisions/CPD-0077_incremental-closing-check-and-weekly-complete-integrity-check.md)): the record tables in full; packs, layer answers and
   masters only where new or affected. A recent complete check also counts for the controller's weekly full audit.
   **No production finalizer has run it.**
-- **Weekly complete check** (`scripts/integrity_check.py complete`): implemented and tested on synthetic workspaces; the task
-  is **written and not installed**, and no complete check of the real workspace has run. Until it is installed, a silent change
-  in an old pack copy or layer answer is found by nobody regularly.
-- **Open, operator:** install the task; run one complete check after the merge.
+- **Weekly complete check** (`scripts/integrity_check.py complete`): first complete check of the real workspace on 26.12.
+  (`OK`, 2,927 s); the task is installed since 27.12.
 
 **State of 2026-12-25, evening (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-25_coprepan-qualification-activation-and-press-limitations.md)).**

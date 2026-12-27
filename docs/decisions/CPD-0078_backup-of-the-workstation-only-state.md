@@ -53,7 +53,8 @@ ledgers, identity, requests, admission, processing (about 4.3 GB), review and qu
   old runs would need its own decision.
 - Losing the workstation with `D:` leaves the share copy, at most one weekday old (longer over a weekend).
 - The share copy lies under the PRESERVATION root and is left out of that root's backup: it has its own copy on `D:`.
-- Restoring the workspace means: this restore, the packs from preservation, the CSD store from its copies.
+- Restoring the workspace means: this restore, the packs from preservation, the CSD store from its copies. A full restore takes
+  hours: the proof of 27.12. needed 3 h 35 min for 571,628 files (26.5 GB, 0 differences) on the same workstation.
 
 ## Rollback
 
