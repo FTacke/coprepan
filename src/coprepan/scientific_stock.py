@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from . import adoption, core_pipeline, source_monitor
+from . import adoption, core_pipeline, own_material as OM, registry as R, source_monitor
 from . import scientific_processing as SP
 from .quarter import Quarter, quarter_of
 
@@ -104,6 +104,7 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
     holds = source_monitor.holds(root) if holds is None else holds
     planned = SP.plan(workspace, scope, check_units=False, view=view) if planned is None else planned
     country = _country(root)
+    conditioned, verdicts = OM.state(R.load_registry(root / "config" / "outlet_registry.json"), root)
     known = identities(workspace)
     last = SP.last_state(rows, SP.versions_of(scope))
 
@@ -132,7 +133,8 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
             date_held += 1
         if state != SP.DONE_ANNOTATED:
             continue
-        if started is not None and source_monitor.is_held(row["outlet_id"], started, holds):
+        if ((started is not None and source_monitor.is_held(row["outlet_id"], started, holds))
+                or OM.blocks(row, conditioned=conditioned, verdicts=verdicts)):
             held_now += 1
             continue
         published = (row.get("publication_date") or {}).get("date")

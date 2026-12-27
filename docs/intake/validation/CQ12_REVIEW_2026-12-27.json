@@ -1,0 +1,2660 @@
+{
+ "schema": "coprepan-cq12-review/v1",
+ "design": "CQ12_DESIGN_2026-12-27.md",
+ "judges": "AI agents, blind to rule, stratum and verdict; nothing here is a human validation",
+ "cases": [
+  {
+   "case": "C001",
+   "fetch_id": "ft1:38dccd40eb04918651e777dfe568218f399fad4616ce8305edff7e8a5f82e52b",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C001",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on housing loans, full prose; subscriber stoppers hidden."
+   },
+   "reviewer_b": {
+    "case": "C001",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom service article on MVOT housing plan, full running text; stoppers hidden."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C001",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on housing loans, full prose; subscriber stoppers hidden."
+   }
+  },
+  {
+   "case": "C002",
+   "fetch_id": "ft1:67760029a42ebeef0ef8dc476e1854b21f8b2a353ddc444e138796e86905e1c8",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C002",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; dealer's product launch with price."
+   },
+   "reviewer_b": {
+    "case": "C002",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio section and address; promotes Riddara pick-up with price, only distributor quoted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C002",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; dealer's product launch with price."
+   }
+  },
+  {
+   "case": "C003",
+   "fetch_id": "ft1:32bc7474d1075006af5bd15ae6700b33c110d61d2576259572630456eb48f7dc",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C003",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; promotes Decathlon store opening."
+   },
+   "reviewer_b": {
+    "case": "C003",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; promotes Decathlon store opening with company quotes and corporate boilerplate."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C003",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; promotes Decathlon store opening."
+   }
+  },
+  {
+   "case": "C004",
+   "fetch_id": "ft1:da250f75b36a5e0e8c78c89951e006bcb9e70cda0a2a36c6f2bb87e009409fac",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C004",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Traffic-control report; sentence introducing the checks list is missing from extraction."
+   },
+   "reviewer_b": {
+    "case": "C004",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Newsroom report on traffic controls; line introducing the controlled items is missing from extraction."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C004",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Traffic-control report; sentence introducing the checks list is missing from extraction."
+   }
+  },
+  {
+   "case": "C005",
+   "fetch_id": "ft1:23bb35f4f8b39d515737816e41b7790c40faffbe6aaa835226ce28498e307d0b",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C005",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily list of street closures with two sentences of introduction."
+   },
+   "reviewer_b": {
+    "case": "C005",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Street closure lists for one day; only two template sentences of prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C005",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily list of street closures with two sentences of introduction."
+   }
+  },
+  {
+   "case": "C006",
+   "fetch_id": "ft1:9102fb3c0942eee4456f7b3a99432118df388ca122f65e0402b84817fc8a1fd1",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C006",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report with closure list; publisher declares not free, stoppers hidden."
+   },
+   "reviewer_b": {
+    "case": "C006",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Running report on closures for Libertadores final, plus street list; flagged not free, wall hidden."
+   },
+   "adjudication": {
+    "case": "C006",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete report, but publisher declares it not free; hidden stoppers leave anonymous access unestablished."
+   },
+   "final": {
+    "case": "C006",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete report, but publisher declares it not free; hidden stoppers leave anonymous access unestablished."
+   }
+  },
+  {
+   "case": "C007",
+   "fetch_id": "ft1:1009572e5de554e533ebcdce6aad5bb69a4dc0d78e9f8ef2580baa2a9c02939f",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C007",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explanatory article on year-end bonus payments; stoppers hidden."
+   },
+   "reviewer_b": {
+    "case": "C007",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom explainer on year-end bonus payment, complete running text."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C007",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explanatory article on year-end bonus payments; stoppers hidden."
+   }
+  },
+  {
+   "case": "C008",
+   "fetch_id": "ft1:4e4ad8dd2256ebc60ec737dc205986236532728c1d32d0fe134154e9eae94810",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C008",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Official environmental manifest notice under Remates y Legales."
+   },
+   "reviewer_b": {
+    "case": "C008",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Legal environmental notice in Remates y Legales."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C008",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Official environmental manifest notice under Remates y Legales."
+   }
+  },
+  {
+   "case": "C009",
+   "fetch_id": "ft1:59f931903fd31b5d69249ad0351558356ffd5085fbfe7ba7d5154896b0f9b7f5",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "too_short",
+     "sponsored",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C009",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Bank tariff notice to clients; closing contact line not extracted."
+   },
+   "reviewer_b": {
+    "case": "C009",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Bank's tariff change notice to clients; consultation line not extracted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C009",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Bank tariff notice to clients; closing contact line not extracted."
+   }
+  },
+  {
+   "case": "C010",
+   "fetch_id": "ft1:0f3a1ce8513d5c6868f3bc4ee560e98b6486d9e0dbd8fd57e34ede02cacfb6c4",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C010",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; promotes developer's new projects."
+   },
+   "reviewer_b": {
+    "case": "C010",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio section and address; promotes Grupo Caral projects, only its CEO quoted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C010",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; promotes developer's new projects."
+   }
+  },
+  {
+   "case": "C011",
+   "fetch_id": "ft1:9ea8501effc53e929d8eb9c3859d8a51b3923399145e5706cda6c76688e95e21",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C011",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on Chile flash flood with sources."
+   },
+   "reviewer_b": {
+    "case": "C011",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on flash flood behind Chile mudslide, complete prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C011",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on Chile flash flood with sources."
+   }
+  },
+  {
+   "case": "C012",
+   "fetch_id": "ft1:52b96a096faf5eca863044e94463316fb96453a26af640fdd2a5a458d163001a",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "too_short",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C012",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Scheduled water cuts by zone, minimal text."
+   },
+   "reviewer_b": {
+    "case": "C012",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "OSE planned water cuts by zone, two template sentences."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C012",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Scheduled water cuts by zone, minimal text."
+   }
+  },
+  {
+   "case": "C013",
+   "fetch_id": "ft1:c6140d394dcce61b5baf005b204a2a18d737f3f6ee2aeab74a57d3e1f02af9af",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C013",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on construction workers' holiday pay."
+   },
+   "reviewer_b": {
+    "case": "C013",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on BPS construction payments, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C013",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on construction workers' holiday pay."
+   }
+  },
+  {
+   "case": "C014",
+   "fetch_id": "ft1:b5726b445f69f5d0c76996db371fa40708edb421b72bc43ea8135f0c943c7e3a",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C014",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer from joint cycle with República AFAP; company representative only, ends with contacts."
+   },
+   "reviewer_b": {
+    "case": "C014",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer made with República AFAP in a joint cycle, ends with its contacts; unlabelled."
+   },
+   "adjudication": {
+    "case": "C014",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Text states joint cycle with República AFAP; only company voice; closes with its contact channels."
+   },
+   "final": {
+    "case": "C014",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Text states joint cycle with República AFAP; only company voice; closes with its contact channels."
+   }
+  },
+  {
+   "case": "C015",
+   "fetch_id": "ft1:a0158e9d54377e23ad838a01a337151b6cb1bf9f5ac9825391759b681853e49e",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C015",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Labelled CONTENIDO PATROCINADO."
+   },
+   "reviewer_b": {
+    "case": "C015",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Page states CONTENIDO PATROCINADO; section Brand Studio."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C015",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Labelled CONTENIDO PATROCINADO."
+   }
+  },
+  {
+   "case": "C016",
+   "fetch_id": "ft1:a2f4f2ce2cbc64c999e56496d41a6e8c9f04bc596d0c15abd2d69cb3792b2287",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C016",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure list with two sentences of introduction."
+   },
+   "reviewer_b": {
+    "case": "C016",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Lists of closed streets and signals, little prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C016",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure list with two sentences of introduction."
+   }
+  },
+  {
+   "case": "C017",
+   "fetch_id": "ft1:71a59ce633412616c38e8ea88907db373c19f2fc2bb724ebd52fc6a959867c9a",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C017",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Carnival programme article with fixture; publisher declares not free."
+   },
+   "reviewer_b": {
+    "case": "C017",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Running text announcing Carnival first round, followed by fixture list; flagged not free, wall hidden."
+   },
+   "adjudication": {
+    "case": "C017",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Prose plus fixture, but publisher declares it not free; anonymous access not established."
+   },
+   "final": {
+    "case": "C017",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Prose plus fixture, but publisher declares it not free; anonymous access not established."
+   }
+  },
+  {
+   "case": "C018",
+   "fetch_id": "ft1:b422cc7e36e7323ea5dbf7ffe1ee9ef7eb236701b02a34acc09d9d9d3665b282",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C018",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Coca-Cola Christmas campaign text with purchase conditions."
+   },
+   "reviewer_b": {
+    "case": "C018",
+    "core": "no",
+    "kind": "reader_or_company_text",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Coca-Cola Christmas campaign announcement; only company voices, promotional terms and purchase conditions."
+   },
+   "adjudication": {
+    "case": "C018",
+    "core": "no",
+    "kind": "reader_or_company_text",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Company's own campaign, promotional terms, only company quoted, purchase conditions; no payment label."
+   },
+   "final": {
+    "case": "C018",
+    "core": "no",
+    "kind": "reader_or_company_text",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Company's own campaign, promotional terms, only company quoted, purchase conditions; no payment label."
+   }
+  },
+  {
+   "case": "C019",
+   "fetch_id": "ft1:d407d04b4e1aaedbf6ed5ecf62951a91438d8829ae78703788d6a30b474dfe0d",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C019",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather report on cyclone warning, full prose."
+   },
+   "reviewer_b": {
+    "case": "C019",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on Metsul cyclone warning, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C019",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather report on cyclone warning, full prose."
+   }
+  },
+  {
+   "case": "C020",
+   "fetch_id": "ft1:c1fb7b35534f9ea77ede878280be00d196f34de5ef150f6c58012d39e204a489",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C020",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather report quoting meteorologists."
+   },
+   "reviewer_b": {
+    "case": "C020",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom weather report citing several meteorologists, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C020",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather report quoting meteorologists."
+   }
+  },
+  {
+   "case": "C021",
+   "fetch_id": "ft1:b274e316a53b1240949f1192e7c9c856003509736311341563d66f6aef56ca38",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "repetitive",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C021",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; at least one zone entry missing from extraction."
+   },
+   "reviewer_b": {
+    "case": "C021",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "OSE water cuts list; some zone entries on page missing from extraction."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C021",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; at least one zone entry missing from extraction."
+   }
+  },
+  {
+   "case": "C022",
+   "fetch_id": "ft1:6c6dffb163d1de5a8f4259734a449643fd80428455db2dc3f3b22d1bc80c73f1",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C022",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short complete report on sector holiday, just over minimum length."
+   },
+   "reviewer_b": {
+    "case": "C022",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short newsroom explainer on sectoral holiday, over 150 words."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C022",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short complete report on sector holiday, just over minimum length."
+   }
+  },
+  {
+   "case": "C023",
+   "fetch_id": "ft1:e61cffb4c6c9afe6108201fc88440b441d74351519cad6d4953d062be10298d6",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C023",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; developer's promotion with prices and phone."
+   },
+   "reviewer_b": {
+    "case": "C023",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; Kopel Sánchez promotion with prices and contact details."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C023",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; developer's promotion with prices and phone."
+   }
+  },
+  {
+   "case": "C024",
+   "fetch_id": "ft1:9d3bcfa311c94d695a98c4defe034d183a365b1f99601da89b975f80d9bae210",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C024",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Entertainment report on a shared video."
+   },
+   "reviewer_b": {
+    "case": "C024",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Entertainment report on a shared video, complete prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C024",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Entertainment report on a shared video."
+   }
+  },
+  {
+   "case": "C025",
+   "fetch_id": "ft1:d8156f75e2dd267379a524ae38871c9613ee0fb810b7fb6363d8ecae93d93427",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C025",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address, though text reports an energy award."
+   },
+   "reviewer_b": {
+    "case": "C025",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio section and address for MIEM efficiency award text."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C025",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address, though text reports an energy award."
+   }
+  },
+  {
+   "case": "C026",
+   "fetch_id": "ft1:444c166a3208e7330e716b903bb45472d59083022ccf851c5b42e147a5aeecb4",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C026",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on passport requirements for Europe."
+   },
+   "reviewer_b": {
+    "case": "C026",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Travel explainer on passport rules, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C026",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on passport requirements for Europe."
+   }
+  },
+  {
+   "case": "C027",
+   "fetch_id": "ft1:e943b8a30c844d600b3b6749390bcb81c079246581192c15a061572c002913c8",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C027",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short report on suburban fare increase."
+   },
+   "reviewer_b": {
+    "case": "C027",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short newsroom report on suburban fare increase, about 170 words."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C027",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Short report on suburban fare increase."
+   }
+  },
+  {
+   "case": "C028",
+   "fetch_id": "ft1:85a15fe0a7b5b5f9a0f96caf9776f04aab5bea4db9d8d8d9a20ad0f1157f9281",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "repetitive",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C028",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; one Montevideo entry missing from extraction."
+   },
+   "reviewer_b": {
+    "case": "C028",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "OSE water cuts list; one Montevideo zone entry not extracted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C028",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; one Montevideo entry missing from extraction."
+   }
+  },
+  {
+   "case": "C029",
+   "fetch_id": "ft1:adaaf14cec4c8abd367935f5c1041a000f54a2519fa68370485cf6ae9f13f1e6",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C029",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Science report on El Niño record."
+   },
+   "reviewer_b": {
+    "case": "C029",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Climate report on El Niño record, complete prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C029",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Science report on El Niño record."
+   }
+  },
+  {
+   "case": "C030",
+   "fetch_id": "ft1:bcb13ae95c7bc4fac1ba869ba6365fd8b627f2a6dc78c71e6b09e7f105ae8caa",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C030",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Full explanatory article on housing loan programme."
+   },
+   "reviewer_b": {
+    "case": "C030",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Housing loan explainer; first step of the application list not extracted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C030",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Full explanatory article on housing loan programme."
+   }
+  },
+  {
+   "case": "C031",
+   "fetch_id": "ft1:1228fe676547b62d045ed520a7974c04f21f9e73b6545c07d753089769a09d44",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C031",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on public job call with requirements."
+   },
+   "reviewer_b": {
+    "case": "C031",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom article on public job call, full requirements and deadlines."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C031",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on public job call with requirements."
+   }
+  },
+  {
+   "case": "C032",
+   "fetch_id": "ft1:b63a2d41deb9e0d8dca2847c5319e83f6df1a4d42e84805751e4cd79a24183ec",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C032",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Sports report with standings; publisher declares not free."
+   },
+   "reviewer_b": {
+    "case": "C032",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Football report with qualification standings; flagged not free, wall hidden."
+   },
+   "adjudication": {
+    "case": "C032",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete match report, but publisher declares it not free; anonymous access not established."
+   },
+   "final": {
+    "case": "C032",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete match report, but publisher declares it not free; anonymous access not established."
+   }
+  },
+  {
+   "case": "C033",
+   "fetch_id": "ft1:9ba5dedc244ffaf891f5568d460e21780bc02ec3d2d6e2349fe5836d3d534b6f",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C033",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Lottery results and how-to-play text; prize lines missing from extraction."
+   },
+   "reviewer_b": {
+    "case": "C033",
+    "core": "unsure",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Draw results with largely templated text; Oro and Plata prize lines not extracted."
+   },
+   "adjudication": {
+    "case": "C033",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Substance is draw results plus boilerplate; Oro and Plata prize lines missing from extraction."
+   },
+   "final": {
+    "case": "C033",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Substance is draw results plus boilerplate; Oro and Plata prize lines missing from extraction."
+   }
+  },
+  {
+   "case": "C034",
+   "fetch_id": "ft1:7a39fa234f05c82985cc12381e79a355b86e798f3b3a2ef72580c7cc741f9f5d",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C034",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Club election report with venue list; publisher declares not free."
+   },
+   "reviewer_b": {
+    "case": "C034",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Running report on Peñarol election voting places, plus list; flagged not free, wall hidden."
+   },
+   "adjudication": {
+    "case": "C034",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete report, but publisher declares it not free; anonymous access not established."
+   },
+   "final": {
+    "case": "C034",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Complete report, but publisher declares it not free; anonymous access not established."
+   }
+  },
+  {
+   "case": "C035",
+   "fetch_id": "ft1:bd6d581c44701adf77d701100e51901449cf720e5bdce84415ccec7d60616d7c",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "too_short",
+     "paid_teaser",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C035",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Street closure list; many entries on page not extracted."
+   },
+   "reviewer_b": {
+    "case": "C035",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Closed streets list; several entries shown on page missing from extraction."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C035",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Street closure list; many entries on page not extracted."
+   }
+  },
+  {
+   "case": "C036",
+   "fetch_id": "ft1:72b4ee4469ab191d2ed23c0b0037aaa12b08f2d979049d8d8efa2ab8f4becf05",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C036",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Laudatory developer profile, company voices only, reads as advertiser's text."
+   },
+   "reviewer_b": {
+    "case": "C036",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Unlabelled but plainly promotional developer profile, advertising projects, amenities and investment benefits."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C036",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Laudatory developer profile, company voices only, reads as advertiser's text."
+   }
+  },
+  {
+   "case": "C037",
+   "fetch_id": "ft1:988c6319dcf27f806604802eb62a5fc663f3e7535170059a7aadb140e3d55250",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C037",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather column report quoting meteorologist."
+   },
+   "reviewer_b": {
+    "case": "C037",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom weather report on meteorologist's forecast, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C037",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather column report quoting meteorologist."
+   }
+  },
+  {
+   "case": "C038",
+   "fetch_id": "ft1:dc18e850052e43c829401b39e447450279eb4b45a1e391a8fad2523d318bc4e9",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C038",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather forecast report, full prose."
+   },
+   "reviewer_b": {
+    "case": "C038",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom weather forecast report, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C038",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Weather forecast report, full prose."
+   }
+  },
+  {
+   "case": "C039",
+   "fetch_id": "ft1:caf8814fc4bd58b06385757a15f5e4ad7c3d769c81c399312ce32391bb138ec4",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C039",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on BPS website renewal."
+   },
+   "reviewer_b": {
+    "case": "C039",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on BPS website redesign, over 150 words."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C039",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on BPS website renewal."
+   }
+  },
+  {
+   "case": "C040",
+   "fetch_id": "ft1:cbb124c0612a4b4eba960954721c387d2bda714702551d3db476ce6676b44020",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C040",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; sponsored interview cycle recap."
+   },
+   "reviewer_b": {
+    "case": "C040",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; interview recap of a sponsored MP Talks episode."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C040",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; sponsored interview cycle recap."
+   }
+  },
+  {
+   "case": "C041",
+   "fetch_id": "ft1:ca80f219a8bd53a7bf33635d8b880862f86f564bcec68f05d0cfa63a2fc66f52",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C041",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on construction holiday dates."
+   },
+   "reviewer_b": {
+    "case": "C041",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom report on construction holiday dates, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C041",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on construction holiday dates."
+   }
+  },
+  {
+   "case": "C042",
+   "fetch_id": "ft1:b15d710cc45b928700ea603c6a1ca9626eb731447c4a6b8ab2a96e2344625f0f",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C042",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure and incident list."
+   },
+   "reviewer_b": {
+    "case": "C042",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure and obstruction list, template intro only."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C042",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure and incident list."
+   }
+  },
+  {
+   "case": "C043",
+   "fetch_id": "ft1:49b134bffdf620024be1ae02b84b2f1e7ef158ecb77664f774ab28803398cc64",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C043",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Avianca service promotion."
+   },
+   "reviewer_b": {
+    "case": "C043",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; promotes Avianca daily flights and services, company voice only."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C043",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Avianca service promotion."
+   }
+  },
+  {
+   "case": "C044",
+   "fetch_id": "ft1:512c00fb36a543c7845c13106e4ac667efa7fa431d59fd656ea8104d6f9ab8d6",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C044",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Article on school calendar dates."
+   },
+   "reviewer_b": {
+    "case": "C044",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom article on school calendar end dates, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C044",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Article on school calendar dates."
+   }
+  },
+  {
+   "case": "C045",
+   "fetch_id": "ft1:0925b68d289d8acbda171baf8e5c716ad3c32052dab02b4ee4546f4c86aebe9c",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C045",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on December solstice."
+   },
+   "reviewer_b": {
+    "case": "C045",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on December solstice, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C045",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Explainer on December solstice."
+   }
+  },
+  {
+   "case": "C046",
+   "fetch_id": "ft1:19f016e7c3ed9816935afd56417c80c03ec94bc4fe380f7b613bd4494ae0986a",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C046",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; a locality heading is missing from extraction."
+   },
+   "reviewer_b": {
+    "case": "C046",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "OSE water cuts by zone, two template sentences."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C046",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Water cut list; a locality heading is missing from extraction."
+   }
+  },
+  {
+   "case": "C047",
+   "fetch_id": "ft1:43b2cc160bf5c0617f9020c862a68412bdba5f23e69d31e53d29c56c90e5459d",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C047",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; real estate development promotion."
+   },
+   "reviewer_b": {
+    "case": "C047",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; promotes Astra lot development."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C047",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; real estate development promotion."
+   }
+  },
+  {
+   "case": "C048",
+   "fetch_id": "ft1:2c49ff9f836aec180805f86ac4f0402d544271d4b9481aba7b4100b80b1cf790",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C048",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Detailed report on Inumet job call."
+   },
+   "reviewer_b": {
+    "case": "C048",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom article on Inumet job call, full running text."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C048",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Detailed report on Inumet job call."
+   }
+  },
+  {
+   "case": "C049",
+   "fetch_id": "ft1:5584e537d45cc9a24c1d8ac521be646913c35423b8588a66df5b3fe822c72a93",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C049",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Hyundai sponsorship promotion."
+   },
+   "reviewer_b": {
+    "case": "C049",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; Hyundai sponsorship promotion."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C049",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Hyundai sponsorship promotion."
+   }
+  },
+  {
+   "case": "C050",
+   "fetch_id": "ft1:2ffde20904af654035ec3026681580cebcd9e6d01253421ff4323b5ef3045187",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C050",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; cycle with República AFAP."
+   },
+   "reviewer_b": {
+    "case": "C050",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; República AFAP content with company contacts."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C050",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; cycle with República AFAP."
+   }
+  },
+  {
+   "case": "C051",
+   "fetch_id": "ft1:48b25d61226317d3afc4fd1681ef390d103b9cc9633892141c3ee4673f3a943c",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C051",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; sponsored MP Talks episode recap."
+   },
+   "reviewer_b": {
+    "case": "C051",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio section and address; recap of MP Talks episode."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C051",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; sponsored MP Talks episode recap."
+   }
+  },
+  {
+   "case": "C052",
+   "fetch_id": "ft1:9a40370038d63ea7f86c0b114fe152df5d4c1f3b68d5e2cd31c7a26cf7e448ca",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C052",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Export report; a question heading missing; publisher declares not free."
+   },
+   "reviewer_b": {
+    "case": "C052",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Agro report on meat exports with data lists; flagged not free, wall hidden."
+   },
+   "adjudication": {
+    "case": "C052",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Declared not free; question line '¿Cuánto dinero ingresó por esas exportaciones?' missing from extraction."
+   },
+   "final": {
+    "case": "C052",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Declared not free; question line '¿Cuánto dinero ingresó por esas exportaciones?' missing from extraction."
+   }
+  },
+  {
+   "case": "C053",
+   "fetch_id": "ft1:c74df27f614f2339c4d12ccf3fc406fc0cf03f0487b0d6f1473bd65d561f4b14",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C053",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Reality show report, running prose."
+   },
+   "reviewer_b": {
+    "case": "C053",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Entertainment report on Gran Hermano nominations, complete prose."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C053",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Reality show report, running prose."
+   }
+  },
+  {
+   "case": "C054",
+   "fetch_id": "ft1:bac3caba0c2ad33080c2a5c399d66cbbb944066fa728c0ef2b4950dc3f461b4e",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C054",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "unsure",
+    "note": "Weather report; announced list after 'previsiones de Ramis' is absent."
+   },
+   "reviewer_b": {
+    "case": "C054",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom weather report, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C054",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "unsure",
+    "note": "Weather report; announced list after 'previsiones de Ramis' is absent."
+   }
+  },
+  {
+   "case": "C055",
+   "fetch_id": "ft1:7e7bf4ccf5f7db45d02f333b31c7ffa045cb6c434d4750a6ea4127eb0fd6b74a",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C055",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "unsure",
+    "note": "Fare report; announced price tables not in extracted text."
+   },
+   "reviewer_b": {
+    "case": "C055",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "unsure",
+    "note": "Fare report; announces new values that do not appear in the extracted text."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C055",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "unsure",
+    "note": "Fare report; announced price tables not in extracted text."
+   }
+  },
+  {
+   "case": "C056",
+   "fetch_id": "ft1:42ad7a9d941a589695fe06e333876444e254d706dbd56693739baae68b37014e",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C056",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Science report on obesity definition."
+   },
+   "reviewer_b": {
+    "case": "C056",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Science report on new obesity definition, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C056",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Science report on obesity definition."
+   }
+  },
+  {
+   "case": "C057",
+   "fetch_id": "ft1:9375905d1a05e0a94186a585a95e252a41c5d99c68b70e8e7911d578df40f221",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C057",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Scanntech product promotion."
+   },
+   "reviewer_b": {
+    "case": "C057",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; Scanntech product launch in promotional terms."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C057",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Scanntech product promotion."
+   }
+  },
+  {
+   "case": "C058",
+   "fetch_id": "ft1:1fb54fd199bc3766aad74ad3c5ef72939d1d406455786dc70057259fef1eff7e",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C058",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on China visa exemption."
+   },
+   "reviewer_b": {
+    "case": "C058",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on China visa exemption for Uruguayans, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C058",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on China visa exemption."
+   }
+  },
+  {
+   "case": "C059",
+   "fetch_id": "ft1:e5f77c570de5233430c8da3bf9fc229b97a3c9b1e4eb14e641814cbcb6267fbe",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C059",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily forecast written as running prose."
+   },
+   "reviewer_b": {
+    "case": "C059",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily weather forecast written as running article."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C059",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily forecast written as running prose."
+   }
+  },
+  {
+   "case": "C060",
+   "fetch_id": "ft1:ea791bbdb6c2f773faa90108ee3af12f43030a01585eddf85b7adafbf2350e69",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C060",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Local traffic report with officials' statements."
+   },
+   "reviewer_b": {
+    "case": "C060",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on Piriápolis traffic changes; one garbled sentence, otherwise complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C060",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Local traffic report with officials' statements."
+   }
+  },
+  {
+   "case": "C061",
+   "fetch_id": "ft1:6788910fc7d3afa7829687aed33aa2275ef137f76762669a9d399e45446e5c6e",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C061",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Economic report on a shelf-shortage study."
+   },
+   "reviewer_b": {
+    "case": "C061",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Business report on shelf shortages study, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C061",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Economic report on a shelf-shortage study."
+   }
+  },
+  {
+   "case": "C062",
+   "fetch_id": "ft1:a8426a4ba529032b9c57b11533e956c47eb129fd2761e5de478eedb73099b9f5",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C062",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure list."
+   },
+   "reviewer_b": {
+    "case": "C062",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure list, template intro only."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C062",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Daily street closure list."
+   }
+  },
+  {
+   "case": "C063",
+   "fetch_id": "ft1:82d7146bc69d771fda2730d945fdbfba2cf172156a8c731a6f1c67124fbb9916",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "too_short",
+     "sponsored",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C063",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Club assembly convocation; first citation line missing."
+   },
+   "reviewer_b": {
+    "case": "C063",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Club assembly call in Remates y Legales; first call time not extracted."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C063",
+    "core": "no",
+    "kind": "notice_or_ad",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Club assembly convocation; first citation line missing."
+   }
+  },
+  {
+   "case": "C064",
+   "fetch_id": "ft1:4c302b26e6deb70f1044ad60e39994992b79f324fd93e86724bbd797d98624f7",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C064",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Avianca passenger figures, promotional."
+   },
+   "reviewer_b": {
+    "case": "C064",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio; Avianca passenger figures and sponsorship promotion."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C064",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Brand Studio address; Avianca passenger figures, promotional."
+   }
+  },
+  {
+   "case": "C065",
+   "fetch_id": "ft1:d541bd1dc729b4652014896f92a08671427c348526d4a0a6aebcf7b1dc4a8c4b",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C065",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Newsroom poll analysis; closing methodology details and a sentence missing."
+   },
+   "reviewer_b": {
+    "case": "C065",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Newsroom's own survey analysis, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C065",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Newsroom poll analysis; closing methodology details and a sentence missing."
+   }
+  },
+  {
+   "case": "C066",
+   "fetch_id": "ft1:49ec475800ad80107fe0a0ea730ceaee3b9dc0a0042f96b0de17992fc83f1582",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "too_short",
+     "not_running_prose",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C066",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Single water cut entry; its locality heading not extracted."
+   },
+   "reviewer_b": {
+    "case": "C066",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "OSE single water cut entry with one template sentence."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C066",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Single water cut entry; its locality heading not extracted."
+   }
+  },
+  {
+   "case": "C067",
+   "fetch_id": "ft1:3e787c17c1558162d6cde7d3090c37acea5d64a1cf7994c5e7dbcc1bb7476a36",
+   "stratum": "accepted",
+   "rule": {
+    "decision": "ACCEPT",
+    "reasons": [],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C067",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on card terminal scam in Brazil."
+   },
+   "reviewer_b": {
+    "case": "C067",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on card terminal scam in Brazil, complete."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C067",
+    "core": "yes",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Report on card terminal scam in Brazil."
+   }
+  },
+  {
+   "case": "C068",
+   "fetch_id": "ft1:b75dd8345fc7d1d1229dc9b628164f7836b12d810c1c8b2f2fb999644b34429c",
+   "stratum": "listing",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "paid_teaser",
+     "service_page"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": [
+     "access_unclear"
+    ]
+   },
+   "reviewer_a": {
+    "case": "C068",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Street closure list; incident entry on page not extracted."
+   },
+   "reviewer_b": {
+    "case": "C068",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Street closure list; accident item on page missing from extraction."
+   },
+   "adjudication": null,
+   "final": {
+    "case": "C068",
+    "core": "no",
+    "kind": "service_listing",
+    "wall_shown": "no",
+    "body_complete": "no",
+    "note": "Street closure list; incident entry on page not extracted."
+   }
+  },
+  {
+   "case": "C069",
+   "fetch_id": "ft1:636f82d82750865cdc82f478aede6cd96475aeb5fb64eaeb1fb7e0acb4b2d8b1",
+   "stratum": "advertising",
+   "rule": {
+    "decision": "REJECT",
+    "reasons": [
+     "sponsored"
+    ],
+    "ruleset": "content-quality/12",
+    "unsure": []
+   },
+   "reviewer_a": {
+    "case": "C069",
+    "core": "no",
+    "kind": "paid_or_brand",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Developer's event and project announcement, company voice only, promotional."
+   },
+   "reviewer_b": {
+    "case": "C069",
+    "core": "unsure",
+    "kind": "article",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Company announcement, only CEO quoted, promotional close; no sponsorship label on page."
+   },
+   "adjudication": {
+    "case": "C069",
+    "core": "no",
+    "kind": "reader_or_company_text",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Announces own event and projects, quotes only its CEO, promotional close, no journalistic distance."
+   },
+   "final": {
+    "case": "C069",
+    "core": "no",
+    "kind": "reader_or_company_text",
+    "wall_shown": "no",
+    "body_complete": "yes",
+    "note": "Announces own event and projects, quotes only its CEO, promotional close, no journalistic distance."
+   }
+  }
+ ]
+}

@@ -1,9 +1,12 @@
-"""Assign the structural editorial profile of registered outlets (gate O-11; CPD-0064).
+"""Assign the structural editorial profile of registered outlets (gate O-11; CPD-0064, CPD-0080).
 
 The profile (``editorial_profile``: regional general daily, exile press, weekly press, admission condition) is metadata so
 that a study can include or exclude a kind of outlet. It changes no rule, admits nothing and lifts no hold. An assignment
 record (``coprepan-registry-profile-assignment/v1``) names the outlet, the values and the evidence of each; nothing else in
 the registry is touched.
+
+An assignment may name a part of the profile. It fills a value that is absent or ``unverified`` (for ``admission_condition``:
+``none_recorded``). A value that is already set is never changed or withdrawn here: that is a new, explicit decision.
 
     python scripts/assign_outlet_profiles.py --assignment <file> --approved-by "<name>" [--write]
 
@@ -29,6 +32,7 @@ from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 ASSIGNMENT_SCHEMA = "coprepan-registry-profile-assignment/v1"
 _ENTRY_KEYS = {"outlet_id", "profile", "evidence"}
+_BASE_PROFILE = {key: registry.DEFAULT_PROFILE[key] for key in (*registry.PROFILE_FLAG_FIELDS, "admission_condition")}
 
 
 class AssignmentError(ValueError):
@@ -52,17 +56,28 @@ def apply(assignment: Mapping[str, Any], registry_document: Mapping[str, Any], *
         if outlet is None or outlet["registration_status"] != "registered" or identifier in seen:
             raise AssignmentError(f"{identifier}: a profile is assigned to a registered outlet, once per record")
         seen.add(identifier)
-        if "editorial_profile" in outlet:
-            raise AssignmentError(f"{identifier}: has a profile already; a changed profile is a new, explicit decision")
         if not entry["evidence"] or not all(item.get("claim") and item.get("how") and item.get("source") for item in entry["evidence"]):
             raise AssignmentError(f"{identifier}: an assignment states its evidence (claim, how, source)")
-        outlet["editorial_profile"] = dict(entry["profile"])
+        outlet["editorial_profile"] = _filled(identifier, outlet.get("editorial_profile"), entry["profile"])
     registry.validate_registry(new_registry)          # fails closed on an unknown value
     record = {**assignment, "reviewed_on": approved_on,
-              "authority": f"approved by {approved_by.strip()}; assignment {assignment['prepared_on']} prepared by an agent run (CPD-0064)",
+              "authority": f"approved by {approved_by.strip()}; assignment {assignment['prepared_on']} prepared by an agent run ({assignment.get('decision', 'CPD-0064')})",
               "registry_sha256_before": sha256_bytes(record_json(dict(registry_document))),
               "registry_sha256_after": sha256_bytes(record_json(new_registry))}
     return {"registry": new_registry, "record": record}
+
+
+def _filled(identifier: str, held: Mapping[str, str] | None, given: Mapping[str, Any]) -> dict[str, Any]:
+    """The profile after filling ``held`` with ``given``; refuses to change a set value or to change nothing."""
+    merged = dict(held) if held is not None else dict(_BASE_PROFILE)
+    for key, value in given.items():
+        current = merged.get(key, registry.DEFAULT_PROFILE.get(key))
+        if current != value and key in registry.DEFAULT_PROFILE and current != registry.DEFAULT_PROFILE[key]:
+            raise AssignmentError(f"{identifier}: {key} is {current!r}; a set value is not changed by an assignment")
+        merged[key] = value
+    if held is not None and all(merged[key] == held.get(key, registry.DEFAULT_PROFILE.get(key)) for key in merged):
+        raise AssignmentError(f"{identifier}: the assignment fills nothing")
+    return merged
 
 
 def main(argv: list[str] | None = None) -> int:

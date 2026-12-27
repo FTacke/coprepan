@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-27 |
-| Status | **proposal; nothing here is decided or active** |
+| Status | **decided by [CPD-0080](../decisions/CPD-0080_source-population-and-admission.md) on 2026-12-27**; the text is the proposal as it was made, the outcome is in the last section; nothing here is active by itself |
 | For | the operator |
 | Basis | the external deep-discovery delivery of 2026-12-27 (research evidence, not verified outlet by outlet), [CPD-0064](../decisions/CPD-0064_operator-decisions-on-the-fourteen-new-sources-and-source-profiles.md), [CPD-0075](../decisions/CPD-0075_no-publisher-contact-accept-access-gaps-diversify.md), the outlet registry |
 
@@ -85,3 +85,22 @@ special ([reading aid, section 7](research/PORTFOLIO_AND_QUALIFICATION_PLAN_2026
 
 Only the qualification of the outlets marked "qualify", within the budgets already authorised for this order, and the drafting of the
 registry change for `institutional_control`. No collection, no backfill, no publisher contact, no change to a hold.
+
+## Decided (2026-12-27): what [CPD-0080](../decisions/CPD-0080_source-population-and-admission.md) settled
+
+The operator's decision is the authority; the sections above are kept as the proposal that was made. An admission is scientific: it
+qualifies no outlet technically and makes none ready for collection.
+
+| Question | Decided | Against the recommendation |
+|---|---|---|
+| 1. Country of an outlet produced abroad | exile media are admitted and belong to the country whose journalistic tradition they continue and whose public they address, expressly including Nicaragua, El Salvador and Cuba; exile status is recorded | as recommended |
+| 2. State-run and state-aligned media | admitted where there is professional journalistic own production; institutional affiliation and editorial control are recorded | **differs:** ordinary sources with recorded properties, not a separate stratum; two dimensions (`institutional_control`, `editorial_control`) instead of one field with `independent`, `state`, `state_aligned` |
+| 3. Nicaragua and El Salvador, per outlet | exile, investigative, state and low-volume outlets are no longer held for that reason; each one still has to qualify | **differs:** Diario El Salvador needs no separate stratum. TN8 and Canal 4 stay held, not for state control but because written own articles are not evidenced and their independence is unclear |
+| 4. Chiapas Paralelo | admitted under CPD-0064 where suitable own editorial production is proven; the declared condition is made technically effective and traceable | **differs:** the condition becomes technical instead of resting on a person's review alone; no new qualification |
+| 5. Business and university titles | ordinary sources; thematic profile and publisher recorded | as recommended |
+| 5. News agencies | not collected as sources of their own for now | as recommended (Agencia de Noticias Fides) |
+| 5. Public or citizen-contribution outlets | not named by CPD-0080; read under its points 2 and "professional own production": 24 Horas is a candidate whose written own text has to be shown (no route known yet), El Morrocotudo stays held until separable professional own content is evidenced | **differs** for 24 Horas |
+| 5. Investigative, thematic and community newsrooms | ordinary sources, also with a low text volume; qualification may be staggered | **differs:** no later round by volume alone |
+
+The order of qualification that follows from this is the generated
+[qualification plan](research/PORTFOLIO_AND_QUALIFICATION_PLAN_2026-12-27.2.md), section 8.

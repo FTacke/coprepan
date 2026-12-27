@@ -2,7 +2,7 @@
 
 **Status: GENERATED — a recommendation for human review. It registers nothing.** Produced by
 `python -m coprepan.registry_review` from `config/outlet_registry.json`
-(SHA-256 `4027d6046a7540db54ce06157f56f8e774d66bb6aadb370343dc4e284bb5dc6c`); a test fails if this page and the registry drift apart.
+(SHA-256 `8cec0af3906a2ef5b1486871bb64cd947e467e9d7212eb76d935ebe3a9967500`); a test fails if this page and the registry drift apart.
 What the reviewer decides: [`INDEX.md`](INDEX.md) §16–§17. Full data per outlet and channel:
 [`config/registry_review/outlet_review_package.json`](../../config/registry_review/outlet_review_package.json).
 

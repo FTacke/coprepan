@@ -249,19 +249,37 @@ Rules:
 
 ### 5.5.1 Outlet `editorial_profile` (CPD-0064; added 2026-12-19)
 
-An optional object of an outlet registry entry; exactly these four keys, a closed vocabulary, an unknown value is refused.
+An optional object of an outlet registry entry; a closed vocabulary, an unknown value is refused. The first four keys below are
+required where the object exists; CPD-0080 adds five optional keys (absent = `unverified`).
 It is **metadata for study selection**: it changes no rule, admits nothing, lifts no hold and states no ownership or
 independence. An outlet without the object is `unverified` in every flag and `none_recorded`.
 
 | Key | Values | Meaning |
 |---|---|---|
 | `regional_general_daily` | `yes`, `no`, `unverified` | a regional general-interest daily newspaper (regularly admissible, CPD-0064 item 2; a study includes or excludes it by this flag) |
-| `exile_press` | `yes`, `no`, `unverified` | exile-founded or exile-based press (e.g. Cuban); a separate source profile, neither merged into nor excluded from the country's press population |
+| `exile_press` | `yes`, `no`, `unverified` | exile-founded or exile-based press; belongs to the country whose journalism it continues and whose public it addresses (CPD-0080) |
 | `weekly_press` | `yes`, `no`, `unverified` | a weekly; a separate source profile |
 | `admission_condition` | `none_recorded`, `own_editorial_material_only` | a constraint downstream stages can read; `own_editorial_material_only` (Chiapas Paralelo) = admission only per proven own-editorial material, never per outlet; **not** an admission claim |
+| `institutional_control` | `commercial`, `nonprofit`, `cooperative`, `university`, `religious`, `party`, `trade_union`, `state`, `unverified` | who holds the outlet |
+| `editorial_control` | `government_directed`, `state_aligned`, `not_government_directed`, `unverified` | relation of the newsroom to government; a state owner alone does not prove direction |
+| `media_type` | `newspaper`, `news_magazine`, `digital_native`, `broadcaster`, `news_agency`, `unverified` | kind of medium; `outlet_type` keeps its own values |
+| `publication_rhythm` | `continuous`, `daily`, `weekly`, `periodical`, `unverified` | how often it publishes |
+| `thematic_profile` | `general`, `business_economy`, `investigative`, `other_specialised`, `unverified` | thematic focus |
 
 `no` is set only where the qualification record states it; `unverified` is the value wherever it does not decide. Assigned by a
-dated record `config/registry_review/*_profile_assignment_*.json` (`coprepan-registry-profile-assignment/v1`).
+dated record `config/registry_review/*_profile_assignment_*.json` (`coprepan-registry-profile-assignment/v1`). An assignment fills
+only unset values. A news agency (`media_type` or `outlet_type` = `news_agency`) is not registered or planned
+(`NEWS_AGENCY_NOT_COLLECTED`).
+
+### 5.5.2 Own-editorial-material gate and `content-quality/12` (CPD-0081; added 2026-12-27)
+
+| Name | Meaning |
+|---|---|
+| `content-quality/12`, `access-features/5` | `/11` plus the rules bound to El Observador |
+| `own-editorial-material/1` | gate for an outlet with `admission_condition = own_editorial_material_only`; decisions `admit`, `hold`, `exclude` |
+| `own_authorship_unproven` | CORE reason, `UNSURE`: no recorded verdict proves own authorship |
+| `not_own_editorial_material` | CORE reason, `REJECT`: publisher mark or recorded verdict |
+| `own_editorial`, `not_own_editorial` | verdicts in `config/validation/own_material_verdicts.json` (`coprepan-own-material-verdicts/v1`) |
 
 ### 5.6 `provenance_class`
 

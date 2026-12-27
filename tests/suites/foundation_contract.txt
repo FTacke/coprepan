@@ -147,3 +147,5 @@ test_content_quality_10.py    # CPD-0076: the publisher-bound population rules o
 test_content_quality_11.py    # CPD-0076 amendment 1: /10 with the two paid labels of /9 on again
 test_extraction_gate.py       # access-loss study 2026-12-25: article_html/0.4.4 candidate (the two parts of a reading gate; no hidden or paywalled text added; 0.4.2 elsewhere and unchanged)
 test_targeted_reprocessing.py # version activation with targeted reprocessing: replay under the version each ledger row names, unknown versions refused, only the named documents (idempotent, no row on failure), the increment and the frozen release afterwards, the declared version restatement of a store (skipped without the CANDIDATE pins)
+test_content_quality_12.py    # CPD-0081: the publisher-bound El Observador rules (hidden wall, public access, advertorial, service listing); every other publisher as /11
+test_own_material.py          # CPD-0081: the admission condition own_editorial_material_only, fail closed in processing, reprocessing, export and CSD increment

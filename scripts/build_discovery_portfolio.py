@@ -16,6 +16,12 @@ authorization or a measurement of an outlet: a research route stays ``NOT_PROBED
 stable ``entry_key`` and an ``entry_hash``, so a later research file is joined by key and only changed
 entries need a new review (``--delta``).
 
+Rules ``discovery-portfolio-rules/3`` follow CPD-0080: a population profile (exile, state, business, university, weekly,
+investigative, regional, low volume) is recorded metadata and no reason to hold a candidate back; news agencies are not
+collected; holds and open preconditions stay. The builder also derives the qualification plan (tier and reason per
+candidate, waves with the precedent request caps) and checks every planned address against the recorded access holds and
+the registry. Nothing in that plan is authorised.
+
 Usage::
 
     python scripts/build_discovery_portfolio.py --write
@@ -40,8 +46,8 @@ INPUTS = f"{PORTFOLIO_DIR}/inputs.json"
 VERSION = "2026-12-17.1"
 SCHEMA_INVENTORY = "coprepan-discovery-portfolio/v1"
 SCHEMA_PROGRAM = "coprepan-discovery-qualification-program/v1"
-RULES_VERSION = "discovery-portfolio-rules/2"
-BALANCE_RULE = "balance-ordinal/1"
+RULES_VERSION = "discovery-portfolio-rules/3"
+BALANCE_RULE = "balance-ordinal/2"
 UNASSIGNED_TRANCHE = "U_NEW_RESEARCH_UNASSIGNED"
 REGIONAL_SCOPES = ("REGIONAL", "NATIONAL", "NOT_ESTABLISHED")
 
@@ -57,13 +63,19 @@ DECISIONS = (
     "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES", "HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION",
     "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET", "RESOLVE_IDENTITY_THEN_QUALIFY",
     "PROPOSE_REGISTRATION_THEN_QUALIFY", "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
-    "ADD_ROUTES_CONCENTRATION_LIMITED", "OPERATOR_DECISION_FIRST", "ACTIVE_NO_NEW_QUALIFICATION",
+    "ADD_ROUTES_CONCENTRATION_LIMITED", "ACTIVE_NO_NEW_QUALIFICATION", "ADMITTED_AWAITS_COLLECTION_PLAN",
+    "NOT_COLLECTED_NEWS_AGENCY",
 )
 # one per record of a delivery; assigned by the review layer, checked by the builder
-PORTFOLIO_STATUSES = ("ACTIVE", "QUALIFIED_NOT_ADMITTED", "REGISTERED_TECHNICAL_PROBLEM", "KNOWN_UNQUALIFIED", "NEW",
-                      "HELD_OR_EXCLUDED", "OPERATOR_DECISION")
+PORTFOLIO_STATUSES = ("ACTIVE", "ADMITTED_NOT_YET_COLLECTED", "REGISTERED_TECHNICAL_PROBLEM", "KNOWN_UNQUALIFIED", "NEW",
+                      "HELD_OR_EXCLUDED", "NEWS_AGENCY_NOT_COLLECTED")
+HOLD_REASON_KINDS = (
+    "ACCESS_HOLD", "SCIENTIFIC_HOLD", "ACCESS_RESTRICTION", "SUBSCRIPTION_OR_ACCESS_UNCLEAR", "RESEARCH_OBSERVED_BLOCK",
+    "IDENTITY_OPEN", "DEFERRED_IDENTITY", "CLOSED_OR_NO_CHANNEL", "ACTIVITY_NOT_EVIDENCED",
+    "WRITTEN_ARTICLES_NOT_EVIDENCED", "INDEPENDENCE_AND_WRITTEN_TEXT_OPEN", "OWN_PRODUCTION_NOT_PROFESSIONAL",
+)
 NOT_LIVE = ("SCIENTIFIC_REVIEW_ON_EXISTING_BYTES", "HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION",
-            "OPERATOR_DECISION_FIRST", "ACTIVE_NO_NEW_QUALIFICATION")
+            "ACTIVE_NO_NEW_QUALIFICATION", "ADMITTED_AWAITS_COLLECTION_PLAN", "NOT_COLLECTED_NEWS_AGENCY")
 LEDGER_STATUSES = (
     "SCIENTIFIC_HOLD", "ACCESS_HOLD", "CLOSED_UNSUITABLE", "LEGAL_HOLD", "NO_ORIGIN",
     "PRODUCTIVE_WITH_SCIENTIFIC_USABILITY_PROBLEM", "QUALIFIED_PRODUCTIVE", "REGISTERED_IN_PLAN_NO_ITEMS",
@@ -77,8 +89,36 @@ APPROVALS = {
     "G_SCI": "Session_E scientific requalification (a hold stays until a documented requalification)",
     "G_RULE": "a reviewed candidate rule written from preserved listing bytes (config/candidate_rules.json)",
     "G_IDENT": "identity, origin and publisher imprint documented against the publisher's own pages (offline desk work)",
-    "G_POP": "an operator decision on a special population (exile, state or state-controlled, thematic or institution-published) or an admission, before any qualification (CPD-0019, CPD-0064)",
+    "G_INTAKE": "a wave plan and an intake authorisation for a collection window; a qualification or an admission authorises no collection",
 }
+
+# --- recorded properties (CPD-0080; the registry's vocabulary) ------------------------------------------------
+PROPERTIES = {
+    "exile_press": ("yes", "no", "unverified"),
+    "institutional_control": ("commercial", "nonprofit", "cooperative", "university", "religious", "party", "trade_union", "state", "unverified"),
+    "editorial_control": ("government_directed", "state_aligned", "not_government_directed", "unverified"),
+    "media_type": ("newspaper", "news_magazine", "digital_native", "broadcaster", "news_agency", "unverified"),
+    "publication_rhythm": ("continuous", "daily", "weekly", "periodical", "unverified"),
+    "thematic_profile": ("general", "business_economy", "investigative", "other_specialised", "unverified"),
+}
+PROPERTY_STATUSES = ("documented", "claimed_unverified", "not_established")
+
+# --- qualification plan ----------------------------------------------------------------------------------------
+PRIORITY_COUNTRIES = ("ni", "mx")
+COUNTRY_ORDER = ("ni", "mx", "cl", "uy", "sv", "bo", "cr")
+WAVE_SIZE = 24
+TIERS = {
+    "T1_PRIORITY_COUNTRY": "Mexico and Nicaragua with an evidenced route and no open precondition (CPD-0080: these two first)",
+    "T2_HIGHEST_STATED_VALUE": "other countries: general or business news newsroom with an evidenced route that the delivery ranks A",
+    "T3_FURTHER_NEWSROOMS": "other countries: general or business news newsroom with an evidenced route, ranked below A by the delivery",
+    "T4_LOWER_EXPECTED_TEXT": "other countries with an evidenced route: broadcaster, weekly or periodical, investigative or specialised title (less written text or a text-type check is expected; admitted like the others)",
+    "T5_CLEAR_FIRST": "no evidenced route, an open precondition or an address on a held origin: not in a wave until that is cleared",
+}
+TIER_CRITERIA = [
+    "scientific value: priority country first; within Mexico a region not yet covered by an earlier candidate or an already collected outlet; then the delivery's priority class",
+    "expected yield: an ordinal expectation from the claimed media type, rhythm and thematic profile, never a number and never a reason for exclusion",
+    "effort: the best evidenced route (feed, sitemap or date archive; then listing page; then homepage only; then none) and open preconditions",
+]
 STAGE_LADDER = [
     {"stage": "S0", "name": "offline desk", "network": False,
      "content": "identity, origin and publisher imprint; publisher group and independence; hold cross-check against config/monitoring/source_holds.json, the October access holds and the readiness file; registration or channel proposal drafted; URL classes hub, service and video excluded; candidate-rule request written",
@@ -160,7 +200,8 @@ def canon(obj: Any) -> str:
 
 def entry_hash(obj: Any) -> str:
     # provenance (which files carried the record) is not content: a record re-issued unchanged keeps its hash and its review
-    body = {k: v for k, v in obj.items() if k not in ("entry_hash", "research_revisions")}
+    # the qualification plan is excluded as well: its order moves when another record changes
+    body = {k: v for k, v in obj.items() if k not in ("entry_hash", "research_revisions", "qualification_plan")}
     return hashlib.sha256(canon(body).encode("utf-8")).hexdigest()[:16]
 
 
@@ -216,6 +257,7 @@ def load_repo(inputs: dict) -> dict:
     ready = read_json(ev["october_readiness"])
     return {"registry": outlets, "dispositions": disp, "plan": {o["outlet_id"]: o for o in plan["outlets"]},
             "stock": stock, "holds": holds, "readiness": ready, "paths": ev,
+            "access_holds_now": read_json(ev["access_holds_current"]),
             "evidence_sha": {k: sha256_file(v) for k, v in ev.items()}}
 
 
@@ -396,7 +438,7 @@ def reconcile(res: dict, repo: dict, inputs: dict) -> dict:
             "drift_since_baseline": drift}
 
 
-def status_checks(inv: dict, review: dict) -> list[dict]:
+def status_checks(inv: dict, review: dict, plan: dict) -> list[dict]:
     """Checks on the records of a delivery, which need the built records: the review layer gives each reviewed one
     exactly one portfolio status; nothing held, excluded, undecided or already collected is queued for a new
     qualification (a collected outlet may only get added routes)."""
@@ -407,10 +449,19 @@ def status_checks(inv: dict, review: dict) -> list[dict]:
                      if x["tranche"] != UNASSIGNED_TRANCHE and x["portfolio_status"] not in PORTFOLIO_STATUSES)
     stray = sorted(set(statuses) - {x["research_id"] for x in delivered})
     queued = sorted(x["research_id"] for x in delivered if x["decision"] not in NOT_LIVE and (
-        x["portfolio_status"] in ("HELD_OR_EXCLUDED", "OPERATOR_DECISION", "QUALIFIED_NOT_ADMITTED")
+        x["portfolio_status"] in ("HELD_OR_EXCLUDED", "NEWS_AGENCY_NOT_COLLECTED", "ADMITTED_NOT_YET_COLLECTED")
         or (x["portfolio_status"] == "ACTIVE" and not x["decision"].startswith("ADD_ROUTES"))))
+    unkinded = sorted(x["research_id"] for x in delivered if x["portfolio_status"] == "HELD_OR_EXCLUDED"
+                      and x["portfolio_status_reason_kind"] not in HOLD_REASON_KINDS)
+    planned = {e["research_id"] for w in plan["waves"] for e in w["outlets"]}
+    by_id = {x["research_id"]: x for x in records}
+    agencies = sorted(i for i in planned if by_id[i]["recorded_properties"]["media_type"]["value"] == "news_agency")
+    on_hold = sorted(e["research_id"] for w in plan["waves"] for e in w["outlets"] if e["hold_check"]["blocked_by"])
+    doubled = sorted(e["research_id"] for w in plan["waves"] for e in w["outlets"] if e["identity_check"]["host_collisions"])
+    same_name = sorted(f"{e['research_id']}:{o}" for w in plan["waves"] for e in w["outlets"] for o in e["identity_check"]["name_matches"])
+    contradicted = sorted(f"{x['research_id']}:{k}" for x in delivered for k, v in x["recorded_properties"].items() if v.get("contradicts_review"))
     unfit = sorted(x["research_id"] for x in delivered if (
-        x["portfolio_status"] in ("ACTIVE", "QUALIFIED_NOT_ADMITTED", "REGISTERED_TECHNICAL_PROBLEM")
+        x["portfolio_status"] in ("ACTIVE", "ADMITTED_NOT_YET_COLLECTED", "REGISTERED_TECHNICAL_PROBLEM")
         and x["registry_status_now"] != "registered")
         or (x["portfolio_status"] == "NEW" and x["registry_status_now"] != "not_in_registry"))
 
@@ -422,7 +473,13 @@ def status_checks(inv: dict, review: dict) -> list[dict]:
     return [
         check("V03", "INVARIANT", "every reviewed record of a delivery has exactly one portfolio status", [], missing),
         check("V04", "INVARIANT", "every portfolio status belongs to a record of a delivery", [], stray),
-        check("V05", "INVARIANT", "nothing held, excluded, undecided or already collected is queued for a new qualification", [], queued),
+        check("V05", "INVARIANT", "nothing held, excluded, admitted or already collected and no news agency is queued for a new qualification", [], queued),
+        check("V06", "INVARIANT", "no outlet of a wave has its origin or a named route on a held origin or a held address", [], on_hold),
+        check("V07", "INVARIANT", "no outlet of a wave shares a host with another registry outlet or another candidate", [], doubled),
+        check("V08", "INVARIANT", "every held record of a delivery carries a reason kind of the closed vocabulary", [], unkinded),
+        check("V09", "INVARIANT", "no news agency is in a wave", [], agencies),
+        check("D08", "OBSERVED_NOW", "a name of a planned outlet equals a registry outlet's name in the same country (check the identity)", None, same_name),
+        check("D09", "OBSERVED_NOW", "a property of the review layer differs from the registry (the registry value is shown)", None, contradicted),
         check("D07", "OBSERVED_NOW", "delivery records whose portfolio status does not fit the registry of today (review them)", None, unfit),
     ]
 
@@ -436,8 +493,10 @@ def classify_route(t: dict, decision: str) -> tuple[str, list[str]]:
         return "NOT_USEFUL_UNTIL_SCIENTIFIC_REQUALIFICATION", ["G_SCI"]
     if decision == "DEFERRED_NO_ACQUISITION":
         return "DEFERRED", []
-    if decision == "OPERATOR_DECISION_FIRST":
-        return "AWAITS_OPERATOR_DECISION", ["G_POP"]
+    if decision == "NOT_COLLECTED_NEWS_AGENCY":
+        return "NOT_COLLECTED", []
+    if decision == "ADMITTED_AWAITS_COLLECTION_PLAN":
+        return "EXISTING_QUALIFICATION_NO_RETEST", ["G_INTAKE"]
     if decision == "ACTIVE_NO_NEW_QUALIFICATION":
         return "ACTIVE_OUTLET_NO_NEW_ROUTE_WORK", []
     needs = ["G_LIVE"]
@@ -584,8 +643,10 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             decision = "HOLD_RESPECTED_NO_PROBE"
         elif tranche == "X_DEFER":
             decision = "DEFERRED_NO_ACQUISITION"
-        elif tranche == "O_OPERATOR_DECISION":
-            decision = "OPERATOR_DECISION_FIRST"
+        elif tranche == "NA_NEWS_AGENCY":
+            decision = "NOT_COLLECTED_NEWS_AGENCY"
+        elif tranche == "ADM_ADMITTED":
+            decision = "ADMITTED_AWAITS_COLLECTION_PLAN"
         elif tranche == "A_ACTIVE" or (portfolio_status == "ACTIVE" and finding != "CHANNEL_ADDITION"):
             decision = "ACTIVE_NO_NEW_QUALIFICATION"
         elif finding == "CHANNEL_ADDITION":
@@ -643,10 +704,10 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             approvals = ["G_HOLD"]
         if decision == "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES":
             approvals = ["G_SCI"]
-        if decision == "OPERATOR_DECISION_FIRST":
-            approvals = ["G_POP"]
-        if decision == "ACTIVE_NO_NEW_QUALIFICATION":
+        if decision in ("ACTIVE_NO_NEW_QUALIFICATION", "NOT_COLLECTED_NEWS_AGENCY"):
             approvals = []
+        if decision == "ADMITTED_AWAITS_COLLECTION_PLAN":
+            approvals = ["G_INTAKE"]
         approvals = list(dict.fromkeys(approvals))
         # independence
         grp = group_of.get(rid)
@@ -665,9 +726,7 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
                             if m != rid and stock_words(outlet_of_rid.get(m)) > 0]
         # balance
         sp = tags.get(rid, [])
-        supplement = bool(set(sp) & {"WEEKLY", "INVESTIGATIVE_OR_LONGFORM", "BROADCAST_ORIGIN", "STATE_OR_PARTY_ORGAN",
-                                     "NEWS_MAGAZINE", "OFFICIAL_COMMUNICATION_PORTAL", "COMMUNITY_OR_COLLECTIVE",
-                                     "NONPROFIT", "MOVEMENT_ALIGNED", "INSTITUTION_LINKED_OPEN"})
+        # CPD-0080: a profile is metadata; it lowers no balance value (balance-ordinal/2)
         # regional orientation is a filterable attribute, never a supplementary stratum and never a reason for a lower balance value
         ro = review.get("regional_orientation", {}).get(rid)
         regional = {"scope": ro["scope"] if ro else "NOT_ESTABLISHED",
@@ -680,9 +739,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
                                 "REGISTERED_NOT_YET_YIELDING")
         comp = {"country_class": r["country_research_intensity"], "adds_outlet_to_country_stock": adds_outlet,
                 "top_outlet_of_country": top_here, "country_top_share_over_50_percent": conc,
-                "date_addressable_route": date_route, "group_overlap_with_outlet_in_stock": bool(peers_with_stock),
-                "supplementary_profile": supplement}
-        if decision in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "OPERATOR_DECISION_FIRST"):
+                "date_addressable_route": date_route, "group_overlap_with_outlet_in_stock": bool(peers_with_stock)}
+        if decision in ("HOLD_RESPECTED_NO_PROBE", "DEFERRED_NO_ACQUISITION", "NOT_COLLECTED_NEWS_AGENCY"):
             value = "NONE_WHILE_BLOCKED"
         elif decision == "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES":
             value = "RECOVERY_OF_BYTES_ALREADY_HELD"
@@ -694,8 +752,6 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             pts -= 2 if top_here else 0
             pts -= 1 if peers_with_stock else 0
             value = "HIGH" if pts >= 4 else "MEDIUM" if pts >= 2 else "LOW"
-            if supplement and value == "HIGH":
-                value = "MEDIUM"
             comp["points"] = pts
         # sequence key and feasibility
         feas = {"QUALIFY_CHANNELS_OF_REGISTERED_OUTLET": 1, "ADD_ROUTES_TO_PRODUCTIVE_OUTLET": 1,
@@ -711,7 +767,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "PROPOSE_REGISTRATION_THEN_QUALIFY": "S0 imprint, group and independence; registration proposal with unknown attributes left unknown; S2 only after registration and an operator authorization",
             "ADD_ROUTES_TO_PRODUCTIVE_OUTLET": "S0 channel proposal for the registered outlet; S2 qualify the added routes; the added yield is counted separately from the existing channel",
             "ADD_ROUTES_CONCENTRATION_LIMITED": "route work only if it adds documents of the under-served months; no volume expansion of the dominant outlet",
-            "OPERATOR_DECISION_FIRST": "the operator decides on the population or the admission; no registration, request or plan before that",
+            "ADMITTED_AWAITS_COLLECTION_PLAN": "admitted under its condition: make the condition effective, then a wave plan under its own intake authorisation; no retest",
+            "NOT_COLLECTED_NEWS_AGENCY": "news agency: no registration, request or plan (CPD-0080 point 7)",
             "ACTIVE_NO_NEW_QUALIFICATION": "already collected: nothing to qualify; monitor temporal coverage and concentration",
         }[decision]
         manual = review["manual_notes"].get(rid)
@@ -753,6 +810,8 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
             "_sort": (country_rank[cid], feas, r["priority"], rid),
         }
         if delivered:
+            record["recorded_properties"] = recorded_properties(rid, r.get("existing_outlet_id"), repo, review)
+            record["candidate_note"] = review.get("candidate_notes", {}).get(rid)
             record["portfolio_status"] = portfolio_status
             record["portfolio_status_reason"] = (status or {}).get("reason")
             record["portfolio_status_reason_kind"] = (status or {}).get("reason_kind")
@@ -769,6 +828,7 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
         lst.sort(key=lambda x: x["_sort"])
         for n, x in enumerate(lst, 1):
             x["sequence_in_tranche"] = n
+    plan = build_qualification_plan(out_records, out_routes, repo, review)
     for x in out_records:
         x["country_rank_by_attainment"] = x["_sort"][0]
         del x["_sort"]
@@ -893,6 +953,9 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
         "vocabularies": {"finding_class": FINDING_CLASSES, "qualification_state": STATES, "decision": DECISIONS,
                          "ledger_status": LEDGER_STATUSES, "approvals": APPROVALS,
                          "special_profile": review["special_profile_vocabulary"],
+                         "recorded_properties": {"values": PROPERTIES, "statuses": PROPERTY_STATUSES,
+                                                 "rule": review.get("recorded_properties", {}).get("rule")},
+                         "portfolio_status": review.get("portfolio_status", {}).get("vocabulary"),
                          "regional_orientation": {"values": list(REGIONAL_SCOPES), "rule": review["regional_orientation_note"]}},
         "incremental_use": "A later research file is appended to inputs.json; entries are joined by entry_key. "
                            "An entry whose entry_hash is unchanged needs no new review; --delta lists added, changed and removed entries.",
@@ -900,39 +963,204 @@ def build(res: dict, repo: dict, review: dict) -> tuple[dict, dict]:
     return {"meta": inventory_meta, "country_balance": cb, "publisher_groups": groups,
             "relations_open": review["relations_open"], "hypotheses": ledger, "research_records": out_records,
             "routes": out_routes, "country_rank": country_rank, "oct_nov_rank": oct_nov_rank,
-            "tranche_of": tranche_of, "by_tranche": {k: [x["research_id"] for x in v] for k, v in by_tranche.items()}}, {
-        "researched_by": dict(researched_by)}
+            "tranche_of": tranche_of, "by_tranche": {k: [x["research_id"] for x in v] for k, v in by_tranche.items()}}, plan
 
 
-# --- program --------------------------------------------------------------------------------------------
-def build_shortlist(inv: dict, review: dict) -> list[dict]:
-    """the reviewed shortlist, completed from the built records; a route it names must be a route of that record."""
-    recs = {x["research_id"]: x for x in inv["research_records"]}
-    routes: dict[str, dict[str, dict]] = defaultdict(dict)
-    for t in inv["routes"]:
-        routes[t["research_id"]][t["url"]] = t
-    out = []
-    for e in review.get("shortlist", []):
-        rid = e["research_id"]
-        x = recs.get(rid)
-        if x is None or set(e["first_checks"]) - set(routes[rid]):
-            raise SystemExit(f"the shortlist names a record or route the research files do not carry: {rid}")
-        out.append({
-            "country_id": e["country_id"], "rank": e["rank"], "role": e["role"], "research_id": rid, "name": x["name"],
-            "origin": x["origin"], "existing_outlet_id": x["existing_outlet_id"],
-            "registry_status": x.get("registry_status_now"), "portfolio_status": x.get("portfolio_status"),
-            "tranche": x["tranche"], "decision": x["decision"], "step": e["step"],
-            "publisher_group": x["profile_proposal"]["publisher_group"],
-            "special_profile": x["profile_proposal"]["special_profile"], "approvals_needed": x["approvals_needed"],
-            "first_checks": [{"url": u, "kind": routes[rid][u]["kind"], "confidence": routes[rid][u]["confidence"],
-                              "use": routes[rid][u]["use"]} for u in e["first_checks"]],
-            "first_check_note": e["first_check_note"], "known": e["known"], "risks": e["risks"],
-            "route_count": len(x["route_keys"]), "request_authorized": False,
-        })
+# --- recorded properties ----------------------------------------------------------------------------------
+def recorded_properties(rid: str, outlet_id: str | None, repo: dict, review: dict) -> dict:
+    """every dimension with value, status and basis; a registry value of the outlet overrides an unverified one.
+
+    Nothing is inferred here: the review layer states the claims of the research material, the registry states its own.
+    """
+    given = review.get("recorded_properties", {}).get("records", {}).get(rid, {})
+    held = (repo["registry"].get(outlet_id) or {}).get("editorial_profile") or {}
+    unknown = sorted(set(given) - set(PROPERTIES))
+    if unknown:
+        raise SystemExit(f"recorded properties of {rid} name unknown dimensions: {unknown}")
+    out = {}
+    for key, allowed in PROPERTIES.items():
+        value, basis = given.get(key, ["unverified", "no statement in the research material"])
+        if value not in allowed:
+            raise SystemExit(f"recorded property {key} of {rid}: {value!r} is not in {allowed}")
+        status = "not_established" if value == "unverified" else "claimed_unverified"
+        entry = {"value": value, "status": status, "basis": basis}
+        reg_value = held.get(key, "unverified")
+        if reg_value != "unverified":
+            if value not in ("unverified", reg_value):
+                entry["contradicts_review"] = value
+            entry.update({"value": reg_value, "status": "claimed_unverified",
+                          "basis": "outlet registry, editorial_profile (its assignment records carry the evidence)"})
+        out[key] = entry
     return out
 
 
-def build_program(inv: dict, review: dict) -> dict:
+# --- qualification plan ------------------------------------------------------------------------------------
+def build_qualification_plan(records: list[dict], routes: list[dict], repo: dict, review: dict) -> dict:
+    """tier and reason per candidate of a delivery, and waves of at most WAVE_SIZE outlets.
+
+    Sets ``qualification_plan`` on every delivery record. Authorises nothing. A candidate whose origin or route lies on a
+    held origin or a held address, or whose host another outlet already has, is never put into a wave.
+    """
+    holds = repo["access_holds_now"]
+    held_origins = {host_of(u) for u in holds["held_origins"]}
+    held_urls = set(holds["held_urls"])
+    held_url_hosts = {host_of(u) for u in held_urls}
+    reg_hosts: dict[str, set[str]] = defaultdict(set)
+    reg_names: dict[tuple[str, str], set[str]] = defaultdict(set)
+
+    def name_key(name: str) -> str:
+        return re.sub(r"\W+", "", name.lower())
+
+    for oid, o in repo["registry"].items():
+        urls = list(o.get("web_origins") or []) + [u["url"] for ch in o.get("channels", []) for u in ch.get("url_history", [])]
+        for u in urls:
+            reg_hosts[host_of(u)].add(oid)
+        for n in o.get("display_names", []):
+            reg_names[(o["country_id"], name_key(n["name"]))].add(oid)
+    routes_of: dict[str, list[dict]] = defaultdict(list)
+    for t in routes:
+        routes_of[t["research_id"]].append(t)
+    delivered = [x for x in records if "delivery" in x]
+    candidate_hosts: dict[str, set[str]] = defaultdict(set)
+    for x in delivered:
+        if x["origin"]:
+            candidate_hosts[host_of(x["origin"])].add(x["research_id"])
+    preconditions = review.get("qualification_preconditions", {})
+    regions = review.get("regional_orientation", {})
+
+    def region_of(rid: str) -> str:
+        base = (regions.get(rid) or {}).get("geographic_base")
+        return re.split(r" \(| /|,", base)[0] if base else "national"
+
+    def strength(rid: str, broken: bool) -> tuple[int, str]:
+        ranks = []
+        for t in routes_of[rid]:
+            if broken and t["confidence"] == "registry_only":
+                ranks.append((1, "registered channel with a recorded problem"))
+                continue
+            if t["confidence"] == "third_party_evidenced":
+                ranks.append((1, "third-party evidenced route, to be confirmed"))
+            elif t["kind"] in STANDARD or t["kind"] in DATE_ADDRESSABLE:
+                ranks.append((0, "feed, sitemap or date archive"))
+            elif t["kind"] == "homepage_listing" or t["kind"] in EVIDENCE_ONLY:
+                ranks.append((2, "homepage or directory page only"))
+            else:
+                ranks.append((1, "listing page"))
+        return min(ranks) if ranks else (3, "no evidenced route")
+
+    entries: dict[str, dict] = {}
+    for x in delivered:
+        rid, cid = x["research_id"], x["country_id"]
+        status = x["portfolio_status"]
+        props = x["recorded_properties"]
+        hosts = {host_of(u) for u in [x["origin"], *[t["url"] for t in routes_of[rid]]] if u}
+        blocked = sorted({f"held origin {h}" for h in hosts & held_origins}
+                         | {f"held address {t['url']}" for t in routes_of[rid] if t["url"] in held_urls})
+        own = x.get("existing_outlet_id")
+        collisions = sorted({f"{h}:{o}" for h in hosts for o in reg_hosts.get(h, ()) if o != own}
+                            | {f"{host_of(x['origin'])}:{o}" for o in candidate_hosts.get(host_of(x["origin"]), ()) if o != rid and x["origin"]})
+        names = sorted(o for o in reg_names.get((cid, name_key(x["name"])), ()) if o != own)
+        note = x.get("candidate_note") or {}
+        rank, route_text = strength(rid, status == "REGISTERED_TECHNICAL_PROBLEM")
+        cls = x["delivery"]["priority_class"]
+        entry = {
+            "research_id": rid, "name": x["name"], "country_id": cid, "origin": x["origin"], "existing_outlet_id": own,
+            "registration_needed": x["registry_status_now"] != "registered", "delivery_class": cls,
+            "routes": [{"url": t["url"], "kind": t["kind"], "confidence": t["confidence"]} for t in routes_of[rid]],
+            "first_step": note.get("first_step"), "known": note.get("known"), "risks": note.get("risks"),
+            "project_evidence": x["portfolio_status_reason"],
+            "hold_check": {"blocked_by": blocked, "same_host_as_a_held_address": sorted(hosts & held_url_hosts)},
+            "identity_check": {"host_collisions": collisions, "name_matches": names},
+            "request_authorized": False,
+        }
+        live = (x["decision"] not in NOT_LIVE and x["tranche"] != UNASSIGNED_TRANCHE
+                and status in ("NEW", "KNOWN_UNQUALIFIED", "REGISTERED_TECHNICAL_PROBLEM"))
+        if not live:
+            why = {"ACTIVE": "already collected", "ADMITTED_NOT_YET_COLLECTED": "qualified and admitted: needs a wave plan, no new qualification",
+                   "NEWS_AGENCY_NOT_COLLECTED": "news agency: not collected (CPD-0080 point 7)"}.get(status)
+            why = why or (f"held: {x['portfolio_status_reason_kind']}" if status == "HELD_OR_EXCLUDED"
+                          else "deferred: " + (x["portfolio_status_reason"] or "no tranche assigned yet"))
+            x["qualification_plan"] = {"tier": None, "reason": why, "wave": None}
+            continue
+        supplementary = (props["media_type"]["value"] == "broadcaster" or props["publication_rhythm"]["value"] in ("weekly", "periodical")
+                         or props["thematic_profile"]["value"] in ("investigative", "other_specialised"))
+        clear = preconditions.get(rid)
+        if blocked:
+            clear = "; ".join(blocked)
+        elif collisions:
+            clear = "host shared with another outlet or candidate: " + ", ".join(collisions)
+        elif clear is None and rank == 3:
+            clear = "no evidenced route: a route has to be established first"
+        if clear:
+            tier, reason = "T5_CLEAR_FIRST", clear
+        elif cid in PRIORITY_COUNTRIES:
+            tier, reason = "T1_PRIORITY_COUNTRY", f"priority country; {route_text}; delivery class {cls}"
+        elif supplementary:
+            tier, reason = "T4_LOWER_EXPECTED_TEXT", (f"{props['media_type']['value']}, rhythm {props['publication_rhythm']['value']}, "
+                                                     f"profile {props['thematic_profile']['value']} (claimed): less written text or a "
+                                                     f"text-type check expected; {route_text}")
+        elif cls == "A":
+            tier, reason = "T2_HIGHEST_STATED_VALUE", f"delivery class A; {route_text}"
+        else:
+            tier, reason = "T3_FURTHER_NEWSROOMS", f"delivery class {cls}; {route_text}"
+        entry.update({"tier": tier, "tier_reason": reason, "_key": (cls, rank, int(rid.split("-R")[1])), "_region": region_of(rid)})
+        entries[rid] = entry
+
+    def plain_order(e: dict) -> tuple:
+        return (COUNTRY_ORDER.index(e["country_id"]), e["_key"])
+
+    sequence: list[dict] = []
+    t1 = [e for e in entries.values() if e["tier"] == "T1_PRIORITY_COUNTRY"]
+    sequence += sorted((e for e in t1 if e["country_id"] == "ni"), key=plain_order)
+    # Mexico: a region not yet covered first (collected outlets count as covering), then delivery class and effort
+    covered = {region_of(x["research_id"]) for x in delivered if x["country_id"] == "mx" and x["portfolio_status"] == "ACTIVE"}
+    covered.add("national")
+    rest = [e for e in t1 if e["country_id"] == "mx"]
+    while rest:
+        best = min(rest, key=lambda e: (e["_region"] in covered, e["_key"]))
+        rest.remove(best)
+        if best["_region"] not in covered:
+            best["tier_reason"] += f"; adds the region {best['_region']}"
+        covered.add(best["_region"])
+        sequence.append(best)
+    for tier in ("T2_HIGHEST_STATED_VALUE", "T3_FURTHER_NEWSROOMS", "T4_LOWER_EXPECTED_TEXT"):
+        sequence += sorted((e for e in entries.values() if e["tier"] == tier), key=plain_order)
+    waiting = sorted((e for e in entries.values() if e["tier"] == "T5_CLEAR_FIRST"), key=plain_order)
+    # wave 1 is Mexico and Nicaragua only; later waves take the rest in sequence
+    first = [e for e in sequence if e["tier"] == "T1_PRIORITY_COUNTRY"][:WAVE_SIZE]
+    later = sequence[len(first):]
+    chunks = ([first] if first else []) + [later[i:i + WAVE_SIZE] for i in range(0, len(later), WAVE_SIZE)]
+    cap = REQUEST_CAP_PRECEDENT["requests_per_outlet_incl_robots_and_redirects"]
+    articles = REQUEST_CAP_PRECEDENT["article_requests_per_outlet"]
+    for e in [*sequence, *waiting]:
+        del e["_key"], e["_region"]
+    waves = []
+    order = 0
+    for n, chunk in enumerate(chunks, 1):
+        for e in chunk:
+            order += 1
+            e["order"] = order
+        waves.append({"wave": n, "outlets": chunk, "outlet_count": len(chunk), "by_country": dict(Counter(e["country_id"] for e in chunk)),
+                      "transport_request_cap": cap * len(chunk), "article_request_cap": articles * len(chunk)})
+    wave_of = {e["research_id"]: w["wave"] for w in waves for e in w["outlets"]}
+    for x in delivered:
+        e = entries.get(x["research_id"])
+        if e:
+            x["qualification_plan"] = {"tier": e["tier"], "reason": e["tier_reason"], "wave": wave_of.get(x["research_id"])}
+    return {
+        "status": "PROPOSAL: nothing is authorised, registered or requested; an upper bound of requests is not a forecast",
+        "not_before": review.get("qualification_not_before"),
+        "criteria": TIER_CRITERIA, "tiers": TIERS, "wave_size_at_most": WAVE_SIZE,
+        "transport_requests_per_outlet_at_most": cap, "article_requests_per_outlet_at_most": articles,
+        "needs": ["G_IDENT", "G_REG (unregistered outlets)", "G_LIVE", "G_RULE (listing pages)", "a fresh derivation of the access holds at the start of every wave"],
+        "holds_checked_against": {"file": repo["paths"]["access_holds_current"], "prepared_on": holds["prepared_on"],
+                                  "held_origins": len(held_origins), "held_addresses": len(held_urls)},
+        "waves": waves, "waiting": waiting,
+    }
+
+
+# --- program --------------------------------------------------------------------------------------------
+def build_program(inv: dict, review: dict, plan: dict) -> dict:
     recs = {x["research_id"]: x for x in inv["research_records"]}
     ledger = {x["outlet_id"]: x for x in inv["hypotheses"]}
     cap = REQUEST_CAP_PRECEDENT["requests_per_outlet_incl_robots_and_redirects"]
@@ -996,10 +1224,7 @@ def build_program(inv: dict, review: dict) -> dict:
                          "title": "Records of a later research file that the review layer has not assigned to a tranche",
                          "rule": "derived by rule only; no live candidate and no cap until a reviewer assigns a tranche in a review layer",
                          "entries": entries, "entry_count": len(entries), "live_candidates": 0, "request_cap_total_proposed": 0})
-    first = review.get("first_live_authorization") or {
-        "tranches": ["Q1_PANEL_A", "Q3_PANEL_B"],
-        "scope": "Q1_PANEL_A and Q3_PANEL_B (P0 entries of the five weakest countries and of Cuba, Mexico, Puerto Rico), only entries that pass S0, are registered and carry no hold"}
-    live_first = [e for t in tranches if t["tranche"] in first["tranches"] for e in t["entries"] if e["live_candidate"]]
+    first = plan["waves"][0] if plan["waves"] else {"outlet_count": 0, "transport_request_cap": 0}
     return {
         "schema": SCHEMA_PROGRAM, "version": VERSION, "rules_version": RULES_VERSION,
         "status": "PROPOSAL: a prepared, ordered qualification program. No stage is authorized; every live stage needs the gates named; nothing here lifts a hold",
@@ -1023,12 +1248,11 @@ def build_program(inv: dict, review: dict) -> dict:
             "note": "the eight countries with the lowest October plus November share of their counted BODY words that have no route with a date in its address in the research evidence: October and November can only be reached there through listings or feeds, or need a research increment; Costa Rica has no stock and no share",
             "research_increment_hypotheses": sorted(e["outlet_id"] for e in inv["hypotheses"] if e["program_ref"] == "R_RESEARCH_INCREMENT"),
         },
-        "shortlist_note": review.get("shortlist_note"),
-        "shortlist": build_shortlist(inv, review),
+        "qualification_plan": plan,
         "first_live_authorization_draft": {
-            "scope": first["scope"],
-            "outlets_at_most": len(live_first),
-            "request_cap_total_upper_bound": sum(e["request_cap_proposed"] for e in live_first),
+            "scope": "wave 1 of the qualification plan (Mexico and Nicaragua), only outlets that pass S0, are registered and carry no hold",
+            "outlets_at_most": first["outlet_count"],
+            "request_cap_total_upper_bound": first["transport_request_cap"],
             "caps_basis": "per-outlet precedent cap times the number of outlets; the total is an upper bound",
             "not_included": ["archive or backfill acquisition (separate G_BACKFILL)", "any outlet under a hold", "entries needing a registration that has not been applied"],
         },
@@ -1037,7 +1261,7 @@ def build_program(inv: dict, review: dict) -> dict:
             + ["co_el_nuevo_siglo (scientific hold SH-2026-12-04-1; not a research record)"],
             "Session_E_additional_usability_cases": sorted(e["outlet_id"] for e in inv["hypotheses"]
                                                            if e["program_ref"] == "E_INTERFACE" and not e["researched_in_file"]),
-            "Session_D": "N1 to N4, Q1, Q2, Q3, Q3B, Q4, Q5, Q6; H_HOLD_RESPECT questions to the hold owner",
+            "Session_D": "the waves of the qualification plan; N1 to N4, Q1, Q2, Q3, Q3B, Q4, Q5, Q6; H_HOLD_RESPECT questions to the hold owner",
         },
     }
 
@@ -1112,19 +1336,32 @@ def build_markdown(inv: dict, prog: dict, recon: dict) -> str:
                   md_table(["status", *ccs, "total"],
                            [[s, *[table[(s, c)] for c in ccs], sum(table[(s, c)] for c in ccs)] for s in PORTFOLIO_STATUSES]
                            + [["total", *[sum(1 for x in delivered if x["country_id"] == c) for c in ccs], len(delivered)]]), "",
-                  md_table(["id", "name", "cc", "status", "registry", "tranche", "why"],
+                  md_table(["id", "name", "cc", "status", "registry", "tranche", "why", "tier", "wave", *PROPERTIES],
                            [[x["research_id"], x["name"], x["country_id"], x["portfolio_status"], x["registry_status_now"],
-                             x["tranche"].split("_")[0], x["portfolio_status_reason"]]
+                             x["tranche"].split("_")[0], x["portfolio_status_reason"],
+                             (x["qualification_plan"]["tier"] or "-").split("_")[0], x["qualification_plan"]["wave"] or "-",
+                             *[x["recorded_properties"][k]["value"] if x["recorded_properties"][k]["value"] != "unverified" else "?"
+                               for k in PROPERTIES]]
                             for x in sorted(delivered, key=lambda x: (x["country_id"], PORTFOLIO_STATUSES.index(x["portfolio_status"]),
                                                                       x["name"]))]), ""]
-    if prog.get("shortlist"):
-        lines += ["## 8. Qualification shortlist", "", prog["shortlist_note"], ""]
-        for cc in dict.fromkeys(e["country_id"] for e in prog["shortlist"]):
-            lines += [f"### {cc}", "",
-                      md_table(["#", "name", "registry", "step", "first checks", "known", "risks"],
-                               [[f"{e['rank']}{' (reserve)' if e['role'] == 'RESERVE' else ''}", e["name"], e["registry_status"], e["step"],
-                                 e["first_check_note"] + "".join(f"; {t['url']}" for t in e["first_checks"]), e["known"], e["risks"]]
-                                for e in prog["shortlist"] if e["country_id"] == cc]), ""]
+    plan = prog["qualification_plan"]
+    lines += ["## 8. Qualification plan", "", f"{plan['status']}. Not before: {plan['not_before']}. Properties in section 7 are claims "
+              "of the research material (`?` = unverified) unless the registry states them; none is documented against a publisher's page.", "",
+              "Criteria:", "", *[f"- {c}" for c in plan["criteria"]], "",
+              md_table(["tier", "meaning"], [[k, v] for k, v in plan["tiers"].items()]), "",
+              f"Caps per outlet: {plan['transport_requests_per_outlet_at_most']} transport requests, {plan['article_requests_per_outlet_at_most']} "
+              f"articles; at most {plan['wave_size_at_most']} outlets per wave. Holds checked: {plan['holds_checked_against']['held_origins']} "
+              f"origins and {plan['holds_checked_against']['held_addresses']} addresses of {plan['holds_checked_against']['prepared_on']}.", ""]
+    for w in plan["waves"]:
+        lines += [f"### Wave {w['wave']}: {w['outlet_count']} outlets ({', '.join(f'{k} {v}' for k, v in w['by_country'].items())}); "
+                  f"at most {w['transport_request_cap']} requests, {w['article_request_cap']} articles", "",
+                  md_table(["#", "id", "name", "cc", "tier", "reason", "routes", "first step", "known", "risks"],
+                           [[e["order"], e["research_id"], e["name"], e["country_id"], e["tier"].split("_")[0], e["tier_reason"],
+                             " ".join(f"{t['url']} ({t['kind']})" for t in e["routes"]), e["first_step"] or "-", e["known"] or "-",
+                             e["risks"] or "-"] for e in w["outlets"]]), ""]
+    lines += ["### Waiting: something is cleared first", "",
+              md_table(["id", "name", "cc", "what is missing", "known"],
+                       [[e["research_id"], e["name"], e["country_id"], e["tier_reason"], e["known"] or "-"] for e in plan["waiting"]]), ""]
     return "\n".join(lines)
 
 
@@ -1137,11 +1374,11 @@ def produce(inputs_path: str | None = None) -> dict[str, str]:
     repo = load_repo(inputs)
     review = read_json(inputs["review_layers"][-1])
     recon = reconcile(res, repo, inputs)
-    inv, _ = build(res, repo, review)
-    recon["checks"] += status_checks(inv, review)
+    inv, plan = build(res, repo, review)
+    recon["checks"] += status_checks(inv, review, plan)
     recon["mismatches"] = [c["id"] for c in recon["checks"] if c["result"] == "MISMATCH"]
     inv["reconciliation"] = recon
-    prog = build_program(inv, review)
+    prog = build_program(inv, review, plan)
     for k in ("country_rank", "oct_nov_rank", "tranche_of", "by_tranche"):
         pass
     inv_out = {k: v for k, v in inv.items() if k not in ("country_rank", "oct_nov_rank", "tranche_of")}

@@ -55,7 +55,19 @@ PROFILE_FLAGS = ("yes", "no", "unverified")
 PROFILE_FLAG_FIELDS = ("regional_general_daily", "exile_press", "weekly_press")
 ADMISSION_CONDITIONS = ("none_recorded", "own_editorial_material_only")
 _PROFILE_FIELDS = set(PROFILE_FLAG_FIELDS) | {"admission_condition"}
-DEFAULT_PROFILE = {**{field: "unverified" for field in PROFILE_FLAG_FIELDS}, "admission_condition": "none_recorded"}
+# CPD-0080: further metadata dimensions. Each is optional in the file; absent means ``unverified``. ``outlet_type`` is a separate
+# field of the outlet (it feeds a pinned analysis contract) and is not replaced by ``media_type``.
+PROFILE_DIMENSIONS = {
+    "institutional_control": ("commercial", "nonprofit", "cooperative", "university", "religious", "party", "trade_union", "state", "unverified"),
+    "editorial_control": ("government_directed", "state_aligned", "not_government_directed", "unverified"),
+    "media_type": ("newspaper", "news_magazine", "digital_native", "broadcaster", "news_agency", "unverified"),
+    "publication_rhythm": ("continuous", "daily", "weekly", "periodical", "unverified"),
+    "thematic_profile": ("general", "business_economy", "investigative", "other_specialised", "unverified"),
+}
+DEFAULT_PROFILE = {**{field: "unverified" for field in PROFILE_FLAG_FIELDS}, "admission_condition": "none_recorded",
+                   **{field: "unverified" for field in PROFILE_DIMENSIONS}}
+#: CPD-0080 point 7: why an outlet is not registered, planned or requested as a source of its own.
+NEWS_AGENCY_NOT_COLLECTED = "NEWS_AGENCY_NOT_COLLECTED: news agencies are not collected as sources of their own for now (CPD-0080 point 7)"
 _CHANNEL_FIELDS = {"channel_id", "kind", "url_history", "legacy_observed"}
 _ALIAS_FIELDS = {"country_code", "slug", "observed_in", "mapping_status"}
 _URL_RULE_FIELDS = {"version", "significant_query_params", "strip_path_prefixes", "strip_path_suffixes"}
@@ -120,6 +132,13 @@ class Registry:
 def profile_of(outlet: Mapping[str, Any]) -> dict[str, str]:
     """The complete editorial profile of an outlet entry (defaults for a missing one)."""
     return {**DEFAULT_PROFILE, **(outlet.get("editorial_profile") or {})}
+
+
+def collection_exclusion(outlet: Mapping[str, Any]) -> str | None:
+    """Why this outlet is not a collection source, or ``None``. A news agency by either field (CPD-0080 point 7)."""
+    if outlet.get("outlet_type") == "news_agency" or profile_of(outlet)["media_type"] == "news_agency":
+        return NEWS_AGENCY_NOT_COLLECTED
+    return None
 
 
 def profile_row(outlet: Mapping[str, Any]) -> dict[str, str]:
@@ -191,8 +210,11 @@ def _validate_outlet(outlet: Any) -> None:
         _text(name, outlet, field)
     if "editorial_profile" in outlet:
         profile = outlet["editorial_profile"]
-        if not isinstance(profile, dict) or set(profile) != _PROFILE_FIELDS:
-            raise RegistryError(f"{name}: editorial_profile has exactly {sorted(_PROFILE_FIELDS)}")
+        if not isinstance(profile, dict) or not _PROFILE_FIELDS <= set(profile) <= _PROFILE_FIELDS | set(PROFILE_DIMENSIONS):
+            raise RegistryError(f"{name}: editorial_profile has {sorted(_PROFILE_FIELDS)} and may have {sorted(PROFILE_DIMENSIONS)}")
+        for field, allowed in PROFILE_DIMENSIONS.items():
+            if field in profile:
+                _one_of(name, profile, field, allowed)
         for field in PROFILE_FLAG_FIELDS:
             _one_of(name, profile, field, PROFILE_FLAGS)
         _one_of(name, profile, "admission_condition", ADMISSION_CONDITIONS)

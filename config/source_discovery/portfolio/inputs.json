@@ -1,7 +1,7 @@
 {
  "schema": "coprepan-discovery-portfolio-inputs/v1",
  "note": "The inputs of scripts/build_discovery_portfolio.py, in the order they are read. A research file is appended to research_files when it arrives (sha256 pinned, never edited); a later file supersedes an earlier one only for the records it carries (same research_id), and an entry that no later file carries stays with its last state. output_version names the three generated outputs and is raised when a file is appended or a review layer changes; the previous outputs stay as history. A review layer is hand-authored; a record it does not assign to a tranche is carried in tranche U_NEW_RESEARCH_UNASSIGNED (review_state NEEDS_TRANCHE_REVIEW) until it does. frozen_baselines holds the historic claims of ONE research file about the repository at its baseline, pinned to the evidence files as they were; if such a file legitimately changes later, the affected check reports DRIFT, not an error. A later research file adds no frozen baseline: it is checked against its own declared summary and the dynamic checks.",
- "output_version": "2026-12-27.1",
+ "output_version": "2026-12-27.2",
  "research_files": [
   {
    "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
@@ -21,7 +21,8 @@
  ],
  "review_layers": [
   "config/source_discovery/portfolio/reviews_2026-12-17.json",
-  "config/source_discovery/portfolio/reviews_2026-12-27.json"
+  "config/source_discovery/portfolio/reviews_2026-12-27.json",
+  "config/source_discovery/portfolio/reviews_2026-12-27.2.json"
  ],
  "repository_evidence": {
   "registry": "config/outlet_registry.json",
@@ -32,7 +33,8 @@
   "scientific_holds": "config/monitoring/source_holds.json",
   "access_holds": "config/source_discovery/access_holds_2026-10-10.json",
   "acquisition_policy": "config/acquisition_policy.json",
-  "candidate_rules": "config/candidate_rules.json"
+  "candidate_rules": "config/candidate_rules.json",
+  "access_holds_current": "config/source_discovery/access_holds_2026-12-27.json"
  },
  "frozen_baselines": [
   {
