@@ -42,6 +42,7 @@ test_release_export.py       # native export object coprepan-export/v1 → relea
 # Migration of the preservation primary (CPD-0030)
 test_preservation_migration.py # pre-copy to the future primary: baseline, digest, timestamp, resume, conflict, own temporaries; the identity check T1/T2
 test_primary_backup.py # the BACKUP of the primary (Phase D): produced from it, write-once, verified, restorable, its own root and volume, receipt-bound status
+test_state_backup.py   # the backup of the workstation-only runtime state (CPD-0078): incremental, resumable, restorable, damaged chunks found, share rules kept
 # Classical extractor candidates of the Phase-3 comparison (CPD-0018)
 test_extractor_candidates.py # pins, refusal without the pinned tool; with the tools (extra phase3): record shape, determinism, content coding, blinding
 # Canary findings F1-F7, source discovery, the extended canary (CPD-0019)

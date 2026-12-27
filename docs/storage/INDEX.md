@@ -862,3 +862,7 @@ The share stays the only preservation target; what changes is what CO.PRE.PAN do
   drain does the same for packs preserved without a receipt. Both run through `outage_spool.drain`, idempotent across crashes.
 - **What never moves without the share:** `RAW_PRESERVED`, regular units, the finalizer's verification, release, export, the
   cross-corpus dataset, deletion approvals, the backup.
+
+## 24. The state that exists only on the workstation (CPD-0078, 2026-12-27)
+
+The preservation roots hold sealed packs, manifests and releases; the CSD store has its own copies. Everything else in the RUNTIME workspace (scientific layers, record tables, evidence, working folders) is taken by `scripts/state_backup.py run` (daily task `COPREPAN_StateBackup`): compressed content-addressed segments and one manifest per run in `<parent of BACKUP root>\state_backup` on the second disk, and the same files in `<PRESERVATION root>\state_backup` on the share when a CSD copy may go there. It is a copy for recovery, not a preservation holding: it does not count as a master, and the preservation backup leaves it out. Format, classes and limits: [CPD-0078](../decisions/CPD-0078_backup-of-the-workstation-only-state.md).

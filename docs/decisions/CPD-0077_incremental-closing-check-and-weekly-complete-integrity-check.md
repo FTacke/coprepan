@@ -74,6 +74,10 @@ slots, every identity version against its extraction layer. In `in8` and `in9b` 
    `intake_operator.py status` and `storage_contract.py status`. **It is no hold, no gate and no approval step.**
 6. **Weekly schedule:** Saturday 10:00, `scripts/install_integrity_task.ps1` (task `COPREPAN_WorkspaceIntegrity`, triggered
    daily with `--if-due`, so a run missed because the computer was off or busy is caught up). The installer was not run.
+   *Amendment 2026-12-27 (before the installation):* a check that started at most 24 hours before a slot counts for that
+   slot. The first production check began on Saturday 26.12. at 07:45, before the 10:00 slot, and the task would have repeated
+   it the same day. The longest distance between two starts stays about 8 days, the age from which a state is shown. The task
+   was installed on 2026-12-27 (run report of that day).
 7. **No controller version and no receipt schema version changes.** A controller version governs what a plan requests; this
    changes only what a finalization re-reads, for whatever plan is finalized by this code. The receipt's new fields are
    additions; a receipt **without** `closing_check` was written by an audit that re-hashed the whole workspace.

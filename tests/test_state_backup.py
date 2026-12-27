@@ -1,0 +1,165 @@
+"""The backup of the workstation-only runtime state (CPD-0078): incremental, resumable, restorable, share rules kept."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from coprepan import primary_backup, state_backup
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def write(root: Path, relative: str, data: bytes) -> Path:
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+@pytest.fixture
+def places(tmp_path, monkeypatch):
+    monkeypatch.setattr(state_backup, "CHUNK", 64)
+    source = tmp_path / "workspace"
+    write(source, "discovery/events.jsonl", b"".join(b'{"n": %d}\n' % n for n in range(40)))
+    write(source, "layers/nlp_annotation/00/aa/payload", b"x" * 500)
+    write(source, "layers/nlp_annotation/00/bb/payload", b"x" * 500)
+    write(source, "packs/o/pk.warc.gz", b"preserved elsewhere")
+    write(source, "csd/store/releases/r/file", b"own copies")
+    write(source, "cache/preservation_manifests/m", b"re-seeded")
+    write(source, "checks/verified-0.state", b"cache")
+    write(source, "checks/integrity/receipts/r.json", b"{}")
+    write(source, "work/x.tmp", b"transient")
+    write(source, "admission/empty", b"")
+    return source, tmp_path / "target"
+
+
+def test_what_is_taken_and_a_restore_gives_it_back(places, tmp_path):
+    source, target = places
+    out = state_backup.run(source, target)
+    assert out["errors"] == 0 and out["files"] == 5
+    files = state_backup.listing(target)[0]
+    assert sorted(files) == ["admission/empty", "checks/integrity/receipts/r.json", "discovery/events.jsonl",
+                             "layers/nlp_annotation/00/aa/payload", "layers/nlp_annotation/00/bb/payload"]
+    restored = tmp_path / "restored"
+    assert state_backup.restore(target, restored)["failures"] == 0
+    proof = state_backup.compare(restored, source, target)
+    assert proof["equal"] == 5 and proof["differences"] == 0 and proof["changed_since_the_run"] == 0
+    with pytest.raises(state_backup.StateBackupError):
+        state_backup.restore(target, restored)                                  # only into an empty directory
+
+
+def test_a_second_run_reads_only_what_changed_and_keeps_the_history(places, tmp_path):
+    source, target = places
+    first = state_backup.run(source, target)
+    again = state_backup.run(source, target)
+    assert again["read_files"] == 0 and again["stored_bytes"] == 0 and again["files"] == 5
+    with open(source / "discovery/events.jsonl", "ab") as handle:
+        handle.write(b'{"n": 40}\n{"half')
+    (source / "layers/nlp_annotation/00/bb/payload").unlink()
+    third = state_backup.run(source, target)
+    assert third["read_files"] == 1 and third["files"] == 4
+    assert third["stored_bytes"] < first["stored_bytes"]                        # the unchanged chunks are not stored again
+    now = tmp_path / "now"
+    state_backup.restore(target, now)
+    assert (now / "discovery/events.jsonl").read_bytes().endswith(b'{"n": 40}\n')  # cut at the last complete line
+    assert not (now / "layers/nlp_annotation/00/bb/payload").exists()
+    then = tmp_path / "then"
+    state_backup.restore(target, then, manifest=first["run"])
+    assert (then / "layers/nlp_annotation/00/bb/payload").read_bytes() == b"x" * 500
+
+
+def test_an_interrupted_run_keeps_its_finished_segments(places, monkeypatch):
+    source, target = places
+    monkeypatch.setattr(state_backup, "SEGMENT", 1)
+    stored = state_backup._write
+
+    def stop_at_the_manifest(path, data):
+        if path.name.endswith(".json.zst"):
+            raise KeyboardInterrupt
+        stored(path, data)
+
+    monkeypatch.setattr(state_backup, "_write", stop_at_the_manifest)
+    with pytest.raises(KeyboardInterrupt):
+        state_backup.run(source, target)
+    assert state_backup.manifests(target) == [] and state_backup.chunk_index(target)
+    monkeypatch.setattr(state_backup, "_write", stored)
+    out = state_backup.run(source, target)
+    assert out["errors"] == 0 and out["stored_bytes"] == 0
+
+
+def test_the_mirror_copies_what_is_missing_stops_when_held_and_finishes_later(places, tmp_path, monkeypatch):
+    source, target = places
+    monkeypatch.setattr(state_backup, "SEGMENT", 1)
+    state_backup.run(source, target)
+    second = tmp_path / "share"
+    calls = []
+    held = state_backup.mirror(target, second, hold=lambda: None if not calls.append(1) and len(calls) <= 3 else "window")
+    assert held["copied"] == 3 and held["held"] == "window" and not held["complete"]
+    assert state_backup.status(target, second)["mirror_last_run"] is None        # no manifest before its segments
+    done = state_backup.mirror(target, second)
+    assert done["complete"] and state_backup.mirror(target, second)["missing_before"] == 0
+    restored = tmp_path / "restored"
+    assert state_backup.restore(second, restored)["failures"] == 0
+    assert state_backup.compare(restored, source, second)["equal"] == 5
+
+
+def test_verify_finds_damage_and_reads_again_by_age(places, tmp_path):
+    source, target = places
+    state_backup.run(source, target)
+    first = state_backup.verify(target)
+    assert first["checked"] == first["segments"] == 1 and first["unverified"] == 0 and not first["damaged"]
+    assert state_backup.verify(target)["due"] == 0
+    segment = next((target / "segments").glob("*.zst"))
+    data = bytearray(segment.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    segment.write_bytes(bytes(data))
+    broken = state_backup.verify(target, max_age_days=0)
+    assert broken["damaged"] and broken["unverified"] == 1
+    assert state_backup.restore(target, tmp_path / "r")["failures"] > 0         # a damaged chunk is never written silently
+
+
+def test_the_csd_index_is_taken_as_a_consistent_snapshot_at_most_weekly(places):
+    source, target = places
+    path = write(source, "csd/index.sqlite", b"")
+    path.unlink()
+    connection = sqlite3.connect(path)
+    connection.execute("create table t (v)")
+    connection.execute("insert into t values (1)")
+    connection.commit()
+    out = state_backup.run(source, target)
+    assert out["errors"] == 0 and "csd/index.sqlite" in state_backup.listing(target)[0]
+    connection.execute("insert into t values (2)")
+    connection.commit()
+    connection.close()
+    assert state_backup.run(source, target)["read_files"] == 0                   # younger than a week
+
+
+def test_a_target_inside_the_source_is_refused(places):
+    source, _ = places
+    with pytest.raises(state_backup.StateBackupError):
+        state_backup.run(source, source / "backup")
+
+
+def test_the_preservation_backup_does_not_copy_the_mirror_again():
+    assert "state_backup" in primary_backup.PRIMARY_SKIPPED_DIRECTORIES
+    assert primary_backup._primary_excluded("state_backup/segments/a.zst")
+
+
+def test_the_command_defers_the_share_and_still_copies(places, tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("state_backup_tool", REPO / "scripts" / "state_backup.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    source, target = places
+    monkeypatch.setattr(tool, "below_normal_priority", lambda: None)
+    monkeypatch.setattr(tool, "share_policy", lambda runtime: ((lambda: "weekend"), None))
+    log = tmp_path / "runs.log"
+    code = tool.main(["--log", str(log), "run", "--runtime", str(source), "--target", str(target), "--mirror", str(tmp_path / "share")])
+    line = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+    assert code == 0 and line["mirror"] == {"deferred": "weekend"} and line["copy"]["files"] == 5
+    assert not (tmp_path / "share").exists() and os.path.isdir(target / "manifests")
