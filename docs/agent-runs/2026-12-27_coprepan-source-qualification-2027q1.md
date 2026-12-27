@@ -56,24 +56,24 @@ leads come from the listing, archive and RSS-documentation columns).
 - **Costa Rica:** 4 candidates.
 - Upper bounds: 180, 468 and 72 requests.
 
-Details, routes and risks: [reading aid](../corpus_supply/research/PORTFOLIO_AND_QUALIFICATION_PLAN_2026-12-27.1.md).
+Details, routes and risks: reading aid `docs/corpus_supply/research/PORTFOLIO_AND_QUALIFICATION_PLAN_2026-12-27.1.md`.
 
 ## 5. El Observador (UY), offline
 
 It yields no words because a hidden paywall template is read as a shown wall. With hidden elements ignored and the publisher's
 `PubliNota` pages rejected, 105 stored pages would be accepted (45,440 BODY tokens). This is a new scientific rule and needs a
-qualification and the operator's adoption. Nothing was implemented. [Diagnosis](../intake/quality/el_observador_diagnosis_2026-12-27.md).
+qualification and the operator's adoption. Nothing was implemented. Diagnosis: `docs/intake/quality/el_observador_diagnosis_2026-12-27.md`.
 
 ## 6. Open decisions of the operator
 
 1. Exile, state-run and thematic media; the university-published and business titles; Chiapas Paralelo:
-   [decision paper](../corpus_supply/DECISION_PAPER_SPECIAL_POPULATIONS_2026-12-27.md), five questions with one recommendation each.
+   decision paper `docs/corpus_supply/DECISION_PAPER_SPECIAL_POPULATIONS_2026-12-27.md`, five questions with one recommendation each.
 2. Authorisation of Q1 collection (none is given).
 3. Whether a new El Observador rule version is qualified.
 
 ## 7. Plan for 2027-Q1
 
-[Draft](../intake/wave/Q1_2027_COLLECTION_PLAN_2026-12-27.md): back-to-back windows in January, Mexico first, monitoring triggers
+Draft `docs/intake/wave/Q1_2027_COLLECTION_PLAN_2026-12-27.md`: back-to-back windows in January, Mexico first, monitoring triggers
 without caps.
 
 ## 8. Remaining deficits
@@ -88,7 +88,7 @@ the decisions above.
   runs before the merge.
 - Access holds derived offline from every preserved answer (`scripts/derive_access_holds.py`, 2026-12-27): 19 held origins, 20 held
   URLs. **None of the 45 shortlist entries** has its origin or a named route on a held one.
-- Commit: branch only. **Not merged:** it changes `config/`, `scripts/` and `tests/`, which would block the running wave.
+- Commit `f8187cf` and later on the branch only; the files named above are on that branch. **Not merged:** it changes `config/`, `scripts/` and `tests/`, which would block the running wave.
 
 ## 10. Next steps of this run
 
