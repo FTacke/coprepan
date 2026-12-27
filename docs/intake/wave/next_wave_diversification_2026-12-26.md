@@ -6,6 +6,24 @@ Nothing was started, registered, qualified, requested or reprocessed. No plan fi
 record, no scheduled task. No network. The runtime workspace was only read.
 ```
 
+**State of 2026-12-27 (decision-ready, still not armed).** The draft plan was validated again, offline: registry, policy
+`canary/2026-10-10.1`, and the access holds derived the same day from every preserved answer
+(`scripts/derive_access_holds.py`: 19 held origins, 20 held URLs). None of its seven outlets is held. Expected yields are those of
+section 4.1 (nothing new was measured: no acquisition has run since).
+
+**If the operator says "arm"** (about 30 minutes until the first request, most of it the test suite the start command runs):
+
+1. copy the draft to `config/intake/plans/in10-<start date>-72h.json` with that `intake_id`; commit it once;
+2. write `config/intake/authorizations/<date>_72h-in10.json` (`coprepan-intake-authorization/v1`): the operator's words, the
+   plan's SHA-256 (canonical record, not the file bytes), ceilings 259,200 s, 3,000 transport requests, 1,500 per 24 h, the
+   per-outlet and per-origin ceilings of the plan; commit it once;
+3. from the main checkout: `python scripts/intake_operator.py start --authorization <record>`; before it, tell the sessions that
+   run CO.RA.PAN and the workspace check.
+
+**Latest start for the full 72 hours inside Q4: Monday 28 December, about midnight.** A later start yields proportionally less
+(Tuesday noon: about five sixths; Wednesday noon: about half); from 1 January no Q4 article is requested. The intake's end is
+also the first productive run of the incremental closing check (CPD-0077); without an intake there is none.
+
 Operator decisions of 2026-12-26 that bind this document: (1) diversify the weakly balanced national subcorpora first, especially
 Mexico, Chile, Uruguay, Nicaragua, El Salvador and Bolivia; (2) examine registered and qualified sources first; (3) no new costly
 or large acquisition without approval; (4) **publishers are never contacted**, neither for permission nor about access

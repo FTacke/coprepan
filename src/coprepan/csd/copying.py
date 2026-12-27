@@ -56,7 +56,9 @@ def verification_order(store: Store) -> list[tuple[str, str]]:
         return state, json.loads((store.release_dir(state) / "CSD_RELEASE.json").read_text(encoding="utf-8"))
 
     manifests = dict(ordered_map(manifest_of, states))
-    tier: dict[str, str] = {s: "release" for s in lifecycle.plan(store, keep_last=0, manifests=manifests, sizes=False)["kept"]}
+    # strict=False: ordering a verification must not refuse a damaged store (the verification itself names the damage)
+    kept = lifecycle.plan(store, keep_last=0, manifests=manifests, sizes=False, strict=False)["kept"]
+    tier: dict[str, str] = {s: "release" for s in lifecycle.release_tier(kept)}
 
     def parents(s: str) -> list[str]:
         m = manifests[s]

@@ -533,6 +533,20 @@ def test_the_weekly_slot_is_saturday_ten_and_a_missed_one_stays_due(tmp_path):
     assert check.due(tmp_path, saturday + timedelta(days=7)) and check.due(tmp_path, saturday + timedelta(days=9))
 
 
+def test_a_check_started_shortly_before_a_slot_counts_for_it(tmp_path):
+    """The first production check began at 07:45 on a Saturday, before the 10:00 slot: the task must not repeat it that day."""
+    check = tool()
+    saturday = datetime(2026, 12, 26, 9, 0, tzinfo=timezone.utc)
+    receipts = tmp_path / integrity.DIRECTORY / integrity.RECEIPTS
+    receipts.mkdir(parents=True)
+    receipt = receipts / "complete-20261226T073419680167Z.json"
+    receipt.write_text(json.dumps({"started_at": "2026-12-26T06:45:32.222590Z"}), encoding="utf-8")
+    assert not check.due(tmp_path, saturday + timedelta(hours=1)) and not check.due(tmp_path, saturday + timedelta(days=6, hours=23))
+    assert check.due(tmp_path, saturday + timedelta(days=7))
+    receipt.write_text(json.dumps({"started_at": "2026-12-25T08:59:00.000000Z"}), encoding="utf-8")     # more than a day before
+    assert check.due(tmp_path, saturday)
+
+
 def test_the_command_runs_reports_and_defers(world, monkeypatch, capsys):
     check = tool()
     monkeypatch.setattr(check, "below_normal_priority", lambda: None)

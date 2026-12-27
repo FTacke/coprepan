@@ -432,7 +432,8 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
 
 
 def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str | None] | None = None,
-                  max_seconds: float | None = None, must: int = 0, buckets: int = 0, resume: bool = False) -> dict[str, Any]:
+                  max_seconds: float | None = None, must: int = 0, buckets: int = 0, resume: bool = False,
+                  on_result: Callable[[str, dict[str, Any]], None] | None = None) -> dict[str, Any]:
     """Verify the frozen states of ONE NEW copy in one run, each distinct object read once (2026-12-22, OPS-1).
 
     For a copy that has no evidence yet (a controlled copy just made: ``copying.copy_store``), so that every piece of evidence the
@@ -451,7 +452,8 @@ def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str
 
     ``resume`` (2026-12-23): the copy already holds evidence that earlier, stopped runs of this verification wrote ON IT (copy state is
     never copied); it is read once and continued, exactly as ``verify_state`` continues it. Without ``resume`` a copy with evidence is
-    refused. Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
+    refused. ``on_result``: called after each state with its id and result, so that a caller can record progress.
+    Returns ``verified`` (ids in order), ``failed``, ``not_verified``, ``results``
     (id -> the result of ``verify_state``), ``stopped`` and ``ok`` (every state asked for is verified and passed)."""
     ids = list(states)
     store.refresh()
@@ -494,8 +496,51 @@ def verify_states(store: Store, states: Iterable[str], *, stop: Callable[[], str
         todo.pop(0)
         results[state] = res
         (verified if res.get("ok") else failed).append(state)
+        if on_result is not None:
+            on_result(state, res)
     return {"copy": store.copy_id, "copy_binding": binding, "verified": verified, "failed": failed, "not_verified": todo,
             "stopped": stopped, "results": results, "seconds": round(time.perf_counter() - started, 3), "ok": bool(ids) and not failed and not todo}
+
+
+def object_stat(store: Store, sha: str) -> tuple[int, int] | None:
+    """``(size, mtime_ns)`` of a segment's object wherever the store holds it (in service, retired or quarantined)."""
+    for path in (store.object_path(sha), store.retired_path(sha), store.quarantine_path(sha)):
+        try:
+            st = os.stat(path)
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        return st.st_size, st.st_mtime_ns
+    return None
+
+
+def check_objects(store: Store, segments: Iterable[str]) -> dict[str, Any]:
+    """Fixity alone, on this copy, of objects no state of this run reads: each is hashed against its name unless this copy's
+    evidence already holds it with the same size and mtime, and the evidence is appended. No verdict about any state."""
+    wanted = list(segments)
+    out: dict[str, Any] = {"objects": len(wanted), "checked": 0, "reused": 0, "bytes_read": 0, "failed": []}
+    if not wanted:
+        return out
+    store.bind_copy()
+    ev = _Evidence(store, compact=True)
+    rows: list[dict[str, Any]] = []
+    for seg in wanted:
+        path = store.object_path(seg)
+        st = os.stat(path) if path.is_file() else None
+        e = ev.fixity.get(seg)
+        if st is not None and e is not None and e["result"] == "OK" and (e["size"], e["mtime_ns"]) == (st.st_size, st.st_mtime_ns):
+            out["reused"] += 1
+            continue
+        ok = st is not None and sha256_file(path) == seg
+        out["checked"] += 1
+        if not ok:
+            out["failed"].append(seg)
+        if st is not None:
+            out["bytes_read"] += st.st_size
+            rows.append({"statement": "fixity", "object": seg, "copy": store.copy_id, "size": st.st_size, "mtime_ns": st.st_mtime_ns,
+                         "result": "OK" if ok else "FAIL", "verified_utc": utc_now(), "verifier": VERIFIER})
+    if rows:
+        ev.append(rows)
+    return out
 
 
 def _seal_path(store: Store, state_id: str):
@@ -558,4 +603,4 @@ def check_seal(store: Store, state_id: str, *, max_age_days: float = SEAL_MAX_AG
     return problems
 
 
-__all__ = ["verify_state", "verify_states", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS", "INCOMPLETE"]
+__all__ = ["verify_state", "verify_states", "check_objects", "object_stat", "record_equivalence", "check_seal", "VERIFIER", "SEAL_MAX_AGE_DAYS", "INCOMPLETE"]

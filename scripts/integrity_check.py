@@ -29,6 +29,7 @@ from coprepan.exclusive import WorkspaceBusy  # noqa: E402
 
 SLOT_WEEKDAY = 5                       # Saturday
 SLOT_TIME = time(10, 0)                # on the wall clock of the resource policy's zone
+SLOT_CREDIT = timedelta(days=1)        # a check started this long before a slot counts for it (at most 8 days between starts)
 FREE_COMMIT_FLOOR = 8 * (1 << 30)      # below this a check is deferred: production has the machine
 LOG = "runs.log"
 
@@ -42,9 +43,9 @@ def last_slot(now: datetime) -> datetime:
 
 
 def due(runtime: Path, now: datetime) -> bool:
-    """No complete check that finished has started since the last weekly slot."""
+    """No complete check that finished has started since the last weekly slot, or shortly (SLOT_CREDIT) before it."""
     receipts = Path(runtime) / integrity.DIRECTORY / integrity.RECEIPTS
-    since = last_slot(now)
+    since = last_slot(now) - SLOT_CREDIT
     for path in sorted(receipts.glob("complete-*.json"), reverse=True) if receipts.is_dir() else []:
         if path.name.endswith(".diagnosis.json"):
             continue

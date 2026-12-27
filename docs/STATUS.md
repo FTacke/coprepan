@@ -4,6 +4,14 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**2026-12-27, on a branch until merged (`ops/csd-verify-retention-2026-12-27`).**
+- **CSD backup verification** ([CPD-0079](decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md)): incremental and resumable; implemented and tested on synthetic
+  stores. **No production run.** Until the merge the old check runs: its 5,400 s budget had about 1,465 s left on 2026-12-26.
+- **CSD working states:** the plan now keeps chain starts and every release dependency. Read-only on the real store: 517
+  states, 13 kept, 504 candidates (969 MB; 252 of them older than 7 days, 212 MB). **Nothing moved or deleted; no retention
+  decision exists.**
+- **Open, operator:** confirm the 30 days and the counting of carried states (by merging); a retention rule, if wanted.
+
 **Newest state, 2026-12-26 (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md)).**
 - **Release 3** `coprepan-csd-2026-12-26.001`: 48,064 documents, 82 outlets, 24,539,136 counted words, manifest `8215bae1…2279`,

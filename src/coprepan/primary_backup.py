@@ -387,8 +387,10 @@ _PROBE_PREFIX = ".coprepan_write_probe-"          # storage_roots' transient wri
 #: step transfers there (operator addendum 2 of 2026-12-17: build once on D:, verify as BACKUP, then transfer that copy to
 #: PRESERVATION). They are pruned by their own retention and verified by their own record (``PRESERVE_VERIFIED.json``);
 #: listed here they would be copied into the backup root (which takes no CSD copies), reported as ``MISSING_ON_PRIMARY`` when
-#: pruned, and could force a FULL authorisation. The LEGACY primary has no such directory and excludes nothing.
-PRIMARY_SKIPPED_DIRECTORIES = ("csd",)
+#: pruned, and could force a FULL authorisation. ``state_backup`` holds the share copy of the workstation-only state
+#: (:mod:`coprepan.state_backup`, CPD-0078), which is copied there from the second disk and verified by its own command.
+#: The LEGACY primary has no such directory and excludes nothing.
+PRIMARY_SKIPPED_DIRECTORIES = ("csd", "state_backup")
 
 
 def _legacy_primary_excluded(path: str) -> bool:

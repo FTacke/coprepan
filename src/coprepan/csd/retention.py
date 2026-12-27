@@ -155,8 +155,10 @@ def reference_copy(backup_root: Path | str | None, *, require_preservation: bool
             out["rejected"].append({"date": name, "why": "complete and verified, but not (yet) preserved on PRESERVATION"})
         else:
             out["copy"] = {"date": name, "store": str(root / name / B.COPY_DIR), "record_at": rec.get("at"), "copy_id": rec.get("copy_id"),
-                           "verified_states": sorted(s for s, v in (rec.get("verified") or {}).items() if v.get("ok")),
-                           "preserved": is_preserved, "record": {k: rec.get(k) for k in ("verified", "at", "date")}}
+                           "verified_states": sorted({s for s, v in (rec.get("verified") or {}).items() if v.get("ok")}
+                                                     | set(rec.get("carried") or {})),
+                           "carried_states": len(rec.get("carried") or {}),
+                           "preserved": is_preserved, "record": {k: rec.get(k) for k in ("verified", "carried", "at", "date")}}
             break
     return out
 
@@ -169,7 +171,7 @@ def gather(store: Store, *, index_path: Path | str | None = None, protected: Map
     """Everything a rule is evaluated on, read once and read-only: the states with their manifests, ages, bytes and bound segments,
     the lifecycle's keep reasons, the compacted inputs and the reference copy. Takes no lock and writes nothing."""
     states = store.states()
-    manifests = {s: json.loads((store.release_dir(s) / "CSD_RELEASE.json").read_text(encoding="utf-8")) for s in states}
+    manifests = lifecycle.read_manifests(store)                  # fails closed (LifecycleRefused)
     frozen = {s: _parse(manifests[s].get("frozen_utc")) for s in states}
     recovery = recovery_states(index_path)
     base = lifecycle.plan(store, keep_last=0, recovery=recovery, protected=protected)
@@ -196,7 +198,8 @@ def state_proof(store: Store, ref_copy: dict[str, Any] | None, state: str, *, de
     if not ref_copy:
         return {"ok": False, "why": "NO_REFERENCE_COPY: no complete, verified (and preserved) BACKUP copy"}
     verified = (ref_copy["record"].get("verified") or {}).get(state)
-    if not verified or not verified.get("ok"):
+    carried = (ref_copy["record"].get("carried") or {}).get(state)
+    if not carried and (not verified or not verified.get("ok")):
         return {"ok": False, "why": f"NOT_VERIFIED_ON_COPY: {state} is not among the states verified on the {ref_copy['date']} copy"}
     live, theirs = store.release_dir(state), Path(ref_copy["store"]) / "releases" / state
     for name in STATE_FILES:
@@ -207,8 +210,10 @@ def state_proof(store: Store, ref_copy: dict[str, Any] | None, state: str, *, de
             continue
         if a.stat().st_size != b.stat().st_size or (name == "CSD_RELEASE.json" or deep) and sha256_file(a) != sha256_file(b):
             return {"ok": False, "why": f"COPY_DIFFERS: {name} is not the file the store holds"}
-    return {"ok": True, "copy": ref_copy["date"], "copy_id": ref_copy["copy_id"], "basis": "deep: SHA-256 of every file on both sides" if deep
-            else "manifest SHA-256 and the sizes of the binding files; the copy verified the state itself"}
+    how = (f"the copy carries the state's full verification of {carried.get('verified_utc')} (copy of {carried.get('verified_on')}, "
+           "CPD-0079)" if carried else "the copy verified the state itself")
+    return {"ok": True, "copy": ref_copy["date"], "copy_id": ref_copy["copy_id"], "basis": "deep: SHA-256 of every file on both sides; " + how
+            if deep else "manifest SHA-256 and the sizes of the binding files; " + how}
 
 
 # --- evaluation of one rule ----------------------------------------------------------------------------------------------------------
@@ -510,7 +515,10 @@ def execute(store_root: Path | str, *, decision_file: Path | str, archive_root: 
                 return {**result, "outcome": "BLOCKED_LOCK", "blocker": str(error)[:300]}
             raise
         result["reconciled"] = reconcile(store, archive)
-        facts = gather(store, index_path=index_path, protected=protected, backup_root=backup_root, require_preservation=require_preservation)
+        try:
+            facts = gather(store, index_path=index_path, protected=protected, backup_root=backup_root, require_preservation=require_preservation)
+        except lifecycle.LifecycleRefused as error:            # the release dependencies are unknown: nothing is taken out
+            return {**result, "outcome": "REFUSED", "blocker": str(error)}
         ev = evaluate(facts, retain_days=retain_days, keep_last=keep_last, now=now, deep=True, only_states=only_states)
         result["reference_copy"] = ({k: v for k, v in facts["ref"]["copy"].items() if k != "record"} if facts["ref"]["copy"] else None)
         retired_states, partial = [], False
