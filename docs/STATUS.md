@@ -4,8 +4,17 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**Newest state, 2026-12-27 (this block overrides the ones below where they differ;
-[run report](agent-runs/2026-12-27_coprepan-operational-closure.md)).**
+**Newest state, 2026-12-27, noon (this block overrides the ones below where they differ;
+[run report](agent-runs/2026-12-27_coprepan-wave-in10-and-closure-evidence.md)).**
+- **Acquisition is running:** the diversification wave `in10-20261227-72h` (DIA-2026-12-27-1: seven outlets of BO, CL, NI,
+  SV, UY; 72 h; at most 3,000 requests) from 2026-12-27 11:44 to 2026-12-30 11:44. **While it runs, `main` changes under
+  `docs/` only**; anything else blocks the intake. No result is measured yet.
+- **Writer-lock tests** repaired (a test defect under a virtual environment, not a concurrency problem); the retention proof
+  refuses a carried verification older than its limit (CPD-0079, amendment). The operator accepted the 30 days and `carried`.
+- **Human check of the changed rules** prepared on branch `sci/rules-validation-sample-2026-12-27` (not merged until the wave
+  has ended); **nobody has reviewed anything**.
+
+**State of 2026-12-27, night ([run report](agent-runs/2026-12-27_coprepan-operational-closure.md)).**
 - **Workstation-only state backed up** ([CPD-0078](decisions/CPD-0078_backup-of-the-workstation-only-state.md)): 571,628
   files, 26.5 GB, 3.0 GB stored on `D:`, restored in full once (0 differences); task `COPREPAN_StateBackup` (daily 13:30).
   **The share copy has not been made yet** (27.12. is a Sunday); the first is due 2026-12-28.
@@ -18,7 +27,7 @@ this file is right and the other document has a defect.
   504 candidates, 969 MB). **Nothing moved or deleted; no retention decision exists.**
 - **Release 3** is offered for internal research; Studies imported it from the offer (PASS, their report). Its share copy
   follows with the CSD preservation run of 2026-12-28.
-- **Next wave:** [still prepared, not armed](intake/wave/next_wave_diversification_2026-12-26.md); validated again on 27.12.
+- **Next wave:** [prepared then, armed at noon](intake/wave/next_wave_diversification_2026-12-26.md) (block above).
 - **Not yet seen:** the fixity plan's first run (28.12.), an incremental closing check of a real intake (no intake has run).
 
 **State of 2026-12-26 ([run report](agent-runs/2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md)).**

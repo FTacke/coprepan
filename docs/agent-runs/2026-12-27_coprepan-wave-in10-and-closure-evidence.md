@@ -1,0 +1,83 @@
+# 2026-12-27 — CO.PRE.PAN: diversification wave `in10`, evidence for the backups, two test problems (Session D)
+
+```text
+Status:              IN_PROGRESS
+run_started_at:      2026-12-27T10:55:00+01:00 (order received, about)
+timezone:            Europe/Berlin
+Kind:                operation (armed acquisition under delegated authorisation) + repair + pending evidence
+EXTERNAL_API_USAGE = NONE (no paid provider). Publisher requests only by the controller of `in10-20261227-72h` under DIA-2026-12-27-1.
+```
+
+Order: the operator's brief of 2026-12-27, "consolidated responsibility", six points. It follows the
+[closure run of the same night](2026-12-27_coprepan-operational-closure.md).
+
+## 1. Preflight (measured, before the start)
+
+- Git: `main` equal to `origin/main`, clean. No CO.PRE.PAN process running. 28.9 GB RAM free; 40 GB commit free.
+- Access holds derived from every preserved answer: 19 origins, 20 URLs; **none of the seven outlets held**. Plan valid
+  against these holds, the registry and policy `canary/2026-10-10.1`. Scientific stock of 2026-Q4 fresh (10:04 UTC). All eight
+  earlier intakes finalized. Share reachable.
+- The wave plan contradicted itself about the hold check (state block against section 6); corrected.
+- HISTORIC: no memory-heavy run planned until 30.12. The Cross-Corpus Audit session was told before the start.
+
+## 2. The wave
+
+| | |
+|---|---|
+| Intake | `in10-20261227-72h`: `bo_lostiempos`, `cl_cooperativa`, `cl_la_discusion`, `ni_nicaragua_investiga`, `sv_diario_co_latino`, `sv_diario_el_mundo`, `uy_el_telegrafo`; 10 channels |
+| Ceilings | 72 h; 3,000 transport requests, 1,500 per 24 h; per outlet and origin as in the plan |
+| Authorisation | `config/intake/authorizations/2026-12-27_72h-in10.json` (DIA-2026-12-27-1) |
+| Start | **2026-12-27 11:44:47**, deadline **2026-12-30 11:44:47**; preservation mode `DIRECT`, baseline `b49631d0255b8f5d…` |
+| Suite on the arming commit | 3,374 passed (baseline) |
+| First minutes | preservation worker alive; 16 requests in cycle 1 by 11:53 |
+
+While it runs, `main` may change under `docs/` only: any other change would block the intake (`code_unchanged`).
+Result, yield and the first productive incremental closing check (CPD-0077): **not yet measured**.
+
+## 3. The two test problems
+
+- **Documentation link test:** the link pointed to the report not yet written; passes on the integrated state.
+- **Preservation worker lock test:** **a test defect, not a concurrency problem.** Under a virtual environment on Windows the
+  started interpreter is a launcher and its child holds the lock. Measured with 40 rounds: under the CSD interpreter the holder
+  was another process 40 of 40 times and the lock was still held right after the launcher's end 12 times (at most 8.2 ms);
+  under the base interpreter 0 of 40. The lock is free only once the holder has ended, which is the guarantee wanted.
+  Repaired: the tests end the holder itself; a deterministic regression builds the launcher chain by hand. Worker and
+  crash-recovery modules: 80 passed under each of the two interpreters.
+
+## 4. Verification of the CSD backup: the operator's conditions (CPD-0079, amendment)
+
+Accepted by the operator: 30 days and the `carried` status, if unchanged states are really verified again after that time and a
+missing or invalid proof never counts. Read in the code and tested. **One gap closed:** the retention proof accepted a carried
+state of a complete copy however old the copy had become; it now refuses a full verification older than the record's limit at
+the time of asking. Tests added for unreadable, not-ok and incomplete records. CSD modules and repository contract: 521
+passed (CSD interpreter).
+
+## 5. Human validation of the changed rules
+
+Prepared, **not reviewed**; no model judgment is in it. 199 pages for the quality rules (38 outlets; removed, newly admitted,
+kept, doubtful, too short) and 18 cases for extraction `0.4.4`, seeded and stratified, with the inclusion probability of every
+case; blind until a part is closed; the scoring refuses while answers are missing. Effort, estimated: 6–12 hours.
+Package: `<RUNTIME>/review/rules_check_2026-12-27`. Tooling and operator guide are on branch
+`sci/rules-validation-sample-2026-12-27` (pushed), **not merged**: it waits for the end of the wave. Until then the review is
+started from its worktree (`docs/intake/validation/README.md` §5 there). With no error found, the 95 % upper bound would still be
+about 5 % for the removed pages and 14 % for the kept ones (small samples).
+
+## 6. Backups and integrity: evidence still to come
+
+| evidence | due | state |
+|---|---|---|
+| first regular CSD backup with incremental verification | 27.12. 22:20 | pending |
+| fixity run | 28.12. 08:00 | pending |
+| release 3 on the share | 28.12. 12:00 | pending |
+| share copy of the workstation-only state | 28.12. 13:30 | pending |
+| restore from the share (release 3 and state backup) | 28.12. afternoon | pending |
+| weekly complete check | next 2027-01-02 | installed, `OK` of 26.12. |
+
+The follow-ups are scheduled in the running session (28.12. 00:13 and 16:07, 29.12. 09:17, 30.12. 13:37). They exist only as
+long as that session is open; the wave itself runs on its own scheduled task.
+
+## 7. Changes
+
+Merged to `main` and pushed before the arming (`aa008dd`): tests of the writer lock, `csd/retention.py`, CPD-0079. Then plan,
+authorisation, arming and baseline commits. Nothing was moved or deleted; no CSD state or backup was removed; release 3 is
+unchanged.
