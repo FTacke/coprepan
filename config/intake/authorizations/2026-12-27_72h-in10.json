@@ -1,0 +1,63 @@
+{
+  "schema": "coprepan-intake-authorization/v1",
+  "kind": "DELEGATED_INTAKE_AUTHORIZATION",
+  "authorization_id": "DIA-2026-12-27-1",
+  "issued_by": "Felix Tacke (operator)",
+  "issued_on": "2026-12-27",
+  "issued_to": "Claude Code (commissioned agent, Claude Sonnet 5.6, COPREPAN Session_D)",
+  "valid_until": "2026-12-28",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "source": {
+    "commission": "CO.PRE.PAN – operator's order of 2026-12-27 'Übernimm die konsolidierte Verantwortung für CO.PRE.PAN …', point 2 'Diversifizierungswelle – hiermit freigegeben'",
+    "received": "2026-12-27",
+    "what_this_record_is": "the agent's transcription of the operator's order of 2026-12-27 for exactly one 72-hour wave: the diversification wave prepared in docs/intake/wave/next_wave_diversification_2026-12-26.md (wave A), seven outlets, at most 3,000 requests. It adds no permission to the order and is not a permanent acquisition.",
+    "clauses": [
+      "Ich autorisiere die konkret vorbereitete Diversifizierungswelle für die sieben vorgesehenen Medien mit maximal 3.000 Requests und 72 Stunden Laufzeit einschließlich der vorgesehenen regulären Verarbeitung der gewonnenen Dokumente.",
+      "Nach erfolgreichem Preflight möglichst heute starten, damit die Welle vollständig in 2026-Q4 fällt.",
+      "Registry, Zugangsregeln, aktuelle Holds, Abrufbudgets und die vorgesehenen Einschränkungen unmittelbar vor Beginn erneut überprüfen.",
+      "Keine Ausweitung auf weitere Medien oder zusätzliche Abrufbudgets. Keine Verlagsanfragen, keine Kontaktaufnahme mit Verlagen, keine Umgehung von Zugangsbeschränkungen oder Registrierungspflichten. Keine zusätzlichen historischen Backfills.",
+      "Technische Einzelprobleme möglichst lokal isolieren. Die übrigen zulässigen Quellen sollen selbständig weiterverarbeitet werden.",
+      "Nach Abschluss die inkrementelle Abschlussprüfung erstmals produktiv nachweisen."
+    ]
+  },
+  "conditions": [
+    "exactly one wave: one start; a second needs a new record",
+    "every gate of scripts/intake_operator.py start, none switched off: a clean tree at origin/main, the full test suite on the arming commit, a fresh scientific stock, a CLEAN workspace",
+    "only the seven outlets of the plan, channels already registered only; no new source registration; every access hold in force at the start and any arising during the run is kept",
+    "the quarter scope quarter-scope/1: only articles of 2026-Q4 by their original publication date; no other historical backfill",
+    "at most 3,000 transport requests in total and 1,500 in any 24 hours; the per-outlet and per-origin limits of the plan; one publisher request at a time, at least 10 seconds per origin or a stricter crawl delay; robots rules, publisher requirements, access holds and retry rules as implemented; no way around any of them",
+    "no publisher is contacted (CPD-0075)",
+    "preservation, processing and backup follow the storage contract and the resource policy as implemented; CO.RA.PAN has priority",
+    "the wave ends by its deadline, is finalized with the incremental closing check (CPD-0077) and is cleanly disarmed, read back in the file, in HEAD and on origin/main"
+  ],
+  "intake": {
+    "intake_id": "in10-20261227-72h",
+    "plan": "config/intake/plans/in10-20261227-72h.json",
+    "plan_sha256": "0c4625fdd8f124ddcb6a6eda0040f58a1dadc09eb366ec689ac4d600e8cf4056",
+    "ceilings": {
+      "duration_seconds": 259200,
+      "item_requests_per_origin": 800,
+      "item_requests_per_outlet": 720,
+      "item_requests_per_outlet_hour": 360,
+      "requests_per_window": 1500,
+      "total_requests": 3000,
+      "transport_requests_per_origin": 1000,
+      "transport_requests_per_outlet": 900
+    },
+    "excluded_outlets": [
+      "bo_opinion",
+      "cl_the_clinic",
+      "co_el_nuevo_siglo",
+      "cr_la_nacion",
+      "es_el_mundo",
+      "hn_criterio",
+      "mx_noroeste",
+      "ni_despacho_505",
+      "py_noticias_cde",
+      "uy_el_observador",
+      "uy_ladiaria"
+    ]
+  }
+}
