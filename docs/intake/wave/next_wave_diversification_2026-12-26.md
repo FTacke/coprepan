@@ -1,24 +1,17 @@
 # Next wave: diversification of the weakly balanced national subcorpora (2026-12-26)
 
 ```text
-Status:   PREPARED, NOT ARMED
-Nothing was started, registered, qualified, requested or reprocessed. No plan file in config/intake/plans/, no authorisation
-record, no scheduled task. No network. The runtime workspace was only read.
+Status:   AUTHORISED by the operator on 2026-12-27 (wave A only), see "State of 2026-12-27, before the start"
+The text of 2026-12-26 below was written when nothing was started, registered, qualified, requested or reprocessed.
 ```
 
-**State of 2026-12-27 (decision-ready, still not armed).** The draft plan was validated again, offline: registry, policy
-`canary/2026-10-10.1`, and the access holds derived the same day from every preserved answer
-(`scripts/derive_access_holds.py`: 19 held origins, 20 held URLs). None of its seven outlets is held. Expected yields are those of
-section 4.1 (nothing new was measured: no acquisition has run since).
-
-**If the operator says "arm"** (about 30 minutes until the first request, most of it the test suite the start command runs):
-
-1. copy the draft to `config/intake/plans/in10-<start date>-72h.json` with that `intake_id`; commit it once;
-2. write `config/intake/authorizations/<date>_72h-in10.json` (`coprepan-intake-authorization/v1`): the operator's words, the
-   plan's SHA-256 (canonical record, not the file bytes), ceilings 259,200 s, 3,000 transport requests, 1,500 per 24 h, the
-   per-outlet and per-origin ceilings of the plan; commit it once;
-3. from the main checkout: `python scripts/intake_operator.py start --authorization <record>`; before it, tell the sessions that
-   run CO.RA.PAN and the workspace check.
+**State of 2026-12-27, before the start.** The operator authorised wave A (section 4.1) on 2026-12-27: seven outlets, at most
+3,000 requests, 72 hours, with the regular processing; no further outlets, no further request budget, no publisher contact, no
+historical backfill. Checked again directly before the start, offline: the access holds derived from every preserved answer
+(`scripts/derive_access_holds.py`, 2026-12-27 around 12:00: 19 held origins, 20 held URLs; **none of the seven outlets is
+held**), and the plan against these holds, the registry and policy `canary/2026-10-10.1` (valid). The start command derives the
+holds once more from the evidence and validates the plan against them. Plan: `config/intake/plans/in10-20261227-72h.json`;
+authorisation: `config/intake/authorizations/2026-12-27_72h-in10.json`. Expected yields are those of section 4.1.
 
 **Latest start for the full 72 hours inside Q4: Monday 28 December, about midnight.** A later start yields proportionally less
 (Tuesday noon: about five sixths; Wednesday noon: about half); from 1 January no Q4 article is requested. The intake's end is
@@ -196,6 +189,7 @@ not set here.
 
 ## 6. Limits of this document
 
-Holds were taken from the plan history, the run reports, the `in9b` state and the preserved hold snapshot of 2026-10-10; the
-driver derives the holds in force at start, and `scripts/derive_access_holds.py` was not run. Rates come from one 48-hour window.
-The draft plan was validated against the registry and policy by the derive script, not against the holds of a start day.
+As of 2026-12-26, holds had been taken from the plan history, the run reports, the `in9b` state and the preserved hold
+snapshot of 2026-10-10, and `scripts/derive_access_holds.py` had not been run. **Superseded on 2026-12-27:** the holds were
+derived from the preserved answers and the plan was validated against them (state block above). Rates still come from one
+48-hour window.
