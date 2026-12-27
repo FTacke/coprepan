@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2026-12-27_coprepan-operational-closure.md](2026-12-27_coprepan-operational-closure.md) | 2026-12-27 — CO.PRE.PAN: the operational points left after release 3 (Session D) | PARTIAL | `main` @ `c513713bd` | 2026-12-27 05:25 |
 | [2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md](2026-12-26_coprepan-population-decisions-contract-4-2-and-release-3.md) | 2026-12-26 — CO.PRE.PAN: population decisions, contract text 4.2, release 3 and the open points of 25 December (Session D) | PARTIAL | `main` @ `b0bd7c942` | 2026-12-26 00:21 |
 | [2026-12-25_coprepan-qualification-activation-and-press-limitations.md](2026-12-25_coprepan-qualification-activation-and-press-limitations.md) | 2026-12-25 — CO.PRE.PAN: qualification and activation of the access and extraction rules, press limitations (Session D) | PARTIAL | `sci/cq8-a044-qualification-2026-12-25` @ `2454c7f95` | 2026-12-25 22:39 |
 | [2026-12-25_coprepan-audit-merge-fixity-access-losses.md](2026-12-25_coprepan-audit-merge-fixity-access-losses.md) | 2026-12-25 — CO.PRE.PAN: audit merge, fixity rotation, access losses, decision basis (Session D) | PASS | `ops/fixity-and-decision-basis-2026-12-25` @ `a53049598` | 2026-12-25 12:39 |
