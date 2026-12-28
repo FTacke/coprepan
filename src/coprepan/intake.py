@@ -1495,7 +1495,8 @@ def _quarter_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[str,
         record = env.registry.resolve(identifier)
         tiers, met = quarter_intake.outlet_queue(
             own[identifier], histories, index, timezone_name=record.get("timezone"), now=env.clock(), started_at=started_at,
-            first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]})
+            first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]},
+            scope_at=cycle_started)
         queues[identifier] = tiers
         classes.update(met)
 
