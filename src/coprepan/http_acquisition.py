@@ -28,6 +28,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+import re
 from typing import Any, Callable, Mapping, Sequence
 
 from . import __version__, acquisition, candidate_filter, crawler_identity, discovery, naming, pack, schedule
@@ -42,6 +43,12 @@ from .registry import Registry
 REQUEST_LOG_SCHEMA = naming.schema_id("request-log", 2)  # v2: chained rows (CPD-0010)
 EVENT_PLANNED, EVENT_FINISHED = "PLANNED", "FINISHED"
 PERMANENT_REDIRECTS = (301, 308)
+
+
+def answered(discovery_entry: Mapping[str, Any]) -> bool:
+    """Whether a server answered the poll of a channel: a document was read, or an HTTP status came back (304, 404, 503).
+    A poll deferred by the gate or lost on the network says nothing about whether the channel is quiet."""
+    return bool(discovery_entry["documents_read"]) or any(re.search(r": http_\d{3}$", note) for note in discovery_entry["notes"])
 
 
 def http_fetch_run(started_at: datetime, outlet_ids: Sequence[str], configuration: dict[str, Any],

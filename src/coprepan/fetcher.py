@@ -167,6 +167,12 @@ def parse_retry_after(value: str | None, now: datetime) -> float | None:
     return max(0.0, (moment - now).total_seconds())
 
 
+# How long robots evidence is reused within one process. No usable answer (network failure, 5xx, 429) is asked again after an
+# hour; a file, or its absence, is read again after a day (RFC 9309 section 2.4: not cached longer than 24 hours).
+ROBOTS_RETRY_SECONDS = 3600
+ROBOTS_MAX_AGE_SECONDS = 24 * 3600
+
+
 class HttpFetcher:
     def __init__(
         self,
@@ -183,6 +189,7 @@ class HttpFetcher:
         self.clock, self.sleep = clock, sleep
         self.connect_override = dict(connect_override or {})
         self._robots: dict[tuple[str, str], robots.RobotsEvidence] = {}
+        self._robots_at: dict[tuple[str, str], datetime] = {}
         self._last_request: dict[str, datetime] = {}
         self.robots_exchanges: list[tuple[str, RecordedExchange]] = []  # (outlet_id, exchange): evidence to preserve
         self.transport_calls = 0
@@ -230,9 +237,9 @@ class HttpFetcher:
         return outcome
 
     def robots_evidence(self, outlet_id: str, origin: str) -> robots.RobotsEvidence:
-        """The robots evidence of an origin, fetched once per fetcher through the same gate."""
+        """The robots evidence of an origin, fetched through the same gate and reused until it is due again."""
         key = (outlet_id, origin)
-        if key not in self._robots:
+        if self.robots_due(key):
             request = FetchRequest(f"{origin}/robots.txt", outlet_id, acquisition.FETCH_KIND_ROBOTS)
             decision = self._decide(request, request.url)
             if not decision.allowed:
@@ -243,7 +250,17 @@ class HttpFetcher:
                 # The exchange is preserved as received; the content coding is undone for parsing only.
                 self._robots[key] = robots.evidence_from_response(
                     exchange.status, exchange.body, acquisition.content_encoding_of(exchange.response_headers))
+                self._robots_at[key] = self.clock()
         return self._robots[key]
+
+    def robots_due(self, key: tuple[str, str]) -> bool:
+        """Whether the next question about ``(outlet_id, origin)`` asks for the robots file (again). A refusal of the gate is
+        never remembered: nothing was asked."""
+        evidence = self._robots.get(key)
+        if evidence is None or evidence.state == robots.EVIDENCE_NOT_CONSULTED:
+            return True
+        limit = ROBOTS_RETRY_SECONDS if evidence.state == robots.EVIDENCE_UNREACHABLE else ROBOTS_MAX_AGE_SECONDS
+        return (self.clock() - self._robots_at[key]).total_seconds() >= limit
 
     def robots_seen(self, outlet_id: str) -> list[robots.RobotsEvidence]:
         """The robots files this fetcher has read for an outlet's origins, in origin order."""

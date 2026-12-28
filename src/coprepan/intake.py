@@ -530,7 +530,7 @@ class IntakeFetcher(F.HttpFetcher):
             self._context = previous
 
     def robots_evidence(self, outlet_id: str, origin: str):
-        if (outlet_id, origin) not in self._robots and self.refusal(outlet_id, acquisition.FETCH_KIND_ROBOTS, origin) is not None:
+        if self.robots_due((outlet_id, origin)) and self.refusal(outlet_id, acquisition.FETCH_KIND_ROBOTS, origin) is not None:
             return F.robots.RobotsEvidence(F.robots.EVIDENCE_NOT_CONSULTED, detail="intake_budget_or_deadline")
         previous, self._context = self._context, (outlet_id, acquisition.FETCH_KIND_ROBOTS)
         try:
@@ -1475,8 +1475,10 @@ def _quarter_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[str,
             state["channel_last_poll"][identifier] = format_instant(cycle_started)
             state["first_poll_done"].setdefault(identifier, format_instant(now))
             if summary is not None:
-                fresh = sum(d["candidates_new"] for d in summary["discovery"] if d["channel_id"] == identifier)
-                q["quiet_polls"][identifier] = 0 if fresh else q["quiet_polls"].get(identifier, 0) + 1
+                polled = [d for d in summary["discovery"] if d["channel_id"] == identifier]
+                fresh = sum(d["candidates_new"] for d in polled)
+                if fresh or any(http_acquisition.answered(d) for d in polled):
+                    q["quiet_polls"][identifier] = 0 if fresh else q["quiet_polls"].get(identifier, 0) + 1
         turn += 1
         state["requests_total"] = fetcher.total
         state["last_checkpoint_at"] = format_instant(env.clock())

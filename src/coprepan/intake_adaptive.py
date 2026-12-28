@@ -237,8 +237,10 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             state["channel_last_poll"][identifier] = format_instant(cycle_started)
             state["first_poll_done"].setdefault(identifier, format_instant(env.clock()))
             if summary is not None:
-                fresh = sum(d["candidates_new"] for d in summary["discovery"] if d["channel_id"] == identifier)
-                held["quiet_polls"][identifier] = 0 if fresh else held["quiet_polls"].get(identifier, 0) + 1
+                polled = [d for d in summary["discovery"] if d["channel_id"] == identifier]
+                fresh = sum(d["candidates_new"] for d in polled)
+                if fresh or any(http_acquisition.answered(d) for d in polled):
+                    held["quiet_polls"][identifier] = 0 if fresh else held["quiet_polls"].get(identifier, 0) + 1
         turn += 1
         state["requests_total"] = fetcher.total
         state["last_checkpoint_at"] = format_instant(env.clock())
