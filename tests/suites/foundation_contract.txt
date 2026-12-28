@@ -52,6 +52,7 @@ test_source_discovery.py     # the source-discovery inventory is the join of its
 test_source_structures.py    # feed families, the candidate budget keeps the newest, paginated HTML archives with dated teasers, an index read incrementally, a listing outlet end to end (all synthetic)
 test_source_expansion.py     # the qualification overview is the join of its inputs; outlets new to the registry enter only by an applied proposal; the operator's tool accepts a confirmation from a person at a terminal only
 test_qa_registration_proposal.py  # the registration proposal of the first source qualification (2026-12-17): well formed, no held outlet, only evidenced own-host channels, validates in memory against registry, policy and rules
+test_wave_qualification_proposal.py  # qualification wave 1 (Mexico, Nicaragua): the proposal is what its script builds, only evidenced own-host addresses, no held one, a stated time-zone basis, and the draft authorisation covers exactly the canary the operator tool would pin, within the plan's caps
 test_acquisition_selection_rules.py  # the allow rule of mx_noroeste (2026-12-19) and the guards that keep uy_diario_cambio held
 test_qa_candidate_rules.py  # the allow rules of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) qualify the articles the preserved listing pages named and none of their navigation
 test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: dead and duplicate channels disabled, robots-named sitemaps registered, the first read is a sitemap where the feed is dead
