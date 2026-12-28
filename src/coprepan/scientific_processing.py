@@ -1049,6 +1049,7 @@ def tick(workspace: core_pipeline.Workspace, scope: Scope, *, store_root: Path, 
         try:
             with exclusive.exclusive(directory, "scientific stock"):
                 outcome["stock"] = scientific_stock.write(workspace, scope, view=view)
+                outcome["stock_closing"] = scientific_stock.write_closing(workspace, scope, view=view)
         except exclusive.WorkspaceBusy:
             outcome["stock"] = {"written": None, "reason": "busy"}
         except Exception as error:  # noqa: BLE001 -- recorded and escalated

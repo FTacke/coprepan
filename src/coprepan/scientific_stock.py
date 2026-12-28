@@ -81,6 +81,15 @@ def _fetched_before(text: str | None, quarter: Quarter) -> bool:
     return quarter_of((fetched + timedelta(hours=14)).date()) < quarter
 
 
+def _fetched_after(text: str | None, quarter: Quarter) -> bool:
+    """Whether a fetch was made after the quarter had ended everywhere (UTC-12): a later quarter's run made it."""
+    try:
+        fetched = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return quarter_of((fetched - timedelta(hours=12)).date()) > quarter
+
+
 def csd_refused(workspace: core_pipeline.Workspace) -> dict[str, Any]:
     """Annotated documents that this stock counts and the scientific dataset (CSD) refuses, with their reasons, as the CSD cycle last
     reported them (``<workspace>/csd/status/csd_cycle_status.json``, ``refused``; 2026-12-22, OPS-4). The stock counts them; the dataset
@@ -100,12 +109,12 @@ def csd_refused(workspace: core_pipeline.Workspace) -> dict[str, Any]:
 
 def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned: Mapping[str, Any] | None = None,
             rows: list[Mapping[str, Any]] | None = None, holds=None, root: Path = SP._REPOSITORY,
-            view: SP.LedgerView | None = None) -> dict[str, Any]:
+            view: SP.LedgerView | None = None, quarter: Quarter | None = None) -> dict[str, Any]:
     """The stock document (without ``generated_at``-dependent file name). ``planned`` is a :func:`SP.plan` result (its due list is
     the pending part); ``rows`` the processing ledger, else it is read through ``view`` (the caller's, or one of its own) -- once,
     for the stock and for the plan."""
     now = now or _now()
-    quarter = quarter_of(now.date())
+    quarter = quarter or quarter_of(now.date())
     digest = None                                  # rows handed in: the stock does not say which bytes they are
     if rows is None:
         view = SP.LedgerView(SP.ledger_path(workspace)) if view is None else view
@@ -215,7 +224,7 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
     pending: dict[str, int] = {}
     for record in planned["due"]:
         runs.add(record["run_id"])                        # accounted whatever its quarter: no controller counts it again
-        if not _fetched_before(record.get("fetch_started_at"), quarter):
+        if not (_fetched_before(record.get("fetch_started_at"), quarter) or _fetched_after(record.get("fetch_started_at"), quarter)):
             pending[record["outlet_id"]] = pending.get(record["outlet_id"], 0) + 1
     outlets = []
     for outlet in sorted(set(processed_in_quarter) | set(pending)):
@@ -297,6 +306,54 @@ def write(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime 
     temporary.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(target)
     return {"written": str(target), "quarter": doc["quarter"], "countries": doc["countries"], "pending": doc["pending"]}
+
+
+def closing_directory(runtime, quarter_label: str):
+    """Closing snapshots of a past quarter lie beside the history, never in it: its readers take the newest file as current."""
+    from . import exchange as X  # noqa: PLC0415
+
+    return X.stock_directory(runtime).parent / "closing" / quarter_label
+
+
+def write_closing(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetime | None = None, planned=None,
+                  view: SP.LedgerView | None = None) -> dict[str, Any]:
+    """The stock of the **previous** quarter, written while its backlog drains and once a day after (CPD-0085): a document
+    fetched before the turn and processed after it counts there. Nothing is written for a quarter that had no stock."""
+    from . import exchange as X  # noqa: PLC0415
+
+    now = now or _now()
+    current = quarter_of(now.date())
+    previous = quarter_of(current.start - timedelta(days=1))
+    directory = closing_directory(workspace.root, previous.label)
+    names = sorted(directory.glob("*.json")) if directory.is_dir() else []
+    before = json.loads(names[-1].read_text(encoding="utf-8")) if names else None
+    if before is None:
+        history = X.stock_directory(workspace.root)
+        start = current.start.strftime("%Y%m%d")
+        earlier = sorted(p for p in history.glob("*.json") if p.name < start) if history.is_dir() else []
+        if not earlier or json.loads(earlier[-1].read_text(encoding="utf-8")).get("quarter") != previous.label:
+            return {"written": None, "reason": "no stock of the previous quarter", "quarter": previous.label}
+        age = None
+    else:
+        age = now - datetime.fromisoformat(before["generated_at"].replace("Z", "+00:00"))
+        if not before["pending"]["documents"] and age < timedelta(hours=24):
+            return {"written": None, "reason": "drained", "quarter": previous.label}
+    doc = compute(workspace, scope, now=now, planned=planned, view=view, quarter=previous)
+    doc["generated_at"] = _iso(now)
+    doc["valid_until"] = _iso(now + X.STOCK_MAX_AGE)
+    doc.pop("valid_until_hint", None)
+    doc["data_as_of"] = doc["data_as_of"] or doc["generated_at"]
+    X.validate_stock(doc)
+    if before is not None and doc["pending"]["documents"] and _content(before) == _content(doc) and age < timedelta(minutes=REWRITE_MINUTES):
+        return {"written": None, "reason": "unchanged", "quarter": previous.label}
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / f"{now.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+    if target.exists():
+        return {"written": None, "reason": "a stock of this second exists", "quarter": previous.label}
+    temporary = directory / f".{target.name}.tmp"
+    temporary.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(target)
+    return {"written": str(target), "quarter": previous.label, "pending": doc["pending"]}
 
 
 def backfill_identity(workspace: core_pipeline.Workspace, scope: SP.Scope, *, limit: int | None = None) -> dict[str, Any]:

@@ -101,6 +101,7 @@ File name: `CPD-<nnnn>_<short-kebab-title>.md`. The date lives inside the record
 | CPD-0082 | 2026-12-28 | No follow-up wave after `in10`; the collection gap at the end of 2026-Q4 is accepted and stated as a limitation | `ACTIVE` | — | [CPD-0082](CPD-0082_no-follow-up-wave-after-in10-year-end-gap.md) |
 | CPD-0083 | 2026-12-28 | Automatic removal of older CSD backup copies suspended on both tasks (`--keep 100000`) until a retention rule is adopted | `ACTIVE` · provisional | — | [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) |
 | CPD-0084 | 2026-12-28 | The release gate fails on tests skipped for missing CSD pins; verdict and profile-table records do not stop a running intake; own-material verdicts only by registered reviewers | `ACTIVE_WITH_VALIDATION_DEBT` | — | [CPD-0084](CPD-0084_release-gate-fails-on-pin-skips-and-record-paths.md) |
+| CPD-0085 | 2026-12-28 | The previous quarter's stock is closed beside the history while its backlog drains; the observatory calls a quarter final only when nothing of it is open | `ACTIVE_WITH_VALIDATION_DEBT` | — | [CPD-0085](CPD-0085_closing-stock-of-the-previous-quarter.md) |
 
 ## Status vocabulary
 

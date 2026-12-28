@@ -140,6 +140,16 @@ def test_stock_totals_countries_and_series(world):
     assert E.export(world, now=datetime(2026, 12, 23, 3, tzinfo=timezone.utc))["stock"]["fresh"] is False
 
 
+def test_a_closing_snapshot_replaces_the_last_one_of_its_quarter_and_is_final_once_nothing_is_open():
+    day = {"date": "2026-12-31", "quarter": "2026-Q4", "file": "20261231T200000Z.json", "target": 1000, "countries": {}}
+    series = {"days": {"2026-12-31|2026-Q4": day}}
+    closing = {**day, "file": "20270102T090000Z.json", "countries": {"uy": {"body_words": 500, "documents": 1}}, "pending": 3}
+    (quarter,) = E.quarters_block("2027-Q1", series, {"2026-Q4": closing})
+    assert quarter["snapshot"] == closing["file"] and quarter["final"] is False and quarter["countries"][0]["body_words"] == 500
+    (quarter,) = E.quarters_block("2027-Q1", series, {"2026-Q4": {**closing, "pending": 0}})
+    assert quarter["final"] is True
+
+
 def test_a_snapshot_is_read_once_and_a_past_quarter_is_final(world, monkeypatch):
     E.export(world, now=NOW)
     read = []
