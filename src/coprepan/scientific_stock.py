@@ -72,6 +72,15 @@ def _in_quarter(text: str | None, quarter: Quarter) -> bool:
         return False
 
 
+def _fetched_before(text: str | None, quarter: Quarter) -> bool:
+    """Whether a fetch was made before the quarter had begun anywhere (UTC+14): its article can only count earlier."""
+    try:
+        fetched = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return quarter_of((fetched + timedelta(hours=14)).date()) < quarter
+
+
 def csd_refused(workspace: core_pipeline.Workspace) -> dict[str, Any]:
     """Annotated documents that this stock counts and the scientific dataset (CSD) refuses, with their reasons, as the CSD cycle last
     reported them (``<workspace>/csd/status/csd_cycle_status.json``, ``refused``; 2026-12-22, OPS-4). The stock counts them; the dataset
@@ -203,8 +212,9 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
     panel_low = statistics.quantiles(observed, n=4)[0] if len(observed) >= 4 else (observed[0] if observed else None)
     pending: dict[str, int] = {}
     for record in planned["due"]:
-        pending[record["outlet_id"]] = pending.get(record["outlet_id"], 0) + 1
-        runs.add(record["run_id"])
+        runs.add(record["run_id"])                        # accounted whatever its quarter: no controller counts it again
+        if not _fetched_before(record.get("fetch_started_at"), quarter):
+            pending[record["outlet_id"]] = pending.get(record["outlet_id"], 0) + 1
     outlets = []
     for outlet in sorted(set(processed_in_quarter) | set(pending)):
         per, basis = own.get(outlet), "outlet"

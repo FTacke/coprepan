@@ -270,6 +270,19 @@ def test_the_stock_counts_a_document_once_keeps_the_unqualified_beside_it_and_sh
     assert doc["pending"]["documents"] == 3 and "acq1-s" in doc["runs_accounted"]
 
 
+def test_a_new_quarters_stock_expects_nothing_of_what_was_fetched_before_it(ws):
+    """2027-01-01: what was fetched in December and is not processed yet can only count in 2026-Q4, never toward 2027-Q1."""
+    now = datetime(2027, 1, 1, 9, 0, tzinfo=timezone.utc)
+    due = [{"outlet_id": "uy_el_pais", "run_id": "acq1-old", "fetch_started_at": "2026-12-31T09:00:00.000000Z"},
+           {"outlet_id": "uy_el_pais", "run_id": "acq1-new", "fetch_started_at": "2027-01-01T08:00:00.000000Z"},
+           # 2026 in UTC and already 2027 where the clock is furthest ahead: still expected
+           {"outlet_id": "uy_el_pais", "run_id": "acq1-edge", "fetch_started_at": "2026-12-31T23:30:00.000000Z"}]
+    doc = ST.compute(ws, SCOPE, now=now, rows=[], holds=[], planned=_planned(due))
+    assert doc["quarter"] == "2027-Q1" and doc["pending"]["documents"] == 2
+    assert {o["outlet_id"]: o["pending_documents"] for o in doc["outlets"]} == {"uy_el_pais": 2}
+    assert {"acq1-old", "acq1-new", "acq1-edge"} <= set(doc["runs_accounted"])          # none is counted again by a controller
+
+
 def test_an_outlet_with_thirty_processed_documents_has_its_own_yield(ws):
     rows = [_row(f"a{i}", words=600 if i % 2 else 0, state="DONE_ANNOTATED" if i % 2 else "DONE_NOT_CORE") for i in range(40)]
     doc = ST.compute(ws, SCOPE, now=NOW, rows=rows, holds=[], planned=_planned([{"outlet_id": "uy_montevideo_portal", "run_id": "r"}] * 10))
