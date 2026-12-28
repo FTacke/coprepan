@@ -309,6 +309,26 @@ def test_a_registry_value_without_a_record_refuses_the_side_table(tmp_path):
         OP.build(path)
 
 
+def test_a_later_record_that_corrects_a_value_supersedes_the_earlier_one(tmp_path):
+    from coprepan import outlet_profile as OP
+
+    path = tmp_path / "outlet_registry.json"
+    path.write_text(json.dumps(doc(outlet(editorial_profile=profile(media_type="digital_native")))), encoding="utf-8")
+    records = tmp_path / "registry_review"
+    records.mkdir()
+
+    def record(name, day, value):
+        (records / f"{name}_profile_assignment_{day}.json").write_text(json.dumps({"reviewed_on": day, "assignments": [
+            {"outlet_id": "uy_el_pais", "profile": {"media_type": value},
+             "evidence": [{"claim": "c", "how": "h", "source": "s", "basis": "preserved_page"}]}]}), encoding="utf-8")
+
+    record("a", "2026-12-27", "newspaper")
+    record("b", "2027-01-05", "digital_native")
+    record("c", "2027-02-01", "digital_native")                # a restatement keeps the date the value was first recorded
+    row = OP.build(path)["rows"][0]
+    assert (row["media_type"], row["media_type_assigned_on"]) == ("digital_native", "2027-01-05")
+
+
 def test_every_tracked_side_table_is_named_by_its_registry_digest():
     files = list((REPO / "config" / "outlet_profiles").glob("*.json"))
     assert files

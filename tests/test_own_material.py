@@ -80,7 +80,7 @@ def test_an_export_or_the_stock_takes_an_admitted_row_only_while_the_verdict_sta
     assert not OM.blocks({**row, "outlet_id": "co_semana"}, conditioned=conditioned(), verdicts=[])
 
 
-def test_the_register_is_required_checked_and_appended_by_the_tool(tmp_path) -> None:
+def test_the_register_is_required_checked_and_appended_by_the_tool(tmp_path, monkeypatch) -> None:
     with pytest.raises(OM.VerdictError, match="missing"):
         OM.load_verdicts(tmp_path)
     assert OM.load_verdicts(TR.REPO) == OM.load_verdicts(TR.REPO)                # the tracked register reads
@@ -91,6 +91,7 @@ def test_the_register_is_required_checked_and_appended_by_the_tool(tmp_path) -> 
     (tmp_path / "config" / "validation").mkdir(parents=True)
     shutil.copy(TR.REPO / "config" / "outlet_registry.json", tmp_path / "config" / "outlet_registry.json")
     (tmp_path / OM.VERDICTS_PATH).write_text(json.dumps({"schema": OM.VERDICTS_SCHEMA, "verdicts": []}), encoding="utf-8")
+    monkeypatch.syspath_prepend(str(TR.REPO / "scripts"))             # not on the test path by itself
     import record_own_material_verdict as tool
 
     row = {"outlet_id": CHIAPAS, "fetch_id": "ft1:x", "document_id": f"{CHIAPAS}:doc:x", "body_canonical_sha256": BODY_SHA}
