@@ -15,18 +15,42 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
 from coprepan import candidate_filter, intake, policy as policy_module, registry  # noqa: E402
+from coprepan.quarter import quarter_of  # noqa: E402
 from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 BUDGET_ARGUMENTS = ("duration_seconds", "total_requests", "requests_per_window", "item_requests_per_outlet", "item_requests_per_outlet_hour",
                     "item_requests_per_origin", "transport_requests_per_outlet", "transport_requests_per_origin", "items_per_outlet_cycle",
                     "backlog_items_per_outlet_cycle")
+
+
+# A year, month or day in the path of a channel address: ``/2026/``, ``/archivo/2026/10/03/``, ``/2026/11/page/26/``.
+PERIOD = re.compile(r"/(20\d\d)(?:/(0[1-9]|1[0-2])(?:/(0[1-9]|[12]\d|3[01]))?)?(?=/|$)")
+
+
+def of_a_past_period(url: str, as_of: date) -> bool:
+    """Whether a channel address names a period that ended before the quarter of ``as_of`` began: it lists nothing that can
+    count in that quarter. An archive of an earlier month of the same quarter stays."""
+    found = PERIOD.search(urlsplit(url).path)
+    if found is None:
+        return False
+    year, month, day = (int(part) if part else None for part in found.groups())
+    if day:
+        end = date(year, month, day)
+    elif month:
+        end = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
+    else:
+        end = date(year, 12, 31)
+    return end < quarter_of(as_of).start
 
 
 def channel_evidence(evaluations: list[dict]) -> dict[str, dict]:
@@ -50,12 +74,15 @@ def crawl_delays(evaluations: list[dict]) -> dict[str, int | None]:
     return delays
 
 
-def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budget: intake.IntakeBudget, rules: dict, delays: dict) -> dict | None:
+def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budget: intake.IntakeBudget, rules: dict, delays: dict,
+                 as_of: date | None = None) -> dict | None:
     outlet_id = registered["outlet_id"]
     channels = []
     for channel in registered["channels"]:
         shown = evidence.get(channel["channel_id"])
         if not shown or not shown["parsed"] or channel["channel_id"] in policy["disabled_channels"]:
+            continue
+        if as_of is not None and of_a_past_period(channel["url_history"][-1]["url"], as_of):
             continue
         description = {"channel_id": channel["channel_id"], "kind": channel["kind"], "formats": shown["formats"], "entries_last": shown["entries"]}
         poll_class = intake.channel_class(description)
@@ -73,7 +100,8 @@ def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budg
 
 
 def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict], add: list[str], drop: list[str], overrides: dict[str, int],
-           registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str, controller: str | None = None) -> dict:
+           registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str, controller: str | None = None,
+           as_of: date | None = None) -> dict:
     """``controller``: the plan's controller if it is not the base plan's (CPD-0065: ``intake-controller/6``, the worker architecture). A plan
     written with it needs its own authorisation record, which names the plan by digest."""
     budget_record = {**base["budget"], **{k: v for k, v in overrides.items() if v is not None}}
@@ -87,6 +115,15 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
     excluded = {o["outlet_id"]: registry.collection_exclusion(registry_document.resolve(o["outlet_id"])) for o in kept}
     left_out.update({outlet_id: reason for outlet_id, reason in excluded.items() if reason})
     kept = [o for o in kept if o["outlet_id"] not in left_out]
+    past: dict[str, list[str]] = {}                                              # channels of a period before this quarter
+    for outlet in kept if as_of is not None else ():
+        gone = [c["channel_id"] for c in outlet["channels"] if of_a_past_period(c["url"], as_of)]
+        if gone:
+            past[outlet["outlet_id"]] = gone
+            outlet["channels"] = [c for c in outlet["channels"] if c["channel_id"] not in gone]
+            if not outlet["channels"]:
+                left_out[outlet["outlet_id"]] = "every channel names a period before this quarter"
+    kept = [o for o in kept if o["outlet_id"] not in left_out]
     for outlet_id in add:
         if outlet_id in present:
             raise SystemExit(f"{outlet_id} is in the base plan already")
@@ -94,7 +131,7 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
         if reason:
             left_out[outlet_id] = reason
             continue
-        entry = outlet_entry(registry_document.resolve(outlet_id), evidence, policy, budget, rules, delays)
+        entry = outlet_entry(registry_document.resolve(outlet_id), evidence, policy, budget, rules, delays, as_of)
         if entry is None:
             left_out[outlet_id] = "no channel that a qualification evaluation shows parsed"
             continue
@@ -104,7 +141,8 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
             "poll_seconds_by_class": dict(intake.POLL_SECONDS), "policy_version": policy["policy_version"],
             "derived_from": {"plan": base_path, "plan_file_sha256": base_sha256, "registry_sha256": registry_sha256,
                              "outlets_added": {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in added},
-                             "outlets_dropped": sorted(drop), "qualification_runs": sorted({e["run_id"] for e in evaluations})},
+                             "outlets_dropped": sorted(drop), "qualification_runs": sorted({e["run_id"] for e in evaluations}),
+                             **({"channels_of_a_past_period": past} if past else {})},
             "left_out": dict(sorted({**base.get("left_out", {}), **left_out}.items())),
             "totals": {"outlets": len(outlets), "channels": sum(len(o["channels"]) for o in outlets),
                        "countries": sorted({o["country_id"] for o in outlets}),
@@ -122,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--drop", action="append", default=[])
     parser.add_argument("--repository", type=Path, default=REPOSITORY)
     parser.add_argument("--controller", choices=intake.ADAPTIVE_CONTROLLERS, default=None, help="the plan's controller if not the base plan's")
+    parser.add_argument("--as-of", type=date.fromisoformat, default=None,
+                        help="the day the plan is meant for (default: today, UTC): channels of a period before its quarter are left out")
     for name in BUDGET_ARGUMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=int, dest=name)
     arguments = parser.parse_args(argv)
@@ -134,7 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     evaluations = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.evaluation]
     plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
                   overrides={name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}, registry_document=registry_document, policy=loaded_policy,
-                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller)
+                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller,
+                  as_of=arguments.as_of or datetime.now(timezone.utc).date())
     intake.validate_plan(plan, registry_document, loaded_policy, {})
     if arguments.out.exists():
         raise SystemExit(f"{arguments.out.name} exists: a plan is written once")

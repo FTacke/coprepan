@@ -92,3 +92,14 @@ def test_a_channel_that_was_not_shown_parsed_is_not_polled():
     plan = json.loads(PLAN.read_text(encoding="utf-8"))
     channels = {c["channel_id"] for o in plan["outlets"] for c in o["channels"]}
     assert "uy_el_telegrafo:ch:sitemap_index_q001" not in channels and "cr_crhoy:ch:rss_001" not in channels and "mx_noroeste:ch:rss_r003" not in channels
+
+
+def test_a_channel_of_an_earlier_quarter_is_no_way_to_new_articles():
+    past, as_of, date = _script().of_a_past_period, datetime.date(2027, 1, 4), datetime.date
+    for url in ("https://x.test/archivo/2026/", "https://x.test/2026/11/", "https://x.test/2026/10/13/nacionales",
+                "https://x.test/2026/11/page/26/"):
+        assert past(url, as_of), url
+        assert not past(url, date(2026, 12, 28)), url                  # still within the quarter it names
+    for url in ("https://x.test/feed/", "https://x.test/sitemap_index.xml", "https://x.test/archivo/", "https://x.test/2027/",
+                "https://x.test/n/20261013-nota"):
+        assert not past(url, as_of), url
