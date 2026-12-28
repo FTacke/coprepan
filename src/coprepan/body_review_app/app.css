@@ -47,6 +47,7 @@ button:disabled { opacity: .5; cursor: default; }
 .choice button.on[data-v="correct"], .choice button.on[data-v="yes"] { background: var(--article); }
 .choice button.on[data-v="wrong"], .choice button.on[data-v="no"] { background: var(--foreign); }
 .choice button.on[data-v="unsure"] { background: var(--unsure); }
+#categoryChoice button.on { background: var(--accent); }
 .wide { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; }
 .titleblock { padding: 4px 8px; background: #f3eef7; border-left: 3px solid var(--m-title); margin-bottom: 4px; }
 .titleblock .k, .block .k { color: var(--muted); font-size: 11px; margin-right: 6px; text-transform: uppercase; }

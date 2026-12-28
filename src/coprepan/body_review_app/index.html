@@ -24,6 +24,13 @@
   </div>
 </header>
 
+<div id="taskNote" class="card hidden">
+  <b>Regelprüfung (Codebook gold-body-codebook/4) – blind.</b> Je Seite: <b>Kategorie</b>, <b>Vollständigkeit</b>, <b>CORE</b>;
+  eine kurze Notiz ist nötig, außer bei „redaktionell“ mit CORE „ja“. Beurteile den <b>Text</b> und das, was die Seite selbst
+  über ihn sagt (Kennzeichnung, Hinweis); ein Rubrikname allein genügt nicht. Regeln und Maschinenurteil siehst du nicht. Mit „?“
+  öffnet sich die Anleitung.
+</div>
+
 <section id="caseHead" class="casehead">
   <div><span id="caseId" class="cid"></span> <span id="outlet" class="outlet"></span> <span id="country" class="tag"></span></div>
   <div class="meta"><span id="url" class="url"></span> · abgerufen <span id="fetched"></span> · veröffentlicht <span id="published"></span></div>
@@ -35,7 +42,7 @@
       <button id="tabOriginal" class="tab active">Originalseite (bereinigt)</button>
       <button id="tabText" class="tab">Seitentext (alle Blöcke)</button>
     </div>
-    <div class="markbar">
+    <div class="markbar" id="markbar">
       <span>Text markieren, dann:</span>
       <select id="markPart" aria-label="Teil">
         <option value="">fehlt (Teil offen)</option>
@@ -50,7 +57,7 @@
   </section>
 
   <section class="pane right">
-    <div class="card">
+    <div class="card" id="titleCard">
       <h2>Titelfläche</h2>
       <div id="titleBlocks"></div>
       <div class="choice" id="titleChoice">
@@ -59,15 +66,20 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="blockCard">
       <h2>Textblöcke <span class="hint">je Block: 1 Artikeltext · 2 fremd · 3 unsicher · J/K bewegen</span></h2>
       <div class="blocktools"><button id="allArticle" title="Alle noch offenen Blöcke als Artikeltext (A)">Alle offenen = Artikeltext (A)</button>
         <span id="blockCount" class="hint"></span></div>
       <ol id="blocks" class="blocks"></ol>
     </div>
 
+    <div class="card hidden" id="categoryCard">
+      <h2>Kategorie <span class="hint">1–7</span></h2>
+      <div class="choice" id="categoryChoice"></div>
+    </div>
+
     <div class="card">
-      <h2>Fehlender Artikeltext</h2>
+      <h2 id="completenessHead">Fehlender Artikeltext</h2>
       <ul id="marks" class="marks"></ul>
       <div class="choice multi" id="completeness">
         <span>Vollständigkeit:</span>
@@ -128,6 +140,24 @@
         kein Paywall-Teaser, keine Dublette. KI- und Agenturtexte sind zulässig. Im Zweifel: <b>unsicher</b> mit Begründung.</li>
       <li><b>Abschließen (F):</b> erst danach zeigt das Tool die Maschinenentscheidung. Ein danach geänderter Fall gilt als nicht blind.</li>
     </ul>
+    <div id="helpPopulation" class="hidden">
+      <h3>Regelprüfung: Antworten</h3>
+      <ul>
+        <li><b>1 redaktionell</b> – Text der Redaktion (auch Wirtschaftsberichte über Firmen oder Produkte, Verbrauchertests).</li>
+        <li><b>2 Lesertext</b> – Leserbriefe, Leserforen, veröffentlichte Repliken: nicht CORE.</li>
+        <li><b>3 Firmenmitteilung</b> – spricht für die Firma oder Institution, werbend, ohne journalistische Distanz: nicht CORE.</li>
+        <li><b>4 Werbung / bezahlt</b> – Advertorial, Sponsoring, „mit Unterstützung von“, Shopping, Angebote: nicht CORE.</li>
+        <li><b>5 Archivmaterial</b> – Nachdruck eines älteren Textes oder einer alten Ausgabe: CORE wird wie sonst beurteilt.</li>
+        <li><b>6 anderes nicht Redaktionelles</b> – Lotteriezahlen, Horoskop, Kurs- oder Wettervorlage, Todesanzeige, Übersicht.</li>
+        <li><b>7 unsicher</b>.</li>
+      </ul>
+      <p><b>CORE ja</b>: redaktioneller Pressetext in zusammenhängender Prosa, mindestens etwa 150 Wörter Fließtext (ohne
+        Zwischenüberschriften), auf Spanisch, frei und vollständig lesbar; kein Live-Ticker, keine Listen-, Übersichts- oder
+        Serviceseite, kein bezahlter Inhalt, kein Paywall-Anriss. KI- und Agenturtexte sind zulässig. Ist der freie Zugang auf
+        der gespeicherten Seite nicht erkennbar: <b>unsicher</b>. Markierter Text links zeigt seine Wortzahl.</p>
+      <p><b>Vollständigkeit</b> (Taste V = vollständig): liegt der Artikel auf der gespeicherten Seite ganz vor? Sonst die
+        fehlenden Teile oder „nicht beurteilbar“.</p>
+    </div>
     <p><b>Tasten:</b> J/K Block · 1/2/3 Label · A alle offenen = Artikeltext · M fehlend erfassen · Y/N/U CORE · F abschließen ·
       Alt+←/→ Fall · ? Hilfe · Esc schließen. Alles wird sofort gespeichert; ein Review kann jederzeit unterbrochen werden.</p>
     <button id="helpClose">Schließen</button>

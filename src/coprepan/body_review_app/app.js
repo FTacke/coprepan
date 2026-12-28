@@ -10,8 +10,11 @@ const PAGE_TYPE_LABELS = {
   section_or_index_page: "Rubrik- / Übersichtsseite", not_an_article: "kein Artikel",
 };
 const LABEL_TEXT = { article: "Artikeltext", foreign: "fremd", unsure: "unsicher" };
+const CATEGORY_LABELS = { editorial: "1 redaktionell", reader_contribution: "2 Lesertext", company_release: "3 Firmenmitteilung",
+  commercial_or_paid: "4 Werbung / bezahlt", archive_material: "5 Archivmaterial", other_non_editorial: "6 anderes nicht Redaktionelles",
+  unsure: "7 unsicher" };
 const OPEN_TEXT = { title: "Titelfläche beurteilen", completeness: "Vollständigkeit angeben", core: "CORE beantworten",
-  core_reason: "CORE-Begründung fehlt" };
+  core_reason: "CORE-Begründung fehlt", category: "Kategorie wählen" };
 
 const S = { pkg: null, state: null, idx: 0, kase: null, focus: 0, tab: "original", timers: {} };
 const $ = (id) => document.getElementById(id);
@@ -52,6 +55,7 @@ async function send(kind, payload) {
 }
 
 function cs() { return S.state[S.kase.case_id]; }
+function asksCategory() { return (S.kase.questions || []).includes("category"); }
 
 // --- navigation --------------------------------------------------------------------------------------------------------------
 
@@ -84,6 +88,13 @@ function render() {
   $("fetched").textContent = (c.fetched_at || "–").slice(0, 16).replace("T", " ");
   $("published").textContent = c.published ? String(c.published).slice(0, 16).replace("T", " ") : "unbekannt";
   $("source").src = "/api/case/" + c.case_id + "/source";
+  // a population check: no block to label, a category to choose; the block, title and missing-text areas are not shown
+  const population = asksCategory();
+  $("categoryCard").classList.toggle("hidden", !population);
+  $("blockCard").classList.toggle("hidden", population && !c.blocks.length);
+  $("titleCard").classList.toggle("hidden", population && !c.title_blocks.length);
+  for (const id of ["markbar", "marks"]) $(id).classList.toggle("hidden", population);
+  if (population) $("completenessHead").textContent = "Liegt der Artikel vollständig auf der Seite? (V)";
   renderPageText();
   renderTitle();
   renderBlocks();
@@ -178,8 +189,18 @@ function renderAnswers() {
   $("pageTypeOther").value = s.page_types.other || "";
   $("comment").value = s.comment || "";
   renderMarks();
+  const categories = $("categoryChoice");
+  if (!categories.childElementCount) {
+    for (const v of S.pkg.vocabulary.category || []) {
+      const b = el("button", "", CATEGORY_LABELS[v] || v);
+      b.dataset.v = v;
+      b.addEventListener("click", () => choose("category", v));
+      categories.append(b);
+    }
+  }
+  categories.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.category));
   const locked = s.finalized;
-  document.querySelectorAll("#titleChoice button, #coreChoice button, #completeness input, #pageTypes input, #allArticle, #markBtn")
+  document.querySelectorAll("#categoryChoice button, #titleChoice button, #coreChoice button, #completeness input, #pageTypes input, #allArticle, #markBtn")
     .forEach((x) => { x.disabled = locked; });
   for (const id of ["coreReason", "pageTypeOther", "comment"]) $(id).disabled = locked;
 }
@@ -249,6 +270,7 @@ async function allArticle() {
 function choose(group, v) {
   if (cs().finalized) return;
   if (group === "title") send("title", { label: cs().title === v ? null : v }).then(renderAnswers);
+  if (group === "category" && asksCategory()) send("category", { value: cs().category === v ? null : v }).then(renderAnswers);
   if (group === "core") {
     const same = cs().core && cs().core.value === v;
     send("core", { value: same ? null : v, reason: $("coreReason").value }).then(renderAnswers);
@@ -340,6 +362,10 @@ function onKey(ev) {
   if (k === "escape") { $("help").classList.add("hidden"); return; }
   if (k === "j" || ev.key === "ArrowDown") { ev.preventDefault(); S.focus = Math.min(S.kase.blocks.length - 1, S.focus + 1); paintBlocks(); }
   else if (k === "k" || ev.key === "ArrowUp") { ev.preventDefault(); S.focus = Math.max(0, S.focus - 1); paintBlocks(); }
+  else if (asksCategory() && !S.kase.blocks.length && "1234567".includes(k)) choose("category", S.pkg.vocabulary.category[Number(k) - 1]);
+  else if (asksCategory() && !S.kase.blocks.length && k === "v" && !cs().finalized) {
+    send("completeness", { values: ["complete"] }).then(renderAnswers);
+  }
   else if (k === "1") label(S.focus, "article");
   else if (k === "2") label(S.focus, "foreign");
   else if (k === "3") label(S.focus, "unsure");
@@ -385,6 +411,17 @@ async function start() {
   });
   document.addEventListener("keydown", onKey);
   $("source").addEventListener("load", () => { try { $("source").contentDocument.addEventListener("keydown", onKey); } catch (e) { /* sandboxed */ } });
+  if (S.pkg.task === "rules-check-population") {
+    $("taskNote").classList.remove("hidden");
+    $("helpPopulation").classList.remove("hidden");
+  }
+  // the number of words of a marked passage, so that "about 150 words" can be checked without any machine count
+  const countSelection = (doc) => () => {
+    const words = String(doc.getSelection()).split(/\s+/).filter(Boolean).length;
+    if (words > 1) { $("saveState").textContent = "markiert: " + words + " Wörter"; $("saveState").className = "save"; }
+  };
+  document.addEventListener("selectionchange", countSelection(document));
+  $("source").addEventListener("load", () => { try { const d = $("source").contentDocument; d.addEventListener("selectionchange", countSelection(d)); } catch (e) { /* sandboxed */ } });
   const last = S.state._position && S.state._position.case_id;
   const firstOpen = S.pkg.cases.findIndex((c) => !S.state[c].finalized);
   await openCase(last ? S.pkg.cases.indexOf(last) : Math.max(0, firstOpen));
