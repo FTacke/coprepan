@@ -159,6 +159,23 @@ def test_the_code_of_a_restart_is_the_pinned_code_and_documents_may_have_moved_o
     assert "src/code.py" in tool.code_unchanged(world.run, world.pinned)
 
 
+def test_a_document_with_an_accented_name_is_still_a_document(world):
+    """git quotes such a name (``core.quotePath``, on by default): the quoted form must not read as code and block an intake."""
+    git(world.work, "config", "core.quotePath", "true")
+    (world.work / "docs" / "diseño de la ola.md").write_text("plan\n", encoding="utf-8")
+    git(world.work, "add", "--", "docs/diseño de la ola.md")
+    git(world.work, "commit", "-q", "-m", "a wave plan")
+    assert tool.code_unchanged(world.run, world.pinned) is None
+
+
+def test_code_moved_into_the_documents_is_not_a_change_of_documents(world):
+    """git reports a rename under its new name only: the code that is gone must still be seen."""
+    git(world.work, "config", "diff.renames", "true")
+    git(world.work, "mv", "src/code.py", "docs/code.py")
+    git(world.work, "commit", "-q", "-m", "moved")
+    assert "src/code.py" in (tool.code_unchanged(world.run, world.pinned) or "")
+
+
 # --- disarming ---------------------------------------------------------------------------------------------------
 
 

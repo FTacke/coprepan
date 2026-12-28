@@ -195,7 +195,9 @@ def code_unchanged(run, pinned_commit: str) -> str | None:
     under ``src``, ``scripts`` or ``config`` is modified in the working tree (the switch at the end excepted: it is checked by itself).
     """
     try:
-        changed = [name for name in run("git", "diff", "--name-only", pinned_commit, "HEAD", capture=True).splitlines() if not name.startswith("docs/")]
+        # ``-z``: names as they are (a quoted non-ASCII name would not read as a document); ``--no-renames``: both names of a move
+        listed = run("git", "diff", "--no-renames", "--name-only", "-z", pinned_commit, "HEAD", capture=True).split("\0")
+        changed = [name for name in listed if name and not name.startswith("docs/")]
         dirty = [line[3:] for line in run("git", "status", "--porcelain", "--", "src", "scripts", "config", capture=True).splitlines()]
     except Stop as failure:
         return f"git could not be asked: {failure}"
