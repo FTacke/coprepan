@@ -75,7 +75,8 @@ about 5 % for the removed pages and 14 % for the kept ones (small samples).
 | fixity run | 28.12. 08:00 | passed: incremental, 49,730 objects (337 new), 1,477 re-read on both roots, sample restore 10 of 10, no problem |
 | release 3 on the share | 28.12. 12:00 | **not met**: the copy of 27.12. stopped at its 90-minute budget (task result 3) with 8,558 files, 2.92 GB in staging. The seven files of release 3 are there and equal to the local copy (SHA-256); the copy is neither complete nor verified. The next run (29.12. 12:00) carries it on |
 | share copy of the workstation-only state | 28.12. 13:30 | passed (ended 15:10): complete, 34 files, 3.15 GB, none left; 15 of 15 segments read back from the share, none damaged |
-| restore from the share (release 3 and state backup) | 28.12. afternoon | state backup: started 16:08, 26.6 GB written; **comparison paused at 16:27** because CO.RA.PAN processing on `D:` had priority, to be resumed at low priority; no result yet. Release 3: waits for a complete, verified copy |
+| restore from the share (state backup) | 28.12. afternoon | passed (16:08 to 22:26): 573,717 files, 26.6 GB, restored from the share copy into a new folder outside the repository, 0 failures; compared byte by byte with the workspace: 573,687 equal, 30 changed since the backup run, **0 different**. The comparison was paused 16:27 to 16:48 and then ran at the lowest priority, because CO.RA.PAN processing on `D:` had priority |
+| restore from the share (release 3) | after a complete copy | **open**: waits for a complete, verified copy of release 3 |
 | weekly complete check | next 2027-01-02 | installed, `OK` of 26.12. |
 
 The follow-ups are scheduled in the running session (28.12. 00:13 and 16:07, 29.12. 09:17, 30.12. 13:37). They exist only as
