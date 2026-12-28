@@ -19,6 +19,11 @@ cross-corpus audit of 28.12.
 
 No follow-up wave is run for the remaining days of 2026-Q4. No later backfill is authorised by this record.
 
+## Alternatives considered
+
+- A short follow-up wave up to 31.12.: proposed to the operator and declined; it would also have postponed the merge.
+- A later backfill: needs its own authorisation; not given.
+
 ## Consequences
 
 - Articles published after the end of `in10` up to 31.12., and 2026-Q4 candidates known by then and not yet requested, are
@@ -26,3 +31,7 @@ No follow-up wave is run for the remaining days of 2026-Q4. No later backfill is
 - A statement about the coverage of 2026-Q4 names this gap: the last days of December are not covered by the authorised
   waves. How many articles are affected is unknown (`NOT_YET_MEASURABLE`).
 - Acquisition for 2027-Q1 is prepared from 04.01.2027 and needs its own authorisation.
+
+## Not decided here
+
+Whether the gap is ever closed by a backfill.

@@ -25,9 +25,18 @@ The stock was computed only for the quarter of "now". A document fetched in Dece
 3. The observatory shows the closing snapshot of a past quarter in place of its last history snapshot, and calls the quarter
    `final` only when nothing of it is open.
 
+## Alternatives considered
+
+- Writing the closing snapshot into the history: its readers take the newest file as the current quarter.
+- Computing past quarters only by hand: the figure shown as final would stay wrong until somebody remembers.
+
 ## Consequences
 
 - Every processing run that works also computes a second stock while a quarter drains, and checks one small file afterwards.
   The cost of that computation in production is not measured.
 - It follows only the quarter just before the current one. Reprocessing of older quarters does not rewrite them.
 - A Q4 figure read before the backlog is drained is a figure in progress.
+
+## Not decided here
+
+Whether a release states a quarter's figure only from a drained closing snapshot.
