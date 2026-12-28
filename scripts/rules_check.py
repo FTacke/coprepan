@@ -38,6 +38,8 @@ NEWER = ("content-quality/9", "content-quality/10", "content-quality/11")
 FIRST_CHANGE = "content-quality/9"      # the rules of 25 December, between the earlier /5 and the adopted rule set
 BODY_OUTLET, BODY_NEW, BODY_OLD = "co_el_espectador", "article_html/0.4.4", "article_html/0.4.2"
 LABEL = "rules of 2026-12-25/26"
+# The rule set under review, fixed with the check: a later adoption does not change what this check is about.
+CHECKED_CORE = "content-quality/11"
 
 # how many cases each family gets (chosen so that one person can finish; see docs/intake/validation/README.md section 5)
 PLAN = {
@@ -104,7 +106,7 @@ def _decide(stored, body, extractor_name: str) -> dict:
         nothing = {"decision": "REJECT", "reasons": [], "evidence": {}}
         return {**out, "earlier": nothing, "first": nothing, "now": nothing, "words": 0}
     features = Q.features(record, http_status=stored["response"]["status"], html=out["html"])
-    for key, name in (("earlier", Q.RULESET_5), ("first", FIRST_CHANGE), ("now", adoption.CORE)):
+    for key, name in (("earlier", Q.RULESET_5), ("first", FIRST_CHANGE), ("now", CHECKED_CORE)):
         rules = V.ruleset(name)
         access = rules.access_features(out["html"], record, url) if out["html"] is not None else None
         out[key] = rules.assess(features, url=url, access=access)
@@ -207,7 +209,7 @@ def frame(arguments) -> int:
         out.append(item)
         if n % 10000 == 0:
             print(f"{n} documents", flush=True)
-    header = {"schema": C.FRAME_SCHEMA, "ledger": ledger, "adopted_core": adoption.CORE, "earlier_core": Q.RULESET_5,
+    header = {"schema": C.FRAME_SCHEMA, "ledger": ledger, "adopted_core": CHECKED_CORE, "earlier_core": Q.RULESET_5,
               "documents": len(out), "counts": dict(sorted(counts.items())), "mismatches": mismatches}
     arguments.out.parent.mkdir(parents=True, exist_ok=True)
     with arguments.out.open("w", encoding="utf-8", newline="\n") as handle:
@@ -288,7 +290,7 @@ def population_material(case: dict, stored: dict, body: bytes, country: str) -> 
                  "page_text": [{"index": s["i"], "kind": s["tag"], "text": s["text"]} for s in docview.segments(html)]})
     machine = {"blocks": {}, "title_blocks": [], "body_text": "", "words": decided["words"], "body_quality": None,
                "domain": case["domain"], "family": case["family"],
-               "core": {"ruleset": adoption.CORE, "decision": decided["now"]["decision"], "reasons": decided["now"]["reasons"]},
+               "core": {"ruleset": CHECKED_CORE, "decision": decided["now"]["decision"], "reasons": decided["now"]["reasons"]},
                "earlier": {"ruleset": Q.RULESET_5, "decision": decided["earlier"]["decision"], "reasons": decided["earlier"]["reasons"]}}
     return seen, machine, R.sanitize(html)
 
@@ -307,7 +309,7 @@ def body_material(case: dict, stored: dict, body: bytes, country: str) -> tuple[
         raise C.CheckError(f"{case['fetch_id']}: {len(lost)} block(s) of the 0.4.2 BODY are not among the shown blocks")
     machine.update({"body_quality": None, "words": decided["words"], "domain": case["domain"], "family": case["family"],
                     "body_0_4_2": sorted(b["index"] for b in seen["blocks"] if before[b["text"]]),
-                    "core": {"ruleset": adoption.CORE, "decision": decided["now"]["decision"], "reasons": decided["now"]["reasons"]}})
+                    "core": {"ruleset": CHECKED_CORE, "decision": decided["now"]["decision"], "reasons": decided["now"]["reasons"]}})
     return seen, machine, R.sanitize(decided["html"] or "")
 
 
@@ -345,7 +347,7 @@ def prepare(arguments) -> int:
             sealed.append(_sealed(case))
         task = C.TASK_POPULATION if part == "core" else C.TASK_BODY
         meta = {"label": f"{LABEL}: {part}", "task": task, "reveal": R.REVEAL_AFTER_ALL, "strata": strata,
-                "versions": {"extractor": "per case" if part == "core" else BODY_NEW, "quality": adoption.CORE,
+                "versions": {"extractor": "per case" if part == "core" else BODY_NEW, "quality": CHECKED_CORE,
                              "codebook": adoption.CODEBOOK},
                 "sampling": {"seed": arguments.seed, "frame_sha256": record["frame_sha256"]}}
         manifest = R.write_package(arguments.out_dir / part, cases=sealed, materials=materials, meta=meta, repository=REPOSITORY)
