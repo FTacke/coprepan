@@ -14,7 +14,7 @@ authorised source qualification for Mexico and Nicaragua; suspend the removal of
 retention for decision; repair and validate the three further audit findings at once; prepare the 2027-Q1 collection from
 04.01. (its release is separate); coordinate with the audit session.
 
-## 1. State (13:45)
+## 1. State (14:05)
 
 | item of the order | state |
 |---|---|
@@ -24,7 +24,7 @@ retention for decision; repair and validate the three further audit findings at 
 | three audit findings | repaired and tested **on the branch**, not active |
 | integration of the prepared branches | done **on the branch** `int/year-end-2026-12`; merge and push of code still to come |
 | merge, push, activation | after `in10` is finalised (2026-12-30 11:44) |
-| El Observador reprocessing, qualification wave 1 | after the merge; nothing prepared yet |
+| El Observador reprocessing, qualification wave 1 | after the merge; qualification wave 1 prepared offline (section 5a) |
 | 2027-Q1 collection | preparation not started |
 
 ## 2. Done outside the branch
@@ -67,8 +67,20 @@ Worktree `worktrees/coprepan/integration`, local, not pushed.
 The gate rule was tried both ways: collecting the gate under the shared interpreter ends with a failure, under the CSD
 interpreter with success (1,133 tests against 998).
 
+## 5a. Qualification wave 1, prepared offline (commits 5496d24, 17caeeb)
+
+Registration proposal for 23 new outlets with 27 channels (`config/registry_review/q1_mx_ni_proposal_2026-12-28.json`), draft of
+the authorisation record and runbook (`docs/intake/wave/QUALIFICATION_WAVE1_*_2026-12-30.*`). Dry run of 22 outlets (without El
+Informador, terms first): 26 channels, nothing refused, nothing written. Animal Político is left out: the other host rests on
+third-party research only. Identity and imprint are established for **no** outlet; publisher and ownership are third-party claims.
+Planned: step a, channels only, 132 transport requests; step b, articles, second record, at most 264 and 88 articles. Nothing was
+registered, issued, armed or requested. Seven tests that pin registry counts now add what a registration record states; with no
+record they check what they checked before (affected modules: 349 passed, 1 skipped, the subagent run).
+
 ## 5. Open
 
+- **Before the registration:** the operator says whether outlets are registered on third-party research, with identity checked
+  from the preserved pages of the first qualification request (as on 2026-12-17), or identity first.
 - **Reviewer register is empty:** no own-material verdict can be recorded until the operator names reviewers.
 - **From the retention reading, code only, not tried:** a missing working-state directory would probably not be noticed by
   the backup verification (no comparison with the registry).
