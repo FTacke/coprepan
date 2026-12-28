@@ -289,7 +289,9 @@ introduces it.
 
 - Run with `python -m pytest`. Suites: `python -m pytest --suite <name> tests`; every
   `tests/test_*.py` belongs to exactly one suite manifest under `tests/suites/`.
-- The release gate is `python -m pytest --suite release_gate tests`. Since 2026-12-22 it holds the
+- The release gate is `python -m pytest --suite release_gate tests`, run with the **CSD interpreter** (the environment of
+  `config/stack/csd-requirements.txt`): since 2026-12-28 a gate run that skips a gate test for a missing pin fails
+  ([CPD-0084](docs/decisions/CPD-0084_release-gate-fails-on-pin-skips-and-record-paths.md)). Since 2026-12-22 it holds the
   modules that guard the invariants production stands on (the ledger and the crash/integrity behaviour
   of every write path, preservation and storage, the pinned contracts, the CSD, the intake controller
   and its incremental check; the list is `tests/suites/release_gate.txt`) and it is never empty

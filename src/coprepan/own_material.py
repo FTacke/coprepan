@@ -12,8 +12,9 @@ No publisher statement proves own authorship on its own. A personal byline and a
 short story under its news category with a byline), so there is no automatic admission.
 
 **Verdicts** are recorded in ``config/validation/own_material_verdicts.json`` (who, when, on what evidence), appended by
-``scripts/record_own_material_verdict.py``, never edited: the latest entry of a document **and its BODY text** holds. A changed
-text is a new question. A verdict takes effect on a document by processing it again by name (targeted reprocessing); a withdrawn
+``scripts/record_own_material_verdict.py``, never edited: the latest entry of a document **and its BODY text** holds, except that a
+person's verdict is not overridden by an agent's (CPD-0084). ``reviewed_by`` names an entry of the reviewer register
+``config/validation/reviewers.json``; a verdict by anyone else is a refusal. A changed text is a new question. A verdict takes effect on a document by processing it again by name (targeted reprocessing); a withdrawn
 admission also takes the document out of exports, the CSD and the stock at their next run (:func:`blocks`).
 """
 
@@ -30,6 +31,9 @@ GATE_VERSION = "own-editorial-material/1"
 CONDITION = "own_editorial_material_only"
 VERDICTS_PATH = "config/validation/own_material_verdicts.json"
 VERDICTS_SCHEMA = "coprepan-own-material-verdicts/v1"
+REVIEWERS_PATH = "config/validation/reviewers.json"
+REVIEWERS_SCHEMA = "coprepan-reviewers/v1"
+HUMAN, AGENT = "human", "agent"
 UNPROVEN = "own_authorship_unproven"
 NOT_OWN = "not_own_editorial_material"
 OWN, NOT_OWN_VERDICT = "own_editorial", "not_own_editorial"
@@ -85,6 +89,24 @@ def check_entry(entry: Any) -> dict[str, str]:
     return dict(entry)
 
 
+def load_reviewers(root: Path = _REPOSITORY) -> dict[str, str]:
+    """``{reviewer_id: kind}`` of the reviewer register."""
+    path = root / REVIEWERS_PATH
+    if not path.is_file():
+        raise VerdictError(f"{REVIEWERS_PATH}: missing -- the reviewer register is required")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != REVIEWERS_SCHEMA or not isinstance(data.get("reviewers"), list):
+        raise VerdictError(f"{REVIEWERS_PATH}: not a {REVIEWERS_SCHEMA} register")
+    found: dict[str, str] = {}
+    for entry in data["reviewers"]:
+        if not (isinstance(entry, dict) and set(entry) == {"reviewer_id", "kind", "registered_by", "registered_at"}
+                and all(isinstance(v, str) and v.strip() for v in entry.values()) and entry["kind"] in (HUMAN, AGENT)
+                and entry["reviewer_id"] not in found):
+            raise VerdictError(f"{REVIEWERS_PATH}: a reviewer has a unique reviewer_id, a kind (human or agent), registered_by and registered_at")
+        found[entry["reviewer_id"]] = entry["kind"]
+    return found
+
+
 def load_verdicts(root: Path = _REPOSITORY) -> list[dict[str, str]]:
     path = root / VERDICTS_PATH
     if not path.is_file():
@@ -92,16 +114,24 @@ def load_verdicts(root: Path = _REPOSITORY) -> list[dict[str, str]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schema") != VERDICTS_SCHEMA or not isinstance(data.get("verdicts"), list):
         raise VerdictError(f"{VERDICTS_PATH}: not a {VERDICTS_SCHEMA} register")
-    return [check_entry(entry) for entry in data["verdicts"]]
+    reviewers = load_reviewers(root)
+    verdicts = [check_entry(entry) for entry in data["verdicts"]]
+    for entry in verdicts:
+        if entry["reviewed_by"] not in reviewers:
+            raise VerdictError(f"{VERDICTS_PATH}: {entry['reviewed_by']!r} is not in the reviewer register")
+        entry["reviewer_kind"] = reviewers[entry["reviewed_by"]]
+    return verdicts
 
 
 def standing_verdict(verdicts: Iterable[Mapping[str, str]], document_id: str | None, body_sha256: str | None) -> dict[str, str] | None:
-    """The latest verdict recorded for this document with this BODY text, or ``None``."""
-    found = None
+    """The verdict that holds for this document with this BODY text: the latest of a person, else the latest, or ``None``."""
+    found = person = None
     for entry in verdicts:
         if document_id and entry["document_id"] == document_id and entry["body_canonical_sha256"] == body_sha256:
             found = dict(entry)
-    return found
+            if entry.get("reviewer_kind") == HUMAN:
+                person = found
+    return person or found
 
 
 def publisher_marks(outlet_id: str, url: str | None, html: str | None) -> list[str]:
@@ -172,5 +202,6 @@ def blocks(row: Mapping[str, Any], *, conditioned: frozenset[str], verdicts: Ite
 
 __all__ = ["GATE_VERSION", "CONDITION", "VERDICTS_PATH", "VERDICTS_SCHEMA", "UNPROVEN", "NOT_OWN", "OWN", "NOT_OWN_VERDICT",
            "ADMIT", "HOLD", "EXCLUDE", "REASONS", "UNSURE_REASONS", "PUBLISHER_EXCLUSIONS", "VerdictError",
-           "conditioned_outlets", "state", "check_entry", "load_verdicts", "standing_verdict", "publisher_marks", "judge", "apply",
+           "conditioned_outlets", "state", "check_entry", "load_reviewers", "load_verdicts", "REVIEWERS_PATH", "REVIEWERS_SCHEMA",
+           "HUMAN", "AGENT", "standing_verdict", "publisher_marks", "judge", "apply",
            "outdated", "blocks"]

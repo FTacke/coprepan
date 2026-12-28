@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -190,6 +191,12 @@ def permission(repository: Path, baseline: dict, plan_path: Path, plan_sha256: s
     return check
 
 
+# Records that routine work appends below ``config`` and that no intake reads (CPD-0084): the own-material verdicts and the
+# outlet-profile side tables. Exactly these; every other file below ``config`` is code.
+RECORD_FILES = re.compile(r"config/validation/own_material_verdicts\.json"
+                          r"|config/outlet_profiles/coprepan-outlet-profile-v1_[0-9a-f]{64}\.json")
+
+
 def code_unchanged(run, pinned_commit: str) -> str | None:
     """``None`` when the code is the code of the pinned commit: HEAD may have moved on by documents only, and nothing
     under ``src``, ``scripts`` or ``config`` is modified in the working tree (the switch at the end excepted: it is checked by itself).
@@ -197,8 +204,9 @@ def code_unchanged(run, pinned_commit: str) -> str | None:
     try:
         # ``-z``: names as they are (a quoted non-ASCII name would not read as a document); ``--no-renames``: both names of a move
         listed = run("git", "diff", "--no-renames", "--name-only", "-z", pinned_commit, "HEAD", capture=True).split("\0")
-        changed = [name for name in listed if name and not name.startswith("docs/")]
-        dirty = [line[3:] for line in run("git", "status", "--porcelain", "--", "src", "scripts", "config", capture=True).splitlines()]
+        changed = [name for name in listed if name and not name.startswith("docs/") and not RECORD_FILES.fullmatch(name)]
+        status = run("git", "status", "--porcelain", "--untracked-files=all", "--", "src", "scripts", "config", capture=True)
+        dirty = [line[3:] for line in status.splitlines() if not RECORD_FILES.fullmatch(line[3:])]
     except Stop as failure:
         return f"git could not be asked: {failure}"
     if changed or dirty:

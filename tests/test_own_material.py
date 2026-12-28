@@ -70,6 +70,14 @@ def test_the_latest_verdict_of_a_document_and_its_text_holds() -> None:
     assert judge([verdict(document=f"{CHIAPAS}:doc:other")])["decision"] == OM.HOLD
 
 
+def test_an_agent_does_not_override_a_person() -> None:
+    person = {**verdict(OM.NOT_OWN_VERDICT), "reviewer_kind": OM.HUMAN}
+    agent = {**verdict(OM.OWN), "reviewer_kind": OM.AGENT}
+    assert judge([person, agent])["decision"] == OM.EXCLUDE
+    assert judge([agent, person])["decision"] == OM.EXCLUDE
+    assert judge([agent])["decision"] == OM.ADMIT
+
+
 def test_an_export_or_the_stock_takes_an_admitted_row_only_while_the_verdict_stands() -> None:
     row = {"outlet_id": CHIAPAS, "document_id": f"{CHIAPAS}:doc:x", "body_canonical_sha256": BODY_SHA}
     admitted = {**row, "admission": judge([verdict()])}
@@ -95,8 +103,14 @@ def test_the_register_is_required_checked_and_appended_by_the_tool(tmp_path, mon
     import record_own_material_verdict as tool
 
     row = {"outlet_id": CHIAPAS, "fetch_id": "ft1:x", "document_id": f"{CHIAPAS}:doc:x", "body_canonical_sha256": BODY_SHA}
+    with pytest.raises(OM.VerdictError, match="reviewer register is required"):
+        tool.record(tmp_path, row, verdict=OM.OWN, by="a test reviewer", evidence="invented")
+    register = [{"reviewer_id": "a test reviewer", "kind": OM.HUMAN, "registered_by": "test", "registered_at": "2026-12-28"}]
+    (tmp_path / OM.REVIEWERS_PATH).write_text(json.dumps({"schema": OM.REVIEWERS_SCHEMA, "reviewers": register}), encoding="utf-8")
+    with pytest.raises(OM.VerdictError, match="not in the reviewer register"):
+        tool.record(tmp_path, row, verdict=OM.OWN, by="somebody", evidence="invented")
     entry = tool.record(tmp_path, row, verdict=OM.OWN, by="a test reviewer", evidence="invented")
-    assert OM.load_verdicts(tmp_path) == [entry]
+    assert OM.load_verdicts(tmp_path) == [{**entry, "reviewer_kind": OM.HUMAN}]
     with pytest.raises(OM.VerdictError, match="no admission condition"):
         tool.record(tmp_path, {**row, "outlet_id": "co_semana"}, verdict=OM.OWN, by="x", evidence="y")
 

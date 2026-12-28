@@ -306,6 +306,13 @@ holds logical roles and `${ENV}` references only.
   (docs/decisions/README.md).
 - Run reports: `docs/agent-runs/YYYY-MM-DD_short-descriptive-title.md`.
 
+### 5.5.3 Reviewer register (CPD-0084; added 2026-12-28)
+
+| Term | Meaning |
+|---|---|
+| `reviewer_id` | id of an entry of `config/validation/reviewers.json`; what `reviewed_by` of an own-material verdict names |
+| reviewer `kind` | `human`, `agent`; a `human` verdict is not overridden by an `agent` verdict |
+
 ## 6. Legacy names: forward-only
 
 **Nothing historical is renamed.** Legacy names and historical ids are never silently rewritten;

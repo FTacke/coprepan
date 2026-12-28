@@ -148,6 +148,7 @@ test_content_quality_11.py    # CPD-0076 amendment 1: /10 with the two paid labe
 test_extraction_gate.py       # access-loss study 2026-12-25: article_html/0.4.4 candidate (the two parts of a reading gate; no hidden or paywalled text added; 0.4.2 elsewhere and unchanged)
 test_targeted_reprocessing.py # version activation with targeted reprocessing: replay under the version each ledger row names, unknown versions refused, only the named documents (idempotent, no row on failure), the increment and the frozen release afterwards, the declared version restatement of a store (skipped without the CANDIDATE pins)
 test_quarter_turn.py          # audit 2026-12-28: a cycle that straddles an outlet's quarter change asks for nothing that the run's quarter scope would reject; the articles stay due
+test_release_gate_rule.py
 test_rules_check.py           # 2026-12-27: the human check of the rules of 25/26 December: classification by the deciding change, stratified seeded draw with inclusion probabilities, blind population cases in the BODY reviewer (category, note, no machine label while a case is open), design-weighted scoring refused while an answer is missing
 test_content_quality_12.py    # CPD-0081: the publisher-bound El Observador rules (hidden wall, public access, advertorial, service listing); every other publisher as /11
 test_own_material.py          # CPD-0081: the admission condition own_editorial_material_only, fail closed in processing, reprocessing, export and CSD increment

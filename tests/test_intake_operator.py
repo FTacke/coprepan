@@ -176,6 +176,20 @@ def test_code_moved_into_the_documents_is_not_a_change_of_documents(world):
     assert "src/code.py" in (tool.code_unchanged(world.run, world.pinned) or "")
 
 
+def test_the_records_of_routine_work_do_not_stop_a_running_intake(world):
+    """A recorded review verdict or a new profile table (CPD-0084) is no change of the code; any other file below config is."""
+    records = ("config/validation/own_material_verdicts.json", f"config/outlet_profiles/coprepan-outlet-profile-v1_{'a' * 64}.json")
+    for name in records:
+        (world.work / name).parent.mkdir(parents=True, exist_ok=True)
+        (world.work / name).write_text("{}\n", encoding="utf-8")
+    assert tool.code_unchanged(world.run, world.pinned) is None                              # written, not committed
+    git(world.work, "add", "--", *records)
+    git(world.work, "commit", "-q", "-m", "records")
+    assert tool.code_unchanged(world.run, world.pinned) is None                              # committed
+    (world.work / "config" / "validation" / "reviewers.json").write_text("{}\n", encoding="utf-8")
+    assert "config/validation/reviewers.json" in (tool.code_unchanged(world.run, world.pinned) or "")
+
+
 # --- disarming ---------------------------------------------------------------------------------------------------
 
 

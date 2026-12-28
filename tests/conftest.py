@@ -6,6 +6,10 @@ Suites
     without ``--suite`` everything runs. Membership is checked by
     ``tests/test_repository_contract.py``.
 
+Release gate
+    a ``--suite release_gate`` run in which a gate test is skipped because a CSD pin (pyarrow,
+    duckdb) is not installed **fails**: a skipped test guards nothing (CPD-0084).
+
 Guards (autouse)
     * no network: a test that opens a socket connection to anything but a literal loopback
       address fails (AGENTS.md §7);
@@ -24,6 +28,38 @@ import pytest
 
 SUITES_DIR = Path(__file__).parent / "suites"
 SUITE_NAMES = tuple(sorted(path.stem for path in SUITES_DIR.glob("*.txt")))
+
+
+# What a skip says when a CSD pin is missing (``pytest.importorskip``).
+PIN_SKIPS = ("could not import 'pyarrow'", "could not import 'duckdb'")
+_gate_pin_skips: set[str] = set()
+
+
+def note_skip(report) -> None:
+    """Remember a release-gate module that skipped something for a missing pin."""
+    module = Path(report.nodeid.split("::", 1)[0]).name
+    if report.skipped and module in suite_members("release_gate") and any(p in str(report.longrepr) for p in PIN_SKIPS):
+        _gate_pin_skips.add(module)
+
+
+def pytest_collectreport(report):
+    note_skip(report)          # a module that is skipped as a whole
+
+
+def pytest_runtest_logreport(report):
+    note_skip(report)          # a single test
+
+
+def pytest_sessionfinish(session, exitstatus):
+    if "release_gate" in (session.config.getoption("--suite") or ()) and _gate_pin_skips and exitstatus == 0:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    if "release_gate" in (config.getoption("--suite") or ()) and _gate_pin_skips:
+        terminalreporter.write_line(
+            f"RELEASE GATE NOT PASSED: tests skipped for missing CSD pins in {', '.join(sorted(_gate_pin_skips))}; "
+            "run the gate with the CSD interpreter (config/stack/csd-requirements.txt)", red=True)
 
 
 class NetworkAccessInTest(RuntimeError):
