@@ -36,6 +36,7 @@ import uuid
 
 from ..ordered_threads import ordered_map
 from . import CONTRACT_REVISION
+from ..canonical import replace_with_retry
 from .identity import canonical, epoch_files, line_sha256, registry_head_problems, sha256_bytes, sha256_file
 
 FORMAT = "crosscorpus-scientific-dataset/v1"
@@ -446,7 +447,7 @@ class Store:
             os.replace(tmp_file, self.root / ".tmp" / f"duplicate-{sha}.parquet")     # never two catalogues for one object
             raise StoreError(f"segment {sha} is already registered")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(tmp_file, dest)
+        replace_with_retry(tmp_file, dest)                    # a virus scanner may hold the file that was just written
         os.chmod(dest, 0o444)
         start = 0
         for p in parts:
