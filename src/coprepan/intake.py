@@ -41,6 +41,7 @@ from . import (access_control, acquisition, adaptive, canary_driver, core_pipeli
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
+from .registry import collection_exclusion
 from .storage_roots import StorageRefusal
 
 #: /2 (CPD-0033): pending within the resource policy's bounds no longer stops the requests; PAUSE_IO and the RUNTIME floor
@@ -273,6 +274,8 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
             if allowance["items_per_cycle"] > allowance["item_requests_per_hour"]:
                 raise IntakeStopped(f"{outlet['outlet_id']}: a cycle asks for no more than the outlet's hour allows")
         registered = registry_.resolve(outlet["outlet_id"])                 # registered, or a refusal
+        if collection_exclusion(registered):
+            raise IntakeStopped(f"{outlet['outlet_id']}: {collection_exclusion(registered)}")
         known = {c["channel_id"]: c["url_history"][-1]["url"] for c in registered["channels"]}
         for channel in outlet["channels"]:
             if known.get(channel["channel_id"]) != channel["url"]:

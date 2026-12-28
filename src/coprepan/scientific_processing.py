@@ -37,7 +37,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping
 
-from . import adoption, content_quality as Q, core_pipeline, exclusive, extraction as E, jsonl, layer_store, pack
+from . import adoption, content_quality as Q, core_pipeline, exclusive, extraction as E, jsonl, layer_store, own_material as OM, pack
 from . import pipeline_versions as V
 from . import publication_date as P, reservations, source_monitor
 from .canonical import sha256_bytes
@@ -655,7 +655,8 @@ def _record(workspace, ledger: Path, row: Mapping[str, Any]) -> None:
 
 def process_document(record: Mapping[str, Any], path: Path, entry, *, store: layer_store.LayerStore, annotator, holds,
                      section_map, country_id: str, timezone_name: str | None, acquired: Mapping[str, Any],
-                     registry_=None, preview: bool = False, target: tuple[str, str] | None = None) -> dict[str, Any]:
+                     registry_=None, preview: bool = False, target: tuple[str, str] | None = None,
+                     gate: tuple[frozenset, list] | None = None) -> dict[str, Any]:
     """One document through the scientific path. Returns the ledger row (without schema and time). Since
     ``scientific-processing/3`` the row names the document (``document_id``: the outlet and the canonical key of its address,
     the identity the export uses) and the digest of its canonical BODY (``text-reuse/2``), so that the stock counts a document
@@ -664,7 +665,8 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
     The extractor is the one adopted for the outlet and the CORE rule set the adopted one (``coprepan.adoption``). ``preview``
     (a dry run): the same decisions, nothing is derived into the layer store and nothing annotated; a document that would be
     annotated is returned as ``DONE_ANNOTATED`` without an ``nlp`` entry. Such a row is never written to a ledger, and only a
-    preview may take another ``target`` (extractor, rule set) than the adopted one."""
+    preview may take another ``target`` (extractor, rule set) than the adopted one. ``gate``: ``own_material.state`` of the
+    run; the admission condition of an outlet is applied to the CORE record under every rule set, before the state is chosen."""
     from . import enrichment, identity, nlp_annotation as NLP, registry, text_reuse  # noqa: PLC0415
 
     if target is not None and not preview:
@@ -702,6 +704,12 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
     f = Q.features(rec, http_status=record["response"]["status"], html=html)
     core = rules.assess(f, url=url, access=rules.access_features(html, rec, url) if html is not None else None)
     row["core"] = {"ruleset": rules.name, "decision": core["decision"], "reasons": core["reasons"], "unsure": core.get("unsure", [])}
+    conditioned, verdicts = gate if gate is not None else OM.state(reg)
+    admission = OM.judge(record["outlet_id"], conditioned=conditioned, verdicts=verdicts, document_id=document_id,
+                         body_sha256=row["body_canonical_sha256"], url=url, html=html)
+    if admission is not None:
+        row["admission"] = admission
+        row["core"] = OM.apply(row["core"], admission)
     if not preview:
         metadata, metadata_fp, _ = enrichment.derive_stored(store, body_sha256=stored["body_sha256"], extraction_payload=extracted.payload,
                                                             html=html or "", url=url, outlet_id=record["outlet_id"],
@@ -714,7 +722,7 @@ def process_document(record: Mapping[str, Any], path: Path, entry, *, store: lay
     held = source_monitor.is_held(record["outlet_id"], record["fetch_started_at"], holds)
     if held:
         return {**row, "state": HELD, "hold": held.get("hold_id") or held.get("reason")}
-    if core["decision"] != Q.ACCEPT:
+    if row["core"]["decision"] != Q.ACCEPT:
         return {**row, "state": DONE_NOT_CORE}
     if preview:
         return {**row, "state": DONE_ANNOTATED}
@@ -769,6 +777,7 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
     country ={o["outlet_id"]: o["country_id"] for o in json.loads((_REPOSITORY / "config" / "outlet_registry.json").read_text(encoding="utf-8"))["outlets"]}
     from . import registry  # noqa: PLC0415
     reg = registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json")
+    gate = OM.state(reg)
     failures = {f: row["failures"] for f, row in last_state(view.rows(), versions_of(scope)).items()}
     zones = outlet_zones()
     context: AcquisitionContext | None = None     # read only for a legacy document: a unit carries what its date rule needs
@@ -810,7 +819,8 @@ def _run_locked(workspace, scope: Scope, *, store_root: Path, regular: bool, onl
                     acquired = context.of(record)
                 row = process_document(record, sealed, entry, store=store, annotator=annotator, holds=holds, section_map=section_map,
                                        country_id=country.get(record["outlet_id"], "unknown"),
-                                       timezone_name=zones.get(record["outlet_id"]), acquired=acquired, registry_=reg)
+                                       timezone_name=zones.get(record["outlet_id"]), acquired=acquired, registry_=reg,
+                                       gate=gate)
             except Exception as error:  # noqa: BLE001 -- every failure is recorded, never swallowed
                 attempts = failures.get(record["fetch_id"], 0) + 1
                 row = {"fetch_id": record["fetch_id"], "outlet_id": record["outlet_id"], "run_id": record["run_id"],
@@ -896,6 +906,7 @@ def _reprocess(workspace, scope: Scope, *, wanted: list[str], core: str, extract
 
     skipped: dict[str, str] = {}
     due: dict[str, dict[str, Any]] = {}
+    gate = OM.state(registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json"))
     adopted = True
     mismatches: set[str] = set()
     for fetch_id in wanted:
@@ -913,7 +924,8 @@ def _reprocess(workspace, scope: Scope, *, wanted: list[str], core: str, extract
             adopted = False
             mismatches.add(f"{outlet}: adopted {V.adopted_extractor(outlet)} / {adoption.CORE}, expected {extractors[outlet]} / {core}")
         standing = _standing(row)
-        if (standing["extractor"], standing["core_ruleset"]) == (extractors[outlet], core):
+        if ((standing["extractor"], standing["core_ruleset"]) == (extractors[outlet], core)
+                and not OM.outdated(row, conditioned=gate[0], verdicts=gate[1])):
             skipped[fetch_id] = "already at the target"
             continue
         due[fetch_id] = record
@@ -969,7 +981,7 @@ def _reprocess(workspace, scope: Scope, *, wanted: list[str], core: str, extract
                         acquired = context.of(record)
                     row = process_document(record, sealed, entry, store=store, annotator=annotate, holds=holds, section_map=section_map,
                                            country_id=country.get(outlet, "unknown"), timezone_name=zones.get(outlet), acquired=acquired,
-                                           registry_=reg, preview=dry_run,
+                                           registry_=reg, preview=dry_run, gate=gate,
                                            target=(extractors[outlet], core) if dry_run else None)
                     if not dry_run:
                         _record(workspace, ledger_path(workspace), {**base, **row})
@@ -1099,6 +1111,7 @@ def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store
 
     left = {} if left is None else left
     holds = source_monitor.holds(_REPOSITORY)
+    conditioned, verdicts = OM.state(reg or registry.load_registry(_REPOSITORY / "config" / "outlet_registry.json"))
     if scope.admit_units:                         # never an open pack, never the request log of a running intake
         units = unit_admissions(workspace, check=False)
         started_at = {r["fetch_id"]: r for r in legacy_records(workspace, units["named_packs"]) + unit_records(units["admitted"])}
@@ -1111,7 +1124,8 @@ def export_candidates(workspace: core_pipeline.Workspace, scope: Scope, *, store
     # not arrived is counted as PRESERVATION_PENDING_LOCAL (it is annotated and kept, and joins an export once its basis is preserved)
     pending_local = {f for f, basis in current_raw_basis(workspace, all_rows, regular_runs=regular_runs).items() if basis != RAW_PRESERVED}
     chosen, counted = exportable(all_rows, versions_of(scope),
-                                 lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds),
+                                 lambda row: source_monitor.is_held(row["outlet_id"], started_at[row["fetch_id"]]["fetch_started_at"], holds)
+                                 or OM.blocks(row, conditioned=conditioned, verdicts=verdicts),
                                  pending_local)
     left.update(counted)
     if left_ids is not None:                      # the same partition as `exportable`, by fetch id

@@ -1,0 +1,35 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "basis": "preserved_page",
+          "claim": "the publisher's own feed says: \"Órgano de la Central de Trabajadores de Cuba\" -> organ of the trade union federation",
+          "fields": [
+            "institutional_control"
+          ],
+          "how": "read in memory from a sealed pack of the runtime workspace (read-only, no request); description of the publisher's RSS channel",
+          "pack_id": "pk1-cu_trabajadores-20261009-000",
+          "quote": "Órgano de la Central de Trabajadores de Cuba",
+          "source": "http://www.trabajadores.cu/feed/"
+        }
+      ],
+      "outlet_id": "cu_trabajadores",
+      "profile": {
+        "institutional_control": "trade_union"
+      }
+    }
+  ],
+  "authority": "approved by Claude Code agent under CPD-0080 (no operator review of the single value); assignment 2026-12-27 prepared by an agent run (CPD-0080)",
+  "decision": "CPD-0080",
+  "gate": "O-11",
+  "method": "one preserved feed of the publisher, verified in the pack",
+  "not_a_claim": "institutional_control repeats a self-description; editorial_control government_directed is set only for a self-declared organ of the state, government or ruling party and measures no influence on any article; no value from self-praise, legal form or name; 'unverified' means no self-description used here decides it",
+  "prepared_on": "2026-12-27",
+  "purpose": "institutional_control of cu_trabajadores from the publisher's own words, with the value trade_union added to the vocabulary",
+  "record_stem": "cpd0080_trade_union",
+  "registry_sha256_after": "8cec0af3906a2ef5b1486871bb64cd947e467e9d7212eb76d935ebe3a9967500",
+  "registry_sha256_before": "a29a1d28e7fb9bd5a0954668d95646074ee148642600e6edd1aafbe5eae7ff0e",
+  "reviewed_on": "2026-12-27",
+  "schema": "coprepan-registry-profile-assignment/v1"
+}

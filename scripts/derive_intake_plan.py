@@ -84,9 +84,16 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
         outlet["allowance"] = {key: min(value, intake.default_allowance(budget)[key]) for key, value in outlet["allowance"].items()}
     present = {o["outlet_id"] for o in kept}
     added, left_out = [], {}
+    excluded = {o["outlet_id"]: registry.collection_exclusion(registry_document.resolve(o["outlet_id"])) for o in kept}
+    left_out.update({outlet_id: reason for outlet_id, reason in excluded.items() if reason})
+    kept = [o for o in kept if o["outlet_id"] not in left_out]
     for outlet_id in add:
         if outlet_id in present:
             raise SystemExit(f"{outlet_id} is in the base plan already")
+        reason = registry.collection_exclusion(registry_document.resolve(outlet_id))
+        if reason:
+            left_out[outlet_id] = reason
+            continue
         entry = outlet_entry(registry_document.resolve(outlet_id), evidence, policy, budget, rules, delays)
         if entry is None:
             left_out[outlet_id] = "no channel that a qualification evaluation shows parsed"

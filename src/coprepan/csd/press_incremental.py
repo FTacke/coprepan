@@ -55,7 +55,7 @@ class _Context:
     """The repository readings an intake depends on, and their digests (a change is detected, never assumed)."""
 
     def __init__(self, runtime: Path):
-        from .. import core_pipeline, layer_store, registry, scientific_processing as SP, source_monitor
+        from .. import core_pipeline, layer_store, own_material, registry, scientific_processing as SP, source_monitor
 
         self.SP = SP
         self.workspace = core_pipeline.Workspace(Path(runtime))
@@ -68,6 +68,8 @@ class _Context:
         self.holds = source_monitor.holds(SP._REPOSITORY)
         self.holds_sha = _sha_file(self.holds_path)
         self.is_held = source_monitor.is_held
+        self.own_material = own_material
+        self.conditioned, self.verdicts = own_material.state(self.reg, SP._REPOSITORY)
         self.layers = layer_store.LayerStore(Path(runtime) / "layers")
 
 
@@ -381,12 +383,17 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         holds_changed = idx.get("holds_sha256") not in (None, ctx.holds_sha)
         if holds_changed:
             recheck |= {f for (f,) in idx.db.execute("SELECT fetch_id FROM fstate WHERE state=?", (DONE,))}
+        for outlet in sorted(ctx.conditioned):     # a verdict may have been withdrawn since: looked at again at every intake
+            recheck |= {f for (f,) in idx.db.execute("SELECT fetch_id FROM fstate WHERE state=? AND outlet_id=?", (DONE, outlet))}
         for fid in sorted(recheck):
             record = _record(idx, fid)
             if record is None:
                 raise WorkIndexError(f"{fid}: annotated, but no fetch record in a unit or a sealed legacy pack")
             outlet = idx.db.execute("SELECT outlet_id FROM fstate WHERE fetch_id=?", (fid,)).fetchone()[0]
             held = 1 if ctx.is_held(outlet, record["fetch_started_at"], ctx.holds) else 0
+            if not held and outlet in ctx.conditioned:
+                line = idx.db.execute("SELECT last_line FROM fstate WHERE fetch_id=?", (fid,)).fetchone()[0]
+                held = int(ctx.own_material.blocks(idx.row_at(ledger, line), conditioned=ctx.conditioned, verdicts=ctx.verdicts))
             before = idx.db.execute("SELECT held FROM fstate WHERE fetch_id=?", (fid,)).fetchone()[0]
             if before != held:
                 touched.add(fid)

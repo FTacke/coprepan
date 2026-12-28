@@ -28,3 +28,7 @@ contracts/** -text
 *.zip binary
 *.parquet binary
 *.sqlite binary
+
+# Operator-supplied research delivery of 2026-12-27, pinned by sha256 in
+# config/source_discovery/portfolio/inputs.json (CRLF as delivered): never normalised, never edited.
+docs/corpus_supply/research/external_2026-12-27/** -text

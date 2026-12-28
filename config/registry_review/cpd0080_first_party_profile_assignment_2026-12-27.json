@@ -1,0 +1,87 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "basis": "preserved_page",
+          "claim": "the publisher's own page says: \"Diario Oficial El Peruano\" -> self-declared official gazette, an organ of the state",
+          "fetch_id": "ft1:fddcf04da88bc2d442cb9c47d38eeb659d4d38520abd7d4a38bc719538a96b0f",
+          "fields": [
+            "editorial_control",
+            "institutional_control"
+          ],
+          "how": "read in memory from a sealed pack of the runtime workspace (read-only, no request); text of the page without markup",
+          "pack_id": "pk1-pe_elperuano-20261211-010",
+          "quote": "Diario Oficial El Peruano",
+          "source": "https://elperuano.pe/noticia/310720-dia-de-los-derechos-humanos-minjusdh-reconocera-a-heroes-de-la-pacificacion-y-sobrevivientes-del-terrorismo"
+        },
+        {
+          "basis": "preserved_page",
+          "claim": "the publisher's own page says: \"Editora Perú\" -> imprint of the publishing company (Empresa Peruana de Servicios Editoriales S.A.)",
+          "fetch_id": "ft1:fddcf04da88bc2d442cb9c47d38eeb659d4d38520abd7d4a38bc719538a96b0f",
+          "fields": [
+            "institutional_control"
+          ],
+          "how": "read in memory from a sealed pack of the runtime workspace (read-only, no request); text of the page without markup",
+          "pack_id": "pk1-pe_elperuano-20261211-010",
+          "quote": "Editora Perú",
+          "source": "https://elperuano.pe/noticia/310720-dia-de-los-derechos-humanos-minjusdh-reconocera-a-heroes-de-la-pacificacion-y-sobrevivientes-del-terrorismo"
+        }
+      ],
+      "outlet_id": "pe_elperuano",
+      "profile": {
+        "editorial_control": "government_directed",
+        "institutional_control": "state"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "basis": "preserved_page",
+          "claim": "the publisher's own page says: \"Publicación de la Sociedad Cooperativa de Empleados de Diario Latino de R. L.\" -> published by the employees' cooperative",
+          "fetch_id": "ft1:948ec8a2bb4db02c064e1ba654a85991da4122e3489f28b5a7ca459ba4fa0953",
+          "fields": [
+            "institutional_control"
+          ],
+          "how": "read in memory from a sealed pack of the runtime workspace (read-only, no request); text of the page without markup",
+          "pack_id": "pk1-sv_diario_co_latino-20261211-002",
+          "quote": "Publicación de la Sociedad Cooperativa de Empleados de Diario Latino de R. L.",
+          "source": "https://www.diariocolatino.com/candidatos-alcaldes-fmln-denuncia-abandono-municipal/"
+        }
+      ],
+      "outlet_id": "sv_diario_co_latino",
+      "profile": {
+        "institutional_control": "cooperative"
+      }
+    }
+  ],
+  "authority": "approved by Claude Code agent under the operator decision CPD-0080 (no operator review of the single values); assignment 2026-12-27 prepared by an agent run (CPD-0080)",
+  "claims_to_check": [
+    {
+      "claim": "page footer: 'Órgano de la Central de Trabajadores de Cuba': organ of the trade union federation; the vocabulary has no trade-union value, and the words make it no organ of the state, government or party",
+      "fetch_id": "ft1:7781b35e46182a1040aa5d4c51d269d43b1d1eadb82902146e711520e62ec5b9",
+      "outlet_id": "cu_trabajadores"
+    },
+    {
+      "claim": "pages say 'Diario de la juventud cubana'; no statement of the organisation that publishes it was found",
+      "outlet_id": "cu_juventud_rebelde",
+      "source": "preserved pages of the sample"
+    },
+    {
+      "claim": "page footer: 'COPYRIGHT © 2026. FUNDACIÓN EL ESPECTADOR', beside text about the foundation's charity work: not clear that the foundation publishes the newspaper",
+      "fetch_id": "ft1:6961b4e5669fce606a0ab96a6c4b9d977c497be04ab90241937ba77273c4cc61",
+      "outlet_id": "co_el_espectador"
+    }
+  ],
+  "decision": "CPD-0080",
+  "gate": "O-11",
+  "method": "keyword search over at most 8 preserved HTML pages per registered outlet (sealed packs dated before 2026-12-27), plus feed headers where no HTML page is preserved; absence of a statement in this sample is not absence of the property",
+  "not_a_claim": "institutional_control repeats a self-description; editorial_control government_directed is set only for a self-declared organ of the state, government or ruling party and measures no influence on any article; no value from self-praise, legal form or name; 'unverified' means no self-description used here decides it",
+  "prepared_on": "2026-12-27",
+  "purpose": "institutional affiliation and editorial control from the publisher's own words on preserved pages (CPD-0080 points 2 and 4)",
+  "record_stem": "cpd0080_first_party",
+  "registry_sha256_after": "a29a1d28e7fb9bd5a0954668d95646074ee148642600e6edd1aafbe5eae7ff0e",
+  "registry_sha256_before": "870d288c7dd3664d1efd6b1a6d63c179715c05919f40859ed369f63486064226",
+  "reviewed_on": "2026-12-27",
+  "schema": "coprepan-registry-profile-assignment/v1"
+}
