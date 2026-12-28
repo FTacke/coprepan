@@ -99,7 +99,7 @@ class OutletQueue:
 
 
 def build_queues(env: "I.Environment", outlets: Sequence[Mapping[str, Any]], loaded: dict[str, Any], state: Mapping[str, Any],
-                 started_at: datetime) -> tuple[dict[str, OutletQueue], Counter]:
+                 started_at: datetime, cycle_started: datetime) -> tuple[dict[str, OutletQueue], Counter]:
     index = loaded.setdefault("dates", quarter_intake.DateIndex())
     index.update(loaded["tables"])
     histories = schedule.histories(loaded["log"].rows())
@@ -116,7 +116,7 @@ def build_queues(env: "I.Environment", outlets: Sequence[Mapping[str, Any]], loa
         tiers, met = quarter_intake.outlet_queue(
             own[identifier], histories, index, timezone_name=record.get("timezone"), now=env.clock(), started_at=started_at,
             first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]},
-            new_window=timedelta(0))
+            new_window=timedelta(0), scope_at=cycle_started)
         classes.update(met)
         ruleset = candidate_filter.ruleset_id((env.candidate_rules or {}).get(identifier))
 
@@ -246,7 +246,7 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
     polls = fetcher.total - before
 
     # 2. items, one at a time, whoever is furthest behind first
-    queues, classes = build_queues(env, outlets, loaded, state, started_at)
+    queues, classes = build_queues(env, outlets, loaded, state, started_at, cycle_started)
     queued = {tier: sum(q.counts()[tier] for q in queues.values()) for tier in ("new", "backlog", "clarify")}
     loaded["candidate_rows"] = loaded.get("candidate_rows") or http_acquisition.CandidateRows(loaded["log"])
     new_picks = _new_picks(loaded, state_dir, budget.limit_window_seconds)
