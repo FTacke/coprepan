@@ -190,6 +190,7 @@ class HttpFetcher:
         self.connect_override = dict(connect_override or {})
         self._robots: dict[tuple[str, str], robots.RobotsEvidence] = {}
         self._robots_at: dict[tuple[str, str], datetime] = {}
+        self._decided_at: datetime | None = None          # when the decision being made was asked: robots age is judged by it
         self._last_request: dict[str, datetime] = {}
         self.robots_exchanges: list[tuple[str, RecordedExchange]] = []  # (outlet_id, exchange): evidence to preserve
         self.transport_calls = 0
@@ -250,7 +251,7 @@ class HttpFetcher:
                 # The exchange is preserved as received; the content coding is undone for parsing only.
                 self._robots[key] = robots.evidence_from_response(
                     exchange.status, exchange.body, acquisition.content_encoding_of(exchange.response_headers))
-                self._robots_at[key] = self.clock()
+                self._robots_at[key] = exchange.fetch_finished_at
         return self._robots[key]
 
     def robots_due(self, key: tuple[str, str]) -> bool:
@@ -260,7 +261,7 @@ class HttpFetcher:
         if evidence is None or evidence.state == robots.EVIDENCE_NOT_CONSULTED:
             return True
         limit = ROBOTS_RETRY_SECONDS if evidence.state == robots.EVIDENCE_UNREACHABLE else ROBOTS_MAX_AGE_SECONDS
-        return (self.clock() - self._robots_at[key]).total_seconds() >= limit
+        return ((self._decided_at or self.clock()) - self._robots_at[key]).total_seconds() >= limit
 
     def robots_seen(self, outlet_id: str) -> list[robots.RobotsEvidence]:
         """The robots files this fetcher has read for an outlet's origins, in origin order."""
@@ -280,6 +281,7 @@ class HttpFetcher:
     def _decide(self, request: FetchRequest, url: str) -> PolicyDecision:
         _, host, _ = self._transport_target(url)
         intent = FetchIntent(url, request.outlet_id, request.fetch_kind, self.clock(), host, request.channel_id)
+        self._decided_at = intent.at
         origin = _origin(url)
         if request.fetch_kind == acquisition.FETCH_KIND_ROBOTS:
             return self.gate.evaluate(intent, access_observed=self._held(origin, url))
