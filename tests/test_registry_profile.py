@@ -135,6 +135,10 @@ def test_the_profile_changes_no_admission_hold_or_ownership_field():
     """The records apply in order to the registry without touching any other field of any outlet."""
     tool = _tool()
     registry_document = json.loads((REPO / "config" / "outlet_registry.json").read_text(encoding="utf-8"))
+    # outlets a registration added after the last assignment (qualification wave 1) were not in the registry the records pin
+    later = {entry["outlet_id"] for path in (REPO / "config" / "registry_review").glob("q1_mx_ni_registration_*.json")
+             for entry in json.loads(path.read_text(encoding="utf-8"))["registered"] if entry.get("new_outlet")}
+    registry_document["outlets"] = [item for item in registry_document["outlets"] if item["outlet_id"] not in later]
     state = copy.deepcopy(registry_document)
     for item in state["outlets"]:
         item.pop("editorial_profile", None)

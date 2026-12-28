@@ -287,7 +287,8 @@ def _second_file(tmp_path: Path, declared_wrong: bool = False) -> Path:
 
 
 def test_a_second_research_file_with_new_and_updated_records_is_processed(tmp_path):
-    base = load(inventory_path())
+    # compared with a build of today's evidence without that file, so that a later registration is not read as the file's doing
+    base = json.loads(builder().produce()[OUT + f"portfolio_inventory_{version()}.json"])
     out = builder().produce(str(_second_file(tmp_path)))
     inv = json.loads(out[OUT + "portfolio_inventory_test.1.json"])
     prog = json.loads(out[OUT + "qualification_program_test.1.json"])
