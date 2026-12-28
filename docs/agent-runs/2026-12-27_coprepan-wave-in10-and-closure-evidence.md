@@ -34,6 +34,11 @@ Order: the operator's brief of 2026-12-27, "consolidated responsibility", six po
 While it runs, `main` may change under `docs/` only: any other change would block the intake (`code_unchanged`).
 Result, yield and the first productive incremental closing check (CPD-0077): **not yet measured**.
 
+**Los Tiempos (found 28.12.).** One `robots.txt` request that failed at the start was kept for the life of the intake process, so
+the outlet got no request. With the operator's yes the tick process was restarted on 28.12. 08:02; wave, plan and budget are
+unchanged. Since then it is polled: 23 item pages in cycle 24, all answered with 200, three more selected in cycle 28. The wave
+stood at 387 of 3,000 requests with no hold at 14:30. The repair of the code is on the branch of the year-end order.
+
 ## 3. The two test problems
 
 - **Documentation link test:** the link pointed to the report not yet written; passes on the integrated state.
@@ -66,11 +71,11 @@ about 5 % for the removed pages and 14 % for the kept ones (small samples).
 
 | evidence | due | state |
 |---|---|---|
-| first regular CSD backup with incremental verification | 27.12. 22:20 | pending |
-| fixity run | 28.12. 08:00 | pending |
-| release 3 on the share | 28.12. 12:00 | pending |
-| share copy of the workstation-only state | 28.12. 13:30 | pending |
-| restore from the share (release 3 and state backup) | 28.12. afternoon | pending |
+| first regular CSD backup with incremental verification | 27.12. 22:20 | ran: verified, 10,534 files, 3.0 GB, 1,357 objects hashed, 459,842 reused, nothing unverified; **states carried: 0**, so carrying is not yet shown (check of the run of 28.12.) |
+| fixity run | 28.12. 08:00 | passed: incremental, 49,730 objects (337 new), 1,477 re-read on both roots, sample restore 10 of 10, no problem |
+| release 3 on the share | 28.12. 12:00 | **not met**: the copy of 27.12. stopped at its 90-minute budget (task result 3) with 8,558 files, 2.92 GB in staging. The seven files of release 3 are there and equal to the local copy (SHA-256); the copy is neither complete nor verified. The next run (29.12. 12:00) carries it on |
+| share copy of the workstation-only state | 28.12. 13:30 | passed (ended 15:10): complete, 34 files, 3.15 GB, none left; 15 of 15 segments read back from the share, none damaged |
+| restore from the share (release 3 and state backup) | 28.12. afternoon | state backup: full restore with comparison running since about 16:20, result to follow (local proof of 27.12.: 3 h 35 min). Release 3: waits for a complete, verified copy |
 | weekly complete check | next 2027-01-02 | installed, `OK` of 26.12. |
 
 The follow-ups are scheduled in the running session (28.12. 00:13 and 16:07, 29.12. 09:17, 30.12. 13:37). They exist only as
