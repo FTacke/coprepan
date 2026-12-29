@@ -78,6 +78,14 @@ about 5 % for the removed pages and 14 % for the kept ones (small samples).
 | restore from the share (state backup) | 28.12. afternoon | passed (16:08 to 22:26): 573,717 files, 26.6 GB, restored from the share copy into a new folder outside the repository, 0 failures; compared byte by byte with the workspace: 573,687 equal, 30 changed since the backup run, **0 different**. The comparison was paused 16:27 to 16:48 and then ran at the lowest priority, because CO.RA.PAN processing on `D:` had priority |
 | restore from the share (release 3) | after a complete copy | **open**: waits for a complete, verified copy of release 3 |
 | weekly complete check | next 2027-01-02 | installed, `OK` of 26.12. |
+| CSD backup of 28.12., carrying of unchanged states | 28.12. 22:20 | passed (ended 23:19, task result 0): copied 3.35 GB and complete; 24 states verified on this copy, **521 carried**; 2,528 objects hashed, 27,767 reused; nothing failed or left unverified. Carrying is shown |
+| older CSD copies kept (order of 28.12., `--keep 100000`) | 29.12. 09:17 | passed: nothing removed; the seven copies with `KEEP_BY_ORDER_2026-12-27.txt` are present, as is the copy of 28.12. |
+| state of the wave | 29.12. 09:14 | running, cycle 47, 633 of 3,000 requests, 272 item requests, no errors; **one hold, see below** |
+
+**Hold in the running wave (found 29.12. 09:17).** `https://nicaraguainvestiga.com` answered the feed request of 29.12. 05:13:52
+(local) with HTTP 429 and no `Retry-After`. The run held the whole origin and has requested nothing from it since; it is the
+only answer of this kind from this host in the request log. It was the only Nicaraguan outlet of the wave, so Nicaragua gets
+nothing more from in10. A hold read from the evidence applies to later runs as well. Nothing was retried or changed.
 
 The follow-ups are scheduled in the running session (28.12. 00:13 and 16:07, 29.12. 09:17, 30.12. 13:37). They exist only as
 long as that session is open; the wave itself runs on its own scheduled task.
