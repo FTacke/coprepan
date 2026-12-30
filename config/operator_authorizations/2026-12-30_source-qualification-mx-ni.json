@@ -1,0 +1,130 @@
+{
+  "schema": "coprepan-operator-authorization/v1",
+  "authorization_id": "DOA-2026-12-30-1",
+  "kind": "DELEGATED_OPERATOR_AUTHORIZATION",
+  "issued_on": "2026-12-30",
+  "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+  "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-28, in this repository",
+  "source": {
+    "form": "Written order of the operator of 2026-12-28; the clause below is quoted, not paraphrased. This record is written by the commissioned agent: it is the agent's transcription of the commission, not a document signed by the operator, and it grants nothing the order does not. The order calls the qualification of Mexico and Nicaragua already authorised; its scope and caps are those of wave 1 of the qualification plan 2026-12-27.2 section 8 (at most 24 outlets; per outlet 18 transport and 8 article requests; 432 and 192 in all), CPD-0080. The split into a reading and an item step follows the first source qualification (2026-12-17) and keeps both steps together within those caps.",
+    "authorising_clauses": [
+      "Anschließend El Observador nachverarbeiten und die bereits autorisierte Quellenqualifikation für Mexiko und Nicaragua durchführen."
+    ]
+  },
+  "valid_until": "2026-12-31",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "actions_authorized": [
+    "turn external_acquisition on for exactly one canary of the wave and off again",
+    "run the tests on the arming commit, build the canary baseline of that commit and freeze it by its digest under this record",
+    "apply the registration proposal config/registry_review/q1_mx_ni_proposal_2026-12-28.json for exactly the 22 outlets of the wave (--only) by scripts/apply_registration_proposal.py, test, commit and push (before the canary; the record names its digest)",
+    "make the requests the canary driver makes for the wave's outlets within its limits: robots files and at most two registered channel documents per outlet, at most 6 transport requests per outlet; no item page",
+    "keep every received answer sealed and PRESERVATION_PENDING in the runtime workspace (CPD-0036); verify, measure, commit and push the evidence",
+    "later, on a weekday and within every gate of shared storage, promote exactly the packs this wave left pending (canary_driver preserve-deferred)"
+  ],
+  "not_authorized": [
+    "any outlet outside the wave; any outlet under a hold; mx_el_informador (the plan sets a terms-of-use review before any request; the repository holds no text of those terms and no review of them); Animal Politico",
+    "any request to an origin or a URL under a hold, and any way around a bot challenge, a captcha, a paywall, a login, a robots decision, a crawl delay or a rate limit",
+    "any request beyond the wave's limits; a second canary of the wave; an automatic extension of budget or time",
+    "any publisher request after 2026-12-31 23:59 Europe/Berlin; any contact with a publisher (CPD-0075)",
+    "an intake, a scheduler, a repeated or backfill acquisition, production activation, a change of the acquisition policy other than the switch",
+    "any change to a frozen baseline, a receipt, an earlier authorisation record or a decision record of the past; any claim of a human confirmation"
+  ],
+  "holds_in_force": [
+    "every hold the driver derives from a preserved or pending answer of any run (access-hold-scope/1) at the time of the run; checked before issue against config/source_discovery/access_holds_2026-12-30.json",
+    "the source-hold register config/monitoring/source_holds.json",
+    "the research-TDM override of CPD-0017 applies as it is in the policy in force; this record does not widen it"
+  ],
+  "technical_gates": [
+    "the wave in10-20261227-72h is finalised and disarmed; clean working tree and HEAD equal to origin/main before arming",
+    "this record tracked, touched by exactly one commit, unmodified and pushed",
+    "every outlet of the wave registered (with channels, URL rules and time zone); a named registration proposal has the digest named",
+    "the full test suite passes on the arming commit",
+    "the baseline is READY_TO_FREEZE with nothing blocking, pins this record's id and digest and the wave, and is frozen once",
+    "the canary's budget is capped by the wave's limits (CPD-0024); a wave is at most 24 outlets (CPD-0025)",
+    "the policy's pace, one attempt per request, one request at a time",
+    "verification after the run: local read-back and fixity, pending equals received, receipt re-derived, budget respected",
+    "disarming read back in the file, in HEAD and on origin/main"
+  ],
+  "stop_conditions": [
+    "any technical gate not met",
+    "the canary is not exactly the wave's outlets, or a limit of its budget exceeds the wave's",
+    "the policy version is not one this record names, or the record is out of date",
+    "the wave already has a frozen baseline",
+    "a measurable impairment of CO.RA.PAN's production: no further wave is started",
+    "a refusal by the agent environment's own permission layer: recorded, not worked around"
+  ],
+  "disarming": "After the wave's canary, whatever its outcome, external_acquisition is set to disabled, committed and pushed, and the state is read back from the file, HEAD and origin/main. A run that cannot show this ends as not disarmed, never as done.",
+  "decisions": [
+    "one wave of 22 outlets: 22 x 6 = 132 transport requests at most in this step, of the 432 of the plan",
+    "preservation is deferred and local (PRESERVATION_PENDING in the runtime workspace); promotion is a separate, gated step"
+  ],
+  "waves": [
+    {
+      "label": "q1-mxni-a",
+      "outlets": [
+        "mx_am",
+        "mx_amapola",
+        "mx_aristegui_noticias",
+        "mx_diario_de_yucatan",
+        "mx_el_debate",
+        "mx_el_diario_de_juarez",
+        "mx_el_imparcial",
+        "mx_el_sol_de_mexico",
+        "mx_imagen_del_golfo",
+        "mx_nvi_noticias",
+        "mx_pulso_diario_de_san_luis",
+        "mx_vanguardia",
+        "mx_zeta",
+        "ni_100_noticias",
+        "ni_agenda_propia_nicaragua",
+        "ni_dario_medios_internacional",
+        "ni_divergentes",
+        "ni_la_lupa_feminista",
+        "ni_la_mesa_redonda",
+        "ni_nicaragua_actual",
+        "ni_onda_local",
+        "ni_radio_vos"
+      ],
+      "registration": {
+        "proposal": "config/registry_review/q1_mx_ni_proposal_2026-12-28.json",
+        "proposal_sha256": "a34ad4f02b97aca9456341aa9e5a3a8f13fd3d3ac1e92cfae9180e164104f9f0",
+        "only": [
+          "mx_am",
+          "mx_amapola",
+          "mx_aristegui_noticias",
+          "mx_diario_de_yucatan",
+          "mx_el_debate",
+          "mx_el_diario_de_juarez",
+          "mx_el_imparcial",
+          "mx_el_sol_de_mexico",
+          "mx_imagen_del_golfo",
+          "mx_nvi_noticias",
+          "mx_pulso_diario_de_san_luis",
+          "mx_vanguardia",
+          "mx_zeta",
+          "ni_100_noticias",
+          "ni_agenda_propia_nicaragua",
+          "ni_dario_medios_internacional",
+          "ni_divergentes",
+          "ni_la_lupa_feminista",
+          "ni_la_mesa_redonda",
+          "ni_nicaragua_actual",
+          "ni_onda_local",
+          "ni_radio_vos"
+        ]
+      },
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 0,
+        "item_requests_per_outlet": 0,
+        "other_requests_per_outlet": 6,
+        "total_requests_ceiling": 132,
+        "channels_per_outlet": 2
+      },
+      "note": "first step: 22 listing-only outlets of Mexico and Nicaragua are read; no allow rule exists, so nothing they list is requested"
+    }
+  ]
+}

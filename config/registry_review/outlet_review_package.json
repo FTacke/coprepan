@@ -6892,6 +6892,101 @@
       ]
     },
     {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_am:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_am:ch:section_page_leon",
+          "url": "https://www.am.com.mx/leon"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "AM",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_am",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_am",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.am.com.mx",
+        "https://am.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_amapola:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_amapola:ch:section_page_root",
+          "url": "https://amapolaperiodismo.com/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Amapola",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_amapola",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_amapola",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://amapolaperiodismo.com"
+      ]
+    },
+    {
       "additional_origin_candidates": [
         "http://www.animalpolitico.com"
       ],
@@ -6943,6 +7038,56 @@
       "web_origins": [
         "https://www.animalpolitico.com",
         "https://animalpolitico.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_aristegui_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_aristegui_noticias:ch:section_page_root",
+          "url": "https://www.aristeguinoticias.com/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Aristegui Noticias",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_aristegui_noticias",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_aristegui_noticias",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.aristeguinoticias.com",
+        "https://aristeguinoticias.com"
       ]
     },
     {
@@ -7046,6 +7191,197 @@
       "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_diario_de_yucatan:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_diario_de_yucatan:ch:section_page_noticias",
+          "url": "https://www.yucatan.com.mx/noticias"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Diario de Yucatán",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_diario_de_yucatan",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_diario_de_yucatan",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.yucatan.com.mx",
+        "https://yucatan.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_el_debate:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_debate:ch:section_page_sinaloa_t640668",
+          "url": "https://www.debate.com.mx/sinaloa-t640668"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "El Debate",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_el_debate",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_el_debate",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.debate.com.mx",
+        "https://debate.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_el_diario_de_juarez:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_diario_de_juarez:ch:section_page_seccion_juarez",
+          "url": "https://eldiariodejuarez.mx/seccion/juarez/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "El Diario de Juárez",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_el_diario_de_juarez",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_el_diario_de_juarez",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://eldiariodejuarez.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_el_imparcial:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_imparcial:ch:section_page_son_sonora",
+          "url": "https://www.elimparcial.com/son/sonora/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "El Imparcial",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_el_imparcial",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_el_imparcial",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elimparcial.com",
+        "https://elimparcial.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
         "rss": 1
       },
       "channel_legacy_statuses": {
@@ -7089,6 +7425,79 @@
       ],
       "web_origins": [
         "https://www.elsiglodetorreon.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_sol_de_mexico:ch:section_page_elsoldemexico_tags_editoras_cdmx",
+          "url": "https://oem.com.mx/elsoldemexico/tags/editoras/cdmx"
+        },
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_sol_de_mexico:ch:section_page_elsoldemexico_tags_temas_zona_m_a2facd00",
+          "url": "https://oem.com.mx/elsoldemexico/tags/temas/zona-metropolitana"
+        },
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_sol_de_mexico:ch:section_page_elsoldemexico_tags_temas_oem",
+          "url": "https://oem.com.mx/elsoldemexico/tags/temas/oem"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "El Sol de México",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_el_sol_de_mexico",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_el_sol_de_mexico",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://oem.com.mx"
       ]
     },
     {
@@ -7394,6 +7803,53 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_imagen_del_golfo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_imagen_del_golfo:ch:section_page_ultimas_noticias",
+          "url": "https://imagendelgolfo.mx/ultimas-noticias"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Imagen del Golfo",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_imagen_del_golfo",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_imagen_del_golfo",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://imagendelgolfo.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 5,
       "channel_kinds": {
         "atom": 2,
@@ -7668,6 +8124,307 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_nvi_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_nvi_noticias:ch:section_page_root",
+          "url": "https://www.nvinoticias.com/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "NVI Noticias",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_nvi_noticias",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_nvi_noticias",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.nvinoticias.com",
+        "https://nvinoticias.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_pulso_diario_de_san_luis:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_pulso_diario_de_san_luis:ch:section_page_slp",
+          "url": "https://pulsoslp.com.mx/slp"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Pulso Diario de San Luis",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_pulso_diario_de_san_luis",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://pulsoslp.com.mx",
+        "https://www.pulsoslp.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_vanguardia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_vanguardia:ch:section_page_noticias",
+          "url": "https://vanguardia.com.mx/noticias"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Vanguardia",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_vanguardia",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_vanguardia",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://vanguardia.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_zeta:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_zeta:ch:section_page_page_2",
+          "url": "https://zetatijuana.com/page/2/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "ZETA",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_zeta",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_zeta",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://zetatijuana.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "ni_100_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_100_noticias:ch:section_page_root",
+          "url": "https://100noticias.tv/"
+        },
+        {
+          "channel_id": "ni_100_noticias:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_100_noticias:ch:archive_archivo",
+          "url": "https://100noticias.tv/archivo/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "100% Noticias",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_100_noticias",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_100_noticias",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://100noticias.tv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_agenda_propia_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_agenda_propia_nicaragua:ch:section_page_category_noticias",
+          "url": "https://agendapropianicaragua.press/category/noticias/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Agenda Propia Nicaragua",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_agenda_propia_nicaragua",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://agendapropianicaragua.press"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 2,
       "channel_kinds": {
         "archive": 1,
@@ -7860,6 +8617,55 @@
       "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_dario_medios_internacional:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_dario_medios_internacional:ch:section_page_root",
+          "url": "https://dariomedios.com/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Darío Medios Internacional",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_dario_medios_internacional",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_dario_medios_internacional",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://dariomedios.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
         "rss": 1
       },
       "channel_legacy_statuses": {
@@ -7903,6 +8709,67 @@
       ],
       "web_origins": [
         "https://despacho505.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "ni_divergentes:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_divergentes:ch:section_page_centroamerica_nicaragua",
+          "url": "https://www.divergentes.com/centroamerica/nicaragua/"
+        },
+        {
+          "channel_id": "ni_divergentes:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_divergentes:ch:section_page_reportaje",
+          "url": "https://www.divergentes.com/reportaje/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Divergentes",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_divergentes",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_divergentes",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.divergentes.com"
       ]
     },
     {
@@ -7961,6 +8828,105 @@
       ],
       "web_origins": [
         "https://www.el19digital.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_la_lupa_feminista:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_lupa_feminista:ch:section_page_root",
+          "url": "https://lalupafeminista.com/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "La Lupa Feminista",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_la_lupa_feminista",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_la_lupa_feminista",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://lalupafeminista.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_la_mesa_redonda:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_mesa_redonda:ch:section_page_nacionales_page_3",
+          "url": "https://www.lamesaredonda.net/nacionales/page/3/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "La Mesa Redonda",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_la_mesa_redonda",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_la_mesa_redonda",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.lamesaredonda.net",
+        "https://lamesaredonda.net"
       ]
     },
     {
@@ -8038,6 +9004,55 @@
       "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_nicaragua_actual:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_nicaragua_actual:ch:section_page_root",
+          "url": "https://nicaraguaactual.tv/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Nicaragua Actual",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_nicaragua_actual",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_nicaragua_actual",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://nicaraguaactual.tv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
         "rss": 1
       },
       "channel_legacy_statuses": {
@@ -8081,6 +9096,102 @@
       ],
       "web_origins": [
         "https://nicaraguainvestiga.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_onda_local:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_onda_local:ch:section_page_root",
+          "url": "https://ondalocalni.com/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Onda Local",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_onda_local",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_onda_local",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://ondalocalni.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_radio_vos:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_radio_vos:ch:section_page_root",
+          "url": "https://laradiovos.com/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Radio Vos",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_radio_vos",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_radio_vos",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://laradiovos.com"
       ]
     },
     {
@@ -12657,7 +13768,7 @@
       ]
     }
   ],
-  "registry_sha256": "8cec0af3906a2ef5b1486871bb64cd947e467e9d7212eb76d935ebe3a9967500",
+  "registry_sha256": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -12673,7 +13784,7 @@
   "summary": {
     "by_recommended_action": {
       "CHECK_CHANNEL_ATTRIBUTION": 5,
-      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 126,
+      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 148,
       "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 6
     },
     "by_warning": {
@@ -12684,12 +13795,12 @@
       "id_spelling_differs_from_the_convention": 27,
       "legacy_code_is_not_ascii": 6,
       "no_channel": 6,
-      "no_channel_was_active_in_legacy": 101,
+      "no_channel_was_active_in_legacy": 123,
       "origin_is_plain_http": 1
     },
-    "channels": 500,
+    "channels": 526,
     "ids_changed_by_the_convention": 27,
-    "outlets": 137,
+    "outlets": 159,
     "review_cases": 1
   }
 }

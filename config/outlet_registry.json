@@ -10339,6 +10339,101 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_am:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.am.com.mx/leon",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "AM",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_am",
+      "outlet_type": "unknown",
+      "region": "Guanajuato (León)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_am-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.am.com.mx",
+        "https://am.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_amapola:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://amapolaperiodismo.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Amapola",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_amapola",
+      "outlet_type": "unknown",
+      "region": "Guerrero",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_amapola-url-rules/v1"
+      },
+      "web_origins": [
+        "https://amapolaperiodismo.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_animal_politico:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -10381,6 +10476,54 @@
       "web_origins": [
         "https://www.animalpolitico.com",
         "https://animalpolitico.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_aristegui_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.aristeguinoticias.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Aristegui Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_aristegui_noticias",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_aristegui_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.aristeguinoticias.com",
+        "https://aristeguinoticias.com"
       ]
     },
     {
@@ -10485,6 +10628,197 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_diario_de_yucatan:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.yucatan.com.mx/noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Diario de Yucatán",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_diario_de_yucatan",
+      "outlet_type": "unknown",
+      "region": "Yucatán (Mérida)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Merida",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_diario_de_yucatan-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.yucatan.com.mx",
+        "https://yucatan.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_el_debate:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.debate.com.mx/sinaloa-t640668",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "El Debate",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_el_debate",
+      "outlet_type": "unknown",
+      "region": "Sinaloa",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mazatlan",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_el_debate-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.debate.com.mx",
+        "https://debate.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_el_diario_de_juarez:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://eldiariodejuarez.mx/seccion/juarez/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "El Diario de Juárez",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_el_diario_de_juarez",
+      "outlet_type": "unknown",
+      "region": "Chihuahua (Ciudad Juárez)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Ciudad_Juarez",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_el_diario_de_juarez-url-rules/v1"
+      },
+      "web_origins": [
+        "https://eldiariodejuarez.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_el_imparcial:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elimparcial.com/son/sonora/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "El Imparcial",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_el_imparcial",
+      "outlet_type": "unknown",
+      "region": "Sonora (Hermosillo)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Hermosillo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_el_imparcial-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elimparcial.com",
+        "https://elimparcial.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_el_siglo_de_torreon:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -10526,6 +10860,75 @@
       },
       "web_origins": [
         "https://www.elsiglodetorreon.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oem.com.mx/elsoldemexico/tags/editoras/cdmx",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oem.com.mx/elsoldemexico/tags/temas/zona-metropolitana",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_el_sol_de_mexico:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oem.com.mx/elsoldemexico/tags/temas/oem",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "El Sol de México",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_el_sol_de_mexico",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_el_sol_de_mexico-url-rules/v1"
+      },
+      "web_origins": [
+        "https://oem.com.mx"
       ]
     },
     {
@@ -11284,6 +11687,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_imagen_del_golfo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://imagendelgolfo.mx/ultimas-noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Imagen del Golfo",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_imagen_del_golfo",
+      "outlet_type": "unknown",
+      "region": "Veracruz",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_imagen_del_golfo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://imagendelgolfo.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_la_jornada:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -11572,6 +12022,301 @@
       },
       "web_origins": [
         "https://www.noroeste.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_nvi_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.nvinoticias.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "NVI Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_nvi_noticias",
+      "outlet_type": "unknown",
+      "region": "Oaxaca",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_nvi_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.nvinoticias.com",
+        "https://nvinoticias.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_pulso_diario_de_san_luis:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://pulsoslp.com.mx/slp",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Pulso Diario de San Luis",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "outlet_type": "unknown",
+      "region": "San Luis Potosí",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_pulso_diario_de_san_luis-url-rules/v1"
+      },
+      "web_origins": [
+        "https://pulsoslp.com.mx",
+        "https://www.pulsoslp.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_vanguardia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://vanguardia.com.mx/noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Vanguardia",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_vanguardia",
+      "outlet_type": "unknown",
+      "region": "Coahuila (Saltillo)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Monterrey",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_vanguardia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://vanguardia.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_zeta:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://zetatijuana.com/page/2/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "ZETA",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_zeta",
+      "outlet_type": "unknown",
+      "region": "Baja California (Tijuana)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Tijuana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_zeta-url-rules/v1"
+      },
+      "web_origins": [
+        "https://zetatijuana.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_100_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://100noticias.tv/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_100_noticias:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://100noticias.tv/archivo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "100% Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_100_noticias",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_100_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://100noticias.tv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_agenda_propia_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://agendapropianicaragua.press/category/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Agenda Propia Nicaragua",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_agenda_propia_nicaragua-url-rules/v1"
+      },
+      "web_origins": [
+        "https://agendapropianicaragua.press"
       ]
     },
     {
@@ -11878,6 +12623,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "ni_dario_medios_internacional:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://dariomedios.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Darío Medios Internacional",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_dario_medios_internacional",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_dario_medios_internacional-url-rules/v1"
+      },
+      "web_origins": [
+        "https://dariomedios.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_despacho_505:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -11919,6 +12711,64 @@
       },
       "web_origins": [
         "https://despacho505.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_divergentes:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.divergentes.com/centroamerica/nicaragua/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_divergentes:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.divergentes.com/reportaje/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Divergentes",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_divergentes",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_divergentes-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.divergentes.com"
       ]
     },
     {
@@ -11989,6 +12839,101 @@
       },
       "web_origins": [
         "https://www.el19digital.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_la_lupa_feminista:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lalupafeminista.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "La Lupa Feminista",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_la_lupa_feminista",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_la_lupa_feminista-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lalupafeminista.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_la_mesa_redonda:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.lamesaredonda.net/nacionales/page/3/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "La Mesa Redonda",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_la_mesa_redonda",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_la_mesa_redonda-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.lamesaredonda.net",
+        "https://lamesaredonda.net"
       ]
     },
     {
@@ -12085,6 +13030,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "ni_nicaragua_actual:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nicaraguaactual.tv/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Nicaragua Actual",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_nicaragua_actual",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_nicaragua_actual-url-rules/v1"
+      },
+      "web_origins": [
+        "https://nicaraguaactual.tv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_nicaragua_investiga:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -12126,6 +13118,100 @@
       },
       "web_origins": [
         "https://nicaraguainvestiga.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_onda_local:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://ondalocalni.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Onda Local",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_onda_local",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_onda_local-url-rules/v1"
+      },
+      "web_origins": [
+        "https://ondalocalni.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_radio_vos:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://laradiovos.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Radio Vos",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_radio_vos",
+      "outlet_type": "unknown",
+      "region": "Matagalpa",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_radio_vos-url-rules/v1"
+      },
+      "web_origins": [
+        "https://laradiovos.com"
       ]
     },
     {
