@@ -1,0 +1,768 @@
+{
+  "run_id": "acq1-20261230T160827277770Z-218e2a89d82d",
+  "rule": "publication-date/1",
+  "pages": [
+    {
+      "outlet_id": "mx_am",
+      "url": "https://www.am.com.mx/leon/2026/12/30/miguel-angel-sanchez-vive-en-leon-tiene-un-hijo-en-cuba-y-rechaza-una-intervencion-militar-1882474.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_am",
+      "url": "https://www.am.com.mx/leon/2026/12/30/falta-gasolina-en-leon-estaciones-reportan-entregas-intermitentes-de-magna-1882454.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_am",
+      "url": "https://www.am.com.mx/leon/2026/12/29/detenido-en-leon-con-arma-y-droga-es-indagado-por-ataque-en-colonia-santa-clara-1882427.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_am",
+      "url": "https://www.am.com.mx/leon/2026/12/29/emiliano-de-19-anos-murio-baleado-en-leon-familiares-y-amigos-senalan-a-la-guardia-nacional-1882431.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_am",
+      "url": "https://www.am.com.mx/leon/2026/12/29/leon-aseguran-171-8-kg-de-pirotecnia-en-navidad-2026-exigen-operativos-continuos-1882320.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_amapola",
+      "url": "https://amapolaperiodismo.com/2026/11/06/organizaciones-denuncian-ante-la-cidh-impunidad-en-el-96-de-los-casos-de-asesinatos-y-desapariciones-de-personas-defensoras-en-mexico/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-06",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_amapola",
+      "url": "https://amapolaperiodismo.com/2026/11/04/puertas-adentro-realidades-del-trabajo-domestico-de-planta-en-mexico/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-04",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_amapola",
+      "url": "https://amapolaperiodismo.com/2026/11/03/con-el-corazon-en-la-tierra-comunidades-que-resisten-al-avance-del-concreto/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-03",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_amapola",
+      "url": "https://amapolaperiodismo.com/2026/11/02/los-diablos-de-cuajinicuilapa-le-danza-a-sus-muertos/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-02",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_amapola",
+      "url": "https://amapolaperiodismo.com/2026/10/30/familias-de-personas-desaparecidas-exigen-transparencia-a-grupo-de-expertos-que-revisara-el-registro-nacional/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-10-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_aristegui_noticias",
+      "url": "https://www.aristeguinoticias.com/3012/mexico/aristegui-en-vivo-mayoria-del-consejo-de-seguridad-rechaza-ataque-de-ee-uu-a-cuba-aliados-de-trump-lo-respaldan-30-12-2026/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_aristegui_noticias",
+      "url": "https://www.aristeguinoticias.com/2912/mundo/mexico-consideraria-ofrecer-refugio-a-funcionarios-cubanos-reuters/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_aristegui_noticias",
+      "url": "https://www.aristeguinoticias.com/2912/mundo/mexico-condena-ante-la-onu-el-ataque-contra-cuba-y-llama-a-levantar-el-embargo/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_aristegui_noticias",
+      "url": "https://www.aristeguinoticias.com/2912/mundo/abelardo-de-la-espriella-pide-apoyo-a-estados-unidos-para-capturar-a-jefes-del-eln-en-cuba/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_aristegui_noticias",
+      "url": "https://www.aristeguinoticias.com/3012/mexico/fallece-el-cardenal-felipe-arizmendi-obispo-emerito-de-san-cristobal-de-las-casas-a-los-86-anos/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_diario_de_yucatan",
+      "url": "https://www.yucatan.com.mx/yucatan/2026/12/30/ambiente-fresco-y-lluvias-aisladas-pronostican-para-la-peninsula-de-yucatan.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_diario_de_yucatan",
+      "url": "https://www.yucatan.com.mx/merida/2026/12/30/no-habra-cambios-seguiran-en-su-sitio-los-puestos-de-pirotecnia-en-merida.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_diario_de_yucatan",
+      "url": "https://www.yucatan.com.mx/editorial/2026/12/30/ojo-de-tinta-como-vamus-nostragamus-1.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_diario_de_yucatan",
+      "url": "https://www.yucatan.com.mx/juegos/2026/12/30/jugar-wordrow-30-de-diciembre-2026.html",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_el_imparcial",
+      "url": "https://www.elimparcial.com/son/sonora/2026/12/29/tras-desviar-mas-de-8-millones-de-pesos-a-una-cuenta-a-su-nombre-exgerente-de-un-establecimiento-comercial-en-agua-prieta-enfrenta-proceso-por-fraude/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_el_imparcial",
+      "url": "https://www.elimparcial.com/locurioso/2026/12/27/las-monedas-que-millones-de-turistas-arrojan-a-la-fontana-de-trevi-para-pedir-un-deseo-en-roma-se-convierten-en-ayuda-para-personas-vulnerables-pues-la-recaudacion-anual-supera-el-millon-y-medio-de-euros-y-financia-comedores-comunitarios-bancos-de-alimentos-y-programas-sociales/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_el_imparcial",
+      "url": "https://www.elimparcial.com/dinero/2026/12/23/multaran-con-hasta-13-umas-mil-525-pesos-a-automovilistas-y-hasta-150-umas-17-mil-595-pesos-a-choferes-de-autobus-que-carguen-gasolina-con-el-motor-encendido-abastezcan-con-pasajeros-a-bordo-e-incumplan-el-articulo-73-en-carreteras-federales-de-mexico/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_el_imparcial",
+      "url": "https://www.elimparcial.com/mexico/2026/12/23/la-sep-cambio-el-calendario-escolar-frente-al-ciclo-anterior-para-que-los-alumnos-de-educacion-basica-de-todo-mexico-regresen-a-clases-no-hasta-la-segunda-semana-de-enero-sino-el-jueves-7-de-enero-de-2027-ya-que-elimino-el-taller-intensivo-para-docentes/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_el_imparcial",
+      "url": "https://www.elimparcial.com/son/nogales/2026/12/26/desde-los-5-anos-jorge-moreno-buscaba-piezas-entre-rios-y-cerros-de-mascarenas-y-hoy-su-casa-en-nogales-parece-un-museo-con-hachas-de-piedra-molcajetes-y-fosiles/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_nvi_noticias",
+      "url": "https://www.nvinoticias.com/nacional/chilaquiles-cerdo-enchilado-y-ponche-asi-sera-el-menu-de-ano-nuevo-en-el-torito/198298",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_nvi_noticias",
+      "url": "https://www.nvinoticias.com/nacional/imss-acelera-cambios-plan-de-120-dias-alcanza-60-de-avance/198285",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_nvi_noticias",
+      "url": "https://www.nvinoticias.com/vida/gente/feliz-navidad/198095",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-26",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_nvi_noticias",
+      "url": "https://www.nvinoticias.com/cultura/agenda/del-penal-de-tanivet-la-noche-de-rabanos-hortelanos-conquistan-el-segundo-lugar/198085",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-24",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_nvi_noticias",
+      "url": "https://www.nvinoticias.com/cultura/cine/kondoy-los-nuevos-caminos-de-la-nacion-ayuuk-el-cine-mixe-cuenta-su-propia-historia-desde-oaxaca/198098",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-26",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "url": "https://pulsoslp.com.mx/status/una-tarde-de-sorpresas-en-el-depor/2122024",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-27",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "url": "https://pulsoslp.com.mx/slp/sspc-suspendera-bailes-callejeros/2123868",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "url": "https://pulsoslp.com.mx/slp/descarta-galindo-recurrir-a-ia-en-campana-electoral--/2123872",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "url": "https://pulsoslp.com.mx/slp/habria-reestructura-interna-en-el-ipac/2123871",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_pulso_diario_de_san_luis",
+      "url": "https://pulsoslp.com.mx/slp/cierran-calle-por-drenaje-colapsado-/2123864",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_vanguardia",
+      "url": "https://vanguardia.com.mx/noticias/internacional/cuba-sopesa-un-ataque-militar-contra-estados-unidos-mientras-iran-insta-a-la-habana-a-tomar-represalias-por-el-bombardeo-FO25819851",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_vanguardia",
+      "url": "https://vanguardia.com.mx/noticias/internacional/se-burlan-de-macron-por-olvidar-la-segunda-guerra-mundial-en-sus-criticas-a-los-ataques-de-eu-a-cuba-DO25819684",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_vanguardia",
+      "url": "https://vanguardia.com.mx/coahuila/saltillo/arde-sillon-por-presunto-cortocircuito-de-luces-navidenas-en-saltillo-DO25819219",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_vanguardia",
+      "url": "https://vanguardia.com.mx/coahuila/aseguran-casi-2-mil-500-litros-de-hidrocarburo-en-tres-inmuebles-de-parras-JO25819198",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_vanguardia",
+      "url": "https://vanguardia.com.mx/coahuila/monclova/detienen-en-monterrey-a-cuatro-monclovenses-con-34-millones-de-pesos-NO25819040",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_zeta",
+      "url": "https://zetatijuana.com/2026/12/sheinbaum-afirma-que-muy-pocos-paises-apoyaron-a-eu-en-la-onu-por-bombardeo-a-cuba/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_zeta",
+      "url": "https://zetatijuana.com/2026/12/semar-refuerza-con-helicopteros-uno-ruso-mi-17-vigilancia-aerea-en-frontera-con-eu/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_zeta",
+      "url": "https://zetatijuana.com/2026/12/se-esperan-entre-50-y-75-mm-de-agua-tras-lluvias-este-fin-de-semana-en-tijuana/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_zeta",
+      "url": "https://zetatijuana.com/2026/12/apagon-afecta-a-varias-secciones-de-playas-de-tijuana-tras-falla-en-subestacion-cardenas/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "mx_zeta",
+      "url": "https://zetatijuana.com/2026/12/denuncian-a-club-cumbres-de-juarez-por-obras-irregulares-para-instalar-caseta-de-seguridad/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_100_noticias",
+      "url": "https://100noticias.tv/politica/150972-pelotero-cubano-baja-liga-nicaragua-cuba-libre/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_100_noticias",
+      "url": "https://100noticias.tv/politica/150973-asamblea-nacional-aprueba-reforma-fomav-nicaragua/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_100_noticias",
+      "url": "https://100noticias.tv/nacionales/150971-minsa-implantes-anticonceptivos-adolescentes/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_100_noticias",
+      "url": "https://100noticias.tv/migracion/150978-costa-rica-decomisa-dinero-dos-nicaraguenses/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_100_noticias",
+      "url": "https://100noticias.tv/migracion/150977-ice-arresta-nicaraguense-pendiente-deportacion/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "url": "https://agendapropianicaragua.press/colombia-contra-el-matrimonio-infantil-y-las-uniones-tempranas/",
+      "verdict": "UNKNOWN",
+      "reason": "no_statement",
+      "date": null,
+      "basis": null,
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "url": "https://agendapropianicaragua.press/alcaldias-entregan-paquetes-navidenos-criticados-como-una-burla-por-su-bajo-costo/",
+      "verdict": "UNKNOWN",
+      "reason": "no_statement",
+      "date": null,
+      "basis": null,
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "url": "https://agendapropianicaragua.press/organizaciones-franciscanas-continuan-bajo-asedio-de-la-dictadura-ortega-murillo/",
+      "verdict": "UNKNOWN",
+      "reason": "no_statement",
+      "date": null,
+      "basis": null,
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "url": "https://agendapropianicaragua.press/senales-el-libro-de-narrativa-que-retrata-el-poder-y-el-exilio-nicaraguense/",
+      "verdict": "UNKNOWN",
+      "reason": "no_statement",
+      "date": null,
+      "basis": null,
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "url": "https://agendapropianicaragua.press/uriel-pineda-rosario-murillo-solo-necesita-sobrevivir/",
+      "verdict": "UNKNOWN",
+      "reason": "no_statement",
+      "date": null,
+      "basis": null,
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_dario_medios_internacional",
+      "url": "https://dariomedios.com/murio-el-dictador-daniel-ortega",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-09",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_dario_medios_internacional",
+      "url": "https://dariomedios.com/lo-mataron-en-su-casa-nueva-victima-de-la-represion-transnacional-de-la-dictadura-en-costa-rica",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-23",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_dario_medios_internacional",
+      "url": "https://dariomedios.com/costa-rica-debe-proteger-a-los-nicaraguenses-que-ortega-sigue-persiguiendo-en-el-exilio",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-18",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_dario_medios_internacional",
+      "url": "https://dariomedios.com/ataque-masivo-sandinista-contra-dariomedios-internacional",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2026-08-09",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_dario_medios_internacional",
+      "url": "https://dariomedios.com/ortega-y-murillo-ya-tienen-la-soga-al-cuello",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-10-06",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_divergentes",
+      "url": "https://www.divergentes.com/olvier-bruno-palacios-el-delantero-de-musawas-que-patea-balones-en-la-modelo/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-28",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_divergentes",
+      "url": "https://www.divergentes.com/evertz-bruno-palacios-los-animales-y-los-clavados-en-el-rio-waspuk/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-27",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_divergentes",
+      "url": "https://www.divergentes.com/rodrigo-bruno-arcangel-una-vida-entre-la-iglesia-y-la-defensa-del-bosque/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-26",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_divergentes",
+      "url": "https://www.divergentes.com/dionisio-robins-zacarias-entre-la-fe-y-la-defensa-del-bosque-de-bosawas/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-25",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_divergentes",
+      "url": "https://www.divergentes.com/las-muertes-en-territorios-indigenas-marcados-por-la-mineria-artesanal-en-nicaragua/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-23",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_la_lupa_feminista",
+      "url": "https://lalupafeminista.com/tres-mujeres-victimas-de-la-violencia-machista-en-nicaragua-en-diciembre/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-28",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_la_lupa_feminista",
+      "url": "https://lalupafeminista.com/el-machismo-tambien-estuvo-dentro-de-los-espacios-de-protesta-de-2018/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-04",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_la_lupa_feminista",
+      "url": "https://lalupafeminista.com/feministas-advirtieron-sobre-el-autoritarismo-de-ortega-una-decada-antes-de-2018/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-03",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_la_lupa_feminista",
+      "url": "https://lalupafeminista.com/deberias-ser-mas-femenina-como-los-estereotipos-de-genero-moldean-la-autoestima-en-la-adolescencia/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-30",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_la_lupa_feminista",
+      "url": "https://lalupafeminista.com/acoso-escolar-en-nicaragua-quien-protege-a-las-nineces-en-las-escuelas/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-11-29",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_onda_local",
+      "url": "https://ondalocalni.com/noticias/3483-estados-unidos-bombardea-cuba-rompe-relaciones-diplomaticas/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-28",
+      "basis": "html_meta",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_onda_local",
+      "url": "https://ondalocalni.com/noticias/3484-cuba-dictadura-ortega-murillo-emite-cauteloso-mensaje-ataque-eeuu/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-29",
+      "basis": "html_meta",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_onda_local",
+      "url": "https://ondalocalni.com/noticias/3482-futbol-femenino-empoderamiento-crecimiento-personal-costa-rica/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-27",
+      "basis": "html_meta",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_onda_local",
+      "url": "https://ondalocalni.com/noticias/3481-juan-pablo-segura-presos-politicos-navidad-cuba-nicaragua/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-25",
+      "basis": "html_meta",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_onda_local",
+      "url": "https://ondalocalni.com/noticias/3479-ordenan-deportacion-chino-enoc-marlon-saenz-eeuu-asilo/",
+      "verdict": "IN_QUARTER",
+      "reason": "published_in_the_quarter",
+      "date": "2026-12-19",
+      "basis": "html_meta",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_radio_vos",
+      "url": "https://laradiovos.com/noticias/18159-lideresas-comunitarias-sensibilizacion-para-la-prevencion-de-la-violencia/",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2024-10-18",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_radio_vos",
+      "url": "https://laradiovos.com/noticias/18154-comunidades-rurales-y-el-desafio-del-agua-potable-en-nicaragua/",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2024-10-18",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_radio_vos",
+      "url": "https://laradiovos.com/noticias/18139-sufrir-en-silencio-el-suplicio-de-las-mujeres-gestantes-frente-a-la-violencia-obstetrica/",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2024-09-04",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_radio_vos",
+      "url": "https://laradiovos.com/noticias/13781-clases-colegios-matagalpa-pandemia/",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2021-02-03",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    },
+    {
+      "outlet_id": "ni_radio_vos",
+      "url": "https://laradiovos.com/noticias/13026-femicidio-atencion-emocional-violencia/",
+      "verdict": "OUTSIDE_QUARTER",
+      "reason": "published_before_the_quarter",
+      "date": "2020-08-28",
+      "basis": "json_ld",
+      "quarter_in_force": "2026-Q4"
+    }
+  ],
+  "per_outlet": {
+    "mx_am": {
+      "IN_QUARTER": 5
+    },
+    "mx_amapola": {
+      "IN_QUARTER": 5
+    },
+    "mx_aristegui_noticias": {
+      "IN_QUARTER": 5
+    },
+    "mx_diario_de_yucatan": {
+      "IN_QUARTER": 4
+    },
+    "mx_el_imparcial": {
+      "IN_QUARTER": 5
+    },
+    "mx_nvi_noticias": {
+      "IN_QUARTER": 5
+    },
+    "mx_pulso_diario_de_san_luis": {
+      "IN_QUARTER": 5
+    },
+    "mx_vanguardia": {
+      "IN_QUARTER": 5
+    },
+    "mx_zeta": {
+      "IN_QUARTER": 5
+    },
+    "ni_100_noticias": {
+      "IN_QUARTER": 5
+    },
+    "ni_agenda_propia_nicaragua": {
+      "UNKNOWN": 5
+    },
+    "ni_dario_medios_internacional": {
+      "IN_QUARTER": 4,
+      "OUTSIDE_QUARTER": 1
+    },
+    "ni_divergentes": {
+      "IN_QUARTER": 5
+    },
+    "ni_la_lupa_feminista": {
+      "IN_QUARTER": 5
+    },
+    "ni_onda_local": {
+      "IN_QUARTER": 5
+    },
+    "ni_radio_vos": {
+      "OUTSIDE_QUARTER": 5
+    }
+  }
+}
