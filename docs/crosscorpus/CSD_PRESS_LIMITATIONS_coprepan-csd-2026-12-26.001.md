@@ -126,3 +126,15 @@ Some of them are what the rule meant.
 - Section labels and agency credit are not usable (CPD-0060).
 - Text-reuse figures are a lower bound; only near-identical and contained copies have a qualified precision.
 - Every layer is `ACCEPTED_WITH_LIMITATION`, a dataset admission status and not a validation verdict.
+
+## 7. Verb forms with a wrong lemma (reported 2026-12-30)
+
+Reported by the Panhispanic Studies session on 30.12.2026 (their PHS-D035); not reproduced by CO.PRE.PAN. The parser
+(`es_dep_news_trf` 3.8.0) has no label for the second person of the imperfect subjunctive, so `-ras`/`-ses`/`-rais`/`-seis`
+forms are read as first or third person and the rule lemmatiser returns the form itself (`hubieras`, `hubieses`, `tuvieras`,
+`fueras`). Reported count in this release: 54 unambiguous verbal forms of `haber` under another lemma. The person tag is
+wrong as well. Studies corrects the lemma when reading; nothing in the release was changed. Candidate for a versioned
+post-lemma correction of the next planned annotation version.
+
+Also reported, not checked in context for press text: voseo presents such as `acordás`, `sabés`, `tenés` tagged as
+preterites.
