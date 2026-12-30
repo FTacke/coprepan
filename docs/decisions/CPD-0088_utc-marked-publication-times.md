@@ -46,3 +46,7 @@ record) or in the five discovery files is read differently. No existing date, qu
   agrees on the quarter.
 - The same confirmation concerns CO.RA.PAN (`corpus_supply/dating.py`, `radio_ingest/rss_feed.py`); this repository does not
   change that code.
+
+## Not decided here
+
+Whether a release states which written form a publication instant had; the CO.RA.PAN part of the confirmation.
