@@ -43,6 +43,8 @@ CURRENT, EARLIER, FUTURE, UNKNOWN_PLAUSIBLE, UNKNOWN = "CURRENT", "EARLIER", "FU
 CLASSES = (CURRENT, EARLIER, FUTURE, UNKNOWN_PLAUSIBLE, UNKNOWN)
 FUTURE_TOLERANCE = timedelta(hours=1)          # a publisher clock a little ahead is not a future article
 _DATE_ONLY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# UTC named in words after a time ("2026-12-31T23:30:00 UTC", "...00GMT"); never "GMT-03:00", which is another zone
+_UTC_WORD = re.compile(r"^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(?:UTC|GMT|Z)$", re.IGNORECASE)
 # a date in the path: /2026/10/05/, /2026-10-05-, -20261005-, /20261005/ (never in the query, never a longer number)
 _PATH_DATE = re.compile(r"(?<![0-9])(20[2-3]\d)([/_-]?)(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?![0-9])")
 # a month in the path, delimited as segments: /2026/11/<slug> (a partial date: year and month, no day)
@@ -109,21 +111,30 @@ def current_quarter(now: datetime, timezone_name: str | None) -> Quarter:
 
 
 def parse_date_statement(text: str | None) -> datetime | date | None:
-    """A date statement of a channel: ISO 8601 (with or without offset), a date alone, or the RFC 822 form of feeds."""
+    """A date statement of a channel: ISO 8601 (with or without offset), a date alone, or the RFC 822 form of feeds. A time
+    marked as UTC (``Z``, ``+00:00``, the word ``UTC`` or ``GMT``, RFC 822 ``-0000``) is an instant of UTC and is converted to
+    the outlet's zone like every offset (CPD-0088); a time without any mark stays the outlet's wall clock."""
     if not text or not text.strip():
         return None
     text = text.strip()
+    named = _UTC_WORD.match(text)
+    if named:
+        text = named.group(1) + "+00:00"
     if _DATE_ONLY.match(text):
         try:
             return date.fromisoformat(text)
         except ValueError:
             return None
-    for parse in (lambda t: datetime.fromisoformat(t.replace("Z", "+00:00")), parsedate_to_datetime):
-        try:
-            return parse(text)
-        except (TypeError, ValueError):
-            continue
-    return None
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        pass
+    try:
+        value = parsedate_to_datetime(text)
+    except (TypeError, ValueError):
+        return None
+    # RFC 5322 "-0000" is Universal Time from a system that states no local zone; the parser returns it without one
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None and text.endswith("-0000") else value
 
 
 def url_path_date(url: str | None) -> date | None:

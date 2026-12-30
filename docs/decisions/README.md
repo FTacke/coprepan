@@ -102,6 +102,7 @@ File name: `CPD-<nnnn>_<short-kebab-title>.md`. The date lives inside the record
 | CPD-0083 | 2026-12-28 | Automatic removal of older CSD backup copies suspended on both tasks (`--keep 100000`) until a retention rule is adopted | `ACTIVE` · provisional until a retention rule is adopted | — | [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) |
 | CPD-0084 | 2026-12-28 | The release gate fails on tests skipped for missing CSD pins; verdict and profile-table records do not stop a running intake; own-material verdicts only by registered reviewers | `ACTIVE_WITH_VALIDATION_DEBT` | — | [CPD-0084](CPD-0084_release-gate-fails-on-pin-skips-and-record-paths.md) |
 | CPD-0085 | 2026-12-28 | The previous quarter's stock is closed beside the history while its backlog drains; the observatory calls a quarter final only when nothing of it is open | `ACTIVE_WITH_VALIDATION_DEBT` | — | [CPD-0085](CPD-0085_closing-stock-of-the-previous-quarter.md) |
+| CPD-0088 | 2026-12-30 | A publication time marked as UTC (also the word `UTC`/`GMT` and RFC 822 `-0000`) is converted to the outlet's zone; no stored date changes | `ACTIVE_WITH_VALIDATION_DEBT` | — | [CPD-0088](CPD-0088_utc-marked-publication-times.md) |
 
 ## Status vocabulary
 

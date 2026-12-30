@@ -96,3 +96,27 @@ def test_a_month_never_overrides_stronger_or_contradicting_evidence():
 def test_malformed_or_absent_months_stay_unknown(url):
     assert Q.url_path_month(url) is None
     assert c(url=url).label == Q.UNKNOWN
+
+
+@pytest.mark.parametrize("text", [
+    "2027-01-01T06:30:00Z", "2027-01-01T06:30:00+00:00", "2027-01-01 06:30:00 UTC", "2027-01-01T06:30:00GMT",
+    "2027-01-01T06:30 utc", "Fri, 01 Jan 2027 06:30:00 GMT", "Fri, 01 Jan 2027 06:30:00 -0000"])
+def test_a_stamp_marked_utc_is_an_instant_in_the_outlets_zone(text):
+    # CPD-0088: one instant, two zones of one country, two quarters (Tijuana 22:30 on 31.12., Merida 00:30 on 1.1.)
+    value = Q.parse_date_statement(text)
+    assert value == datetime(2027, 1, 1, 6, 30, tzinfo=timezone.utc)
+    assert Q.local_date(value, "America/Tijuana") == date(2026, 12, 31)
+    assert Q.local_date(value, "America/Merida") == date(2027, 1, 1)
+
+
+def test_a_stamp_without_a_mark_stays_the_outlets_wall_clock_and_another_zone_is_not_utc():
+    for text in ("2027-01-01T00:30:00", "Fri, 01 Jan 2027 00:30:00"):
+        value = Q.parse_date_statement(text)
+        assert value.tzinfo is None and Q.local_date(value, "America/Tijuana") == date(2027, 1, 1)
+    assert Q.parse_date_statement("2027-01-01 00:30:00 GMT-03:00") is None          # an unknown form stays unknown
+
+
+def test_midnight_at_a_quarter_turn_in_summer_time():
+    value = Q.parse_date_statement("2027-06-30 22:30:00 UTC")                        # Madrid is UTC+2 in June
+    assert Q.local_date(value, ES) == date(2027, 7, 1)
+    assert Q.local_date(value, UY) == date(2027, 6, 30)
