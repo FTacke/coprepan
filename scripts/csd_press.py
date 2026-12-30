@@ -15,10 +15,11 @@
     python scripts/csd_press.py releases [--backup-root <backup role>/csd] [--json]
     python scripts/csd_press.py package --release <id> [--backup-root <backup role>/csd] --out <new dir>
     python scripts/csd_press.py package --store <dir> --state <id> --out <new dir> [--include-corpus-scoped]
-    python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep-daily 14 --keep-weekly 8 | --keep 7]
+    python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd --lasting [--reread-seconds N | --reread-all]
+    python scripts/csd_press.py backup --store <dir> --to-root <backup role>/csd [--keep N]    (a dated full copy; only before the lasting one)
     python scripts/csd_press.py backup-retention --backup-root <backup role>/csd --keep-daily 14 --keep-weekly 8
                                                  [--today <date>] [--assume-daily-until <date>] [--carry-days 30]
-    python scripts/csd_press.py preserve --backup-root <backup role>/csd --to-root <PRESERVATION>/csd [--keep 7]
+    python scripts/csd_press.py preserve --backup-root <backup role>/csd --to-root <PRESERVATION>/csd --lasting
     python scripts/csd_press.py preserve-status --backup-root <backup role>/csd [--to-root <PRESERVATION>/csd --check-share]
     python scripts/csd_press.py retention-plan --store <dir> --backup-root <backup role>/csd --retain-days N --keep-last N
                                                [--index <work index>] [--deep] [--out f]
@@ -190,6 +191,12 @@ def main(argv=None) -> int:
     p.add_argument("--reverify-days", type=float, default=None,
                    help="the longest a state whose inputs are unchanged is carried without its own full verification (CPD-0079; "
                         "default: 30, a proposal)")
+    p.add_argument("--lasting", action="store_true",
+                   help="the one lasting copy <to-root>/lasting (CPD-0089): only what is new is added, nothing is removed; once it is "
+                        "verified, no dated full copy is made any more")
+    p.add_argument("--reread-seconds", type=float, default=None,
+                   help="with --lasting: time for reading again the files read longest ago (default 300)")
+    p.add_argument("--reread-all", action="store_true", help="with --lasting: read every file of the copy again in this run")
     p = sub.add_parser("backup-retention", help="READ-ONLY dry run of the backup's retention: each dated copy kept or removed, why, bytes")
     p.add_argument("--backup-root", type=Path, required=True, help="the CSD directory of the BACKUP role")
     p.add_argument("--keep-daily", type=int, required=True)
@@ -213,6 +220,10 @@ def main(argv=None) -> int:
     p.add_argument("--fixity-budget-seconds", type=float, default=None,
                    help="time per protection copy for the bounded fixity rotation after the run (BACKUP always, PRESERVATION only when "
                         "this run reached the share; default 300, 0 = off); the result is in protection_status.json")
+    p.add_argument("--lasting", action="store_true",
+                   help="the lasting copy <to-root>/lasting is supplemented from the local one (CPD-0089): nothing is sent twice")
+    p.add_argument("--reread-seconds", type=float, default=None,
+                   help="with --lasting: time for reading again the files on the share read longest ago (default 300)")
     p.add_argument("--protection-window", action="append", default=None, metavar="DAYS@HH:MM-HH:MM",
                    help="share protection window (repeatable; replaces the default mon-fri@08:00-11:30, Europe/Berlin)")
     p.add_argument("--ignore-windows", action="store_true",
@@ -237,6 +248,9 @@ def main(argv=None) -> int:
     p.add_argument("--index", type=Path, required=True)
     p.add_argument("--status-dir", type=Path, required=True)
     p.add_argument("--state-prefix", default="w")
+    p.add_argument("--state-after", default=None, metavar="HH:MM",
+                   help="one working state a day (CPD-0089): ordinary news waits until this local time has passed since the head was "
+                        "frozen. Without it (before a release, on demand) a new state is frozen at once; a withdrawal never waits")
     p.add_argument("--reset", metavar="REASON", default=None, help="a person's reset after BLOCKED_FAILURES, which only an INTEGRITY "
                                                                   "failure leaves (with --by); reversible and unknown errors retry by themselves")
     p.add_argument("--by", default=None)
@@ -475,7 +489,8 @@ def main(argv=None) -> int:
         from coprepan.csd import idle
 
         def idle_probe():                                        # nothing new: no state (OPS-2); in doubt: a normal cycle
-            return idle.probe(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index)
+            return idle.probe(runtime=a.runtime, ledger=a.ledger, store_root=a.store, index_path=a.index,
+                              state_after=_clock(a.state_after, parser) if a.state_after else None)
 
         out = cycle.run_cycle(store_root=a.store, index_path=a.index, status_dir=a.status_dir, increment=increment,
                               state_prefix=a.state_prefix, idle_probe=idle_probe)
@@ -490,6 +505,8 @@ def main(argv=None) -> int:
     if a.command == "backup":
         from coprepan.csd import backup
 
+        if a.lasting:
+            return _lasting_backup_command(a, parser)
         if a.keep is not None and (a.keep_daily is not None or a.keep_weekly is not None):
             parser.error("--keep and --keep-daily/--keep-weekly exclude one another")
         if a.keep_weekly is not None and a.keep_daily is None:
@@ -619,6 +636,32 @@ def _lexically_inside(path: Path, root: Path) -> bool:
     return a == b or a.startswith(b.rstrip("\\/") + os.sep)
 
 
+def _clock(text: str, parser) -> str:
+    from datetime import time as clock_time
+
+    try:
+        return clock_time.fromisoformat(text).strftime("%H:%M")
+    except ValueError:
+        parser.error(f"--state-after {text!r} is not HH:MM")
+
+
+def _lasting_backup_command(a, parser) -> int:
+    from coprepan.csd import backup, lasting
+
+    if any(x is not None for x in (a.keep, a.keep_daily, a.keep_weekly, a.date)):
+        parser.error("--lasting keeps one copy and removes nothing: no --keep, --keep-daily, --keep-weekly or --date")
+    try:
+        out = lasting.run_backup(a.store, a.to_root, reverify_days=a.reverify_days, reread_all=a.reread_all,
+                                 reread_seconds=lasting.REREAD_SECONDS_DEFAULT if a.reread_seconds is None else a.reread_seconds,
+                                 verify_budget_seconds=(a.verify_budget_minutes * 60 if a.verify_budget_minutes is not None
+                                                        else backup.VERIFY_BUDGET_SECONDS_DEFAULT))
+    except StoreError as error:
+        print(json.dumps({"event": "backup", "kind": "lasting", "outcome": "REFUSED", "blocker": str(error)}, indent=1))
+        return 3
+    print(json.dumps(out, indent=1, default=str))
+    return backup.exit_code(out)
+
+
 def _backup_retention_command(a, parser) -> int:
     """The dry run of CPD-0087. Reads the backup root only; removes and writes nothing."""
     from datetime import date, datetime, time as clock_time, timedelta, timezone
@@ -629,6 +672,8 @@ def _backup_retention_command(a, parser) -> int:
         print(json.dumps({"event": "backup_retention_plan", "outcome": "REFUSED", "blocker": f"{a.backup_root} is no directory"}))
         return 3
     actual = datetime.now().astimezone().date().isoformat()
+    if a.assume_daily_until and backup.read_record(a.backup_root / backup.LASTING):
+        parser.error("no forecast: a verified lasting copy exists, so no further dated copy is made (CPD-0089)")
     try:
         today = date.fromisoformat(a.today or a.assume_daily_until or actual)
         hypothetical = []
@@ -689,6 +734,17 @@ def _preserve_command(a, parser) -> int:
         return preserve.share_hold(policy, runtime, env, clock(), windows=windows, ignore_windows=a.ignore_windows, gate=gate)
 
     budget = preserve.budgets(policy, clock(), env)
+    if a.lasting:
+        from coprepan.csd import lasting
+
+        out = lasting.run_preserve(a.backup_root, a.to_root, hold=hold, max_bytes_per_second=budget["max_bytes_per_second"],
+                                   max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,
+                                   on_share_failure=gate.failed if gate else None, on_share_success=gate.succeeded if gate else None,
+                                   verify_max_minutes=a.verify_max_minutes, fixity_budget_seconds=a.fixity_budget_seconds,
+                                   reread_seconds=lasting.REREAD_SECONDS_DEFAULT if a.reread_seconds is None else a.reread_seconds)
+        out["budget"] = budget
+        print(json.dumps(out, indent=1, default=str))
+        return preserve.exit_code(out)
     try:
         out = preserve.run_preserve(a.backup_root, a.to_root, keep=a.keep, hold=hold, max_bytes_per_second=budget["max_bytes_per_second"],
                                     max_minutes=budget["max_minutes"], require_other_volume=not a.allow_same_volume,

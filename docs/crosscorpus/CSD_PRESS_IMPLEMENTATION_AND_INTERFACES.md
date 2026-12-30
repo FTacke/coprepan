@@ -173,9 +173,13 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 
 The protection copy of the store is built once, locally, and moved on; it is never built a second time from the working store.
 
+**Since [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md) there is one lasting copy per medium** (`backup --lasting`, `preserve --lasting`, `csd/lasting.py`): each run
+adds what is new to `<root>/lasting/store`, and the share is supplemented from the copy on D:. Items 1, 2 and 5 below describe the dated
+copies made before the switch. Items 3, 4 and 6 hold for both; a pending job is then counted by content, not by date.
+
 1. **BACKUP (D:, local).** `csd_press.py backup` makes the day's copy with `copy_store`, verifies it in full and writes
    `BACKUP_VERIFIED.json` (22:20). This is the only packaging step. Which dated copies stay: 14 daily and 8 weekly, with the
-   protections of [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md) (not active yet; CPD-0083 until then).
+   protections of [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md) (never active; replaced by CPD-0089).
 2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` takes the newest dated BACKUP copy that has that record,
    checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
    file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into

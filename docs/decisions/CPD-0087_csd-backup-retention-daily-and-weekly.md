@@ -27,6 +27,9 @@ The order reached this session as the file the audit session wrote
 rule was never in a task, the registered task runs `--keep 100000`, nothing has been removed. The installer no longer states
 `--keep-daily` or `--keep-weekly`. The code and its dry run stay, unused for removal.
 
+**Replaced the same day** by [CPD-0089](CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md): one lasting copy per medium. The loss checks and the dry run stay for the dated
+copies that exist.
+
 ## Context
 
 Each dated copy is a full copy of the CSD store and nothing is removed since 28.12. (CPD-0083). Nine verified copies, 27.4 GB,

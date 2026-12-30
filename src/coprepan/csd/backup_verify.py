@@ -117,7 +117,7 @@ def basis(root: Path) -> tuple[dict[str, dict[str, Any]], set[str]]:
 
     entries: dict[str, dict[str, Any]] = {}
     left_over: set[str] = set()
-    for n, date in enumerate(sorted(B.classify(root)["verified"], reverse=True)):
+    for n, date in enumerate(B.verified_names(root)):
         rec = B.read_record(root / date) or {}
         if n == 0:
             left_over = {x["state"] for x in rec.get("not_verified") or []}
@@ -182,8 +182,11 @@ def plan(order: list[tuple[str, str]], inputs: Mapping[str, Any], known: Mapping
 
 def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reverify_days: float = REVERIFY_DAYS_DEFAULT,
                 publish: Callable[[dict[str, Any]], None], retract: Callable[[], None], previous: Mapping[str, Any] | None = None,
-                now: _dt.datetime | None = None) -> dict[str, Any]:
-    """Verify the copy ``dated/store`` as the module says. ``publish(fields)`` writes the verification fields of the record (called
+                now: _dt.datetime | None = None, lasting: bool = False) -> dict[str, Any]:
+    """``lasting``: the copy is supplemented, not new (CPD-0089): what ``previous`` verified on it stands while its inputs are the same
+    and it is younger than ``reverify_days``; the oldest are verified again in the daily slice.
+
+    Verify the copy ``dated/store`` as the module says. ``publish(fields)`` writes the verification fields of the record (called
     once the required states pass, then as the run goes on); ``retract()`` withdraws a published record after a failure.
     ``previous``: the record of THIS copy when an earlier run left it incomplete (resume). Returns the run's report; ``ok`` only
     if every required state passed and nothing failed."""
@@ -216,6 +219,11 @@ def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reveri
         sealed_objects.update(seal.get("objects") or {})
 
     for state, entry in ((previous or {}).get("verified") or {}).items():          # resume: what this copy already holds
+        if lasting and entry.get("ok") and state in tiers:
+            at, mine = _instant(entry.get("verified_utc")), inputs.get(state)
+            if state in todo["slice"] or mine is None or mine["fingerprint"] != entry.get("fingerprint") or at is None \
+                    or (now - at).total_seconds() > reverify_days * 86400:
+                continue
         if state in tiers and entry.get("ok"):
             here[state] = dict(entry)
             take_seal(state)
@@ -275,7 +283,7 @@ def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reveri
     stopped: str | None = None
     first = [s for s in todo["required"] if s not in here]
     if first:
-        run = V.verify_states(copy, first, resume=previous is not None, on_result=took)
+        run = V.verify_states(copy, first, resume=lasting or previous is not None, on_result=took)
         stopped = run["stopped"]
     if not failed and all(s in here for s in todo["required"]):
         bad = V.check_objects(copy, sorted(objects_of_carried()))
