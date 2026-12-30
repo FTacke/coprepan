@@ -41,6 +41,10 @@ The retention rule adopted on 30.12.2026 is [CPD-0087](CPD-0087_csd-backup-reten
 suspension for `COPREPAN_CSDBackup` once its conditions are met; until then this record stands. `COPREPAN_CSDPreserve` stays at
 `--keep 100000`.
 
+That rule was itself suspended on the same day and never active. Its successor is
+[CPD-0089](CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md): no further dated copies once the lasting copy is verified. The dated copies that exist stay; this record
+keeps protecting them until a separate release.
+
 ## Not decided here
 
 The retention rule that replaces the suspension: which copies are kept how long, and whether anything is ever removed.

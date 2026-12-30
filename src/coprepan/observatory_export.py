@@ -669,20 +669,20 @@ def _protection(roots: Roots, state_id: str) -> dict[str, Any]:
     from .csd import backup, preserve
 
     holding = {}
-    for date in backup.classify(roots.csd_backup)["verified"]:
+    for date in backup.verified_names(roots.csd_backup):
         record = backup.read_record(roots.csd_backup / date) or {}
         if ((record.get("verified") or {}).get(state_id) or {}).get("ok") is True:
             holding[date] = record
     if not holding:
         absent = {"state": "NOT_VERIFIED", "verified_at": None, "reason": "no verified backup copy names this release"}
         return {"backup": absent, "preservation": {**absent, "reason": "only a verified backup copy is transferred, and none names this release"}}
-    newest = max(holding)
+    newest = max(holding)                                  # the lasting copy sorts after every date
     out = {"backup": {"state": "VERIFIED", "verified_at": holding[newest].get("at"), "copy": newest}}
     last = preserve.read_state(roots.csd_backup).get("last_preserved") or {}
     if state_id in (last.get("releases") or []) and last.get("file_fixity") == "PASS":   # policy /2 names what it holds
         out["preservation"] = {"state": "VERIFIED", "verified_at": last.get("at"), "copy": last.get("date"),
                                "basis": "the local record of the transfer (preserve_state.json); the share was not contacted"}
-    elif last.get("date") in holding and last.get("backup_copy_id") == holding[last["date"]].get("copy_id"):
+    elif last.get("date") in holding and last["date"] != backup.LASTING and last.get("backup_copy_id") == holding[last["date"]].get("copy_id"):
         out["preservation"] = {"state": "VERIFIED", "verified_at": last.get("at"), "copy": last["date"],
                                "basis": "the local record of the transfer (preserve_state.json); the share was not contacted"}
     else:
@@ -744,7 +744,7 @@ def _csd_backups(roots: Roots, now: datetime) -> dict[str, Any]:
 
 def _cycle(status: Mapping[str, Any]) -> dict[str, Any]:
     out = {**_pick(status, "at", "outcome", "consecutive_failures", "blocker", "attention", "seconds"), "refused": None,
-           "verify": (status.get("steps") or {}).get("verify")}
+           "verify": (status.get("steps") or {}).get("verify"), "waiting": status.get("waiting")}
     if "attention" not in status:
         out["attention_reason"] = "this version of the cycle does not write it"
     refused = status.get("refused")
@@ -800,7 +800,9 @@ def csd_block(roots: Roots, out: Path, stock_doc: Mapping[str, Any] | None, now:
         documents = sum(c["documents"] for c in stock_doc["countries"])
         refused = (block["cycle"]["refused"] or {}).get("count")
         block["stock_difference"] = {"stock_documents": documents, "csd_documents": state["documents"], "difference": documents - state["documents"],
-                                     "refused": refused, "note": "two populations at two times: the stock of the quarter and the whole working state"}
+                                     "refused": refused, "stock_at": stock_doc.get("data_as_of"), "csd_at": state["at"],
+                                     "note": "two populations at two times: the stock of the quarter and the whole working state, which is "
+                                             "frozen once a day; what was processed since then is in the stock and waits for the next state"}
         if refused is None:
             block["stock_difference"]["refused_reason"] = block["cycle"]["refused_reason"]
     try:

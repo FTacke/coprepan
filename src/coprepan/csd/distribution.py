@@ -26,7 +26,7 @@ def _copies(backup_root: Path) -> list[tuple[str, dict[str, Any], Path]]:
     if not backup_root.is_dir():
         raise StoreError(f"{backup_root} is no directory: no backup root")
     out = []
-    for date in sorted(backup.classify(backup_root)["verified"], reverse=True):
+    for date in backup.verified_names(backup_root):
         record = backup.read_record(backup_root / date)
         if record:
             out.append((date, record, backup_root / date / backup.COPY_DIR))

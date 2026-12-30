@@ -116,7 +116,7 @@ Roles (adapted from CO.RA.PAN 3.0; one role per function, never mixed):
 | `SPOOL` | bounded local write-ahead buffer for preservation outages. Not a second archive. | `COPREPAN_SPOOL_ROOT` |
 | `DISTRIBUTION` | read-only publication copy of releases. Not a source of truth. | `COPREPAN_DISTRIBUTION_ROOT` |
 | `EXCHANGE` | temporary hand-over zone. Not an archive. | `COPREPAN_EXCHANGE_ROOT` |
-| `BACKUP` | a second physical copy with its own verification states; never on the primary's volume | `COPREPAN_BACKUP_ROOT` — NOT_CONFIGURED |
+| `BACKUP` | a second physical copy with its own verification states; never on the primary's volume | `COPREPAN_BACKUP_ROOT` — on `D:` since 2026-10-19 (§20.8) |
 
 Deliberate difference from CO.RA.PAN 3.0: there the runtime workspace was separated from the
 checkout late (its D85/D87), and an unset workspace variable still means "historical in-checkout
@@ -869,16 +869,39 @@ The preservation roots hold sealed packs, manifests and releases; the CSD store 
 
 **Losses (night audit 2026-12-30).** A run compares what the source holds with what it held at the run before. A vanished file outside the areas that normal operation empties, or a shorter `.jsonl` table, is recorded as an **open loss** (`losses.json` of the target): the run and every later run exit 1 and `status` counts it until the file is back at least at its former size, or a person accepts it with `scripts/state_backup.py acknowledge --target <target> [--path <file>] --reason "..."`. The earlier manifests restore the file (`restore --manifest <run before the loss>`). Not noticed: a file rewritten in place at the same or a greater length; `verify` reads the stored chunks, not the source. The daily CSD backup has its own check, expected against present (`STATES_MISSING`). **Second copy (30.12.):** segments, indexes and manifests are written once; a file the second copy holds in another size is a conflict (exit 1, named) and is never overwritten, because the first copy may be the damaged one.
 
-## 25. The daily CSD backup copy and its working states (CPD-0079, 2026-12-27; retention CPD-0087, 2026-12-30)
+## 25. The CSD copies: one lasting copy per medium (CPD-0089, 2026-12-30)
 
-**Status:** the incremental verification runs in production since 2026-12-27; no copy is removed today (CPD-0083). The retention
+**The rule and its reasons:** [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md). A task follows it from its switch; whether it has happened says [`docs/STATUS.md`](../STATUS.md).
+
+| Place | What it is |
+|---|---|
+| `<csd_backup>/lasting/store` (D:), `<PRESERVATION>/csd/lasting/store` (share) | a complete store holding every state; each file once |
+| `LASTING_COPY.json` | says that it is the lasting copy, and of which medium |
+| `FILE_FIXITY.jsonl` | what the bytes of each file were found to be here, and when they were last read |
+| `BACKUP_VERIFIED.json` / `PRESERVE_VERIFIED.json` | the verification record of that medium |
+| `set_aside/` | damaged files a repair replaced; for a person |
+
+`csd_press.py backup --lasting` and `preserve --lasting` add what is not held. Good outcomes: `SUPPLEMENTED`, `UNCHANGED`; on the share `PRESERVED`, `ALREADY_PRESERVED`. An unchanged
+run writes no payload. Exit 1: damage, a loss at the source or a refused object, always with the paths; exit 3: held or out of time, the next
+run carries on.
+
+**Restore.** `csd_press.py copy-store` from `lasting/store` into an empty place, then `verify` for each state to be read. Every state can be read directly.
+
+**Measure.** Bytes written by a run against the bytes of new files: both are in `backup_log.jsonl`. They must agree; there is no fixed size limit.
+
+**One working state a day.** `cycle --state-after 21:00`; the status file says what waits (`waiting`). Before a release run the cycle without it.
+
+## 25a. The dated copies until the switch, and the working states (CPD-0079, 2026-12-27; retention CPD-0087, 2026-12-30)
+
+**Status:** no further dated copy is made once the lasting copy is verified (CPD-0089); no dated copy is removed (CPD-0083). The incremental
+verification runs in production since 2026-12-27 and works on the lasting copy too. The retention
 below is implemented and tested on synthetic stores, **suspended on 2026-12-30 and never active** (the backup is to become
 incremental). Records:
 [CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md),
 [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md).
 
-`COPREPAN_CSDBackup` makes a full copy of the CSD store into `csd_backup/<date>/store` (`csd/backup.py`). Retention
-(`csd/backup_retention.py`): 14 daily and 8 weekly verified copies, plus every copy that still holds or supports something the
+Without `--lasting`, `csd_press.py backup` makes a full copy of the CSD store into `csd_backup/<date>/store` (`csd/backup.py`). Retention
+(`csd/backup_retention.py`, never active): 14 daily and 8 weekly verified copies, plus every copy that still holds or supports something the
 others do not; dry run `csd_press.py backup-retention`. A run that finds a state or a file of an earlier copy missing
 (`STATES_MISSING`, `FILES_MISSING`) removes nothing. Its `BACKUP_VERIFIED.json` says, per copy:
 

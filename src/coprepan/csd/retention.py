@@ -25,9 +25,9 @@ The rule, one for both corpora in meaning:
    contract's own ``Store.retire`` (a ``RETIRE`` event), which refuses a part without another available location.
 
 What this does to the protection copies: they are never touched. The copies made before a retirement still hold the retired
-states and objects until they rotate out of the daily retention (``--keep 7``); the copies made after it no longer carry the
-retired states, and carry the retired segments in ``retired/`` as before. The archive of retired states is a single copy on the
-workspace volume once the earlier copies have rotated out: its protection is an operator's decision (the planner says so).
+states and objects (none is removed today, CPD-0083); a dated copy made after it no longer carries the retired states and carries the
+retired segments in ``retired/`` as before. The lasting copy (CPD-0089) keeps the retired states and moves the segments likewise.
+Once the earlier dated copies are released, the archive on the workspace volume and the lasting copies are what holds them.
 """
 
 from __future__ import annotations
@@ -145,10 +145,14 @@ def reference_copy(backup_root: Path | str | None, *, require_preservation: bool
         return out
     root = Path(backup_root)
     preserved = preserved_copies(root)
-    for name in sorted(B.classify(root)["verified"], reverse=True):
+    for name in B.verified_names(root):
         rec = B.read_record(root / name) or {}
         complete = bool(rec.get("verification_complete", True))        # a record from before the field is of a complete copy
         is_preserved = str(rec.get("copy_id")) in preserved.get(name, set())
+        if name == B.LASTING:                                           # the same copy on both sides grows: only the same content counts
+            from . import lasting, preserve
+
+            is_preserved = lasting.pending_since(rec, preserve.read_state(root).get("last_preserved") or {}) is None
         if not complete:
             out["rejected"].append({"date": name, "why": f"{len(rec.get('not_verified') or [])} state(s) not verified (verification_complete false)"})
         elif require_preservation and not is_preserved:
@@ -374,8 +378,8 @@ def plan(store: Store | Path | str, *, retain_days: int, keep_last: int, backup_
             "reference_copy_rejected": ref["rejected"], "share_checked": False, "preservation_basis": ref["preservation_basis"],
             "plan_sha256": sha256_bytes(canonical(body).encode("utf-8")), **ev,
             "protection_copies": {
-                "BACKUP": "untouched; copies made before the retirement keep the retired states and objects until they rotate out (--keep 7); "
-                          "later copies no longer carry the retired states and carry retired segments under retired/ as before",
+                "BACKUP": "untouched; the lasting copy keeps the retired states (CPD-0089), and so do dated copies made before the retirement; "
+                          "later dated copies no longer carry them; retired segments lie under retired/ as before",
                 "PRESERVATION": "untouched (the share is not read or written); it rotates like the BACKUP copy it was made from",
                 "archive": "retired states move to an archive directory on the workspace volume (never deleted); once the copies made before "
                            "have rotated out it is the only copy of them: its protection and any later deletion are the operator's decisions"}}

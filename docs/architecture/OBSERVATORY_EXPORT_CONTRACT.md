@@ -81,7 +81,7 @@ processing        {available, as_of, states, core_decisions, backlog, units_admi
 worker            {available, as_of, alive, supervisor_alive, expected, inbox, receipts_waiting, refused, heartbeat_at}
                   `expected` is false when no intake is open and the inbox is empty: a stopped worker is then normal
 raw_copies        {available, raw_preserved_items, local_verified_items, source}   from the unit files; null where not derivable
-csd               {available, as_of, cycle: {at, outcome, consecutive_failures, blocker, attention, refused, seconds, verify},
+csd               {available, as_of, cycle: {at, outcome, consecutive_failures, blocker, attention, refused, seconds, verify, waiting},
                    working_state: {state_id, key, membership_sha256, manifest_sha256, documents, composition_file},
                                   `composition_file` is null with `composition_reason` when the composition cannot be computed;
                                   `composition_reused` says whether an earlier file stood (also for a release)
@@ -90,7 +90,7 @@ csd               {available, as_of, cycle: {at, outcome, consecutive_failures, 
                                layers: [{layer, table, version, admission_status}],
                                backup: {state, verified_at} , preservation: {state, verified_at}}],
                    contract: {activated, status, digest, decision_record},
-                   stock_difference: {stock_documents, csd_documents, difference, refused},
+                   stock_difference: {stock_documents, csd_documents, difference, refused, stock_at, csd_at},
                    validation_debts: [{id, text, source}],
                    backup: {last_verified_at, last_attempt_at, last_attempt_outcome, unfinished_copies, age_days},
                    fixity: {...protection_status.json, or null with reason}}

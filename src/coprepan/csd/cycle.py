@@ -368,11 +368,14 @@ def run_cycle(*, store_root: Path, index_path: Path, status_dir: Path, increment
         except Exception as error:  # noqa: BLE001 -- in doubt: a normal cycle (which reports the real error itself)
             idle = {"idle": False, "why": f"the idle probe failed: {type(error).__name__}: {str(error)[:200]}"}
         status["steps"]["idle_probe"] = {"idle": bool(idle.get("idle")), "why": idle.get("why")}
+        if idle.get("waiting"):                                 # one state a day (CPD-0089): news that waits is stated, it is no fault
+            status["waiting"] = idle["waiting"]
         if idle.get("idle"):
             head = (idle.get("head") or {})["state"]
             status["state"] = head
             status["steps"]["intake"] = {"idle": True, "cursor": idle.get("cursor"), "head": idle.get("head"),
-                                         "note": "nothing new: no state was created; the head state is returned"}
+                                         "note": ("the day's state is frozen: what is new waits for the next one; the head state is returned"
+                                                  if idle.get("waiting") else "nothing new: no state was created; the head state is returned")}
             store = Store(store_root)
             if verify_state is V.verify_state and not V.check_seal(store, head, max_age_days=SEAL_REFRESH_DAYS):
                 status["steps"]["verify"] = {"skipped": f"the head's seal is younger than {SEAL_REFRESH_DAYS} day(s)"}

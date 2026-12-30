@@ -19,19 +19,22 @@
     reachable and on another volume than the workspace. Where it lies is a storage decision, not this script's.
 
     Task                   Command                          Trigger (local time, Europe/Berlin)      Limit
-    COPREPAN_CSDCycle      cycle                            every 15 min at :12 :27 :42 :57           2 h
+    COPREPAN_CSDCycle      cycle --state-after 21:00        every 15 min at :12 :27 :42 :57           2 h
     COPREPAN_CSDCompact    compact-due --index <index>      daily 20:50                               1 h 20 min
     COPREPAN_CSDBackup     backup --to-root <CsdBackupRoot> daily 22:20                               2 h 50 min
-                           --keep 100000                                                      (no limit)
+                           --lasting
     COPREPAN_CSDPreserve   preserve --backup-root           Mon-Fri 12:00                             none
                            <CsdBackupRoot> --to-root
-                           <CsdPreservationRoot> --keep 100000                                                      (no limit)
+                           <CsdPreservationRoot> --lasting
     COPREPAN_CSDReconcile  reconcile                        weekly Wednesday 19:50                    1 h
     COPREPAN_CSDLifecycle  lifecycle --keep-last 8          weekly Thursday 19:50                     30 min
 
-    Retention: NOTHING IS REMOVED (--keep 100000, CPD-0083). The rule of 14 daily and 8 weekly copies (CPD-0087) was suspended by
-    the order of 30.12.2026: the backup is to become incremental, and no physical deletion happens without a separate release.
-    Do not add --keep-daily or --keep-weekly to a task. `csd_press.py backup-retention` stays as a read-only dry run.
+    ONE LASTING COPY PER MEDIUM (CPD-0089, order of 30.12.2026): <CsdBackupRoot>\lasting and <CsdPreservationRoot>\lasting are
+    supplemented with what is new; an unchanged file is never written again and nothing is removed. Once the lasting copy is
+    verified, the command refuses another dated full copy. The dated copies that exist stay until a separate release.
+    ONE WORKING STATE A DAY: with --state-after 21:00 the cycles still run every 15 minutes, but ordinary news waits for the state of
+    the evening; it is frozen by the first cycle after 21:00 and is in the backup of 22:20. A withdrawal never waits. Before a release
+    run the cycle without the option.
 
     Why these times (registered tasks read on 2026-12-17; config/resource_policy.json; CPD-0033/0035/0060):
     * Session D's processing tick (CoPrepan-ScientificProcessing) starts every 15 min at :04 :19 :34 :49 and processes at
@@ -56,7 +59,7 @@
     * Reconcile and lifecycle are read-only and remove nothing (weekly, weekdays: no CO.PRE.PAN maintenance at the weekend).
     Local-first PRESERVATION (operator decision of 2026-12-17, both corpora): the protection copy is built ONCE, locally, by
     COPREPAN_CSDBackup (22:20, verified, BACKUP_VERIFIED.json); COPREPAN_CSDPreserve then transfers THAT verified copy to
-    PRESERVATION (copy-store of the copy: its own COPY_ID and evidence, verified in full; PRESERVE_VERIFIED.json) instead of
+    PRESERVATION (its own COPY_ID and evidence, verified by itself; PRESERVE_VERIFIED.json) instead of
     building a second copy from the working store. Until it has run, the verified copy is a PENDING PROTECTION JOB (D: only):
     full protection exists only when both copies are verified (`csd_press.py preserve-status` shows it; a backlog older than
     pending.max_age_hours = 72 h of config/resource_policy.json is a warning).
@@ -68,8 +71,8 @@
       honoured by the trigger itself: a Friday-night copy is preserved on Monday (about 62 h, inside the 72 h bound).
     * The command re-checks the windows, the pause file, CO.RA.PAN's share state (COPREPAN_SIBLING_PRESERVATION_STATE) and the
       share gate before it touches the share and between files, paces the transfer to the policy's backup byte rate (2 MiB/s)
-      and stops at the policy's minutes (90; 30 while the share is slow but usable). A hold ends the run with exit 3, removes
-      the half-written staging and leaves the pending job standing.
+      and stops at the policy's minutes (90; 30 while the share is slow but usable). A hold ends the run with exit 3; what has
+      arrived stays, the next run carries on, and the pending job stands until then.
     * Limit 2 h 30 min: the copy phase is capped at 90 minutes by the policy (about 0.7 GB at 2 MiB/s is about 6 minutes), the
       verification reads the new copy once from the share (about 0.7 GB at 6-10 MB/s is a few minutes; allowed up to an hour),
       retention removes at most one older copy. Not measured on the productive share yet.
@@ -173,17 +176,17 @@ function Get-TaskPlan {
     $today = (Get-Date).Date
     return @(
         @{ Name = 'COPREPAN_CSDCycle'; Limit = (New-TimeSpan -Hours 2); CatchUp = $true
-           Args = (Head 'COPREPAN_CSDCycle') + " cycle --runtime $(Q $ws) --ledger $(Q $ledger) --store $(Q $store) --index $(Q $index) --status-dir $(Q $statusDir)"
+           Args = (Head 'COPREPAN_CSDCycle') + " cycle --runtime $(Q $ws) --ledger $(Q $ledger) --store $(Q $store) --index $(Q $index) --status-dir $(Q $statusDir) --state-after 21:00"
            Trigger = (New-ScheduledTaskTrigger -Once -At $today.AddMinutes($CycleOffsetMinutes) -RepetitionInterval (New-TimeSpan -Minutes 15))
            When = "every 15 min from 00:$CycleOffsetMinutes (:12 :27 :42 :57)" },
         @{ Name = 'COPREPAN_CSDCompact'; Limit = (New-TimeSpan -Hours 1 -Minutes 20); CatchUp = $false
            Args = (Head 'COPREPAN_CSDCompact') + " compact-due --store $(Q $store) --index $(Q $index)"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(20).AddMinutes(50)); When = 'daily 20:50' },
         @{ Name = 'COPREPAN_CSDBackup'; Limit = (New-TimeSpan -Hours 2 -Minutes 50); CatchUp = $false
-           Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --keep 100000"
+           Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --lasting"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(22).AddMinutes(20)); When = 'daily 22:20' },
         @{ Name = 'COPREPAN_CSDPreserve'; Limit = (New-TimeSpan); CatchUp = $true     # no time limit: a copy is finished, or carried on (CPD-0070)
-           Args = (Head 'COPREPAN_CSDPreserve') + " preserve --backup-root $(Q $toRoot) --to-root $(Q $toPreserve) --keep 100000"
+           Args = (Head 'COPREPAN_CSDPreserve') + " preserve --backup-root $(Q $toRoot) --to-root $(Q $toPreserve) --lasting"
            Trigger = (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At $today.AddHours(12)); When = 'Mon-Fri 12:00' },
         @{ Name = 'COPREPAN_CSDReconcile'; Limit = (New-TimeSpan -Hours 1); CatchUp = $false
            Args = (Head 'COPREPAN_CSDReconcile') + " reconcile --ledger $(Q $ledger) --store $(Q $store) --index $(Q $index)"
