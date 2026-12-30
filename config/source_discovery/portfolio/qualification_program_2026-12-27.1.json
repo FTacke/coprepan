@@ -1,0 +1,6795 @@
+{
+ "schema": "coprepan-discovery-qualification-program/v1",
+ "version": "2026-12-27.1",
+ "rules_version": "discovery-portfolio-rules/2",
+ "status": "PROPOSAL: a prepared, ordered qualification program. No stage is authorized; every live stage needs the gates named; nothing here lifts a hold",
+ "date": "2026-12-27",
+ "stage_ladder": [
+  {
+   "stage": "S0",
+   "name": "offline desk",
+   "network": false,
+   "content": "identity, origin and publisher imprint; publisher group and independence; hold cross-check against config/monitoring/source_holds.json, the October access holds and the readiness file; registration or channel proposal drafted; URL classes hub, service and video excluded; candidate-rule request written",
+   "gate_to_enter": null
+  },
+  {
+   "stage": "S1",
+   "name": "authorization and policy state",
+   "network": false,
+   "content": "an operator authorization record names the outlets, request caps, window and quiet windows; the acquisition policy state is read (external_acquisition is enabled only inside an armed, authorized run); unregistered outlets are registered first",
+   "gate_to_enter": [
+    "G_REG",
+    "G_LIVE"
+   ]
+  },
+  {
+   "stage": "S2",
+   "name": "live channel qualification",
+   "network": true,
+   "content": "robots evidence and the channel documents of the named routes; items with usable addresses and their dates are counted from preserved bytes; a technical access control stops that path and is recorded as a hold",
+   "gate_to_enter": [
+    "G_LIVE"
+   ]
+  },
+  {
+   "stage": "S3",
+   "name": "live item sample",
+   "network": true,
+   "content": "a small item-page sample per outlet, preserved raw with verified fixity; archive routes only under G_BACKFILL",
+   "gate_to_enter": [
+    "G_LIVE",
+    "G_BACKFILL (archive routes only)"
+   ]
+  },
+  {
+   "stage": "S4",
+   "name": "offline evaluation",
+   "network": false,
+   "content": "extraction replay without network; Session_E CORE and BODY sample; reuse and syndication check; qualified BODY words per request; October, November and December coverage; hold reasons and errors",
+   "gate_to_enter": [
+    "G_SCI"
+   ]
+  },
+  {
+   "stage": "S5",
+   "name": "decision",
+   "network": false,
+   "content": "operator decision on registration, wave-plan inclusion and any backfill; nothing is inferred from a technical 2xx",
+   "gate_to_enter": [
+    "operator"
+   ]
+  }
+ ],
+ "gates": {
+  "G_REG": "registration of the outlet by an applied, operator-reviewed registration proposal (precedent: gate O-11, scripts/apply_registration_proposal.py)",
+  "G_LIVE": "an operator authorization for a named, capped live qualification (precedent: config/operator_authorizations/, config/access_checks/)",
+  "G_BACKFILL": "a separate authorization for archive or backfill acquisition of October and November 2026",
+  "G_HOLD": "a decision of the hold owner; a research hit never lifts a hold",
+  "G_SCI": "Session_E scientific requalification (a hold stays until a documented requalification)",
+  "G_RULE": "a reviewed candidate rule written from preserved listing bytes (config/candidate_rules.json)",
+  "G_IDENT": "identity, origin and publisher imprint documented against the publisher's own pages (offline desk work)",
+  "G_POP": "an operator decision on a special population (exile, state or state-controlled, thematic or institution-published) or an admission, before any qualification (CPD-0019, CPD-0064)"
+ },
+ "request_cap_precedent": {
+  "requests_per_outlet_incl_robots_and_redirects": 18,
+  "article_requests_per_outlet": 8,
+  "source": "config/operator_authorizations/2026-11-14_weekend-qualification.json (DOA-2026-11-14-2), 'normale Live-Stichproben'",
+  "status": "sourced precedent, proposed for reuse; the cap of a new authorization is the operator's decision"
+ },
+ "request_cap_note": "request_cap_proposed is the precedent's per-outlet cap applied to each live candidate: an upper bound for authorization drafting, not a forecast of requests, words or documents",
+ "stop_rules": [
+  "a 401, 403, 429, CAPTCHA, bot challenge, firewall block page, login or paywall stops that path and is recorded as an access hold; no alternative path is tried",
+  "a direct opt-out or legal review hold stops every request to that source until a person decides",
+  "robots evidence is read first; a Disallow that applies is recorded and handled by the acquisition policy, not by the program",
+  "no retry only to use a budget; no request to a third-party host to obtain a substitute"
+ ],
+ "success_measure": "qualified BODY words and the number of independent publisher groups per country cell, with October, November and December coverage; per outlet the qualified BODY words per request, reuse and syndication share, error and hold reasons. Request or candidate counts are diagnostics, not targets. No threshold is invented here: the existing flags QUALIFIED and ACQUISITION_VERIFIED (docs/corpus_supply/SOURCE_DISCOVERY_INVENTORY.md) keep their definitions.",
+ "tranches": [
+  {
+   "tranche": "E0_EXISTING_BYTES",
+   "order": 0,
+   "owner": "Session_E",
+   "title": "Scientific review on bytes already preserved",
+   "rule": "disposition scientific_review of the research file; no new publisher request; a hold stays until a documented requalification",
+   "entries": [
+    {
+     "program_seq": 1,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R01",
+     "research_id": "CR-R01",
+     "country_id": "cr",
+     "name": "La Nación",
+     "decision": "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES",
+     "finding_class": "SCIENTIFIC_PROBLEM",
+     "state": "SCIENTIFIC_HOLD_ACTIVE",
+     "balance_value": "RECOVERY_OF_BYTES_ALREADY_HELD",
+     "approvals_needed": [
+      "G_SCI"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 2,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:UY-R05",
+     "research_id": "UY-R05",
+     "country_id": "uy",
+     "name": "La diaria",
+     "decision": "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES",
+     "finding_class": "SCIENTIFIC_PROBLEM",
+     "state": "SCIENTIFIC_USABILITY_OPEN",
+     "balance_value": "RECOVERY_OF_BYTES_ALREADY_HELD",
+     "approvals_needed": [
+      "G_SCI"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 3,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:UY-R06",
+     "research_id": "UY-R06",
+     "country_id": "uy",
+     "name": "El Observador Uruguay",
+     "decision": "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES",
+     "finding_class": "SCIENTIFIC_PROBLEM",
+     "state": "SCIENTIFIC_USABILITY_OPEN",
+     "balance_value": "RECOVERY_OF_BYTES_ALREADY_HELD",
+     "approvals_needed": [
+      "G_SCI"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 4,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:ES-R02",
+     "research_id": "ES-R02",
+     "country_id": "es",
+     "name": "El Mundo",
+     "decision": "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES",
+     "finding_class": "SCIENTIFIC_PROBLEM",
+     "state": "SCIENTIFIC_USABILITY_OPEN",
+     "balance_value": "RECOVERY_OF_BYTES_ALREADY_HELD",
+     "approvals_needed": [
+      "G_SCI"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 4,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "Q1_PANEL_A",
+   "order": 1,
+   "owner": "Session_D",
+   "title": "Panel A: general-news titles in the five weakest countries (the report's first twelve, kept)",
+   "rule": "P0, general daily or digital news, original editorial text, weakest five countries; regional general dailies are included (regional orientation is a filterable attribute, not a profile); titles of a separate editorial stratum (weekly, broadcast origin, party or state organ, movement, non-profit, community) are excluded; identity flags such as a domain change or a publisher abroad do not exclude",
+   "entries": [
+    {
+     "program_seq": 5,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:UY-R01",
+     "research_id": "UY-R01",
+     "country_id": "uy",
+     "name": "El Telégrafo (Paysandú)",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 6,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:UY-R03",
+     "research_id": "UY-R03",
+     "country_id": "uy",
+     "name": "Diario Cambio",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 2,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "N1_2027Q1_MX",
+   "order": 2,
+   "owner": "Session_D",
+   "title": "Priority 1, Mexico: newsrooms to qualify first",
+   "rule": "operator priority 1 (order of 2026-12-27): regional and national general-news newsrooms with no shared owner in the delivery; independence is not verified; registration comes first for unregistered ones",
+   "entries": [
+    {
+     "program_seq": 7,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:MX-R08",
+     "research_id": "MX-R08",
+     "country_id": "mx",
+     "name": "Animal Político",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 8,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:MX-R10",
+     "research_id": "MX-R10",
+     "country_id": "mx",
+     "name": "Diario de Yucatán",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 9,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:MX-R11",
+     "research_id": "MX-R11",
+     "country_id": "mx",
+     "name": "El Debate",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 10,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:MX-R12",
+     "research_id": "MX-R12",
+     "country_id": "mx",
+     "name": "El Diario de Juárez",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 11,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:MX-R13",
+     "research_id": "MX-R13",
+     "country_id": "mx",
+     "name": "El Imparcial",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 12,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:MX-R14",
+     "research_id": "MX-R14",
+     "country_id": "mx",
+     "name": "El Informador",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 13,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:MX-R15",
+     "research_id": "MX-R15",
+     "country_id": "mx",
+     "name": "Imagen del Golfo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 14,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:MX-R16",
+     "research_id": "MX-R16",
+     "country_id": "mx",
+     "name": "NVI Noticias",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 15,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:MX-R17",
+     "research_id": "MX-R17",
+     "country_id": "mx",
+     "name": "Pulso Diario de San Luis",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 16,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:MX-R18",
+     "research_id": "MX-R18",
+     "country_id": "mx",
+     "name": "Vanguardia",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 10,
+   "live_candidates": 10,
+   "request_cap_total_proposed": 180
+  },
+  {
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "order": 3,
+   "owner": "Session_D",
+   "title": "Priority 2: Chile, Uruguay, El Salvador, Bolivia",
+   "rule": "operator priority 2; Nicaragua has no entry here: what remains of it waits for a population decision or is held",
+   "entries": [
+    {
+     "program_seq": 17,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:UY-R02",
+     "research_id": "UY-R02",
+     "country_id": "uy",
+     "name": "Caras y Caretas",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "NEWS_MAGAZINE"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 18,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:UY-R10",
+     "research_id": "UY-R10",
+     "country_id": "uy",
+     "name": "Diario Atlas",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 19,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:UY-R11",
+     "research_id": "UY-R11",
+     "country_id": "uy",
+     "name": "Diario Crónicas (Mercedes)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 20,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:UY-R12",
+     "research_id": "UY-R12",
+     "country_id": "uy",
+     "name": "El Acontecer",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 21,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:UY-R13",
+     "research_id": "UY-R13",
+     "country_id": "uy",
+     "name": "Hoy Canelones",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 22,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:UY-R14",
+     "research_id": "UY-R14",
+     "country_id": "uy",
+     "name": "La Prensa",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 23,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:BO-R03",
+     "research_id": "BO-R03",
+     "country_id": "bo",
+     "name": "Brújula Digital",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 24,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:BO-R09",
+     "research_id": "BO-R09",
+     "country_id": "bo",
+     "name": "El País (Tarija)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 25,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:BO-R10",
+     "research_id": "BO-R10",
+     "country_id": "bo",
+     "name": "La Palabra del Beni",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 26,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:BO-R11",
+     "research_id": "BO-R11",
+     "country_id": "bo",
+     "name": "Visión 360",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 27,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:BO-R04",
+     "research_id": "BO-R04",
+     "country_id": "bo",
+     "name": "Correo del Sur",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 28,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:BO-R05",
+     "research_id": "BO-R05",
+     "country_id": "bo",
+     "name": "La Patria",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 29,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:BO-R07",
+     "research_id": "BO-R07",
+     "country_id": "bo",
+     "name": "El Potosí",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 30,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:BO-R08",
+     "research_id": "BO-R08",
+     "country_id": "bo",
+     "name": "Urgente.bo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 31,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:SV-R07",
+     "research_id": "SV-R07",
+     "country_id": "sv",
+     "name": "Periódico El País (Santa Ana)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 32,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:SV-R09",
+     "research_id": "SV-R09",
+     "country_id": "sv",
+     "name": "ContraPunto",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "OFFICIAL_COMMUNICATION_RISK"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 33,
+     "sequence_in_tranche": 17,
+     "entry_key": "research:SV-R11",
+     "research_id": "SV-R11",
+     "country_id": "sv",
+     "name": "El Salvador Times",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 34,
+     "sequence_in_tranche": 18,
+     "entry_key": "research:SV-R12",
+     "research_id": "SV-R12",
+     "country_id": "sv",
+     "name": "TCS Ahora",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 35,
+     "sequence_in_tranche": 19,
+     "entry_key": "research:CL-R01",
+     "research_id": "CL-R01",
+     "country_id": "cl",
+     "name": "BioBioChile",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 36,
+     "sequence_in_tranche": 20,
+     "entry_key": "research:CL-R04",
+     "research_id": "CL-R04",
+     "country_id": "cl",
+     "name": "Diario Chañarcillo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 37,
+     "sequence_in_tranche": 21,
+     "entry_key": "research:CL-R05",
+     "research_id": "CL-R05",
+     "country_id": "cl",
+     "name": "Diario Concepción",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "UNIVERSITY_SUPPORTED"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 38,
+     "sequence_in_tranche": 22,
+     "entry_key": "research:CL-R06",
+     "research_id": "CL-R06",
+     "country_id": "cl",
+     "name": "El Día",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 39,
+     "sequence_in_tranche": 23,
+     "entry_key": "research:CL-R07",
+     "research_id": "CL-R07",
+     "country_id": "cl",
+     "name": "El Observador (Quillota)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 40,
+     "sequence_in_tranche": 24,
+     "entry_key": "research:CL-R08",
+     "research_id": "CL-R08",
+     "country_id": "cl",
+     "name": "El Pingüino",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 41,
+     "sequence_in_tranche": 25,
+     "entry_key": "research:CL-R09",
+     "research_id": "CL-R09",
+     "country_id": "cl",
+     "name": "El Rancagüino",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 42,
+     "sequence_in_tranche": 26,
+     "entry_key": "research:CL-R03",
+     "research_id": "CL-R03",
+     "country_id": "cl",
+     "name": "El Mostrador",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 26,
+   "live_candidates": 26,
+   "request_cap_total_proposed": 468
+  },
+  {
+   "tranche": "N3_2027Q1_CR",
+   "order": 4,
+   "owner": "Session_D",
+   "title": "Priority 3: Costa Rica",
+   "rule": "operator priority 3",
+   "entries": [
+    {
+     "program_seq": 43,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R10",
+     "research_id": "CR-R10",
+     "country_id": "cr",
+     "name": "Monumental",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 44,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CR-R07",
+     "research_id": "CR-R07",
+     "country_id": "cr",
+     "name": "AmeliaRueda.com",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "MULTIMEDIA_NEWSROOM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 45,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CR-R12",
+     "research_id": "CR-R12",
+     "country_id": "cr",
+     "name": "Guana Noticias",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 46,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:CR-R16",
+     "research_id": "CR-R16",
+     "country_id": "cr",
+     "name": "PZ Actual",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 4,
+   "live_candidates": 4,
+   "request_cap_total_proposed": 72
+  },
+  {
+   "tranche": "Q2_BREADTH_WEAK5",
+   "order": 5,
+   "owner": "Session_D",
+   "title": "Breadth and special strata in the five weakest countries",
+   "rule": "after Panel A has shown which channels work; special profiles flagged and never counted as general daily news",
+   "entries": [
+    {
+     "program_seq": 47,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:UY-R09",
+     "research_id": "UY-R09",
+     "country_id": "uy",
+     "name": "Montevideo Portal",
+     "decision": "ADD_ROUTES_CONCENTRATION_LIMITED",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 48,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:SV-R04",
+     "research_id": "SV-R04",
+     "country_id": "sv",
+     "name": "Diario Co Latino",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 2,
+   "live_candidates": 2,
+   "request_cap_total_proposed": 36
+  },
+  {
+   "tranche": "Q3_PANEL_B",
+   "order": 6,
+   "owner": "Session_D",
+   "title": "Panel B: Cuba, Mexico, Puerto Rico, P0 entries",
+   "rule": "P0 of the three countries of the second weakest class",
+   "entries": [
+    {
+     "program_seq": 49,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CU-R01",
+     "research_id": "CU-R01",
+     "country_id": "cu",
+     "name": "Diario de Cuba",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 50,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CU-R02",
+     "research_id": "CU-R02",
+     "country_id": "cu",
+     "name": "CiberCuba",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD",
+      "AGGREGATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 51,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CU-R03",
+     "research_id": "CU-R03",
+     "country_id": "cu",
+     "name": "14ymedio",
+     "decision": "ADD_ROUTES_CONCENTRATION_LIMITED",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 52,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:MX-R04",
+     "research_id": "MX-R04",
+     "country_id": "mx",
+     "name": "El Universal",
+     "decision": "ADD_ROUTES_CONCENTRATION_LIMITED",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 22,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 53,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:PR-R01",
+     "research_id": "PR-R01",
+     "country_id": "pr",
+     "name": "Metro Puerto Rico",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 54,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:PR-R02",
+     "research_id": "PR-R02",
+     "country_id": "pr",
+     "name": "NotiCel",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 55,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:PR-R03",
+     "research_id": "PR-R03",
+     "country_id": "pr",
+     "name": "Claridad",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "WEEKLY",
+      "MOVEMENT_ALIGNED"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SELF_DECLARED_UNVERIFIED",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 56,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:PR-R04",
+     "research_id": "PR-R04",
+     "country_id": "pr",
+     "name": "Es Noticia PR",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 8,
+   "live_candidates": 8,
+   "request_cap_total_proposed": 144
+  },
+  {
+   "tranche": "Q3B_BREADTH_B",
+   "order": 7,
+   "owner": "Session_D",
+   "title": "Breadth and special strata in Cuba, Mexico, Puerto Rico",
+   "rule": "P1 and P2 entries of the three countries; state, party, exile, movement and non-profit profiles are separate strata",
+   "entries": [
+    {
+     "program_seq": 57,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CU-R04",
+     "research_id": "CU-R04",
+     "country_id": "cu",
+     "name": "Havana Times en Español",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "COMMUNITY_OR_COLLECTIVE"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 58,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CU-R06",
+     "research_id": "CU-R06",
+     "country_id": "cu",
+     "name": "Juventud Rebelde",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "INSTITUTION_LINKED_OPEN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 59,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CU-R05",
+     "research_id": "CU-R05",
+     "country_id": "cu",
+     "name": "Granma",
+     "decision": "RESOLVE_IDENTITY_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "PROPOSED_IDENTITY_OR_CHANNEL_OPEN",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "STATE_OR_PARTY_ORGAN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 60,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:PR-R08",
+     "research_id": "PR-R08",
+     "country_id": "pr",
+     "name": "El Nuevo Día",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 61,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:PR-R05",
+     "research_id": "PR-R05",
+     "country_id": "pr",
+     "name": "Primera Hora",
+     "decision": "RESOLVE_IDENTITY_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "PROPOSED_IDENTITY_OR_CHANNEL_OPEN",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 62,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:PR-R06",
+     "research_id": "PR-R06",
+     "country_id": "pr",
+     "name": "Centro de Periodismo Investigativo (CPI)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "NONPROFIT",
+      "INVESTIGATIVE_OR_LONGFORM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 6,
+   "live_candidates": 6,
+   "request_cap_total_proposed": 108
+  },
+  {
+   "tranche": "Q4_DATE_ARCHIVE_C",
+   "order": 8,
+   "owner": "Session_D",
+   "title": "Date-addressable routes for October and November in the other countries",
+   "rule": "entries whose research evidence names a route that carries a date in its address, ordered by the country's October/November deficit; the report's own D3 list also named PA-R01, AR-R01, GT-R01, SV-R01 and PR-R01, whose evidenced routes carry no date, so they stay with their breadth tranches",
+   "entries": [
+    {
+     "program_seq": 63,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:PE-R01",
+     "research_id": "PE-R01",
+     "country_id": "pe",
+     "name": "El Comercio (Peru)",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_BACKFILL",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 64,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:EC-R01",
+     "research_id": "EC-R01",
+     "country_id": "ec",
+     "name": "El Comercio (Ecuador)",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_BACKFILL",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 65,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:DO-R01",
+     "research_id": "DO-R01",
+     "country_id": "do",
+     "name": "Diario Libre",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_BACKFILL",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 3,
+   "live_candidates": 3,
+   "request_cap_total_proposed": 54
+  },
+  {
+   "tranche": "Q5_BREADTH_C",
+   "order": 9,
+   "owner": "Session_D",
+   "title": "Breadth in the other countries",
+   "rule": "remaining entries of the other countries; ordered by country attainment and concentration",
+   "entries": [
+    {
+     "program_seq": 66,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:PE-R02",
+     "research_id": "PE-R02",
+     "country_id": "pe",
+     "name": "La República",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 67,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:PE-R03",
+     "research_id": "PE-R03",
+     "country_id": "pe",
+     "name": "RPP Noticias",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 68,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:PA-R01",
+     "research_id": "PA-R01",
+     "country_id": "pa",
+     "name": "Panamá América",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 69,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:PA-R02",
+     "research_id": "PA-R02",
+     "country_id": "pa",
+     "name": "La Estrella de Panamá",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 70,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:PA-R03",
+     "research_id": "PA-R03",
+     "country_id": "pa",
+     "name": "TVN Noticias",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 71,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:CO-R01",
+     "research_id": "CO-R01",
+     "country_id": "co",
+     "name": "El Colombiano",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 72,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:CO-R02",
+     "research_id": "CO-R02",
+     "country_id": "co",
+     "name": "El Heraldo (Barranquilla)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 73,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:CO-R03",
+     "research_id": "CO-R03",
+     "country_id": "co",
+     "name": "Vanguardia (Santander)",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 74,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:EC-R02",
+     "research_id": "EC-R02",
+     "country_id": "ec",
+     "name": "Expreso",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 75,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:EC-R03",
+     "research_id": "EC-R03",
+     "country_id": "ec",
+     "name": "La Hora",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 76,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:VE-R01",
+     "research_id": "VE-R01",
+     "country_id": "ve",
+     "name": "Efecto Cocuyo",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 4,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 77,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:VE-R04",
+     "research_id": "VE-R04",
+     "country_id": "ve",
+     "name": "El Universal (Venezuela)",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 78,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:VE-R02",
+     "research_id": "VE-R02",
+     "country_id": "ve",
+     "name": "El Pitazo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 79,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:VE-R03",
+     "research_id": "VE-R03",
+     "country_id": "ve",
+     "name": "TalCual",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "OPINION_MIXED"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 80,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:HN-R01",
+     "research_id": "HN-R01",
+     "country_id": "hn",
+     "name": "La Prensa",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 81,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:HN-R03",
+     "research_id": "HN-R03",
+     "country_id": "hn",
+     "name": "El Heraldo",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 82,
+     "sequence_in_tranche": 17,
+     "entry_key": "research:ES-R01",
+     "research_id": "ES-R01",
+     "country_id": "es",
+     "name": "La Voz de Galicia",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BILINGUAL_EDITIONS"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 83,
+     "sequence_in_tranche": 18,
+     "entry_key": "research:GT-R03",
+     "research_id": "GT-R03",
+     "country_id": "gt",
+     "name": "La Hora",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 84,
+     "sequence_in_tranche": 19,
+     "entry_key": "research:GT-R01",
+     "research_id": "GT-R01",
+     "country_id": "gt",
+     "name": "Plaza Pública",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM",
+      "INSTITUTION_LINKED_OPEN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 85,
+     "sequence_in_tranche": 20,
+     "entry_key": "research:GT-R02",
+     "research_id": "GT-R02",
+     "country_id": "gt",
+     "name": "Prensa Comunitaria",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "COMMUNITY_OR_COLLECTIVE"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 86,
+     "sequence_in_tranche": 21,
+     "entry_key": "research:PY-R03",
+     "research_id": "PY-R03",
+     "country_id": "py",
+     "name": "ABC Color",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 87,
+     "sequence_in_tranche": 22,
+     "entry_key": "research:PY-R01",
+     "research_id": "PY-R01",
+     "country_id": "py",
+     "name": "El Nacional",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 88,
+     "sequence_in_tranche": 23,
+     "entry_key": "research:PY-R02",
+     "research_id": "PY-R02",
+     "country_id": "py",
+     "name": "Diario HOY",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 89,
+     "sequence_in_tranche": 24,
+     "entry_key": "research:DO-R02",
+     "research_id": "DO-R02",
+     "country_id": "do",
+     "name": "Acento",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 90,
+     "sequence_in_tranche": 25,
+     "entry_key": "research:AR-R01",
+     "research_id": "AR-R01",
+     "country_id": "ar",
+     "name": "Página/12",
+     "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 91,
+     "sequence_in_tranche": 26,
+     "entry_key": "research:AR-R02",
+     "research_id": "AR-R02",
+     "country_id": "ar",
+     "name": "Diario Río Negro",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 92,
+     "sequence_in_tranche": 27,
+     "entry_key": "research:AR-R03",
+     "research_id": "AR-R03",
+     "country_id": "ar",
+     "name": "El Tribuno (Salta)",
+     "decision": "ADD_ROUTES_TO_PRODUCTIVE_OUTLET",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 27,
+   "live_candidates": 27,
+   "request_cap_total_proposed": 486
+  },
+  {
+   "tranche": "N4_2027Q1_RESERVE",
+   "order": 10,
+   "owner": "Session_D",
+   "title": "Reserve of the delivery of 2026-12-27",
+   "rule": "new or known candidates of the seven countries that are not on the shortlist; taken up when a shortlisted one fails",
+   "entries": [
+    {
+     "program_seq": 93,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R11",
+     "research_id": "CR-R11",
+     "country_id": "cr",
+     "name": "El Guardián",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 94,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CR-R13",
+     "research_id": "CR-R13",
+     "country_id": "cr",
+     "name": "La Región",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 95,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CR-R14",
+     "research_id": "CR-R14",
+     "country_id": "cr",
+     "name": "La República",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 96,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:CR-R15",
+     "research_id": "CR-R15",
+     "country_id": "cr",
+     "name": "Noticias Repretel",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 97,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:CR-R17",
+     "research_id": "CR-R17",
+     "country_id": "cr",
+     "name": "San Carlos Digital",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 98,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:CR-R18",
+     "research_id": "CR-R18",
+     "country_id": "cr",
+     "name": "Teletica",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 99,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:UY-R04",
+     "research_id": "UY-R04",
+     "country_id": "uy",
+     "name": "Búsqueda",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "WEEKLY"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 2,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 100,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:UY-R15",
+     "research_id": "UY-R15",
+     "country_id": "uy",
+     "name": "Correo de Punta del Este",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 101,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:UY-R16",
+     "research_id": "UY-R16",
+     "country_id": "uy",
+     "name": "Diario La Noticia",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 102,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:UY-R17",
+     "research_id": "UY-R17",
+     "country_id": "uy",
+     "name": "Diario Norte",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 103,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:UY-R18",
+     "research_id": "UY-R18",
+     "country_id": "uy",
+     "name": "El Pueblo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 104,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:UY-R19",
+     "research_id": "UY-R19",
+     "country_id": "uy",
+     "name": "Subrayado",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 105,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:UY-R20",
+     "research_id": "UY-R20",
+     "country_id": "uy",
+     "name": "Telenoche",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 106,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:BO-R12",
+     "research_id": "BO-R12",
+     "country_id": "bo",
+     "name": "El Alteño",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 107,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:BO-R14",
+     "research_id": "BO-R14",
+     "country_id": "bo",
+     "name": "El Día",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "HIGH",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 108,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:BO-R15",
+     "research_id": "BO-R15",
+     "country_id": "bo",
+     "name": "ERBOL",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 109,
+     "sequence_in_tranche": 17,
+     "entry_key": "research:BO-R16",
+     "research_id": "BO-R16",
+     "country_id": "bo",
+     "name": "Red Uno",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 110,
+     "sequence_in_tranche": 18,
+     "entry_key": "research:BO-R17",
+     "research_id": "BO-R17",
+     "country_id": "bo",
+     "name": "Unitel",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 111,
+     "sequence_in_tranche": 19,
+     "entry_key": "research:MX-R09",
+     "research_id": "MX-R09",
+     "country_id": "mx",
+     "name": "Aristegui Noticias",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 112,
+     "sequence_in_tranche": 20,
+     "entry_key": "research:MX-R03",
+     "research_id": "MX-R03",
+     "country_id": "mx",
+     "name": "El Sol de México",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 113,
+     "sequence_in_tranche": 21,
+     "entry_key": "research:MX-R05",
+     "research_id": "MX-R05",
+     "country_id": "mx",
+     "name": "La Jornada Maya",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BILINGUAL_EDITIONS"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 114,
+     "sequence_in_tranche": 22,
+     "entry_key": "research:MX-R07",
+     "research_id": "MX-R07",
+     "country_id": "mx",
+     "name": "Ríodoce",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": true,
+     "route_count": 3,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 115,
+     "sequence_in_tranche": 23,
+     "entry_key": "research:MX-R19",
+     "research_id": "MX-R19",
+     "country_id": "mx",
+     "name": "AM",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 116,
+     "sequence_in_tranche": 24,
+     "entry_key": "research:MX-R20",
+     "research_id": "MX-R20",
+     "country_id": "mx",
+     "name": "El Diario de Chihuahua",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 117,
+     "sequence_in_tranche": 25,
+     "entry_key": "research:MX-R21",
+     "research_id": "MX-R21",
+     "country_id": "mx",
+     "name": "El Heraldo de México",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 118,
+     "sequence_in_tranche": 26,
+     "entry_key": "research:MX-R22",
+     "research_id": "MX-R22",
+     "country_id": "mx",
+     "name": "Excélsior",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 119,
+     "sequence_in_tranche": 27,
+     "entry_key": "research:MX-R23",
+     "research_id": "MX-R23",
+     "country_id": "mx",
+     "name": "La Silla Rota",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 120,
+     "sequence_in_tranche": 28,
+     "entry_key": "research:MX-R24",
+     "research_id": "MX-R24",
+     "country_id": "mx",
+     "name": "Por Esto!",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 121,
+     "sequence_in_tranche": 29,
+     "entry_key": "research:MX-R25",
+     "research_id": "MX-R25",
+     "country_id": "mx",
+     "name": "Proceso",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [
+      "WEEKLY"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 122,
+     "sequence_in_tranche": 30,
+     "entry_key": "research:MX-R26",
+     "research_id": "MX-R26",
+     "country_id": "mx",
+     "name": "SinEmbargo",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 123,
+     "sequence_in_tranche": 31,
+     "entry_key": "research:MX-R27",
+     "research_id": "MX-R27",
+     "country_id": "mx",
+     "name": "ZETA",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "WEEKLY"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 124,
+     "sequence_in_tranche": 32,
+     "entry_key": "research:CL-R10",
+     "research_id": "CL-R10",
+     "country_id": "cl",
+     "name": "ADN Radio",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 125,
+     "sequence_in_tranche": 33,
+     "entry_key": "research:CL-R12",
+     "research_id": "CL-R12",
+     "country_id": "cl",
+     "name": "El Desconcierto",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 126,
+     "sequence_in_tranche": 34,
+     "entry_key": "research:CL-R13",
+     "research_id": "CL-R13",
+     "country_id": "cl",
+     "name": "El Divisadero",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 0,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 127,
+     "sequence_in_tranche": 35,
+     "entry_key": "research:CL-R15",
+     "research_id": "CL-R15",
+     "country_id": "cl",
+     "name": "La Prensa Austral",
+     "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_REG",
+      "G_LIVE",
+      "G_RULE"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": true,
+     "route_count": 1,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 35,
+   "live_candidates": 35,
+   "request_cap_total_proposed": 630
+  },
+  {
+   "tranche": "A_ACTIVE",
+   "order": 11,
+   "owner": "Session_D",
+   "title": "Outlets already collected",
+   "rule": "nothing to qualify; no new route work is proposed here",
+   "entries": [
+    {
+     "program_seq": 128,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R02",
+     "research_id": "CR-R02",
+     "country_id": "cr",
+     "name": "CRHoy",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 129,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CR-R03",
+     "research_id": "CR-R03",
+     "country_id": "cr",
+     "name": "Delfino.cr",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 6,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 130,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CR-R04",
+     "research_id": "CR-R04",
+     "country_id": "cr",
+     "name": "El Observador CR",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 131,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:NI-R02",
+     "research_id": "NI-R02",
+     "country_id": "ni",
+     "name": "Nicaragua Investiga",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 132,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:NI-R05",
+     "research_id": "NI-R05",
+     "country_id": "ni",
+     "name": "Confidencial",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "CHANNEL_ADDITION",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "SAME_BRAND_ALREADY_IN_STOCK",
+     "live_candidate": false,
+     "route_count": 8,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 133,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:BO-R02",
+     "research_id": "BO-R02",
+     "country_id": "bo",
+     "name": "Los Tiempos",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 6,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 134,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:BO-R13",
+     "research_id": "BO-R13",
+     "country_id": "bo",
+     "name": "El Deber",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 6,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 135,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:SV-R01",
+     "research_id": "SV-R01",
+     "country_id": "sv",
+     "name": "Diario El Mundo",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_SINCE_BASELINE",
+     "balance_value": "MEDIUM",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 136,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:SV-R10",
+     "research_id": "SV-R10",
+     "country_id": "sv",
+     "name": "El Diario de Hoy",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 137,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:CL-R11",
+     "research_id": "CL-R11",
+     "country_id": "cl",
+     "name": "Cooperativa",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 138,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:CL-R14",
+     "research_id": "CL-R14",
+     "country_id": "cl",
+     "name": "La Discusión",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 139,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:CL-R16",
+     "research_id": "CL-R16",
+     "country_id": "cl",
+     "name": "La Tercera",
+     "decision": "ACTIVE_NO_NEW_QUALIFICATION",
+     "finding_class": "REDISCOVERY",
+     "state": "PRODUCTIVE_IN_STOCK",
+     "balance_value": "LOW",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 12,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "O_OPERATOR_DECISION",
+   "order": 12,
+   "owner": "operator",
+   "title": "Special populations and admissions awaiting an operator decision",
+   "rule": "exile media, state or state-controlled media, thematic and institution-published outlets, and Chiapas Paralelo (admission): no tranche that leads to regular collection until the operator decides (CPD-0019, CPD-0064)",
+   "entries": [
+    {
+     "program_seq": 140,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R05",
+     "research_id": "CR-R05",
+     "country_id": "cr",
+     "name": "Semanario Universidad",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "WEEKLY",
+      "UNIVERSITY_SUPPORTED"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 141,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:NI-R06",
+     "research_id": "NI-R06",
+     "country_id": "ni",
+     "name": "Divergentes",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM",
+      "CROSS_COUNTRY_NEWSROOM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 142,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:NI-R09",
+     "research_id": "NI-R09",
+     "country_id": "ni",
+     "name": "Mosaico CSI",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 143,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:NI-R07",
+     "research_id": "NI-R07",
+     "country_id": "ni",
+     "name": "Onda Local",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 144,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:NI-R10",
+     "research_id": "NI-R10",
+     "country_id": "ni",
+     "name": "100% Noticias",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 145,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:NI-R11",
+     "research_id": "NI-R11",
+     "country_id": "ni",
+     "name": "Agenda Propia Nicaragua",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 146,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:NI-R12",
+     "research_id": "NI-R12",
+     "country_id": "ni",
+     "name": "Canal 4",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "STATE_OR_PARTY_ORGAN",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 147,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:NI-R13",
+     "research_id": "NI-R13",
+     "country_id": "ni",
+     "name": "Darío Medios Internacional",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 148,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:NI-R14",
+     "research_id": "NI-R14",
+     "country_id": "ni",
+     "name": "La Lupa Feminista",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 149,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:NI-R15",
+     "research_id": "NI-R15",
+     "country_id": "ni",
+     "name": "La Mesa Redonda",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 150,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:NI-R16",
+     "research_id": "NI-R16",
+     "country_id": "ni",
+     "name": "Nicaragua Actual",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 151,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:NI-R17",
+     "research_id": "NI-R17",
+     "country_id": "ni",
+     "name": "Radio Vos",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "COMMUNITY_OR_COLLECTIVE",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 152,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:NI-R18",
+     "research_id": "NI-R18",
+     "country_id": "ni",
+     "name": "TN8",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "STATE_OR_PARTY_ORGAN",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 153,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:BO-R18",
+     "research_id": "BO-R18",
+     "country_id": "bo",
+     "name": "Agencia de Noticias Fides (ANF)",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 154,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:BO-R19",
+     "research_id": "BO-R19",
+     "country_id": "bo",
+     "name": "Revista Nómadas",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM",
+      "WEEKLY"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 155,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:SV-R03",
+     "research_id": "SV-R03",
+     "country_id": "sv",
+     "name": "El Faro",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM",
+      "CROSS_COUNTRY_NEWSROOM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 156,
+     "sequence_in_tranche": 17,
+     "entry_key": "research:SV-R06",
+     "research_id": "SV-R06",
+     "country_id": "sv",
+     "name": "Revista Factum",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 157,
+     "sequence_in_tranche": 18,
+     "entry_key": "research:SV-R08",
+     "research_id": "SV-R08",
+     "country_id": "sv",
+     "name": "Diario La Huella",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "OFFICIAL_COMMUNICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 158,
+     "sequence_in_tranche": 19,
+     "entry_key": "research:SV-R05",
+     "research_id": "SV-R05",
+     "country_id": "sv",
+     "name": "Diario El Salvador",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "OFFICIAL_COMMUNICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 159,
+     "sequence_in_tranche": 20,
+     "entry_key": "research:SV-R13",
+     "research_id": "SV-R13",
+     "country_id": "sv",
+     "name": "ARPAS",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "COMMUNITY_OR_COLLECTIVE",
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 160,
+     "sequence_in_tranche": 21,
+     "entry_key": "research:SV-R14",
+     "research_id": "SV-R14",
+     "country_id": "sv",
+     "name": "Diario La Página",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "OFFICIAL_COMMUNICATION_RISK"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 161,
+     "sequence_in_tranche": 22,
+     "entry_key": "research:SV-R15",
+     "research_id": "SV-R15",
+     "country_id": "sv",
+     "name": "Disruptiva",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "UNIVERSITY_SUPPORTED",
+      "WEEKLY"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 162,
+     "sequence_in_tranche": 23,
+     "entry_key": "research:SV-R16",
+     "research_id": "SV-R16",
+     "country_id": "sv",
+     "name": "FOCOS",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 163,
+     "sequence_in_tranche": 24,
+     "entry_key": "research:SV-R17",
+     "research_id": "SV-R17",
+     "country_id": "sv",
+     "name": "GatoEncerrado",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "NONPROFIT",
+      "INVESTIGATIVE_OR_LONGFORM",
+      "WEEKLY"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 164,
+     "sequence_in_tranche": 25,
+     "entry_key": "research:SV-R18",
+     "research_id": "SV-R18",
+     "country_id": "sv",
+     "name": "Voz Pública",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 165,
+     "sequence_in_tranche": 26,
+     "entry_key": "research:MX-R02",
+     "research_id": "MX-R02",
+     "country_id": "mx",
+     "name": "Chiapas Paralelo",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 166,
+     "sequence_in_tranche": 27,
+     "entry_key": "research:MX-R06",
+     "research_id": "MX-R06",
+     "country_id": "mx",
+     "name": "ZonaDocs",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 167,
+     "sequence_in_tranche": 28,
+     "entry_key": "research:MX-R28",
+     "research_id": "MX-R28",
+     "country_id": "mx",
+     "name": "Amapola",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 168,
+     "sequence_in_tranche": 29,
+     "entry_key": "research:MX-R29",
+     "research_id": "MX-R29",
+     "country_id": "mx",
+     "name": "El Economista",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 169,
+     "sequence_in_tranche": 30,
+     "entry_key": "research:MX-R30",
+     "research_id": "MX-R30",
+     "country_id": "mx",
+     "name": "El Financiero",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 170,
+     "sequence_in_tranche": 31,
+     "entry_key": "research:MX-R31",
+     "research_id": "MX-R31",
+     "country_id": "mx",
+     "name": "Expansión México",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "REDISCOVERY",
+     "state": "HYPOTHESIS_NOT_IN_REGISTRY",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 171,
+     "sequence_in_tranche": 32,
+     "entry_key": "research:MX-R32",
+     "research_id": "MX-R32",
+     "country_id": "mx",
+     "name": "Perimetral",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "WEEKLY"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 172,
+     "sequence_in_tranche": 33,
+     "entry_key": "research:MX-R33",
+     "research_id": "MX-R33",
+     "country_id": "mx",
+     "name": "Pie de Página",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 173,
+     "sequence_in_tranche": 34,
+     "entry_key": "research:CL-R17",
+     "research_id": "CL-R17",
+     "country_id": "cl",
+     "name": "24 Horas (TVN)",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "BROADCAST_ORIGIN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 174,
+     "sequence_in_tranche": 35,
+     "entry_key": "research:CL-R18",
+     "research_id": "CL-R18",
+     "country_id": "cl",
+     "name": "CIPER",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 175,
+     "sequence_in_tranche": 36,
+     "entry_key": "research:CL-R19",
+     "research_id": "CL-R19",
+     "country_id": "cl",
+     "name": "El Morrocotudo",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 176,
+     "sequence_in_tranche": 37,
+     "entry_key": "research:CL-R20",
+     "research_id": "CL-R20",
+     "country_id": "cl",
+     "name": "Interferencia",
+     "decision": "OPERATOR_DECISION_FIRST",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_POP"
+     ],
+     "special_profile": [
+      "INVESTIGATIVE_OR_LONGFORM"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 37,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "H_HOLD_RESPECT",
+   "order": 13,
+   "owner": "hold owner",
+   "title": "Entries under an access hold or an unresolved policy limit",
+   "rule": "no probe; the question goes to the hold owner; the research evidence never lifts a hold",
+   "entries": [
+    {
+     "program_seq": 177,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R06",
+     "research_id": "CR-R06",
+     "country_id": "cr",
+     "name": "El Mundo CR",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "REDISCOVERY",
+     "state": "ACCESS_HOLD_SINCE_BASELINE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 178,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CR-R08",
+     "research_id": "CR-R08",
+     "country_id": "cr",
+     "name": "Diario Extra",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "TABLOID"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 179,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:UY-R07",
+     "research_id": "UY-R07",
+     "country_id": "uy",
+     "name": "El País Uruguay",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 6,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 180,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:NI-R01",
+     "research_id": "NI-R01",
+     "country_id": "ni",
+     "name": "La Prensa",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "REDISCOVERY",
+     "state": "ACCESS_HOLD_SINCE_BASELINE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "DOMAIN_CHANGE_OPEN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 181,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:NI-R03",
+     "research_id": "NI-R03",
+     "country_id": "ni",
+     "name": "Artículo 66",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 182,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:NI-R04",
+     "research_id": "NI-R04",
+     "country_id": "ni",
+     "name": "Despacho 505",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_WAVE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 183,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:NI-R08",
+     "research_id": "NI-R08",
+     "country_id": "ni",
+     "name": "El 19 Digital",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "OFFICIAL_COMMUNICATION_PORTAL"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 184,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:BO-R01",
+     "research_id": "BO-R01",
+     "country_id": "bo",
+     "name": "La Razón",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "REDISCOVERY",
+     "state": "ACCESS_HOLD_SINCE_BASELINE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "DOMAIN_CHANGE_OPEN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 9,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 185,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:BO-R06",
+     "research_id": "BO-R06",
+     "country_id": "bo",
+     "name": "Opinión",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_WAVE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "SYNDICATION_RISK"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 186,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:SV-R02",
+     "research_id": "SV-R02",
+     "country_id": "sv",
+     "name": "La Prensa Gráfica",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "REDISCOVERY",
+     "state": "ACCESS_HOLD_SINCE_BASELINE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 187,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:CU-R07",
+     "research_id": "CU-R07",
+     "country_id": "cu",
+     "name": "CubaNet",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD",
+      "NONPROFIT"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 188,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:MX-R35",
+     "research_id": "MX-R35",
+     "country_id": "mx",
+     "name": "El Siglo de Torreon",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 189,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:MX-R37",
+     "research_id": "MX-R37",
+     "country_id": "mx",
+     "name": "La Jornada",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 5,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 190,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:MX-R38",
+     "research_id": "MX-R38",
+     "country_id": "mx",
+     "name": "Milenio",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_OCTOBER",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 2,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 191,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:PR-R07",
+     "research_id": "PR-R07",
+     "country_id": "pr",
+     "name": "El Vocero",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "POLICY_LIMIT_UNRESOLVED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 192,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:CL-R02",
+     "research_id": "CL-R02",
+     "country_id": "cl",
+     "name": "The Clinic",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "REDISCOVERY",
+     "state": "ACCESS_HOLD_SINCE_BASELINE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 193,
+     "sequence_in_tranche": 17,
+     "entry_key": "research:HN-R02",
+     "research_id": "HN-R02",
+     "country_id": "hn",
+     "name": "Criterio.hn",
+     "decision": "HOLD_RESPECTED_NO_PROBE",
+     "finding_class": "ACCESS_HOLD",
+     "state": "ACCESS_HOLD_WAVE",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [
+      "G_HOLD"
+     ],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 17,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "X_DEFER",
+   "order": 14,
+   "owner": "operator",
+   "title": "Deferred hypotheses",
+   "rule": "no acquisition; reasons recorded; reopened only by new evidence",
+   "entries": [
+    {
+     "program_seq": 194,
+     "sequence_in_tranche": 1,
+     "entry_key": "research:CR-R09",
+     "research_id": "CR-R09",
+     "country_id": "cr",
+     "name": "La Voz de Guanacaste",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "NEW_UNREGISTERED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "BILINGUAL_EDITIONS"
+     ],
+     "regional_scope": "REGIONAL",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 195,
+     "sequence_in_tranche": 2,
+     "entry_key": "research:CR-R19",
+     "research_id": "CR-R19",
+     "country_id": "cr",
+     "name": "El Financiero",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NATIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 196,
+     "sequence_in_tranche": 3,
+     "entry_key": "research:CR-R20",
+     "research_id": "CR-R20",
+     "country_id": "cr",
+     "name": "PZ Noticias",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 197,
+     "sequence_in_tranche": 4,
+     "entry_key": "research:UY-R08",
+     "research_id": "UY-R08",
+     "country_id": "uy",
+     "name": "LARED21 / La República",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "TITLE_CONTINUITY_OPEN"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 198,
+     "sequence_in_tranche": 5,
+     "entry_key": "research:UY-R21",
+     "research_id": "UY-R21",
+     "country_id": "uy",
+     "name": "La Mañana",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "WEEKLY"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 199,
+     "sequence_in_tranche": 6,
+     "entry_key": "research:NI-R19",
+     "research_id": "NI-R19",
+     "country_id": "ni",
+     "name": "República 18",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 200,
+     "sequence_in_tranche": 7,
+     "entry_key": "research:BO-R20",
+     "research_id": "BO-R20",
+     "country_id": "bo",
+     "name": "Ahora El Pueblo",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "STATE_OR_PARTY_ORGAN"
+     ],
+     "regional_scope": "NATIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 201,
+     "sequence_in_tranche": 8,
+     "entry_key": "research:BO-R21",
+     "research_id": "BO-R21",
+     "country_id": "bo",
+     "name": "El Diario",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 202,
+     "sequence_in_tranche": 9,
+     "entry_key": "research:BO-R22",
+     "research_id": "BO-R22",
+     "country_id": "bo",
+     "name": "Página Siete",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 9,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 203,
+     "sequence_in_tranche": 10,
+     "entry_key": "research:CU-R08",
+     "research_id": "CU-R08",
+     "country_id": "cu",
+     "name": "elTOQUE",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [
+      "PUBLISHER_BASED_ABROAD"
+     ],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "OPEN_PER_RESEARCH",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 204,
+     "sequence_in_tranche": 11,
+     "entry_key": "research:MX-R01",
+     "research_id": "MX-R01",
+     "country_id": "mx",
+     "name": "Noroeste",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "REGISTERED_NOT_YET_YIELDING",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "GROUP_EVIDENCED_COUNT_ONCE",
+     "live_candidate": false,
+     "route_count": 4,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 205,
+     "sequence_in_tranche": 12,
+     "entry_key": "research:MX-R34",
+     "research_id": "MX-R34",
+     "country_id": "mx",
+     "name": "El Norte",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 206,
+     "sequence_in_tranche": 13,
+     "entry_key": "research:MX-R36",
+     "research_id": "MX-R36",
+     "country_id": "mx",
+     "name": "El Sur de Acapulco",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "REGIONAL",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 207,
+     "sequence_in_tranche": 14,
+     "entry_key": "research:MX-R39",
+     "research_id": "MX-R39",
+     "country_id": "mx",
+     "name": "Reforma",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 0,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 208,
+     "sequence_in_tranche": 15,
+     "entry_key": "research:CL-R21",
+     "research_id": "CL-R21",
+     "country_id": "cl",
+     "name": "El Mercurio",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "REDISCOVERY",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 3,
+     "request_cap_proposed": 0
+    },
+    {
+     "program_seq": 209,
+     "sequence_in_tranche": 16,
+     "entry_key": "research:ES-R03",
+     "research_id": "ES-R03",
+     "country_id": "es",
+     "name": "20minutos",
+     "decision": "DEFERRED_NO_ACQUISITION",
+     "finding_class": "NEW_SOURCE",
+     "state": "DEFERRED",
+     "balance_value": "NONE_WHILE_BLOCKED",
+     "approvals_needed": [],
+     "special_profile": [],
+     "regional_scope": "NOT_ESTABLISHED",
+     "independence_status": "NO_STATEMENT",
+     "live_candidate": false,
+     "route_count": 1,
+     "request_cap_proposed": 0
+    }
+   ],
+   "entry_count": 16,
+   "live_candidates": 0,
+   "request_cap_total_proposed": 0
+  },
+  {
+   "tranche": "Q6_REGISTERED_NOT_RESEARCHED",
+   "order": 15,
+   "owner": "Session_D",
+   "title": "Registered outlets absent from the IN5 plan (earlier plans were not examined) and not in the research records",
+   "rule": "already registered, no access hold, no scientific hold: the cheapest additions to the outlet base; ordered by country attainment; they need an offline desk review (their research gap) before any live step",
+   "entries": [
+    {
+     "program_seq": 210,
+     "sequence_in_tranche": 1,
+     "entry_key": "hypothesis:cu_5_de_septiembre",
+     "outlet_id": "cu_5_de_septiembre",
+     "country_id": "cu",
+     "name": "5 de Septiembre",
+     "state": "REGISTERED_NOT_IN_LAST_PLAN",
+     "october_not_ready_reason": "ROBOTS_UNREADABLE",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_LIVE"
+     ],
+     "live_candidate": true,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 211,
+     "sequence_in_tranche": 2,
+     "entry_key": "hypothesis:cu_periodico26",
+     "outlet_id": "cu_periodico26",
+     "country_id": "cu",
+     "name": "Periódico 26",
+     "state": "REGISTERED_NOT_IN_LAST_PLAN",
+     "october_not_ready_reason": "ROBOTS_NOT_REACHED",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_LIVE"
+     ],
+     "live_candidate": true,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 212,
+     "sequence_in_tranche": 3,
+     "entry_key": "hypothesis:pa_panama_24_horas",
+     "outlet_id": "pa_panama_24_horas",
+     "country_id": "pa",
+     "name": "Panama 24 Horas",
+     "state": "REGISTERED_NOT_IN_LAST_PLAN",
+     "october_not_ready_reason": "ROBOTS_UNREADABLE",
+     "approvals_needed": [
+      "G_IDENT",
+      "G_LIVE"
+     ],
+     "live_candidate": true,
+     "request_cap_proposed": 18
+    },
+    {
+     "program_seq": 213,
+     "sequence_in_tranche": 4,
+     "entry_key": "hypothesis:ve_analitica",
+     "outlet_id": "ve_analitica",
+     "country_id": "ve",
+     "name": "Analitica",
+     "state": "REGISTERED_NOT_IN_LAST_PLAN",
+     "october_not_ready_reason": null,
+     "approvals_needed": [
+      "G_IDENT",
+      "G_LIVE"
+     ],
+     "live_candidate": true,
+     "request_cap_proposed": 18
+    }
+   ],
+   "entry_count": 4,
+   "live_candidates": 4,
+   "request_cap_total_proposed": 72
+  }
+ ],
+ "known_gaps": {
+  "october_november_deficit_without_date_route": [
+   {
+    "country_id": "mx",
+    "october_plus_november_share": 0.189
+   },
+   {
+    "country_id": "ar",
+    "october_plus_november_share": 0.197
+   },
+   {
+    "country_id": "py",
+    "october_plus_november_share": 0.26
+   },
+   {
+    "country_id": "uy",
+    "october_plus_november_share": 0.277
+   },
+   {
+    "country_id": "cl",
+    "october_plus_november_share": 0.319
+   },
+   {
+    "country_id": "ve",
+    "october_plus_november_share": 0.355
+   },
+   {
+    "country_id": "co",
+    "october_plus_november_share": 0.357
+   }
+  ],
+  "note": "the eight countries with the lowest October plus November share of their counted BODY words that have no route with a date in its address in the research evidence: October and November can only be reached there through listings or feeds, or need a research increment; Costa Rica has no stock and no share",
+  "research_increment_hypotheses": [
+   "co_la_silla_vacia",
+   "hn_latribuna"
+  ]
+ },
+ "shortlist_note": "A proposal for later live qualification. 'first_checks' are route hypotheses, never requested. Nicaragua has no shortlist entry: every remaining Nicaraguan candidate awaits a population decision or is held.",
+ "shortlist": [
+  {
+   "country_id": "mx",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "MX-R02",
+   "name": "Chiapas Paralelo",
+   "origin": "https://www.chiapasparalelo.com",
+   "existing_outlet_id": "mx_chiapas_paralelo",
+   "registry_status": "registered",
+   "portfolio_status": "QUALIFIED_NOT_ADMITTED",
+   "tranche": "O_OPERATOR_DECISION",
+   "decision": "OPERATOR_DECISION_FIRST",
+   "step": "ADMISSION_DECISION",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_POP"
+   ],
+   "first_checks": [],
+   "first_check_note": "no request: operator admission decision on the existing evidence",
+   "known": "registered, technically qualified 2026-12-17; 36 listed October/November candidates never requested (wave document 2026-12-26)",
+   "risks": "special stratum, own-editorial share to be shown per material (CPD-0064)",
+   "route_count": 5,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "MX-R10",
+   "name": "Diario de Yucatán",
+   "origin": "https://yucatan.com.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.yucatan.com.mx/noticias",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "section listing",
+   "known": "Grupo Megamedia; listing opened by the research tool; Yucatan",
+   "risks": "two time statements on the list (published / updated); no feed known",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "MX-R13",
+   "name": "El Imparcial",
+   "origin": "https://elimparcial.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.elimparcial.com/son/sonora/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "Sonora section listing",
+   "known": "Impresora y Editorial Hermosillo; Sonora",
+   "risks": "several regional editions on one host: isolate Sonora; agency and group bylines",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "MX-R16",
+   "name": "NVI Noticias",
+   "origin": "https://nvinoticias.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.nvinoticias.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Editorial Golfo Pacifico; Oaxaca",
+   "risks": "current control of the group unknown; press releases",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "MX-R17",
+   "name": "Pulso Diario de San Luis",
+   "origin": "https://pulsoslp.com.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://pulsoslp.com.mx/slp",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "San Luis Potosi section listing",
+   "known": "Editora Mival; dated articles with authors",
+   "risks": "ownership group unknown; regional breadth to be shown",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "MX-R15",
+   "name": "Imagen del Golfo",
+   "origin": "https://imagendelgolfo.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": "imagen_del_golfo_mx",
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://imagendelgolfo.mx/ultimas-noticias",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "latest-news listing",
+   "known": "Imagen del Golfo Multimedios; Veracruz",
+   "risks": "one operator for three hosts; press-release share",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "MX-R12",
+   "name": "El Diario de Juárez",
+   "origin": "https://eldiariodejuarez.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://eldiariodejuarez.mx/seccion/juarez/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "Juarez section listing",
+   "known": "Publicaciones Paso del Norte; named local reporters",
+   "risks": "diario.mx identity and the Chihuahua interlink to settle first",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "MX-R11",
+   "name": "El Debate",
+   "origin": "https://debate.com.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.debate.com.mx/sinaloa-t640668",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "Sinaloa section listing",
+   "known": "Empresas El Debate; Sinaloa",
+   "risks": "multiple city editions on one host; possible takeover share; same region as Noroeste",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 9,
+   "role": "SHORTLIST",
+   "research_id": "MX-R18",
+   "name": "Vanguardia",
+   "origin": "https://vanguardia.com.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://vanguardia.com.mx/noticias",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "news listing",
+   "known": "Grupo Editorial Coahuila; Saltillo",
+   "risks": "carries Reforma material: separate foreign sources",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 10,
+   "role": "SHORTLIST",
+   "research_id": "MX-R08",
+   "name": "Animal Político",
+   "origin": "https://animalpolitico.com",
+   "existing_outlet_id": "mx_animal_politico",
+   "registry_status": "registered",
+   "portfolio_status": "REGISTERED_TECHNICAL_PROBLEM",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+   "step": "QUALIFY_REGISTERED",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://grupoanimal.mx/noticias",
+     "kind": "section_page",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    },
+    {
+     "url": "http://www.animalpolitico.com/feed/",
+     "kind": "rss",
+     "confidence": "registry_only",
+     "use": "EXISTING_REGISTERED_CHANNEL"
+    }
+   ],
+   "first_check_note": "channel replacement: identity of the other host first, then a current feed or listing",
+   "known": "registered; national digital newsroom",
+   "risks": "legacy http feed fails; the listed route is on grupoanimal.mx",
+   "route_count": 2,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 11,
+   "role": "SHORTLIST",
+   "research_id": "MX-R14",
+   "name": "El Informador",
+   "origin": "https://informador.mx",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N1_2027Q1_MX",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "POLICY_CHECK_THEN_REGISTER",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.informador.mx/pages/rss.html",
+     "kind": "rss_directory",
+     "confidence": "publisher_indexed",
+     "use": "EVIDENCE_ONLY"
+    },
+    {
+     "url": "https://hemeroteca.informador.com.mx/",
+     "kind": "archive",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "terms-of-use review before any request; then RSS overview and hemeroteca",
+   "known": "Union Editorialista; Guadalajara; archive host evidenced",
+   "risks": "explicit reuse restrictions in the terms (CPD-0017): may end the candidacy",
+   "route_count": 3,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 12,
+   "role": "RESERVE",
+   "research_id": "MX-R09",
+   "name": "Aristegui Noticias",
+   "origin": "https://aristeguinoticias.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N4_2027Q1_RESERVE",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.aristeguinoticias.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "national digital newsroom (publisher index only)",
+   "risks": "separate text from radio/video and agency material",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "mx",
+   "rank": 13,
+   "role": "RESERVE",
+   "research_id": "MX-R03",
+   "name": "El Sol de México",
+   "origin": "https://oem.com.mx/elsoldemexico/",
+   "existing_outlet_id": "mx_el_sol_de_mexico",
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N4_2027Q1_RESERVE",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": "oem_mx",
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://oem.com.mx/elsoldemexico/tags/temas/oem",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "path-scoped tag listings on oem.com.mx",
+   "known": "portfolio candidate since 2026-12-17; OEM",
+   "risks": "shared platform: identity by path; one voice, not the group's editions",
+   "route_count": 3,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "CL-R01",
+   "name": "BioBioChile",
+   "origin": "https://www.biobiochile.cl",
+   "existing_outlet_id": "cl_biobiochile",
+   "registry_status": "registered",
+   "portfolio_status": "REGISTERED_TECHNICAL_PROBLEM",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+   "step": "QUALIFY_REGISTERED",
+   "publisher_group": null,
+   "special_profile": [
+    "BROADCAST_ORIGIN"
+   ],
+   "approvals_needed": [
+    "G_LIVE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.biobiochile.cl/sitemap.xml",
+     "kind": "sitemap_index",
+     "confidence": "registry_only",
+     "use": "EXISTING_REGISTERED_CHANNEL"
+    },
+    {
+     "url": "https://feeds.feedburner.com/radiobiobio/NNeJ",
+     "kind": "rss",
+     "confidence": "registry_only",
+     "use": "EXISTING_REGISTERED_CHANNEL"
+    }
+   ],
+   "first_check_note": "registered sitemap index, then the registered feed after a policy check",
+   "known": "registered; news sitemap stale",
+   "risks": "feed on another host; radio origin",
+   "route_count": 4,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "CL-R06",
+   "name": "El Día",
+   "origin": "https://diarioeldia.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Antonio Puga y Compania; La Serena; one article readable",
+   "risks": "BioBioChile cooperation",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "CL-R05",
+   "name": "Diario Concepción",
+   "origin": "https://diarioconcepcion.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "UNIVERSITY_SUPPORTED"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.diarioconcepcion.cl/?lang=es",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "company of the Universidad de Concepcion; Biobio",
+   "risks": "institutional ownership: confirm that it is a general daily",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "CL-R09",
+   "name": "El Rancagüino",
+   "origin": "https://elrancaguino.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.elrancaguino.cl/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Sociedad Informativa Regional; Rancagua; dated article readable",
+   "risks": "paper and digital offers differ",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "CL-R08",
+   "name": "El Pingüino",
+   "origin": "https://elpinguino.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.elpinguino.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Patagonica Publicaciones; Punta Arenas",
+   "risks": "BioBioChile cooperation",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "CL-R07",
+   "name": "El Observador (Quillota)",
+   "origin": "https://observador.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Empresa Periodistica El Observador; Quillota",
+   "risks": "name shared with Costa Rican and Uruguayan titles",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "CL-R04",
+   "name": "Diario Chañarcillo",
+   "origin": "https://chanarcillo.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.chanarcillo.cl/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Atacama; company change notice of November 2026",
+   "risks": "ownership open; press releases",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cl",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "CL-R03",
+   "name": "El Mostrador",
+   "origin": "https://www.elmostrador.cl",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.elmostrador.cl/noticias/pais/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "access first: direct opening failed for the research tool",
+   "known": "portfolio candidate; national digital",
+   "risks": "cause of the failure unknown; a challenge ends it",
+   "route_count": 4,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "UY-R12",
+   "name": "El Acontecer",
+   "origin": "https://elacontecer.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Durazno; OPI member; free news by its terms",
+   "risks": "automation terms and owner open",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "UY-R10",
+   "name": "Diario Atlas",
+   "origin": "https://atlasdiario.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://atlasdiario.com.uy/category/melo/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "Melo section listing",
+   "known": "Cerro Largo; OPI member",
+   "risks": "owner unknown",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "UY-R11",
+   "name": "Diario Crónicas (Mercedes)",
+   "origin": "https://diariocronicas.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.diariocronicas.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Soriano; daily dated local reports (publisher index)",
+   "risks": "not the business weekly Cronicas; press releases",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "UY-R14",
+   "name": "La Prensa",
+   "origin": "https://laprensa.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://laprensa.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Salto; OPI member",
+   "risks": "dates and authors to be seen on articles",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "UY-R13",
+   "name": "Hoy Canelones",
+   "origin": "https://hoycanelones.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://hoycanelones.com.uy/?cat=2&page=2",
+     "kind": "paginated_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "paginated category listing",
+   "known": "Canelones; OPI member",
+   "risks": "owner unknown",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "UY-R02",
+   "name": "Caras y Caretas",
+   "origin": "https://www.carasycaretas.com.uy",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "NEWS_MAGAZINE"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.carasycaretas.com.uy/politica",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    },
+    {
+     "url": "https://www.carasycaretas.com.uy/interior/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "section listings",
+   "known": "portfolio candidate; news weekly or magazine",
+   "risks": "opinion mix; not CARAS lifestyle",
+   "route_count": 3,
+   "request_authorized": false
+  },
+  {
+   "country_id": "uy",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "UY-R06",
+   "name": "El Observador Uruguay",
+   "origin": "https://www.elobservador.com.uy",
+   "existing_outlet_id": "uy_el_observador",
+   "registry_status": "registered",
+   "portfolio_status": "REGISTERED_TECHNICAL_PROBLEM",
+   "tranche": "E0_EXISTING_BYTES",
+   "decision": "SCIENTIFIC_REVIEW_ON_EXISTING_BYTES",
+   "step": "OFFLINE_RULE",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_SCI"
+   ],
+   "first_checks": [],
+   "first_check_note": "offline only: candidate rule from preserved bytes",
+   "known": "registered; 141 declared-free pages preserved would pass",
+   "risks": "the drafted rule leaked advertorials",
+   "route_count": 5,
+   "request_authorized": false
+  },
+  {
+   "country_id": "sv",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "SV-R07",
+   "name": "Periódico El País (Santa Ana)",
+   "origin": "https://elpais.com.sv",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://elpais.com.sv/category/actualidad/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    },
+    {
+     "url": "https://elpais.com.sv/feed",
+     "kind": "rss",
+     "confidence": "third_party_evidenced",
+     "use": "CONFIRM_FIRST_PARTY_ROUTE_FIRST"
+    }
+   ],
+   "first_check_note": "category listing; the feed is third-party evidenced and is confirmed first",
+   "known": "portfolio candidate; Santa Ana",
+   "risks": "press-release and event texts",
+   "route_count": 3,
+   "request_authorized": false
+  },
+  {
+   "country_id": "sv",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "SV-R09",
+   "name": "ContraPunto",
+   "origin": "https://contrapunto.com.sv",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "OFFICIAL_COMMUNICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.contrapunto.com.sv/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "national digital; dated articles",
+   "risks": "strong share of government notices; independence to be checked",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "sv",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "SV-R12",
+   "name": "TCS Ahora",
+   "origin": "https://tcsahora.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "BROADCAST_ORIGIN"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.tcsahora.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "written news portal of TCS",
+   "risks": "broadcaster: original written body to be shown",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "sv",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "SV-R11",
+   "name": "El Salvador Times",
+   "origin": "https://elsalvadortimes.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "one article seen (AMP)",
+   "risks": "canonical address and own production open",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "BO-R09",
+   "name": "El País (Tarija)",
+   "origin": "https://elpais.bo",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Boqueron Multimedia; dated article with byline",
+   "risks": "quotes radio and video sources",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "BO-R10",
+   "name": "La Palabra del Beni",
+   "origin": "https://lapalabradelbeni.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE"
+   ],
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Editorial Tiempos del Beni; own editorial council",
+   "risks": "volume unknown; syndication open",
+   "route_count": 0,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "BO-R04",
+   "name": "Correo del Sur",
+   "origin": "https://correodelsur.com",
+   "existing_outlet_id": "bo_correo_del_sur",
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": "editora_del_sur_bo",
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://correodelsur.com/local",
+     "kind": "section_page",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "local section page",
+   "known": "portfolio candidate; Sucre; readable dated article",
+   "risks": "Editora del Sur: counts once with El Potosi",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "BO-R05",
+   "name": "La Patria",
+   "origin": "https://lapatria.bo",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://lapatria.bo/enfoque-nacional/",
+     "kind": "section_page",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "national-focus section page",
+   "known": "portfolio candidate; Oruro",
+   "risks": "print edition and HTML to keep apart",
+   "route_count": 4,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "BO-R07",
+   "name": "El Potosí",
+   "origin": "https://elpotosi.net",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": "editora_del_sur_bo",
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://elpotosi.net/local/",
+     "kind": "section_page",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    },
+    {
+     "url": "https://elpotosi.net/hemeroteca/local/20260615",
+     "kind": "date_archive",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "local section, then the dated hemeroteca (backfill needs its own authorization)",
+   "known": "portfolio candidate; dated archive address evidenced",
+   "risks": "same publisher as Correo del Sur",
+   "route_count": 4,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "BO-R03",
+   "name": "Brújula Digital",
+   "origin": "https://brujuladigital.net",
+   "existing_outlet_id": "bo_brujula_digital",
+   "registry_status": "registered",
+   "portfolio_status": "REGISTERED_TECHNICAL_PROBLEM",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "QUALIFY_CHANNELS_OF_REGISTERED_OUTLET",
+   "step": "QUALIFY_REGISTERED",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://brujuladigital.net/rss.xml",
+     "kind": "rss",
+     "confidence": "registry_only",
+     "use": "EXISTING_REGISTERED_CHANNEL"
+    },
+    {
+     "url": "https://brujuladigital.net/sitemap-news.xml",
+     "kind": "sitemap",
+     "confidence": "registry_only",
+     "use": "EXISTING_REGISTERED_CHANNEL"
+    }
+   ],
+   "first_check_note": "bounded recheck of the registered channels, only if authorised",
+   "known": "registered; channels current 2026-11-14",
+   "risks": "article requests answered HTTP 500",
+   "route_count": 3,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "BO-R11",
+   "name": "Visión 360",
+   "origin": "https://vision360.bo",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.vision360.bo/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Periodismo Digital Visiomun360; national digital",
+   "risks": "owner unknown; partner content",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "bo",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "BO-R08",
+   "name": "Urgente.bo",
+   "origin": "https://www.urgente.bo",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N2_2027Q1_PRIORITY2",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "SYNDICATION_RISK"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.urgente.bo/tendencias",
+     "kind": "section_page",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "topic section page",
+   "known": "portfolio candidate; supplies Opinion",
+   "risks": "supplier relation: deduplicate",
+   "route_count": 2,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cr",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "CR-R05",
+   "name": "Semanario Universidad",
+   "origin": "https://semanariouniversidad.com",
+   "existing_outlet_id": "cr_semanario_universidad",
+   "registry_status": "not_in_registry",
+   "portfolio_status": "OPERATOR_DECISION",
+   "tranche": "O_OPERATOR_DECISION",
+   "decision": "OPERATOR_DECISION_FIRST",
+   "step": "ADMISSION_DECISION",
+   "publisher_group": null,
+   "special_profile": [
+    "WEEKLY",
+    "UNIVERSITY_SUPPORTED"
+   ],
+   "approvals_needed": [
+    "G_POP"
+   ],
+   "first_checks": [
+    {
+     "url": "https://semanariouniversidad.com/ultima-hora/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "AWAITS_OPERATOR_DECISION"
+    }
+   ],
+   "first_check_note": "no request: admission decision first (institution-published weekly); then paginated listing",
+   "known": "portfolio candidate; University of Costa Rica; broad weekly",
+   "risks": "institutional publisher; campus and press texts; weekly volume",
+   "route_count": 4,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cr",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "CR-R07",
+   "name": "AmeliaRueda.com",
+   "origin": "https://ameliarueda.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "KNOWN_UNQUALIFIED",
+   "tranche": "N3_2027Q1_CR",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [
+    "MULTIMEDIA_NEWSROOM"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://ameliarueda.com/noticias-costa-rica",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "news listing",
+   "known": "portfolio candidate; dated texts",
+   "risks": "agency items and galleries",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cr",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "CR-R10",
+   "name": "Monumental",
+   "origin": "https://monumental.co.cr",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N3_2027Q1_CR",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": "grupo_repretel_cr",
+   "special_profile": [
+    "BROADCAST_ORIGIN"
+   ],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://www.monumental.co.cr/category/nacionales/politica/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "politics category listing",
+   "known": "Grupo Repretel radio newsroom",
+   "risks": "count once with Noticias Repretel",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cr",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "CR-R16",
+   "name": "PZ Actual",
+   "origin": "https://pzactual.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N3_2027Q1_CR",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://pzactual.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Perez Zeledon; small team documented",
+   "risks": "identity against PZ Noticias; press releases",
+   "route_count": 1,
+   "request_authorized": false
+  },
+  {
+   "country_id": "cr",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "CR-R12",
+   "name": "Guana Noticias",
+   "origin": "https://guananoticias.com",
+   "existing_outlet_id": null,
+   "registry_status": "not_in_registry",
+   "portfolio_status": "NEW",
+   "tranche": "N3_2027Q1_CR",
+   "decision": "PROPOSE_REGISTRATION_THEN_QUALIFY",
+   "step": "REGISTER_THEN_QUALIFY",
+   "publisher_group": null,
+   "special_profile": [],
+   "approvals_needed": [
+    "G_IDENT",
+    "G_REG",
+    "G_LIVE",
+    "G_RULE"
+   ],
+   "first_checks": [
+    {
+     "url": "https://guananoticias.com/latest-news/",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "use": "LISTING_RULE_CANDIDATE"
+    }
+   ],
+   "first_check_note": "latest-news listing",
+   "known": "Guanacaste; alternative to La Voz de Guanacaste",
+   "risks": "promotional mix; newsroom to be identified",
+   "route_count": 1,
+   "request_authorized": false
+  }
+ ],
+ "first_live_authorization_draft": {
+  "scope": "N1_2027Q1_MX first (operator priority 1); N2 and N3 follow in their own authorizations, at most 24 outlets per wave (CPD-0025); only entries that pass S0, are registered and carry no hold",
+  "outlets_at_most": 10,
+  "request_cap_total_upper_bound": 180,
+  "caps_basis": "per-outlet precedent cap times the number of outlets; the total is an upper bound",
+  "not_included": [
+   "archive or backfill acquisition (separate G_BACKFILL)",
+   "any outlet under a hold",
+   "entries needing a registration that has not been applied"
+  ]
+ },
+ "interfaces": {
+  "Session_E": [
+   "CR-R01",
+   "UY-R05",
+   "UY-R06",
+   "ES-R02",
+   "co_el_nuevo_siglo (scientific hold SH-2026-12-04-1; not a research record)"
+  ],
+  "Session_E_additional_usability_cases": [
+   "ar_la_nacion",
+   "ar_perfil",
+   "co_el_espectador",
+   "co_semana",
+   "es_abc",
+   "es_el_correo",
+   "es_eldiario_es"
+  ],
+  "Session_D": "N1 to N4, Q1, Q2, Q3, Q3B, Q4, Q5, Q6; H_HOLD_RESPECT questions to the hold owner"
+ }
+}

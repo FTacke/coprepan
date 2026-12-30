@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-28 |
-| Status | `ACTIVE`, provisional until a retention rule is adopted |
+| Status | `ACTIVE` |
 | Decided by | the operator, 28.12.2026: suspend the automatic deletion of older CSD backups for now without affecting the backups themselves, and prepare a graduated retention strategy for decision |
-| Kind | change of two scheduled tasks |
+| Kind | change of two scheduled tasks; provisional until a retention rule is adopted |
 | Scope | `COPREPAN_CSDBackup` (copies on the second volume) and `COPREPAN_CSDPreserve` (copies on the share) |
 | Does not change | the code, the times of the tasks, any existing copy, the verification of a copy, any release |
 
@@ -24,11 +24,22 @@ files stay. The definitions before the change are saved as XML under
 The preservation run that was active during the change (started 12:00) still carries `--keep 7`; the share held two dated
 copies at that moment, so it had nothing to remove.
 
+## Alternatives considered
+
+- Marking every new copy with a keep file: has to be repeated after every run and fails silently when forgotten.
+- Changing the code of the rotation: not possible while a wave holds `main`, and not needed for a suspension.
+
 ## Consequences
 
 - The dated copies accumulate, each a full copy. Disk use grows with every run.
 - `scripts/install_csd_tasks.ps1` still states `--keep 7` on `main`; **re-installing the tasks from `main` would restore
   the rotation.** The script's value follows with the integration after `in10`.
+
+## Superseded in part (2026-12-30)
+
+The retention rule adopted on 30.12.2026 is [CPD-0087](CPD-0087_csd-backup-retention-daily-and-weekly.md). It replaces this
+suspension for `COPREPAN_CSDBackup` once its conditions are met; until then this record stands. `COPREPAN_CSDPreserve` stays at
+`--keep 100000`.
 
 ## Not decided here
 

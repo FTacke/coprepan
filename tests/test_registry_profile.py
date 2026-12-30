@@ -12,6 +12,10 @@ from coprepan import registry as R
 
 REPO = Path(__file__).resolve().parents[1]
 RECORD = REPO / "config" / "registry_review" / "cpd0064_profile_assignment_2026-12-19.json"
+RECORD_0080 = REPO / "config" / "registry_review" / "cpd0080_profile_assignment_2026-12-27.json"
+RECORD_FIRST_PARTY = REPO / "config" / "registry_review" / "cpd0080_first_party_profile_assignment_2026-12-27.json"
+RECORD_TRADE_UNION = REPO / "config" / "registry_review" / "cpd0080_trade_union_profile_assignment_2026-12-27.json"
+RECORDS = (RECORD, RECORD_0080, RECORD_FIRST_PARTY, RECORD_TRADE_UNION)           # in the order they were applied
 
 
 def _tool():
@@ -93,18 +97,23 @@ def test_the_pinned_export_row_does_not_change_with_a_profile():
 # --- the tracked registry and its record -------------------------------------------------------------------------------
 
 
-def test_the_assignment_record_agrees_with_the_tracked_registry():
-    record = json.loads(RECORD.read_text(encoding="utf-8"))
+def test_the_assignment_records_agree_with_the_tracked_registry():
     registry = R.load_registry(REPO / "config" / "outlet_registry.json")
-    assert record["schema"] == "coprepan-registry-profile-assignment/v1" and record["gate"] == "O-11" and record["authority"]
-    recorded = {}
-    for entry in record["assignments"]:
-        assert entry["outlet_id"] not in recorded and entry["evidence"]
-        assert all(item["claim"] and item["how"] and item["source"] for item in entry["evidence"])
-        recorded[entry["outlet_id"]] = entry["profile"]
-        assert registry.resolve(entry["outlet_id"])["editorial_profile"] == entry["profile"]
-    # no profile outside the record: nothing was assigned without evidence
+    recorded: dict[str, dict] = {}
+    for path in RECORDS:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        assert record["schema"] == "coprepan-registry-profile-assignment/v1" and record["gate"] == "O-11" and record["authority"]
+        seen = set()
+        for entry in record["assignments"]:
+            assert entry["outlet_id"] not in seen and entry["evidence"]
+            seen.add(entry["outlet_id"])
+            assert all(item["claim"] and item["how"] and item["source"] for item in entry["evidence"])
+            recorded.setdefault(entry["outlet_id"], {}).update(entry["profile"])
     assert {i for i, o in registry.outlets.items() if "editorial_profile" in o} == set(recorded)
+    # no value outside the records: nothing was assigned without evidence
+    for identifier, values in recorded.items():
+        held = registry.outlet_profile(identifier)
+        assert held == {**R.DEFAULT_PROFILE, **values}
 
 
 def test_the_tracked_profiles_state_what_the_qualification_records_decide():
@@ -123,18 +132,24 @@ def test_the_tracked_profiles_state_what_the_qualification_records_decide():
 
 
 def test_the_profile_changes_no_admission_hold_or_ownership_field():
-    """The record applies to the registry without touching any other field of any outlet."""
+    """The records apply in order to the registry without touching any other field of any outlet."""
     tool = _tool()
     registry_document = json.loads((REPO / "config" / "outlet_registry.json").read_text(encoding="utf-8"))
-    stripped = copy.deepcopy(registry_document)
-    for item in stripped["outlets"]:
+    # outlets a registration added after the last assignment (qualification wave 1) were not in the registry the records pin
+    later = {entry["outlet_id"] for path in (REPO / "config" / "registry_review").glob("q1_mx_ni_registration_*.json")
+             for entry in json.loads(path.read_text(encoding="utf-8"))["registered"] if entry.get("new_outlet")}
+    registry_document["outlets"] = [item for item in registry_document["outlets"] if item["outlet_id"] not in later]
+    state = copy.deepcopy(registry_document)
+    for item in state["outlets"]:
         item.pop("editorial_profile", None)
-    record = json.loads(RECORD.read_text(encoding="utf-8"))
-    draft = {k: v for k, v in record.items() if k not in ("reviewed_on", "authority", "registry_sha256_before", "registry_sha256_after")}
-    result = tool.apply(draft, stripped, approved_by="A Tester", approved_on="2026-12-19")
-    assert result["registry"] == registry_document
-    assert result["record"]["registry_sha256_before"] == record["registry_sha256_before"]
-    assert result["record"]["registry_sha256_after"] == record["registry_sha256_after"]
+    for path in RECORDS:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        draft = {k: v for k, v in record.items() if k not in ("reviewed_on", "authority", "registry_sha256_before", "registry_sha256_after")}
+        result = tool.apply(draft, state, approved_by="A Tester", approved_on=record["reviewed_on"])
+        assert result["record"]["registry_sha256_before"] == record["registry_sha256_before"]
+        assert result["record"]["registry_sha256_after"] == record["registry_sha256_after"]
+        state = result["registry"]
+    assert state == registry_document
 
 
 def test_the_tool_refuses_unknown_values_unregistered_outlets_and_repeats():
@@ -155,3 +170,171 @@ def test_the_tool_refuses_unknown_values_unregistered_outlets_and_repeats():
         tool.apply(make(ok, ok), base, approved_by="A", approved_on="2026-12-19")
     with pytest.raises(tool.AssignmentError):
         tool.apply(make({**ok, "evidence": []}), base, approved_by="A", approved_on="2026-12-19")
+
+
+# --- CPD-0080: further dimensions, filling, news agencies, the side table ----------------------------------------------
+
+
+@pytest.mark.parametrize("field", sorted(R.PROFILE_DIMENSIONS))
+def test_every_value_of_a_new_dimension_is_accepted_and_others_are_refused(field):
+    for value in R.PROFILE_DIMENSIONS[field]:
+        registry = R.validate_registry(doc(outlet(editorial_profile=profile(**{field: value}))))
+        assert registry.outlet_profile("uy_el_pais")[field] == value
+    for bad in ("unknown", "yes", None, True):
+        with pytest.raises(R.RegistryError):
+            R.validate_registry(doc(outlet(editorial_profile=profile(**{field: bad}))))
+
+
+def test_a_profile_without_the_new_dimensions_stays_valid_and_reads_unverified():
+    old = {key: R.DEFAULT_PROFILE[key] for key in (*R.PROFILE_FLAG_FIELDS, "admission_condition")}
+    registry = R.validate_registry(doc(outlet(editorial_profile=old)))
+    assert all(registry.outlet_profile("uy_el_pais")[field] == "unverified" for field in R.PROFILE_DIMENSIONS)
+
+
+def _assignment(tool, values, identifier="uy_el_pais"):
+    return {"schema": tool.ASSIGNMENT_SCHEMA, "gate": "O-11", "prepared_on": "2026-12-27", "decision": "CPD-0080",
+            "assignments": [{"outlet_id": identifier, "profile": values, "evidence": [{"claim": "c", "how": "h", "source": "s"}]}]}
+
+
+def test_an_assignment_fills_unset_values_and_never_changes_a_set_one():
+    tool = _tool()
+    base = doc(outlet(editorial_profile=profile(exile_press="yes", media_type="newspaper", admission_condition="own_editorial_material_only")))
+
+    def apply(values, document=base):
+        return tool.apply(_assignment(tool, values), document, approved_by="A", approved_on="2026-12-27")["registry"]["outlets"][0]["editorial_profile"]
+
+    filled = apply({"publication_rhythm": "daily", "weekly_press": "no", "exile_press": "yes"})
+    assert (filled["publication_rhythm"], filled["weekly_press"], filled["exile_press"], filled["media_type"]) == ("daily", "no", "yes", "newspaper")
+    for conflicting in ({"exile_press": "no"}, {"exile_press": "unverified"}, {"media_type": "digital_native"},
+                        {"admission_condition": "none_recorded"}):
+        with pytest.raises(tool.AssignmentError):
+            apply(conflicting)
+    with pytest.raises(tool.AssignmentError):
+        apply({"exile_press": "yes"})                                            # fills nothing
+    with pytest.raises(R.RegistryError):
+        apply({"colour": "red"}, doc(outlet()))
+
+
+AGENCY = [{"outlet_type": "news_agency"}, {"editorial_profile": {**R.DEFAULT_PROFILE, "media_type": "news_agency"}}]
+
+
+@pytest.mark.parametrize("overrides", AGENCY)
+def test_a_news_agency_is_excluded_with_a_named_reason(overrides):
+    assert R.collection_exclusion(outlet(**overrides)) == R.NEWS_AGENCY_NOT_COLLECTED
+    assert R.collection_exclusion(outlet()) is None
+
+
+@pytest.mark.parametrize("attributes", AGENCY)
+def test_registration_refuses_a_news_agency(attributes):
+    spec = importlib.util.spec_from_file_location("apply_registration_proposal", REPO / "scripts" / "apply_registration_proposal.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    entry = {"outlet_id": "uy_agencia", "country_id": "uy", "display_name": "Agencia", "attributes_set": attributes, "attributes_left_unknown": [],
+             "web_origins": ["https://agencia.example.test"], "url_rules": {"version": "uy_agencia-url-rules/v1"},
+             "new_channels": [{"channel_id": "uy_agencia:ch:rss_001", "kind": "rss", "url": "https://agencia.example.test/feed", "valid_from": "unknown"}],
+             "channel_order": ["uy_agencia:ch:rss_001"], "channels_disabled_for_the_canary": [], "judgements_for_the_reviewer": [], "evidence": []}
+    proposal = {"schema": tool.PROPOSAL_SCHEMA, "gate": "O-11", "new_outlets": [entry]}
+    documents = [json.loads((REPO / "config" / name).read_text(encoding="utf-8")) for name in ("candidate_rules.json", "acquisition_policy.json")]
+    with pytest.raises(tool.ProposalError, match="NEWS_AGENCY_NOT_COLLECTED"):
+        tool.apply(proposal, doc(), *documents, approved_by="A", approved_on="2026-12-27")
+
+
+def test_intake_derivation_leaves_an_agency_out_with_the_reason():
+    spec = importlib.util.spec_from_file_location("derive_intake_plan", REPO / "scripts" / "derive_intake_plan.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    loaded = R.validate_registry(doc(outlet(outlet_type="news_agency"), outlet(outlet_id="uy_otro", outlet_type="news_agency")))
+    budget = {"duration_seconds": 3600, "cycle_seconds": 600, "total_requests": 100, "item_requests_per_outlet": 10, "item_requests_per_outlet_hour": 5,
+              "item_requests_per_origin": 10, "items_per_outlet_cycle": 2, "backlog_items_per_outlet_cycle": 1}
+    base = {"budget": budget, "controller": "intake-controller/5", "outlets": [{"outlet_id": "uy_el_pais", "allowance": {}}]}
+    plan = tool.derive(base, base_path="base.json", intake_id="x", evaluations=[], add=["uy_otro"], drop=[], overrides={}, registry_document=loaded,
+                       policy={"policy_version": "p", "disabled_channels": []}, rules={}, registry_sha256="0", base_sha256="0")
+    assert plan["outlets"] == [] and set(plan["left_out"]) == {"uy_el_pais", "uy_otro"}
+    assert all(reason == R.NEWS_AGENCY_NOT_COLLECTED for reason in plan["left_out"].values())
+
+
+def test_no_registered_outlet_is_recorded_as_an_agency():
+    registry = R.load_registry(REPO / "config" / "outlet_registry.json")
+    assert not [i for i, o in registry.outlets.items() if R.collection_exclusion(o)]
+
+
+def _export():
+    spec = importlib.util.spec_from_file_location("export_outlet_profiles", REPO / "scripts" / "export_outlet_profiles.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_side_table_states_every_dimension_of_every_registered_outlet(tmp_path):
+    from coprepan import outlet_profile as OP
+    from coprepan.canonical import sha256_bytes
+
+    tool = _export()
+    registry_path = REPO / "config" / "outlet_registry.json"
+    digest = sha256_bytes(registry_path.read_bytes())
+    out = tmp_path / f"coprepan-outlet-profile-v1_{digest}.json"
+    assert tool.main(["--out-dir", str(tmp_path)]) == 0
+    first = out.read_bytes()
+    assert tool.main(["--out-dir", str(tmp_path)]) == 0 and out.read_bytes() == first          # identical: left as it is
+    out.write_bytes(first + b" ")
+    assert tool.main(["--out-dir", str(tmp_path)]) == 2 and out.read_bytes() == first + b" "   # never replaced
+    table = json.loads(first)
+    registered = [i for i, o in R.load_registry(registry_path).outlets.items() if o["registration_status"] == "registered"]
+    assert table["schema"] == "coprepan-outlet-profile/v1" and table["join_key"] == "outlet_id" and table["registry_sha256"] == digest
+    assert [row["outlet_id"] for row in table["rows"]] == registered
+    assert all(set(row) == set(OP.COLUMNS) == set(table["columns"]) and all(row.values()) for row in table["rows"])
+    for row in table["rows"]:
+        for field in OP.VALUE_FIELDS:
+            assert row[f"{field}_basis"] in OP.BASES
+            unset = row[field] in ("unverified", "unknown", "none_recorded")
+            assert (row[f"{field}_basis"] == "not_documented") is unset is (row[f"{field}_assigned_on"] == OP.NOT_ASSIGNED)
+    rows = {row["outlet_id"]: row for row in table["rows"]}
+    assert rows["sv_diario_co_latino"]["institutional_control_basis"] == "preserved_page"
+    assert rows["bo_el_deber"]["media_type_basis"] == "search_result"
+    assert rows["mx_chiapas_paralelo"]["admission_condition_basis"] == "operator_statement"
+    assert (rows["pr_claridad"]["weekly_press_basis"], rows["pr_claridad"]["weekly_press_assigned_on"]) == ("third_party_research", "2026-12-19")
+
+
+def test_the_side_table_fails_closed_on_a_missing_outlet(tmp_path):
+    tool = _export()
+    wanted = tmp_path / "ids.txt"
+    wanted.write_text("outlet_id\nbo_el_deber\nzz_gone\n", encoding="utf-8")
+    assert tool.main(["--out-dir", str(tmp_path / "out"), "--require", str(wanted)]) == 1 and not (tmp_path / "out").exists()
+    wanted.write_text("bo_el_deber\n", encoding="utf-8")
+    assert tool.main(["--out-dir", str(tmp_path / "out"), "--require", str(wanted)]) == 0
+
+
+def test_a_registry_value_without_a_record_refuses_the_side_table(tmp_path):
+    from coprepan import outlet_profile as OP
+
+    path = tmp_path / "outlet_registry.json"
+    path.write_text(json.dumps(doc(outlet(editorial_profile=profile(media_type="newspaper")))), encoding="utf-8")
+    with pytest.raises(OP.OutletProfileError, match="no record assigns it"):
+        OP.build(path)
+
+
+def test_a_later_record_that_corrects_a_value_supersedes_the_earlier_one(tmp_path):
+    from coprepan import outlet_profile as OP
+
+    path = tmp_path / "outlet_registry.json"
+    path.write_text(json.dumps(doc(outlet(editorial_profile=profile(media_type="digital_native")))), encoding="utf-8")
+    records = tmp_path / "registry_review"
+    records.mkdir()
+
+    def record(name, day, value):
+        (records / f"{name}_profile_assignment_{day}.json").write_text(json.dumps({"reviewed_on": day, "assignments": [
+            {"outlet_id": "uy_el_pais", "profile": {"media_type": value},
+             "evidence": [{"claim": "c", "how": "h", "source": "s", "basis": "preserved_page"}]}]}), encoding="utf-8")
+
+    record("a", "2026-12-27", "newspaper")
+    record("b", "2027-01-05", "digital_native")
+    record("c", "2027-02-01", "digital_native")                # a restatement keeps the date the value was first recorded
+    row = OP.build(path)["rows"][0]
+    assert (row["media_type"], row["media_type_assigned_on"]) == ("digital_native", "2027-01-05")
+
+
+def test_every_tracked_side_table_is_named_by_its_registry_digest():
+    files = list((REPO / "config" / "outlet_profiles").glob("coprepan-outlet-profile-v1_*.json"))
+    assert files
+    for path in files:
+        assert path.name == f"coprepan-outlet-profile-v1_{json.loads(path.read_text(encoding='utf-8'))['registry_sha256']}.json"

@@ -662,9 +662,11 @@ def test_every_outlet_hypothesis_has_one_disposition_and_what_is_registered_is_w
     tracked = R.load_registry(CHECKOUT / "config" / "outlet_registry.json")
     registered = {o["outlet_id"] for o in tracked.outlets.values() if o["registration_status"] == "registered"}
     by_rules = {row["outlet_id"] for row in rows if row["disposition"] in ("REGISTER", "ALREADY_REGISTERED")}
-    # what a later, applied registration added (the source qualification of 2026-12-17): named by its own record, nothing else
-    later_path = CHECKOUT / "config" / "registry_review" / "qa_registration_2026-12-17.json"
-    later = {row["outlet_id"] for row in json.loads(later_path.read_text(encoding="utf-8"))["registered"]} if later_path.exists() else set()
+    # what later, applied registrations added (the source qualification of 2026-12-17; qualification wave 1 of Mexico and Nicaragua):
+    # named by their own records, nothing else
+    review = CHECKOUT / "config" / "registry_review"
+    later = {row["outlet_id"] for pattern in ("qa_registration_2026-12-17.json", "q1_mx_ni_registration_*.json")
+             for path in sorted(review.glob(pattern)) for row in json.loads(path.read_text(encoding="utf-8"))["registered"]}
     assert registered == by_rules | later and len(by_rules) == 114
     assert "co_el_tiempo" not in registered
     # a deferred hypothesis of the registry stays proposed unless a later record registered it; one from research alone is not in the registry at all

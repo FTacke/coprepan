@@ -1,0 +1,2791 @@
+{
+ "schema": "coprepan-discovery-portfolio-review/v1",
+ "review_id": "DPR-2026-12-27-1",
+ "review_date": "2026-12-27",
+ "reviewer": "Session_Discovery (agent review of the delivery of 2026-12-27; a proposal for the operator, not an operator decision)",
+ "note": "Hand-authored review layer over the research inventory. Everything not stated here is derived by rule in scripts/build_discovery_portfolio.py. Each tag below is taken from a statement of the research file (profile, ownership, scope or limitation text of the record named) and never from the reviewer's own knowledge of an outlet: where the research file is silent the outlet carries no tag and its independence stays open. Tags and group relations are proposals until a source profile is reviewed against the publisher's own imprint (Stage S0 of the qualification program). This layer is the layer of 2026-12-17 (unchanged in its file) with the seven countries of the delivery of 2026-12-27 re-sorted: tranches N1 to N4, A and O, a portfolio status per record, decision overrides and the shortlist. Tags of records first carried by the delivery are taken from its own columns and were not verified.",
+ "special_profile_vocabulary": {
+  "WEEKLY": "weekly title: a supplementary stratum, not a replacement for daily volume",
+  "UNIVERSITY_SUPPORTED": "carried by a university or university-linked body",
+  "BILINGUAL_EDITIONS": "parallel or mixed language versions (a language-identification matter): Spanish editorial articles only",
+  "NEWS_MAGAZINE": "news magazine: daily general news versus opinion or TV mix to be verified",
+  "MULTIMEDIA_NEWSROOM": "multimedia newsroom: original text only, video and audio pages excluded",
+  "TABLOID": "boulevard or tabloid profile: its own sample",
+  "TITLE_CONTINUITY_OPEN": "title or operator continuity with a historical title is not established",
+  "DOMAIN_CHANGE_OPEN": "the title moved to another origin; continuity of one outlet id is to be documented, no new id for the same title",
+  "PUBLISHER_BASED_ABROAD": "publisher or legal operator outside the country of coverage; country attribution is made per article",
+  "SYNDICATION_RISK": "agency, partner or supplier material is visible in the research evidence; reuse is checked before counting",
+  "INVESTIGATIVE_OR_LONGFORM": "investigative or long-form profile: supplementary to general daily news",
+  "CROSS_COUNTRY_NEWSROOM": "covers several countries: country attribution per article",
+  "BROADCAST_ORIGIN": "text newsroom of a broadcaster: a separate outlet-type decision, not an ordinary newspaper",
+  "OFFICIAL_COMMUNICATION_PORTAL": "portal that mostly links official communication: not a replacement for editorial articles",
+  "OFFICIAL_COMMUNICATION_RISK": "overlap with official or authority material is noted in the research evidence",
+  "STATE_OR_PARTY_ORGAN": "official organ of a party or state body: its own source type",
+  "INSTITUTION_LINKED_OPEN": "relation to an institution or organisation is named but not clarified",
+  "COMMUNITY_OR_COLLECTIVE": "community or collective project: its own text profile",
+  "NONPROFIT": "non-profit newsroom",
+  "MOVEMENT_ALIGNED": "openly aligned with a political movement: its own distinguishable newsroom profile, no quality statement",
+  "AGGREGATION_RISK": "the newsroom describes a mix of own items and references to other media: original share to be measured",
+  "OPINION_MIXED": "feed mixes opinion and news"
+ },
+ "special_profiles": {
+  "CR-R05": [
+   "WEEKLY",
+   "UNIVERSITY_SUPPORTED"
+  ],
+  "CR-R07": [
+   "MULTIMEDIA_NEWSROOM"
+  ],
+  "CR-R08": [
+   "TABLOID"
+  ],
+  "CR-R09": [
+   "BILINGUAL_EDITIONS"
+  ],
+  "UY-R01": [],
+  "UY-R02": [
+   "NEWS_MAGAZINE"
+  ],
+  "UY-R03": [],
+  "UY-R04": [
+   "WEEKLY"
+  ],
+  "UY-R08": [
+   "TITLE_CONTINUITY_OPEN"
+  ],
+  "NI-R01": [
+   "DOMAIN_CHANGE_OPEN"
+  ],
+  "NI-R02": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "NI-R03": [
+   "SYNDICATION_RISK"
+  ],
+  "NI-R06": [
+   "INVESTIGATIVE_OR_LONGFORM",
+   "CROSS_COUNTRY_NEWSROOM"
+  ],
+  "NI-R07": [
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R08": [
+   "OFFICIAL_COMMUNICATION_PORTAL"
+  ],
+  "BO-R01": [
+   "DOMAIN_CHANGE_OPEN"
+  ],
+  "BO-R04": [],
+  "BO-R05": [],
+  "BO-R06": [
+   "SYNDICATION_RISK"
+  ],
+  "BO-R07": [],
+  "BO-R08": [
+   "SYNDICATION_RISK"
+  ],
+  "SV-R03": [
+   "INVESTIGATIVE_OR_LONGFORM",
+   "CROSS_COUNTRY_NEWSROOM"
+  ],
+  "SV-R05": [
+   "OFFICIAL_COMMUNICATION_RISK"
+  ],
+  "SV-R06": [
+   "INVESTIGATIVE_OR_LONGFORM"
+  ],
+  "SV-R07": [],
+  "SV-R08": [
+   "OFFICIAL_COMMUNICATION_RISK"
+  ],
+  "CU-R01": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "CU-R02": [
+   "PUBLISHER_BASED_ABROAD",
+   "AGGREGATION_RISK"
+  ],
+  "CU-R04": [
+   "COMMUNITY_OR_COLLECTIVE"
+  ],
+  "CU-R05": [
+   "STATE_OR_PARTY_ORGAN"
+  ],
+  "CU-R06": [
+   "INSTITUTION_LINKED_OPEN"
+  ],
+  "CU-R07": [
+   "PUBLISHER_BASED_ABROAD",
+   "NONPROFIT"
+  ],
+  "CU-R08": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "MX-R01": [],
+  "MX-R02": [
+   "SYNDICATION_RISK"
+  ],
+  "MX-R03": [
+   "SYNDICATION_RISK"
+  ],
+  "MX-R05": [
+   "BILINGUAL_EDITIONS"
+  ],
+  "MX-R06": [
+   "INVESTIGATIVE_OR_LONGFORM"
+  ],
+  "MX-R07": [],
+  "PR-R01": [
+   "SYNDICATION_RISK"
+  ],
+  "PR-R03": [
+   "WEEKLY",
+   "MOVEMENT_ALIGNED"
+  ],
+  "PR-R04": [],
+  "PR-R06": [
+   "NONPROFIT",
+   "INVESTIGATIVE_OR_LONGFORM"
+  ],
+  "PE-R03": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CL-R01": [
+   "BROADCAST_ORIGIN"
+  ],
+  "PA-R03": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CO-R01": [],
+  "CO-R02": [
+   "SYNDICATION_RISK"
+  ],
+  "CO-R03": [],
+  "EC-R03": [],
+  "VE-R03": [
+   "OPINION_MIXED"
+  ],
+  "ES-R01": [
+   "BILINGUAL_EDITIONS"
+  ],
+  "GT-R01": [
+   "INVESTIGATIVE_OR_LONGFORM",
+   "INSTITUTION_LINKED_OPEN"
+  ],
+  "GT-R02": [
+   "COMMUNITY_OR_COLLECTIVE"
+  ],
+  "AR-R02": [],
+  "AR-R03": [],
+  "MX-R11": [
+   "SYNDICATION_RISK"
+  ],
+  "MX-R18": [
+   "SYNDICATION_RISK"
+  ],
+  "MX-R25": [
+   "WEEKLY"
+  ],
+  "MX-R27": [
+   "WEEKLY"
+  ],
+  "MX-R32": [
+   "WEEKLY"
+  ],
+  "MX-R33": [
+   "SYNDICATION_RISK"
+  ],
+  "CL-R05": [
+   "UNIVERSITY_SUPPORTED"
+  ],
+  "CL-R06": [
+   "SYNDICATION_RISK"
+  ],
+  "CL-R08": [
+   "SYNDICATION_RISK"
+  ],
+  "CL-R10": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CL-R17": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CL-R18": [
+   "INVESTIGATIVE_OR_LONGFORM"
+  ],
+  "CL-R20": [
+   "INVESTIGATIVE_OR_LONGFORM"
+  ],
+  "UY-R19": [
+   "BROADCAST_ORIGIN"
+  ],
+  "UY-R20": [
+   "BROADCAST_ORIGIN"
+  ],
+  "UY-R21": [
+   "WEEKLY"
+  ],
+  "NI-R10": [
+   "PUBLISHER_BASED_ABROAD",
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R11": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "NI-R12": [
+   "STATE_OR_PARTY_ORGAN",
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R13": [
+   "PUBLISHER_BASED_ABROAD",
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R14": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "NI-R15": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "NI-R16": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "NI-R17": [
+   "COMMUNITY_OR_COLLECTIVE",
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R18": [
+   "STATE_OR_PARTY_ORGAN",
+   "BROADCAST_ORIGIN"
+  ],
+  "NI-R19": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "SV-R09": [
+   "OFFICIAL_COMMUNICATION_RISK"
+  ],
+  "SV-R12": [
+   "BROADCAST_ORIGIN"
+  ],
+  "SV-R13": [
+   "COMMUNITY_OR_COLLECTIVE",
+   "BROADCAST_ORIGIN"
+  ],
+  "SV-R14": [
+   "OFFICIAL_COMMUNICATION_RISK"
+  ],
+  "SV-R15": [
+   "UNIVERSITY_SUPPORTED",
+   "WEEKLY"
+  ],
+  "SV-R16": [
+   "PUBLISHER_BASED_ABROAD"
+  ],
+  "SV-R17": [
+   "NONPROFIT",
+   "INVESTIGATIVE_OR_LONGFORM",
+   "WEEKLY"
+  ],
+  "BO-R11": [
+   "SYNDICATION_RISK"
+  ],
+  "BO-R14": [
+   "SYNDICATION_RISK"
+  ],
+  "BO-R15": [
+   "BROADCAST_ORIGIN"
+  ],
+  "BO-R16": [
+   "BROADCAST_ORIGIN"
+  ],
+  "BO-R17": [
+   "BROADCAST_ORIGIN"
+  ],
+  "BO-R18": [
+   "SYNDICATION_RISK"
+  ],
+  "BO-R19": [
+   "INVESTIGATIVE_OR_LONGFORM",
+   "WEEKLY"
+  ],
+  "BO-R20": [
+   "STATE_OR_PARTY_ORGAN"
+  ],
+  "CR-R10": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CR-R15": [
+   "BROADCAST_ORIGIN"
+  ],
+  "CR-R18": [
+   "BROADCAST_ORIGIN"
+  ]
+ },
+ "regional_orientation_note": "Regional orientation is a structured, filterable metadata attribute (scope REGIONAL, NATIONAL or NOT_ESTABLISHED; geographic_base where the research text names a place). A regional general daily newspaper is eligible like any other and is NOT a special profile, NOT a separate text-type stratum and carries no priority penalty; statistics may be filtered or stratified by this attribute. A record not listed here is NOT_ESTABLISHED (the research text does not say), never assumed national. Values are taken from the profile text of the record and are proposals for the registry attributes scope and region, to be confirmed at S0.",
+ "regional_orientation": {
+  "AR-R02": {
+   "scope": "REGIONAL",
+   "geographic_base": "Río Negro / Neuquén / Patagonia",
+   "basis": "profile text"
+  },
+  "AR-R03": {
+   "scope": "REGIONAL",
+   "geographic_base": "Salta",
+   "basis": "profile text"
+  },
+  "BO-R02": {
+   "scope": "REGIONAL",
+   "geographic_base": "Cochabamba",
+   "basis": "profile text: Cochabamba title with local and nationwide coverage"
+  },
+  "BO-R04": {
+   "scope": "REGIONAL",
+   "geographic_base": "Sucre / Chuquisaca",
+   "basis": "profile text"
+  },
+  "BO-R05": {
+   "scope": "REGIONAL",
+   "geographic_base": "Oruro",
+   "basis": "profile text"
+  },
+  "BO-R06": {
+   "scope": "REGIONAL",
+   "geographic_base": "Cochabamba",
+   "basis": "profile text: Cochabamba title with local and national coverage"
+  },
+  "BO-R07": {
+   "scope": "REGIONAL",
+   "geographic_base": "Potosí",
+   "basis": "profile text"
+  },
+  "CO-R01": {
+   "scope": "REGIONAL",
+   "geographic_base": "Medellín / Antioquia",
+   "basis": "profile text"
+  },
+  "CO-R02": {
+   "scope": "REGIONAL",
+   "geographic_base": "Barranquilla / Atlántico / Caribbean",
+   "basis": "profile text"
+  },
+  "CO-R03": {
+   "scope": "REGIONAL",
+   "geographic_base": "Bucaramanga / Santander",
+   "basis": "profile text"
+  },
+  "CR-R01": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "profile text: nationwide general daily"
+  },
+  "CR-R09": {
+   "scope": "REGIONAL",
+   "geographic_base": "Guanacaste (province)",
+   "basis": "profile text"
+  },
+  "EC-R03": {
+   "scope": "REGIONAL",
+   "geographic_base": null,
+   "basis": "profile text names province editions, no region"
+  },
+  "ES-R01": {
+   "scope": "REGIONAL",
+   "geographic_base": "Galicia",
+   "basis": "profile text"
+  },
+  "ES-R02": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "profile text: supra-regional daily"
+  },
+  "GT-R02": {
+   "scope": "REGIONAL",
+   "geographic_base": null,
+   "basis": "profile text names regional reporting, no place"
+  },
+  "MX-R01": {
+   "scope": "REGIONAL",
+   "geographic_base": "Sinaloa (Culiacán, Mazatlán)",
+   "basis": "profile text"
+  },
+  "MX-R02": {
+   "scope": "REGIONAL",
+   "geographic_base": "Chiapas",
+   "basis": "profile text"
+  },
+  "MX-R05": {
+   "scope": "REGIONAL",
+   "geographic_base": "Yucatán peninsula",
+   "basis": "profile text"
+  },
+  "MX-R07": {
+   "scope": "REGIONAL",
+   "geographic_base": "Sinaloa",
+   "basis": "profile text"
+  },
+  "NI-R01": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "profile text: supra-regional daily"
+  },
+  "NI-R07": {
+   "scope": "REGIONAL",
+   "geographic_base": null,
+   "basis": "profile text names a local focus, no place"
+  },
+  "PR-R04": {
+   "scope": "REGIONAL",
+   "geographic_base": "Ponce and the south of Puerto Rico",
+   "basis": "profile text"
+  },
+  "SV-R07": {
+   "scope": "REGIONAL",
+   "geographic_base": "Santa Ana and the west",
+   "basis": "profile text"
+  },
+  "UY-R01": {
+   "scope": "REGIONAL",
+   "geographic_base": "Paysandú",
+   "basis": "profile text"
+  },
+  "UY-R03": {
+   "scope": "REGIONAL",
+   "geographic_base": "Salto",
+   "basis": "profile text"
+  },
+  "UY-R05": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "profile text: supra-regional daily"
+  },
+  "MX-R09": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R10": {
+   "scope": "REGIONAL",
+   "geographic_base": "Yucatán (Mérida)",
+   "basis": "delivery column region"
+  },
+  "MX-R11": {
+   "scope": "REGIONAL",
+   "geographic_base": "Sinaloa",
+   "basis": "delivery column region"
+  },
+  "MX-R12": {
+   "scope": "REGIONAL",
+   "geographic_base": "Chihuahua (Ciudad Juárez)",
+   "basis": "delivery column region"
+  },
+  "MX-R13": {
+   "scope": "REGIONAL",
+   "geographic_base": "Sonora (Hermosillo)",
+   "basis": "delivery column region"
+  },
+  "MX-R14": {
+   "scope": "REGIONAL",
+   "geographic_base": "Jalisco (Guadalajara)",
+   "basis": "delivery column region"
+  },
+  "MX-R15": {
+   "scope": "REGIONAL",
+   "geographic_base": "Veracruz",
+   "basis": "delivery column region"
+  },
+  "MX-R16": {
+   "scope": "REGIONAL",
+   "geographic_base": "Oaxaca",
+   "basis": "delivery column region"
+  },
+  "MX-R17": {
+   "scope": "REGIONAL",
+   "geographic_base": "San Luis Potosí",
+   "basis": "delivery column region"
+  },
+  "MX-R18": {
+   "scope": "REGIONAL",
+   "geographic_base": "Coahuila (Saltillo)",
+   "basis": "delivery column region"
+  },
+  "MX-R19": {
+   "scope": "REGIONAL",
+   "geographic_base": "Guanajuato (León)",
+   "basis": "delivery column region"
+  },
+  "MX-R20": {
+   "scope": "REGIONAL",
+   "geographic_base": "Chihuahua",
+   "basis": "delivery column region"
+  },
+  "MX-R21": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R22": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R23": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R24": {
+   "scope": "REGIONAL",
+   "geographic_base": "Yucatán / Quintana Roo / Campeche",
+   "basis": "delivery column region"
+  },
+  "MX-R25": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R26": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R27": {
+   "scope": "REGIONAL",
+   "geographic_base": "Baja California (Tijuana)",
+   "basis": "delivery column region"
+  },
+  "MX-R28": {
+   "scope": "REGIONAL",
+   "geographic_base": "Guerrero",
+   "basis": "delivery column region"
+  },
+  "MX-R29": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R30": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R32": {
+   "scope": "REGIONAL",
+   "geographic_base": "Jalisco",
+   "basis": "delivery column region"
+  },
+  "MX-R33": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "MX-R34": {
+   "scope": "REGIONAL",
+   "geographic_base": "Nuevo León (Monterrey)",
+   "basis": "delivery column region"
+  },
+  "MX-R36": {
+   "scope": "REGIONAL",
+   "geographic_base": "Guerrero",
+   "basis": "delivery column region"
+  },
+  "CL-R04": {
+   "scope": "REGIONAL",
+   "geographic_base": "Atacama (Copiapó)",
+   "basis": "delivery column region"
+  },
+  "CL-R05": {
+   "scope": "REGIONAL",
+   "geographic_base": "Biobío (Concepción)",
+   "basis": "delivery column region"
+  },
+  "CL-R06": {
+   "scope": "REGIONAL",
+   "geographic_base": "Coquimbo (La Serena)",
+   "basis": "delivery column region"
+  },
+  "CL-R07": {
+   "scope": "REGIONAL",
+   "geographic_base": "Valparaíso (Quillota)",
+   "basis": "delivery column region"
+  },
+  "CL-R08": {
+   "scope": "REGIONAL",
+   "geographic_base": "Magallanes (Punta Arenas)",
+   "basis": "delivery column region"
+  },
+  "CL-R09": {
+   "scope": "REGIONAL",
+   "geographic_base": "O’Higgins (Rancagua)",
+   "basis": "delivery column region"
+  },
+  "CL-R10": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CL-R12": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CL-R13": {
+   "scope": "REGIONAL",
+   "geographic_base": "Aysén (Coyhaique)",
+   "basis": "delivery column region"
+  },
+  "CL-R15": {
+   "scope": "REGIONAL",
+   "geographic_base": "Magallanes",
+   "basis": "delivery column region"
+  },
+  "CL-R17": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CL-R18": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CL-R19": {
+   "scope": "REGIONAL",
+   "geographic_base": "Arica y Parinacota",
+   "basis": "delivery column region"
+  },
+  "CL-R20": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "UY-R10": {
+   "scope": "REGIONAL",
+   "geographic_base": "Cerro Largo (Melo)",
+   "basis": "delivery column region"
+  },
+  "UY-R11": {
+   "scope": "REGIONAL",
+   "geographic_base": "Soriano (Mercedes)",
+   "basis": "delivery column region"
+  },
+  "UY-R12": {
+   "scope": "REGIONAL",
+   "geographic_base": "Durazno",
+   "basis": "delivery column region"
+  },
+  "UY-R13": {
+   "scope": "REGIONAL",
+   "geographic_base": "Canelones",
+   "basis": "delivery column region"
+  },
+  "UY-R14": {
+   "scope": "REGIONAL",
+   "geographic_base": "Salto",
+   "basis": "delivery column region"
+  },
+  "UY-R15": {
+   "scope": "REGIONAL",
+   "geographic_base": "Maldonado",
+   "basis": "delivery column region"
+  },
+  "UY-R16": {
+   "scope": "REGIONAL",
+   "geographic_base": "Artigas",
+   "basis": "delivery column region"
+  },
+  "UY-R17": {
+   "scope": "REGIONAL",
+   "geographic_base": "Rivera",
+   "basis": "delivery column region"
+  },
+  "UY-R18": {
+   "scope": "REGIONAL",
+   "geographic_base": "Salto",
+   "basis": "delivery column region"
+  },
+  "UY-R19": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "UY-R20": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "UY-R21": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R09": {
+   "scope": "REGIONAL",
+   "geographic_base": "Matagalpa / Jinotega",
+   "basis": "delivery column region"
+  },
+  "NI-R10": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R11": {
+   "scope": "REGIONAL",
+   "geographic_base": "Pazifik / Costa Caribe",
+   "basis": "delivery column region"
+  },
+  "NI-R12": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R14": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R15": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R16": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R17": {
+   "scope": "REGIONAL",
+   "geographic_base": "Matagalpa",
+   "basis": "delivery column region"
+  },
+  "NI-R18": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "NI-R19": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R09": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R11": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R12": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R13": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R14": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R15": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R16": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R17": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "SV-R18": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R09": {
+   "scope": "REGIONAL",
+   "geographic_base": "Tarija",
+   "basis": "delivery column region"
+  },
+  "BO-R10": {
+   "scope": "REGIONAL",
+   "geographic_base": "Beni (Trinidad)",
+   "basis": "delivery column region"
+  },
+  "BO-R11": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R12": {
+   "scope": "REGIONAL",
+   "geographic_base": "El Alto / La Paz",
+   "basis": "delivery column region"
+  },
+  "BO-R14": {
+   "scope": "REGIONAL",
+   "geographic_base": "Santa Cruz",
+   "basis": "delivery column region"
+  },
+  "BO-R15": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R16": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R17": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R18": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R19": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "BO-R20": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R10": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R11": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R12": {
+   "scope": "REGIONAL",
+   "geographic_base": "Guanacaste / Pazifikküste",
+   "basis": "delivery column region"
+  },
+  "CR-R14": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R15": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R16": {
+   "scope": "REGIONAL",
+   "geographic_base": "Pérez Zeledón / Zona Sur",
+   "basis": "delivery column region"
+  },
+  "CR-R17": {
+   "scope": "REGIONAL",
+   "geographic_base": "Alajuela (San Carlos)",
+   "basis": "delivery column region"
+  },
+  "CR-R18": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R19": {
+   "scope": "NATIONAL",
+   "geographic_base": null,
+   "basis": "delivery column region"
+  },
+  "CR-R20": {
+   "scope": "REGIONAL",
+   "geographic_base": "Pérez Zeledón",
+   "basis": "delivery column region"
+  }
+ },
+ "publisher_groups": [
+  {
+   "group_id": "grupo_nacion_cr",
+   "members": [
+    "CR-R01",
+    "CR-R19"
+   ],
+   "basis": "CR-R01 ownership note (third-party media overview): Grupo Nacion, to be grouped with La Teja and El Financiero, which are not in the registry; the delivery of 2026-12-27 carries El Financiero with ownership_group Grupo Nacion",
+   "status": "THIRD_PARTY_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_extra_cr",
+   "members": [
+    "CR-R08"
+   ],
+   "basis": "CR-R08 ownership note (university media observatory): Grupo Extra; its TV and radio channels do not count as independent press sources",
+   "status": "THIRD_PARTY_EVIDENCED"
+  },
+  {
+   "group_id": "editora_del_sur_bo",
+   "members": [
+    "BO-R04",
+    "BO-R07"
+   ],
+   "basis": "BO-R04 and BO-R07 ownership notes: Editora del Sur S.R.L.; a joint marketing document names both; not to be counted as two independent publisher groups while independence is not shown",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "gfr_media_pr",
+   "members": [
+    "PR-R05",
+    "PR-R08"
+   ],
+   "basis": "PR-R05 and PR-R08 ownership notes: GFR Media (self-declared); brands separate, group diversity counted once",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_opsa_hn",
+   "members": [
+    "HN-R01",
+    "HN-R03"
+   ],
+   "basis": "HN-R01 and HN-R03 ownership notes: La Prensa and El Heraldo belong to Grupo OPSA according to the publisher's FAQ",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_lpg_sv",
+   "members": [
+    "SV-R02"
+   ],
+   "basis": "SV-R02 ownership note: Grupo LPG according to its own newsletter offer; brands of the group marked separately",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "oem_mx",
+   "members": [
+    "MX-R03"
+   ],
+   "basis": "MX-R03 ownership note: Organizacion Editorial Mexicana, a multi-brand platform; other OEM editions are group relations; syndicated texts are deduplicated",
+   "status": "THIRD_PARTY_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_epasa_pa",
+   "members": [
+    "PA-R01"
+   ],
+   "basis": "PA-R01 ownership note: historical publisher documentation assigns the title to Grupo EPASA; comparison with Critica and Dia a Dia required",
+   "status": "THIRD_PARTY_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_editorial_noroeste",
+   "members": [
+    "MX-R01"
+   ],
+   "basis": "MX-R01 ownership note: Grupo Editorial Noroeste per its own profile; press brand and legal operator to be checked separately",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "grupo_repretel_cr",
+   "members": [
+    "CR-R10",
+    "CR-R15"
+   ],
+   "basis": "delivery of 2026-12-27, ownership_group of both: Grupo Repretel (group website); not opened by this project",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "imagen_del_golfo_mx",
+   "members": [
+    "MX-R15"
+   ],
+   "basis": "delivery of 2026-12-27: one operator for imagendelgolfo.mx, diariodelistmo.com and imagendeveracruz.mx (terms of use); the other two are not records",
+   "status": "PUBLISHER_EVIDENCED"
+  },
+  {
+   "group_id": "ortega_murillo_control_ni",
+   "members": [
+    "NI-R12",
+    "NI-R18"
+   ],
+   "basis": "delivery of 2026-12-27, citing RSF: family control; not independent replication of one another",
+   "status": "THIRD_PARTY_EVIDENCED"
+  }
+ ],
+ "relations_open": [
+  {
+   "members": [
+    "UY-R01",
+    "UY-R03"
+   ],
+   "question": "UY-R03 ownership note: independence of Diario Cambio from El Telegrafo at publisher level still to be compared",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "BO-R06",
+    "BO-R08"
+   ],
+   "question": "BO-R06 and BO-R08: Opinion's hemeroteca names URGENTE.BO as a supplier; overlap is syndication, not a group claim",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "MX-R05"
+   ],
+   "question": "MX-R05 ownership note: the publisher's editorial refers to a parent newspaper; the relation to La Jornada (whose origin is under an October access hold) is not established and is not inferred",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "CR-R04"
+   ],
+   "question": "CR-R04 and uy_el_observador share a name only; the research states an independent identity; ids carry the country, so no id collision exists",
+   "status": "NAME_ONLY"
+  },
+  {
+   "members": [
+    "UY-R01"
+   ],
+   "question": "UY-R01 and the Ecuadorian title of the same name: distinct source identities, ids carry the country",
+   "status": "NAME_ONLY"
+  },
+  {
+   "members": [
+    "MX-R12",
+    "MX-R20"
+   ],
+   "question": "diario.mx and eldiariodejuarez.mx are one brand identity to reconcile; El Diario de Chihuahua is interlinked with Juarez",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "MX-R34",
+    "MX-R39"
+   ],
+   "question": "Grupo Reforma (Reforma, El Norte): stated by the delivery, no publisher evidence examined",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "MX-R33",
+    "MX-R06"
+   ],
+   "question": "Periodistas de a Pie: a cooperation network, not an ownership group; shared authors and partner reprints",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "CL-R01",
+    "CL-R06",
+    "CL-R08"
+   ],
+   "question": "content cooperation with BioBioChile (delivery): syndication to deduplicate, not ownership",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "BO-R11",
+    "BO-R14"
+   ],
+   "question": "Vision 360 items may be carried by El Dia; TV BRICS cooperation is reported and is not state ownership",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "BO-R09"
+   ],
+   "question": "brand group with Plus TV (Boqueron Multimedia); current ownership open",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "CR-R16",
+    "CR-R20"
+   ],
+   "question": "PZ Actual and PZ Noticias: not shown to be one brand or two",
+   "status": "OPEN"
+  },
+  {
+   "members": [
+    "UY-R08",
+    "CR-R14"
+   ],
+   "question": "LARED21 (uy_larepublica) and the Costa Rican La Republica: a shared name only; identity of uy_larepublica itself stays open",
+   "status": "NAME_ONLY"
+  },
+  {
+   "members": [
+    "CL-R07",
+    "CR-R04",
+    "UY-R06"
+   ],
+   "question": "three titles called El Observador in different countries: ids carry the country",
+   "status": "NAME_ONLY"
+  },
+  {
+   "members": [
+    "UY-R14",
+    "NI-R01",
+    "CL-R06",
+    "BO-R14"
+   ],
+   "question": "La Prensa exists in Uruguay (Salto) and Nicaragua; El Dia in Chile and Bolivia: ids carry the country",
+   "status": "NAME_ONLY"
+  }
+ ],
+ "tranches": [
+  {
+   "id": "E0_EXISTING_BYTES",
+   "order": 0,
+   "owner": "Session_E",
+   "title": "Scientific review on bytes already preserved",
+   "rule": "disposition scientific_review of the research file; no new publisher request; a hold stays until a documented requalification",
+   "research_ids": [
+    "ES-R02",
+    "UY-R06",
+    "UY-R05",
+    "CR-R01"
+   ]
+  },
+  {
+   "id": "Q1_PANEL_A",
+   "order": 1,
+   "owner": "Session_D",
+   "title": "Panel A: general-news titles in the five weakest countries (the report's first twelve, kept)",
+   "rule": "P0, general daily or digital news, original editorial text, weakest five countries; regional general dailies are included (regional orientation is a filterable attribute, not a profile); titles of a separate editorial stratum (weekly, broadcast origin, party or state organ, movement, non-profit, community) are excluded; identity flags such as a domain change or a publisher abroad do not exclude",
+   "research_ids": [
+    "UY-R01",
+    "UY-R03"
+   ]
+  },
+  {
+   "id": "N1_2027Q1_MX",
+   "order": 2,
+   "owner": "Session_D",
+   "title": "Priority 1, Mexico: newsrooms to qualify first",
+   "rule": "operator priority 1 (order of 2026-12-27): regional and national general-news newsrooms with no shared owner in the delivery; independence is not verified; registration comes first for unregistered ones",
+   "research_ids": [
+    "MX-R08",
+    "MX-R10",
+    "MX-R11",
+    "MX-R12",
+    "MX-R13",
+    "MX-R14",
+    "MX-R15",
+    "MX-R16",
+    "MX-R17",
+    "MX-R18"
+   ]
+  },
+  {
+   "id": "N2_2027Q1_PRIORITY2",
+   "order": 3,
+   "owner": "Session_D",
+   "title": "Priority 2: Chile, Uruguay, El Salvador, Bolivia",
+   "rule": "operator priority 2; Nicaragua has no entry here: what remains of it waits for a population decision or is held",
+   "research_ids": [
+    "CL-R01",
+    "CL-R04",
+    "CL-R05",
+    "CL-R06",
+    "CL-R07",
+    "CL-R08",
+    "CL-R09",
+    "CL-R03",
+    "UY-R02",
+    "UY-R10",
+    "UY-R11",
+    "UY-R12",
+    "UY-R13",
+    "UY-R14",
+    "SV-R07",
+    "SV-R09",
+    "SV-R11",
+    "SV-R12",
+    "BO-R03",
+    "BO-R04",
+    "BO-R09",
+    "BO-R07",
+    "BO-R10",
+    "BO-R05",
+    "BO-R08",
+    "BO-R11"
+   ]
+  },
+  {
+   "id": "N3_2027Q1_CR",
+   "order": 4,
+   "owner": "Session_D",
+   "title": "Priority 3: Costa Rica",
+   "rule": "operator priority 3",
+   "research_ids": [
+    "CR-R07",
+    "CR-R10",
+    "CR-R12",
+    "CR-R16"
+   ]
+  },
+  {
+   "id": "Q2_BREADTH_WEAK5",
+   "order": 5,
+   "owner": "Session_D",
+   "title": "Breadth and special strata in the five weakest countries",
+   "rule": "after Panel A has shown which channels work; special profiles flagged and never counted as general daily news",
+   "research_ids": [
+    "UY-R09",
+    "SV-R04"
+   ]
+  },
+  {
+   "id": "Q3_PANEL_B",
+   "order": 6,
+   "owner": "Session_D",
+   "title": "Panel B: Cuba, Mexico, Puerto Rico, P0 entries",
+   "rule": "P0 of the three countries of the second weakest class",
+   "research_ids": [
+    "CU-R01",
+    "CU-R02",
+    "CU-R03",
+    "PR-R01",
+    "PR-R02",
+    "PR-R03",
+    "PR-R04",
+    "MX-R04"
+   ]
+  },
+  {
+   "id": "Q3B_BREADTH_B",
+   "order": 7,
+   "owner": "Session_D",
+   "title": "Breadth and special strata in Cuba, Mexico, Puerto Rico",
+   "rule": "P1 and P2 entries of the three countries; state, party, exile, movement and non-profit profiles are separate strata",
+   "research_ids": [
+    "CU-R04",
+    "CU-R05",
+    "CU-R06",
+    "PR-R05",
+    "PR-R06",
+    "PR-R08"
+   ]
+  },
+  {
+   "id": "Q4_DATE_ARCHIVE_C",
+   "order": 8,
+   "owner": "Session_D",
+   "title": "Date-addressable routes for October and November in the other countries",
+   "rule": "entries whose research evidence names a route that carries a date in its address, ordered by the country's October/November deficit; the report's own D3 list also named PA-R01, AR-R01, GT-R01, SV-R01 and PR-R01, whose evidenced routes carry no date, so they stay with their breadth tranches",
+   "research_ids": [
+    "PE-R01",
+    "EC-R01",
+    "DO-R01"
+   ]
+  },
+  {
+   "id": "Q5_BREADTH_C",
+   "order": 9,
+   "owner": "Session_D",
+   "title": "Breadth in the other countries",
+   "rule": "remaining entries of the other countries; ordered by country attainment and concentration",
+   "research_ids": [
+    "PA-R01",
+    "AR-R01",
+    "GT-R01",
+    "PE-R02",
+    "PE-R03",
+    "PA-R02",
+    "PA-R03",
+    "CO-R01",
+    "CO-R02",
+    "CO-R03",
+    "EC-R02",
+    "EC-R03",
+    "VE-R01",
+    "VE-R02",
+    "VE-R03",
+    "VE-R04",
+    "HN-R01",
+    "HN-R03",
+    "ES-R01",
+    "GT-R02",
+    "GT-R03",
+    "PY-R01",
+    "PY-R02",
+    "PY-R03",
+    "DO-R02",
+    "AR-R02",
+    "AR-R03"
+   ]
+  },
+  {
+   "id": "N4_2027Q1_RESERVE",
+   "order": 10,
+   "owner": "Session_D",
+   "title": "Reserve of the delivery of 2026-12-27",
+   "rule": "new or known candidates of the seven countries that are not on the shortlist; taken up when a shortlisted one fails",
+   "research_ids": [
+    "MX-R09",
+    "MX-R03",
+    "MX-R19",
+    "MX-R20",
+    "MX-R21",
+    "MX-R22",
+    "MX-R05",
+    "MX-R23",
+    "MX-R24",
+    "MX-R25",
+    "MX-R07",
+    "MX-R26",
+    "MX-R27",
+    "CL-R10",
+    "CL-R12",
+    "CL-R13",
+    "CL-R15",
+    "UY-R04",
+    "UY-R15",
+    "UY-R16",
+    "UY-R17",
+    "UY-R18",
+    "UY-R19",
+    "UY-R20",
+    "BO-R12",
+    "BO-R14",
+    "BO-R15",
+    "BO-R16",
+    "BO-R17",
+    "CR-R11",
+    "CR-R13",
+    "CR-R14",
+    "CR-R15",
+    "CR-R17",
+    "CR-R18"
+   ]
+  },
+  {
+   "id": "A_ACTIVE",
+   "order": 11,
+   "owner": "Session_D",
+   "title": "Outlets already collected",
+   "rule": "nothing to qualify; no new route work is proposed here",
+   "research_ids": [
+    "CL-R11",
+    "CL-R14",
+    "CL-R16",
+    "NI-R05",
+    "NI-R02",
+    "SV-R01",
+    "SV-R10",
+    "BO-R13",
+    "BO-R02",
+    "CR-R02",
+    "CR-R03",
+    "CR-R04"
+   ]
+  },
+  {
+   "id": "O_OPERATOR_DECISION",
+   "order": 12,
+   "owner": "operator",
+   "title": "Special populations and admissions awaiting an operator decision",
+   "rule": "exile media, state or state-controlled media, thematic and institution-published outlets, and Chiapas Paralelo (admission): no tranche that leads to regular collection until the operator decides (CPD-0019, CPD-0064)",
+   "research_ids": [
+    "MX-R28",
+    "MX-R02",
+    "MX-R29",
+    "MX-R30",
+    "MX-R31",
+    "MX-R32",
+    "MX-R33",
+    "MX-R06",
+    "CL-R17",
+    "CL-R18",
+    "CL-R19",
+    "CL-R20",
+    "NI-R09",
+    "NI-R10",
+    "NI-R11",
+    "NI-R12",
+    "NI-R13",
+    "NI-R06",
+    "NI-R14",
+    "NI-R15",
+    "NI-R16",
+    "NI-R07",
+    "NI-R17",
+    "NI-R18",
+    "SV-R13",
+    "SV-R05",
+    "SV-R08",
+    "SV-R14",
+    "SV-R15",
+    "SV-R03",
+    "SV-R16",
+    "SV-R17",
+    "SV-R06",
+    "SV-R18",
+    "BO-R18",
+    "BO-R19",
+    "CR-R05"
+   ]
+  },
+  {
+   "id": "H_HOLD_RESPECT",
+   "order": 13,
+   "owner": "hold owner",
+   "title": "Entries under an access hold or an unresolved policy limit",
+   "rule": "no probe; the question goes to the hold owner; the research evidence never lifts a hold",
+   "research_ids": [
+    "CU-R07",
+    "PR-R07",
+    "HN-R02",
+    "MX-R35",
+    "MX-R37",
+    "MX-R38",
+    "CL-R02",
+    "UY-R07",
+    "NI-R03",
+    "NI-R04",
+    "NI-R08",
+    "NI-R01",
+    "SV-R02",
+    "BO-R01",
+    "BO-R06",
+    "CR-R08",
+    "CR-R06"
+   ]
+  },
+  {
+   "id": "X_DEFER",
+   "order": 14,
+   "owner": "operator",
+   "title": "Deferred hypotheses",
+   "rule": "no acquisition; reasons recorded; reopened only by new evidence",
+   "research_ids": [
+    "CU-R08",
+    "ES-R03",
+    "MX-R34",
+    "MX-R36",
+    "MX-R01",
+    "MX-R39",
+    "CL-R21",
+    "UY-R21",
+    "UY-R08",
+    "NI-R19",
+    "BO-R20",
+    "BO-R21",
+    "BO-R22",
+    "CR-R19",
+    "CR-R09",
+    "CR-R20"
+   ]
+  }
+ ],
+ "also_in_tranches": {
+  "Q4_DATE_ARCHIVE_C": [
+   "UY-R01"
+  ]
+ },
+ "manual_notes": {
+  "CR-R02": "Registered and collected (in the in9b plan). The note of 2026-12-17 about its October channel error is history; the delivery proposes to keep it.",
+  "CR-R06": "Registered and qualified on 2026-12-17, then held (403). Nothing is asked of it.",
+  "NI-R01": "Proposed entry, domain moved and a bot challenge on the robots address: held. A later continuation keeps the outlet id.",
+  "BO-R01": "Proposed entry, origin moved and a bot challenge: held. A later continuation keeps the outlet id.",
+  "MX-R04": "Mexico stock is 100 % one outlet and the October share is 1.3 %: additional routes of El Universal help the month balance and do not help outlet concentration; they are not a substitute for the new Mexican titles.",
+  "MX-R05": "The origin of the parent La Jornada is under an October access hold; no inference to this brand.",
+  "UY-R09": "Montevideo Portal already holds 98 % of the Uruguayan stock: more routes would increase concentration, so this entry waits until other Uruguayan outlets have yield.",
+  "NI-R05": "Confidencial holds 78.8 % of the Nicaraguan stock: only a route that adds October and November documents is useful; no volume expansion. Exile-based outlet already collected: no new route work is proposed.",
+  "PR-R07": "Classified as hold review by the research file although the registry holds no origin hold: the research states that the search service's robots status and the project's crawler policy are two different states; the policy state is not known offline.",
+  "ES-R02": "297 2xx pages and 441 counted BODY words: a scientific usability problem on existing bytes, not a discovery problem.",
+  "CU-R03": "Productive (261,373 counted BODY words) and 54.7 % of the Cuban stock: route work only for the months the stock lacks.",
+  "MX-R02": "No retest. CPD-0064 section 3 allows admission on proven own-editorial material; the delivery and the wave document of 2026-12-26 still describe it as kept out: the admission step itself is the operator's.",
+  "UY-R03": "Kept in Panel A as an ordinary regional daily, but deferred: no date on the page (44 of 44 held in in9b). Reopened only with positive date evidence.",
+  "UY-R06": "Offline rule qualification from preserved bytes only (G_RULE); no new request.",
+  "BO-R03": "A bounded recheck of article requests, only under an authorization; no retry series.",
+  "MX-R08": "The route grupoanimal.mx is on a host that is not registered: identity evidence comes first; the registered legacy feed is http.",
+  "CL-R01": "The registered feed is on another host and was never requested: policy check before the first request.",
+  "NI-R02": "Exile-based outlet already collected (in10): no new route work is proposed.",
+  "CR-R05": "Named by the operator as a candidate; admission as an institution-published weekly is decided first."
+ },
+ "decision_overrides": {
+  "UY-R03": "DEFERRED_NO_ACQUISITION",
+  "NI-R05": "ACTIVE_NO_NEW_QUALIFICATION",
+  "NI-R02": "ACTIVE_NO_NEW_QUALIFICATION"
+ },
+ "portfolio_status": {
+  "vocabulary": {
+   "ACTIVE": "registered and in a current or recent wave plan",
+   "QUALIFIED_NOT_ADMITTED": "technically qualified, not admitted to collection",
+   "REGISTERED_TECHNICAL_PROBLEM": "registered, not yielding for a technical or rule reason",
+   "KNOWN_UNQUALIFIED": "known to the registry or the portfolio before this delivery, not qualified",
+   "NEW": "first carried by the delivery of 2026-12-27",
+   "HELD_OR_EXCLUDED": "under an access or scientific hold, access-restricted, closed, deferred or excluded",
+   "OPERATOR_DECISION": "a special population: decided separately by the operator before anything else"
+  },
+  "precedence": "HELD_OR_EXCLUDED, then OPERATOR_DECISION, then the registry statuses, then KNOWN_UNQUALIFIED, then NEW",
+  "records": {
+   "BO-R01": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Domainwechsel und Bot-Challenge; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "BO-R02": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "BO-R03": {
+    "status": "REGISTERED_TECHNICAL_PROBLEM",
+    "reason": "channels current on 2026-11-14, the three article requests answered HTTP 500"
+   },
+   "BO-R04": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "BO-R05": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "BO-R06": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "BO-R07": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "BO-R08": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "BO-R09": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R10": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R11": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R13": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "BO-R14": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R15": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R16": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R17": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "BO-R18": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Nachrichtenagentur: Nachrichtenagentur: mögliche Quelle mehrfach übernommener Texte; nicht unbesehen gleichwertig mit Einzelzeitung"
+   },
+   "BO-R19": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wochenzeitung / Magazin: Umwelt-/Investigativprofil und datierter Artikel; nicht mit Nómada News verwechseln"
+   },
+   "BO-R20": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: state paper; current official domain and identity open",
+    "reason_kind": "IDENTITY_OPEN"
+   },
+   "BO-R21": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "proposed registry entry: no evidenced channel"
+   },
+   "BO-R22": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Geschlossen; keine Probes",
+    "reason_kind": "CLOSED_OR_NO_CHANNEL"
+   },
+   "CL-R01": {
+    "status": "REGISTERED_TECHNICAL_PROBLEM",
+    "reason": "registered news sitemap stale (newest entry 2025-07-22); the registered feed is on another host and was never requested"
+   },
+   "CL-R02": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge seit 28.11; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "CL-R03": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "CL-R04": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R05": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R06": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R07": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R08": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R09": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R10": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R11": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "CL-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R13": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R14": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "CL-R15": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CL-R16": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "CL-R17": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, TV-Webredaktion: Öffentliches TV-Angebot; Video-/Interviewtexte nur bei eigenständigem redaktionellem BODY"
+   },
+   "CL-R18": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Investigatives Langformat, Mitgliederangebot; nicht repräsentativ für tägliche Nachrichten"
+   },
+   "CL-R19": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Mi Voz; Bürgerbeiträge professionell redigiert, aber Verfasserpopulation gesondert beurteilen"
+   },
+   "CL-R20": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Investigativ und analyseorientiert; aktive Subskriptionskampagne; Zugangsprüfung"
+   },
+   "CL-R21": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "proposed registry entry: identity open (Emol is not El Mercurio by assumption)"
+   },
+   "CR-R01": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: SH-2026-12-04-2; Registrierung/Abonnement; keine Probes",
+    "reason_kind": "SCIENTIFIC_HOLD"
+   },
+   "CR-R02": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "CR-R03": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "CR-R04": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "CR-R05": {
+    "status": "OPERATOR_DECISION",
+    "reason": "published by the University of Costa Rica: an institution-published outlet (reviewer's judgement; the delivery ranks it A)"
+   },
+   "CR-R06": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: 403 Hold; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "CR-R07": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "CR-R08": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Access Hold respektieren; aktuell nicht in produktiver Gruppe",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "CR-R09": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: the research tool met a challenge on direct opening; not a hold of this project; a portfolio candidate of 2026-12-17 that is set back",
+    "reason_kind": "RESEARCH_OBSERVED_BLOCK"
+   },
+   "CR-R10": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R11": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R13": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R14": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R15": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R16": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R17": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R18": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "CR-R19": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: subscription with unrestricted access, free share unknown",
+    "reason_kind": "SUBSCRIPTION_OR_ACCESS_UNCLEAR"
+   },
+   "CR-R20": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: no own current website confirmed; not to be counted twice with PZ Actual",
+    "reason_kind": "IDENTITY_OPEN"
+   },
+   "MX-R01": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: 18/21 not free; akzeptieren",
+    "reason_kind": "ACCESS_RESTRICTION"
+   },
+   "MX-R02": {
+    "status": "QUALIFIED_NOT_ADMITTED",
+    "reason": "technically qualified 2026-12-17; CPD-0064 section 3: may be admitted on proven own-editorial, suitable material; no plan carries it. Open: the operator's admission step, no new request"
+   },
+   "MX-R03": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "MX-R04": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "MX-R05": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "MX-R06": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Schon bekannt; investigativ; MediosAliados und Opinion markiert; Jahresarchiv belegt"
+   },
+   "MX-R07": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "MX-R08": {
+    "status": "REGISTERED_TECHNICAL_PROBLEM",
+    "reason": "registered channel (legacy http feed) answers an HTTP error; no other channel qualified"
+   },
+   "MX-R09": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R10": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R11": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R13": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R14": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R15": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R16": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R17": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R18": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R19": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R20": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R21": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R22": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R23": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R24": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R25": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R26": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R27": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "MX-R28": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Relevante südliche Redaktion; menschenrechtlicher und sozialer Fokus, Kooperation prüfen"
+   },
+   "MX-R29": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Tageszeitung / Zeitung: Wirtschaftsprofil; Fachregister getrennt, Zugangsmodell prüfen"
+   },
+   "MX-R30": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Tageszeitung / Zeitung: Wirtschaftsprofil, nationale Politik; als Fach-/Wirtschaftsstratum prüfen"
+   },
+   "MX-R31": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wirtschaftsmedium: Reserve; fachliche Eignung und aktuellen Origin klären"
+   },
+   "MX-R32": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wochenzeitung / Magazin: Selbstbeschreibung Wochenmedium mit Gründerfinanzierung; Fokus Menschenrechte/Region und Audio"
+   },
+   "MX-R33": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Regionale Netzwerkberichterstattung; Originalität, gemeinsame Autoren und Partnerreprints erfassen"
+   },
+   "MX-R34": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: subscription offer documented, free access not evidenced",
+    "reason_kind": "SUBSCRIPTION_OR_ACCESS_UNCLEAR"
+   },
+   "MX-R35": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge/403; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "MX-R36": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: the research tool reports a robots.txt block; not a hold of this project",
+    "reason_kind": "RESEARCH_OBSERVED_BLOCK"
+   },
+   "MX-R37": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge/403; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "MX-R38": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge/403; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "MX-R39": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: subscription model, no free sample evidenced",
+    "reason_kind": "SUBSCRIPTION_OR_ACCESS_UNCLEAR"
+   },
+   "NI-R01": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Domainwechsel und Bot-Challenge auf robots; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "NI-R02": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "NI-R03": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "NI-R04": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Rate-Limit; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "NI-R05": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "NI-R06": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Bekannt; investigativer Exiljournalismus, Nicaragua-Ressort klar; regionaler Autor-/Sprachfilter"
+   },
+   "NI-R07": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Bekannt; lokale Perspektive, Umwelt, Gender, indigene/afrodescendente Gruppen; Ursprünge CINCO, heutiger Standort offen"
+   },
+   "NI-R08": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge; keine Probes; staatliche Kategorie",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "NI-R09": {
+    "status": "OPERATOR_DECISION",
+    "reason": "exile status and location of the newsroom unknown (delivery); Nicaraguan outlet"
+   },
+   "NI-R10": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, TV-Webredaktion: Ehem. TV, heute digitales Exilmedium, Leitung Costa Rica; eigenständige Texte und Domainhistorie prüfen"
+   },
+   "NI-R11": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Transnational; narrative und feministische Redaktion, Eigenproduktion und aktuell belegte Frequenz offen"
+   },
+   "NI-R12": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, TV-Webredaktion: RSF dokumentiert Familienkontrolle; keine unabhängige Replikation neben TN8/El 19 Digital"
+   },
+   "NI-R13": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Radio-Webredaktion: Exil/Transnational; eigener datierter Text-Index, heutiger Redaktionssitz offen"
+   },
+   "NI-R14": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Exil und thematisches Genderprofil; datierte Beiträge sichtbar; separates Stratum"
+   },
+   "NI-R15": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Exilmedium laut RSF, aktuelle Nachrichten und paginierte nationales-Rubrik; Herkunft und Wiederverwendung prüfen"
+   },
+   "NI-R16": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Im Exil 2019 gegründet, kostenlose Inhalte laut Redaktion; Text vs Video; Standort offen"
+   },
+   "NI-R17": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Radio-Webredaktion: Feministische Community-Radio-Texte; professionellen BODY, Autorherkunft und redaktionelle Kontinuität abgrenzen"
+   },
+   "NI-R18": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, TV-Webredaktion: RSF ordnet Canal 8 Regierung/Familie zu; inländische staatsnahe Sprache getrennt, PR-/Syndikation trennen"
+   },
+   "NI-R19": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: current primary activity not found",
+    "reason_kind": "ACTIVITY_NOT_EVIDENCED"
+   },
+   "SV-R01": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "SV-R02": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: WAF 403 und Disallow; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "SV-R03": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Bekannt; 1998 in San Salvador gegründet, Fundación Periódica in CR, zentralamerikanisches Profil; Texte länderspezifisch und monatliche Editionen prüfen"
+   },
+   "SV-R04": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "SV-R05": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Tageszeitung / Zeitung: Bekannt; staatliches Tagesmedium (EDN); eigenes institutionelles Stratum, nicht als unabhängige Stimme zählen"
+   },
+   "SV-R06": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wochenzeitung / Magazin: Bekannt; investigativer Kollektivjournalismus; aktuelle Kontinuität und Exilstatus klären"
+   },
+   "SV-R07": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "SV-R08": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Schon im Portfolio; hohe Nähe zu Regierungsmitteilungen als Stichprobenhypothese, Besitz und Eigenproduktion klären"
+   },
+   "SV-R09": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "SV-R10": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "SV-R11": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "SV-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "SV-R13": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Radio-Webredaktion: Radioverbund; Community-Perspektive, professionelle Textproduktion und Eigenanteil gesondert klären"
+   },
+   "SV-R14": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Datierte Monatsliste; politisch-institutionelle Verflechtung und PR-Anteile vor Aufnahme klären"
+   },
+   "SV-R15": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wochenzeitung / Magazin: Universitätsgebundenes Wissenschaftsmagazin; aktuell journalistische Produktion nicht verifiziert, Fachstratum"
+   },
+   "SV-R16": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Redaktion 2025 nach Costa Rica verlagert; regionale Berichterstattung, Artikel-/Videoabgrenzung"
+   },
+   "SV-R17": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Wochenzeitung / Magazin: Unabhängige Nonprofit-Redaktion laut Selbstbeschreibung, Investigativprofil; Kooperationsduplikate/Exil prüfen"
+   },
+   "SV-R18": {
+    "status": "OPERATOR_DECISION",
+    "reason": "delivery class C, Digitalnachrichten: Fact-checking und marginalisierte Perspektiven; Spezialprofil, aktuelle Frequenz offen"
+   },
+   "UY-R01": {
+    "status": "ACTIVE",
+    "reason": "in the running wave in10-20261227-72h"
+   },
+   "UY-R02": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "UY-R03": {
+    "status": "REGISTERED_TECHNICAL_PROBLEM",
+    "reason": "no date statement on the page: 44 of 44 held in in9b; the wave document of 2026-12-26 drops it from plans until a date source exists"
+   },
+   "UY-R04": {
+    "status": "KNOWN_UNQUALIFIED",
+    "reason": "portfolio candidate of 2026-12-17, not registered, never probed"
+   },
+   "UY-R05": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Registration/Subscriber-Walls; nicht erneut abrufen",
+    "reason_kind": "ACCESS_RESTRICTION"
+   },
+   "UY-R06": {
+    "status": "REGISTERED_TECHNICAL_PROBLEM",
+    "reason": "a candidate rule misreads a hidden template; the drafted rule let advertorials through and was not adopted; no request needed"
+   },
+   "UY-R07": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Bot-Challenge; keine Probes",
+    "reason_kind": "ACCESS_HOLD"
+   },
+   "UY-R08": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery access_status: Identität und Kanal offen; kein Abruf",
+    "reason_kind": "DEFERRED_IDENTITY"
+   },
+   "UY-R09": {
+    "status": "ACTIVE",
+    "reason": "in the plan of in9b (2026-12-20); no later finding against it"
+   },
+   "UY-R10": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R11": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R12": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R13": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R14": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R15": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R16": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R17": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R18": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R19": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R20": {
+    "status": "NEW",
+    "reason": "no registry entry and no portfolio record before this delivery"
+   },
+   "UY-R21": {
+    "status": "HELD_OR_EXCLUDED",
+    "reason": "delivery: no current primary evidence of publication",
+    "reason_kind": "ACTIVITY_NOT_EVIDENCED"
+   }
+  }
+ },
+ "first_live_authorization": {
+  "tranches": [
+   "N1_2027Q1_MX"
+  ],
+  "scope": "N1_2027Q1_MX first (operator priority 1); N2 and N3 follow in their own authorizations, at most 24 outlets per wave (CPD-0025); only entries that pass S0, are registered and carry no hold"
+ },
+ "shortlist_note": "A proposal for later live qualification. 'first_checks' are route hypotheses, never requested. Nicaragua has no shortlist entry: every remaining Nicaraguan candidate awaits a population decision or is held.",
+ "shortlist": [
+  {
+   "country_id": "mx",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "MX-R02",
+   "step": "ADMISSION_DECISION",
+   "first_checks": [],
+   "first_check_note": "no request: operator admission decision on the existing evidence",
+   "known": "registered, technically qualified 2026-12-17; 36 listed October/November candidates never requested (wave document 2026-12-26)",
+   "risks": "special stratum, own-editorial share to be shown per material (CPD-0064)"
+  },
+  {
+   "country_id": "mx",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "MX-R10",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.yucatan.com.mx/noticias"
+   ],
+   "first_check_note": "section listing",
+   "known": "Grupo Megamedia; listing opened by the research tool; Yucatan",
+   "risks": "two time statements on the list (published / updated); no feed known"
+  },
+  {
+   "country_id": "mx",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "MX-R13",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.elimparcial.com/son/sonora/"
+   ],
+   "first_check_note": "Sonora section listing",
+   "known": "Impresora y Editorial Hermosillo; Sonora",
+   "risks": "several regional editions on one host: isolate Sonora; agency and group bylines"
+  },
+  {
+   "country_id": "mx",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "MX-R16",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.nvinoticias.com/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Editorial Golfo Pacifico; Oaxaca",
+   "risks": "current control of the group unknown; press releases"
+  },
+  {
+   "country_id": "mx",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "MX-R17",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://pulsoslp.com.mx/slp"
+   ],
+   "first_check_note": "San Luis Potosi section listing",
+   "known": "Editora Mival; dated articles with authors",
+   "risks": "ownership group unknown; regional breadth to be shown"
+  },
+  {
+   "country_id": "mx",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "MX-R15",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://imagendelgolfo.mx/ultimas-noticias"
+   ],
+   "first_check_note": "latest-news listing",
+   "known": "Imagen del Golfo Multimedios; Veracruz",
+   "risks": "one operator for three hosts; press-release share"
+  },
+  {
+   "country_id": "mx",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "MX-R12",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://eldiariodejuarez.mx/seccion/juarez/"
+   ],
+   "first_check_note": "Juarez section listing",
+   "known": "Publicaciones Paso del Norte; named local reporters",
+   "risks": "diario.mx identity and the Chihuahua interlink to settle first"
+  },
+  {
+   "country_id": "mx",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "MX-R11",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.debate.com.mx/sinaloa-t640668"
+   ],
+   "first_check_note": "Sinaloa section listing",
+   "known": "Empresas El Debate; Sinaloa",
+   "risks": "multiple city editions on one host; possible takeover share; same region as Noroeste"
+  },
+  {
+   "country_id": "mx",
+   "rank": 9,
+   "role": "SHORTLIST",
+   "research_id": "MX-R18",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://vanguardia.com.mx/noticias"
+   ],
+   "first_check_note": "news listing",
+   "known": "Grupo Editorial Coahuila; Saltillo",
+   "risks": "carries Reforma material: separate foreign sources"
+  },
+  {
+   "country_id": "mx",
+   "rank": 10,
+   "role": "SHORTLIST",
+   "research_id": "MX-R08",
+   "step": "QUALIFY_REGISTERED",
+   "first_checks": [
+    "https://grupoanimal.mx/noticias",
+    "http://www.animalpolitico.com/feed/"
+   ],
+   "first_check_note": "channel replacement: identity of the other host first, then a current feed or listing",
+   "known": "registered; national digital newsroom",
+   "risks": "legacy http feed fails; the listed route is on grupoanimal.mx"
+  },
+  {
+   "country_id": "mx",
+   "rank": 11,
+   "role": "SHORTLIST",
+   "research_id": "MX-R14",
+   "step": "POLICY_CHECK_THEN_REGISTER",
+   "first_checks": [
+    "https://www.informador.mx/pages/rss.html",
+    "https://hemeroteca.informador.com.mx/"
+   ],
+   "first_check_note": "terms-of-use review before any request; then RSS overview and hemeroteca",
+   "known": "Union Editorialista; Guadalajara; archive host evidenced",
+   "risks": "explicit reuse restrictions in the terms (CPD-0017): may end the candidacy"
+  },
+  {
+   "country_id": "mx",
+   "rank": 12,
+   "role": "RESERVE",
+   "research_id": "MX-R09",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.aristeguinoticias.com/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "national digital newsroom (publisher index only)",
+   "risks": "separate text from radio/video and agency material"
+  },
+  {
+   "country_id": "mx",
+   "rank": 13,
+   "role": "RESERVE",
+   "research_id": "MX-R03",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://oem.com.mx/elsoldemexico/tags/temas/oem"
+   ],
+   "first_check_note": "path-scoped tag listings on oem.com.mx",
+   "known": "portfolio candidate since 2026-12-17; OEM",
+   "risks": "shared platform: identity by path; one voice, not the group's editions"
+  },
+  {
+   "country_id": "cl",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "CL-R01",
+   "step": "QUALIFY_REGISTERED",
+   "first_checks": [
+    "https://www.biobiochile.cl/sitemap.xml",
+    "https://feeds.feedburner.com/radiobiobio/NNeJ"
+   ],
+   "first_check_note": "registered sitemap index, then the registered feed after a policy check",
+   "known": "registered; news sitemap stale",
+   "risks": "feed on another host; radio origin"
+  },
+  {
+   "country_id": "cl",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "CL-R06",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Antonio Puga y Compania; La Serena; one article readable",
+   "risks": "BioBioChile cooperation"
+  },
+  {
+   "country_id": "cl",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "CL-R05",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.diarioconcepcion.cl/?lang=es"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "company of the Universidad de Concepcion; Biobio",
+   "risks": "institutional ownership: confirm that it is a general daily"
+  },
+  {
+   "country_id": "cl",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "CL-R09",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.elrancaguino.cl/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Sociedad Informativa Regional; Rancagua; dated article readable",
+   "risks": "paper and digital offers differ"
+  },
+  {
+   "country_id": "cl",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "CL-R08",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.elpinguino.com/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Patagonica Publicaciones; Punta Arenas",
+   "risks": "BioBioChile cooperation"
+  },
+  {
+   "country_id": "cl",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "CL-R07",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Empresa Periodistica El Observador; Quillota",
+   "risks": "name shared with Costa Rican and Uruguayan titles"
+  },
+  {
+   "country_id": "cl",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "CL-R04",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.chanarcillo.cl/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Atacama; company change notice of November 2026",
+   "risks": "ownership open; press releases"
+  },
+  {
+   "country_id": "cl",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "CL-R03",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.elmostrador.cl/noticias/pais/"
+   ],
+   "first_check_note": "access first: direct opening failed for the research tool",
+   "known": "portfolio candidate; national digital",
+   "risks": "cause of the failure unknown; a challenge ends it"
+  },
+  {
+   "country_id": "uy",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "UY-R12",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Durazno; OPI member; free news by its terms",
+   "risks": "automation terms and owner open"
+  },
+  {
+   "country_id": "uy",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "UY-R10",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://atlasdiario.com.uy/category/melo/"
+   ],
+   "first_check_note": "Melo section listing",
+   "known": "Cerro Largo; OPI member",
+   "risks": "owner unknown"
+  },
+  {
+   "country_id": "uy",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "UY-R11",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.diariocronicas.com.uy/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Soriano; daily dated local reports (publisher index)",
+   "risks": "not the business weekly Cronicas; press releases"
+  },
+  {
+   "country_id": "uy",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "UY-R14",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://laprensa.com.uy/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Salto; OPI member",
+   "risks": "dates and authors to be seen on articles"
+  },
+  {
+   "country_id": "uy",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "UY-R13",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://hoycanelones.com.uy/?cat=2&page=2"
+   ],
+   "first_check_note": "paginated category listing",
+   "known": "Canelones; OPI member",
+   "risks": "owner unknown"
+  },
+  {
+   "country_id": "uy",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "UY-R02",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.carasycaretas.com.uy/politica",
+    "https://www.carasycaretas.com.uy/interior/"
+   ],
+   "first_check_note": "section listings",
+   "known": "portfolio candidate; news weekly or magazine",
+   "risks": "opinion mix; not CARAS lifestyle"
+  },
+  {
+   "country_id": "uy",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "UY-R06",
+   "step": "OFFLINE_RULE",
+   "first_checks": [],
+   "first_check_note": "offline only: candidate rule from preserved bytes",
+   "known": "registered; 141 declared-free pages preserved would pass",
+   "risks": "the drafted rule leaked advertorials"
+  },
+  {
+   "country_id": "sv",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "SV-R07",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://elpais.com.sv/category/actualidad/",
+    "https://elpais.com.sv/feed"
+   ],
+   "first_check_note": "category listing; the feed is third-party evidenced and is confirmed first",
+   "known": "portfolio candidate; Santa Ana",
+   "risks": "press-release and event texts"
+  },
+  {
+   "country_id": "sv",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "SV-R09",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.contrapunto.com.sv/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "national digital; dated articles",
+   "risks": "strong share of government notices; independence to be checked"
+  },
+  {
+   "country_id": "sv",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "SV-R12",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.tcsahora.com/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "written news portal of TCS",
+   "risks": "broadcaster: original written body to be shown"
+  },
+  {
+   "country_id": "sv",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "SV-R11",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "one article seen (AMP)",
+   "risks": "canonical address and own production open"
+  },
+  {
+   "country_id": "bo",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "BO-R09",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Boqueron Multimedia; dated article with byline",
+   "risks": "quotes radio and video sources"
+  },
+  {
+   "country_id": "bo",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "BO-R10",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [],
+   "first_check_note": "desk: find a listing or feed; the delivery carries none",
+   "known": "Editorial Tiempos del Beni; own editorial council",
+   "risks": "volume unknown; syndication open"
+  },
+  {
+   "country_id": "bo",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "BO-R04",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://correodelsur.com/local"
+   ],
+   "first_check_note": "local section page",
+   "known": "portfolio candidate; Sucre; readable dated article",
+   "risks": "Editora del Sur: counts once with El Potosi"
+  },
+  {
+   "country_id": "bo",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "BO-R05",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://lapatria.bo/enfoque-nacional/"
+   ],
+   "first_check_note": "national-focus section page",
+   "known": "portfolio candidate; Oruro",
+   "risks": "print edition and HTML to keep apart"
+  },
+  {
+   "country_id": "bo",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "BO-R07",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://elpotosi.net/local/",
+    "https://elpotosi.net/hemeroteca/local/20260615"
+   ],
+   "first_check_note": "local section, then the dated hemeroteca (backfill needs its own authorization)",
+   "known": "portfolio candidate; dated archive address evidenced",
+   "risks": "same publisher as Correo del Sur"
+  },
+  {
+   "country_id": "bo",
+   "rank": 6,
+   "role": "SHORTLIST",
+   "research_id": "BO-R03",
+   "step": "QUALIFY_REGISTERED",
+   "first_checks": [
+    "https://brujuladigital.net/rss.xml",
+    "https://brujuladigital.net/sitemap-news.xml"
+   ],
+   "first_check_note": "bounded recheck of the registered channels, only if authorised",
+   "known": "registered; channels current 2026-11-14",
+   "risks": "article requests answered HTTP 500"
+  },
+  {
+   "country_id": "bo",
+   "rank": 7,
+   "role": "SHORTLIST",
+   "research_id": "BO-R11",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.vision360.bo/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Periodismo Digital Visiomun360; national digital",
+   "risks": "owner unknown; partner content"
+  },
+  {
+   "country_id": "bo",
+   "rank": 8,
+   "role": "SHORTLIST",
+   "research_id": "BO-R08",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.urgente.bo/tendencias"
+   ],
+   "first_check_note": "topic section page",
+   "known": "portfolio candidate; supplies Opinion",
+   "risks": "supplier relation: deduplicate"
+  },
+  {
+   "country_id": "cr",
+   "rank": 1,
+   "role": "SHORTLIST",
+   "research_id": "CR-R05",
+   "step": "ADMISSION_DECISION",
+   "first_checks": [
+    "https://semanariouniversidad.com/ultima-hora/"
+   ],
+   "first_check_note": "no request: admission decision first (institution-published weekly); then paginated listing",
+   "known": "portfolio candidate; University of Costa Rica; broad weekly",
+   "risks": "institutional publisher; campus and press texts; weekly volume"
+  },
+  {
+   "country_id": "cr",
+   "rank": 2,
+   "role": "SHORTLIST",
+   "research_id": "CR-R07",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://ameliarueda.com/noticias-costa-rica"
+   ],
+   "first_check_note": "news listing",
+   "known": "portfolio candidate; dated texts",
+   "risks": "agency items and galleries"
+  },
+  {
+   "country_id": "cr",
+   "rank": 3,
+   "role": "SHORTLIST",
+   "research_id": "CR-R10",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://www.monumental.co.cr/category/nacionales/politica/"
+   ],
+   "first_check_note": "politics category listing",
+   "known": "Grupo Repretel radio newsroom",
+   "risks": "count once with Noticias Repretel"
+  },
+  {
+   "country_id": "cr",
+   "rank": 4,
+   "role": "SHORTLIST",
+   "research_id": "CR-R16",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://pzactual.com/"
+   ],
+   "first_check_note": "homepage listing",
+   "known": "Perez Zeledon; small team documented",
+   "risks": "identity against PZ Noticias; press releases"
+  },
+  {
+   "country_id": "cr",
+   "rank": 5,
+   "role": "SHORTLIST",
+   "research_id": "CR-R12",
+   "step": "REGISTER_THEN_QUALIFY",
+   "first_checks": [
+    "https://guananoticias.com/latest-news/"
+   ],
+   "first_check_note": "latest-news listing",
+   "known": "Guanacaste; alternative to La Voz de Guanacaste",
+   "risks": "promotional mix; newsroom to be identified"
+  }
+ ]
+}

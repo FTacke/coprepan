@@ -91,7 +91,7 @@ All with an explicit `unknown`:
 | `outlet_group` | publisher group — the handle for ownership and syndication analyses |
 | seat `city`, `region`, scope | |
 | orientation | optional, sourced |
-| `editorial_profile` (CPD-0064) | optional object: `regional_general_daily`, `exile_press`, `weekly_press` = `yes`/`no`/`unverified`; `admission_condition` = `none_recorded`/`own_editorial_material_only`. Metadata only: no rule, admission or hold; absent = `unverified`. [naming](../architecture/TERMINOLOGY_AND_NAMING.md) §5.5.1 |
+| `editorial_profile` (CPD-0064) | optional object: `regional_general_daily`, `exile_press`, `weekly_press` = `yes`/`no`/`unverified`; `admission_condition` = `none_recorded`/`own_editorial_material_only`. Metadata only: no rule, admission or hold; absent = `unverified`. CPD-0080 adds `institutional_control`, `editorial_control`, `media_type`, `publication_rhythm`, `thematic_profile` (optional). [naming](../architecture/TERMINOLOGY_AND_NAMING.md) §5.5.1; side table: [OUTLET_PROFILE_INTERFACE](OUTLET_PROFILE_INTERFACE.md) |
 | `access_model` | `open`, `metered`, `hard_paywall` |
 | `medium` | `print_and_web`, `web_only` |
 | editions, `web_origins[]` | |

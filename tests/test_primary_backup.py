@@ -182,3 +182,16 @@ def test_the_restore_cleanup_refuses_anything_outside_its_scratch_directory(tmp_
     with pytest.raises(ValueError):
         B._discard_restored(tmp_path / "scratch", tmp_path / "keep.txt")
     assert (tmp_path / "keep.txt").is_file()
+
+
+def test_a_full_run_does_not_turn_a_loss_on_the_primary_into_a_new_baseline(roots, tmp_path, monkeypatch) -> None:
+    """Night audit 2026-12-30: after an object vanished from the primary, ``run --full`` verified the rest and wrote a receipt."""
+    primary, backup = roots
+    B.init_root(backup, primary=primary, operator="test")
+    _run(primary, backup, tmp_path)
+    cli = _cli()
+    args = type("Args", (), {"holding": "PRODUCTION", "workers": 1, "samples": 2})()
+    assert cli._full(args, primary, backup, None)[1] is True
+    (primary / "manifests" / "m1.json").unlink()
+    doc, ok = cli._full(args, primary, backup, None)
+    assert ok is False and doc["verification"]["only_in_backup_count"] == 1

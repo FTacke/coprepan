@@ -155,6 +155,10 @@ def apply(proposal: Mapping[str, Any], registry_document: Mapping[str, Any], rul
             "channel_ids": {channel_id: channel_id for channel_id in entry["channel_order"]}, "new_channels": entry["new_channels"],
             "channels_disabled_for_the_canary": entry["channels_disabled_for_the_canary"], "review_notes_cleared": [],
             "judgements_decided_by_the_reviewer": entry["judgements_for_the_reviewer"], "evidence": entry["evidence"]})
+    for entry in registered:
+        excluded = registry.collection_exclusion(outlets[entry["outlet_id"]])
+        if excluded:
+            raise ProposalError(f"{entry['outlet_id']}: {excluded}")
     new_registry["outlets"].sort(key=lambda outlet: outlet["outlet_id"])
     if new_policy["disabled_channels"] != policy_document["disabled_channels"]:
         new_policy["policy_version"] = proposal["policy_version_after"]

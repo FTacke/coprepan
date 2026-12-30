@@ -1852,3 +1852,21 @@ def test_proven_carry_needs_the_record_and_the_stored_binding(tmp_path):
     bare = {k: v[:4] + (None, None) for k, v in prev.items()}
     assert proven_carry({**record, "binding_sha256": WorkIndex.binding_digest(bare)}, head, bare)[0] is None   # values missing
     assert proven_carry({**record, "binding_sha256": "0" * 64}, head, prev)[0] is None                       # a changed record
+
+
+def test_a_scanner_that_holds_a_new_segment_for_a_moment_ends_nothing(tmp_path, monkeypatch):
+    """2026-12-28: WinError 32 on the move of a file written a moment ago ended a whole intake; the move is repeated for a bounded time."""
+    import os
+
+    real, held = os.replace, set()
+
+    def replace(src, dst, *a, **k):
+        if "objects" in Path(dst).parts and str(dst) not in held:
+            held.add(str(dst))
+            raise PermissionError(13, "in use", str(src), 32) if os.name == "nt" else PermissionError(13, "in use")
+        return real(src, dst, *a, **k)
+
+    monkeypatch.setattr(os, "replace", replace)
+    docs = [doc(1), doc(2)]
+    store, *_ = build(tmp_path / "s", docs)
+    assert held and read_tokens(store, "s1") == expected_tokens(docs)

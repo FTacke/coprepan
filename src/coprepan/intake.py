@@ -41,6 +41,7 @@ from . import (access_control, acquisition, adaptive, canary_driver, core_pipeli
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
+from .registry import collection_exclusion
 from .storage_roots import StorageRefusal
 
 #: /2 (CPD-0033): pending within the resource policy's bounds no longer stops the requests; PAUSE_IO and the RUNTIME floor
@@ -273,6 +274,8 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
             if allowance["items_per_cycle"] > allowance["item_requests_per_hour"]:
                 raise IntakeStopped(f"{outlet['outlet_id']}: a cycle asks for no more than the outlet's hour allows")
         registered = registry_.resolve(outlet["outlet_id"])                 # registered, or a refusal
+        if collection_exclusion(registered):
+            raise IntakeStopped(f"{outlet['outlet_id']}: {collection_exclusion(registered)}")
         known = {c["channel_id"]: c["url_history"][-1]["url"] for c in registered["channels"]}
         for channel in outlet["channels"]:
             if known.get(channel["channel_id"]) != channel["url"]:
@@ -527,7 +530,7 @@ class IntakeFetcher(F.HttpFetcher):
             self._context = previous
 
     def robots_evidence(self, outlet_id: str, origin: str):
-        if (outlet_id, origin) not in self._robots and self.refusal(outlet_id, acquisition.FETCH_KIND_ROBOTS, origin) is not None:
+        if self.robots_due((outlet_id, origin)) and self.refusal(outlet_id, acquisition.FETCH_KIND_ROBOTS, origin) is not None:
             return F.robots.RobotsEvidence(F.robots.EVIDENCE_NOT_CONSULTED, detail="intake_budget_or_deadline")
         previous, self._context = self._context, (outlet_id, acquisition.FETCH_KIND_ROBOTS)
         try:
@@ -1472,8 +1475,10 @@ def _quarter_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[str,
             state["channel_last_poll"][identifier] = format_instant(cycle_started)
             state["first_poll_done"].setdefault(identifier, format_instant(now))
             if summary is not None:
-                fresh = sum(d["candidates_new"] for d in summary["discovery"] if d["channel_id"] == identifier)
-                q["quiet_polls"][identifier] = 0 if fresh else q["quiet_polls"].get(identifier, 0) + 1
+                polled = [d for d in summary["discovery"] if d["channel_id"] == identifier]
+                fresh = sum(d["candidates_new"] for d in polled)
+                if fresh or any(http_acquisition.answered(d) for d in polled):
+                    q["quiet_polls"][identifier] = 0 if fresh else q["quiet_polls"].get(identifier, 0) + 1
         turn += 1
         state["requests_total"] = fetcher.total
         state["last_checkpoint_at"] = format_instant(env.clock())
@@ -1495,7 +1500,8 @@ def _quarter_cycle(env: "Environment", plan: Mapping[str, Any], state: dict[str,
         record = env.registry.resolve(identifier)
         tiers, met = quarter_intake.outlet_queue(
             own[identifier], histories, index, timezone_name=record.get("timezone"), now=env.clock(), started_at=started_at,
-            first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]})
+            first_poll_done=state["first_poll_done"], channel_kinds={c["channel_id"]: c["kind"] for c in record["channels"]},
+            scope_at=cycle_started)
         queues[identifier] = tiers
         classes.update(met)
 

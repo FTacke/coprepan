@@ -270,6 +270,40 @@ def test_the_stock_counts_a_document_once_keeps_the_unqualified_beside_it_and_sh
     assert doc["pending"]["documents"] == 3 and "acq1-s" in doc["runs_accounted"]
 
 
+def test_a_new_quarters_stock_expects_nothing_of_what_was_fetched_before_it(ws):
+    """2027-01-01: what was fetched in December and is not processed yet can only count in 2026-Q4, never toward 2027-Q1."""
+    now = datetime(2027, 1, 1, 9, 0, tzinfo=timezone.utc)
+    due = [{"outlet_id": "uy_el_pais", "run_id": "acq1-old", "fetch_started_at": "2026-12-31T09:00:00.000000Z"},
+           {"outlet_id": "uy_el_pais", "run_id": "acq1-new", "fetch_started_at": "2027-01-01T08:00:00.000000Z"},
+           # 2026 in UTC and already 2027 where the clock is furthest ahead: still expected
+           {"outlet_id": "uy_el_pais", "run_id": "acq1-edge", "fetch_started_at": "2026-12-31T23:30:00.000000Z"}]
+    doc = ST.compute(ws, SCOPE, now=now, rows=[], holds=[], planned=_planned(due))
+    assert doc["quarter"] == "2027-Q1" and doc["pending"]["documents"] == 2
+    assert {o["outlet_id"]: o["pending_documents"] for o in doc["outlets"]} == {"uy_el_pais": 2}
+    assert {"acq1-old", "acq1-new", "acq1-edge"} <= set(doc["runs_accounted"])          # none is counted again by a controller
+
+
+def test_the_previous_quarter_is_closed_while_its_backlog_drains(ws, monkeypatch):
+    """What was fetched in December and processed in January counts in the closing snapshot of 2026-Q4, never in the history."""
+    december = datetime(2026, 12, 31, 20, tzinfo=timezone.utc)
+    january = datetime(2027, 1, 2, 9, tzinfo=timezone.utc)
+    due = [{"fetch_id": "ft1:late", "outlet_id": "uy_montevideo_portal", "run_id": "r1", "fetch_started_at": "2026-12-30T10:00:00Z"},
+           {"fetch_id": "ft1:new", "outlet_id": "uy_montevideo_portal", "run_id": "r2", "fetch_started_at": "2027-01-02T08:00:00Z"}]
+    monkeypatch.setattr(SP, "plan", _planned_from(_planned(due)))
+    _write_ledger(ws, [_row("ft1:a", date="2026-12-09")])
+    assert ST.write_closing(ws, SCOPE, now=january)["reason"] == "no stock of the previous quarter"
+    ST.write(ws, SCOPE, now=december)
+    written = ST.write_closing(ws, SCOPE, now=january)
+    assert written["quarter"] == "2026-Q4" and written["pending"]["documents"] == 1          # not the January fetch
+    closing = ST.closing_directory(ws.root, "2026-Q4")
+    assert [p.parent for p in closing.glob("*.json")] == [closing]
+    assert X.read_latest_stock(ws.root, "2026-Q4", now=january)[2].startswith("20261231")   # history untouched
+    monkeypatch.setattr(SP, "plan", _planned_from(_planned()))
+    drained = ST.write_closing(ws, SCOPE, now=january + timedelta(hours=1))
+    assert drained["pending"]["documents"] == 0
+    assert ST.write_closing(ws, SCOPE, now=january + timedelta(hours=2))["reason"] == "drained"
+
+
 def test_an_outlet_with_thirty_processed_documents_has_its_own_yield(ws):
     rows = [_row(f"a{i}", words=600 if i % 2 else 0, state="DONE_ANNOTATED" if i % 2 else "DONE_NOT_CORE") for i in range(40)]
     doc = ST.compute(ws, SCOPE, now=NOW, rows=rows, holds=[], planned=_planned([{"outlet_id": "uy_montevideo_portal", "run_id": "r"}] * 10))

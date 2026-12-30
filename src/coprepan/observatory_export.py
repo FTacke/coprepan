@@ -251,6 +251,18 @@ def stock_series(roots: Roots, out: Path) -> dict[str, Any]:
     return cache
 
 
+def closing_stocks(roots: Roots) -> dict[str, dict[str, Any]]:
+    """The newest closing snapshot of every past quarter that has one (CPD-0085), with its open documents."""
+    found: dict[str, dict[str, Any]] = {}
+    directory = roots.runtime.joinpath("scientific", "stock", "closing")
+    for quarter in sorted(os.listdir(directory)) if directory.is_dir() else ():
+        names = sorted(n for n in os.listdir(directory / quarter) if re.fullmatch(r"\d{8}T\d{6}Z\.json", n))
+        if names:
+            doc = _read_json(directory / quarter / names[-1])
+            found[quarter] = {**_snapshot_summary(names[-1], doc), "pending": doc["pending"]["documents"]}
+    return found
+
+
 def newest_stock(roots: Roots) -> tuple[str, dict[str, Any]]:
     directory = roots.runtime.joinpath("scientific", "stock", "history")
     names = sorted(n for n in os.listdir(directory) if re.fullmatch(r"\d{8}T\d{6}Z\.json", n))
@@ -300,14 +312,16 @@ def stock_block(name: str, doc: Mapping[str, Any], countries: Iterable[str], ser
         "series_skipped": series["skipped"]}
 
 
-def quarters_block(newest_quarter: str, series: Mapping[str, Any]) -> list[dict[str, Any]]:
+def quarters_block(newest_quarter: str, series: Mapping[str, Any], closing: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
     """One entry per quarter with a snapshot, from its last one. ``final``: a later quarter has a snapshot, so the producer, which counts
-    only the current quarter, writes this one no more."""
+    only the current quarter, writes this one no more. A closing snapshot (CPD-0085) replaces the last one of its quarter, which is
+    ``final`` only once nothing of it is open."""
     last: dict[str, dict[str, Any]] = {}
     for _, day in sorted(series["days"].items()):
         if day["quarter"] not in last or day["file"] > last[day["quarter"]]["file"]:
             last[day["quarter"]] = day
-    return [{"quarter": q, "snapshot": day["file"], "final": q < newest_quarter,
+    last.update({q: s for q, s in (closing or {}).items() if q < newest_quarter})
+    return [{"quarter": q, "snapshot": day["file"], "final": q < newest_quarter and not day.get("pending"),
              "countries": [{"country_id": c, **v, "attainment": _attainment(v["body_words"], day["target"])} for c, v in sorted(day["countries"].items())]}
             for q, day in sorted(last.items())]
 
@@ -960,7 +974,7 @@ def export(roots: Roots, out: Path | None = None, *, now: datetime | None = None
     doc["registry"] = block("registry", "config/outlet_registry.json", registry_)
     doc["stock"] = block("stock", "scientific/stock/history", stock_)
     stock_doc = stock_file[0][1] if stock_file else None
-    doc["quarters"] = quarters_block(stock_doc["quarter"], series) if stock_doc and series else []
+    doc["quarters"] = quarters_block(stock_doc["quarter"], series, closing_stocks(roots)) if stock_doc and series else []
     doc["intakes"] = block("intakes", "intake", lambda: intakes_block(roots, previous))
     doc["acquisition"] = block("acquisition", "config/acquisition_policy.json", lambda: acquisition_block(roots, doc["intakes"]))
     doc["processing"] = block("processing", "scientific", lambda: processing_block(roots, stock_doc))

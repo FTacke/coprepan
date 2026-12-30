@@ -50,6 +50,11 @@ EXCLUDED = {
 }
 WEEKLY = {"csd/index.sqlite": 7}       # rebuilt in principle, not proven; taken as a consistent snapshot, at most weekly
 TRANSIENT = (".tmp", ".part", ".partial", ".lock", "-journal", "-wal", "-shm")
+# areas whose files are removed or moved away in normal operation; a file gone anywhere else, or a shorter append-only table,
+# is a LOSS. The preservation worker moves its queue entries on (to applied/ or rejected/, where they are expected to stay)
+REMOVABLE = ("observatory/", "work/preservation_worker/inbox/", "work/preservation_worker/receipts/",
+             "work/preservation_worker/supervisor/gave_up.json", "checks/integrity/progress.state", "checks/integrity/attempt.json")
+REMOVABLE_NAMES = ("STOP",)            # a stop request is a file, removed when the work starts again
 
 
 class StateBackupError(RuntimeError):
@@ -201,6 +206,50 @@ def _snapshot(path: Path, scratch: Path) -> Path:
     return copy
 
 
+def losses(before: dict[str, list[Any]], now: dict[str, list[Any]]) -> list[str]:
+    """What the source held at the run before and no longer holds: a vanished file outside :data:`REMOVABLE`, or a ``.jsonl``
+    table that became shorter. The earlier manifests still restore it; nothing else says that it is gone."""
+    out = [f"{k}: vanished" for k in set(before) - set(now)
+           if not k.startswith(REMOVABLE) and k.rsplit("/", 1)[-1] not in REMOVABLE_NAMES]
+    out += [f"{k}: shorter ({before[k][0]} -> {now[k][0]} bytes)" for k in set(before) & set(now)
+            if k.endswith(".jsonl") and now[k][0] < before[k][0]]
+    return sorted(out)
+
+
+LOSSES = "losses.json"
+
+
+def read_losses(target: Path) -> dict[str, Any]:
+    """``{"open": {path: {...}}, "acknowledged": [...]}`` of a target. A loss stays open until the source holds the file again
+    or a person acknowledges it: one red run would be overwritten by the next green one."""
+    path = Path(target) / LOSSES
+    if not path.is_file():
+        return {"open": {}, "acknowledged": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_losses(target: Path, document: dict[str, Any]) -> None:
+    _write(Path(target) / LOSSES, json.dumps(document, indent=1, sort_keys=True).encode("utf-8"))
+
+
+def acknowledge(target: Path, paths: list[str] | None, reason: str) -> dict[str, Any]:
+    """A person states that open losses are accepted (all of them with ``paths=None``). Nothing is removed: the entry moves to
+    ``acknowledged`` with the reason, and the earlier manifests still restore the file."""
+    if not reason.strip():
+        raise StateBackupError("an acknowledgement states its reason")
+    with exclusive(Path(target), "state backup"):
+        document = read_losses(target)
+        wanted = sorted(document["open"]) if paths is None else paths
+        unknown = [p for p in wanted if p not in document["open"]]
+        if unknown:
+            raise StateBackupError(f"no open loss of that name: {unknown[:3]}")
+        for p in wanted:
+            document["acknowledged"].append({"path": p, **document["open"].pop(p), "acknowledged_at":
+                                             _now().isoformat(timespec="seconds"), "reason": reason.strip()})
+        _write_losses(target, document)
+    return {"acknowledged": len(wanted), "open": len(document["open"])}
+
+
 def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = None) -> dict[str, Any]:
     """One incremental run. A file that cannot be read is named in ``errors`` and taken at the next run."""
     source, target = Path(source), Path(target)
@@ -252,8 +301,18 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
         segments.close()
         whole = previous is None or depth >= FULL_EVERY
         base = None if whole else manifests(target)[-1].name[: -len(".json.zst")]
+        lost = losses(before, now)
+        record = read_losses(target)
+        for entry in lost:
+            key, kind = entry.rsplit(": ", 1)
+            record["open"].setdefault(key, {"what": kind, "bytes_before": before[key][0], "since_run": name})
+        for key, entry in list(record["open"].items()):                              # back again: no longer a loss
+            if key in now and now[key][0] >= entry["bytes_before"]:
+                del record["open"][key]
+        if record["open"] or (target / LOSSES).is_file():
+            _write_losses(target, record)                # before the manifest: an interrupted run finds the loss again
         document = {
-            "schema": SCHEMA, "at": _now().isoformat(timespec="seconds"), "base": base,
+            "schema": SCHEMA, "at": _now().isoformat(timespec="seconds"), "base": base, "lost": lost,
             "changed": now if whole else {k: v for k, v in now.items() if before.get(k) != v},
             "removed": [] if whole else sorted(set(before) - set(now)),
             "files": len(now), "bytes": sum(v[0] for v in now.values()), "errors": errors,
@@ -263,22 +322,30 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
                zstandard.ZstdCompressor(level=6).compress(json.dumps(document, separators=(",", ":")).encode("utf-8")))
     return {"run": name, "files": document["files"], "bytes": document["bytes"], "read_files": read_files,
             "read_bytes": read_bytes, "stored_bytes": segments.written, "errors": len(errors), "first_errors": errors[:5],
-            "seconds": document["seconds"]}
+            "lost": len(record["open"]), "first_lost": [f"{k}: {v['what']}" for k, v in sorted(record["open"].items())[:10]],
+            "newly_lost": len(lost), "seconds": document["seconds"]}
 
 
 def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None = None,
            max_bytes_per_second: int | None = None) -> dict[str, Any]:
     """Copy what ``second`` lacks (segments and indexes first, manifests last) and read each file back. ``hold`` is asked
-    before every file; what is left is copied by the next call."""
+    before every file; what is left is copied by the next call.
+
+    Segments, indexes and manifests are written once. A file the second copy holds in **another size** is therefore damage of
+    one of the two and is never overwritten -- the first copy may be the damaged one. It is named in ``conflicts`` and left to a
+    person (:func:`verify` on either copy tells which one holds its digests)."""
     target, second = Path(target), Path(second)
     for directory in ("segments", "manifests"):
         (second / directory).mkdir(parents=True, exist_ok=True)
     wanted = [p for p in sorted((target / "segments").iterdir()) if p.suffix in (".zst", ".idx")] + manifests(target)
-    missing = []
+    missing, conflicts = [], []
     for path in wanted:
         other = second / path.relative_to(target)
-        if not other.is_file() or other.stat().st_size != path.stat().st_size:
+        if not other.is_file():
             missing.append((path, other))
+        elif other.stat().st_size != path.stat().st_size:
+            conflicts.append(f"{path.relative_to(target).as_posix()}: {path.stat().st_size} bytes on the first copy, "
+                             f"{other.stat().st_size} on the second")
     copied = bytes_copied = 0
     why = None
     with exclusive(second, "state backup mirror"):
@@ -294,7 +361,7 @@ def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None 
             if max_bytes_per_second:
                 time.sleep(max(0.0, len(data) / max_bytes_per_second - (time.perf_counter() - started)))
     return {"missing_before": len(missing), "copied": copied, "bytes": bytes_copied, "left": len(missing) - copied,
-            "held": why, "complete": len(missing) == copied}
+            "held": why, "conflicts": conflicts, "complete": len(missing) == copied and not conflicts}
 
 
 def verify(target: Path, *, max_age_days: int = VERIFY_DAYS, hold: Callable[[], str | None] | None = None) -> dict[str, Any]:
@@ -307,6 +374,14 @@ def verify(target: Path, *, max_age_days: int = VERIFY_DAYS, hold: Callable[[], 
         decompressor = zstandard.ZstdDecompressor()
         checked, damaged, why = 0, [], None
         names = [p.name[:-4] for p in sorted((target / "segments").glob("*.idx"))]
+        # EXPECTED against PRESENT, not the present segments against themselves: a segment once verified that is gone, and a
+        # chunk the newest manifest lists that no index holds (a segment gone before it was ever verified)
+        there = {n for n in names if (target / "segments" / f"{n}.zst").is_file()}
+        damaged += [f"{n}: segment or index is gone" for n in sorted(set(state) - there)]
+        index = chunk_index(target)
+        unbacked = sorted(k for k, v in listing(target)[0].items() if any(c not in index for c in v[2]))
+        if unbacked:
+            damaged.append(f"{len(unbacked)} listed file(s) have a chunk no index holds, e.g. {unbacked[0]}")
         due = [n for n in names if n not in state or (_now() - datetime.fromisoformat(state[n])).days >= max_age_days]
         for name in sorted(due, key=lambda n: state.get(n, "")):
             why = hold() if hold else None
@@ -414,7 +489,7 @@ def status(target: Path, second: Path | None = None) -> dict[str, Any]:
         return {"runs": 0}
     document = _load(paths[-1])
     out = {"runs": len(paths), "last_run": document["at"], "files": document["files"], "bytes": document["bytes"],
-           "errors": len(document["errors"]),
+           "errors": len(document["errors"]), "lost": len(read_losses(target)["open"]),
            "stored_bytes": sum(p.stat().st_size for p in (target / "segments").glob("*.zst")),
            "age_hours": round((_now() - datetime.fromisoformat(document["at"])).total_seconds() / 3600, 1),
            "free_bytes": shutil.disk_usage(target).free}

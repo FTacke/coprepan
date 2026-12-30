@@ -36,6 +36,7 @@ from typing import Any
 REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
+from coprepan import registry as registry_module  # noqa: E402
 from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 CONFIG = REPOSITORY / "config"
@@ -205,6 +206,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 restriction, next_step = "NO_USABLE_ENTRIES", "the channel was read and listed nothing usable"
             stage = "TECHNICALLY_QUALIFIED" if qualified_channel and not held else "REGISTERED"
+        if row is not None and registry_module.collection_exclusion(row):
+            restriction, next_step = "NEWS_AGENCY_NOT_COLLECTED", registry_module.collection_exclusion(row)
         last = history[-1] if history else None
         extraction = last[1]["extraction"] if last and last[1] else None
         outlets.append({
@@ -270,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         "by_country": countries, "by_discovery_type": {key: dict(sorted(value.items())) for key, value in sorted(by_type.items())}, "outlets": outlets}
 
     ready = [o for o in outlets if o["stage"] in ("ACQUISITION_VERIFIED", "OPERATIONALLY_STABLE") and o["restriction"] is None]
-    partial = [o for o in outlets if o["stage"] not in ("ACQUISITION_VERIFIED", "OPERATIONALLY_STABLE", "NOT_REGISTERED") and o["item_pages_2xx_all_runs"] > 0 and o["restriction"] != "HELD_ACCESS_CONTROL"]
+    partial = [o for o in outlets if o["stage"] not in ("ACQUISITION_VERIFIED", "OPERATIONALLY_STABLE", "NOT_REGISTERED") and o["item_pages_2xx_all_runs"] > 0 and o["restriction"] not in ("HELD_ACCESS_CONTROL", "NEWS_AGENCY_NOT_COLLECTED")]
 
     def intake_entry(o: dict[str, Any], tier: str) -> dict[str, Any]:
         usable = [c for c in o["channels"] if c["class"] in ("WORKS", "LISTING_WITH_RULE")]
@@ -300,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         "outlets": [intake_entry(o, "A") for o in sorted(ready, key=priority)] + [intake_entry(o, "B") for o in sorted(partial, key=priority)],
         "holds": sorted(o["outlet_id"] for o in outlets if o["restriction"] == "HELD_ACCESS_CONTROL"),
         "held_origins": holds["held_origins"], "held_urls": holds["held_urls"],
-        "excluded": {o["outlet_id"]: o["restriction"] for o in outlets if o["stage"] == "NOT_REGISTERED"},
+        "excluded": {o["outlet_id"]: o["restriction"] for o in outlets if o["stage"] == "NOT_REGISTERED" or o["restriction"] == "NEWS_AGENCY_NOT_COLLECTED"},
         "not_ready": {o["outlet_id"]: o["restriction"] for o in outlets if o["stage"] in ("REGISTERED", "TECHNICALLY_QUALIFIED") and o not in partial and o["restriction"] != "HELD_ACCESS_CONTROL"},
         "global_limits": {"min_interval_seconds_per_origin": policy["rate_limit"]["min_interval_seconds_per_origin"], "crawl_delay": policy["rate_limit"]["crawl_delay"],
                           "crawl_delay_max_seconds": policy["rate_limit"]["crawl_delay_max_seconds"], "concurrent_requests_per_origin": 1, "attempts_per_request": 1},

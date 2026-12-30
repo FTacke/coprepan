@@ -281,6 +281,24 @@ def test_a_slow_drip_answer_is_cut_by_the_total_deadline_not_held_open_by_the_so
         F.FetchLimits(1, 3, 1, 1, 1, 1, total_seconds=0.5)                 # a total below one socket operation is not a bound
 
 
+def test_robots_evidence_that_nobody_answered_is_asked_again_after_an_hour_and_a_file_after_a_day(site):
+    """A single network failure at the start of a long run must not silence an origin until the process ends."""
+    robots_txt = b"User-agent: *\nDisallow:\n"
+    site.routes["/robots.txt"] = Response(200, [("Content-Type", "text/plain")], robots_txt)
+    site.routes["/nota"] = Response(200, HTML, PAGE)
+    fetcher, clock = make_fetcher(site, limits=F.FetchLimits(0.4, 3, 200_000, 1, 1, 60))
+    fetcher.connect_override[WWW] = ("127.0.0.1", 1)                        # nothing listens there
+    assert get(fetcher, "/nota").decision.reasons == ("robots_unreachable",)
+    fetcher.connect_override[WWW] = ("127.0.0.1", site.port)
+    assert get(fetcher, "/nota").final == "DENIED" and site.paths() == []      # within the hour: not asked again
+    clock.sleep(F.ROBOTS_RETRY_SECONDS)
+    assert get(fetcher, "/nota").final == "FETCHED" and site.paths() == ["/robots.txt", "/nota"]
+    clock.sleep(F.ROBOTS_MAX_AGE_SECONDS - 60)
+    assert get(fetcher, "/nota").final == "FETCHED" and site.paths().count("/robots.txt") == 1
+    clock.sleep(120)
+    assert get(fetcher, "/nota").final == "FETCHED" and site.paths().count("/robots.txt") == 2
+
+
 def test_a_refused_connection_is_a_failed_fetch(site):
     # Whether a closed loopback port answers "refused" at once or not at all depends on the
     # platform; both are a failed fetch with a named reason.

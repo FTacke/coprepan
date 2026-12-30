@@ -1,0 +1,434 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "claim": "'Argentine regional newspaper (Salta)' -> media_type=newspaper",
+          "how": "read offline from the tracked record; no request; a claim of the approved registration record (the operator's external research of 2026-10-09; no page fetched)",
+          "source": "config/registry_review/wave_c_registration_2026-10-09.json"
+        }
+      ],
+      "outlet_id": "ar_el_tribuno",
+      "profile": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'a daily newspaper seated in Santa Cruz de la Sierra' -> media_type=newspaper, publication_rhythm=daily",
+          "how": "read offline from the tracked record; no request; a claim of the registration record (public web search of 2026-10-08; no page fetched)",
+          "source": "config/registry_review/canary_subset_registration_2026-10-08.json"
+        }
+      ],
+      "outlet_id": "bo_el_deber",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Bolivianische nationale Zeitung' (no frequency stated) -> media_type=newspaper",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "bo_la_razon",
+      "profile": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'New regional daily in Cochabamba' -> media_type=newspaper, publication_rhythm=daily",
+          "how": "read offline from the tracked record; no request; a claim of the approved registration record (the operator's external research of 2026-10-09; no page fetched)",
+          "source": "config/registry_review/wave_c_registration_2026-10-09.json"
+        }
+      ],
+      "outlet_id": "bo_opinion",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Eigenstaendiges digitales Medium' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "cr_delfino_cr",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'nationale Digitalzeitung' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "cr_el_mundo",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Nationales spanischsprachiges Digitalmedium' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "cr_el_observador",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Digitales Nachrichtenportal ... gegruendet im Exil' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "cu_cibercuba",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Spanischsprachige digitale Redaktion' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a claim of the approved registration record (research of 2026-12-17; no page fetched)",
+          "source": "config/registry_review/qa_registration_2026-12-17.json"
+        }
+      ],
+      "outlet_id": "cu_diario_de_cuba",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'a printed daily with a web edition' -> media_type=newspaper, publication_rhythm=daily",
+          "how": "read offline from the tracked record; no request; a claim of the registration record (public web search of 2026-10-08; no page fetched)",
+          "source": "config/registry_review/canary_subset_registration_2026-10-08.json"
+        }
+      ],
+      "outlet_id": "do_diario_libre",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Regionale Digitalredaktion' -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "mx_chiapas_paralelo",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Allgemeine spanischsprachige Regionalzeitung in Sinaloa' -> media_type=newspaper, thematic_profile=general",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "mx_noroeste",
+      "profile": {
+        "media_type": "newspaper",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'the newsroom works from exile in Costa Rica' -> exile_press=yes",
+          "how": "read offline from the tracked record; no request; a reviewer judgement of the approved registration record",
+          "source": "config/registry_review/extended_canary_registration_2026-10-09.json"
+        }
+      ],
+      "outlet_id": "ni_confidencial",
+      "profile": {
+        "exile_press": "yes"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Ueberregionale nicaraguanische Tageszeitung' -> media_type=newspaper, publication_rhythm=daily",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "ni_la_prensa",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Puerto-ricanische Wochenzeitung'; weekly_press=yes -> media_type=newspaper, publication_rhythm=weekly",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "pr_claridad",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "weekly"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Regionalzeitung mit Redaktion in Ponce und Print-Verbreitung' (no frequency stated) -> media_type=newspaper",
+          "how": "read offline from the tracked record; no request; a claim of the approved registration record (research of 2026-12-17; no page fetched)",
+          "source": "config/registry_review/qa_registration_2026-12-17.json"
+        }
+      ],
+      "outlet_id": "pr_es_noticia",
+      "profile": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'a printed daily founded 1995' -> media_type=newspaper, publication_rhythm=daily",
+          "how": "read offline from the tracked record; no request; a claim of the registration record (public web search of 2026-10-08; no page fetched)",
+          "source": "config/registry_review/canary_subset_registration_2026-10-08.json"
+        }
+      ],
+      "outlet_id": "py_la_nacion",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Nationale salvadorianische Zeitung mit allgemeiner Landesberichterstattung' -> media_type=newspaper, thematic_profile=general",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "sv_la_prensa_grafica",
+      "profile": {
+        "media_type": "newspaper",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'Regionale Tageszeitung aus Salto ...'; regional_general_daily=yes -> media_type=newspaper, publication_rhythm=daily, thematic_profile=general",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "uy_diario_cambio",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'regionale Tageszeitung aus Paysandu, Lokal- und Nationalgeschehen'; regional_general_daily=yes -> media_type=newspaper, publication_rhythm=daily, thematic_profile=general",
+          "how": "read offline from the tracked record; no request; a profile value or quoted profile statement of the operator-approved CPD-0064 assignment record",
+          "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+        }
+      ],
+      "outlet_id": "uy_el_telegrafo",
+      "profile": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "claim": "'an independent digital news outlet'; outlet_type=digital_native in the registry -> media_type=digital_native",
+          "how": "read offline from the tracked record; no request; a claim of the registration record (public web search of 2026-10-08; no page fetched)",
+          "source": "config/registry_review/canary_subset_registration_2026-10-08.json"
+        }
+      ],
+      "outlet_id": "ve_efecto_cocuyo",
+      "profile": {
+        "media_type": "digital_native"
+      }
+    }
+  ],
+  "authority": "approved by Claude Code agent under the operator decision CPD-0080 (no operator review of the single values); assignment 2026-12-27 prepared by an agent run (CPD-0080)",
+  "claims_to_check": [
+    {
+      "claim": "'state outlet, national daily'",
+      "claimed": {
+        "institutional_control": "state"
+      },
+      "outlet_id": "cu_juventud_rebelde",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "'state outlet, national weekly/digital daily'",
+      "claimed": {
+        "institutional_control": "state"
+      },
+      "outlet_id": "cu_trabajadores",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "'provincial Party organ (general knowledge, not checked)'",
+      "claimed": {
+        "institutional_control": "party"
+      },
+      "outlet_id": "cu_periodico26",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "government/FSLN portal, 'no editorial independence' (third-party classification)",
+      "claimed": {
+        "editorial_control": "government_directed",
+        "institutional_control": "state"
+      },
+      "outlet_id": "ni_el_19_digital",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group2.json"
+    },
+    {
+      "claim": "official gazette of the state company Editora Peru (which also runs the agency Andina)",
+      "claimed": {
+        "institutional_control": "state"
+      },
+      "outlet_id": "pe_elperuano",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group3.json"
+    },
+    {
+      "claim": "'described as pro-government by Le Monde and Reuters (2024)'",
+      "claimed": {
+        "editorial_control": "state_aligned"
+      },
+      "outlet_id": "ve_ultimas_noticias",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group3.json"
+    },
+    {
+      "claim": "'staff-owned cooperative' (search evidence)",
+      "claimed": {
+        "institutional_control": "cooperative",
+        "publication_rhythm": "daily"
+      },
+      "outlet_id": "uy_ladiaria",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group3.json"
+    },
+    {
+      "claim": "'non-profit' is background knowledge, not confirmed; 'independent' is a search-result wording",
+      "claimed": {
+        "editorial_control": "not_government_directed",
+        "institutional_control": "nonprofit"
+      },
+      "outlet_id": "ve_efecto_cocuyo",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group3.json"
+    },
+    {
+      "claim": "special_profile NONPROFIT of the research text",
+      "claimed": {
+        "institutional_control": "nonprofit"
+      },
+      "outlet_id": "cu_cubanet",
+      "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+    },
+    {
+      "claim": "'independent digital Cuban newspaper': newspaper or digital native is not decided",
+      "claimed": {
+        "media_type": "digital_native"
+      },
+      "outlet_id": "cu_14ymedio",
+      "source": "config/registry_review/cpd0064_profile_assignment_2026-12-19.json"
+    },
+    {
+      "claim": "staff in exile since July 2022 (third-party research)",
+      "claimed": {
+        "exile_press": "yes"
+      },
+      "outlet_id": "ni_la_prensa",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group2.json"
+    },
+    {
+      "claim": "publisher directs from exile; 'newsroom partly in exile'",
+      "claimed": {
+        "exile_press": "yes"
+      },
+      "outlet_id": "ve_el_nacional",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group3.json"
+    },
+    {
+      "claim": "'digital news site of a radio network'",
+      "claimed": {
+        "media_type": "broadcaster"
+      },
+      "outlet_id": "cl_biobiochile",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "'news magazine / digital daily'",
+      "claimed": {
+        "media_type": "news_magazine"
+      },
+      "outlet_id": "co_semana",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "'digital native'",
+      "claimed": {
+        "media_type": "digital_native"
+      },
+      "outlet_id": "cr_crhoy",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group1.json"
+    },
+    {
+      "claim": "'digital native'",
+      "claimed": {
+        "media_type": "digital_native"
+      },
+      "outlet_id": "ec_primicias",
+      "source": "config/source_discovery/prediscovery_2026-10-09_group2.json"
+    }
+  ],
+  "decision": "CPD-0080",
+  "gate": "O-11",
+  "news_agencies": "no registered outlet is described as a news agency by repository evidence; this is not a verification that none is one",
+  "not_a_claim": "a profile value is not scientific admission and no ownership or independence statement; it repeats what a tracked record states, with that record's basis; 'unverified' means no record used here decides it; no value is derived from a name; claims_to_check are research claims and assign nothing",
+  "prepared_on": "2026-12-27",
+  "purpose": "outlet metadata of CPD-0080 (media type, publication rhythm, thematic profile, exile status) filled from records tracked in the repository",
+  "record_stem": "cpd0080",
+  "registry_sha256_after": "870d288c7dd3664d1efd6b1a6d63c179715c05919f40859ed369f63486064226",
+  "registry_sha256_before": "4027d6046a7540db54ce06157f56f8e774d66bb6aadb370343dc4e284bb5dc6c",
+  "reviewed_on": "2026-12-27",
+  "schema": "coprepan-registry-profile-assignment/v1"
+}

@@ -142,12 +142,19 @@ def fair_clarify_slots(counts: Mapping[str, int], slots: int, *, max_fraction: f
 
 def outlet_queue(candidates: Mapping[str, Mapping[str, Any]], histories: Mapping[str, list], index: DateIndex, *,
                  timezone_name: str | None, now: datetime, started_at: datetime, first_poll_done: Mapping[str, str],
-                 channel_kinds: Mapping[str, str], new_window: timedelta = NEW_WINDOW) -> tuple[dict[str, list[Chosen]], Counter]:
+                 channel_kinds: Mapping[str, str], new_window: timedelta = NEW_WINDOW,
+                 scope_at: datetime | None = None) -> tuple[dict[str, list[Chosen]], Counter]:
     """The tiers of one outlet's candidates (``candidates``: its own), and the count of every class met.
 
     ``new_window``: how long before the intake started a publication still counts as new. ``intake-controller/5`` passes
     zero: what was already published when it started is backlog and does not stand in the way of what is published after.
+
+    ``scope_at``: when the run that will ask was begun (its ``quarter_scope.at``), the instant whose quarter
+    ``publication-date/1`` judges the run's items against. Once the outlet's quarter has turned since then, nothing more is
+    asked of the outlet in this run: an article of the new quarter would be judged against the old one and, asked once, never
+    again. Everything stays due for the next run.
     """
+    turned = scope_at is not None and quarter.current_quarter(scope_at, timezone_name) != quarter.current_quarter(now, timezone_name)
     tiers: dict[str, list[tuple[tuple, Chosen]]] = {tier: [] for tier in TIERS}
     classes: Counter = Counter()
     since = started_at - new_window
@@ -169,6 +176,8 @@ def outlet_queue(candidates: Mapping[str, Mapping[str, Any]], histories: Mapping
         if found.label == quarter.UNKNOWN and listed_new and channel_kinds.get(row.get("first_channel_id") or "") in ("rss", "atom", "section_page"):
             found = quarter.Classification(quarter.UNKNOWN_PLAUSIBLE, "new_listing", None, None, found.quarter)
         classes[found.label] += 1
+        if turned:
+            continue
         # sort keys: (0 = dated, 1 = undated; newest first; identifier)
         if found.label == quarter.CURRENT:
             if found.instant is not None:

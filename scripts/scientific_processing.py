@@ -211,6 +211,7 @@ def main(argv=None) -> int:
             with exclusive.exclusive(SP.ledger_path(workspace).parent, f"scientific {arguments.command}"):
                 if arguments.command == "stock":
                     result = scientific_stock.write(workspace, scope, force=arguments.force)
+                    result["closing"] = scientific_stock.write_closing(workspace, scope)
                 else:
                     result = scientific_stock.backfill_identity(workspace, scope, limit=arguments.limit)
         except exclusive.WorkspaceBusy as error:

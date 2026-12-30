@@ -356,7 +356,7 @@ class BudgetedFetcher(F.HttpFetcher):
             self._context = previous
 
     def robots_evidence(self, outlet_id: str, origin: str):
-        if (outlet_id, origin) not in self._robots and self.remaining(outlet_id, OTHER) < 1:
+        if self.robots_due((outlet_id, origin)) and self.remaining(outlet_id, OTHER) < 1:
             return F.robots.RobotsEvidence(F.robots.EVIDENCE_NOT_CONSULTED, detail="canary_budget_exhausted")
         previous, self._context = self._context, (outlet_id, OTHER)
         try:

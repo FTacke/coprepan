@@ -1,0 +1,6 @@
+{
+ "schema": "coprepan-own-material-verdicts/v1",
+ "decision": "CPD-0081",
+ "note": "Review verdicts of the admission condition own_editorial_material_only (src/coprepan/own_material.py). Append only, by scripts/record_own_material_verdict.py: who, when, on what evidence. The latest entry of a document and its BODY text holds; no entry means held.",
+ "verdicts": []
+}

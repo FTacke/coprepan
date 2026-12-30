@@ -52,6 +52,7 @@ test_source_discovery.py     # the source-discovery inventory is the join of its
 test_source_structures.py    # feed families, the candidate budget keeps the newest, paginated HTML archives with dated teasers, an index read incrementally, a listing outlet end to end (all synthetic)
 test_source_expansion.py     # the qualification overview is the join of its inputs; outlets new to the registry enter only by an applied proposal; the operator's tool accepts a confirmation from a person at a terminal only
 test_qa_registration_proposal.py  # the registration proposal of the first source qualification (2026-12-17): well formed, no held outlet, only evidenced own-host channels, validates in memory against registry, policy and rules
+test_wave_qualification_proposal.py  # qualification wave 1 (Mexico, Nicaragua): the proposal is what its script builds, only evidenced own-host addresses, no held one, a stated time-zone basis, and the draft authorisation covers exactly the canary the operator tool would pin, within the plan's caps
 test_acquisition_selection_rules.py  # the allow rule of mx_noroeste (2026-12-19) and the guards that keep uy_diario_cambio held
 test_qa_candidate_rules.py  # the allow rules of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) qualify the articles the preserved listing pages named and none of their navigation
 test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: dead and duplicate channels disabled, robots-named sitemaps registered, the first read is a sitemap where the feed is dead
@@ -139,6 +140,7 @@ test_csd_cross_repository.py # cross-corpus audit 2026-12-24: the golden stores 
 test_csd_nlp_accounting.py   # audit SCIENCE-12 (closure 2026-12-22): nlp_tokens / nlp_sentences = rows of tokens / sentences + the annotated units the typed projection leaves out; build-time check and the sealed-state SQL (skipped without duckdb)
 test_scientific_escalation.py # audit repair OPS-3: an ESCALATED document leaves the alarm by a recorded operator acknowledgement or a retry (decision sidecar, plan, tick, CLI)
 test_registry_profile.py     # CPD-0064 outlet editorial_profile: closed vocabulary fail-closed, accessors, assignment record agrees with the registry, no admission/hold/contract change
+test_outlet_feature_table.py  # CPD-0080 outlet feature table v2: every registry outlet once, evidence per value, later outlets unknown
 test_observatory_export.py   # the Observatory export (OBSERVATORY_EXPORT_CONTRACT.md): read-only on every source and without the share, totals and series of the stock, intakes and unit sums read once, unfinished backups never counted, one failed block stops no other, no URL or path, the curated qualification table equals its result files, the task's command (never registered here)
 test_observatory_export_csd.py # its CSD composition on a synthetic store: accepted documents only, a copy with several relations once, release and working state apart, reuse by members and layers, no figures from an unverified state (skipped without the CANDIDATE pins pyarrow/duckdb)
 test_content_quality_8.py     # access-loss study 2026-12-25: content-quality/8 candidate (/5 except a hidden element is no shown wall, two brand sections sponsored; /5 byte-identical to its freeze; in no default)
@@ -147,3 +149,10 @@ test_content_quality_10.py    # CPD-0076: the publisher-bound population rules o
 test_content_quality_11.py    # CPD-0076 amendment 1: /10 with the two paid labels of /9 on again
 test_extraction_gate.py       # access-loss study 2026-12-25: article_html/0.4.4 candidate (the two parts of a reading gate; no hidden or paywalled text added; 0.4.2 elsewhere and unchanged)
 test_targeted_reprocessing.py # version activation with targeted reprocessing: replay under the version each ledger row names, unknown versions refused, only the named documents (idempotent, no row on failure), the increment and the frozen release afterwards, the declared version restatement of a store (skipped without the CANDIDATE pins)
+test_quarter_turn.py          # audit 2026-12-28: a cycle that straddles an outlet's quarter change asks for nothing that the run's quarter scope would reject; the articles stay due
+test_release_gate_rule.py
+test_rules_check.py           # 2026-12-27: the human check of the rules of 25/26 December: classification by the deciding change, stratified seeded draw with inclusion probabilities, blind population cases in the BODY reviewer (category, note, no machine label while a case is open), design-weighted scoring refused while an answer is missing
+test_content_quality_12.py    # CPD-0081: the publisher-bound El Observador rules (hidden wall, public access, advertorial, service listing); every other publisher as /11
+test_own_material.py          # CPD-0081: the admission condition own_editorial_material_only, fail closed in processing, reprocessing, export and CSD increment
+test_gate_v1.py              # the test runner scripts/gate_v1.py on a small repository of its own (CPD-0086)
+test_gate_structure_v1.py    # CPD-0086: the report on the tests themselves (gate_v1.py structure): what it notes and what it does not

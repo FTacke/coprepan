@@ -12,11 +12,13 @@ backup root, and a bounded number of verified copies kept.
 without it -- an interrupted copy, a failed verification -- is never counted, never reused and never removed: it stays for a
 person and is reported.
 
-Retention (a count, never an age): after a run, the verified copies beyond the newest ``keep`` are removed -- never today's,
-never anything while fewer than ``keep`` verified copies exist, never a directory whose name is not a date, which this module
-did not record as verified, or which holds anything besides ``store`` and the record. A removal is a controlled deletion of a
-directory this module created, receipted in ``backup_log.jsonl`` (what, bytes, why). This is the CSD store's backup copy, not a
-preservation object: the source store is never touched apart from ``copy_store``'s writer lock.
+Retention (counts, never an age; ``backup_retention``, CPD-0087): after a run, the newest ``keep_daily`` verified copies and the
+newest older one of each of the ``keep_weekly`` most recent ISO weeks stay (``keep N`` is N daily, no weekly). A copy beyond that is
+removed only if it holds nothing and supports nothing that the retained copies do not -- never a directory whose name is not a
+date, which this module did not record as verified, or which holds anything besides ``store`` and the record. A removal is a
+controlled deletion of a directory this module created, receipted in ``backup_log.jsonl`` (what, bytes, why). This is the CSD
+store's backup copy, not a preservation object: the source store is never touched apart from ``copy_store``'s writer lock.
+Nothing is pruned when the store lost a state or a file an earlier copy holds (``STATES_MISSING``, ``FILES_MISSING``).
 
 The root must not lie inside the preservation BACKUP root (the directory carrying ``BACKUP_ROOT.json`` of
 ``primary_backup``): that root is a copy of PRESERVATION whose marker states that nothing in it is deleted by a tool, and its
@@ -88,13 +90,18 @@ def read_record(dated: Path) -> dict[str, Any] | None:
 
 def classify(root: Path) -> dict[str, list[str]]:
     """Every entry of the backup root: ``verified`` (dated, with this module's record), ``unverified`` (dated, without one: an
-    interrupted copy or a failed verification, for a person), ``foreign`` (anything else, never touched). The log is not listed."""
-    out: dict[str, list[str]] = {"verified": [], "unverified": [], "foreign": []}
+    interrupted copy or a failed verification, for a person), ``removing`` (what an unfinished removal left), ``foreign``
+    (anything else, never touched). The log is not listed."""
+    from .backup_retention import REMOVING_PREFIX
+
+    out: dict[str, list[str]] = {"verified": [], "unverified": [], "removing": [], "foreign": []}
     for p in sorted(Path(root).iterdir()):
         if p.name == LOG:
             continue
         if p.is_dir() and not p.is_symlink() and _is_date_name(p.name):
             out["verified" if read_record(p) else "unverified"].append(p.name)
+        elif p.is_dir() and not p.is_symlink() and p.name.startswith(REMOVING_PREFIX) and _is_date_name(p.name[len(REMOVING_PREFIX):]):
+            out["removing"].append(p.name)
         else:
             out["foreign"].append(p.name)
     return out
@@ -189,7 +196,7 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
     item), the unverified directories and which of them this module could clear. Local reads only."""
     now = now or _dt.datetime.now(_dt.timezone.utc)
     root = Path(root)
-    seen = classify(root) if root.is_dir() else {"verified": [], "unverified": [], "foreign": []}
+    seen = classify(root) if root.is_dir() else {"verified": [], "unverified": [], "removing": [], "foreign": []}
     newest = newest_verified(root) if root.is_dir() else None
     out: dict[str, Any] = {"root": str(root), "stale_hours": stale_hours, "unverified": seen["unverified"],
                            "newest_verified": None, "age_hours": None, "attention": []}
@@ -213,70 +220,113 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
             out["attention"].append(f"STALE_BACKUP: the newest verified copy ({newest[0]}) is {age} h old (limit {stale_hours} h)")
     if seen["unverified"]:
         out["attention"].append(f"UNVERIFIED_PRESENT: {seen['unverified']} (interrupted or failed copies, never counted)")
+    last = _last_backup_event(root)
+    if last.get("states_missing"):
+        out["attention"].append(f"STATES_MISSING: {last.get('states_missing_count')} state(s), e.g. {last['states_missing'][0]}")
+    if last.get("files_missing"):
+        out["attention"].append(f"FILES_MISSING: {last.get('files_missing_count')} file(s), e.g. {last['files_missing'][0]}")
+    if last.get("copy_altered"):
+        out["attention"].append(f"COPY_ALTERED: {last['copy_altered']}")
+    if seen["removing"]:
+        out["attention"].append(f"REMOVAL_INCOMPLETE: {seen['removing']} (left by an interrupted or failed removal; not copies)")
+    failed = [r["dir"] for r in (last.get("retention") or {}).get("removed") or [] if r.get("outcome") == "REMOVE_FAILED"]
+    if failed:
+        out["attention"].append(f"REMOVE_FAILED: {failed} could not be removed; the copies are whole")
     out["stale"] = any(a.startswith(("STALE_BACKUP", "NO_VERIFIED_COPY")) for a in out["attention"])
     return out
 
 
-def _unfinished_preservation(root: Path) -> str | None:
-    """The date whose transfer to PRESERVATION is pending, from the preserve step's own local state (``preserve_state.json``)."""
+def _last_backup_event(root: Path) -> dict[str, Any]:
     try:
-        job = json.loads((Path(root) / "preserve_state.json").read_text(encoding="utf-8")).get("pending")
-        return str(job["date"]) if isinstance(job, dict) and job.get("date") else None
-    except (OSError, ValueError, AttributeError):
-        return None
+        lines = (root / LOG).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    for line in reversed(lines):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("event") == "backup":
+            return event
+    return {}
 
 
-def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
-    """Remove the verified copies beyond the newest ``keep`` (by date name). Never today's, never while fewer than ``keep``
-    verified copies exist, never a directory holding more than the copy and its record, never the newest copy in which EVERY
-    state was verified (2026-12-22: copies whose time budget left states out must not push the last complete one out)."""
+def prune(root: Path, *, today: str, keep: int | None = None, keep_daily: int | None = None, keep_weekly: int = 0,
+          now: _dt.datetime | None = None, listings: Any = None) -> dict[str, Any]:
+    """Apply the retention rule (``backup_retention``, CPD-0087): finish what an earlier removal left, then remove the verified
+    copies the plan releases. ``keep`` alone is ``keep`` daily copies and no weekly one. ``kept_back``: the copies beyond the
+    rule's numbers that were held, each with why."""
+    from . import backup_retention as BR
+
     root = Path(root)
-    if keep < 1:
+    if keep_daily is None:
+        keep_daily = keep
+    if keep_daily is None or keep_daily < 1:
         raise ValueError("keep must be at least 1")
+    listings = listings or BR.Listings(root)
+    finished = BR.finish_removals(root, listings)
+    planned = BR.plan(root, keep_daily=keep_daily, keep_weekly=keep_weekly, today=today, now=now, listings=listings)
     seen = classify(root)
     verified = sorted(seen["verified"], reverse=True)
-    removed: list[dict[str, Any]] = []
-    kept_back: list[dict[str, str]] = []
-    # a record from before the field existed is of a copy whose every state was verified (that was the only way to a record)
-    complete = next((n for n in verified if (read_record(root / n) or {}).get("verification_complete", True)), None)
-    if len(verified) > keep:
-        for name in verified[keep:]:
-            if name == complete:
-                kept_back.append({"dir": name, "why": "the newest copy in which every state was verified"})
-                continue
-            dated = root / name
-            if name == _unfinished_preservation(root):
-                kept_back.append({"dir": name, "why": "the source of an unfinished preservation: kept until it is finished (CPD-0070)"})
-                continue
-            if name == today:                                    # cannot happen with a newest-first keep >= 1; stated anyway
-                kept_back.append({"dir": name, "why": "today's copy is never removed"})
-                continue
-            extra = sorted(p.name for p in dated.iterdir() if p.name not in (COPY_DIR, RECORD, STARTED))
-            if extra or (dated / COPY_DIR).is_symlink():
-                kept_back.append({"dir": name, "why": f"holds more than the copy and its record: {extra[:5]}"})
-                continue
-            files, nbytes = _tree_bytes(dated)
-            receipt = {"event": "remove", "at": utc_now(), "dir": name, "files": files, "bytes": nbytes,
-                       "why": f"verified copy beyond the newest {keep} verified copies (D7 retention); newest kept: "
-                              f"{verified[:keep]}", "record": read_record(dated)}
-            try:
-                shutil.rmtree(dated)
-            except OSError as error:
-                receipt.update(outcome="REMOVE_FAILED", error=f"{type(error).__name__}: {error}"[:300])
-            else:
-                receipt["outcome"] = "REMOVED"
-            _append_log(root, receipt)
-            removed.append({k: receipt[k] for k in ("dir", "files", "bytes", "outcome")})
-    return {"verified": verified, "unverified": seen["unverified"], "foreign": seen["foreign"], "keep": keep,
-            "removed": removed, "kept_back": kept_back}
+    removed = list(finished["removed"])
+    for row in sorted((r for r in planned["copies"] if r["verdict"] == "REMOVE"), key=lambda r: r["dir"]):
+        rule = (f"verified copy beyond the newest {keep_daily} daily and {keep_weekly} weekly verified copies (D7 retention, "
+                f"CPD-0087); {row['why']}; newest kept: {verified[:3]}")
+        removed.append(BR.remove_copy(root, row["dir"], why=rule))
+    return {"verified": verified, "unverified": seen["unverified"], "foreign": seen["foreign"], "keep_daily": keep_daily,
+            "keep_weekly": keep_weekly, "removed": removed,
+            "kept_back": [{"dir": r["dir"], "why": r["why"]} for r in planned["copies"] if r["class"] == "protected"],
+            "weekly": [r["dir"] for r in planned["copies"] if r["class"] == "weekly"],
+            "removal_left": finished["left"]}
+
+
+def missing_states(root: Path, dated: Path, store: Path | str) -> list[str]:
+    """The states that SHOULD be in the copy of ``dated`` and are not. Expected: every release the copy's registry records, and
+    every state any verified copy of this root has named -- less the states the live store's retirement journal retired. The
+    second source also catches a registry that lost its tail together with the state directory. The verification itself only
+    looks at the states that are there."""
+    from . import release, retention
+
+    copy = Store(dated / COPY_DIR)
+    expected = set(release.recorded_manifests(copy))
+    for name in classify(root)["verified"]:
+        record = read_record(root / name) or {}
+        expected.update(record.get("verified") or ())
+        expected.update(record.get("carried") or ())
+        expected.update(x["state"] for x in record.get("not_verified") or ())
+    retired: set[str] = set()
+    for event in retention.journal(store):
+        if event["event"] == "STATE_RETIRED":
+            retired.add(event["state"])
+        elif event["event"] == "STATE_RESTORED":
+            retired.discard(event["state"])
+    return sorted(expected - retired - set(copy.states()))
+
+
+def _altered(dated: Path, record: dict[str, Any]) -> str | None:
+    """Why a copy verified earlier is no longer the copy its record describes (files or bytes; nothing is re-hashed)."""
+    from . import copying
+
+    store_dir = dated / COPY_DIR
+    files = nbytes = 0
+    for p in store_dir.rglob("*"):
+        if p.is_file() and not p.is_symlink() and not copying._is_copy_state(p.relative_to(store_dir)):
+            files += 1
+            nbytes += p.stat().st_size
+    for what, now, then in (("files", files, record.get("files_copied")), ("bytes", nbytes, record.get("bytes_copied"))):
+        if isinstance(then, int) and now != then:
+            return f"the copy {store_dir} holds {now} {what}, the verified copy had {then}: altered since, nothing is pruned"
+    return None
 
 
 def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT, today: str | None = None,
                verify_budget_seconds: float | None = VERIFY_BUDGET_SECONDS_DEFAULT,
-               reverify_days: float | None = None, now: _dt.datetime | None = None) -> dict[str, Any]:
-    """One daily backup run. ``outcome``: ``COPIED`` (a new verified copy), ``RESUMED`` (today's copy existed with states not yet
+               reverify_days: float | None = None, now: _dt.datetime | None = None, keep_daily: int | None = None,
+               keep_weekly: int = 0) -> dict[str, Any]:
+    """One daily backup run. Retention: ``keep_daily`` and ``keep_weekly`` (CPD-0087), or ``keep`` alone (that many daily copies). ``outcome``: ``COPIED`` (a new verified copy), ``RESUMED`` (today's copy existed with states not yet
     verified; their verification was continued), ``ALREADY_VERIFIED`` (today's copy is completely verified; no copy),
-    ``VERIFY_FAILED`` (copied, not verified: no record, nothing pruned), ``COPY_FAILED`` (the copy raised; what it wrote stays,
+    ``STATES_MISSING`` / ``FILES_MISSING`` (copied and verified, but the store lost a state or a file that an earlier copy holds:
+    nothing pruned), ``VERIFY_FAILED`` (copied, not verified: no record, nothing pruned), ``COPY_FAILED`` (the copy raised; what it wrote stays,
     without a record), ``BLOCKED_ACTIVE`` (today's copy is being verified by another run), ``BLOCKED_LOCK`` (the store's writer
     lock is held: nothing copied), ``BLOCKED_UNVERIFIED_PRESENT`` (today's directory holds a copy without a record: left for a person).
 
@@ -287,8 +337,13 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
     record names the states verified on the copy, the states carried and the states not verified."""
     from . import backup_verify, copying
 
-    if keep < 1:
-        raise ValueError("keep must be at least 1")
+    if keep_daily is None:
+        if keep < 1:
+            raise ValueError("keep must be at least 1")
+        if keep_weekly:
+            raise ValueError("keep_weekly goes with keep_daily")
+    elif keep_daily < 1 or keep_weekly < 0:
+        raise ValueError("keep_daily must be at least 1 and keep_weekly at least 0")
     reverify_days = backup_verify.REVERIFY_DAYS_DEFAULT if reverify_days is None else float(reverify_days)
     if reverify_days < 1:
         raise ValueError("reverify_days must be at least 1")
@@ -311,10 +366,46 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
 
     def finish(outcome: str, *, do_prune: bool, **extra) -> dict[str, Any]:
         result.update(outcome=outcome, **extra)
+        listings = None
+        if do_prune and outcome == "ALREADY_VERIFIED":           # nothing was copied: is today's copy still what was verified?
+            altered = _altered(dated, result.get("record") or {})
+            if altered:
+                result.update(copy_altered=altered, blocker=altered)
+                do_prune = False
+        if do_prune:                                             # a good copy of what is THERE: is everything there?
+            from . import backup_retention, retention
+
+            listings = backup_retention.Listings(root)
+            try:
+                missing = missing_states(root, dated, store)
+            except (StoreError, OSError, ValueError, KeyError) as error:
+                missing = [f"the expected states cannot be read: {type(error).__name__}: {str(error)[:200]}"]
+            try:
+                retired: set[str] = set()
+                for event in retention.journal(store):
+                    if event["event"] == "STATE_RETIRED":
+                        retired.add(event["state"])
+                    elif event["event"] == "STATE_RESTORED":
+                        retired.discard(event["state"])
+                lost = backup_retention.lost_files(root, dated, retired, listings)
+            except (StoreError, OSError, ValueError, KeyError) as error:
+                lost = [f"the expected files cannot be compared: {type(error).__name__}: {str(error)[:200]}"]
+            if missing:                                          # an older copy may hold the only remainder: prune nothing
+                result.update(outcome="STATES_MISSING", states_missing=missing[:50], states_missing_count=len(missing),
+                              blocker=f"{len(missing)} state(s) recorded or copied before are not in the store, e.g. {missing[0]}")
+                do_prune = False
+            if lost:
+                result.update(files_missing=lost[:50], files_missing_count=len(lost))
+                if do_prune:
+                    result.update(outcome="FILES_MISSING",
+                                  blocker=f"{len(lost)} file(s) an earlier copy holds are missing or changed, e.g. {lost[0]}")
+                    do_prune = False
         if do_prune:
-            result["retention"] = prune(root, keep=keep, today=today)
+            result["retention"] = prune(root, keep=keep, keep_daily=keep_daily, keep_weekly=keep_weekly, today=today, now=now,
+                                        listings=listings)
         else:
-            result["retention"] = {"skipped": f"nothing is pruned after {outcome}", **classify(root)}
+            why = "of an altered copy" if result.get("copy_altered") else f"after {result['outcome']}"
+            result["retention"] = {"skipped": f"nothing is pruned {why}", **classify(root)}
         _append_log(root, {k: v for k, v in result.items() if k != "copy"} | {"copy_ok": (result.get("copy") or {}).get("ok")})
         return result
 
@@ -428,8 +519,18 @@ def _resume_problem(dated: Path, record: dict[str, Any]) -> str | None:
         return f"{type(error).__name__}: {error}"
 
 
-EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "BLOCKED_LOCK": 3,
+EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "STATES_MISSING": 1,
+              "FILES_MISSING": 1, "BLOCKED_LOCK": 3,
               "BLOCKED_UNVERIFIED_PRESENT": 3, "BLOCKED_ACTIVE": 3}
 
-__all__ = ["run_backup", "prune", "classify", "read_record", "read_started", "clear_interrupted", "newest_verified", "status",
+
+def exit_code(out: dict[str, Any]) -> int:
+    """The exit code of one run: the outcome's own, except that a good copy with a removal that did not complete, or a verified
+    copy altered since, is 3."""
+    code = EXIT_CODES.get(out.get("outcome"), 1)
+    retention = out.get("retention") or {}
+    unfinished = retention.get("removal_left") or [r for r in retention.get("removed") or [] if r.get("outcome") != "REMOVED"]
+    return 3 if code == 0 and (unfinished or out.get("copy_altered")) else code
+
+__all__ = ["run_backup", "exit_code", "prune", "classify", "read_record", "read_started", "clear_interrupted", "newest_verified", "status",
            "RECORD", "STARTED", "LOG", "COPY_DIR", "EXIT_CODES", "KEEP_DEFAULT", "STALE_HOURS_DEFAULT"]

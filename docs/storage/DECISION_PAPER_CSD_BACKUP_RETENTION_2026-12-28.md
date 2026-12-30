@@ -2,6 +2,9 @@
 
 Stand 28.12.2026. Entwurf, nichts wurde geändert oder gelöscht. Seit heute ist die Rotation ausgesetzt (CPD-0083, `--keep 100000`). GB = 10⁹ Byte. Zahlen aus einem lesenden Durchgang eines Subagenten von Session D; nicht unabhängig nachgemessen. Keine Entscheidung: entschieden ist bisher nur die Aussetzung ([CPD-0083](../decisions/CPD-0083_csd-backup-rotation-suspended.md)).
 
+*Nachtrag 30.12.2026: Der Betreiber hat 14 tägliche und 8 wöchentliche Stände bestätigt
+([CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md)); die Vorlage bleibt unverändert als Stand vom 28.12.*
+
 ## 1. Empfehlung
 
 **S2 „gestuft“** (D:: 14 tägliche, 4 wöchentliche, 3 monatliche Kopien, dazu Quartalsstände und je Release eine Kopie), auf der Freigabe deutlich weniger. S2 ist eine **Zwischenlösung**: Jede Kopie ist eine Vollkopie, D: reicht damit rechnerisch nur bis November 2028 (schwaches Wachstum) bzw. September 2027 (starkes Wachstum). Deshalb mit Prüfpunkt (Vorschlag: eine Kopie > 15 GB **oder** CSD-Kopien auf D: > 750 GB). Bis die Staffel gebaut ist, bleibt die Aussetzung; sie trägt höchstens bis April bis Juli 2027.
