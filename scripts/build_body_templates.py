@@ -10,8 +10,10 @@ template table. A block's digest enters the table when one outlet prints it in a
 ``body-templates/1``) **and** in at least ``MIN_SHARE`` of its articles. A text shorter than ``SHORT_WORDS`` words is left out
 when another outlet prints it too without being its template: the table is one for all outlets, and a label such as a section
 name must not remove a list item elsewhere. Text that the CORE rule sets read as evidence about a page (wall, page frame,
-machine text, paid label, ticker time stamp) is never entered. ``body-templates/2`` is kept complete. The table holds digests, never texts; the
-review file (not versioned) holds the texts for a reader.
+machine text, paid label, ticker time stamp) is never entered, and neither is a bare amount, number or date
+(``extraction_widgets.is_bare_figure``): a figure an outlet prints often is still a fact of the article that holds it.
+``body-templates/2`` is kept complete. The table holds digests, never texts; the review file (not versioned) holds the texts for
+a reader.
 """
 
 from __future__ import annotations
@@ -123,8 +125,9 @@ def table_of(pages: list[dict]) -> tuple[dict[str, str], set[str], list[tuple]]:
             evidence = is_template and is_core_evidence(text)
             # "groups" is counted up to MIN_GROUPS only
             review.append((outlet, groups, len(members), len(articles), words, kind,
-                           "core_evidence" if evidence else "template" if is_template else "kept", text))
-            if evidence:
+                           "core_evidence" if evidence else "bare_figure" if is_template and W.is_bare_figure(text)
+                           else "template" if is_template else "kept", text))
+            if evidence or W.is_bare_figure(text):
                 continue
             if is_template:
                 owners[digest].add(outlet)

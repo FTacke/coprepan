@@ -1,16 +1,16 @@
 {
- "measured_on": "2026-12-30",
+ "measured_on": "2026-12-31 (rerun of 2026-12-30 after the block review; same page population)",
  "candidate": "article_html/0.4.5 (body-templates/3, body-select/2)",
  "against": "the adopted extractor of each outlet (article_html/0.4.2; co_el_espectador 0.4.4)",
  "population": "item pages of the processing ledger, newest fetch per address; listed holdout runs and open reservations left out",
  "core_rule": "content-quality/12, page level (corpus rules and admission gates not re-run)",
  "word_count": "letter words of the extracted BODY (content_quality), not the parser word count of the stock",
  "documents": 66113,
- "documents_changed": 6070,
+ "documents_changed": 5913,
  "accepted_documents": 48490,
- "accepted_changed": 4541,
+ "accepted_changed": 4506,
  "accepted_words": 24365250,
- "accepted_words_removed": 55509,
+ "accepted_words_removed": 55391,
  "accepted_words_added": 0,
  "accepted_that_would_no_longer_be_accepted": 42,
  "decision_changes_all_documents": [
@@ -25,12 +25,6 @@
    "to": "REJECT",
    "reasons": "too_short",
    "documents": 44
-  },
-  {
-   "from": "UNSURE",
-   "to": "REJECT",
-   "reasons": "live_coverage",
-   "documents": 2
   },
   {
    "from": "UNSURE",
@@ -55,20 +49,14 @@
   {
    "reason": "outlet_template",
    "rule": "body-templates/3",
-   "blocks": 5453,
-   "words_first_300_chars": 26251
+   "blocks": 5591,
+   "words_first_300_chars": 30054
   },
   {
    "reason": "module_channel_promo",
    "rule": "body-select/2",
-   "blocks": 1079,
-   "words_first_300_chars": 28351
-  },
-  {
-   "reason": null,
-   "rule": null,
-   "blocks": 30,
-   "words_first_300_chars": 880
+   "blocks": 874,
+   "words_first_300_chars": 25278
   },
   {
    "reason": "trailing_heading",
@@ -166,9 +154,9 @@
   },
   "co_semana": {
    "accepted": 2298,
-   "changed": 901,
+   "changed": 898,
    "words": 1242031,
-   "words_removed_net": 1689,
+   "words_removed_net": 1679,
    "leave": 1,
    "shrunk_over_30_percent": 0
   },
@@ -190,17 +178,17 @@
   },
   "do_el_nacional": {
    "accepted": 884,
-   "changed": 430,
+   "changed": 427,
    "words": 343874,
-   "words_removed_net": 1642,
+   "words_removed_net": 1617,
    "leave": 3,
    "shrunk_over_30_percent": 0
   },
   "do_hoy": {
    "accepted": 958,
-   "changed": 216,
+   "changed": 207,
    "words": 412070,
-   "words_removed_net": 547,
+   "words_removed_net": 529,
    "leave": 2,
    "shrunk_over_30_percent": 0
   },
@@ -238,17 +226,17 @@
   },
   "es_abc": {
    "accepted": 151,
-   "changed": 73,
+   "changed": 57,
    "words": 93348,
-   "words_removed_net": 205,
+   "words_removed_net": 173,
    "leave": 0,
    "shrunk_over_30_percent": 0
   },
   "gt_elsiglo": {
    "accepted": 329,
-   "changed": 31,
+   "changed": 29,
    "words": 272642,
-   "words_removed_net": 168,
+   "words_removed_net": 166,
    "leave": 0,
    "shrunk_over_30_percent": 0
   },
@@ -264,7 +252,7 @@
    "accepted": 1517,
    "changed": 342,
    "words": 878983,
-   "words_removed_net": 7048,
+   "words_removed_net": 7035,
    "leave": 6,
    "shrunk_over_30_percent": 3
   },
@@ -272,7 +260,7 @@
    "accepted": 35,
    "changed": 10,
    "words": 86705,
-   "words_removed_net": 45,
+   "words_removed_net": 42,
    "leave": 0,
    "shrunk_over_30_percent": 0
   },
@@ -348,14 +336,6 @@
    "leave": 0,
    "shrunk_over_30_percent": 0
   },
-  "py_abc_color": {
-   "accepted": 2129,
-   "changed": 1,
-   "words": 886976,
-   "words_removed_net": 13,
-   "leave": 0,
-   "shrunk_over_30_percent": 0
-  },
   "py_la_nacion": {
    "accepted": 1542,
    "changed": 33,
@@ -374,9 +354,9 @@
   },
   "sv_diario_co_latino": {
    "accepted": 160,
-   "changed": 39,
+   "changed": 38,
    "words": 103587,
-   "words_removed_net": 129,
+   "words_removed_net": 127,
    "leave": 0,
    "shrunk_over_30_percent": 0
   },
@@ -412,5 +392,99 @@
    "leave": 0,
    "shrunk_over_30_percent": 0
   }
+ },
+ "table": {
+  "file": "config/extraction/body-templates_3.json",
+  "digests": 363,
+  "sha256": "0be1fe4ae426811cfb6bcf17540edd52b1d0106d417ac79f611c6615570a0fb4",
+  "against_the_first_build": "6 digests of bare amounts and dates gone, 1 sentence inviting to a channel entered"
+ },
+ "qualification_pages": {
+  "pages": 79,
+  "outlets": 16,
+  "changed_outlets": {
+   "mx_pulso_diario_de_san_luis": {
+    "pages_changed": 5,
+    "words_before": 1384,
+    "words_after": 1102
+   }
+  }
+ },
+ "milliseconds_per_page_on_300_pages": {
+  "article_html/0.4.2": 13,
+  "article_html/0.4.5": 37,
+  "note": "an earlier run on a busier machine gave 30 and 57"
+ },
+ "correction_after_the_block_review": {
+  "review": "docs/intake/quality/extraction_045_block_review_2026-12-30.json",
+  "first_candidate": {
+   "commit": "41ee9bf",
+   "accepted_changed": 4541,
+   "accepted_words_removed": 55509,
+   "leave": 42
+  },
+  "reviewed_wrong_blocks": 27,
+  "reviewed_wrong_blocks_still_removed": 0,
+  "rules_taken": [
+   {
+    "rule": "bare_figure (builder and extractor)",
+    "back_in_accepted_blocks": 32,
+    "of_them_reviewed_as_wrong_kind": 32,
+    "furniture_given_up": 0
+   },
+   {
+    "rule": "table_cell",
+    "back_in_accepted_blocks": 10,
+    "of_them_city_names_in_a_table": 10,
+    "furniture_given_up": 0
+   },
+   {
+    "rule": "label_over_value (at most 3 unlinked words over a kept block of at most 4)",
+    "back_in_accepted_blocks": 54,
+    "of_them_labels_of_the_articles_data": 29,
+    "of_them_author_names_and_other_short_furniture": 25
+   },
+   {
+    "rule": "kept_list (channel rule)",
+    "back_in_accepted_blocks": 1,
+    "furniture_given_up": 0
+   }
+  ],
+  "rules_measured_and_not_taken": [
+   {
+    "rule": "a block of one or two words is never a template",
+    "accepted_blocks_it_would_give_back": 3276,
+    "words": 4402,
+    "of_all_template_blocks": 5458,
+    "why_not": "section labels, editor initials and author names are most of them; the three structural rules reach the reviewed cases"
+   },
+   {
+    "rule": "a label ending in a colon is never a template",
+    "accepted_blocks_it_would_give_back": 251,
+    "words": 937,
+    "why_not": "all twelve texts are 'read also' and partner labels; no reviewed case ends in a colon, and a label over a short value is kept by label_over_value"
+   }
+  ],
+  "removals_without_reason_or_module": {
+   "before": 50,
+   "after": 0,
+   "of_them_accepted_before": 30
+  },
+  "still_removed": [
+   {
+    "outlet": "gt_prensa_libre",
+    "text_kind": "admission label over a value of nine words",
+    "accepted_documents": 1
+   },
+   {
+    "outlets": [
+     "ar_la_nacion",
+     "do_hoy",
+     "gt_elsiglo",
+     "ve_eldiario"
+    ],
+    "text_kind": "standing subheadings, sign-off and lead-in sentence the review judged unsure"
+   }
+  ]
  }
 }
