@@ -1,7 +1,7 @@
 # 2026-12-27 — CO.PRE.PAN: diversification wave `in10`, evidence for the backups, two test problems (Session D)
 
 ```text
-Status:              IN_PROGRESS
+Status:              PASS
 run_started_at:      2026-12-27T10:55:00+01:00 (order received, about)
 timezone:            Europe/Berlin
 Kind:                operation (armed acquisition under delegated authorisation) + repair + pending evidence
@@ -32,7 +32,7 @@ Order: the operator's brief of 2026-12-27, "consolidated responsibility", six po
 | First minutes | preservation worker alive; 16 requests in cycle 1 by 11:53 |
 
 While it runs, `main` may change under `docs/` only: any other change would block the intake (`code_unchanged`).
-Result, yield and the first productive incremental closing check (CPD-0077): **not yet measured**.
+Result, yield and the first productive incremental closing check (CPD-0077): section 8, measured 30.12.
 
 **Los Tiempos (found 28.12.).** One `robots.txt` request that failed at the start was kept for the life of the intake process, so
 the outlet got no request. With the operator's yes the tick process was restarted on 28.12. 08:02; wave, plan and budget are
@@ -96,3 +96,41 @@ long as that session is open; the wave itself runs on its own scheduled task.
 Merged to `main` and pushed before the arming (`aa008dd`): tests of the writer lock, `csd/retention.py`, CPD-0079. Then plan,
 authorisation, arming and baseline commits. Nothing was moved or deleted; no CSD state or backup was removed; release 3 is
 unchanged.
+
+## 8. Result of the wave (measured 30.12.)
+
+**Outcome `COMPLETED`, verification `PASS`, disarmed cleanly.** The acquisition closed at 11:43 local, the finalization ran from
+11:43:32 to 12:10:37, the task removed itself. 73 cycles, 0 errors, 0 restarts of the controller; 942 of 3,000 requests (395 item,
+547 other), most in 24 hours 365 of 1,500; answers: 887 with 200, two 404, one 429, one connection error. 890 of 890 answers with a
+body preserved and verified. The one hold that arose (`https://nicaraguainvestiga.com`, rate limited) stays in force for later runs.
+
+**First productive incremental closing check (CPD-0077): passed.** Read again: 294 packs, 1,106 layer answers, 293 masters on the
+root. Not read again, as the method states: 12,360 packs, 185,223 layer answers, 12,315 masters; their state rests on the complete
+check of 26.12. (next weekly: 02.01.). Recovery diagnosis 1,112 s of the 27 minutes.
+
+**Scientific stock of 2026-Q4: +316 documents, +144,358 body words** (all with a publication date in December; difference between
+the stock of 27.12. 10:34 UTC and of 30.12. 10:49 UTC; backlog 0). The other 79 item pages were rejected by the adopted rule set.
+
+| country | added documents | added words | stock words now | attainment of the country target |
+|---|---|---|---|---|
+| Bolivia | 87 | 40,595 | 555,528 | 27.8 % |
+| Chile | 132 | 58,157 | 1,231,540 | 61.6 % |
+| Nicaragua | 30 | 11,816 | 323,174 | 16.2 % |
+| El Salvador | 67 | 33,790 | 604,800 | 30.2 % |
+| Uruguay | 0 | 0 | 344,257 | 17.2 % |
+
+| outlet | item pages | added documents | added words | rejected |
+|---|---|---|---|---|
+| `bo_lostiempos` | 98 | 87 | 40,595 | 11 (10 too short, 1 not running prose) |
+| `cl_cooperativa` | 114 | 85 | 30,226 | 29 too short |
+| `cl_la_discusion` | 50 | 47 | 27,931 | 3 too short |
+| `ni_nicaragua_investiga` | 31 | 30 | 11,816 | 1 live coverage |
+| `sv_diario_co_latino` | 43 | 41 | 25,275 | 2 |
+| `sv_diario_el_mundo` | 30 | 26 | 8,515 | 4 too short |
+| `uy_el_telegrafo` | 29 | 0 | 0 | **29 paywall text** (5 also too short) |
+
+**Finding for later plans:** El Telégrafo gave only pages with paywall text in this wave. In December before the wave, 95 of its
+153 processed documents were accepted and 54 were rejected as paywall text. A later wave should not count on this outlet without a
+look at it first. No page behind the paywall was tried to be reached.
+
+**Accepted gap:** no follow-up wave; from 30.12. 11:44 to the release of the 2027-Q1 collection nothing is acquired (CPD-0082).
