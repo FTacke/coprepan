@@ -5,7 +5,7 @@
 ``verify``, ``restore`` and ``acknowledge`` work on a target. Nothing is deleted, nothing is held by this: a deferred or failed run is
 caught up by the next one.
 
-Exit codes: 0 done or deferred; 1 files that could not be read, open losses, damage or a failed restore; 2 refused or failed.
+Exit codes: 0 done or deferred; 1 files that could not be read, open losses, damage, a mirror conflict or a failed restore; 2 refused or failed.
 """
 
 from __future__ import annotations
@@ -74,6 +74,7 @@ def run(arguments: argparse.Namespace) -> int:
                 result["mirror"] = {"deferred": why}
             else:
                 result["mirror"] = state_backup.mirror(arguments.target, arguments.mirror, hold=hold, max_bytes_per_second=rate)
+                bad = bad or bool(result["mirror"]["conflicts"])
                 result["mirror_verify"] = state_backup.verify(arguments.mirror, max_age_days=arguments.max_age_days, hold=hold)
                 bad = bad or bool(result["mirror_verify"]["damaged"])
         except OSError as error:                       # an unreachable share defers; the next run copies what is missing

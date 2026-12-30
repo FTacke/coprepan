@@ -261,3 +261,20 @@ def test_a_run_cut_off_between_the_loss_record_and_the_manifest_finds_the_loss_a
         state_backup.run(source, target)
     monkeypatch.setattr(state_backup, "_write", stored)
     assert state_backup.run(source, target)["lost"] == 1 and len(state_backup.read_losses(target)["open"]) == 1
+
+
+@pytest.mark.parametrize("damaged", ["first", "second"])
+def test_the_mirror_never_overwrites_a_file_of_the_second_copy(places, tmp_path, damaged):
+    source, target = places
+    state_backup.run(source, target)
+    second = tmp_path / "share"
+    assert state_backup.mirror(target, second)["complete"]
+    segment = sorted((target / "segments").glob("*.zst"))[0]
+    other = second / segment.relative_to(target)
+    victim, intact = (segment, other) if damaged == "first" else (other, segment)
+    whole = intact.read_bytes()
+    victim.write_bytes(whole[: len(whole) // 2])
+    out = state_backup.mirror(target, second)
+    assert out["copied"] == 0 and not out["complete"] and segment.name in out["conflicts"][0]
+    assert intact.read_bytes() == whole and victim.stat().st_size == len(whole) // 2       # neither side was touched
+

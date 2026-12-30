@@ -329,16 +329,23 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
 def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None = None,
            max_bytes_per_second: int | None = None) -> dict[str, Any]:
     """Copy what ``second`` lacks (segments and indexes first, manifests last) and read each file back. ``hold`` is asked
-    before every file; what is left is copied by the next call."""
+    before every file; what is left is copied by the next call.
+
+    Segments, indexes and manifests are written once. A file the second copy holds in **another size** is therefore damage of
+    one of the two and is never overwritten -- the first copy may be the damaged one. It is named in ``conflicts`` and left to a
+    person (:func:`verify` on either copy tells which one holds its digests)."""
     target, second = Path(target), Path(second)
     for directory in ("segments", "manifests"):
         (second / directory).mkdir(parents=True, exist_ok=True)
     wanted = [p for p in sorted((target / "segments").iterdir()) if p.suffix in (".zst", ".idx")] + manifests(target)
-    missing = []
+    missing, conflicts = [], []
     for path in wanted:
         other = second / path.relative_to(target)
-        if not other.is_file() or other.stat().st_size != path.stat().st_size:
+        if not other.is_file():
             missing.append((path, other))
+        elif other.stat().st_size != path.stat().st_size:
+            conflicts.append(f"{path.relative_to(target).as_posix()}: {path.stat().st_size} bytes on the first copy, "
+                             f"{other.stat().st_size} on the second")
     copied = bytes_copied = 0
     why = None
     with exclusive(second, "state backup mirror"):
@@ -354,7 +361,7 @@ def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None 
             if max_bytes_per_second:
                 time.sleep(max(0.0, len(data) / max_bytes_per_second - (time.perf_counter() - started)))
     return {"missing_before": len(missing), "copied": copied, "bytes": bytes_copied, "left": len(missing) - copied,
-            "held": why, "complete": len(missing) == copied}
+            "held": why, "conflicts": conflicts, "complete": len(missing) == copied and not conflicts}
 
 
 def verify(target: Path, *, max_age_days: int = VERIFY_DAYS, hold: Callable[[], str | None] | None = None) -> dict[str, Any]:
