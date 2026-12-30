@@ -31,7 +31,7 @@ See the scope in CPD-0089. Nothing was moved, deleted or overwritten in a store,
 | existing modules around backup, preservation, retention, cycle, export | 238 passed |
 | trial gate of the branch, 17:32 | 1,824 passed, 2 failed: the form of the header of CPD-0089; corrected, module 195 passed |
 | gate on the state with the current `main` | open |
-| qualification on real data | [figures](../storage/CSD_LASTING_COPY_QUALIFICATION_2026-12-30.md) |
+| qualification on real data | passed: [figures](../storage/CSD_LASTING_COPY_QUALIFICATION_2026-12-30.md) |
 
 ## Open
 
