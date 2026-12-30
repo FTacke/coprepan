@@ -11,6 +11,9 @@ annotation property is scientifically qualified on press text. Governing decisio
 Current state: [`docs/STATUS.md`](../STATUS.md). *(Until 2026-12-04: "NORMATIVE TARGET — NOT IMPLEMENTED"; §2–§11 below were
 written then and are kept; where they differ from §12–§13, §12–§13 are current.)*
 
+**Prepared, not active (2026-12-30):** [`MORPH_POST_LAYER.md`](MORPH_POST_LAYER.md) -- corrected verb morphology and marked ambiguity as a
+layer beside the parser's tokens, shared with CO.RA.PAN; it also holds the open tasks for verbal complexes and the word count.
+
 ---
 
 ## 1. Principle: one NLP instrument for both corpora

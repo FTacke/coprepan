@@ -1,0 +1,51 @@
+form,upos,mood,tense,person,number,lemma,post_lemma,post_mood,post_tense,post_person,post_number,rule_id,analysis_state,open_features,ambiguity_types,stated
+hablamos,VERB,Ind,Pres,1,Plur,x,hablar,Ind,Pres,1,Plur,LEMMA,KEPT,TENSE,PRES_PRET_1PL,TRUE
+equilibra,VERB,Imp,,3,Sing,x,equilibrar,Imp,,3,Sing,LEMMA,OPEN,MOOD PERSON,PRES_3_IMP_2,TRUE
+viste,VERB,Ind,Past,3,Sing,x,,,,,,,OPEN,MOOD TENSE PERSON LEMMA FUNCTION,PRES_3_IMP_2 LEMMA_SHARED MARKER,TRUE
+podés,AUX,Ind,Pres,2,Plur,x,x,Ind,Pres,2,Sing,PERSON_NUMBER,CORRECTED,MOOD LEMMA,LEMMA_SHARED,TRUE
+era,AUX,Ind,Pres,3,Sing,x,ser,Ind,Imp,3,Sing,MOOD_TENSE+LEMMA,CORRECTED,PERSON,SG_1_3,TRUE
+era,AUX,Ind,Pres,2,Sing,x,ser,Ind,Imp,,Sing,MOOD_TENSE_RULE+LEMMA,CORRECTED,PERSON,SG_1_3,TRUE
+decidís,VERB,Ind,Past,1,Sing,x,decidir,Ind,Pres,2,Sing,MOOD_TENSE_RULE+LEMMA,CORRECTED,NUMBER,PRES_2_SG_PL,TRUE
+trastabillás,VERB,Ind,Past,2,Sing,x,trastabillar,Ind,Pres,2,Sing,MOOD_TENSE_RULE+LEMMA,CORRECTED,,,TRUE
+hayan,AUX,Sub,Pres,3,Sing,x,haber,Sub,Pres,3,Plur,PERSON_NUMBER+LEMMA,CORRECTED,MOOD,SUBJ_IMP,TRUE
+visite,VERB,Imp,,2,Sing,x,visitar,Imp,,2,Sing,LEMMA,OPEN,MOOD PERSON,SG_1_3 SUBJ_IMP,TRUE
+tenía,VERB,Ind,Imp,3,Sing,x,tener,Ind,Imp,3,Sing,LEMMA,KEPT,PERSON,SG_1_3,TRUE
+fue,VERB,Ind,Past,3,Sing,x,,,,,,,KEPT,LEMMA,LEMMA_SHARED,TRUE
+oye,VERB,Imp,,2,Sing,x,oír,Imp,,2,Sing,LEMMA,KEPT,MOOD PERSON FUNCTION,PRES_3_IMP_2 MARKER,TRUE
+ándale,VERB,Imp,,"1,3",Sing,x,x,Imp,,2,Sing,CLITIC_PERSON_NUMBER_RULE,CORRECTED,FUNCTION,MARKER,TRUE
+órale,VERB,Imp,,3,Sing,x,,,,,,,NOT_JUDGED,,,FALSE
+síganos,VERB,Imp,,1,Plur,x,x,Imp,,3,Sing,CLITIC_PERSON_NUMBER_RULE,CORRECTED,,,TRUE
+fijaos,VERB,Imp,,2,Plur,x,,,,,,,KEPT,,,FALSE
+fijaos,VERB,Imp,,"1,3","Plur,Sing",x,x,Imp,,2,Plur,CLITIC_PERSON_NUMBER_RULE,CORRECTED,,,TRUE
+dígate,VERB,Imp,,2,Sing,x,,,,,,,OPEN,,,TRUE
+síguese,VERB,Imp,,3,Sing,x,,,,,,,OPEN,,,TRUE
+siéntase,VERB,Imp,,3,Plur,x,x,Imp,,3,Sing,CLITIC_PERSON_NUMBER_RULE,CORRECTED,,,TRUE
+dáselo,VERB,Imp,,3,Sing,x,x,Imp,,2,Sing,CLITIC_PERSON_NUMBER_RULE,CORRECTED,,,TRUE
+quédate,VERB,Ind,Past,2,Sing,x,x,Imp,,2,Sing,CLITIC_MOOD_TENSE_RULE,CORRECTED,,,TRUE
+elegíte,VERB,Ind,Past,2,Sing,x,,,,,,,NOT_JUDGED,,,FALSE
+quedéme,VERB,Ind,Past,1,Sing,x,,,,,,,NOT_JUDGED,,,FALSE
+llamémoslo,VERB,Sub,Pres,1,Plur,x,,,,,,,NOT_JUDGED,,,FALSE
+llamémoslo,VERB,Ind,Past,1,Plur,x,x,Imp,,1,Plur,CLITIC_MOOD_TENSE_RULE,CORRECTED,,,TRUE
+paréceme,VERB,Ind,Pres,3,Sing,x,,,,,,,NOT_JUDGED,,,FALSE
+ocúrreseme,VERB,Imp,,3,Sing,x,,,,,,,OPEN,,,TRUE
+créame,VERB,Imp,,"1,3",Sing,x,,,,,,,OPEN,PERSON,IMP_2_3,TRUE
+vete,VERB,Imp,,2,Sing,x,,,,,,,KEPT,MOOD PERSON,SG_1_3 SUBJ_IMP IMP_2_3,TRUE
+llego,VERB,Ind,Past,3,Sing,x,llegar,Ind,Past,3,Sing,LEMMA,OPEN,,,TRUE
+canto,VERB,Ind,Past,3,Sing,x,,,,,,,OPEN,,,TRUE
+incluidos,VERB,Ind,Past,3,Plur,x,,,,,,,NOT_JUDGED,,,FALSE
+tuvo,VERB,,,,,x,tener,,,,,LEMMA,,,,TRUE
+zzguglea,VERB,Ind,Pres,3,Sing,x,,,,,,,NOT_JUDGED,,,FALSE
+come,VERB,Ind,Pres,3,Sing,x,,,,,,,KEPT,MOOD PERSON,PRES_3_IMP_2,TRUE
+hablamos,NOUN,,,,,x,,,,,,,,,,FALSE
+vos,PRON,,,2,Sing,vo,vos,,,2,Sing,LEMMA,,,,TRUE
+ustedes,PRON,,,2,Plur,tú,ustedes,,,2,Plur,LEMMA,,,,TRUE
+Hubieras,AUX,Sub,Imp,3,Plur,hubieras,haber,Sub,Imp,2,Sing,PERSON_NUMBER+LEMMA,CORRECTED,,,TRUE
+hubieras,NOUN,,,,,hubieras,,,,,,,,,,FALSE
+Acordás,VERB,Ind,Past,2,Sing,acordás,acordar,Ind,Pres,2,Sing,MOOD_TENSE+LEMMA,CORRECTED,,,TRUE
+convergían,VERB,Ind,Imp,3,Plur,converger,,,,,,,KEPT,,,FALSE
+trastabillás,VERB,Ind,Past,2,Sing,trastabillás,trastabillar,Ind,Pres,2,Sing,MOOD_TENSE_RULE+LEMMA,CORRECTED,,,TRUE
+hablar,VERB,,,,,hablar,,,,,,,,,,FALSE
+tuvo,VERB,,,,,tener,,,,,,,,,,FALSE
+casa,NOUN,,,,Sing,casa,,,,,,,,,,FALSE
+verse,VERB,,,3,,ver él,,,,,,,,,,FALSE
+versas,VERB,Ind,Pres,2,Sing,versa,versar,Ind,Pres,2,Sing,LEMMA,KEPT,,,TRUE
