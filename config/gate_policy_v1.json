@@ -1,0 +1,53 @@
+{
+ "schema": "project-gate-policy/v1",
+ "note": "Scope rules of scripts/gate_v1.py (CPD-0086; the tool of CO.RA.PAN decision D231). Which tests a change can affect is measured, not listed here. This file names only what always runs and which changes always need the whole release gate. Add a row when a change class proves hard to delimit; do not add single test modules to avoid a failure.",
+ "base": "origin/main",
+ "project_python": "envs/corapan_csd_v1/Scripts/python.exe",
+ "production_suite": "release_gate",
+ "evidence_beside_main_checkout": ".git/project-gate",
+ "temporary_beside_main_checkout": "../../gt",
+ "suites": {
+  "dev": [
+   "release_gate",
+   "foundation_contract"
+  ],
+  "merge": [
+   "release_gate",
+   "foundation_contract"
+  ],
+  "full": [
+   "release_gate"
+  ],
+  "weekly": [
+   "release_gate",
+   "foundation_contract"
+  ]
+ },
+ "always": [
+  "test_repository_contract.py"
+ ],
+ "whole_production_suite": [
+  {
+   "why": "test infrastructure",
+   "paths": [
+    "tests/conftest.py",
+    "tests/_gate/*",
+    "scripts/gate_v1.py",
+    "config/gate_policy_v1.json",
+    "pyproject.toml"
+   ]
+  }
+ ],
+ "generated_records": [
+  "docs/agent-runs/"
+ ],
+ "resources": {
+  "note": "Measured at every start; no reservation and no lock. A busy machine gets fewer workers. A long run works in the lowest processor class and with low disk priority: CO.RA.PAN's HISTORIC drive runs below normal itself. A run of at most short_run_test_seconds of test time works below normal with ordinary disk priority: somebody waits for it.",
+  "short_run_test_seconds": 900,
+  "keep_free_commit_gib": 18,
+  "commit_gib_per_worker": 1.5,
+  "share_of_idle_processors": 0.6,
+  "least_seconds_per_worker": 8,
+  "most_workers": 8
+ }
+}
