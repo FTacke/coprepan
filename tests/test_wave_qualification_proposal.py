@@ -1,6 +1,9 @@
-"""The registration proposal and the authorisation drafts of source qualification wave 1 (Mexico and Nicaragua).
+"""The registration proposals and authorisation records of the source qualification waves (wave 1: Mexico and Nicaragua; later waves
+from programme compositions and candidate files).
 
-Held here: the committed proposal is what its script builds; it names no held address and only addresses on an outlet's own
+Held here: wave 1 is built byte for byte as issued; every later wave quotes the order of 2026-12-30; a candidate file is taken only
+where it says ``qualify`` and only on evidenced routes and zones of the country. For wave 1:
+the committed proposal is what its script builds; it names no held address and only addresses on an outlet's own
 host; every time zone has a stated basis; applied in memory it validates and changes neither the policy nor the candidate
 rules; the draft authorisation covers exactly the canary the operator tool would pin, within the caps of the plan over both
 steps. Nothing is written outside ``tmp_path``; the tests that need an unregistered wave skip once it has been applied.
@@ -18,7 +21,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from coprepan import delegation
-from coprepan.canonical import sha256_bytes
+from coprepan.canonical import record_json, sha256_bytes
 
 REPO = Path(__file__).resolve().parents[1]
 PROPOSAL = "config/registry_review/q1_mx_ni_proposal_2026-12-28.json"
@@ -186,3 +189,153 @@ def test_a_held_origin_refuses_the_record(tmp_path):
         module.build_authorization(**ask)
     wave = module.build_authorization(exclude=["mx_vanguardia"], **ask)["waves"][0]
     assert "mx_vanguardia" not in wave["outlets"] and len(wave["outlets"]) == 21
+
+
+# --- wave 1 stays what was issued; later waves -----------------------------------------------------------------------
+
+ISSUED = ("config/operator_authorizations/2026-12-30_source-qualification-mx-ni.json",
+          "config/operator_authorizations/2026-12-30_source-qualification-mx-ni-items.json")
+ORDER_30 = (
+    "Ich autorisiere mit diesem Auftrag die hierfür erforderlichen wissenschaftlichen und technischen Discovery- und "
+    "Qualifikationsprüfungen einschließlich der notwendigen verhältnismäßigen Probeabrufe, der Registrierung geeigneter "
+    "Kandidaten sowie der Entwicklung und Prüfung entsprechender Extraktionsregeln.",
+    "Keine Umgehung verbindlicher Zugangsbeschränkungen.",
+    "Dieser Auftrag ist keine Autorisierung einer außerplanmäßigen Massenerhebung.")
+COMPOSITION = "docs/intake/wave/q1_2027/q1_wave2_proposal_2026-12-30.json"
+WAVE2 = "config/registry_review/q1_w2_proposal_2026-12-30.json"
+INPUTS = ("config/outlet_registry.json", "config/candidate_rules.json", "config/acquisition_policy.json", "config/monitoring/source_holds.json",
+          "config/source_discovery/portfolio/qualification_program_2026-12-27.2.json",
+          "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json")
+
+
+def copied(tmp_path: Path, *relatives: str) -> Path:
+    for relative in relatives:
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / relative, tmp_path / relative)
+    return tmp_path
+
+
+def without(root: Path, proposal: str) -> None:
+    """The registry of root as it was before the outlets of a proposal were registered."""
+    path = root / "config" / "outlet_registry.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    gone = {entry["outlet_id"] for entry in load(proposal)["new_outlets"]}
+    document["outlets"] = [outlet for outlet in document["outlets"] if outlet["outlet_id"] not in gone]
+    path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+def test_wave_one_proposal_is_built_byte_for_byte_as_committed(tmp_path):
+    root = copied(tmp_path, *INPUTS)
+    without(root, PROPOSAL)
+    built = script("build_wave_qualification_proposal").build_proposal(root, "2026-12-28")
+    committed = load(PROPOSAL)
+    built["inputs"]["registry_sha256_before"] = committed["inputs"]["registry_sha256_before"]      # later registrations move it
+    built["policy_version_after"] = committed["policy_version_after"]
+    assert record_json(built) == (REPO / PROPOSAL).read_bytes()
+
+
+@pytest.mark.parametrize("issued", ISSUED)
+def test_the_issued_records_of_wave_one_are_built_byte_for_byte(tmp_path, issued):
+    record = load(issued)
+    wave = record["waves"][0]
+    holds = record["holds_in_force"][0].rsplit("checked before issue against ", 1)[1]
+    root = copied(tmp_path, "config/candidate_rules.json", "config/monitoring/source_holds.json", PROPOSAL, holds)
+    (root / "config" / "acquisition_policy.json").write_text(json.dumps({"policy_version": record["policy_versions"][0]}), encoding="utf-8")
+    step = "read" if wave["registration"] else "items"
+    built = script("build_wave_qualification_proposal").build_authorization(
+        root, root / PROPOSAL, step=step, authorization_id=record["authorization_id"], label=wave["label"], issued_on=record["issued_on"],
+        valid_until=record["valid_until"], holds_file=root / holds, outlets=() if step == "read" else wave["outlets"],
+        exclude=sorted(set(entry["outlet_id"] for entry in load(PROPOSAL)["new_outlets"]) - set(wave["outlets"])) if step == "read" else ())
+    assert (json.dumps(built, indent=2, ensure_ascii=False) + "\n").encode("utf-8") == (REPO / issued).read_bytes()
+
+
+def test_the_committed_wave_two_proposal_is_what_the_script_builds(tmp_path):
+    root = copied(tmp_path, *INPUTS, COMPOSITION)
+    without(root, WAVE2)
+    module = script("build_wave_qualification_proposal")
+    built = module.build_proposal(root, "2026-12-30", wave=2, composition=root / COMPOSITION)
+    committed = load(WAVE2)
+    built["inputs"]["registry_sha256_before"] = committed["inputs"]["registry_sha256_before"]
+    built["policy_version_after"] = committed["policy_version_after"]
+    assert record_json(built) == (REPO / WAVE2).read_bytes()
+    assert built["record_stem"] == "q1_w2" and len(built["new_outlets"]) == 24
+    assert {entry["outlet_id"] for entry in built["new_outlets"]} == {entry["outlet_id"] for entry in load(COMPOSITION)["new_outlets"]}
+
+
+def test_wave_two_records_quote_the_order_of_the_30th_and_stay_within_a_canary(tmp_path):
+    module = script("build_wave_qualification_proposal")
+    root = copied(tmp_path, *INPUTS, WAVE2, HOLDS)
+    without(root, WAVE2)
+    ids = [entry["outlet_id"] for entry in load(WAVE2)["new_outlets"]]
+    ask = dict(repository=root, proposal_file=root / WAVE2, issued_on="2026-12-31", valid_until="2027-01-03", holds_file=root / HOLDS)
+    first = module.build_authorization(step="read", authorization_id="DOA-TEST-1", label="q1-w2-a", **ask)
+    delegation.validate(first)
+    assert first["source"]["authorising_clauses"] == list(ORDER_30) and "2026-12-28" not in json.dumps(first, ensure_ascii=False)
+    wave = first["waves"][0]
+    assert sorted(ids) == wave["outlets"] == wave["registration"]["only"] and wave["limits"]["total_requests_ceiling"] == 144
+    assert wave["limits"]["item_requests_total"] == 0 and "Bolivia, El Salvador, Uruguay" in wave["note"]
+
+    documents = [json.loads((root / f"config/{name}").read_text(encoding="utf-8"))
+                 for name in ("outlet_registry.json", "candidate_rules.json", "acquisition_policy.json")]
+    result = script("apply_registration_proposal").apply(load(WAVE2), *documents, approved_by="a test", approved_on="2026-12-31")
+    assert result["policy"] == documents[2] and result["candidate_rules"] == documents[1]
+    rules = result["candidate_rules"]
+    for identifier in ids:
+        rules["outlets"][identifier] = {"version": f"{identifier}-candidate-rules/v1", "reject_path_prefixes": [],
+                                        "reject_path_patterns": [], "allow_path_patterns": ["^/test/"]}
+    (root / "config" / "outlet_registry.json").write_text(json.dumps(result["registry"], ensure_ascii=False), encoding="utf-8")
+    (root / "config" / "candidate_rules.json").write_text(json.dumps(rules, ensure_ascii=False), encoding="utf-8")
+    operator = script("canary_operator")
+    assert operator.scope_summary(root, list(wave["outlets"]), dict(wave["limits"]))["budget"]["item_requests_total"] == 0
+
+    second = module.build_authorization(step="items", authorization_id="DOA-TEST-2", label="q1-w2-b", outlets=ids, **ask)
+    delegation.validate(second)
+    assert second["source"]["authorising_clauses"] == list(ORDER_30)
+    limits = second["waves"][0]["limits"]
+    assert limits["item_requests_total"] == 96 and limits["item_requests_per_outlet"] == 4 and limits["total_requests_ceiling"] == 288
+    assert operator.scope_summary(root, sorted(ids), dict(limits))["total_request_ceiling"] == 288
+
+
+def candidate(research_id: str, outlet_id: str, origin: str, **changes) -> dict:
+    values = {"research_id": research_id, "country_id": outlet_id[:2], "name": outlet_id, "outlet_id": outlet_id, "status": "new",
+              "origin": origin, "geographic_scope": "national", "region": None, "timezone": "America/Havana", "recommendation": "qualify",
+              "tier": 1, "reason": "r", "profile": "p", "sources": [{"url": origin, "what_it_supports": "identity"}], "exile": "yes",
+              "routes": [{"url": origin + "noticias/", "kind": "section_listing", "confidence": "publisher_page_observed",
+                          "evidence_url": origin, "evidence_note": "n"}]}
+    return {**values, **changes}
+
+
+def test_a_candidate_file_is_proposed_only_where_it_says_qualify_on_evidenced_ground(tmp_path):
+    module = script("build_wave_qualification_proposal")
+    root = copied(tmp_path, "config/outlet_registry.json", "config/acquisition_policy.json")
+    taken = load("config/outlet_registry.json")["outlets"][0]
+    found = [
+        candidate("XX-N01", "cu_medio_nuevo", "https://medio-nuevo.example/"),
+        candidate("XX-N02", "cu_en_espera", "https://en-espera.example/", recommendation="hold"),
+        candidate("XX-N03", "cu_sin_ruta", "https://sin-ruta.example/", routes=[]),
+        candidate("XX-N04", "cu_otra_zona", "https://otra-zona.example/", exile="no", timezone="Europe/Madrid"),
+        candidate("XX-N05", "cu_mismo_host", taken["web_origins"][0] + "/"),
+        candidate("XX-N06", "cu_de_la_ola", "https://de-la-ola.example/", status="wave3")]
+    file = root / "candidates_xx.json"
+    file.write_text(json.dumps({"prepared_on": "2026-12-30", "region": "xx", "candidates": found}), encoding="utf-8")
+    built = module.build_proposal(root, "2026-12-30", wave=5, candidate_files=[file])
+    assert built["record_stem"] == "q1_w5" and [entry["outlet_id"] for entry in built["new_outlets"]] == ["cu_medio_nuevo"]
+    assert [item["research_id"] for item in built["left_out"]] == ["XX-N02", "XX-N03", "XX-N04", "XX-N05", "XX-N06"]
+    assert built["inputs"]["candidates"] == [{"file": "candidates_xx.json", "sha256": sha256_bytes(file.read_bytes())}]
+    documents = [load(f"config/{name}") for name in ("outlet_registry.json", "candidate_rules.json", "acquisition_policy.json")]
+    result = script("apply_registration_proposal").apply(built, *documents, approved_by="a test", approved_on="2026-12-31")
+    assert [entry["outlet_id"] for entry in result["record"]["registered"]] == ["cu_medio_nuevo"]
+    named = module.build_proposal(root, "2026-12-30", wave=5, candidate_files=[file], research_ids=["XX-N06"])
+    assert [entry["outlet_id"] for entry in named["new_outlets"]] == ["cu_de_la_ola"]
+    with pytest.raises(module.Refused):                                  # wave 1 is the order of the 28th
+        module.build_proposal(root, "2026-12-30", candidate_files=[file])
+
+
+def test_a_wave_of_more_than_24_outlets_is_refused(tmp_path):
+    module = script("build_wave_qualification_proposal")
+    root = copied(tmp_path, "config/outlet_registry.json", "config/acquisition_policy.json")
+    found = [candidate(f"XX-N{n:02d}", f"cu_medio_{n:02d}", f"https://medio-{n:02d}.example/") for n in range(25)]
+    file = root / "candidates_xx.json"
+    file.write_text(json.dumps({"prepared_on": "2026-12-30", "region": "xx", "candidates": found}), encoding="utf-8")
+    with pytest.raises(module.Refused, match="at most 24"):
+        module.build_proposal(root, "2026-12-30", wave=5, candidate_files=[file])

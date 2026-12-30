@@ -321,8 +321,8 @@ def test_the_first_frozen_canary_baseline_was_a_correct_artefact_that_the_old_ch
 REGISTRY = REPO / "config" / "outlet_registry.json"
 PACKAGE = REPO / "config" / "registry_review" / "outlet_review_package.json"
 PAGE = REPO / "docs" / "corpus_supply" / "REGISTRY_REVIEW_PACKAGE.md"
-# What the registration of qualification wave 1 (Mexico, Nicaragua) adds, read from its own record: nothing until it is applied.
-WAVE1 = [entry for path in sorted((REPO / "config" / "registry_review").glob("q1_mx_ni_registration_*.json"))
+# What the registrations of the Q1 qualification waves add, read from their own records (q1_mx_ni, q1_w2, ...): nothing until one is applied.
+WAVE1 = [entry for path in sorted((REPO / "config" / "registry_review").glob("q1_*_registration_*.json"))
          for entry in json.loads(path.read_text(encoding="utf-8"))["registered"]]
 WAVE1_CHANNELS = sum(len(entry["new_channels"]) for entry in WAVE1)
 

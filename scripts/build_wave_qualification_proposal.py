@@ -2,7 +2,10 @@
 
 Offline: it reads files of the checkout, makes no request, registers nothing and arms nothing.
 
-    python scripts/build_wave_qualification_proposal.py proposal --prepared-on <date> --out <file>
+    python scripts/build_wave_qualification_proposal.py proposal --prepared-on <date> --out <file>          (wave 1)
+    python scripts/build_wave_qualification_proposal.py proposal --wave <n> --composition <proposal file> --prepared-on <date> --out <file>
+    python scripts/build_wave_qualification_proposal.py proposal --wave <n> --candidates <file> … [--research-id <id> …]
+        --prepared-on <date> --out <file>
     python scripts/build_wave_qualification_proposal.py check-holds --proposal <file> --holds <file>
     python scripts/build_wave_qualification_proposal.py authorization --step read --proposal <file> --authorization-id <id>
         --label <wave label> --issued-on <date> --valid-until <date> --holds <file> [--exclude <outlet_id> …] --out <file>
@@ -13,6 +16,12 @@ The mechanism is the one of the first source qualification (2026-12-17): a ``…
 Step ``read`` reads the channel documents of outlets that have no allow rule yet (nothing they list is requested); step
 ``items`` is written after the allow rules have been written from the preserved listing pages.
 
+A wave's outlets come from one or both of: the qualification programme (the listed wave, or a composition file that names
+research ids of any programme wave) and candidate files of a later research (``candidates_<region>.json``; only objects with
+``recommendation: qualify`` and status ``new`` or ``known_candidate``, or named by ``--research-id``). Wave 1 (record stem
+``q1_mx_ni``) keeps the order, the texts and the bytes it had; every other wave quotes the operator's order of 2026-12-30
+(``terms_of``). A proposal and a canary hold at most 24 outlets (CPD-0025).
+
 What is taken from where (nothing is typed per outlet):
 
 - which outlets and which routes: the wave of the qualification programme;
@@ -20,8 +29,9 @@ What is taken from where (nothing is typed per outlet):
 - ``web_origins``: the https origins on the outlet's own host (``www.`` aside) that the programme or the delivery names,
   the origin of the first usable route first. No variant that is not named there is added;
 - channels: routes on an origin of the outlet with an evidenced confidence and a kind that lists articles;
-- ``timezone``: the table ``ZONES`` below (IANA ``zone1970.tab``), by the region the delivery states; a region that is
-  not in the table stops the build;
+- ``timezone``: the table ``ZONES`` below (IANA ``zone1970.tab``), by the region the delivery states, else the one zone of a
+  country that has one (``SINGLE_ZONE``); a region of a country with several zones that is not in the table stops the build.
+  A candidate file states its zone: it must be a zone of the country (any IANA zone for an exile outlet);
 - every other registry attribute stays ``unknown``.
 """
 
@@ -30,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import zoneinfo
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 from urllib.parse import urlsplit
@@ -37,7 +48,7 @@ from urllib.parse import urlsplit
 REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
-from coprepan import delegation  # noqa: E402
+from coprepan import delegation, naming  # noqa: E402
 from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 PROGRAMME = "config/source_discovery/portfolio/qualification_program_2026-12-27.2.json"
@@ -45,6 +56,7 @@ RESEARCH = "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-2
 PROPOSAL_SCHEMA = "coprepan-registry-registration-proposal/v1"
 RECORD_STEM = "q1_mx_ni"
 WAVE_NUMBER = 1
+MAX_OUTLETS = 24                                   # CPD-0025: what the ceiling of 100 item requests leaves at four per outlet
 HOW = (f"passive third-party research of 2026-12-27 (research file {RESEARCH}, RESEARCH_ONLY / NOT_LIVE_VALIDATED; "
        "no request by this project's crawler)")
 
@@ -84,14 +96,50 @@ ZONES: dict[tuple[str, str | None], tuple[str, str]] = {
     ("mx", "Oaxaca"): ("America/Mexico_City", _CENTRAL),
     ("mx", "Guanajuato (León)"): ("America/Mexico_City", _CENTRAL),
     ("mx", "Guerrero"): ("America/Mexico_City", _CENTRAL),
+    ("mx", "Jalisco"): ("America/Mexico_City", _CENTRAL),
+    ("mx", "Yucatán / Quintana Roo / Campeche"): ("America/Merida", "delivery region 'Yucatan / Quintana Roo / Campeche': zone of Yucatan "
+                                                  "and Campeche; Quintana Roo differs (America/Cancun); where the newsroom sits is not established"),
+    ("cl", None): ("America/Santiago", "project rule for a national outlet of a country with several zones: the capital's zone"),
+    ("cl", "Biobío (Concepción)"): ("America/Santiago", "no other Chilean zone of zone1970.tab names this region"),
+    ("cl", "Atacama (Copiapó)"): ("America/Santiago", "no other Chilean zone of zone1970.tab names this region"),
+    ("cl", "O’Higgins (Rancagua)"): ("America/Santiago", "no other Chilean zone of zone1970.tab names this region"),
+    ("cl", "Magallanes"): ("America/Punta_Arenas", "the IANA zone1970.tab comment of the zone names the region Magallanes"),
+    ("cl", "Magallanes (Punta Arenas)"): ("America/Punta_Arenas", "the IANA zone1970.tab comment of the zone names the region Magallanes"),
 }
+# Countries with one zone in zone1970.tab: a region does not change it.
+ONE_ZONE_BASIS = "the one zone of the country in the IANA zone1970.tab"
+SINGLE_ZONE = {"bo": "America/La_Paz", "co": "America/Bogota", "cr": "America/Costa_Rica", "cu": "America/Havana",
+               "do": "America/Santo_Domingo", "gt": "America/Guatemala", "hn": "America/Tegucigalpa", "ni": "America/Managua",
+               "pa": "America/Panama", "pe": "America/Lima", "pr": "America/Puerto_Rico", "py": "America/Asuncion",
+               "sv": "America/El_Salvador", "uy": "America/Montevideo", "ve": "America/Caracas"}
+SEVERAL_ZONES = {
+    "ar": tuple(f"America/Argentina/{name}" for name in ("Buenos_Aires", "Cordoba", "Salta", "Jujuy", "Tucuman", "Catamarca", "La_Rioja",
+                                                         "San_Juan", "Mendoza", "San_Luis", "Rio_Gallegos", "Ushuaia")),
+    "cl": ("America/Santiago", "America/Coyhaique", "America/Punta_Arenas", "Pacific/Easter"),
+    "ec": ("America/Guayaquil", "Pacific/Galapagos"),
+    "es": ("Europe/Madrid", "Africa/Ceuta", "Atlantic/Canary"),
+    "mx": tuple(f"America/{name}" for name in ("Mexico_City", "Cancun", "Merida", "Monterrey", "Matamoros", "Chihuahua", "Ciudad_Juarez",
+                                               "Ojinaga", "Mazatlan", "Bahia_Banderas", "Hermosillo", "Tijuana")),
+}
+COUNTRY_NAMES = {"ar": "Argentina", "bo": "Bolivia", "cl": "Chile", "co": "Colombia", "cr": "Costa Rica", "cu": "Cuba",
+                 "do": "the Dominican Republic", "ec": "Ecuador", "es": "Spain", "gt": "Guatemala", "hn": "Honduras", "mx": "Mexico",
+                 "ni": "Nicaragua", "pa": "Panama", "pe": "Peru", "pr": "Puerto Rico", "py": "Paraguay", "sv": "El Salvador",
+                 "uy": "Uruguay", "ve": "Venezuela"}
 
 ORDER_CLAUSE = ("Anschließend El Observador nachverarbeiten und die bereits autorisierte Quellenqualifikation für Mexiko und "
                 "Nicaragua durchführen.")
 
 
 # The delivery calls the outlet regional and states no one region: the registry keeps scope and region unknown.
-NOT_ONE_REGION = ("Pazifik / Costa Caribe", "León (historisch), national")
+NOT_ONE_REGION = ("Pazifik / Costa Caribe", "León (historisch), national", "Yucatán / Quintana Roo / Campeche", "Zona Norte / national")
+
+# --- the operator's orders -----------------------------------------------------------------------------------------
+ORDER_2026_12_30 = (
+    "Ich autorisiere mit diesem Auftrag die hierfür erforderlichen wissenschaftlichen und technischen Discovery- und "
+    "Qualifikationsprüfungen einschließlich der notwendigen verhältnismäßigen Probeabrufe, der Registrierung geeigneter "
+    "Kandidaten sowie der Entwicklung und Prüfung entsprechender Extraktionsregeln.",
+    "Keine Umgehung verbindlicher Zugangsbeschränkungen.",
+    "Dieser Auftrag ist keine Autorisierung einer außerplanmäßigen Massenerhebung.")
 
 
 class Refused(ValueError):
@@ -120,13 +168,33 @@ def time_zone(country: str, record: Mapping[str, Any]) -> tuple[str, str, str | 
     """(zone, basis, region or None). The region counts only where the delivery calls the outlet regional."""
     delivery = record.get("delivery") or {}
     region = delivery.get("region") if delivery.get("geographic_scope") == "regional" else None
-    if (country, region) not in ZONES:
+    if (country, region) in ZONES:
+        zone, basis = ZONES[(country, region)]
+    elif country in SINGLE_ZONE:
+        zone, basis = SINGLE_ZONE[country], ONE_ZONE_BASIS
+    else:
         raise Refused(f"{record['research_id']}: no stated basis for a time zone of region {region!r} in {country!r}")
-    zone, basis = ZONES[(country, region)]
     return zone, basis, None if region in NOT_ONE_REGION else region
 
 
-def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str, Any]:
+def candidate_time_zone(candidate: Mapping[str, Any], prepared_on: str) -> tuple[str, str, str | None]:
+    """The zone a candidate file states, held against the zones of the country."""
+    country, stated = candidate["country_id"], candidate.get("timezone")
+    region = candidate.get("region") if candidate.get("geographic_scope") == "regional" else None
+    if region in ("", "unknown") or region in NOT_ONE_REGION:
+        region = None
+    name = f"{candidate['research_id']}: time zone {stated!r}"
+    if SINGLE_ZONE.get(country) == stated:
+        return stated, ONE_ZONE_BASIS, region
+    if stated in SEVERAL_ZONES.get(country, ()):
+        return stated, f"stated by the candidate file of {prepared_on} (agent research); a zone of the country in zone1970.tab", region
+    if candidate.get("exile") == "yes" and stated in zoneinfo.available_timezones():
+        return stated, f"stated by the candidate file of {prepared_on} (agent research) for an exile outlet produced outside the country", region
+    raise Refused(f"{name} is not a zone of {country!r}")
+
+
+def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any], *, how: str = HOW, research: str = RESEARCH,
+              wave: int = WAVE_NUMBER, zoned: tuple[str, str, str | None] | None = None) -> dict[str, Any]:
     identifier = planned.get("existing_outlet_id") or (record.get("delivery") or {}).get("delivery_outlet_id")
     if not identifier:
         raise Refused(f"{planned['research_id']}: neither the programme nor the delivery names an outlet id")
@@ -144,7 +212,7 @@ def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str
     for address in named:
         if urlsplit(address).scheme == "https" and host(address) == own and origin_of(address) not in origins:
             origins.append(origin_of(address))
-    zone, basis, region = time_zone(country, record)
+    zone, basis, region = zoned or time_zone(country, record)
     attributes = {"same_outlet_basis": "not_applicable", "timezone": zone}
     if region is not None:
         attributes.update({"scope": "regional", "region": region})
@@ -152,8 +220,8 @@ def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str
 
     delivered = {route["url"]: route for route in record.get("route_candidates", [])}
     evidence = [{"claim": f"the outlet {name} ({planned['origin']}), country {country}: {record.get('profile') or 'no profile stated'}",
-                 "how": HOW, "source": planned["origin"]}]
-    evidence += [{"claim": f"named as a source for this outlet: {source.get('what_it_supports') or 'not stated'}", "how": HOW, "source": source["url"]}
+                 "how": how, "source": planned["origin"]}]
+    evidence += [{"claim": f"named as a source for this outlet: {source.get('what_it_supports') or 'not stated'}", "how": how, "source": source["url"]}
                  for source in record.get("sources", [])]
     channels, counters = [], {}
     for route in usable:
@@ -164,16 +232,18 @@ def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str
         detail = delivered.get(route["url"], {})
         evidence.append({"claim": f"channel {channel_id} ({route['kind']}) at {route['url']}: {route['confidence']}; "
                                   f"{detail.get('evidence_note') or 'no further note'}; a hypothesis until a canary has read it",
-                         "how": HOW, "source": detail.get("evidence_url") or route["url"]})
+                         "how": how, "source": detail.get("evidence_url") or route["url"]})
     evidence.append({"claim": f"time zone {zone}", "how": basis, "source": "IANA Time Zone Database, zone1970.tab"})
     if region is not None:
-        evidence.append({"claim": f"regional outlet: {region}", "how": HOW, "source": f"{RESEARCH}, {record['research_id']}"})
+        evidence.append({"claim": f"regional outlet: {region}", "how": how, "source": f"{research}, {record['research_id']}"})
 
     judgements = [
         "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not "
         f"shown); claims of the delivery: {record.get('ownership_note') or 'none'}",
         "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); "
-        "a rule is written afterwards from the preserved pages"]
+        "a rule is written afterwards from the preserved pages" if all(channel["kind"] != "rss" for channel in channels) else
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is "
+        "written afterwards from the preserved documents"]
     for label, text in (("risk recorded in the programme", planned.get("risks")), ("access note of the delivery", record.get("access_note"))):
         if text:
             judgements.append(f"{label}: {text}")
@@ -188,11 +258,11 @@ def entry_for(planned: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str
             "url_rules": {"version": f"{identifier}-url-rules/v1", "basis": "the generic rules; not derived from this outlet's URLs"},
             "new_channels": channels, "channel_order": [channel["channel_id"] for channel in channels],
             "channels_disabled_for_the_canary": [], "judgements_for_the_reviewer": judgements,
-            "portfolio_ref": {"research_id": planned["research_id"], "wave": WAVE_NUMBER, "order": planned["order"], "tier": planned["tier"]},
+            "portfolio_ref": {"research_id": planned["research_id"], "wave": wave, "order": planned["order"], "tier": planned["tier"]},
             "why_in_the_set": planned["tier_reason"], "evidence": evidence}
 
 
-def build_proposal(repository: Path, prepared_on: str) -> dict[str, Any]:
+def build_wave_one(repository: Path, prepared_on: str) -> dict[str, Any]:
     config = repository / "config"
     programme, research = read(repository / PROGRAMME), read(repository / RESEARCH)
     registry_document, policy_document = read(config / "outlet_registry.json"), read(config / "acquisition_policy.json")
@@ -234,6 +304,181 @@ def build_proposal(repository: Path, prepared_on: str) -> dict[str, Any]:
         "left_out": left_out, "proposed": [], "new_outlets": arriving}
 
 
+def candidate_entry(candidate: Mapping[str, Any], *, order: int, wave: int, file: str, prepared_on: str) -> dict[str, Any]:
+    """One registry entry from an object of a candidate file, through the same rules as a planned outlet."""
+    identifier, country = candidate["outlet_id"], candidate["country_id"]
+    if not naming.is_outlet_id(identifier) or identifier[:2] != country:
+        raise Refused(f"{candidate['research_id']}: {identifier!r} is not an outlet id of country {country!r}")
+    planned = {"research_id": candidate["research_id"], "country_id": country, "name": candidate["name"], "origin": candidate["origin"],
+               "routes": candidate.get("routes") or [], "risks": candidate.get("risks") or None, "order": order,
+               "tier": candidate.get("tier"), "existing_outlet_id": identifier,
+               "tier_reason": " | ".join(text for text in (candidate.get("reason"), candidate.get("diversity_contribution")) if text) or "unstated"}
+    record = {"research_id": candidate["research_id"], "profile": candidate.get("profile"), "sources": candidate.get("sources") or [],
+              "route_candidates": candidate.get("routes") or [], "access_note": candidate.get("access_note") or None,
+              "ownership_note": candidate.get("ownership_note")}
+    how = (f"agent research of {prepared_on} (candidate file {file}; a few public pages per candidate read by a research agent, "
+           "nothing requested by this project's crawler)")
+    entry = entry_for(planned, record, how=how, research=file, wave=wave, zoned=candidate_time_zone(candidate, prepared_on))
+    entry["judgements_for_the_reviewer"] += [
+        f"{label} (claim of the candidate file): {candidate[key]}"
+        for key, label in (("publisher", "publisher"), ("access_model", "access model"), ("exile", "exile"),
+                           ("institutional_control", "institutional control"), ("own_production", "own production"),
+                           ("syndication_risk", "syndication risk"), ("latest_seen_publication", "latest publication seen"))
+        if candidate.get(key) not in (None, "", "unknown")]
+    return entry
+
+
+def candidate_reason_to_leave_out(candidate: Mapping[str, Any], named: Sequence[str]) -> str | None:
+    """Why an object of a candidate file is not proposed. A ``qualify`` of status wave2-4 is taken only when named."""
+    if candidate.get("recommendation") != "qualify":
+        return f"recommendation of the candidate file: {candidate.get('recommendation')}: {candidate.get('reason') or 'no reason stated'}"
+    if candidate.get("status") == "known_registered":
+        return "registered already"
+    if named and candidate["research_id"] not in named:
+        return "not named for this wave (--research-id)"
+    if not named and candidate.get("status") not in ("new", "known_candidate"):
+        return f"status {candidate.get('status')}: prepared with that wave; taken only when named (--research-id)"
+    return None
+
+
+def hosts_of(registry_document: Mapping[str, Any]) -> dict[str, str]:
+    return {host(origin): outlet["outlet_id"] for outlet in registry_document["outlets"] for origin in outlet["web_origins"]}
+
+
+def build_proposal(repository: Path, prepared_on: str, *, wave: int = WAVE_NUMBER, record_stem: str | None = None,
+                   composition: Path | None = None, candidate_files: Sequence[Path] = (),
+                   research_ids: Sequence[str] = ()) -> dict[str, Any]:
+    """The registration proposal of one wave. Wave 1 without further arguments is what it always was."""
+    plain = composition is None and not candidate_files and not research_ids
+    stem = record_stem or (RECORD_STEM if wave == WAVE_NUMBER else f"q1_w{wave}")
+    if wave == WAVE_NUMBER and plain and stem == RECORD_STEM:
+        return build_wave_one(repository, prepared_on)
+    if wave == WAVE_NUMBER or stem == RECORD_STEM:
+        raise Refused(f"wave {WAVE_NUMBER} and record stem {RECORD_STEM!r} are those of the order of 2026-12-28; name another wave")
+    if not stem.startswith("q1_"):
+        raise Refused("a record stem of a Q1 wave starts with 'q1_'")
+
+    config = repository / "config"
+    registry_document, policy_document = read(config / "outlet_registry.json"), read(config / "acquisition_policy.json")
+    registered = {outlet["outlet_id"] for outlet in registry_document["outlets"]}
+    inputs: dict[str, Any] = {"registry_sha256_before": sha256_bytes(record_json(registry_document))}
+    entries, left_out, seen_research, selection = [], [], [], []
+
+    def pinned(path: Path) -> dict[str, str]:
+        try:
+            relative = path.resolve().relative_to(repository.resolve()).as_posix()
+        except ValueError as failure:
+            raise Refused(f"{path.name}: an input of a proposal is a file of the checkout") from failure
+        return {"file": relative, "sha256": sha256_bytes(path.read_bytes())}
+
+    if composition is not None or not candidate_files:
+        programme, research = read(repository / PROGRAMME), read(repository / RESEARCH)
+        records = research_records(research)
+        waves = programme["qualification_plan"]["waves"]
+        planned_by_id = {planned["research_id"]: planned for item in waves for planned in item["outlets"]}
+        listed_in = {planned["research_id"]: item["wave"] for item in waves for planned in item["outlets"]}
+        inputs["programme"] = {"file": PROGRAMME, "sha256": sha256_bytes((repository / PROGRAMME).read_bytes())}
+        inputs["research"] = {"file": RESEARCH, "sha256": sha256_bytes((repository / RESEARCH).read_bytes())}
+        if composition is not None:
+            composed = read(composition)
+            inputs["composition"] = pinned(composition)
+            names = [item["portfolio_ref"]["research_id"] for item in composed["new_outlets"]]
+            left_out += composed.get("left_out", [])
+            selection.append(composed["selection_rule"])
+        else:
+            listed = next((item for item in waves if item["wave"] == wave), None)
+            if listed is None:
+                raise Refused(f"the programme has no wave {wave}; name --candidates or --composition")
+            names = [planned["research_id"] for planned in listed["outlets"]]
+            selection.append(f"wave {wave} of the qualification programme 2026-12-27.2 as listed")
+        if research_ids and not candidate_files:
+            unknown = [name for name in research_ids if name not in names]
+            if unknown:
+                raise Refused(f"--research-id names what this wave does not hold: {unknown}")
+            left_out += [{"research_id": name, "name": planned_by_id[name]["name"], "reason": "not named for this wave (--research-id)"}
+                         for name in names if name not in research_ids]
+            names = [name for name in names if name in research_ids]
+        for name in names:
+            planned = planned_by_id.get(name)
+            if planned is None:
+                raise Refused(f"{name}: not an outlet of the qualification programme")
+            try:
+                entry = entry_for(planned, records[name], wave=wave)
+                if entry["outlet_id"] in registered:
+                    raise Refused(f"{entry['outlet_id']}: the registry holds this id already")
+            except Refused as refusal:
+                if composition is not None:
+                    raise
+                left_out.append({"research_id": name, "name": planned["name"], "reason": str(refusal)})
+                continue
+            if listed_in[name] != wave:
+                entry["judgements_for_the_reviewer"].append(f"moved from wave {listed_in[name]} of the programme to wave {wave} by this proposal")
+            entries.append(entry)
+            seen_research.append(name)
+
+    if candidate_files:
+        selection.append("candidate files of agent research: objects with recommendation 'qualify' and status 'new' or 'known_candidate', "
+                         "or named; channels only from evidenced routes on the outlet's own host that list articles")
+        inputs["candidates"] = [pinned(path) for path in candidate_files]
+        held_hosts = hosts_of(registry_document)
+        objects = [(item, path) for path in candidate_files for item in read(path)["candidates"]]
+        unknown = [name for name in research_ids if name not in [item["research_id"] for item, _ in objects] + seen_research]
+        if unknown:
+            raise Refused(f"--research-id names no candidate: {unknown}")
+        ordered = sorted(enumerate(objects), key=lambda pair: (pair[1][0].get("tier") or 9, pair[0]))
+        for _, (candidate, path) in ordered:
+            name = candidate["research_id"]
+            if name in seen_research:
+                if composition is not None:
+                    continue                                        # the composition holds it already
+                raise Refused(f"{name}: named twice")
+            reason = candidate_reason_to_leave_out(candidate, research_ids)
+            if reason is None and candidate["outlet_id"] in registered:
+                reason = "the registry holds this id already"
+            if reason is None and host(candidate["origin"]) in held_hosts:
+                reason = f"its host is an origin of the registered outlet {held_hosts[host(candidate['origin'])]}"
+            if reason is None:
+                try:
+                    entry = candidate_entry(candidate, order=len(entries) + 1, wave=wave, file=pinned(path)["file"],
+                                            prepared_on=read(path).get("prepared_on") or prepared_on)
+                except Refused as refusal:
+                    reason = str(refusal)
+            if reason is not None:
+                left_out.append({"research_id": name, "name": candidate["name"], "reason": reason})
+                continue
+            entries.append(entry)
+            seen_research.append(name)
+
+    if not entries:
+        raise Refused("no outlet of the inputs can be proposed")
+    identifiers = [entry["outlet_id"] for entry in entries]
+    hosts = [name for entry in entries for name in {host(origin) for origin in entry["web_origins"]}]
+    twice = sorted({value for values in (identifiers, hosts) for value in values if values.count(value) > 1})
+    if twice:
+        raise Refused(f"an outlet id or host is in the wave twice: {twice}")
+    if len(entries) > MAX_OUTLETS:
+        raise Refused(f"{len(entries)} outlets: a wave is at most {MAX_OUTLETS}; split it with --research-id")
+    countries = ", ".join(sorted({entry["country_id"] for entry in entries}))
+    return {
+        "schema": PROPOSAL_SCHEMA, "gate": "O-11", "record_stem": stem, "prepared_on": prepared_on,
+        "status": "PROPOSAL - nothing in it is registered; it becomes a registration only when it is approved and "
+                  "scripts/apply_registration_proposal.py is run with --write",
+        "purpose": f"outlets of source qualification wave {wave} ({countries}); the registration enables a capped, separately "
+                   "authorised qualification and nothing else",
+        "selection_rule": "; ".join(selection),
+        "not_a_claim": "a technical qualification set; not a sample of the press of any country; no address in it has been requested by "
+                       "this project's crawler; every address, property and owner statement is a claim of third-party or agent "
+                       "research; registration is no statement that an outlet is eligible, independent or productive; language of the "
+                       "articles is not verified",
+        "timezone_basis": "per outlet, in its evidence: the country's one IANA zone, else the zone of the stated region or of the capital",
+        "inputs": inputs, "policy_version_after": policy_document["policy_version"], "candidate_rules": {},
+        "candidate_rules_basis": {"all": "none: no article address pattern is evidenced for any listing of this set"},
+        "open_for_the_operator": [
+            "whether registration may precede the identity check against the publishers' own pages",
+            "exile status, institutional control and the other CPD-0080 properties are not assigned by this proposal"],
+        "left_out": left_out, "proposed": [], "new_outlets": entries}
+
+
 def held_by(entry: Mapping[str, Any], holds: Mapping[str, Any], scientific: Sequence[str]) -> list[str]:
     """Why an entry may not be asked: a held origin on its host, a held address among its channels, a scientific hold."""
     hosts = {host(origin) for origin in entry["web_origins"]}
@@ -248,15 +493,56 @@ def holds_of(repository: Path, proposal: Mapping[str, Any], holds_file: Path) ->
     return {entry["outlet_id"]: found for entry in proposal["new_outlets"] if (found := held_by(entry, holds, scientific))}
 
 
+def terms_of(proposal: Mapping[str, Any]) -> dict[str, Any]:
+    """What a record says that depends on the order it rests on. Wave 1: the order of 2026-12-28, byte for byte as issued;
+    every other wave: the order of 2026-12-30."""
+    if proposal.get("record_stem") == RECORD_STEM:
+        out_of_wave = ", ".join(f"{identifier} ({reason})" for identifier, reason in sorted(LEFT_OUT_OF_THE_AUTHORIZATION.items()))
+        return {
+            "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-28, in this repository",
+            "form": "Written order of the operator of 2026-12-28; the clause below is quoted, not paraphrased. This record is written by the "
+                    "commissioned agent: it is the agent's transcription of the commission, not a document signed by the operator, and it "
+                    "grants nothing the order does not. The order calls the qualification of Mexico and Nicaragua already authorised; its "
+                    "scope and caps are those of wave 1 of the qualification plan 2026-12-27.2 section 8 (at most 24 outlets; per outlet 18 "
+                    "transport and 8 article requests; 432 and 192 in all), CPD-0080. The split into a reading and an item step follows the "
+                    "first source qualification (2026-12-17) and keeps both steps together within those caps.",
+            "clauses": [ORDER_CLAUSE], "struck": set(LEFT_OUT_OF_THE_AUTHORIZATION), "countries": "Mexico and Nicaragua",
+            "outside": f"any outlet outside the wave; any outlet under a hold; {out_of_wave}; Animal Politico",
+            "intake": "an intake, a scheduler, a repeated or backfill acquisition, production activation, a change of the acquisition "
+                      "policy other than the switch",
+            "first_gate": "the wave in10-20261227-72h is finalised and disarmed; clean working tree and HEAD equal to origin/main before arming",
+            "of_the_plan": lambda count: "of the 432 of the plan"}
+    countries = sorted({entry["country_id"] for entry in proposal["new_outlets"]})
+    named = ", ".join(COUNTRY_NAMES.get(country, country) for country in countries)
+    return {
+        "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository",
+        "form": "Written order of the operator of 2026-12-30 (evening); the clauses below are quoted, not paraphrased. This record is "
+                "written by the commissioned agent: it is the agent's transcription of the commission, not a document signed by the "
+                "operator, and it grants nothing the order does not. The order authorises the discovery and qualification checks needed, "
+                "with proportionate probe requests, the registration of suitable candidates and extraction rules, and no collection "
+                "outside the plan. The caps of this record are those of a source qualification wave (at most 24 outlets and 100 article "
+                "requests a canary, per outlet 18 transport requests over both steps; CPD-0025, CPD-0036). The split into a reading and "
+                "an item step follows the first source qualification (2026-12-17).",
+        "clauses": list(ORDER_2026_12_30), "struck": set(), "countries": named,
+        "outside": "any outlet outside the wave; any outlet under a hold",
+        "intake": "a mass collection outside the plan; an intake, a scheduler, a repeated or backfill acquisition, production "
+                  "activation, a change of the acquisition policy other than the switch",
+        "first_gate": "no intake wave and no collection window is running or armed; clean working tree and HEAD equal to origin/main "
+                      "before arming",
+        "of_the_plan": lambda count: f"of the {count * 18} (18 per outlet) of the wave over both steps"}
+
+
 def build_authorization(repository: Path, proposal_file: Path, *, step: str, authorization_id: str, label: str, issued_on: str,
-                        valid_until: str, issued_to: str, holds_file: Path, outlets: Sequence[str] = (),
+                        valid_until: str, holds_file: Path, issued_to: str | None = None, outlets: Sequence[str] = (),
                         exclude: Sequence[str] = ()) -> dict[str, Any]:
     proposal = read(proposal_file)
     relative = proposal_file.resolve().relative_to(repository.resolve()).as_posix()
     holds_relative = holds_file.resolve().relative_to(repository.resolve()).as_posix()
     every = [entry["outlet_id"] for entry in proposal["new_outlets"]]
     held = holds_of(repository, proposal, holds_file)
-    struck = set(exclude) | set(LEFT_OUT_OF_THE_AUTHORIZATION)
+    terms = terms_of(proposal)
+    issued_to = issued_to or terms["issued_to"]
+    struck = set(exclude) | terms["struck"]
     if step == "read":
         if outlets:
             raise Refused("step 'read' takes the outlets of the proposal; name only what is struck (--exclude)")
@@ -273,7 +559,7 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
     if stopped:
         raise Refused(f"under a hold, strike with --exclude: {stopped}")
     count = len(chosen)
-    if not 1 <= count <= 24:
+    if not 1 <= count <= MAX_OUTLETS:
         raise Refused("a wave is one to 24 outlets")
 
     # Caps of the plan per outlet: 18 transport requests, 8 article requests, over both steps together.
@@ -289,7 +575,9 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
                    "scripts/apply_registration_proposal.py, test, commit and push (before the canary; the record names its digest)",
                    "make the requests the canary driver makes for the wave's outlets within its limits: robots files and at most two "
                    "registered channel documents per outlet, at most 6 transport requests per outlet; no item page"]
-        note = f"first step: {count} listing-only outlets of Mexico and Nicaragua are read; no allow rule exists, so nothing they list is requested"
+        note = (f"first step: {count} listing-only outlets of {terms['countries']} are read; no allow rule exists, so nothing they list is requested"
+                if proposal["record_stem"] == RECORD_STEM else
+                f"first step: the channels of {count} outlets of {terms['countries']} are read; the step requests no article")
     else:
         actions = ["make the requests the canary driver makes for the wave's outlets within its limits: robots files, at most two "
                    f"registered channel documents per outlet, at most {items} item pages per outlet, at most {items + other} transport "
@@ -302,27 +590,18 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
                "and push the evidence",
                "later, on a weekday and within every gate of shared storage, promote exactly the packs this wave left pending "
                "(canary_driver preserve-deferred)"]
-    out_of_wave = ", ".join(f"{identifier} ({reason})" for identifier, reason in sorted(LEFT_OUT_OF_THE_AUTHORIZATION.items()))
     record = {
         "schema": delegation.AUTHORIZATION_SCHEMA, "authorization_id": authorization_id, "kind": delegation.MODE_DELEGATED,
         "issued_on": issued_on, "issued_by": "Felix Tacke (operator of CO.PRE.PAN)", "issued_to": issued_to,
-        "source": {
-            "form": "Written order of the operator of 2026-12-28; the clause below is quoted, not paraphrased. This record is written by the "
-                    "commissioned agent: it is the agent's transcription of the commission, not a document signed by the operator, and it "
-                    "grants nothing the order does not. The order calls the qualification of Mexico and Nicaragua already authorised; its "
-                    "scope and caps are those of wave 1 of the qualification plan 2026-12-27.2 section 8 (at most 24 outlets; per outlet 18 "
-                    "transport and 8 article requests; 432 and 192 in all), CPD-0080. The split into a reading and an item step follows the "
-                    "first source qualification (2026-12-17) and keeps both steps together within those caps.",
-            "authorising_clauses": [ORDER_CLAUSE]},
+        "source": {"form": terms["form"], "authorising_clauses": terms["clauses"]},
         "valid_until": valid_until, "policy_versions": [policy_version], "actions_authorized": actions,
         "not_authorized": [
-            f"any outlet outside the wave; any outlet under a hold; {out_of_wave}; Animal Politico",
+            terms["outside"],
             "any request to an origin or a URL under a hold, and any way around a bot challenge, a captcha, a paywall, a login, a robots "
             "decision, a crawl delay or a rate limit",
             "any request beyond the wave's limits; a second canary of the wave; an automatic extension of budget or time",
             f"any publisher request after {valid_until} 23:59 Europe/Berlin; any contact with a publisher (CPD-0075)",
-            "an intake, a scheduler, a repeated or backfill acquisition, production activation, a change of the acquisition policy other "
-            "than the switch",
+            terms["intake"],
             "any change to a frozen baseline, a receipt, an earlier authorisation record or a decision record of the past; any claim of a "
             "human confirmation"],
         "holds_in_force": [
@@ -331,7 +610,7 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
             "the source-hold register config/monitoring/source_holds.json",
             "the research-TDM override of CPD-0017 applies as it is in the policy in force; this record does not widen it"],
         "technical_gates": [
-            "the wave in10-20261227-72h is finalised and disarmed; clean working tree and HEAD equal to origin/main before arming",
+            terms["first_gate"],
             "this record tracked, touched by exactly one commit, unmodified and pushed",
             "every outlet of the wave registered (with channels, URL rules and time zone); a named registration proposal has the digest named",
             "the full test suite passes on the arming commit",
@@ -350,7 +629,7 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
         "disarming": "After the wave's canary, whatever its outcome, external_acquisition is set to disabled, committed and pushed, and the "
                      "state is read back from the file, HEAD and origin/main. A run that cannot show this ends as not disarmed, never as done.",
         "decisions": [
-            f"one wave of {count} outlets: {count} x {items + other} = {ceiling} transport requests at most in this step, of the 432 of the plan",
+            f"one wave of {count} outlets: {count} x {items + other} = {ceiling} transport requests at most in this step, {terms['of_the_plan'](count)}",
             "preservation is deferred and local (PRESERVATION_PENDING in the runtime workspace); promotion is a separate, gated step"],
         "waves": [{"label": label, "outlets": sorted(chosen), "registration": registration, "canaries": 1,
                    "preservation": delegation.PRESERVATION_DEFERRED_LOCAL,
@@ -373,6 +652,11 @@ def main(argv: list[str] | None = None) -> int:
     first = commands.add_parser("proposal")
     first.add_argument("--prepared-on", required=True)
     first.add_argument("--out", type=Path, required=True)
+    first.add_argument("--wave", type=int, default=WAVE_NUMBER)
+    first.add_argument("--record-stem", help="default q1_w<wave>")
+    first.add_argument("--composition", type=Path, help="a proposal file of the checkout whose research ids make up the wave")
+    first.add_argument("--candidates", type=Path, action="append", default=[], help="a candidate file of the checkout (repeatable)")
+    first.add_argument("--research-id", action="append", default=[], help="take only these (repeatable)")
     second = commands.add_parser("check-holds")
     second.add_argument("--proposal", type=Path, required=True)
     second.add_argument("--holds", type=Path, required=True)
@@ -383,7 +667,7 @@ def main(argv: list[str] | None = None) -> int:
     third.add_argument("--label", required=True)
     third.add_argument("--issued-on", required=True)
     third.add_argument("--valid-until", required=True)
-    third.add_argument("--issued-to", default="Claude Code agent commissioned with the operator's order of 2026-12-28, in this repository")
+    third.add_argument("--issued-to", help="default: the agent commissioned with the order the wave rests on")
     third.add_argument("--holds", type=Path, required=True)
     third.add_argument("--outlet", action="append", default=[])
     third.add_argument("--exclude", action="append", default=[])
@@ -391,7 +675,9 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         if arguments.command == "proposal":
-            proposal = build_proposal(REPOSITORY, arguments.prepared_on)
+            proposal = build_proposal(REPOSITORY, arguments.prepared_on, wave=arguments.wave, record_stem=arguments.record_stem,
+                                      composition=arguments.composition, candidate_files=arguments.candidates,
+                                      research_ids=arguments.research_id)
             write_once(arguments.out, record_json(proposal))
             print(json.dumps({"new_outlets": len(proposal["new_outlets"]), "new_channels": sum(len(e["new_channels"]) for e in proposal["new_outlets"]),
                               "left_out": [item["research_id"] for item in proposal["left_out"]]}, indent=2))
