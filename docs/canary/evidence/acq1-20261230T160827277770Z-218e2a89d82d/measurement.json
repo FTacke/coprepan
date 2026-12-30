@@ -1,0 +1,102 @@
+{
+  "fetch_records": 140,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 18,
+  "pending_pack_and_index_bytes": 6743755,
+  "received_body_bytes": 7114147,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 15.512339,
+    "median": 9.880399,
+    "n": 140,
+    "p90": 10.207512
+  },
+  "requests": {
+    "by_outlet": {
+      "mx_am": {
+        "item": 5,
+        "other": 4
+      },
+      "mx_amapola": {
+        "item": 5,
+        "other": 4
+      },
+      "mx_aristegui_noticias": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_diario_de_yucatan": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_el_imparcial": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_imagen_del_golfo": {
+        "item": 1,
+        "other": 2
+      },
+      "mx_nvi_noticias": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_pulso_diario_de_san_luis": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_vanguardia": {
+        "item": 5,
+        "other": 2
+      },
+      "mx_zeta": {
+        "item": 5,
+        "other": 2
+      },
+      "ni_100_noticias": {
+        "item": 5,
+        "other": 3
+      },
+      "ni_agenda_propia_nicaragua": {
+        "item": 5,
+        "other": 4
+      },
+      "ni_dario_medios_internacional": {
+        "item": 5,
+        "other": 3
+      },
+      "ni_divergentes": {
+        "item": 5,
+        "other": 7
+      },
+      "ni_la_lupa_feminista": {
+        "item": 5,
+        "other": 4
+      },
+      "ni_nicaragua_actual": {
+        "item": 5,
+        "other": 4
+      },
+      "ni_onda_local": {
+        "item": 5,
+        "other": 2
+      },
+      "ni_radio_vos": {
+        "item": 5,
+        "other": 4
+      }
+    },
+    "item": 86,
+    "other": 55,
+    "total": 141
+  },
+  "response_classes": {
+    "200": 132,
+    "403": 1,
+    "404": 2,
+    "500": 5
+  },
+  "run_id": "acq1-20261230T160827277770Z-218e2a89d82d",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
