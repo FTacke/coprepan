@@ -1,0 +1,94 @@
+{
+  "id": "morph_es_3",
+  "version": 3,
+  "erratum": "erratum-1",
+  "layer": "morph_post",
+  "columns": ["post_lemma", "post_mood", "post_tense", "post_person", "post_number", "rule_id", "analysis_state", "open_features", "ambiguity_types"],
+  "codes": [
+    {
+      "code": "P",
+      "mood": "Ind",
+      "tense": "Pres"
+    },
+    {
+      "code": "T",
+      "mood": "Ind",
+      "tense": "Past"
+    },
+    {
+      "code": "I",
+      "mood": "Ind",
+      "tense": "Imp"
+    },
+    {
+      "code": "F",
+      "mood": "Ind",
+      "tense": "Fut"
+    },
+    {
+      "code": "C",
+      "mood": "Cnd",
+      "tense": ""
+    },
+    {
+      "code": "S",
+      "mood": "Sub",
+      "tense": "Pres"
+    },
+    {
+      "code": "Z",
+      "mood": "Sub",
+      "tense": "Imp"
+    },
+    {
+      "code": "X",
+      "mood": "Sub",
+      "tense": "Fut"
+    },
+    {
+      "code": "M",
+      "mood": "Imp",
+      "tense": ""
+    }
+  ],
+  "clitics": ["me", "te", "se", "nos", "os", "lo", "la", "le", "los", "las", "les"],
+  "same_verb": [
+    ["converger", "convergir"],
+    ["expandir", "expander"],
+    ["proveer", "prover"],
+    ["sustituir", "substituir"],
+    ["transcender", "trascender"],
+    ["agredir", "agreder"]
+  ],
+  "ambiguity_types": {
+    "PRES_PRET_1PL": [
+      "P4 T4"
+    ],
+    "SG_1_3": [
+      "I1 I3",
+      "C1 C3",
+      "S1 S3",
+      "Z1 Z3",
+      "X1 X3"
+    ],
+    "PRES_3_IMP_2": [
+      "P3 M2"
+    ],
+    "SUBJ_IMP": [
+      "S3 M3",
+      "S4 M4",
+      "S6 M6"
+    ],
+    "PRET_1_IMP_2": [
+      "T1 M2"
+    ],
+    "PRES_2_SG_PL": [
+      "P2 P5"
+    ],
+    "IMP_2_3": [
+      "M2 M3"
+    ]
+  },
+  "markers": ["anda", "ándale", "ándele", "andá", "vamos", "vámonos", "venga", "vaya", "oye", "oiga", "oigan", "mira", "mirá", "mire", "miren", "fíjate", "fijate", "fíjese", "fíjense", "imagínate", "imaginate", "imagínese", "dale", "toma", "tomá", "digamos", "viste", "vale", "viva", "calla", "quita", "espera", "dígame", "diga", "disculpa", "disculpe", "perdona", "perdone"],
+  "no_verbs": ["órale", "híjole", "újule", "épale"]
+}

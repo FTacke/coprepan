@@ -29,6 +29,7 @@ its area.
 | Extraction (record, blocks, metadata, replay) | [`docs/extraction/INDEX.md`](../extraction/INDEX.md) | contract, a baseline extractor (`EXPERIMENTAL`), an evaluation harness and a gold-sample design; no gold; nothing validated or adopted |
 | Admission labels | [`docs/admission/INDEX.md`](../admission/INDEX.md) | the technical label only, offline; no content-level label |
 | NLP, enrichment, LLM policy | [`docs/nlp/INDEX.md`](../nlp/INDEX.md) | not started |
+| Correction and ambiguity marking of verb morphology (`morph_post`), open linguistic tasks | [`docs/nlp/MORPH_POST_LAYER.md`](../nlp/MORPH_POST_LAYER.md) | prepared, not active: rules, module and tests; activation, backfill and release are operator releases (O-13) |
 | Cross-corpus analysis contract | [`docs/crosscorpus/INDEX.md`](../crosscorpus/INDEX.md) | a technical proposal with a validator, COPREPAN's adapter and synthetic fixtures; not adopted by CO.RA.PAN |
 | Release (native export object, release manifest and freeze, package, study population) | [`docs/release/INDEX.md`](../release/INDEX.md) | export object and release mechanics built and tested offline on synthetic pages; no corpus export can be built (no adopted extractor); no release exists |
 | Legacy system and legacy corpus | [`docs/legacy/INDEX.md`](../legacy/INDEX.md) | rules in force; freeze manifest built and verified (O-10); preserved copy (LEGACY tree `coprepan`) and restore check done 2026-10-20 (CPD-0032); study loader open |

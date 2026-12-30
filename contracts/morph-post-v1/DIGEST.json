@@ -1,0 +1,13 @@
+{
+  "contract": "morph-post/v1",
+  "correction": "morph_es_3",
+  "correction_sha256": "1ff52aa38ffb687f89261e7199e23fc298bd1cf0892e83db4bff05677301489d",
+  "files": {
+    "lemma_rules.csv": "127ef593b26008a49f10f1124fe466d15d652fe310f9a3ca79b3ee3474e0e719",
+    "lexicon.csv.xz": "ec20a02256eb636f677b773d29233108d13b37f8e71154e508bf74d61f319b98",
+    "rules.json": "b3f1bf2553580ea64a87d33d27b8b3a4fb472aedbad5c6431f30fee349e0ac44",
+    "transitions.csv": "737c76fe20166d31f4870352d123f579e700c8168c5f1ec57938a6be805e69b6",
+    "vectors.csv": "bd4b2ddf3c955e945e3cc403701a033f7a5b0facef864759409d7cb24e102704"
+  },
+  "bundle_sha256": "ed8da1f8da241a0a7a459229d6f250c8ce64998540ae2e425e580a750097e955"
+}
