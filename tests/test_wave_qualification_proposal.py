@@ -339,3 +339,55 @@ def test_a_wave_of_more_than_24_outlets_is_refused(tmp_path):
     file.write_text(json.dumps({"prepared_on": "2026-12-30", "region": "xx", "candidates": found}), encoding="utf-8")
     with pytest.raises(module.Refused, match="at most 24"):
         module.build_proposal(root, "2026-12-30", wave=5, candidate_files=[file])
+
+
+def test_a_proposed_row_is_registered_and_a_registered_outlet_gets_channels_by_amendment(tmp_path):
+    module = script("build_wave_qualification_proposal")
+    root = copied(tmp_path, "config/candidate_rules.json", "config/acquisition_policy.json", "config/monitoring/source_holds.json", HOLDS)
+
+    def row(outlet_id, status, origin, channels, timezone):
+        return {"outlet_id": outlet_id, "country_id": "cu", "registration_status": status,
+                "display_names": [{"name": outlet_id, "valid_from": "unknown", "valid_to": "unknown"}], "outlet_type": "unknown",
+                "outlet_group": "unknown", "city": "unknown", "region": "unknown", "scope": "unknown", "access_model": "unknown", "medium": "unknown",
+                "editions": [], "web_origins": [origin], "timezone": timezone,
+                "same_outlet_basis": "unknown" if status == "proposed" else "not_applicable",
+                "url_rules": {"version": "proposed" if status == "proposed" else f"{outlet_id}-url-rules/v1", "significant_query_params": [],
+                              "strip_path_prefixes": [], "strip_path_suffixes": []},
+                "channels": channels, "legacy_aliases": [], "legacy_observed": {}, "review_notes": []}
+
+    old = {"channel_id": "cu_antiguo:ch:rss_001", "kind": "rss", "legacy_observed": {},
+           "url_history": [{"url": "http://antiguo.example/feed", "valid_from": "unknown"}]}
+    registry_document = load("config/outlet_registry.json")
+    registry_document["outlets"] = [row("cu_antiguo", "registered", "http://antiguo.example", [old], "America/Havana"),
+                                   row("cu_propuesto", "proposed", "https://propuesto.example", [], "unknown")]
+    (root / "config" / "outlet_registry.json").write_text(json.dumps(registry_document), encoding="utf-8")
+    file = root / "candidates_xx.json"
+    file.write_text(json.dumps({"prepared_on": "2026-12-30", "region": "xx", "candidates": [
+        candidate("XX-N01", "cu_propuesto", "https://propuesto.example/", status="known_registered"),
+        candidate("XX-N02", "cu_antiguo", "https://antiguo.example/", status="known_registered")]}), encoding="utf-8")
+    ask = dict(wave=5, record_stem="q1_p1", candidate_files=[file], research_ids=["XX-N01", "XX-N02"])
+    proposal = module.build_proposal(root, "2026-12-30", **ask)
+    assert [e["outlet_id"] for e in proposal["proposed"]] == ["cu_propuesto"] and proposal["new_outlets"] == []
+    amendment = module.build_amendment(root, "2026-12-30", **ask)
+    change = amendment["amendments"][0]
+    assert change["outlet_id"] == "cu_antiguo" and change["add_web_origins"] == ["https://antiguo.example"]
+    assert [c["channel_id"] for c in change["add_channels"]] == ["cu_antiguo:ch:section_page_q001"]
+    assert any("cu_antiguo:ch:section_page_q001" in item["claim"] for item in change["evidence"])
+
+    registered = script("apply_registration_proposal").apply(
+        proposal, registry_document, load("config/candidate_rules.json"), load("config/acquisition_policy.json"),
+        approved_by="a test", approved_on="2026-12-31")
+    amended = script("amend_registration").apply(amendment, registered["registry"], approved_by="a test", approved_on="2026-12-31")
+    (root / "proposal.json").write_bytes(record_json(proposal))
+    (root / "channels.json").write_bytes(record_json(amendment))
+    record = module.build_authorization(
+        root, root / "proposal.json", step="read", authorization_id="DOA-TEST-1", label="q1-p1-a", issued_on="2026-12-31",
+        valid_until="2027-01-03", holds_file=root / HOLDS, amendment_files=[root / "channels.json"], channels=4)
+    delegation.validate(record)
+    wave = record["waves"][0]
+    assert wave["outlets"] == ["cu_antiguo", "cu_propuesto"] and wave["registration"]["only"] == ["cu_propuesto"]
+    assert wave["limits"]["channels_per_outlet"] == 4 and wave["limits"]["other_requests_per_outlet"] == 6
+    assert any("channels.json" in action and "cu_antiguo" in action for action in record["actions_authorized"])
+    (root / "config" / "outlet_registry.json").write_text(json.dumps(amended["registry"]), encoding="utf-8")
+    scope = script("canary_operator").scope_summary(root, list(wave["outlets"]), dict(wave["limits"]))
+    assert scope["total_request_ceiling"] == 12 and len(scope["channels"]["cu_antiguo"]) == 2

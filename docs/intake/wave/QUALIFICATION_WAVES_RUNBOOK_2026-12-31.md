@@ -3,11 +3,69 @@
 | Field | Value |
 |---|---|
 | Date | prepared 2026-12-30 |
-| Status | **prepared offline; nothing of wave 2 is registered, issued, armed or requested** |
+| Status | **prepared offline; nothing of the priority wave or of wave 2 is registered, issued, armed or requested** |
+| Order of the canaries | **first the priority wave `q1-p1` (section 0), then wave 2 (sections 1 to 9)** |
 | Commission | the operator's order of 2026-12-30 (evening), quoted in every record of these waves |
 | Mechanism | that of wave 1 ([runbook](QUALIFICATION_WAVE1_RUNBOOK_2026-12-30.md)); canary runbook [§11](../../canary/RUNBOOK.md); CPD-0025, CPD-0036 |
 | Builder | `scripts/build_wave_qualification_proposal.py` (wave 1 stays byte for byte as issued) |
 | Wave 2 files | proposal `config/registry_review/q1_w2_proposal_2026-12-30.json` (UY 10, BO 7, SV 7; from the [composition](q1_2027/q1_wave2_proposal_2026-12-30.json)) |
+
+## 0. The priority wave `q1-p1` (first canary)
+
+24 outlets of the night research (NI 9, CU 7, UY 8): 20 new ones and `cu_granma` (a row still `proposed`) by
+`config/registry_review/q1_p1_proposal_2026-12-30.json`; new channels of `ni_agenda_propia_nicaragua`, `cu_juventud_rebelde` and
+`cu_periodico26` by the amendment `config/registry_review/q1_p1_channels_2026-12-30.json`. Candidate files (only the 24 objects):
+`config/source_discovery/research/night_2026-12-30/`. Step a: at most 6 transport requests per outlet, 144 in all, no article, up
+to **four** channel documents per outlet (CPD-0036; no request limit moves). Step b: at most 4 articles per outlet, 96 in all.
+
+Sections 2 to 4 apply (primary checkout on `main`, merged and pushed, switch `disabled`, after 00:00 of 2026-12-31). Then:
+
+```bash
+P=config/registry_review/q1_p1_proposal_2026-12-30.json
+A=config/registry_review/q1_p1_channels_2026-12-30.json
+H=config/source_discovery/access_holds_2026-12-31.json
+R=config/operator_authorizations/2026-12-31_source-qualification-p1.json
+WHO="Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-1 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN))"
+python scripts/derive_access_holds.py --prepared-on 2026-12-31 --out $H
+python scripts/build_wave_qualification_proposal.py check-holds --proposal $P --amendment $A --holds $H     # exit 0, held {}
+python scripts/apply_registration_proposal.py --proposal $P --approved-by "dry run, no approval"             # 21 registered, 52 channels
+python scripts/amend_registration.py --amendment $A --approved-by "dry run, no approval"                      # 3 amended
+python scripts/build_wave_qualification_proposal.py authorization --step read --proposal $P --amendment $A --channels 4 --authorization-id DOA-2026-12-31-1 --label q1-p1-a --issued-on 2026-12-31 --valid-until 2027-01-03 --holds $H --out $R
+python scripts/apply_registration_proposal.py --proposal $P --approved-by "$WHO" --write                     # first: it is bound to the registry's digest
+python scripts/amend_registration.py --amendment $A --approved-by "$WHO" --write
+python scripts/gate_v1.py merge
+git add -- config/outlet_registry.json config/registry_review/q1_p1_registration_2026-12-31.json config/registry_review/q1_p1_amendment_2026-12-31.json config/registry_review/outlet_review_package.json docs/corpus_supply/REGISTRY_REVIEW_PACKAGE.md $H $R
+git status --porcelain                                  # nothing left unstaged
+git commit -F <message file>
+git push origin main
+python scripts/canary_operator.py --authorization $R --wave q1-p1-a
+python scripts/evaluate_canary_run.py --run <run_id> --out docs/intake/qualification/q1_p1_a_evaluation_<run_id>.json
+```
+
+The record files carry the day the commands run (`q1_p1_registration_<day>`). `check-holds` naming an outlet: add
+`--exclude <outlet_id>` to the record command and register with `--only` for every other outlet of the proposal (an amended outlet
+that is held is taken out of a copy of the amendment). A `ProposalError` "not the registry this proposal was written for" means
+the registry of `main` changed: rebuild the proposal (below), commit, and go on.
+
+```bash
+R2=config/source_discovery/research/night_2026-12-30
+python scripts/build_wave_qualification_proposal.py proposal --wave 5 --record-stem q1_p1 --candidates $R2/candidates_ni.json --candidates $R2/candidates_cu.json --candidates $R2/candidates_uy_ca.json --research-id <each of the 24> --prepared-on <date> --out config/registry_review/q1_p1_proposal_<date>.json
+```
+
+Step b (after the allow rules, section 7):
+
+```bash
+python scripts/derive_access_holds.py --prepared-on 2026-12-31 --out config/source_discovery/access_holds_2026-12-31_after_q1_p1_a.json
+python scripts/build_wave_qualification_proposal.py authorization --step items --proposal $P --amendment $A --channels 4 --authorization-id DOA-2026-12-31-2 --label q1-p1-b --issued-on 2026-12-31 --valid-until 2027-01-03 --holds config/source_discovery/access_holds_2026-12-31_after_q1_p1_a.json --outlet <id> --outlet <id> --out config/operator_authorizations/2026-12-31_source-qualification-p1-items.json
+git add -- config/source_discovery/access_holds_2026-12-31_after_q1_p1_a.json config/operator_authorizations/2026-12-31_source-qualification-p1-items.json
+git commit -F <message file>
+git push origin main
+python scripts/canary_operator.py --authorization config/operator_authorizations/2026-12-31_source-qualification-p1-items.json --wave q1-p1-b
+python scripts/evaluate_canary_run.py --run <run_id> --out docs/intake/qualification/q1_p1_b_evaluation_<run_id>.json
+```
+
+Then section 9 for each receipt. Route notes: `cu_giron`'s feed and `uy_radio_montecarlo`'s home page are http and not registered;
+`cu_periodico26` keeps its two old http channels, which are read first and may redirect.
 
 ## 1. Scope of wave 2
 
@@ -44,8 +102,8 @@ Stops: any of the four not met.
 ## 3. Holds, fresh (no request)
 
 ```bash
-python scripts/derive_access_holds.py --prepared-on 2026-12-31 --out config/source_discovery/access_holds_2026-12-31.json
-python scripts/build_wave_qualification_proposal.py check-holds --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --holds config/source_discovery/access_holds_2026-12-31.json
+python scripts/derive_access_holds.py --prepared-on 2026-12-31 --out config/source_discovery/access_holds_2026-12-31_before_q1_w2.json
+python scripts/build_wave_qualification_proposal.py check-holds --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --holds config/source_discovery/access_holds_2026-12-31_before_q1_w2.json
 ```
 
 The second exits 1 and names the outlet when a hold reaches it: add `--exclude <outlet_id>` in section 5 and drop its `--only` in
@@ -67,10 +125,10 @@ Expected (tried on 2026-12-30): 24 registered, 39 new channels, policy version u
 ## 5. Issue the record, register, test, commit once, push
 
 ```bash
-python scripts/build_wave_qualification_proposal.py authorization --step read --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --authorization-id DOA-2026-12-31-1 --label q1-w2-a --issued-on 2026-12-31 --valid-until 2027-01-03 --holds config/source_discovery/access_holds_2026-12-31.json --out config/operator_authorizations/2026-12-31_source-qualification-w2.json
-python scripts/apply_registration_proposal.py --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --approved-by "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-1 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN))" $ONLY --write
+python scripts/build_wave_qualification_proposal.py authorization --step read --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --authorization-id DOA-2026-12-31-3 --label q1-w2-a --issued-on 2026-12-31 --valid-until 2027-01-03 --holds config/source_discovery/access_holds_2026-12-31_before_q1_w2.json --out config/operator_authorizations/2026-12-31_source-qualification-w2.json
+python scripts/apply_registration_proposal.py --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --approved-by "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-3 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN))" $ONLY --write
 python scripts/gate_v1.py merge
-git add -- config/outlet_registry.json config/registry_review/q1_w2_registration_<day>.json config/registry_review/outlet_review_package.json docs/corpus_supply/REGISTRY_REVIEW_PACKAGE.md config/source_discovery/access_holds_2026-12-31.json config/operator_authorizations/2026-12-31_source-qualification-w2.json
+git add -- config/outlet_registry.json config/registry_review/q1_w2_registration_<day>.json config/registry_review/outlet_review_package.json docs/corpus_supply/REGISTRY_REVIEW_PACKAGE.md config/source_discovery/access_holds_2026-12-31_before_q1_w2.json config/operator_authorizations/2026-12-31_source-qualification-w2.json
 git status --porcelain                                  # nothing left unstaged
 git commit -F <message file>
 git push origin main
@@ -106,7 +164,7 @@ enter step `b`. `python scripts/gate_v1.py merge`, commit, push.
 
 ```bash
 python scripts/derive_access_holds.py --prepared-on 2026-12-31 --out config/source_discovery/access_holds_2026-12-31_after_q1_w2_a.json
-python scripts/build_wave_qualification_proposal.py authorization --step items --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --authorization-id DOA-2026-12-31-2 --label q1-w2-b --issued-on 2026-12-31 --valid-until 2027-01-03 --holds config/source_discovery/access_holds_2026-12-31_after_q1_w2_a.json --outlet <id> --outlet <id> --out config/operator_authorizations/2026-12-31_source-qualification-w2-items.json
+python scripts/build_wave_qualification_proposal.py authorization --step items --proposal config/registry_review/q1_w2_proposal_2026-12-30.json --authorization-id DOA-2026-12-31-4 --label q1-w2-b --issued-on 2026-12-31 --valid-until 2027-01-03 --holds config/source_discovery/access_holds_2026-12-31_after_q1_w2_a.json --outlet <id> --outlet <id> --out config/operator_authorizations/2026-12-31_source-qualification-w2-items.json
 git add -- config/source_discovery/access_holds_2026-12-31_after_q1_w2_a.json config/operator_authorizations/2026-12-31_source-qualification-w2-items.json
 git commit -F <message file>
 git push origin main

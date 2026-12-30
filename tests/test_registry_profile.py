@@ -135,10 +135,25 @@ def test_the_profile_changes_no_admission_hold_or_ownership_field():
     """The records apply in order to the registry without touching any other field of any outlet."""
     tool = _tool()
     registry_document = json.loads((REPO / "config" / "outlet_registry.json").read_text(encoding="utf-8"))
-    # outlets a registration added after the last assignment (the Q1 qualification waves) were not in the registry the records pin
-    later = {entry["outlet_id"] for path in (REPO / "config" / "registry_review").glob("q1_*_registration_*.json")
-             for entry in json.loads(path.read_text(encoding="utf-8"))["registered"] if entry.get("new_outlet")}
+    # what the Q1 qualification waves did after the last assignment was not in the registry the records pin: their new outlets,
+    # the rows they took from proposed to registered and the channels and origins of their amendments are taken back here
+    review = REPO / "config" / "registry_review"
+    registered = [entry for path in review.glob("q1_*_registration_*.json") for entry in json.loads(path.read_text(encoding="utf-8"))["registered"]]
+    later = {entry["outlet_id"] for entry in registered if entry.get("new_outlet")}
     registry_document["outlets"] = [item for item in registry_document["outlets"] if item["outlet_id"] not in later]
+    rows = {item["outlet_id"]: item for item in registry_document["outlets"]}
+    for path in review.glob("q1_*_amendment_*.json"):
+        for entry in json.loads(path.read_text(encoding="utf-8"))["amendments"]:
+            if entry["outlet_id"] in later:                                     # its whole row is taken back already
+                continue
+            row, added = rows[entry["outlet_id"]], {channel["channel_id"] for channel in entry["add_channels"]}
+            row["channels"] = [channel for channel in row["channels"] if channel["channel_id"] not in added]
+            row["web_origins"] = [origin for origin in row["web_origins"] if origin not in entry["add_web_origins"]]
+    for entry in (entry for entry in registered if not entry.get("new_outlet")):
+        row, added = rows[entry["outlet_id"]], {channel["channel_id"] for channel in entry["new_channels"]}
+        row["channels"] = [channel for channel in row["channels"] if channel["channel_id"] not in added]
+        row.update(dict.fromkeys(entry["attributes_set"], "unknown"), registration_status="proposed", review_notes=entry["review_notes_cleared"],
+                   url_rules={"version": "proposed", "significant_query_params": [], "strip_path_prefixes": [], "strip_path_suffixes": []})
     state = copy.deepcopy(registry_document)
     for item in state["outlets"]:
         item.pop("editorial_profile", None)

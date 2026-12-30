@@ -6,6 +6,8 @@ Offline: it reads files of the checkout, makes no request, registers nothing and
     python scripts/build_wave_qualification_proposal.py proposal --wave <n> --composition <proposal file> --prepared-on <date> --out <file>
     python scripts/build_wave_qualification_proposal.py proposal --wave <n> --candidates <file> … [--research-id <id> …]
         --prepared-on <date> --out <file>
+    python scripts/build_wave_qualification_proposal.py amendment --wave <n> --record-stem <stem> --candidates <file> …
+        --research-id <id> … --prepared-on <date> --out <file>
     python scripts/build_wave_qualification_proposal.py check-holds --proposal <file> --holds <file>
     python scripts/build_wave_qualification_proposal.py authorization --step read --proposal <file> --authorization-id <id>
         --label <wave label> --issued-on <date> --valid-until <date> --holds <file> [--exclude <outlet_id> …] --out <file>
@@ -18,7 +20,10 @@ Step ``read`` reads the channel documents of outlets that have no allow rule yet
 
 A wave's outlets come from one or both of: the qualification programme (the listed wave, or a composition file that names
 research ids of any programme wave) and candidate files of a later research (``candidates_<region>.json``; only objects with
-``recommendation: qualify`` and status ``new`` or ``known_candidate``, or named by ``--research-id``). Wave 1 (record stem
+``recommendation: qualify`` and status ``new`` or ``known_candidate``, or named by ``--research-id``). A named candidate whose
+registry row is still ``proposed`` goes into the proposal's ``proposed`` list; one that is registered already gets its new
+channels and https origins by a registry amendment (``amendment`` command; ``scripts/amend_registration.py``), which the record
+of the reading step names. Apply the registration first: a proposal with ``proposed`` rows is bound to the registry's digest. Wave 1 (record stem
 ``q1_mx_ni``) keeps the order, the texts and the bytes it had; every other wave quotes the operator's order of 2026-12-30
 (``terms_of``). A proposal and a canary hold at most 24 outlets (CPD-0025).
 
@@ -328,17 +333,54 @@ def candidate_entry(candidate: Mapping[str, Any], *, order: int, wave: int, file
     return entry
 
 
-def candidate_reason_to_leave_out(candidate: Mapping[str, Any], named: Sequence[str]) -> str | None:
-    """Why an object of a candidate file is not proposed. A ``qualify`` of status wave2-4 is taken only when named."""
+def candidate_reason_to_leave_out(candidate: Mapping[str, Any], named: Sequence[str],
+                                  row: Mapping[str, Any] | None = None) -> str | None:
+    """Why an object of a candidate file is not proposed. A ``qualify`` of status wave2-4, and a row the registry holds as
+    ``proposed``, are taken only when named. ``row``: the registry's row of the id, if it holds one."""
     if candidate.get("recommendation") != "qualify":
         return f"recommendation of the candidate file: {candidate.get('recommendation')}: {candidate.get('reason') or 'no reason stated'}"
-    if candidate.get("status") == "known_registered":
+    if row is not None and row["registration_status"] != "proposed":
+        return "registered already: new channels, if any, by the registry amendment of the wave"
+    if row is None and candidate.get("status") == "known_registered":
         return "registered already"
     if named and candidate["research_id"] not in named:
         return "not named for this wave (--research-id)"
-    if not named and candidate.get("status") not in ("new", "known_candidate"):
-        return f"status {candidate.get('status')}: prepared with that wave; taken only when named (--research-id)"
+    if not named and (row is not None or candidate.get("status") not in ("new", "known_candidate")):
+        return f"status {candidate.get('status')}: taken only when named (--research-id)"
     return None
+
+
+def channel_url(channel: Mapping[str, Any]) -> str:
+    return channel["url_history"][-1]["url"]
+
+
+def new_channels_for(row: Mapping[str, Any], channels: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The channels whose address the row does not hold, each with an id the row does not hold."""
+    addresses = {channel_url(channel) for channel in row["channels"]}
+    taken = {channel["channel_id"] for channel in row["channels"]}
+    found = []
+    for channel in channels:
+        if channel["url"] in addresses:
+            continue
+        number = 1
+        while (identifier := f"{row['outlet_id']}:ch:{channel['kind']}_q{number:03d}") in taken:
+            number += 1
+        taken.add(identifier)
+        addresses.add(channel["url"])
+        found.append({**channel, "channel_id": identifier})
+    return found
+
+
+def onto_proposed_row(entry: dict[str, Any], row: Mapping[str, Any]) -> dict[str, Any]:
+    """A candidate entry as the change of a row that is still ``proposed``: nothing the row knows is overwritten or dropped."""
+    channels = new_channels_for(row, entry["new_channels"])
+    attributes = {key: value for key, value in entry["attributes_set"].items() if row.get(key, "unknown") in ("unknown", value)}
+    return {**entry, "display_name": row["display_names"][0]["name"], "attributes_set": attributes,
+            "attributes_left_unknown": [field for field in entry["attributes_left_unknown"] if row[field] == "unknown"],
+            "web_origins": [*row["web_origins"], *(origin for origin in entry["web_origins"] if origin not in row["web_origins"])],
+            "new_channels": channels,
+            "channel_order": [*(channel["channel_id"] for channel in row["channels"]), *(channel["channel_id"] for channel in channels)],
+            "review_notes_cleared": list(row["review_notes"])}
 
 
 def hosts_of(registry_document: Mapping[str, Any]) -> dict[str, str]:
@@ -360,16 +402,13 @@ def build_proposal(repository: Path, prepared_on: str, *, wave: int = WAVE_NUMBE
 
     config = repository / "config"
     registry_document, policy_document = read(config / "outlet_registry.json"), read(config / "acquisition_policy.json")
-    registered = {outlet["outlet_id"] for outlet in registry_document["outlets"]}
+    rows = {outlet["outlet_id"]: outlet for outlet in registry_document["outlets"]}
+    registered = set(rows)
     inputs: dict[str, Any] = {"registry_sha256_before": sha256_bytes(record_json(registry_document))}
-    entries, left_out, seen_research, selection = [], [], [], []
+    entries, changed, left_out, seen_research, selection = [], [], [], [], []
 
     def pinned(path: Path) -> dict[str, str]:
-        try:
-            relative = path.resolve().relative_to(repository.resolve()).as_posix()
-        except ValueError as failure:
-            raise Refused(f"{path.name}: an input of a proposal is a file of the checkout") from failure
-        return {"file": relative, "sha256": sha256_bytes(path.read_bytes())}
+        return pinned_input(repository, path)
 
     if composition is not None or not candidate_files:
         programme, research = read(repository / PROGRAMME), read(repository / RESEARCH)
@@ -432,33 +471,35 @@ def build_proposal(repository: Path, prepared_on: str, *, wave: int = WAVE_NUMBE
                 if composition is not None:
                     continue                                        # the composition holds it already
                 raise Refused(f"{name}: named twice")
-            reason = candidate_reason_to_leave_out(candidate, research_ids)
-            if reason is None and candidate["outlet_id"] in registered:
-                reason = "the registry holds this id already"
-            if reason is None and host(candidate["origin"]) in held_hosts:
+            row = rows.get(candidate["outlet_id"])
+            reason = candidate_reason_to_leave_out(candidate, research_ids, row)
+            if reason is None and held_hosts.get(host(candidate["origin"]), candidate["outlet_id"]) != candidate["outlet_id"]:
                 reason = f"its host is an origin of the registered outlet {held_hosts[host(candidate['origin'])]}"
             if reason is None:
                 try:
-                    entry = candidate_entry(candidate, order=len(entries) + 1, wave=wave, file=pinned(path)["file"],
+                    entry = candidate_entry(candidate, order=len(entries) + len(changed) + 1, wave=wave, file=pinned(path)["file"],
                                             prepared_on=read(path).get("prepared_on") or prepared_on)
+                    if row is not None:
+                        entry = onto_proposed_row(entry, row)
                 except Refused as refusal:
                     reason = str(refusal)
             if reason is not None:
                 left_out.append({"research_id": name, "name": candidate["name"], "reason": reason})
                 continue
-            entries.append(entry)
+            (entries if row is None else changed).append(entry)
             seen_research.append(name)
 
-    if not entries:
+    everything = [*changed, *entries]
+    if not everything:
         raise Refused("no outlet of the inputs can be proposed")
-    identifiers = [entry["outlet_id"] for entry in entries]
-    hosts = [name for entry in entries for name in {host(origin) for origin in entry["web_origins"]}]
+    identifiers = [entry["outlet_id"] for entry in everything]
+    hosts = [name for entry in everything for name in {host(origin) for origin in entry["web_origins"]}]
     twice = sorted({value for values in (identifiers, hosts) for value in values if values.count(value) > 1})
     if twice:
         raise Refused(f"an outlet id or host is in the wave twice: {twice}")
-    if len(entries) > MAX_OUTLETS:
-        raise Refused(f"{len(entries)} outlets: a wave is at most {MAX_OUTLETS}; split it with --research-id")
-    countries = ", ".join(sorted({entry["country_id"] for entry in entries}))
+    if len(everything) > MAX_OUTLETS:
+        raise Refused(f"{len(everything)} outlets: a wave is at most {MAX_OUTLETS}; split it with --research-id")
+    countries = ", ".join(sorted({entry.get("country_id") or rows[entry["outlet_id"]]["country_id"] for entry in everything}))
     return {
         "schema": PROPOSAL_SCHEMA, "gate": "O-11", "record_stem": stem, "prepared_on": prepared_on,
         "status": "PROPOSAL - nothing in it is registered; it becomes a registration only when it is approved and "
@@ -476,7 +517,58 @@ def build_proposal(repository: Path, prepared_on: str, *, wave: int = WAVE_NUMBE
         "open_for_the_operator": [
             "whether registration may precede the identity check against the publishers' own pages",
             "exile status, institutional control and the other CPD-0080 properties are not assigned by this proposal"],
-        "left_out": left_out, "proposed": [], "new_outlets": entries}
+        "left_out": left_out, "proposed": changed, "new_outlets": entries}
+
+
+def pinned_input(repository: Path, path: Path) -> dict[str, str]:
+    try:
+        relative = path.resolve().relative_to(repository.resolve()).as_posix()
+    except ValueError as failure:
+        raise Refused(f"{path.name}: an input of a proposal is a file of the checkout") from failure
+    return {"file": relative, "sha256": sha256_bytes(path.read_bytes())}
+
+
+def build_amendment(repository: Path, prepared_on: str, *, wave: int, record_stem: str, candidate_files: Sequence[Path],
+                    research_ids: Sequence[str]) -> dict[str, Any]:
+    """The registry amendment of a wave: new channels and https origins of the named candidates that are registered already."""
+    if not research_ids or record_stem == RECORD_STEM or not record_stem.startswith("q1_"):
+        raise Refused("an amendment of a Q1 wave names its candidates (--research-id) and a record stem 'q1_…' of its own")
+    registry_document = read(repository / "config" / "outlet_registry.json")
+    rows = {outlet["outlet_id"]: outlet for outlet in registry_document["outlets"]}
+    amendments = []
+    for path in candidate_files:
+        document = read(path)
+        for candidate in document["candidates"]:
+            row = rows.get(candidate["outlet_id"])
+            if (candidate["research_id"] not in research_ids or candidate.get("recommendation") != "qualify"
+                    or row is None or row["registration_status"] != "registered"):
+                continue
+            file = pinned_input(repository, path)["file"]
+            entry = candidate_entry(candidate, order=len(amendments) + 1, wave=wave, file=file,
+                                    prepared_on=document.get("prepared_on") or prepared_on)
+            channels = new_channels_for(row, entry["new_channels"])
+            origins = [origin for origin in entry["web_origins"] if origin not in row["web_origins"]]
+            if not channels and not origins:
+                raise Refused(f"{row['outlet_id']}: the candidate names no address the registry does not hold")
+            addresses = {channel["url"] for channel in channels}
+            evidence = [item for item in entry["evidence"] if not item["claim"].startswith("channel ") or
+                        any(f" at {address}: " in item["claim"] for address in addresses)]
+            for item in evidence:
+                if item["claim"].startswith("channel "):
+                    address = next(address for address in addresses if f" at {address}: " in item["claim"])
+                    old = item["claim"].split()[1]
+                    item["claim"] = item["claim"].replace(old, next(c["channel_id"] for c in channels if c["url"] == address), 1)
+            amendments.append({"outlet_id": row["outlet_id"], "reason": entry["why_in_the_set"], "add_web_origins": origins,
+                               "url_rules": None, "add_channels": channels, "evidence": evidence})
+    found = {entry["outlet_id"] for entry in amendments}
+    if not amendments or len(found) != len(amendments):
+        raise Refused("no named candidate is a registered outlet, or one is named twice")
+    return {"schema": "coprepan-registry-amendment/v1", "gate": "O-11", "record_stem": record_stem, "prepared_on": prepared_on,
+            "status": "PROPOSAL - it changes the registry only when scripts/amend_registration.py is run with --write",
+            "purpose": f"new channels of registered outlets of source qualification wave {wave}; nothing is removed",
+            "inputs": {"registry_sha256_when_built": sha256_bytes(record_json(registry_document)),
+                       "candidates": [pinned_input(repository, path) for path in candidate_files]},
+            "amendments": amendments}
 
 
 def held_by(entry: Mapping[str, Any], holds: Mapping[str, Any], scientific: Sequence[str]) -> list[str]:
@@ -487,10 +579,26 @@ def held_by(entry: Mapping[str, Any], holds: Mapping[str, Any], scientific: Sequ
     return found + (["scientific source hold"] if entry["outlet_id"] in scientific else [])
 
 
-def holds_of(repository: Path, proposal: Mapping[str, Any], holds_file: Path) -> dict[str, list[str]]:
+def amended_entries(repository: Path, amendment_files: Sequence[Path]) -> list[dict[str, Any]]:
+    """What a wave asks of an amended outlet: its registered origins and addresses and the added ones."""
+    if not amendment_files:
+        return []
+    rows = {outlet["outlet_id"]: outlet for outlet in read(repository / "config" / "outlet_registry.json")["outlets"]}
+    found = []
+    for path in amendment_files:
+        for item in read(path)["amendments"]:
+            row = rows[item["outlet_id"]]
+            channels = [{"url": channel_url(channel)} for channel in row["channels"]] + [{"url": c["url"]} for c in item["add_channels"]]
+            found.append({"outlet_id": item["outlet_id"], "country_id": row["country_id"],
+                          "web_origins": [*row["web_origins"], *item["add_web_origins"]], "new_channels": channels})
+    return found
+
+
+def holds_of(repository: Path, proposal: Mapping[str, Any], holds_file: Path, amendment_files: Sequence[Path] = ()) -> dict[str, list[str]]:
     holds = read(holds_file)
     scientific = [hold["outlet_id"] for hold in read(repository / "config" / "monitoring" / "source_holds.json")["holds"]]
-    return {entry["outlet_id"]: found for entry in proposal["new_outlets"] if (found := held_by(entry, holds, scientific))}
+    asked = [*proposal.get("proposed", []), *proposal["new_outlets"], *amended_entries(repository, amendment_files)]
+    return {entry["outlet_id"]: found for entry in asked if (found := held_by(entry, holds, scientific))}
 
 
 def terms_of(proposal: Mapping[str, Any]) -> dict[str, Any]:
@@ -512,7 +620,8 @@ def terms_of(proposal: Mapping[str, Any]) -> dict[str, Any]:
                       "policy other than the switch",
             "first_gate": "the wave in10-20261227-72h is finalised and disarmed; clean working tree and HEAD equal to origin/main before arming",
             "of_the_plan": lambda count: "of the 432 of the plan"}
-    countries = sorted({entry["country_id"] for entry in proposal["new_outlets"]})
+    countries = sorted({entry.get("country_id") or entry["outlet_id"][:2]
+                        for entry in [*proposal.get("proposed", []), *proposal["new_outlets"], *proposal.get("amended", [])]})
     named = ", ".join(COUNTRY_NAMES.get(country, country) for country in countries)
     return {
         "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository",
@@ -534,12 +643,17 @@ def terms_of(proposal: Mapping[str, Any]) -> dict[str, Any]:
 
 def build_authorization(repository: Path, proposal_file: Path, *, step: str, authorization_id: str, label: str, issued_on: str,
                         valid_until: str, holds_file: Path, issued_to: str | None = None, outlets: Sequence[str] = (),
-                        exclude: Sequence[str] = ()) -> dict[str, Any]:
+                        exclude: Sequence[str] = (), amendment_files: Sequence[Path] = (), channels: int = 2) -> dict[str, Any]:
     proposal = read(proposal_file)
+    amended = amended_entries(repository, amendment_files)
+    proposal["amended"] = amended
     relative = proposal_file.resolve().relative_to(repository.resolve()).as_posix()
     holds_relative = holds_file.resolve().relative_to(repository.resolve()).as_posix()
-    every = [entry["outlet_id"] for entry in proposal["new_outlets"]]
-    held = holds_of(repository, proposal, holds_file)
+    proposed_here = [entry["outlet_id"] for entry in [*proposal.get("proposed", []), *proposal["new_outlets"]]]
+    every = [*proposed_here, *(entry["outlet_id"] for entry in amended)]
+    if len(set(every)) != len(every):
+        raise Refused("an outlet is in the proposal and in an amendment")
+    held = holds_of(repository, proposal, holds_file, amendment_files)
     terms = terms_of(proposal)
     issued_to = issued_to or terms["issued_to"]
     struck = set(exclude) | terms["struck"]
@@ -568,18 +682,30 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
     other = reading_other if step == "read" else 12 - items
     ceiling = count * (items + other)
     policy_version = read(repository / "config" / "acquisition_policy.json")["policy_version"]
-    registration = {"proposal": relative, "proposal_sha256": sha256_bytes(proposal_file.read_bytes()), "only": sorted(chosen)} if step == "read" else None
+    registering = sorted(set(chosen) & set(proposed_here))
+    registration = {"proposal": relative, "proposal_sha256": sha256_bytes(proposal_file.read_bytes()), "only": registering} if step == "read" else None
+    documents = "two" if channels == 2 else str(channels)
+    if not 1 <= channels <= delegation.MAX_CHANNELS_PER_OUTLET:
+        raise Refused(f"a wave reads one to {delegation.MAX_CHANNELS_PER_OUTLET} channels of an outlet")
+    amendments = []
+    for path in amendment_files:
+        pin = pinned_input(repository, path)
+        named = sorted(item["outlet_id"] for item in read(path)["amendments"])
+        amendments.append(f"apply the registry amendment {pin['file']} (sha256 {pin['sha256']}: new channels of the registered outlets "
+                          f"{', '.join(named)}) by scripts/amend_registration.py, after the registration, test, commit and push (before the canary)")
 
     if step == "read":
-        actions = [f"apply the registration proposal {relative} for exactly the {count} outlets of the wave (--only) by "
+        actions = [f"apply the registration proposal {relative} for exactly the {len(registering)} outlets of the wave (--only) by "
                    "scripts/apply_registration_proposal.py, test, commit and push (before the canary; the record names its digest)",
+                   *amendments,
                    "make the requests the canary driver makes for the wave's outlets within its limits: robots files and at most two "
                    "registered channel documents per outlet, at most 6 transport requests per outlet; no item page"]
+        actions[-1] = actions[-1].replace("at most two registered", f"at most {documents} registered")
         note = (f"first step: {count} listing-only outlets of {terms['countries']} are read; no allow rule exists, so nothing they list is requested"
                 if proposal["record_stem"] == RECORD_STEM else
                 f"first step: the channels of {count} outlets of {terms['countries']} are read; the step requests no article")
     else:
-        actions = ["make the requests the canary driver makes for the wave's outlets within its limits: robots files, at most two "
+        actions = [f"make the requests the canary driver makes for the wave's outlets within its limits: robots files, at most {documents} "
                    f"registered channel documents per outlet, at most {items} item pages per outlet, at most {items + other} transport "
                    "requests per outlet in this step"]
         note = f"second step: {count} outlets whose allow rule was written from the listing pages preserved by the first step"
@@ -634,7 +760,7 @@ def build_authorization(repository: Path, proposal_file: Path, *, step: str, aut
         "waves": [{"label": label, "outlets": sorted(chosen), "registration": registration, "canaries": 1,
                    "preservation": delegation.PRESERVATION_DEFERRED_LOCAL,
                    "limits": {"item_requests_total": count * items, "item_requests_per_outlet": items, "other_requests_per_outlet": other,
-                              "total_requests_ceiling": ceiling, delegation.CHANNELS_KEY: 2},
+                              "total_requests_ceiling": ceiling, delegation.CHANNELS_KEY: channels},
                    "note": note}]}
     delegation.validate(record)
     return record
@@ -657,9 +783,17 @@ def main(argv: list[str] | None = None) -> int:
     first.add_argument("--composition", type=Path, help="a proposal file of the checkout whose research ids make up the wave")
     first.add_argument("--candidates", type=Path, action="append", default=[], help="a candidate file of the checkout (repeatable)")
     first.add_argument("--research-id", action="append", default=[], help="take only these (repeatable)")
+    change = commands.add_parser("amendment")
+    change.add_argument("--prepared-on", required=True)
+    change.add_argument("--out", type=Path, required=True)
+    change.add_argument("--wave", type=int, required=True)
+    change.add_argument("--record-stem", required=True)
+    change.add_argument("--candidates", type=Path, action="append", required=True)
+    change.add_argument("--research-id", action="append", required=True)
     second = commands.add_parser("check-holds")
     second.add_argument("--proposal", type=Path, required=True)
     second.add_argument("--holds", type=Path, required=True)
+    second.add_argument("--amendment", type=Path, action="append", default=[])
     third = commands.add_parser("authorization")
     third.add_argument("--step", choices=("read", "items"), required=True)
     third.add_argument("--proposal", type=Path, required=True)
@@ -672,6 +806,8 @@ def main(argv: list[str] | None = None) -> int:
     third.add_argument("--outlet", action="append", default=[])
     third.add_argument("--exclude", action="append", default=[])
     third.add_argument("--out", type=Path, required=True)
+    third.add_argument("--amendment", type=Path, action="append", default=[], help="a registry amendment whose outlets are of the wave")
+    third.add_argument("--channels", type=int, default=2, help="registered channels read per outlet, 1 to 4 (CPD-0036); no request limit moves")
     arguments = parser.parse_args(argv)
     try:
         if arguments.command == "proposal":
@@ -679,17 +815,24 @@ def main(argv: list[str] | None = None) -> int:
                                       composition=arguments.composition, candidate_files=arguments.candidates,
                                       research_ids=arguments.research_id)
             write_once(arguments.out, record_json(proposal))
-            print(json.dumps({"new_outlets": len(proposal["new_outlets"]), "new_channels": sum(len(e["new_channels"]) for e in proposal["new_outlets"]),
+            print(json.dumps({"new_outlets": len(proposal["new_outlets"]), "proposed_rows": [e["outlet_id"] for e in proposal["proposed"]],
+                              "new_channels": sum(len(e["new_channels"]) for e in [*proposal["proposed"], *proposal["new_outlets"]]),
                               "left_out": [item["research_id"] for item in proposal["left_out"]]}, indent=2))
+        elif arguments.command == "amendment":
+            amendment = build_amendment(REPOSITORY, arguments.prepared_on, wave=arguments.wave, record_stem=arguments.record_stem,
+                                        candidate_files=arguments.candidates, research_ids=arguments.research_id)
+            write_once(arguments.out, record_json(amendment))
+            print(json.dumps({"amended": [e["outlet_id"] for e in amendment["amendments"]],
+                              "new_channels": sum(len(e["add_channels"]) for e in amendment["amendments"])}, indent=2))
         elif arguments.command == "check-holds":
-            held = holds_of(REPOSITORY, read(arguments.proposal), arguments.holds)
+            held = holds_of(REPOSITORY, read(arguments.proposal), arguments.holds, arguments.amendment)
             print(json.dumps({"held": held}, indent=2))
             return 1 if held else 0
         else:
             record = build_authorization(REPOSITORY, arguments.proposal, step=arguments.step, authorization_id=arguments.authorization_id,
                                          label=arguments.label, issued_on=arguments.issued_on, valid_until=arguments.valid_until,
                                          issued_to=arguments.issued_to, holds_file=arguments.holds, outlets=arguments.outlet,
-                                         exclude=arguments.exclude)
+                                         exclude=arguments.exclude, amendment_files=arguments.amendment, channels=arguments.channels)
             write_once(arguments.out, (json.dumps(record, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             wave = record["waves"][0]
             print(json.dumps({"outlets": len(wave["outlets"]), "limits": wave["limits"]}, indent=2))
