@@ -7,7 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
-| [2026-12-28_coprepan-year-end-integration.md](2026-12-28_coprepan-year-end-integration.md) | 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup rotation, preparation of 2027-Q1 (Session D) | IN_PROGRESS | `int/year-end-2026-12` @ `b937bcf1d` | 2026-12-28 13:26 |
+| [2026-12-28_coprepan-year-end-integration.md](2026-12-28_coprepan-year-end-integration.md) | 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup integrity, preparation of 2027-Q1 (Session D) | IN_PROGRESS | `int/year-end-2026-12` @ `be719c8d8` | 2026-12-30 15:38 |
 | [2026-12-28_coprepan-audit-intake-and-year-change.md](2026-12-28_coprepan-audit-intake-and-year-change.md) | CO.PRE.PAN in the cross-corpus audit of 28.12.2026: intake, year change, tests | PARTIAL | `audit/report-2026-12-28` @ `0827f35e2` | 2026-12-28 11:57 |
 | [2026-12-27_coprepan-wave-in10-and-closure-evidence.md](2026-12-27_coprepan-wave-in10-and-closure-evidence.md) | 2026-12-27 — CO.PRE.PAN: diversification wave `in10`, evidence for the backups, two test problems (Session D) | PASS | `int/year-end-2026-12` @ `60b107111` | 2026-12-30 11:12 |
 | [2026-12-27_coprepan-source-qualification-2027q1.md](2026-12-27_coprepan-source-qualification-2027q1.md) | 2026-12-27 — CO.PRE.PAN: source qualification, portfolio diversification, preparation of 2027-Q1 (Session D) | IN_PROGRESS | `sci/source-qualification-2027q1` @ `b3c63cd8d` | 2026-12-27 17:39 |
