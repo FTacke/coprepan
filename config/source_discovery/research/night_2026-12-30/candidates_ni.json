@@ -1,0 +1,535 @@
+{
+ "prepared_on": "2026-12-30",
+ "region": "ni",
+ "note": "the 9 objects of the priority wave of 2026-12-30, taken from the night research file candidates_ni.json (sha256 b3e41f42ae5126cbaf86b0a599c9c6bbc765b20fbc807b4a65dcfb6f1c62c274); 1 source entries on held or refused hosts removed; nothing else changed",
+ "candidates": [
+  {
+   "research_id": "NI-N01",
+   "country_id": "ni",
+   "name": "La Nueva Radio YA",
+   "outlet_id": "ni_nueva_radio_ya",
+   "status": "new",
+   "origin": "https://nuevaya.com.ni/",
+   "routes": [
+    {
+     "url": "https://nuevaya.com.ni/nacionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://nuevaya.com.ni/nacionales/",
+     "evidence_note": "12 dated items 26-30 Dec 2026; pagination /nacionales/page/N/"
+    },
+    {
+     "url": "https://nuevaya.com.ni/sucesos/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://nuevaya.com.ni/",
+     "evidence_note": "section linked on homepage with items of 30 Dec"
+    },
+    {
+     "url": "https://nuevaya.com.ni/ya-mi-municipio/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://nuevaya.com.ni/",
+     "evidence_note": "municipal news section (Matagalpa, Esteli, Masaya items)"
+    },
+    {
+     "url": "https://nuevaya.com.ni/politicas/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://nuevaya.com.ni/",
+     "evidence_note": "linked section, content not read"
+    },
+    {
+     "url": "https://nuevaya.com.ni/judiciales-ya/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://nuevaya.com.ni/",
+     "evidence_note": "linked section, content not read"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Managua",
+   "timezone": "America/Managua",
+   "profile": "Managua radio station with a large daily written news site; self-described 'principios sandinistas'.",
+   "sources": [
+    {
+     "url": "https://nuevaya.com.ni/acerca-de/",
+     "what_it_supports": "founded 1999, director general named, offices in Edificio Radio Sandino, self-description"
+    },
+    {
+     "url": "https://nuevaya.com.ni/nacionales/telcor-proyecta-105-millones-de-dolares-en-inversion-y-portabilidad-numerica-movil-en-2027/",
+     "what_it_supports": "dated 30 Dec 2026, byline, about 250 words, full text, no paywall"
+    },
+    {
+     "url": "https://nuevaya.com.ni/sucesos/camara-captan-momento-en-que-delincuente-ingresa-a-robar-vivienda-en-esteli/",
+     "what_it_supports": "dated, byline, about 120-150 words"
+    }
+   ],
+   "publisher": "Entretenimiento Digital S.A. (footer)",
+   "ownership_note": "footer credits Entretenimiento Digital S.A.; owner not stated on the page",
+   "institutional_control": "self-described sandinista orientation; homepage network block links El 19 Digital, Viva Nicaragua, Canal 4, Canal 6 and Sputnik; formal control unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on two articles",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined local and incident reporting seen; government announcements also carried",
+   "syndication_risk": "government announcements overlap with other pro-government media; international items probably agency based",
+   "expected_articles_per_week": 100,
+   "volume_basis": "estimated from a homepage and one section snapshot (Nacionales about 4-5 per day); many items near or under 150 words",
+   "diversity_contribution": "largest domestic daily news flow found; departmental and incident reporting; domestic pro-government radio voice",
+   "risks": "short texts fall under the 150-word threshold; exclude Loto, farandula, curiosas, efemerides, opinion and self-promotion",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "open, dated, bylined, current; highest expected yield among new candidates"
+  },
+  {
+   "research_id": "NI-N02",
+   "country_id": "ni",
+   "name": "Radio Nicaragua",
+   "outlet_id": "ni_radio_nicaragua",
+   "status": "new",
+   "origin": "https://radionicaragua.com.ni/",
+   "routes": [
+    {
+     "url": "https://radionicaragua.com.ni/category/nacionales/",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://radionicaragua.com.ni/category/nacionales/",
+     "evidence_note": "12 items per page, pagination /page/2/ onwards; listing shows no dates, article pages do"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Managua",
+   "profile": "State radio, self-described 'La Voz Oficial del Estado', with dated written news.",
+   "sources": [
+    {
+     "url": "https://radionicaragua.com.ni/institucional/",
+     "what_it_supports": "state status and mission"
+    },
+    {
+     "url": "https://radionicaragua.com.ni/hospital-regional-cesar-amador-molina-incorpora-nuevos-equipos/",
+     "what_it_supports": "dated 30 Dec 2026, byline, about 180 words"
+    },
+    {
+     "url": "https://radionicaragua.com.ni/lineas-de-accion-del-mti-ano-2027/",
+     "what_it_supports": "about 750 words; ministry policy list, not journalism"
+    },
+    {
+     "url": "https://www.hacienda.gob.ni/hacienda/pppresupuesto2024/mpmp/257.RadioNicaragua.pdf",
+     "what_it_supports": "operator hint only; NOT read (request timed out 30.12.)"
+    }
+   ],
+   "publisher": "Radio Nicaragua",
+   "ownership_note": "state outlet by self-description; legal owner not stated on the page",
+   "institutional_control": "state (self-description)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "mixed: bylined reports next to verbatim-looking ministry texts",
+   "syndication_risk": "high for government material; speeches section ('Discurso') republished on Canal 6 and elsewhere",
+   "expected_articles_per_week": 70,
+   "volume_basis": "estimated; listing has no dates",
+   "diversity_contribution": "official state perspective, absent from the current NI corpus",
+   "risks": "ministry action-line lists, speeches, curiosas and opinion must be excluded by section or rule; own-material review advised",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "institutional perspective, open and current"
+  },
+  {
+   "research_id": "NI-N03",
+   "country_id": "ni",
+   "name": "Canal 4",
+   "outlet_id": "ni_canal_4",
+   "status": "known_candidate",
+   "origin": "https://www.canal4.com.ni/",
+   "routes": [
+    {
+     "url": "https://www.canal4.com.ni/nicaragua/",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.canal4.com.ni/nicaragua/",
+     "evidence_note": "10 dated items 29-30 Dec (7 on 29th); pagination /nicaragua/page/N/"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Managua",
+   "profile": "Pro-government TV channel with a dated written Nicaragua section.",
+   "sources": [
+    {
+     "url": "https://www.canal4.com.ni/nicaragua-proyecta-nuevas-carreteras-y-obras-estrategicas-para-2027/",
+     "what_it_supports": "dated 30 Dec 2026, 'Redaccion Canal 4', about 800 words, ministry content, no wall"
+    },
+    {
+     "url": "https://www.canal4.com.ni/",
+     "what_it_supports": "sections include dedicated Rosario Murillo and speeches sections"
+    },
+    {
+     "url": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json",
+     "what_it_supports": "RSF-documented family control (inventory statement, not re-verified)"
+    }
+   ],
+   "publisher": "Canal 4 Nicaragua",
+   "ownership_note": "family control per RSF as recorded in the 27.12. inventory; not stated on the site",
+   "institutional_control": "government-aligned (inventory, RSF); site itself states nothing",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined texts, but of 10 listed items about 5 clearly and 4 probably government-sourced",
+   "syndication_risk": "high (government announcements, shared network with TN8/El 19 Digital)",
+   "expected_articles_per_week": 45,
+   "volume_basis": "estimated from one listing page (about 7 per full day)",
+   "diversity_contribution": "government-aligned TV voice; limited independence from other state-aligned media",
+   "risks": "counts in one editorial network with other state-aligned outlets for concentration; exclude speeches, Murillo section, opinion, loviral",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "open and dated; lower marginal diversity than NI-N01/N02"
+  },
+  {
+   "research_id": "NI-N04",
+   "country_id": "ni",
+   "name": "Mosaico CSI",
+   "outlet_id": "ni_mosaico_csi",
+   "status": "known_candidate",
+   "origin": "https://mosaicocsi.com/",
+   "routes": [
+    {
+     "url": "https://mosaicocsi.com/category/matagalpa/",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://mosaicocsi.com/category/matagalpa/",
+     "evidence_note": "13 items 7-28 Dec; URLs carry /YYYY/MM/DD/; pagination /page/N/"
+    },
+    {
+     "url": "https://mosaicocsi.com/category/jinotega/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://mosaicocsi.com/",
+     "evidence_note": "linked section"
+    },
+    {
+     "url": "https://mosaicocsi.com/category/sociedad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://mosaicocsi.com/",
+     "evidence_note": "linked section"
+    },
+    {
+     "url": "https://mosaicocsi.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://mosaicocsi.com/",
+     "evidence_note": "dated items 27-28 Dec"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Matagalpa, Jinotega",
+   "city": "Matagalpa",
+   "timezone": "America/Managua",
+   "profile": "Independent regional outlet, radio programme since 2008, digital since 2015; team inside and outside Nicaragua.",
+   "sources": [
+    {
+     "url": "https://mosaicocsi.com/quienes-somos/",
+     "what_it_supports": "history, location, independence statement, team inside and outside the country"
+    },
+    {
+     "url": "https://mosaicocsi.com/2026/12/28/nino-de-dos-anos-muere-atropellado-por-un-bus-en-waslala/",
+     "what_it_supports": "dated, institutional byline, about 250-300 words, no wall"
+    }
+   ],
+   "publisher": "Mosaico CSI",
+   "ownership_note": "unknown",
+   "institutional_control": "self-described independent",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "donation appeal only. The 27.12. research tool failed to open the site; on 30.12. home, about, section and article pages answered",
+   "latest_seen_publication": "2026-12-28",
+   "own_production": "own regional reporting under house byline",
+   "syndication_risk": "low; some church and international items",
+   "expected_articles_per_week": 12,
+   "volume_basis": "estimated (Matagalpa section about 4 per week, more site-wide)",
+   "diversity_contribution": "only verified independent departmental outlet (north); closes the 'no access route' gap of waves 2-4",
+   "risks": "exclude Fe, Valores para crecer, Opinion, Verificaciones as needed; Terms of use page not read, check before registration",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "regional diversity outside Managua with a working route"
+  },
+  {
+   "research_id": "NI-N05",
+   "country_id": "ni",
+   "name": "Noticias de Bluefields",
+   "outlet_id": "ni_noticias_bluefields",
+   "status": "new",
+   "origin": "https://noticiasbluefields.com/",
+   "routes": [
+    {
+     "url": "https://noticiasbluefields.com/blog/category/costa-caribe/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://noticiasbluefields.com/blog/category/costa-caribe/",
+     "evidence_note": "10 dated items 22 Nov - 29 Dec 2026"
+    },
+    {
+     "url": "https://noticiasbluefields.com/blog/category/portada/",
+     "kind": "section_listing",
+     "confidence": "search_evidence",
+     "evidence_url": "https://noticiasbluefields.com/blog/category/portada/",
+     "evidence_note": "appears in search results; not fetched"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Costa Caribe (RACCN, RACCS)",
+   "city": "Bluefields",
+   "timezone": "America/Managua",
+   "profile": "Independent digital outlet of Caribbean Coast journalists, founded 2012.",
+   "sources": [
+    {
+     "url": "https://noticiasbluefields.com/sobre-nosotros/",
+     "what_it_supports": "founded 2012, group of coastal journalists, independent"
+    },
+    {
+     "url": "https://noticiasbluefields.com/blog/pacientes-renales-regresan-a-bluefields-tras-ocho-meses-en-esteli/",
+     "what_it_supports": "open own regional report"
+    }
+   ],
+   "publisher": "Noticias de Bluefields",
+   "ownership_note": "unknown",
+   "institutional_control": "self-described independent",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-29",
+   "own_production": "own local reporting",
+   "syndication_risk": "low",
+   "expected_articles_per_week": 5,
+   "volume_basis": "estimated (one category about 3 per week)",
+   "diversity_contribution": "Caribbean coast, Indigenous and Afro-descendant communities; no other NI outlet covers it",
+   "risks": "house byline; check language (Spanish only) and article length",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "unique regional coverage, low volume is no exclusion reason (CPD-0080)"
+  },
+  {
+   "research_id": "NI-N06",
+   "country_id": "ni",
+   "name": "Diario Barricada",
+   "outlet_id": "ni_barricada",
+   "status": "new",
+   "origin": "https://diariobarricada.com/",
+   "routes": [
+    {
+     "url": "https://diariobarricada.com/category/nacionales",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://diariobarricada.com/category/nacionales",
+     "evidence_note": "13 items; /page/N/ up to 1395; no dates on listing"
+    },
+    {
+     "url": "https://diariobarricada.com/category/economia",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://diariobarricada.com/",
+     "evidence_note": "linked section"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Managua",
+   "profile": "FSLN-branded digital successor of the party daily.",
+   "sources": [
+    {
+     "url": "https://diariobarricada.com/",
+     "what_it_supports": "sections, FSLN logo in footer"
+    },
+    {
+     "url": "https://diariobarricada.com/economia/china-y-mexico-exploran-oportunidades-comerciales-con-nicaragua-en-el-ii-foro-de-nicaragua-exporta-2026/",
+     "what_it_supports": "date on article, byline, about 250-300 words, no wall"
+    },
+    {
+     "url": "https://statemediamonitor.com/2026/06/barricada/",
+     "what_it_supports": "search-result summary: pro-government Sandinista outlet; page not fetched"
+    }
+   ],
+   "publisher": "Diario Barricada",
+   "ownership_note": "FSLN logo in footer; legal owner unknown",
+   "institutional_control": "party-aligned (FSLN branding)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "optional login shown, does not block the article",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined short news",
+   "syndication_risk": "high for government statements and international items",
+   "expected_articles_per_week": 30,
+   "volume_basis": "unknown rate; estimated",
+   "diversity_contribution": "party-press voice",
+   "risks": "exclude discursos, historia, efemerides, analisis, official messages",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "usable but overlaps strongly with other government-aligned media"
+  },
+  {
+   "research_id": "NI-N07",
+   "country_id": "ni",
+   "name": "Viva Nicaragua (Canal 13)",
+   "outlet_id": "ni_viva_nicaragua",
+   "status": "new",
+   "origin": "https://www.vivanicaragua.com.ni/",
+   "routes": [
+    {
+     "url": "https://www.vivanicaragua.com.ni/noticias/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.vivanicaragua.com.ni/",
+     "evidence_note": "section linked; article URLs carry /YYYY/MM/DD/; section page itself not fetched"
+    },
+    {
+     "url": "https://www.vivanicaragua.com.ni/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.vivanicaragua.com.ni/",
+     "evidence_note": "10 items of 30 Dec"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Managua",
+   "profile": "TV channel news site with short social and municipal items.",
+   "sources": [
+    {
+     "url": "https://www.vivanicaragua.com.ni/",
+     "what_it_supports": "publisher Canal Trece, Celeste S.A"
+    },
+    {
+     "url": "https://www.vivanicaragua.com.ni/2026/12/30/sociales/wiwili-mujeres-salud-inauguracion/",
+     "what_it_supports": "byline, date 29/30 Dec, about 150-200 words"
+    }
+   ],
+   "publisher": "Viva Nicaragua Canal Trece, Celeste S.A",
+   "ownership_note": "Celeste S.A (footer); persons behind it not verified",
+   "institutional_control": "unknown (linked in the Nueva Radio YA network block)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined municipal items",
+   "syndication_risk": "high for international, viral and government items",
+   "expected_articles_per_week": 60,
+   "volume_basis": "estimated from one homepage snapshot",
+   "diversity_contribution": "municipal social items; same network as other government-aligned TV",
+   "risks": "many items at or under 150 words; large share of virals and entertainment",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "volume reserve only; dates may differ by one day between URL and page"
+  },
+  {
+   "research_id": "NI-N08",
+   "country_id": "ni",
+   "name": "VOS TV",
+   "outlet_id": "ni_vos_tv",
+   "status": "new",
+   "origin": "https://vostv.com.ni/",
+   "routes": [
+    {
+     "url": "https://vostv.com.ni/nacionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://vostv.com.ni/",
+     "evidence_note": "section linked, items observed on homepage"
+    },
+    {
+     "url": "https://vostv.com.ni/economia/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://vostv.com.ni/",
+     "evidence_note": "section linked"
+    },
+    {
+     "url": "https://vostv.com.ni/reportajes/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://vostv.com.ni/",
+     "evidence_note": "section linked, not read"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Managua",
+   "timezone": "America/Managua",
+   "profile": "Privately branded domestic TV channel with a written news site.",
+   "sources": [
+    {
+     "url": "https://vostv.com.ni/nacionales/53517-controlan-incendio-forestal-en-los-pinares-de-dipi/",
+     "what_it_supports": "dated 30 Dec 2026, no personal byline, about 100 words"
+    }
+   ],
+   "publisher": "VOS TV",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "short own items; corporate (RSE, empresas) content present",
+   "syndication_risk": "medium",
+   "expected_articles_per_week": 20,
+   "volume_basis": "unknown; estimated",
+   "diversity_contribution": "non-state, non-exile domestic newsroom (orientation not classified)",
+   "risks": "the only sampled article is under 150 words; exclude empresas, rse, farandula, videos, galerias",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "qualify to learn the real article length; reject if mostly under threshold"
+  },
+  {
+   "research_id": "NI-N13",
+   "country_id": "ni",
+   "name": "Agenda Propia Nicaragua",
+   "outlet_id": "ni_agenda_propia_nicaragua",
+   "status": "known_registered",
+   "origin": "https://agendapropianicaragua.press/",
+   "routes": [
+    {
+     "url": "https://agendapropianicaragua.press/category/noticias/feed/",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://agendapropianicaragua.press/category/noticias/",
+     "evidence_note": "advertised on the stored listing page per source_questions.md section 3; never requested"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Managua",
+   "profile": "Exile, narrative and feminist newsroom (self-description, recorded).",
+   "sources": [
+    {
+     "url": "docs/intake/wave/q1_2027/source_questions.md",
+     "what_it_supports": "date present in span.bs-blog-date on 4 of 4 posts, latest 2026-12-28"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "yes",
+   "access_model": "open",
+   "access_note": "no new request made",
+   "latest_seen_publication": "2026-12-28",
+   "own_production": "own programme; 1 of 5 sampled credits foreign outlets",
+   "syndication_risk": "low to medium",
+   "expected_articles_per_week": 3,
+   "volume_basis": "estimated from stored sample",
+   "diversity_contribution": "gender perspective, exile",
+   "risks": "widget dates on the same page",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "fix is known: read the feed (1 request) or a publisher-bound header date rule, testable offline on stored pages"
+  }
+ ]
+}

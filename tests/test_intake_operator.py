@@ -128,6 +128,27 @@ def test_a_record_and_its_plan_are_files_committed_exactly_once(world):
         tool.authorized_plan(world.run, world.work, world.work / PLAN_PATH, TODAY)
 
 
+def test_a_start_under_a_quarter_release_has_to_stay_inside_it(world):
+    release = "config/intake/releases/test.json"
+    (world.work / release).parent.mkdir(parents=True)
+    record = record_for(world.plan)
+    ceilings = {**record["intake"]["ceilings"], "requests_per_window": 12000, "transport_requests_per_outlet": 900, "transport_requests_per_origin": 1000}
+    record["intake"] = {**record["intake"], "ceilings": ceilings}
+    (world.work / release).write_bytes(record_json({
+        "schema": "coprepan-quarter-release/v1", "release_id": "QR-TEST", "issued_by": record["issued_by"], "issued_on": record["issued_on"],
+        "issued_to": record["issued_to"], "quarter": f"{TODAY.year}-Q{(TODAY.month + 2) // 3}", "valid_from": record["issued_on"],
+        "valid_until": record["valid_until"], "policy_versions": record["policy_versions"], "source": {"commission": "a test"},
+        "limits": {"windows_max": 1, "total_requests_quarter": ceilings["total_requests"], "per_window": ceilings}, "outlets": ["another_outlet"],
+        "conditions": []}))
+    record["source"] = {**record["source"], "quarter_release": {"record": release, "sha256": sha256_bytes((world.work / release).read_bytes())}}
+    path = "config/intake/authorizations/under-a-release.json"
+    (world.work / path).write_bytes(record_json(record))
+    git(world.work, "add", "-A")
+    git(world.work, "commit", "-q", "-m", "a window under a release")
+    with pytest.raises(tool.Stop, match="outlets the release does not"):
+        tool.authorized_plan(world.run, world.work, world.work / path, TODAY)
+
+
 # --- what is checked again and again -----------------------------------------------------------------------------
 
 

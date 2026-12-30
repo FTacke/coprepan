@@ -4,6 +4,9 @@
         --evaluation <evaluate_canary_run output> [--evaluation ...] --add <outlet_id> [--add ...] [--drop <outlet_id> ...] \
         --total-requests N --requests-per-window N [...]
 
+With ``--collection-set`` (CPD-0093) the base plan, the outlets, the rhythm and the budget come from one committed file, and
+held outlets and channels are left out instead of failing the plan; the scheduler derives every window this way.
+
 What it keeps: every outlet of the base plan with its channels, allowance and rule version, unless it is dropped. What it adds: the named
 outlets, each with the channels of the registry that a qualification evaluation shows parsed (a channel that answered 404, 403 or was never
 read is not polled), the poll class of ``intake.channel_class`` from what the evaluation measured, the version of the outlet's candidate rule
@@ -14,6 +17,7 @@ against the registry and the policy in force; the holds are validated again at t
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import sys
@@ -24,13 +28,13 @@ from urllib.parse import urlsplit
 REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 
-from coprepan import candidate_filter, intake, policy as policy_module, registry  # noqa: E402
+from coprepan import candidate_filter, intake, naming, policy as policy_module, quota, registry  # noqa: E402
 from coprepan.quarter import quarter_of  # noqa: E402
 from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 BUDGET_ARGUMENTS = ("duration_seconds", "total_requests", "requests_per_window", "item_requests_per_outlet", "item_requests_per_outlet_hour",
                     "item_requests_per_origin", "transport_requests_per_outlet", "transport_requests_per_origin", "items_per_outlet_cycle",
-                    "backlog_items_per_outlet_cycle")
+                    "backlog_items_per_outlet_cycle", "target_body_words_per_country")
 
 
 # A year, month or day in the path of a channel address: ``/2026/``, ``/archivo/2026/10/03/``, ``/2026/11/page/26/``.
@@ -102,9 +106,24 @@ def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budg
             "robots_crawl_delay_seconds_observed": delays.get(outlet_id), "tier": "A", "web_origins": list(registered["web_origins"])}
 
 
+def apply_rhythm(outlets: list[dict], poll_seconds: dict[str, int], item_allowances: dict[str, int]) -> None:
+    """A poll interval per named channel and an item allowance per named outlet. Each name has to be in the plan."""
+    channels = {c["channel_id"]: c for o in outlets for c in o["channels"]}
+    by_outlet = {o["outlet_id"]: o for o in outlets}
+    unknown = sorted(set(poll_seconds) - set(channels)) + sorted(set(item_allowances) - set(by_outlet))
+    if unknown:
+        raise SystemExit(f"not in the plan: {', '.join(unknown)}")
+    for channel_id, seconds in poll_seconds.items():
+        if isinstance(seconds, bool) or not isinstance(seconds, int) or seconds < 3600:
+            raise SystemExit(f"{channel_id}: a poll interval is a whole number of seconds, at least 3600")
+        channels[channel_id]["poll_seconds"] = seconds
+    for outlet_id, items in item_allowances.items():
+        by_outlet[outlet_id]["allowance"] = {**by_outlet[outlet_id]["allowance"], "item_requests": items}
+
+
 def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict], add: list[str], drop: list[str], overrides: dict[str, int],
            registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str, controller: str | None = None,
-           as_of: date | None = None) -> dict:
+           as_of: date | None = None, poll_seconds: dict[str, int] | None = None, item_allowances: dict[str, int] | None = None) -> dict:
     """``controller``: the plan's controller if it is not the base plan's (CPD-0065: ``intake-controller/6``, the worker architecture). A plan
     written with it needs its own authorisation record, which names the plan by digest."""
     budget_record = {**base["budget"], **{k: v for k, v in overrides.items() if v is not None}}
@@ -140,12 +159,15 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
             continue
         added.append(entry)
     outlets = sorted(kept + added, key=lambda o: o["outlet_id"])
+    apply_rhythm(outlets, poll_seconds or {}, item_allowances or {})
     return {"schema": intake.PLAN_SCHEMA, "intake_id": intake_id, "controller": controller or base["controller"], "budget": budget.as_record(),
             "poll_seconds_by_class": dict(intake.POLL_SECONDS), "policy_version": policy["policy_version"],
             "derived_from": {"plan": base_path, "plan_file_sha256": base_sha256, "registry_sha256": registry_sha256,
                              "outlets_added": {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in added},
                              "outlets_dropped": sorted(drop), "qualification_runs": sorted({e["run_id"] for e in evaluations}),
-                             **({"channels_of_a_past_period": past} if past else {})},
+                             **({"channels_of_a_past_period": past} if past else {}),
+                             **({"poll_seconds_set": dict(sorted(poll_seconds.items()))} if poll_seconds else {}),
+                             **({"item_allowances_set": dict(sorted(item_allowances.items()))} if item_allowances else {})},
             "left_out": dict(sorted({**base.get("left_out", {}), **left_out}.items())),
             "totals": {"outlets": len(outlets), "channels": sum(len(o["channels"]) for o in outlets),
                        "countries": sorted({o["country_id"] for o in outlets}),
@@ -153,9 +175,114 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
             "outlets": outlets}
 
 
+# Measured words per fetched article and per outlet: the priors of the first days of a quota (CPD-0092).
+MEASURES = "docs/intake/wave/q1_2027/outlet_measures.csv"
+
+
+def apply_quota(repository: Path, plan: dict, quarter: str, block: dict | None = None) -> dict:
+    """The plan of a quarter with a ceiling carries its quota block, target and ceiling; every derivation path ends here, so a
+    plan of such a quarter is never written unthrottled. An explicit ``block`` of a collection set replaces the derived one."""
+    if quota.ceiling_for(quarter) is None:
+        return {**plan, "quota": block} if block is not None else plan
+    measures = repository / MEASURES
+    priors = quota.priors_from_measures(csv.DictReader(measures.open(encoding="utf-8", newline=""))) if measures.is_file() else {}
+    out = quota.with_quota(plan, quarter, priors)
+    if block is not None:
+        out["quota"] = block
+    return out
+
+
+COLLECTION_SCHEMA = naming.schema_id("collection-set", 1)
+_COLLECTION_KEYS = {"schema", "quarter", "base_plan", "drop", "add", "budget", "poll_seconds", "item_allowances"}
+_COLLECTION_OPTIONAL = {"controller", "quota", "note"}
+
+
+def load_collection(repository: Path, relative: str) -> tuple[dict, str]:
+    """A committed collection set and the digest of its bytes."""
+    data = (repository / relative).read_bytes()
+    collection = json.loads(data.decode("utf-8"))
+    if (not isinstance(collection, dict) or collection.get("schema") != COLLECTION_SCHEMA
+            or not _COLLECTION_KEYS <= set(collection) <= _COLLECTION_KEYS | _COLLECTION_OPTIONAL):
+        raise intake.IntakeStopped(f"a {COLLECTION_SCHEMA} has the fields {sorted(_COLLECTION_KEYS)} and may have {sorted(_COLLECTION_OPTIONAL)}")
+    for entry, keys in [(e, {"outlet_id", "reason"}) for e in collection["drop"]] + [(e, {"outlet_id", "evaluations", "admitted_on", "basis"}) for e in collection["add"]]:
+        if set(entry) != keys:
+            raise intake.IntakeStopped(f"an entry of a collection set is {sorted(keys)}: {entry.get('outlet_id')}")
+    if len({e["outlet_id"] for e in collection["add"]}) != len(collection["add"]):
+        raise intake.IntakeStopped("a collection set adds an outlet once")
+    return collection, sha256_bytes(data)
+
+
+def derive_from_collection(repository: Path, relative: str, *, intake_id: str, registry_document, policy: dict, rules: dict, holds: dict,
+                           as_of: date, overrides: dict | None = None, allowed: list[str] | None = None) -> dict:
+    """The plan of one window from a committed collection set (CPD-0093). What is held, disabled or (``allowed``) not released
+    is **left out** and named, instead of failing the plan; nothing is ever added for that reason. ``overrides`` wins over the
+    set's budget. For a quarter with a ceiling the plan gets the quota block (:func:`apply_quota`)."""
+    collection, digest = load_collection(repository, relative)
+    base_path = collection["base_plan"]
+    base_bytes = (repository / base_path).read_bytes()
+    base = json.loads(base_bytes.decode("utf-8"))
+    evaluations = [json.loads((repository / name).read_text(encoding="utf-8"))
+                   for name in sorted({name for entry in collection["add"] for name in entry["evaluations"]})]
+    evaluations.sort(key=lambda evaluation: evaluation["run_id"])                   # the latest reading of a channel wins
+    plan = derive(base, base_path=base_path, intake_id=intake_id, evaluations=evaluations, add=[e["outlet_id"] for e in collection["add"]],
+                  drop=[e["outlet_id"] for e in collection["drop"]], overrides={**collection["budget"], **(overrides or {})},
+                  registry_document=registry_document, policy=policy, rules=rules,
+                  registry_sha256=sha256_bytes((repository / "config" / "outlet_registry.json").read_bytes()),
+                  base_sha256=sha256_bytes(base_bytes), controller=collection.get("controller"), as_of=as_of)
+
+    held_outlets: dict[str, str] = {}
+    held_channels: dict[str, str] = {}
+    unreleased, kept = [], []
+    for outlet in plan["outlets"]:
+        outlet_id = outlet["outlet_id"]
+        if allowed is not None and outlet_id not in allowed:
+            unreleased.append(outlet_id)
+            continue
+        origin_held = [o for o in registry_document.resolve(outlet_id)["web_origins"] if o in holds]
+        if origin_held:
+            held_outlets[outlet_id] = f"its origin {origin_held[0]} is held ({holds[origin_held[0]]})"
+            continue
+        channels = []
+        for channel in outlet["channels"]:
+            key = next((k for k in (channel["url"], intake._origin(channel["url"])) if k in holds), None)
+            if channel["channel_id"] in policy["disabled_channels"]:
+                held_channels[channel["channel_id"]] = "disabled by the policy"
+            elif key is not None:
+                held_channels[channel["channel_id"]] = f"held ({holds[key]})"
+            else:
+                channels.append(channel)
+        if not channels:
+            held_outlets[outlet_id] = "every channel is held or disabled"
+            continue
+        outlet["channels"] = channels
+        kept.append(outlet)
+
+    present_channels = {c["channel_id"] for o in kept for c in o["channels"]}
+    present = {o["outlet_id"] for o in kept}
+    poll_seconds = {k: v for k, v in collection["poll_seconds"].items() if k in present_channels}
+    allowances = {k: v for k, v in collection["item_allowances"].items() if k in present}
+    apply_rhythm(kept, poll_seconds, allowances)
+
+    derived = plan["derived_from"]
+    derived["outlets_added"] = {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in kept if o["outlet_id"] in derived["outlets_added"]}
+    derived["collection_set"] = {"path": relative, "sha256": digest}
+    for name, value in (("held_outlets", held_outlets), ("held_channels", held_channels), ("not_in_release", sorted(unreleased)),
+                        ("poll_seconds_set", dict(sorted(poll_seconds.items()))), ("item_allowances_set", dict(sorted(allowances.items())))):
+        if value:
+            derived[name] = value
+    plan["outlets"] = kept
+    plan["left_out"] = dict(sorted({**plan["left_out"], **held_outlets, **{o: "not in the release" for o in unreleased}}.items()))
+    plan["totals"] = {"outlets": len(kept), "channels": sum(len(o["channels"]) for o in kept), "countries": sorted({o["country_id"] for o in kept}),
+                      "tier_a": sum(o["tier"] == "A" for o in kept), "tier_b": sum(o["tier"] == "B" for o in kept)}
+    return apply_quota(repository, plan, collection["quarter"], collection.get("quota"))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--base", type=Path, required=True)
+    parser.add_argument("--base", type=Path, default=None)
+    parser.add_argument("--collection-set", type=Path, default=None,
+                        help="a committed collection set (CPD-0093) instead of --base/--add/--drop/--evaluation; held outlets and channels are left out")
+    parser.add_argument("--holds", type=Path, default=None, help="with --collection-set: a snapshot of derive_access_holds.py")
     parser.add_argument("--intake-id", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--evaluation", type=Path, action="append", default=[])
@@ -167,19 +294,44 @@ def main(argv: list[str] | None = None) -> int:
                         help="the day the plan is meant for (default: today, UTC): channels of a period before its quarter are left out")
     for name in BUDGET_ARGUMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=int, dest=name)
+    parser.add_argument("--poll-seconds", type=Path, default=None, help="a JSON file {channel_id: seconds} for channels of the plan")
+    parser.add_argument("--item-allowance", action="append", default=[], metavar="OUTLET=N",
+                        help="item requests of one outlet per limit window, up to the budget's ceiling")
     arguments = parser.parse_args(argv)
     config = arguments.repository / "config"
-    base_bytes = arguments.base.read_bytes()
-    base = json.loads(base_bytes.decode("utf-8"))
     registry_bytes = (config / "outlet_registry.json").read_bytes()
     registry_document = registry.load_registry(config / "outlet_registry.json")
     loaded_policy = policy_module.load_policy()
-    evaluations = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.evaluation]
-    plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
-                  overrides={name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}, registry_document=registry_document, policy=loaded_policy,
-                  rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller,
-                  as_of=arguments.as_of or datetime.now(timezone.utc).date())
-    intake.validate_plan(plan, registry_document, loaded_policy, {})
+    as_of = arguments.as_of or datetime.now(timezone.utc).date()
+    overrides = {name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}
+    holds: dict[str, str] = {}
+    if arguments.collection_set is not None:
+        if arguments.base or arguments.add or arguments.drop or arguments.evaluation or arguments.poll_seconds or arguments.item_allowance or arguments.controller:
+            parser.error("--collection-set states the base plan, the outlets, the rhythm and the controller itself")
+        if arguments.holds is not None:
+            snapshot = json.loads(arguments.holds.read_text(encoding="utf-8"))
+            holds = {**snapshot["held_origins"], **snapshot["held_urls"]}
+        else:
+            print("no --holds: no access hold is applied here; a start checks the holds and refuses a held plan", file=sys.stderr)
+        relative = arguments.collection_set.resolve().relative_to(arguments.repository.resolve()).as_posix()
+        plan = derive_from_collection(arguments.repository, relative, intake_id=arguments.intake_id, registry_document=registry_document, policy=loaded_policy,
+                                      rules=candidate_filter.load_rules(), holds=holds, as_of=as_of,
+                                      overrides={name: value for name, value in overrides.items() if value is not None})
+    else:
+        if arguments.base is None or arguments.holds is not None:
+            parser.error("give --base (without --holds), or --collection-set")
+        base_bytes = arguments.base.read_bytes()
+        base = json.loads(base_bytes.decode("utf-8"))
+        evaluations = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.evaluation]
+        plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
+                      overrides=overrides, registry_document=registry_document, policy=loaded_policy,
+                      rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller,
+                      as_of=as_of,
+                      poll_seconds=json.loads(arguments.poll_seconds.read_text(encoding="utf-8")) if arguments.poll_seconds else None,
+                      item_allowances={name: int(items) for name, items in (entry.split("=", 1) for entry in arguments.item_allowance)})
+    if arguments.collection_set is None:
+        plan = apply_quota(arguments.repository, plan, quarter_of(as_of).label)
+    intake.validate_plan(plan, registry_document, loaded_policy, holds)
     if arguments.out.exists():
         raise SystemExit(f"{arguments.out.name} exists: a plan is written once")
     arguments.out.write_bytes(record_json(plan))

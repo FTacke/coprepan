@@ -15,7 +15,21 @@ adopted 14 daily and 8 weekly copies. **Implemented and tested on synthetic stor
 the registered task still runs `--keep 100000` (CPD-0083), nothing has been removed. A read-only check of 30.12. on the real
 backup root: nine verified copies, the rule would remove none today. The copies on the share are not thinned.
 
-**Newest state, 2026-12-27, noon (this block overrides the ones below where they differ;
+**Newest state, 2026-12-30, night (this block overrides the ones below where they differ;
+[year-end report](agent-runs/2026-12-28_coprepan-year-end-integration.md),
+[Q1 preparation](agent-runs/2026-12-30_coprepan-q1-intake-preparation.md)).**
+- **`in10` is closed** (30.12. 11:43, `COMPLETED`, verification `PASS`); no follow-up wave. No collection is running.
+- **Merged in the day** (`14966a2`): the audit repairs, CPD-0084 to 0086 and 0088, content-quality/12; El Observador reprocessed.
+- **Qualification wave 1** (Mexico, Nicaragua): 22 outlets registered, steps a and b done, 14 technically qualified. **No outlet
+  is admitted to an intake**; that is the operator's judgement (CPD-0019).
+- **2027-Q1 is not released.** Target 2.5 M and ceiling 3.0 M BODY words per country and quarter (operator order of 30.12.).
+- **Prepared for Q1, offline tested, never run productively:** quarter release check (CPD-0090), quota steering (CPD-0092),
+  unattended windows (CPD-0093; no scheduled task is registered), qualification waves `q1-p1` and 2 (nothing registered, armed or
+  requested).
+- **Candidate, not adopted:** `article_html/0.4.5` (CPD-0091); an independent AI review found article content removed by its first
+  table.
+
+**State of 2026-12-27, noon (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-27_coprepan-wave-in10-and-closure-evidence.md)).**
 - **Acquisition is running:** the diversification wave `in10-20261227-72h` (DIA-2026-12-27-1: seven outlets of BO, CL, NI,
   SV, UY; 72 h; at most 3,000 requests) from 2026-12-27 11:44 to 2026-12-30 11:44. **While it runs, `main` changes under
@@ -275,6 +289,8 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 - **What does not exist:** no per-outlet extractor switch in production (the extractor is fixed in `adoption`, `scientific_processing`, `scientific_stock` and the CSD press), so a lift of either hold has no path yet.
 
 **Outlet feature table v2, 2026-12-30 (branch `sci/yearend-outlet-table-2026-12-30`, not on `main`).** `IMPLEMENTED` offline, not consumed: `coprepan-outlet-profile/v2` states value, status, evidence and validity per outlet and feature for one registry state ([interface §7](corpus_supply/OUTLET_PROFILE_INTERFACE.md)). No registry, plan, contract or collection change.
+
+**Quota steering, 2026-12-30 (branch `sci/q1-steering`, not on `main`; CPD-0092).** `IMPLEMENTED` offline and tested on loopback fixtures, `NOT_VALIDATED` live, `INACTIVE`: it acts only for a plan with a `quota` block, and no plan has one. `coprepan.quota` (sampling before fetching at a recorded rate per outlet and day, ceiling brake), the gate in `intake-controller/5` and `/6`, the stock's target by quarter (2.0 M to 2026-Q4, 2.5 M from 2027-Q1 with a 3.0 M ceiling) and `exact_copy_words`. `coprepan.quarter_selection` (the exact cut) is not wired into a release. The plan derivation does not write the block yet. No request, plan, authorisation or switch changed.
 
 **Source discovery portfolio, 2026-12-17 (merged into `main` the same day from branch `discovery/2026-12-17-source-portfolio`).**
 - **Status:** `IMPLEMENTED` offline (diagnosis and preparation), `NOT_VALIDATED` live, `INACTIVE`. **No request was made to any publisher; no registry, hold, policy or plan was changed.**
@@ -952,6 +968,15 @@ Report: [`2026-10-10`](agent-runs/2026-10-10_governance-closure-and-autonomous-2
   in 20 countries, 2 572 of them first listed during the intake and dated inside its window, all preserved and read back. One URL held
   (`ve_efecto_cocuyo` feed). **No outlet is thereby operationally stable; nothing is reviewed or labelled; nothing is activated.** The switch
   is `disabled`. Report: `docs/intake/reports/in1-20261010-24h/`; run report §9.
+
+### 5h. Unattended operation (2026-12-30, CPD-0093)
+
+- **Built:** `src/coprepan/intake_schedule.py`, `scripts/intake_scheduler.py`, the schedule and the collection set of 2027-Q1, the
+  derivation of a window from a collection set that leaves out held outlets and channels. `intake_operator.py` is unchanged.
+- **Validated:** offline only, against a temporary git repository and stand-ins for the start and the task
+  (`tests/test_intake_scheduler.py`).
+- **Not activated:** no task is registered, no quarter release exists (the schedule names none, so nothing would be written), no
+  window was started by it. A start from a scheduled task is unproven.
 
 ## 6. Validation debt
 

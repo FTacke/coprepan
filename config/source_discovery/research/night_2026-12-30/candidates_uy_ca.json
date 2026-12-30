@@ -1,0 +1,500 @@
+{
+ "prepared_on": "2026-12-30",
+ "region": "uy_ca",
+ "note": "the 8 objects of the priority wave of 2026-12-30, taken from the night research file candidates_uy_ca.json (sha256 9dd5e7788a3c928b3b8edb202f9f3b79f53e372649b089f8d5286020f457fe03); 0 source entries on held or refused hosts removed; nothing else changed",
+ "candidates": [
+  {
+   "research_id": "UY-N01",
+   "country_id": "uy",
+   "name": "FM Gente",
+   "outlet_id": "uy_fm_gente",
+   "status": "new",
+   "origin": "https://www.fmgente.com.uy/",
+   "routes": [
+    {
+     "url": "https://www.fmgente.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.fmgente.com.uy/",
+     "evidence_note": "dated items 2026-12-30, latest 16:00"
+    },
+    {
+     "url": "https://www.fmgente.com.uy/noticias/interes-general/18",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "evidence_url": "https://www.fmgente.com.uy/noticias/interes-general/18",
+     "evidence_note": "numbered section page in search index; section /noticias/interes-general/ linked on home"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Maldonado",
+   "city": "Maldonado",
+   "timezone": "America/Montevideo",
+   "profile": "Radio-run written news site for Maldonado and Punta del Este.",
+   "sources": [
+    {
+     "url": "https://www.fmgente.com.uy/",
+     "what_it_supports": "identity, sections, activity"
+    },
+    {
+     "url": "https://www.fmgente.com.uy/noticias/miguel-abella-tengo-ansias-poder-85500.html",
+     "what_it_supports": "written body ~550 words, 'Redacción FM GENTE', no wall"
+    }
+   ],
+   "publisher": "FM Gente 107.1",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "local interviews and reports observed (1 article sampled)",
+   "syndication_risk": "national/international sections may carry agency text",
+   "expected_articles_per_week": 110,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Maldonado (east coast); non-Montevideo broadcaster.",
+   "risks": "No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Highest visible written volume of the new regional set; signed editorial bodies."
+  },
+  {
+   "research_id": "UY-N02",
+   "country_id": "uy",
+   "name": "AGESOR",
+   "outlet_id": "uy_agesor",
+   "status": "new",
+   "origin": "https://agesor.com.uy/",
+   "routes": [
+    {
+     "url": "https://agesor.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://agesor.com.uy/",
+     "evidence_note": "items 2026-12-28 to 12-30"
+    },
+    {
+     "url": "https://www.agesor.com.uy/noticias.php?cat=7",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://agesor.com.uy/",
+     "evidence_note": "section linked on the home page (Comunidad)"
+    },
+    {
+     "url": "https://www.agesor.com.uy/noticias.php?cat=2",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://agesor.com.uy/",
+     "evidence_note": "section linked on the home page (Policiales)"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Soriano",
+   "city": "Mercedes",
+   "timezone": "America/Montevideo",
+   "profile": "24-hour news site for Mercedes and Soriano.",
+   "sources": [
+    {
+     "url": "https://agesor.com.uy/",
+     "what_it_supports": "identity, sections, activity"
+    },
+    {
+     "url": "https://www.agesor.com.uy/noticia.php?id=89027",
+     "what_it_supports": "body ~160 words, timestamp, free access statement"
+    }
+   ],
+   "publisher": "AGESOR",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "local police, municipal and river reports (no bylines)",
+   "syndication_risk": "institutional notices and some national wire-like items",
+   "expected_articles_per_week": 90,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Soriano (south-west).",
+   "risks": "Short bodies; official-notice share needs the content gate. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Stable numeric article ids, visible timestamps, free access declared."
+  },
+  {
+   "research_id": "UY-N03",
+   "country_id": "uy",
+   "name": "InfoRocha",
+   "outlet_id": "uy_inforocha",
+   "status": "new",
+   "origin": "https://inforocha.uy/",
+   "routes": [
+    {
+     "url": "https://inforocha.uy/category/actualidad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://inforocha.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://inforocha.uy/category/policiales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://inforocha.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://inforocha.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://inforocha.uy/",
+     "evidence_note": "items dated 2026-12-19 to 12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Rocha",
+   "city": "Rocha",
+   "timezone": "America/Montevideo",
+   "profile": "Local news site for the department of Rocha.",
+   "sources": [
+    {
+     "url": "https://inforocha.uy/",
+     "what_it_supports": "identity, sections, 148 items in December so far"
+    },
+    {
+     "url": "https://inforocha.uy/2026/12/30/un-hombre-fue-detenido-en-investigacion-por-hurtos-a-comercios-de-rocha/",
+     "what_it_supports": "body ~190 words, no wall"
+    },
+    {
+     "url": "https://opi.org.uy/",
+     "what_it_supports": "OPI member list (discovery evidence)"
+    }
+   ],
+   "publisher": "InfoRocha",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "mostly local; no bylines",
+   "syndication_risk": "departmental government notices",
+   "expected_articles_per_week": 35,
+   "volume_basis": "sourced count 148 items in December 2026 up to 12-30 (archive counter)",
+   "diversity_contribution": "Rocha (east).",
+   "risks": "No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Dated URLs; OPI member; adds a department with no outlet."
+  },
+  {
+   "research_id": "UY-R09",
+   "country_id": "uy",
+   "name": "El Acontecer",
+   "outlet_id": "uy_el_acontecer",
+   "status": "known_candidate",
+   "origin": "https://elacontecer.com.uy/",
+   "routes": [
+    {
+     "url": "https://elacontecer.com.uy/sociedad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elacontecer.com.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://elacontecer.com.uy/politica/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elacontecer.com.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://elacontecer.com.uy/policial/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elacontecer.com.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://elacontecer.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elacontecer.com.uy/",
+     "evidence_note": "items 2026-12-28 to 12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Durazno",
+   "city": "Durazno",
+   "timezone": "America/Montevideo",
+   "profile": "Daily newspaper of Durazno with bylined reporting.",
+   "sources": [
+    {
+     "url": "https://elacontecer.com.uy/",
+     "what_it_supports": "identity, sections, activity"
+    },
+    {
+     "url": "https://elacontecer.com.uy/sociedad/rio-yi-durazno-nuevas-lluvias-30-diciembre-2026/",
+     "what_it_supports": "byline, date, ~400 words, no wall"
+    }
+   ],
+   "publisher": "El Acontecer (diario)",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined local reporting observed",
+   "syndication_risk": "'uruguay' and 'tendencias' sections may be non-local",
+   "expected_articles_per_week": 30,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Centre of the country.",
+   "risks": "Exclude tendencias/necrologicos/farmacia pages. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Was left out of waves 2-4 only for lack of an access route; routes are now observed."
+  },
+  {
+   "research_id": "UY-R12",
+   "country_id": "uy",
+   "name": "El Pueblo (Salto)",
+   "outlet_id": "uy_el_pueblo_salto",
+   "status": "known_candidate",
+   "origin": "https://elpueblodigital.uy/",
+   "routes": [
+    {
+     "url": "https://elpueblodigital.uy/seccion/politica-y-gobierno/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elpueblodigital.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://elpueblodigital.uy/seccion/policiales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elpueblodigital.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://elpueblodigital.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://elpueblodigital.uy/",
+     "evidence_note": "items 2026-12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Salto",
+   "city": "Salto",
+   "timezone": "America/Montevideo",
+   "profile": "Daily newspaper of Salto (LISECOR S.A.).",
+   "sources": [
+    {
+     "url": "https://elpueblodigital.uy/",
+     "what_it_supports": "publisher, director, OPI membership, sections"
+    },
+    {
+     "url": "https://elpueblodigital.uy/salto-amanece-desbordado-debido-a-las-intensas-lluvias-que-cayeron-durante-la-madrugada/",
+     "what_it_supports": "~200 words, 'Redacción EL PUEBLO', no wall seen"
+    }
+   ],
+   "publisher": "LISECOR S.A.",
+   "ownership_note": "LISECOR S.A. (stated on publisher site)",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "unknown",
+   "access_note": "Subscription link in the menu (print); no gate seen on the sampled article.",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "editorial-staff reporting on Salto; some items labelled external content",
+   "syndication_risk": "'contenido externo' items must be excluded",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Salto (north-west), where the registered Diario Cambio yields nothing.",
+   "risks": "No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Direct fetch now succeeded (failed in the 12-27 research); diarioelpueblo.com.uy redirects here."
+  },
+  {
+   "research_id": "UY-N06",
+   "country_id": "uy",
+   "name": "Florida Noticias",
+   "outlet_id": "uy_florida_noticias",
+   "status": "new",
+   "origin": "https://floridanoticias.com.uy/",
+   "routes": [
+    {
+     "url": "https://floridanoticias.com.uy/category/sociedad/florida/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://floridanoticias.com.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://floridanoticias.com.uy/category/politica/departamental/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://floridanoticias.com.uy/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://floridanoticias.com.uy/blog/",
+     "kind": "archive",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://floridanoticias.com.uy/",
+     "evidence_note": "'Todas las noticias' link"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Florida",
+   "city": "Florida",
+   "timezone": "America/Montevideo",
+   "profile": "Local online daily of TVF Medios (TV Florida, FM Florida 89.3).",
+   "sources": [
+    {
+     "url": "https://floridanoticias.com.uy/",
+     "what_it_supports": "publisher group, sections, activity"
+    },
+    {
+     "url": "https://floridanoticias.com.uy/detuvieron-a-un-joven-con-182-envoltorios-de-pasta-base-se-fue-a-la-carcel/",
+     "what_it_supports": "~140 words, no byline, no wall"
+    }
+   ],
+   "publisher": "TVF Medios",
+   "ownership_note": "part of TVF Medios (footer)",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "local interviews and police items",
+   "syndication_risk": "intendencia announcements",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Florida (centre-south).",
+   "risks": "Short bodies. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Open, current, identified publisher group."
+  },
+  {
+   "research_id": "UY-N08",
+   "country_id": "uy",
+   "name": "Radio Montecarlo",
+   "outlet_id": "uy_radio_montecarlo",
+   "status": "new",
+   "origin": "http://www.radiomontecarlo.com.uy/",
+   "routes": [
+    {
+     "url": "http://www.radiomontecarlo.com.uy/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "http://www.radiomontecarlo.com.uy/",
+     "evidence_note": "items 2026-12-30, URLs /YYYY/MM/DD/section/slug/"
+    },
+    {
+     "url": "https://www.radiomontecarlo.com.uy/nacionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "http://www.radiomontecarlo.com.uy/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Montevideo",
+   "timezone": "America/Montevideo",
+   "profile": "National AM broadcaster with a written news site.",
+   "sources": [
+    {
+     "url": "http://www.radiomontecarlo.com.uy/",
+     "what_it_supports": "company, sections, activity"
+    },
+    {
+     "url": "https://www.radiomontecarlo.com.uy/2026/12/30/nacionales/no-habra-aumento-de-los-combustibles-para-el-mes-de-enero/",
+     "what_it_supports": "byline, time, ~145 words, no wall"
+    }
+   ],
+   "publisher": "Monte Carlo S.A.",
+   "ownership_note": "Monte Carlo S.A. (footer). Possible common group with Telenoche/Canal 4: NOT verified here",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined national items",
+   "syndication_risk": "international section may be agency text",
+   "expected_articles_per_week": 75,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Second national publisher for general news.",
+   "risks": "Short bodies; home redirects to http; check group overlap with uy_telenoche.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "National, dated URLs, bylines, open: direct counterweight to Montevideo Portal."
+  },
+  {
+   "research_id": "UY-N09",
+   "country_id": "uy",
+   "name": "Telemundo (Teledoce)",
+   "outlet_id": "uy_teledoce_telemundo",
+   "status": "new",
+   "origin": "https://www.teledoce.com/telemundo/",
+   "routes": [
+    {
+     "url": "https://www.teledoce.com/telemundo/nacionales/",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.teledoce.com/",
+     "evidence_note": "section linked on home"
+    },
+    {
+     "url": "https://www.teledoce.com/telemundo/policiales/",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.teledoce.com/",
+     "evidence_note": "section linked on home"
+    },
+    {
+     "url": "https://www.teledoce.com/telemundo/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.teledoce.com/telemundo/",
+     "evidence_note": "news front page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Montevideo",
+   "timezone": "America/Montevideo",
+   "profile": "News site of the national TV channel Teledoce.",
+   "sources": [
+    {
+     "url": "https://www.teledoce.com/telemundo/",
+     "what_it_supports": "identity, sections"
+    },
+    {
+     "url": "https://www.teledoce.com/telemundo/nacionales/murio-un-hombre-luego-que-un-remolcador-de-buquebus-volcara-en-el-puerto-de-colonia-mientras-asistia-el-atraque-de-un-buque/",
+     "what_it_supports": "2026-12-30 15:07, ~240 words, no wall"
+    }
+   ],
+   "publisher": "Teledoce",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "national news; no byline on sample",
+   "syndication_risk": "international/economy may be agency",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "National volume from a third media group.",
+   "risks": "Video-only items must fail the BODY gate; volume unmeasured.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "National newsroom, written bodies, open; large expected volume."
+  }
+ ]
+}

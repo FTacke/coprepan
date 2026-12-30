@@ -265,6 +265,11 @@ def test_the_stock_counts_a_document_once_keeps_the_unqualified_beside_it_and_sh
     assert doc["text_reuse"]["groups"] == 1 and doc["text_reuse"]["cross_outlet_groups"] == 1 and doc["text_reuse"]["subtracted"] is False
     country = {c["country_id"]: c for c in doc["countries"]}
     assert country["uy"]["body_words"] == 1250 and country["uy"]["attainment"] == round(1250 / 2_000_000, 4)
+    # CPD-0092: the later of the two copies is named per country (the target leaves it out, the ceiling does not); 2026-Q4
+    # keeps its target and has no ceiling
+    assert country["uy"]["exact_copy_words"] == 300 and doc["target_body_words_per_country"] == 2_000_000
+    assert "ceiling_body_words_per_country" not in doc
+    assert X.validate_stock({**doc, "generated_at": "2026-12-14T12:00:00Z"}).exact_copy_words == {"uy": 300}
     pending = {o["outlet_id"]: o for o in doc["outlets"]}["uy_el_pais"]
     assert pending["pending_documents"] == 3 and pending["estimate_flag"] in ("country_fallback", "panel_lower_quartile", "none")
     assert doc["pending"]["documents"] == 3 and "acq1-s" in doc["runs_accounted"]
@@ -279,6 +284,7 @@ def test_a_new_quarters_stock_expects_nothing_of_what_was_fetched_before_it(ws):
            {"outlet_id": "uy_el_pais", "run_id": "acq1-edge", "fetch_started_at": "2026-12-31T23:30:00.000000Z"}]
     doc = ST.compute(ws, SCOPE, now=now, rows=[], holds=[], planned=_planned(due))
     assert doc["quarter"] == "2027-Q1" and doc["pending"]["documents"] == 2
+    assert doc["target_body_words_per_country"] == 2_500_000 and doc["ceiling_body_words_per_country"] == 3_000_000
     assert {o["outlet_id"]: o["pending_documents"] for o in doc["outlets"]} == {"uy_el_pais": 2}
     assert {"acq1-old", "acq1-new", "acq1-edge"} <= set(doc["runs_accounted"])          # none is counted again by a controller
 

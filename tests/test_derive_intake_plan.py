@@ -107,3 +107,37 @@ def test_a_channel_of_an_earlier_quarter_is_no_way_to_new_articles():
 
 def test_an_address_with_an_impossible_date_names_no_period():
     assert _script().of_a_past_period("https://x.test/2026/02/31/", datetime.date(2027, 1, 4)) is False
+
+
+def test_the_rhythm_of_a_window_is_set_by_name_and_stays_inside_the_budget():
+    """A poll interval per channel and an item allowance per outlet; a name the plan does not have is refused."""
+    module = _script()
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    outlets = json.loads(json.dumps(plan["outlets"]))
+    first, channel = outlets[0]["outlet_id"], outlets[0]["channels"][0]["channel_id"]
+    budget = intake.IntakeBudget(**plan["budget"])
+    module.apply_rhythm(outlets, {channel: 43200}, {first: budget.item_requests_per_outlet})
+    assert outlets[0]["channels"][0]["poll_seconds"] == 43200
+    assert outlets[0]["allowance"]["item_requests"] == budget.item_requests_per_outlet
+    changed = {**plan, "outlets": outlets}
+    registry_document = R.load_registry(CHECKOUT / "config" / "outlet_registry.json")
+    intake.validate_plan(changed, registry_document, P.load_policy(), {})
+    for poll, allowance in (({"xx_none:ch:rss_001": 3600}, {}), ({}, {"xx_none": 1}), ({channel: 60}, {})):
+        with pytest.raises(SystemExit):
+            module.apply_rhythm(json.loads(json.dumps(plan["outlets"])), poll, allowance)
+    module.apply_rhythm(outlets, {}, {first: budget.item_requests_per_outlet + 1})
+    with pytest.raises(intake.IntakeStopped):
+        intake.validate_plan({**plan, "outlets": outlets}, registry_document, P.load_policy(), {})
+
+
+def test_every_plan_of_a_quarter_with_a_ceiling_is_derived_with_its_quota():
+    """CPD-0092: the derivation adds the block, the target and the ceiling; a 2026 plan stays as it is."""
+    module = _script()
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    assert module.apply_quota(CHECKOUT, plan, "2026-Q4") == plan
+    quoted = module.apply_quota(CHECKOUT, plan, "2027-Q1")
+    assert quoted["budget"]["target_body_words_per_country"] == 2_500_000
+    assert quoted["budget"]["ceiling_body_words_per_country"] == 3_000_000
+    assert quoted["quota"]["quarter"] == "2027-Q1" and quoted["quota"]["prior"]
+    assert set(quoted["quota"]["prior"]) <= {o["outlet_id"] for o in quoted["outlets"]}
+    intake.validate_plan(quoted, R.load_registry(CHECKOUT / "config" / "outlet_registry.json"), P.load_policy(), {})

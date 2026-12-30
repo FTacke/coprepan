@@ -9,18 +9,22 @@ The controller of :mod:`coprepan.intake` with three differences:
    backlog is paced so that the daily budget lasts the day.
 3. **What it delivers:** after a cycle's answers are preserved, the cycle's run is published as a closed, write-once unit
    that scientific processing may read while the intake goes on.
+
+A plan with a ``quota`` block (CPD-0092, :mod:`coprepan.quota`) changes the second point: every listed candidate is sampled at
+a recorded rate per outlet and day, the steps by coverage level (caps per cycle, half as many polls) are off, and no article
+of a country is started near its ceiling. Polls are never held back.
 """
 
 from __future__ import annotations
 
 import json
 from collections import Counter, deque
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from . import (acquisition, adaptive, canary_driver, candidate_filter, exchange, extraction, http_acquisition, intake as I,
-               pack, preservation, preservation_worker, quarter, quarter_intake, schedule)
+               pack, preservation, preservation_worker, quarter, quarter_intake, quota, schedule)
 from .canonical import sha256_file
 from .identity import format_instant
 
@@ -99,7 +103,8 @@ class OutletQueue:
 
 
 def build_queues(env: "I.Environment", outlets: Sequence[Mapping[str, Any]], loaded: dict[str, Any], state: Mapping[str, Any],
-                 started_at: datetime, cycle_started: datetime) -> tuple[dict[str, OutletQueue], Counter]:
+                 started_at: datetime, cycle_started: datetime,
+                 selected: Callable[[str, Mapping[str, Any], Any], bool] | None = None) -> tuple[dict[str, OutletQueue], Counter]:
     index = loaded.setdefault("dates", quarter_intake.DateIndex())
     index.update(loaded["tables"])
     histories = schedule.histories(loaded["log"].rows())
@@ -124,9 +129,139 @@ def build_queues(env: "I.Environment", outlets: Sequence[Mapping[str, Any]], loa
             row = decisions.get((chosen.candidate_id, ruleset))
             return row is None or row["decision"] == candidate_filter.QUALIFIED
 
-        queues[identifier] = OutletQueue(*(list(filter(askable, tiers[tier])) for tier in
-                                           (quarter_intake.NEW, quarter_intake.BACKLOG, quarter_intake.CLARIFY)))
+        new, backlog, clarify = (list(filter(askable, tiers[tier])) for tier in
+                                 (quarter_intake.NEW, quarter_intake.BACKLOG, quarter_intake.CLARIFY))
+        if selected is not None:                        # a quota (CPD-0092): only what the sample holds
+            new, backlog, clarify = ([c for c in tier if selected(identifier, own[identifier][c.candidate_id], c)]
+                                     for tier in (new, backlog, clarify))
+            # a candidate known only from being newly listed is askable only while this intake runs: it goes first
+            clarify.sort(key=lambda c: c.classification.basis != "new_listing")
+        queues[identifier] = OutletQueue(new, backlog, clarify)
     return queues, classes
+
+
+# --- the quota of a plan (CPD-0092) -------------------------------------------------------------------
+
+
+class QuotaGate:
+    """The sample of one cycle: the rates on record, and what the selection record says about a candidate that is asked."""
+
+    def __init__(self, block: Mapping[str, Any], book: "quota.RateBook") -> None:
+        self.block, self.book = block, book
+        self.decisions: dict[str, dict[str, Any]] = {}
+        self.left_out: Counter[str] = Counter()           # why a queued candidate is not asked
+
+    def __call__(self, outlet_id: str, row: Mapping[str, Any], chosen: Any) -> bool:
+        if chosen.classification.quarter != self.block["quarter"]:
+            self.left_out["another_quarter"] += 1
+            return False
+        found = self.book.rate_of(outlet_id, quota.listed_day(row["first_listed_at"]))
+        if found is None:
+            self.left_out["no_rate_yet"] += 1             # decided by the file of a later day
+            return False
+        number = quota.u(self.block["seed"], chosen.candidate_id)
+        if number >= found[1]:
+            self.left_out["not_sampled"] += 1
+            return False
+        self.decisions[chosen.candidate_id] = {"epoch": found[0].isoformat(), "rate": found[1], "u": round(number, 8)}
+        return True
+
+
+def listing_counts(env: "I.Environment", outlets: Sequence[Mapping[str, Any]], loaded: dict[str, Any], day: date,
+                   block_quarter: str) -> dict[str, tuple[int, int]]:
+    """``outlet -> (articles of the quarter first listed in the last complete days before ``day``, of those days how many were
+    observed)``. A day is observed when anything was first listed for any outlet of the plan, and for an outlet not before its
+    first listing. An undated candidate counts when it was not in the first reading of its channel (it was then new)."""
+    since, records = day - timedelta(days=quota.SUPPLY_DAYS), {}
+    for outlet in outlets:
+        records[outlet["outlet_id"]] = env.registry.resolve(outlet["outlet_id"])
+    first_of_outlet: dict[str, str] = {}
+    first_of_channel: dict[str, str] = {}
+    recent: list[tuple[str, str, Mapping[str, Any]]] = []
+    for identifier, row in loaded["tables"].candidates.items():
+        outlet_id = row["outlet_id"]
+        if outlet_id not in records:
+            continue
+        listed = row["first_listed_at"]
+        channel = row.get("first_channel_id") or ""
+        first_of_outlet[outlet_id] = min(first_of_outlet.get(outlet_id, listed), listed)
+        first_of_channel[channel] = min(first_of_channel.get(channel, listed), listed)
+        if since.isoformat() <= listed[:10] < day.isoformat():
+            recent.append((outlet_id, identifier, row))
+    index = loaded.setdefault("dates", quarter_intake.DateIndex())
+    index.update(loaded["tables"])
+    now = env.clock()
+    counts: Counter[str] = Counter()
+    days: set[str] = set()
+    for outlet_id, identifier, row in recent:
+        days.add(row["first_listed_at"][:10])
+        record = records[outlet_id]
+        ruleset = candidate_filter.ruleset_id((env.candidate_rules or {}).get(outlet_id))
+        decision = loaded["qualifications"].rows.get((identifier, ruleset))
+        if decision is not None and decision["decision"] != candidate_filter.QUALIFIED:
+            continue
+        found = quarter.classify(published=index.published.get(identifier, []), modified=index.modified.get(identifier, []),
+                                 url=row.get("fetch_url"), timezone_name=record.get("timezone"), now=now)
+        channel = row.get("first_channel_id") or ""
+        newly = (found.label == quarter.UNKNOWN
+                 and {c["channel_id"]: c["kind"] for c in record["channels"]}.get(channel) in ("rss", "atom", "section_page")
+                 and _instant(row["first_listed_at"]) > _instant(first_of_channel[channel]))
+        if found.quarter == block_quarter and (found.label in (quarter.CURRENT, quarter.UNKNOWN_PLAUSIBLE) or newly):
+            counts[outlet_id] += 1
+    return {o: (counts[o], sum(1 for d in days if o in first_of_outlet and d >= first_of_outlet[o][:10])) for o in records}
+
+
+def answered_shares(rows: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+    """The 2xx (or 304) share of each outlet's last item requests that a server answered; an outlet with too few is left out."""
+    last: dict[str, deque] = {}
+    for row in rows:
+        status = (row.get("result") or {}).get("status")
+        if row.get("event") != "FINISHED" or row.get("fetch_kind") != "item" or not isinstance(status, int) or not row.get("candidate_id"):
+            continue
+        outlet_id = row["candidate_id"].split(":cand:")[0]
+        last.setdefault(outlet_id, deque(maxlen=quota.ANSWERS_LOOKED_AT)).append(200 <= status < 300 or status == 304)
+    return {o: sum(found) / len(found) for o, found in last.items() if len(found) >= quota.ANSWERS_NEEDED}
+
+
+def quota_gate(env: "I.Environment", plan: Mapping[str, Any], outlets: Sequence[Mapping[str, Any]],
+               loaded: dict[str, Any], stock: exchange.Stock | None, stock_status: str, coverage: adaptive.Coverage,
+               access_holds: Mapping[str, str]) -> QuotaGate:
+    """The gate of a cycle; computes and writes today's rates if no file names every outlet of the plan yet."""
+    block = plan["quota"]
+    book = quota.RateBook(quota.rates_directory(env.workspace.root, block["quarter"]))
+    now = env.clock()
+    day = now.astimezone(timezone.utc).date()
+    span = quota.quarter_from(block["quarter"])
+    # no rates outside the quarter: the stock is then another quarter's, and its rates would bound the first days of this one
+    if not span.start <= day <= span.end or not book.missing(day, [o["outlet_id"] for o in outlets]):
+        return QuotaGate(block, book)
+    listed = listing_counts(env, outlets, loaded, day, block["quarter"])
+    shares = answered_shares(loaded["log"].rows())
+    inputs = []
+    for outlet in outlets:
+        identifier = outlet["outlet_id"]
+        allowed = (outlet.get("allowance") or {}).get("item_requests")
+        count, observed = listed[identifier]
+        inputs.append({
+            "outlet_id": identifier, "country_id": outlet["country_id"], "listed": count, "observed_days": observed,
+            "processed_documents": stock.outlets[identifier].processed_documents if stock and identifier in stock.outlets else 0,
+            "words_in_quarter": coverage.qualified[identifier], "answered_share": shares.get(identifier, 1.0),
+            "items_per_day_cap": allowed, "blocked": allowed == 0 or bool(set(outlet["web_origins"]) & set(access_holds))})
+    countries: dict[str, dict[str, int]] = {}
+    for identifier, country in coverage.countries.items():          # also an outlet the stock counts and the plan no longer asks
+        row = countries.setdefault(country, {"accepted": 0, "exact_copy_words": 0, "expected": 0})
+        row["accepted"] += coverage.qualified[identifier]
+        row["expected"] += coverage.expected[identifier]
+    for country, words in (stock.exact_copy_words if stock else {}).items():
+        if country in countries:
+            countries[country]["exact_copy_words"] = words
+    computed = quota.compute_rates(block, day=day, target=plan["budget"]["target_body_words_per_country"], outlets=inputs,
+                                   countries=countries, previous=None if stock_status == exchange.FRESH else book.latest(day))
+    book.write({"epoch": day.isoformat(), "quarter": block["quarter"], "version": block["version"], "seed": block["seed"],
+                "made_by": plan["intake_id"], "made_at": format_instant(now),
+                "stock": {"status": stock_status, "name": stock.name if stock else None, "sha256": stock.sha256 if stock else None},
+                **computed})
+    return QuotaGate(block, book)
 
 
 def _new_picks(loaded: dict[str, Any], state_dir: Path, window_seconds: int) -> adaptive.RollingCounter:
@@ -152,6 +287,7 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
           counts: Counter[str]) -> tuple[str | None, dict[str, Any] | None]:
     """Returns ``(why no more is asked, or None; the state of a stopped intake, or None)`` -- as the other controllers."""
     held = adaptive_state(state)
+    block = plan.get("quota")                                 # CPD-0092: absent -> everything below as without it
     held["unpublished"].setdefault(run_.run_id, [])           # every run is delivered, also one that fetched nothing
     stock, stock_status = read_stock(env, state, state_dir)
     coverage = coverage_now(env, plan, budget, state, stock)
@@ -209,7 +345,8 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
         reachable.append(outlet)
     due: dict[str, list[Mapping[str, Any]]] = {}
     for outlet in reachable:
-        stretch = adaptive.POLL_STRETCH[adaptive.level_of(ratios[outlet["country_id"]])]
+        # under a quota a channel is never polled less for the words of its country: what no poll sees is lost
+        stretch = 1 if block else adaptive.POLL_STRETCH[adaptive.level_of(ratios[outlet["country_id"]])]
         channels = []
         for channel in ([] if draining else outlet["channels"]):
             if channel["url"] in fetcher.access_holds:
@@ -248,9 +385,14 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
     polls = fetcher.total - before
 
     # 2. items, one at a time, whoever is furthest behind first
-    queues, classes = build_queues(env, outlets, loaded, state, started_at, cycle_started)
+    gate = (quota_gate(env, plan, outlets, loaded, stock, stock_status, coverage, fetcher.access_holds)
+            if block else None)                               # after the polls: the day the rates are for has begun
+    queues, classes = build_queues(env, outlets, loaded, state, started_at, cycle_started, selected=gate)
     queued = {tier: sum(q.counts()[tier] for q in queues.values()) for tier in ("new", "backlog", "clarify")}
     loaded["candidate_rows"] = loaded.get("candidate_rows") or http_acquisition.CandidateRows(loaded["log"])
+    day_budgets = ({country: row["budget"] for day in sorted(gate.book.countries) for country, row in gate.book.countries[day].items()}
+                   if gate else {})                           # the newest file that names a country decides
+    at_ceiling: set[str] = set()
     new_picks = _new_picks(loaded, state_dir, budget.limit_window_seconds)
     pace = adaptive.hourly_pace(budget.requests_per_window, budget.limit_window_seconds, stock_status)
     # The backlog is also spread within the hour (at most twice its even rate): asked in a burst, the pace would be spent on
@@ -289,8 +431,13 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             I.pause(env, min(60.0, max(1.0, (items_end - now).total_seconds())))
             continue
         ratios = coverage.ratios()
-        levels = {country: adaptive.level_of(ratio) for country, ratio in ratios.items()}
-        alive = [i for i, o in by_id.items() if not is_held(o) and refused_until.get(i, now) <= now]
+        # a quota steers by its rates, not by levels: every country is then asked as one that is below its target
+        levels = {country: adaptive.BELOW if block else adaptive.level_of(ratio) for country, ratio in ratios.items()}
+        if block:                                          # the brake: accepted and expected words near the ceiling
+            at_ceiling.update(c for c, ratio in ratios.items() if quota.braked(
+                ratio * budget.target_body_words_per_country, budget.ceiling_body_words_per_country, day_budgets.get(c, 0)))
+        alive = [i for i, o in by_id.items()
+                 if not is_held(o) and refused_until.get(i, now) <= now and o["country_id"] not in at_ceiling]
 
         def level(identifier: str) -> str:
             return levels[by_id[identifier]["country_id"]]
@@ -383,7 +530,8 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             handle.write(json.dumps({"at": format_instant(env.clock()), "cycle": state["cycle"], "run_id": run_.run_id,
                                      "outlet_id": identifier, "candidate_id": candidate.candidate_id, "tier": tier,
                                      "country_id": chosen_outlet.country, "country_ratio": round(chosen_outlet.ratio, 4),
-                                     "quarter_scope": candidate.classification.as_record()}, ensure_ascii=False) + "\n")
+                                     "quarter_scope": candidate.classification.as_record(),
+                                     **({"quota": gate.decisions[candidate.candidate_id]} if gate else {})}, ensure_ascii=False) + "\n")
         if (env.clock() - written).total_seconds() >= STATE_WRITE_SECONDS:
             state["requests_total"], state["items_by_outlet"] = fetcher.total, dict(sorted(fetcher.items_by_outlet.items()))
             state["last_checkpoint_at"] = format_instant(env.clock())
@@ -391,7 +539,9 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
             written = env.clock()
     if too_many_errors():
         return systemic()
-    held["left"] = {identifier: q.counts() for identifier, q in sorted(queues.items()) if any(q.counts().values())}
+    if at_ceiling:
+        I._log(state_dir, f"held by the ceiling, items stay due: {', '.join(sorted(at_ceiling))}")
+    held["left"] ={identifier: q.counts() for identifier, q in sorted(queues.items()) if any(q.counts().values())}
     left = {tier: sum(q.counts()[tier] for q in queues.values()) for tier in ("new", "backlog", "clarify")}
     held["coverage"] = coverage.snapshot()
     state["requests_total"], state["items_by_outlet"] = fetcher.total, dict(sorted(fetcher.items_by_outlet.items()))
@@ -433,7 +583,8 @@ def cycle(env: "I.Environment", plan: Mapping[str, Any], state: dict[str, Any], 
         "requested_by_country": dict(sorted(by_country.items())), "left_unrequested": left, "not_askable": not_askable,
         "waits_for_pace_or_limit": paced_waits, "requests_total": fetcher.total, "requests_in_window": fetcher.requests_in_window(),
         "items_end": format_instant(items_end), "preservation_seconds": round(spent, 1),
-        "country_ratios": {c: row["ratio"] for c, row in (held["coverage"] or {}).items()}})
+        "country_ratios": {c: row["ratio"] for c, row in (held["coverage"] or {}).items()},
+        **({"quota": {"not_asked": dict(sorted(gate.left_out.items())), quota.HELD_BY_CEILING: sorted(at_ceiling)}} if gate else {})})
     I.write_state(state_dir, state)
     return blocked, None
 
@@ -694,4 +845,4 @@ def publish_local_units(env: "I.Environment", plan: Mapping[str, Any], state: di
 
 
 __all__ = ["cycle", "publish_units", "publish_local_units", "reconcile_units", "read_stock", "coverage_now", "adaptive_state", "OutletQueue", "build_queues",
-           "ESCALATIONS_FILE"]
+           "QuotaGate", "quota_gate", "listing_counts", "answered_shares", "ESCALATIONS_FILE"]
