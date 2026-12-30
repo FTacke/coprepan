@@ -1,0 +1,561 @@
+{
+  "candidate_rules": {},
+  "candidate_rules_basis": {
+    "all": "none: no article address pattern is evidenced for any listing of this set"
+  },
+  "gate": "O-11",
+  "inputs": {
+    "programme": {
+      "file": "config/source_discovery/portfolio/qualification_program_2026-12-27.2.json",
+      "sha256": "0b912efb2546c615d994cfba868d2d4c74d1999464250a7f9a7d69a32b2d7468"
+    },
+    "registry_sha256_before": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c",
+    "research": {
+      "file": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json",
+      "sha256": "af593a3dc19eb8705979081e81175b189e4368dfea65686ea7805c716a761921"
+    }
+  },
+  "left_out": [
+    {
+      "name": "Búsqueda",
+      "reason": "Zugangsmodell ungeklärt (Verlag bietet kostenpflichtigen Gesamtzugang); Bedingungen liegen nicht im Repository",
+      "research_id": "UY-R04"
+    }
+  ],
+  "new_outlets": [
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_la_region:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "La Región",
+      "evidence": [
+        {
+          "claim": "the outlet La Región (https://laregion.cr), country cr: Digitalnachrichten; Zona Norte / national",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laregion.cr"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laregion.cr/categorias/noticias-costa-rica/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laregion.cr/"
+        },
+        {
+          "claim": "channel cr_la_region:ch:section_page_r001 (section_listing) at https://laregion.cr/categorias/noticias-costa-rica/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laregion.cr/categorias/noticias-costa-rica/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: öffentliche Seite direkt im Recherchetool lesbar; Volltext-/Paywallstatus outletweit unbekannt",
+        "moved from wave 3 of the programme to wave 4 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://laregion.cr/categorias/noticias-costa-rica/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_la_region",
+      "portfolio_ref": {
+        "order": 62,
+        "research_id": "CR-R13",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_la_region-url-rules/v1"
+      },
+      "web_origins": [
+        "https://laregion.cr"
+      ],
+      "why_in_the_set": "delivery class B; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_la_republica:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "La República",
+      "evidence": [
+        {
+          "claim": "the outlet La República (https://larepublica.net), country cr: Tageszeitung / Zeitung; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://larepublica.net"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.larepublica.net/nacionales/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.larepublica.net/laura-fernandez-no-participara-en-cena-organizada-por-ee-uu-para-paises-de-la-iniciativa-escudo-de-las-americas/"
+        },
+        {
+          "claim": "channel cr_la_republica:ch:section_page_r001 (section_listing) at https://www.larepublica.net/nacionales/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.larepublica.net/nacionales/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 4 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.larepublica.net/nacionales/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_la_republica",
+      "portfolio_ref": {
+        "order": 63,
+        "research_id": "CR-R14",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_la_republica-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.larepublica.net",
+        "https://larepublica.net"
+      ],
+      "why_in_the_set": "delivery class B; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_el_guardian:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "El Guardián",
+      "evidence": [
+        {
+          "claim": "the outlet El Guardián (https://elguardian.cr), country cr: Digitalnachrichten; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elguardian.cr"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elguardian.cr/acerca-de/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elguardian.cr/"
+        },
+        {
+          "claim": "channel cr_el_guardian:ch:section_page_r001 (homepage_listing) at https://elguardian.cr/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elguardian.cr/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 4 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://elguardian.cr/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_el_guardian",
+      "portfolio_ref": {
+        "order": 64,
+        "research_id": "CR-R11",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_el_guardian-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elguardian.cr"
+      ],
+      "why_in_the_set": "delivery class B; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_semanario_universidad:ch:section_page_r001",
+        "cr_semanario_universidad:ch:section_page_r002",
+        "cr_semanario_universidad:ch:section_page_r003",
+        "cr_semanario_universidad:ch:section_page_r004"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "Semanario Universidad",
+      "evidence": [
+        {
+          "claim": "the outlet Semanario Universidad (https://semanariouniversidad.com), country cr: Universitätsgetragenes journalistisches Wochenmedium, nationale Eigenberichterstattung in Politik und Gesellschaft",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com"
+        },
+        {
+          "claim": "named as a source for this outlet: Trägerschaft und Redaktion",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://mediapolis.ucr.ac.cr/medios/semanario-universidad/"
+        },
+        {
+          "claim": "named as a source for this outlet: Oktober-Datumsbeleg",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/pais/page/49/"
+        },
+        {
+          "claim": "named as a source for this outlet: November-Meldungen zum Indexzeitpunkt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/ultima-hora/"
+        },
+        {
+          "claim": "channel cr_semanario_universidad:ch:section_page_r001 (paginated_listing) at https://semanariouniversidad.com/pais/page/49/: publisher_indexed; País-Archiv mit datiertem Treffer am 16. Oktober 2026 im Index; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/pais/page/49/"
+        },
+        {
+          "claim": "channel cr_semanario_universidad:ch:section_page_r002 (paginated_listing) at https://semanariouniversidad.com/pais/page/19/: publisher_indexed; Paginierte Ressortseite mit Oktober im beobachteten Indexstand; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/pais/page/19/"
+        },
+        {
+          "claim": "channel cr_semanario_universidad:ch:section_page_r003 (section_listing) at https://semanariouniversidad.com/ultima-hora/: publisher_indexed; Datierte aktuelle Meldungen, November im beobachteten Indexstand; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/ultima-hora/"
+        },
+        {
+          "claim": "channel cr_semanario_universidad:ch:section_page_r004 (paginated_listing) at https://semanariouniversidad.com/page/202/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://semanariouniversidad.com/page/202/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Universidad de Costa Rica. Trägerschaft als eigenes Quellenmerkmal festhalten.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: institutional publisher; campus and press texts; weekly volume",
+        "access note of the delivery: Öffentlich indexierte Nachrichtenlisten. Abonnementportal und laufende Webredaktion separat behandeln."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://semanariouniversidad.com/pais/page/49/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://semanariouniversidad.com/pais/page/19/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://semanariouniversidad.com/ultima-hora/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r004",
+          "kind": "section_page",
+          "url": "https://semanariouniversidad.com/page/202/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_semanario_universidad",
+      "portfolio_ref": {
+        "order": 80,
+        "research_id": "CR-R05",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_semanario_universidad-url-rules/v1"
+      },
+      "web_origins": [
+        "https://semanariouniversidad.com"
+      ],
+      "why_in_the_set": "unverified, rhythm weekly, profile general (claimed): less written text or a text-type check expected; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_monumental:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "Monumental",
+      "evidence": [
+        {
+          "claim": "the outlet Monumental (https://monumental.co.cr), country cr: Radio-Webredaktion; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://monumental.co.cr"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.monumental.co.cr/category/nacionales/politica/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.monumental.co.cr/category/nacionales/salud/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gruporepretel.com/radio/monumental"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://mediapolis.ucr.ac.cr/medios/radio-monumental/"
+        },
+        {
+          "claim": "channel cr_monumental:ch:section_page_r001 (section_listing) at https://www.monumental.co.cr/category/nacionales/politica/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.monumental.co.cr/category/nacionales/politica/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: Grupo Repretel (Gruppenwebsite) | editorial_network: gemeinsamer Konzern mit Repretel; redaktionelle und textuelle Unabhängigkeit offen",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: count once with Noticias Repretel",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.monumental.co.cr/category/nacionales/politica/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_monumental",
+      "portfolio_ref": {
+        "order": 81,
+        "research_id": "CR-R10",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_monumental-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.monumental.co.cr",
+        "https://monumental.co.cr"
+      ],
+      "why_in_the_set": "broadcaster, rhythm unverified, profile unverified (claimed): less written text or a text-type check expected; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Costa_Rica"
+      },
+      "channel_order": [
+        "cr_noticias_repretel:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "cr",
+      "display_name": "Noticias Repretel",
+      "evidence": [
+        {
+          "claim": "the outlet Noticias Repretel (https://repretel.com), country cr: TV-Webredaktion; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://repretel.com"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.repretel.com/noticia/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gruporepretel.com/radio/monumental"
+        },
+        {
+          "claim": "channel cr_noticias_repretel:ch:section_page_r001 (section_listing) at https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/"
+        },
+        {
+          "claim": "time zone America/Costa_Rica",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: Grupo Repretel | editorial_network: Monumental im selben Konzern; Textdubletten/Redaktionstrennung prüfen",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cr_noticias_repretel:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cr_noticias_repretel",
+      "portfolio_ref": {
+        "order": 82,
+        "research_id": "CR-R15",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 4
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cr_noticias_repretel-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.repretel.com",
+        "https://repretel.com"
+      ],
+      "why_in_the_set": "broadcaster, rhythm unverified, profile unverified (claimed): less written text or a text-type check expected; listing page"
+    }
+  ],
+  "not_a_claim": "a technical qualification set; not a sample of the press of any country; no address in it has been requested by this project; every address, property and owner statement is a claim of third-party research; registration is no statement that an outlet is eligible, independent or productive; language of the articles is not verified",
+  "open_for_the_operator": [
+    "whether registration may precede the identity check against the publishers' own pages",
+    "exile status, institutional control and the other CPD-0080 properties are not assigned by this proposal"
+  ],
+  "policy_version_after": "canary/2026-10-10.1",
+  "prepared_on": "2026-12-30",
+  "proposed": [],
+  "purpose": "outlets of source qualification wave 4 (cr); the registration enables a capped, separately authorised qualification and nothing else",
+  "record_stem": "q1_w4",
+  "schema": "coprepan-registry-registration-proposal/v1",
+  "selection_rule": "re-ordering of waves 2-4 of the qualification programme 2026-12-27.2 (recommended, WAVES_2_4.md): Uruguay and concentration countries first; channels only from evidenced routes on the outlet's own host that list articles",
+  "status": "PROPOSAL - nothing in it is registered; it becomes a registration only when it is approved and scripts/apply_registration_proposal.py is run with --write",
+  "timezone_basis": "per outlet, in its evidence: the country's one IANA zone, else the zone of the stated region or of the capital"
+}

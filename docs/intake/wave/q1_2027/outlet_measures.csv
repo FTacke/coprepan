@@ -1,0 +1,93 @@
+outlet_id,country,new14,reach_days,reach_evidence,pub_weekday,pub_weekend,pub_basis,union_in9b_per_day,processed,accepted,accept_share,words_per_doc,yield_fetched,articles_per_week_central,words_13w_low,words_13w_central,words_13w_high,docs_13w_low,docs_13w_central,docs_13w_high,words_13w_central_throttled
+ar_clarin,ar,False,2.03,Umschlag sitemap_001 (10 Abrufe),408.3,299.5,Publikationsdatum 17./18./21.12. und 19./20.12.,291.8,1798,1172,0.652,665,433.2,2641,7528534,12313336,15302443,12587,18528,21929,2954068
+ar_el_tribuno,ar,False,0.44,Umschlag rss_r001 (54 Abrufe),43.7,48.0,Publikationsdatum 17./18./21.12. und 19./20.12.,64.4,549,525,0.956,560,535.8,314,812836,1477884,2069037,1612,2638,3517,1477884
+ar_infobae,ar,False,2.98,Umschlag rss_r001 (54 Abrufe),40.0,23.0,Publikationsdatum 17./18./21.12. und 19./20.12.,33.0,797,790,0.991,697,690.5,246,1117911,1828405,2272257,1783,2625,3107,1828405
+ar_la_nacion,ar,False,1.99,Umschlag sitemap_001 (10 Abrufe),585.7,467.5,neue URLs in9b (20.-22.12.),468.0,2144,269,0.125,609,76.5,3276,1649499,2697847,2923830,3006,4425,4567,573432
+ar_perfil,ar,False,0.24,Umschlag rss_r001 (58 Abrufe),178.7,110.0,Publikationsdatum 17./18./21.12. und 19./20.12.,201.0,776,149,0.192,645,123.8,1113,665205,1209464,1693250,1146,1876,2501,614243
+ar_rio_negro,ar,False,0.2,Umschlag rss_r001 (56 Abrufe),79.0,63.0,Publikationsdatum 17./18./21.12. und 19./20.12.,100.5,784,724,0.923,571,527.1,521,1325380,2409783,3373696,2580,4222,5629,2314176
+bo_el_deber,bo,False,0.29,Umschlag rss_main (65 Abrufe),70.3,56.5,Publikationsdatum 17./18./21.12. und 19./20.12.,77.8,761,723,0.95,553,525.3,465,1178036,2141884,2998638,2367,3874,5165,2141884
+bo_lostiempos,bo,False,5.92,Umschlag section_page_r001 (47 Abrufe),0.0,0.0,neue URLs in9b (20.-22.12.),23.2,243,212,0.872,404,352.7,162,376897,616436,766078,1036,1525,1805,616436
+cl_cooperativa,cl,False,0.44,Umschlag rss_r001 (126 Abrufe),29.7,28.0,Publikationsdatum 17./18./21.12. und 19./20.12.,31.4,422,335,0.794,377,299.0,204,294863,536114,750560,870,1423,1898,536114
+cl_la_discusion,cl,False,0.62,Umschlag rss_r001 (106 Abrufe),20.3,10.5,Publikationsdatum 17./18./21.12. und 19./20.12.,18.6,230,218,0.948,526,498.6,123,402520,658343,818159,850,1251,1481,658343
+cl_la_tercera,cl,False,0.64,Umschlag rss_001 (65 Abrufe),149.3,124.5,Publikationsdatum 17./18./21.12. und 19./20.12.,153.6,1951,1617,0.829,613,507.8,996,3327477,5442273,6763405,6034,8883,10513,3351856
+co_diario_del_huila,co,False,0.48,Umschlag rss_r001 (54 Abrufe),18.3,12.0,Publikationsdatum 17./18./21.12. und 19./20.12.,20.6,200,191,0.955,770,735.6,116,410639,746616,1045262,592,969,1292,746616
+co_el_espectador,co,False,0.85,Umschlag sitemap_003 (45 Abrufe),95.7,61.0,neue URLs in9b (20.-22.12.),121.6,1450,593,0.409,665,272.0,852,1524353,2493164,3098389,2547,3749,4437,1446241
+co_elpais,co,False,1.43,Umschlag sitemap_001 (63 Abrufe),11.0,7.0,neue URLs in9b (20.-22.12.),67.0,858,806,0.939,540,507.1,469,1565459,2560395,3181940,3222,4743,5614,2283330
+co_semana,co,False,0.53,Umschlag rss_001 (68 Abrufe),183.7,128.0,neue URLs in9b (20.-22.12.),167.0,2557,2297,0.898,550,494.0,1169,3800814,6216443,7725507,7680,11304,13380,2942537
+cr_crhoy,cr,False,1.75,Umschlag sitemap_q001 (69 Abrufe),82.7,50.5,Publikationsdatum 17./18./21.12. und 19./20.12.,62.4,689,525,0.762,349,265.7,514,899383,1470991,1828079,2866,4219,4993,1368657
+cr_delfino_cr,cr,False,1.31,Umschlag sitemap_q001 (52 Abrufe),34.3,11.5,neue URLs in9b (20.-22.12.),25.8,246,231,0.939,675,634.1,180,752892,1231396,1530322,1239,1824,2158,1231396
+cr_el_observador,cr,False,4.4,Umschlag section_page_q001 (30 Abrufe),3.3,0.0,neue URLs in9b (20.-22.12.),15.5,43,43,1.0,641,640.5,108,456294,746295,927461,792,1165,1379,746295
+cu_14ymedio,cu,False,6.37,Umschlag rss_r001 (56 Abrufe),19.3,16.0,Publikationsdatum 17./18./21.12. und 19./20.12.,19.1,536,497,0.927,658,610.3,129,516794,845246,1050432,872,1284,1520,845246
+cu_havanatimes,cu,False,1.14,Umschlag rss_003 (51 Abrufe),6.3,4.5,neue URLs in9b (20.-22.12.),4.6,401,362,0.903,1017,917.6,32,196110,320749,398613,214,316,373,320749
+cu_trabajadores,cu,False,2.17,Umschlag rss_003 (44 Abrufe),7.0,2.5,Publikationsdatum 17./18./21.12. und 19./20.12.,0.0,63,60,0.952,801,762.5,40,200728,328302,407998,279,410,485,328302
+do_diario_libre,do,False,2.22,Umschlag sitemap_sitemapnews (12 Abrufe),158.7,74.0,Publikationsdatum 17./18./21.12. und 19./20.12.,138.7,1666,1602,0.962,481,462.7,941,2866496,4688313,5826418,6619,9743,11532,2519349
+do_el_nacional,do,False,0.7,Umschlag rss_r001 (66 Abrufe),79.7,52.5,Publikationsdatum 17./18./21.12. und 19./20.12.,82.0,939,884,0.941,398,374.7,503,1241217,2030080,2522889,3465,5101,6037,1710180
+do_hoy,do,False,0.79,Umschlag rss_r001 (63 Abrufe),87.3,36.5,Publikationsdatum 17./18./21.12. und 19./20.12.,85.6,1069,956,0.894,442,395.1,510,1325262,2167539,2693717,3333,4906,5807,1808320
+do_listin_diario,do,False,1.77,Umschlag sitemap_001 (67 Abrufe),116.7,83.0,Publikationsdatum 17./18./21.12. und 19./20.12.,114.4,1610,1395,0.866,505,437.7,749,2158539,3530411,4387431,4748,6989,8272,2214238
+ec_el_comercio,ec,False,2.26,Umschlag sitemap_001 (46 Abrufe),68.0,30.5,Publikationsdatum 17./18./21.12. und 19./20.12.,53.6,369,358,0.97,666,645.8,401,1704319,2787508,3464186,2845,4188,4956,2787508
+ec_el_mercurio,ec,False,0.28,Umschlag rss_r001 (56 Abrufe),32.7,18.0,Publikationsdatum 17./18./21.12. und 19./20.12.,33.0,256,207,0.809,391,316.5,199,304483,553606,775048,864,1414,1886,553606
+ec_el_universo,ec,False,0.77,Umschlag rss_r001 (66 Abrufe),123.0,116.0,Publikationsdatum 17./18./21.12. und 19./20.12.,118.6,1386,1196,0.863,451,388.8,847,2167295,3544732,4405228,5345,7867,9312,2144674
+ec_la_republica_ec,ec,False,0.74,Umschlag rss_r001 (55 Abrufe),11.7,10.5,Publikationsdatum 17./18./21.12. und 19./20.12.,13.4,143,138,0.965,435,419.5,79,219026,358230,445191,560,824,975,358230
+ec_primicias,ec,False,1.77,Umschlag sitemap_001 (67 Abrufe),89.3,40.5,Publikationsdatum 17./18./21.12. und 19./20.12.,64.9,1460,1317,0.902,519,468.2,528,1625921,2659284,3304835,3481,5123,6064,2193582
+es_abc,es,False,0.24,Umschlag rss_r001 (65 Abrufe),86.3,48.0,Publikationsdatum 17./18./21.12. und 19./20.12.,101.0,883,150,0.17,627,106.5,528,271218,493124,690374,481,787,1049,472866
+es_el_correo,es,False,1.37,Umschlag rss_r001 (64 Abrufe),62.3,41.5,Publikationsdatum 17./18./21.12. und 19./20.12.,63.4,1193,87,0.073,502,36.6,395,95065,155484,193228,210,310,367,155484
+es_eldiario_es,es,False,1.01,Umschlag rss_r001 (62 Abrufe),111.7,66.5,Publikationsdatum 17./18./21.12. und 19./20.12.,99.5,1372,544,0.397,867,343.7,691,1563779,2557648,3178526,2004,2951,3492,1791492
+es_la_vanguardia,es,False,0.82,Umschlag rss_r001 (64 Abrufe),186.7,141.0,Publikationsdatum 17./18./21.12. und 19./20.12.,175.8,2058,1341,0.652,627,408.8,1215,3269751,5347859,6646072,5791,8524,10089,2735136
+gt_elsiglo,gt,False,37.26,Umschlag rss_003 (43 Abrufe),5.7,2.5,Publikationsdatum 17./18./21.12. und 19./20.12.,5.2,333,329,0.988,834,823.8,33,180721,295579,367332,241,354,420,295579
+gt_emisoras_unidas,gt,False,1.62,Umschlag rss_r001 (58 Abrufe),10.7,16.0,Publikationsdatum 17./18./21.12. und 19./20.12.,13.9,193,192,0.995,387,384.9,85,216160,353541,439365,621,914,1082,353541
+gt_lahora,gt,False,0.2,Umschlag rss_003 (63 Abrufe),40.0,24.5,Publikationsdatum 17./18./21.12. und 19./20.12.,45.9,391,366,0.936,495,463.2,249,556644,1012080,1416913,1250,2045,2727,1012080
+gt_prensa_libre,gt,False,2.16,Umschlag sitemap_001 (48 Abrufe),68.7,56.5,neue URLs in9b (20.-22.12.),57.7,1737,1517,0.873,579,505.6,404,1344714,2199354,2733255,2581,3799,4496,2199354
+gt_publinews,gt,False,2.48,Umschlag sitemap_001 (42 Abrufe),22.0,14.5,neue URLs in9b (20.-22.12.),14.9,574,436,0.76,337,255.8,105,176158,288117,358058,581,856,1013,288117
+hn_contracorriente,hn,False,22.33,Umschlag rss_r001 (41 Abrufe),1.0,0.0,Publikationsdatum 17./18./21.12. und 19./20.12.,0.5,35,35,1.0,2566,2566.4,5,84451,138124,171654,37,54,64,138124
+hn_el_heraldo,hn,False,1.85,Umschlag sitemap_002 (65 Abrufe),98.3,97.5,Publikationsdatum 17./18./21.12. und 19./20.12.,113.4,1698,915,0.539,472,254.1,687,1148310,1878124,2334046,2706,3983,4714,1675518
+hn_hondudiario,hn,False,0.27,Umschlag rss_003 (58 Abrufe),51.7,28.5,Publikationsdatum 17./18./21.12. und 19./20.12.,33.5,2378,2350,0.988,401,395.9,315,602511,1095475,1533665,1671,2734,3646,1095475
+hn_radio_progreso,hn,False,5.87,Umschlag rss_r001 (42 Abrufe),1.7,0.5,Publikationsdatum 17./18./21.12. und 19./20.12.,2.1,40,32,0.8,669,535.0,9,32862,53748,66796,55,80,95,53748
+mx_am,mx,True,5,URL-Daten: 63 Artikel 24.-30.12. auf der Seite,,,Annahme/URL-Daten,,,,,718,,84,154375,532390,1155868,215,741,1610,532390
+mx_amapola,mx,True,30,"URL-Daten: 48 Artikel bis 6.11., seither keine",,,Annahme/URL-Daten,,,,,1128,,3,0,27875,76446,0,25,68,27875
+mx_aristegui_noticias,mx,True,1,URL-Daten: 35 von 70 vom 29./30.12.,,,Annahme/URL-Daten,,,,,624,,140,191705,771320,1586469,307,1236,2542,771320
+mx_diario_de_yucatan,mx,True,1.5,URL-Daten: 31 von 32 vom 28.-30.12.,,,Annahme/URL-Daten,,,,,374,,126,137731,415616,949832,369,1112,2542,415616
+mx_el_imparcial,mx,True,,unbekannt (7 datierte Artikel-URLs),,,Annahme/URL-Daten,,,,,749,,105,115048,694338,1904173,154,927,2542,694338
+mx_el_universal,mx,False,0.46,Umschlag sitemap_014 (69 Abrufe),161.3,156.0,Publikationsdatum 17./18./21.12. und 19./20.12.,176.8,1953,1741,0.891,467,416.3,1119,2247589,4086526,5721136,5348,8751,11668,2341812
+mx_nvi_noticias,mx,True,0.7,URL-Daten: 39 von 44 vom 30.12.,,,Annahme/URL-Daten,,,,,385,,280,354284,950299,1628830,921,2471,4236,950299
+mx_pulso_diario_de_san_luis,mx,True,,unbekannt (URLs ohne Datum),,,Annahme/URL-Daten,,,,,632,,210,194182,1171929,3213932,307,1854,5083,1171929
+mx_vanguardia,mx,True,,unbekannt (URLs ohne Datum),,,Annahme/URL-Daten,,,,,633,,210,194430,1173424,3218032,307,1854,5083,1173424
+mx_zeta,mx,True,,unbekannt (nur Monat in URL; 71 von 75 Dezember),,,Annahme/URL-Daten,,,,,984,,56,90637,486231,1250113,92,494,1271,486231
+ni_100_noticias,ni,True,,unbekannt (URLs ohne Datum),,,Annahme/URL-Daten,,,,,710,,84,109104,526770,1203858,154,741,1694,526770
+ni_confidencial,ni,False,10.1,Umschlag rss_r001 (47 Abrufe),6.7,6.0,Publikationsdatum 17./18./21.12. und 19./20.12.,5.2,308,271,0.88,904,795.8,45,237427,388325,482592,292,429,508,388325
+ni_dario_medios_internacional,ni,True,,unbekannt; Stichprobe 5 Artikel Aug.-Dez.,,,Annahme/URL-Daten,,,,,871,,1,1338,10765,36901,2,12,42,10765
+ni_divergentes,ni,True,5,Stichprobe 5 Artikel 23.-28.12.,,,Annahme/URL-Daten,,,,,905,,7,13892,55896,153290,15,62,169,55896
+ni_la_lupa_feminista,ni,True,30,URL-Daten: 26 Artikel 28.10.-28.12.,,,Annahme/URL-Daten,,,,,1135,,2,5231,21047,48100,5,19,42,21047
+ni_onda_local,ni,True,10,Stichprobe 5 Artikel 19.-29.12.,,,Annahme/URL-Daten,,,,,680,,4,6262,25196,86374,9,37,127,25196
+pa_critica,pa,False,0.6,Umschlag sitemap_002 (46 Abrufe),69.0,50.0,neue URLs in9b (20.-22.12.),70.6,746,608,0.815,322,262.0,494,852367,1394093,1732515,2946,4337,5133,1237702
+pa_diaadia,pa,False,0.8,Umschlag rss_001 (54 Abrufe),10.3,12.5,Publikationsdatum 17./18./21.12. und 19./20.12.,14.4,133,125,0.94,378,355.4,77,179322,293290,364488,527,776,918,293290
+pa_el_siglo,pa,False,1.85,Umschlag sitemap_002 (58 Abrufe),31.0,27.0,Publikationsdatum 17./18./21.12. und 19./20.12.,30.4,513,412,0.803,324,260.6,209,358450,586266,728584,1227,1807,2138,586266
+pa_la_prensa,pa,False,2.19,Umschlag sitemap_001 (66 Abrufe),0.0,0.0,neue URLs in9b (20.-22.12.),42.8,770,555,0.721,587,423.0,299,833726,1363605,1694625,1578,2324,2750,1363605
+pa_metro_libre,pa,False,1.35,Umschlag sitemap_002 (61 Abrufe),102.0,43.5,Publikationsdatum 17./18./21.12. und 19./20.12.,71.1,1386,1127,0.813,372,302.7,597,1189310,1945183,2417383,3550,5225,6184,1554959
+pa_midiario,pa,False,1.88,Umschlag sitemap_002 (46 Abrufe),28.3,27.5,neue URLs in9b (20.-22.12.),28.9,616,507,0.823,332,273.4,202,363573,594643,738995,1216,1790,2119,594643
+pa_panama_america,pa,False,,unbekannt,0.0,0.0,"Publikationsdatum (in8, nicht in in9b)",0.0,,0,,,,0,0,0,0,0,0,0,0
+pe_diario_los_andes,pe,False,2.29,Umschlag rss_r001 (45 Abrufe),8.3,4.0,Publikationsdatum 17./18./21.12. und 19./20.12.,3.6,106,58,0.547,367,200.7,50,65603,107297,133343,199,293,346,107297
+pe_diario_uno,pe,False,0.53,Umschlag rss_r001 (58 Abrufe),20.3,9.5,Publikationsdatum 17./18./21.12. und 19./20.12.,18.0,200,186,0.93,418,388.4,121,308443,504476,626939,821,1208,1430,504476
+pe_diariocorreo,pe,False,0.84,Umschlag rss_001 (67 Abrufe),112.3,99.5,neue URLs in9b (20.-22.12.),104.1,1876,1684,0.898,336,302.1,729,1449128,2370130,2945487,4784,7043,8335,1954525
+pe_el_buho,pe,False,1.24,Umschlag rss_r001 (50 Abrufe),19.0,11.0,Publikationsdatum 17./18./21.12. und 19./20.12.,14.4,215,191,0.888,561,498.7,117,384002,628057,780520,760,1119,1324,628057
+pe_elperuano,pe,False,307.54,Umschlag sitemap_002 (6 Abrufe),0.0,0.0,"Publikationsdatum (in8, nicht in in9b)",0.0,628,571,0.909,468,425.1,0,0,0,0,0,0,0,0
+pe_la_republica,pe,False,2.08,Umschlag rss_r001 (49 Abrufe),7.0,3.5,Publikationsdatum 17./18./21.12. und 19./20.12.,5.2,93,74,0.796,666,529.6,42,146388,239426,297547,244,360,426,239426
+pr_el_nuevo_dia,pr,False,1.39,Umschlag sitemap_index_001 (12 Abrufe),0.0,0.0,"Publikationsdatum (in8, nicht in in9b)",0.0,1073,720,0.671,547,367.1,0,0,0,0,0,0,0,0
+pr_es_noticia,pr,False,6.35,Umschlag section_page_r002 (29 Abrufe),0.0,0.0,neue URLs in9b (20.-22.12.),13.4,26,18,0.692,365,370.7,94,228876,374340,465212,475,699,827,374340
+pr_metro_puerto_rico,pr,False,2.0,Umschlag sitemap_001 (41 Abrufe),45.3,42.0,neue URLs in9b (20.-22.12.),45.4,968,869,0.898,401,360.1,318,752507,1230767,1529540,2084,3068,3632,1230767
+pr_noticel,pr,False,4.43,Umschlag section_page_r001 (32 Abrufe),22.3,17.0,neue URLs in9b (20.-22.12.),32.0,116,113,0.974,534,519.8,224,765302,1251693,1555547,1594,2346,2776,1251693
+py_abc_color,py,False,1.12,Umschlag rss_001 (68 Abrufe),406.3,320.5,Publikationsdatum 17./18./21.12. und 19./20.12.,87.1,2345,2129,0.908,423,384.3,2673,6759640,11055767,13739594,17744,26119,30913,2839793
+py_la_nacion,py,False,0.69,Umschlag sitemap_arc_outboundfeeds_sitemap_outputtype_xml (65 Abrufe),144.7,113.5,Publikationsdatum 17./18./21.12. und 19./20.12.,141.8,1633,1542,0.944,420,396.8,950,2481738,4059021,5044363,6562,9659,11433,2039921
+py_ultima_hora,py,False,1.34,Umschlag sitemap_index_001 (6 Abrufe),103.7,60.0,"Publikationsdatum (in8, nicht in in9b)",0.0,1417,1296,0.915,478,437.6,638,1838371,3006758,3736660,4269,6284,7438,2055875
+sv_diario_co_latino,sv,False,0.93,Umschlag rss_r001 (104 Abrufe),11.7,8.0,Publikationsdatum 17./18./21.12. und 19./20.12.,9.8,167,160,0.958,665,637.5,74,311869,510079,633903,521,767,907,510079
+sv_diario_el_mundo,sv,False,2.95,Umschlag section_page_r001 (66 Abrufe),0.0,0.0,neue URLs in9b (20.-22.12.),12.9,59,52,0.881,327,288.6,90,171333,280225,348250,581,856,1013,280225
+sv_el_diario_de_hoy,sv,False,1.26,Umschlag rss_001 (61 Abrufe),48.3,20.5,neue URLs in9b (20.-22.12.),39.7,953,886,0.93,543,505.0,278,923393,1510261,1876883,1889,2780,3291,1510261
+uy_el_observador,uy,False,2.11,Umschlag sitemap_002 (18 Abrufe),44.7,15.0,"Publikationsdatum (in8, nicht in in9b)",0.0,1087,91,0.084,434,36.4,253,0,98168,645493,155,228,270,98168
+uy_el_telegrafo,uy,False,168.64,Umschlag archive_r001 (47 Abrufe),1.0,1.0,neue URLs in9b (20.-22.12.),1.0,153,95,0.621,542,336.2,7,0,0,30891,33,48,57,0
+uy_montevideo_portal,uy,False,0.71,Umschlag rss_r002 (61 Abrufe),63.7,54.0,Publikationsdatum 17./18./21.12. und 19./20.12.,66.5,726,622,0.857,465,398.3,426,1117553,1827819,2271529,2671,3932,4653,1827819
+ve_correo_del_caroni,ve,False,0.45,Umschlag rss_r001 (59 Abrufe),17.3,20.0,Publikationsdatum 17./18./21.12. und 19./20.12.,21.1,195,188,0.964,626,603.7,127,369057,671013,939418,655,1072,1429,671013
+ve_el_nacional,ve,False,1.79,Umschlag sitemap_002 (68 Abrufe),72.0,64.0,neue URLs in9b (20.-22.12.),77.8,1743,1586,0.91,556,506.3,545,1815472,2969305,3690115,3625,5336,6316,2544612
+ve_eldiario,ve,False,2.05,Umschlag sitemap_001 (54 Abrufe),17.7,16.0,neue URLs in9b (20.-22.12.),16.0,338,317,0.938,628,588.9,112,433519,709044,881167,767,1129,1337,709044
+ve_ultimas_noticias,ve,False,0.15,Umschlag rss_003 (64 Abrufe),48.3,41.0,Publikationsdatum 17./18./21.12. und 19./20.12.,64.4,532,467,0.878,359,315.4,324,492685,895791,1254108,1524,2493,3324,895791
+cr_el_mundo,cr,,,nicht im Plan: Sperre 403,,,,,,,,,,,,,,,,,
+uy_diario_cambio,uy,,,nicht im Plan: kein Datum,,,,,,,,,,,,,,,,,
+ni_nicaragua_investiga,ni,,,nicht im Plan: 429-Sperre,,,,,,,,,,,,,,,,,

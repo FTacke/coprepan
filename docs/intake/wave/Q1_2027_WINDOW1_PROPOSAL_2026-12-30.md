@@ -1,5 +1,7 @@
 # CO.PRE.PAN – Vorschlag für die erste produktive Erhebungswelle 2027 (Entwurf)
 
+> **Ersetzt** durch [Q1_2027_PLAN_2026-12-30.md](Q1_2027_PLAN_2026-12-30.md) (30.12.2026, abends).
+
 Stand 30.12.2026. **Nur ein Vorschlag:** Nichts ist geplant, autorisiert, scharfgestellt oder abgerufen. Die Freigabe liegt beim Operator.
 
 Quellen (Kürzel): **[Reg]** `config/outlet_registry.json`, `candidate_rules.json`, `acquisition_policy.json`; **[Holds]** `config/source_discovery/access_holds_2026-12-27.json`; **[Port]** `PORTFOLIO_AND_QUALIFICATION_PLAN_2026-12-27.2.md`; **[Stock]** `scientific/stock/history/20261230T111937Z.json` (Datenstand 09:20 UTC); **[in8/in9b/in10]** `receipt.json` und `measurement.json` der Wellen; **[RB]** `Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md`. Repository-Stand: Integrationszweig, Commit 60b1071.

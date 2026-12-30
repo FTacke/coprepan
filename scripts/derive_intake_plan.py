@@ -30,7 +30,7 @@ from coprepan.canonical import record_json, sha256_bytes  # noqa: E402
 
 BUDGET_ARGUMENTS = ("duration_seconds", "total_requests", "requests_per_window", "item_requests_per_outlet", "item_requests_per_outlet_hour",
                     "item_requests_per_origin", "transport_requests_per_outlet", "transport_requests_per_origin", "items_per_outlet_cycle",
-                    "backlog_items_per_outlet_cycle")
+                    "backlog_items_per_outlet_cycle", "target_body_words_per_country")
 
 
 # A year, month or day in the path of a channel address: ``/2026/``, ``/archivo/2026/10/03/``, ``/2026/11/page/26/``.
@@ -102,9 +102,24 @@ def outlet_entry(registered: dict, evidence: dict[str, dict], policy: dict, budg
             "robots_crawl_delay_seconds_observed": delays.get(outlet_id), "tier": "A", "web_origins": list(registered["web_origins"])}
 
 
+def apply_rhythm(outlets: list[dict], poll_seconds: dict[str, int], item_allowances: dict[str, int]) -> None:
+    """A poll interval per named channel and an item allowance per named outlet. Each name has to be in the plan."""
+    channels = {c["channel_id"]: c for o in outlets for c in o["channels"]}
+    by_outlet = {o["outlet_id"]: o for o in outlets}
+    unknown = sorted(set(poll_seconds) - set(channels)) + sorted(set(item_allowances) - set(by_outlet))
+    if unknown:
+        raise SystemExit(f"not in the plan: {', '.join(unknown)}")
+    for channel_id, seconds in poll_seconds.items():
+        if isinstance(seconds, bool) or not isinstance(seconds, int) or seconds < 3600:
+            raise SystemExit(f"{channel_id}: a poll interval is a whole number of seconds, at least 3600")
+        channels[channel_id]["poll_seconds"] = seconds
+    for outlet_id, items in item_allowances.items():
+        by_outlet[outlet_id]["allowance"] = {**by_outlet[outlet_id]["allowance"], "item_requests": items}
+
+
 def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict], add: list[str], drop: list[str], overrides: dict[str, int],
            registry_document, policy: dict, rules: dict, registry_sha256: str, base_sha256: str, controller: str | None = None,
-           as_of: date | None = None) -> dict:
+           as_of: date | None = None, poll_seconds: dict[str, int] | None = None, item_allowances: dict[str, int] | None = None) -> dict:
     """``controller``: the plan's controller if it is not the base plan's (CPD-0065: ``intake-controller/6``, the worker architecture). A plan
     written with it needs its own authorisation record, which names the plan by digest."""
     budget_record = {**base["budget"], **{k: v for k, v in overrides.items() if v is not None}}
@@ -140,12 +155,15 @@ def derive(base: dict, *, base_path: str, intake_id: str, evaluations: list[dict
             continue
         added.append(entry)
     outlets = sorted(kept + added, key=lambda o: o["outlet_id"])
+    apply_rhythm(outlets, poll_seconds or {}, item_allowances or {})
     return {"schema": intake.PLAN_SCHEMA, "intake_id": intake_id, "controller": controller or base["controller"], "budget": budget.as_record(),
             "poll_seconds_by_class": dict(intake.POLL_SECONDS), "policy_version": policy["policy_version"],
             "derived_from": {"plan": base_path, "plan_file_sha256": base_sha256, "registry_sha256": registry_sha256,
                              "outlets_added": {o["outlet_id"]: [c["channel_id"] for c in o["channels"]] for o in added},
                              "outlets_dropped": sorted(drop), "qualification_runs": sorted({e["run_id"] for e in evaluations}),
-                             **({"channels_of_a_past_period": past} if past else {})},
+                             **({"channels_of_a_past_period": past} if past else {}),
+                             **({"poll_seconds_set": dict(sorted(poll_seconds.items()))} if poll_seconds else {}),
+                             **({"item_allowances_set": dict(sorted(item_allowances.items()))} if item_allowances else {})},
             "left_out": dict(sorted({**base.get("left_out", {}), **left_out}.items())),
             "totals": {"outlets": len(outlets), "channels": sum(len(o["channels"]) for o in outlets),
                        "countries": sorted({o["country_id"] for o in outlets}),
@@ -167,6 +185,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="the day the plan is meant for (default: today, UTC): channels of a period before its quarter are left out")
     for name in BUDGET_ARGUMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=int, dest=name)
+    parser.add_argument("--poll-seconds", type=Path, default=None, help="a JSON file {channel_id: seconds} for channels of the plan")
+    parser.add_argument("--item-allowance", action="append", default=[], metavar="OUTLET=N",
+                        help="item requests of one outlet per limit window, up to the budget's ceiling")
     arguments = parser.parse_args(argv)
     config = arguments.repository / "config"
     base_bytes = arguments.base.read_bytes()
@@ -178,7 +199,9 @@ def main(argv: list[str] | None = None) -> int:
     plan = derive(base, base_path=arguments.base.as_posix(), intake_id=arguments.intake_id, evaluations=evaluations, add=arguments.add, drop=arguments.drop,
                   overrides={name: getattr(arguments, name) for name in BUDGET_ARGUMENTS}, registry_document=registry_document, policy=loaded_policy,
                   rules=candidate_filter.load_rules(), registry_sha256=sha256_bytes(registry_bytes), base_sha256=sha256_bytes(base_bytes), controller=arguments.controller,
-                  as_of=arguments.as_of or datetime.now(timezone.utc).date())
+                  as_of=arguments.as_of or datetime.now(timezone.utc).date(),
+                  poll_seconds=json.loads(arguments.poll_seconds.read_text(encoding="utf-8")) if arguments.poll_seconds else None,
+                  item_allowances={name: int(items) for name, items in (entry.split("=", 1) for entry in arguments.item_allowance)})
     intake.validate_plan(plan, registry_document, loaded_policy, {})
     if arguments.out.exists():
         raise SystemExit(f"{arguments.out.name} exists: a plan is written once")

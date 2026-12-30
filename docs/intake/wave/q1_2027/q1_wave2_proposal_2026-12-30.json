@@ -1,0 +1,2274 @@
+{
+  "candidate_rules": {},
+  "candidate_rules_basis": {
+    "all": "none: no article address pattern is evidenced for any listing of this set"
+  },
+  "gate": "O-11",
+  "inputs": {
+    "programme": {
+      "file": "config/source_discovery/portfolio/qualification_program_2026-12-27.2.json",
+      "sha256": "0b912efb2546c615d994cfba868d2d4c74d1999464250a7f9a7d69a32b2d7468"
+    },
+    "registry_sha256_before": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c",
+    "research": {
+      "file": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json",
+      "sha256": "af593a3dc19eb8705979081e81175b189e4368dfea65686ea7805c716a761921"
+    }
+  },
+  "left_out": [
+    {
+      "name": "Brújula Digital",
+      "reason": "bereits registriert: keine Registrierung; Kanal-Requalifikation mit eigener Freigabe (3 Artikel HTTP 500)",
+      "research_id": "BO-R03"
+    }
+  ],
+  "new_outlets": [
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_caras_y_caretas:ch:section_page_r001",
+        "uy_caras_y_caretas:ch:section_page_r002",
+        "uy_caras_y_caretas:ch:section_page_r003"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Caras y Caretas",
+      "evidence": [
+        {
+          "claim": "the outlet Caras y Caretas (https://www.carasycaretas.com.uy), country uy: Uruguayisches Nachrichtenmagazin mit täglicher digitaler Politik- und Landesberichterstattung",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: Redaktionsprofil, Ressortbreite und Mischformate",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: Datiertes nationales Politikbeispiel vom 25. November 2026",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy/politica/secretaria-nacional-drogas-presento-su-estrategia-fortalecimiento-n101380"
+        },
+        {
+          "claim": "channel uy_caras_y_caretas:ch:section_page_r001 (section_listing) at https://www.carasycaretas.com.uy/politica: publisher_indexed; Originale nationale Politik-Rubrik mit Artikelverknüpfungen; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy/politica"
+        },
+        {
+          "claim": "channel uy_caras_y_caretas:ch:section_page_r002 (section_listing) at https://www.carasycaretas.com.uy/interior/: publisher_indexed; Originale Interior-Rubrik, Verlinkungen nach Texttyp und Datumsmerkmal trennen; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy/interior/"
+        },
+        {
+          "claim": "channel uy_caras_y_caretas:ch:section_page_r003 (homepage_listing) at https://www.carasycaretas.com.uy/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.carasycaretas.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Rechtliche Verlagsgruppe im Recherchelauf nicht gesichert.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: opinion mix; not CARAS lifestyle",
+        "access note of the delivery: Öffentlich indexierte Artikel und Ressorts. Mögliche Teilangebote mit Anmeldung bleiben ungeklärt."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.carasycaretas.com.uy/politica",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.carasycaretas.com.uy/interior/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://www.carasycaretas.com.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_caras_y_caretas",
+      "portfolio_ref": {
+        "order": 35,
+        "research_id": "UY-R02",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_caras_y_caretas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.carasycaretas.com.uy"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Cerro Largo (Melo)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_diario_atlas:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Diario Atlas",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Atlas (https://atlasdiario.com.uy), country uy: Tageszeitung / Zeitung; Cerro Largo (Melo)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://atlasdiario.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://atlasdiario.com.uy/category/melo/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://atlasdiario.com.uy/category/politica/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/listings/atlas-diario/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://atlasdiario.com.uy/category/portadas/page/4/?page=202"
+        },
+        {
+          "claim": "channel uy_diario_atlas:ch:section_page_r001 (section_listing) at https://atlasdiario.com.uy/category/melo/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://atlasdiario.com.uy/category/melo/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Cerro Largo (Melo)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R10"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: OPI; verantwortliche redaktionelle Leitung im Seitenfooter, Inhaber unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: owner unknown",
+        "access note of the delivery: öffentliche Seite direkt im Recherchetool lesbar; Volltext-/Paywallstatus outletweit unbekannt"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://atlasdiario.com.uy/category/melo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_diario_atlas",
+      "portfolio_ref": {
+        "order": 36,
+        "research_id": "UY-R10",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_diario_atlas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://atlasdiario.com.uy"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Soriano (Mercedes)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_diario_cronicas_mercedes:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Diario Crónicas (Mercedes)",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Crónicas (Mercedes) (https://diariocronicas.com.uy), country uy: Tageszeitung / Zeitung; Soriano (Mercedes)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariocronicas.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.diariocronicas.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.diariocronicas.com.uy/index.php?id=2"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.diariocronicas.com.uy/?id_prod=393"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.diariocronicas.com.uy/index.php?id_prod=80&pag=contacto"
+        },
+        {
+          "claim": "channel uy_diario_cronicas_mercedes:ch:section_page_r001 (homepage_listing) at https://www.diariocronicas.com.uy/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.diariocronicas.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Soriano (Mercedes)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R11"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: Editorial Diario Crónicas (Publisher-Footer; Rechtsperson offen) | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: not the business weekly Cronicas; press releases",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.diariocronicas.com.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_diario_cronicas_mercedes",
+      "portfolio_ref": {
+        "order": 38,
+        "research_id": "UY-R11",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_diario_cronicas_mercedes-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.diariocronicas.com.uy",
+        "https://diariocronicas.com.uy"
+      ],
+      "why_in_the_set": "delivery class A; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Canelones",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_hoy_canelones:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Hoy Canelones",
+      "evidence": [
+        {
+          "claim": "the outlet Hoy Canelones (https://hoycanelones.com.uy), country uy: Tageszeitung / Zeitung; Canelones",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://hoycanelones.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://hoycanelones.com.uy/?cat=11"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://hoycanelones.com.uy/?cat=2&page=2"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/listings/hoy-canelones/"
+        },
+        {
+          "claim": "channel uy_hoy_canelones:ch:section_page_r001 (paginated_listing) at https://hoycanelones.com.uy/?cat=2&page=2: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://hoycanelones.com.uy/?cat=2&page=2"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Canelones",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R13"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: OPI (Mitgliedseintrag; Eigentümer unbekannt)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: owner unknown",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_hoy_canelones:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://hoycanelones.com.uy/?cat=2&page=2",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_hoy_canelones",
+      "portfolio_ref": {
+        "order": 37,
+        "research_id": "UY-R13",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_hoy_canelones-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hoycanelones.com.uy"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Salto",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_la_prensa:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "La Prensa",
+      "evidence": [
+        {
+          "claim": "the outlet La Prensa (https://laprensa.com.uy), country uy: Tageszeitung / Zeitung; Salto",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laprensa.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laprensa.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.laprensa.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "channel uy_la_prensa:ch:section_page_r001 (homepage_listing) at https://laprensa.com.uy/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://laprensa.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Salto",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R14"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: dates and authors to be seen on articles",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://laprensa.com.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_la_prensa",
+      "portfolio_ref": {
+        "order": 39,
+        "research_id": "UY-R14",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_la_prensa-url-rules/v1"
+      },
+      "web_origins": [
+        "https://laprensa.com.uy",
+        "https://www.laprensa.com.uy"
+      ],
+      "why_in_the_set": "delivery class A; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Maldonado",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_correo_de_punta_del_este:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Correo de Punta del Este",
+      "evidence": [
+        {
+          "claim": "the outlet Correo de Punta del Este (https://correopuntadeleste.com), country uy: Tageszeitung / Zeitung; Maldonado",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correopuntadeleste.com"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correopuntadeleste.com/diario-correo-de-punta-del-este-cumple-33-anos/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correopuntadeleste.com/category/culturales/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "channel uy_correo_de_punta_del_este:ch:section_page_r001 (section_listing) at https://correopuntadeleste.com/category/culturales/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correopuntadeleste.com/category/culturales/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Maldonado",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R15"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://correopuntadeleste.com/category/culturales/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_correo_de_punta_del_este",
+      "portfolio_ref": {
+        "order": 51,
+        "research_id": "UY-R15",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_correo_de_punta_del_este-url-rules/v1"
+      },
+      "web_origins": [
+        "https://correopuntadeleste.com"
+      ],
+      "why_in_the_set": "delivery class B; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Artigas",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_diario_la_noticia:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Diario La Noticia",
+      "evidence": [
+        {
+          "claim": "the outlet Diario La Noticia (https://diariolanoticia.com.uy), country uy: Tageszeitung / Zeitung; Artigas",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolanoticia.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolanoticia.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "channel uy_diario_la_noticia:ch:section_page_r001 (homepage_listing) at https://diariolanoticia.com.uy/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolanoticia.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Artigas",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R16"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diariolanoticia.com.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_diario_la_noticia",
+      "portfolio_ref": {
+        "order": 53,
+        "research_id": "UY-R16",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_diario_la_noticia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariolanoticia.com.uy"
+      ],
+      "why_in_the_set": "delivery class B; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Rivera",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_diario_norte:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Diario Norte",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Norte (https://diarionorte.com.uy), country uy: Tageszeitung / Zeitung; Rivera",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarionorte.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarionorte.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarionorte.com.uy/destacados"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://opi.org.uy/miembros-2/"
+        },
+        {
+          "claim": "channel uy_diario_norte:ch:section_page_r001 (section_listing) at https://diarionorte.com.uy/destacados: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=INDEX_PLUS_OPEN_FAILED; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarionorte.com.uy/destacados"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Rivera",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, UY-R17"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: Direktabruf im Recherchetool nicht erfolgreich; Ursache unbekannt (außer dokumentierte Challenge)",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diarionorte.com.uy/destacados",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_diario_norte",
+      "portfolio_ref": {
+        "order": 52,
+        "research_id": "UY-R17",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_diario_norte-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diarionorte.com.uy"
+      ],
+      "why_in_the_set": "delivery class B; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_subrayado:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Subrayado",
+      "evidence": [
+        {
+          "claim": "the outlet Subrayado (https://subrayado.com.uy), country uy: TV-Webredaktion; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://subrayado.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.subrayado.com.uy/subrayado-a6228"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.subrayado.com.uy/television-a511"
+        },
+        {
+          "claim": "channel uy_subrayado:ch:section_page_r001 (section_listing) at https://www.subrayado.com.uy/subrayado-a6228: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.subrayado.com.uy/subrayado-a6228"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: Canal 10 | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.subrayado.com.uy/subrayado-a6228",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_subrayado",
+      "portfolio_ref": {
+        "order": 71,
+        "research_id": "UY-R19",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_subrayado-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.subrayado.com.uy",
+        "https://subrayado.com.uy"
+      ],
+      "why_in_the_set": "broadcaster, rhythm unverified, profile unverified (claimed): less written text or a text-type check expected; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Montevideo"
+      },
+      "channel_order": [
+        "uy_telenoche:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "uy",
+      "display_name": "Telenoche",
+      "evidence": [
+        {
+          "claim": "the outlet Telenoche (https://telenoche.com.uy), country uy: TV-Webredaktion; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://telenoche.com.uy"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.telenoche.com.uy/gobierno-a136"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.telenoche.com.uy/operativo-a651"
+        },
+        {
+          "claim": "channel uy_telenoche:ch:section_page_r001 (section_listing) at https://www.telenoche.com.uy/gobierno-a136: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.telenoche.com.uy/gobierno-a136"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.telenoche.com.uy/gobierno-a136",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "uy_telenoche",
+      "portfolio_ref": {
+        "order": 72,
+        "research_id": "UY-R20",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_telenoche-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.telenoche.com.uy",
+        "https://telenoche.com.uy"
+      ],
+      "why_in_the_set": "broadcaster, rhythm unverified, profile unverified (claimed): less written text or a text-type check expected; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Potosí",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_el_potosi:ch:section_page_r001",
+        "bo_el_potosi:ch:section_page_r002",
+        "bo_el_potosi:ch:archive_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "El Potosí",
+      "evidence": [
+        {
+          "claim": "the outlet El Potosí (https://elpotosi.net), country bo: Bolivianische Regionalzeitung mit Schwerpunkt Potosí und nationalen Meldungen.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpotosi.net"
+        },
+        {
+          "claim": "named as a source for this outlet: Verlagsangabe und Beispiel für Web-/Druckabgrenzung",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpotosi.net/cultura/20200329_el-potosi-le-ofrece-su-primera-edicion-digital-completa.html"
+        },
+        {
+          "claim": "named as a source for this outlet: Gemeinsame Vermarktung",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://simpe.oep.org.bo/storage/medios/m-77/acreditaciones/785/492a923d__tarifas-correo-2.pdf#page=1"
+        },
+        {
+          "claim": "channel bo_el_potosi:ch:section_page_r001 (section_page) at https://elpotosi.net/local/: publisher_indexed; Regionale, indexierte Liste.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpotosi.net/local/"
+        },
+        {
+          "claim": "channel bo_el_potosi:ch:section_page_r002 (section_listing) at https://elpotosi.net/?tpl=64110: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpotosi.net/?tpl=64110"
+        },
+        {
+          "claim": "channel bo_el_potosi:ch:archive_r001 (archive) at https://elpotosi.net/hemeroteca/local/20190226: publisher_indexed; delivery 2026-12-27 column archive_url; evidence_level=PUBLISHER_INDEX; historisches Beispiel; Q1 noch offen; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpotosi.net/hemeroteca/local/20190226"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Potosí",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, BO-R07"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Editora del Sur S.R.L. in der Eigendarstellung. Gemeinsame Vermarktung mit Correo del Sur dokumentiert.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: same publisher as Correo del Sur",
+        "access note of the delivery: Homepage und einzelne Seiten sind indexiert. Verlagsdarstellung zeigt, dass manche Seiten nur Anrisse enthalten können.",
+        "route not registered (its kind lists no articles): https://elpotosi.net/hemeroteca/local/20260615"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://elpotosi.net/local/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://elpotosi.net/?tpl=64110",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:archive_r001",
+          "kind": "archive",
+          "url": "https://elpotosi.net/hemeroteca/local/20190226",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_el_potosi",
+      "portfolio_ref": {
+        "order": 41,
+        "research_id": "BO-R07",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_el_potosi-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpotosi.net"
+      ],
+      "why_in_the_set": "delivery class A; feed, sitemap or date archive"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Chuquisaca (Sucre)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_correo_del_sur:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "Correo del Sur",
+      "evidence": [
+        {
+          "claim": "the outlet Correo del Sur (https://correodelsur.com), country bo: Regionalzeitung für Sucre und Chuquisaca mit lokaler, nationaler und internationaler Berichterstattung.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correodelsur.com"
+        },
+        {
+          "claim": "named as a source for this outlet: Datiertes Lokalmaterial 01.11.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correodelsur.com/local/20261101/sucre-honra-a-sus-difuntos.html"
+        },
+        {
+          "claim": "named as a source for this outlet: Redaktionelle Gesellschaftsmeldung 27.11.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correodelsur.com/sociedad/20261127/lluvias-superan-en-40-la-media-de-noviembre.html"
+        },
+        {
+          "claim": "named as a source for this outlet: Gemeinsame Vermarktung Correo del Sur/El Potosí",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://simpe.oep.org.bo/storage/medios/m-77/acreditaciones/785/492a923d__tarifas-correo-2.pdf#page=1"
+        },
+        {
+          "claim": "named as a source for this outlet: Artikel vom 15.10.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correodelsur.com/politica/20261015/campesinos-ratifican-marcha-hacia-la-paz.html"
+        },
+        {
+          "claim": "named as a source for this outlet: Ein indexierter Verlagskalender hat für Oktober/November in der gefundenen Ansicht keine Tageslinks und belegt keinen Q4-2026-Archivkanal.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://hemeroteca.correodelsur.com/"
+        },
+        {
+          "claim": "channel bo_correo_del_sur:ch:section_page_r001 (section_page) at https://correodelsur.com/local: publisher_indexed; Verlagsliste Sucre/Chuquisaca als öffentliche Route.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://correodelsur.com/local"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Chuquisaca (Sucre)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, BO-R04"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Verlagshinweis Editora del Sur S.R.L. Gemeinsames Vermarktungsdokument mit El Potosí. Nicht als zwei unabhängige Verlagsgruppen rechnen.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Editora del Sur: counts once with El Potosi",
+        "access note of the delivery: Indexierter redaktioneller Text. Flyout-Abos, technische Erreichbarkeit und Rechtefreigabe offen."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_correo_del_sur:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://correodelsur.com/local",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_correo_del_sur",
+      "portfolio_ref": {
+        "order": 43,
+        "research_id": "BO-R04",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_correo_del_sur-url-rules/v1"
+      },
+      "web_origins": [
+        "https://correodelsur.com"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Oruro",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_la_patria:ch:section_page_r001",
+        "bo_la_patria:ch:section_page_r002",
+        "bo_la_patria:ch:section_page_r003",
+        "bo_la_patria:ch:section_page_r004"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "La Patria",
+      "evidence": [
+        {
+          "claim": "the outlet La Patria (https://lapatria.bo), country bo: Bolivianische Regionalzeitung mit Schwerpunkt Oruro, zugleich nationaler Nachrichtenteil.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo"
+        },
+        {
+          "claim": "named as a source for this outlet: Oruro-Bericht veröffentlicht 04.10.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/cultura-viva/tradiciones/oruro-conmemora-anos-revolucion-octubre/"
+        },
+        {
+          "claim": "named as a source for this outlet: Separate Druckausgaben mit Oktoberterminen",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/seccion/edicion-impresa/page/4/"
+        },
+        {
+          "claim": "channel bo_la_patria:ch:section_page_r001 (section_page) at https://lapatria.bo/enfoque-nacional/: publisher_indexed; Verlagsrubrik mit landesweitem redaktionellen Inhalt.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/enfoque-nacional/"
+        },
+        {
+          "claim": "channel bo_la_patria:ch:section_page_r002 (paginated_section) at https://lapatria.bo/categoria/enfoque-nacional/page/55/: publisher_indexed; Paginierungsbeispiel der Rubrik.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/categoria/enfoque-nacional/page/55/"
+        },
+        {
+          "claim": "channel bo_la_patria:ch:section_page_r003 (section_page) at https://lapatria.bo/tag/oruro/: publisher_indexed; Regionale Artikelroute für Oruro.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/tag/oruro/"
+        },
+        {
+          "claim": "channel bo_la_patria:ch:section_page_r004 (section_listing) at https://lapatria.bo/categoria/cultura-viva/eventos/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapatria.bo/categoria/cultura-viva/eventos/"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Oruro",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, BO-R05"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Herausgebergruppe offen.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: print edition and HTML to keep apart",
+        "access note of the delivery: Indexierte Texte und Rubrikseiten. Technische oder rechtliche Zugänglichkeit unqualifiziert."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://lapatria.bo/enfoque-nacional/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://lapatria.bo/categoria/enfoque-nacional/page/55/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://lapatria.bo/tag/oruro/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r004",
+          "kind": "section_page",
+          "url": "https://lapatria.bo/categoria/cultura-viva/eventos/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_la_patria",
+      "portfolio_ref": {
+        "order": 44,
+        "research_id": "BO-R05",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_la_patria-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lapatria.bo"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_urgente_bo:ch:section_page_r001",
+        "bo_urgente_bo:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "Urgente.bo",
+      "evidence": [
+        {
+          "claim": "the outlet Urgente.bo (https://www.urgente.bo), country bo: Bolivianische Digitalnachrichten mit nationaler Tagesberichterstattung.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.urgente.bo"
+        },
+        {
+          "claim": "named as a source for this outlet: Eigener Artikel vom 21.10.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.urgente.bo/noticia/senamhi-el-pais-entra-temporada-de-lluvias-se-intensificaran-entre-noviembre-y-diciembre"
+        },
+        {
+          "claim": "named as a source for this outlet: Attribution URGENTE.BO bei Opinión",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.opinion.com.bo/archive/content/2026/10/10/"
+        },
+        {
+          "claim": "channel bo_urgente_bo:ch:section_page_r001 (section_page) at https://www.urgente.bo/tendencias: publisher_indexed; Verlagsliste indexiert. Themenmix prüfen.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.urgente.bo/tendencias"
+        },
+        {
+          "claim": "channel bo_urgente_bo:ch:section_page_r002 (homepage_listing) at https://www.urgente.bo/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.urgente.bo/"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Eigentümergruppe offen. Zulieferung bei Opinión als Überschneidung sichtbar.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: supplier relation: deduplicate",
+        "access note of the delivery: Indexbefunde, Regeln und reguläre Extraktion noch offen."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.urgente.bo/tendencias",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.urgente.bo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_urgente_bo",
+      "portfolio_ref": {
+        "order": 45,
+        "research_id": "BO-R08",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_urgente_bo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.urgente.bo"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_vision_360:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "Visión 360",
+      "evidence": [
+        {
+          "claim": "the outlet Visión 360 (https://vision360.bo), country bo: Digitalnachrichten; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://vision360.bo"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.vision360.bo/preview/portada/1"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.vision360.bo/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.vision360.bo/paginas/p3-staff"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://simpe.oep.org.bo/storage/medios/m-49/acreditaciones/607/4dbdca20__tarifario-vision-360-2025.pdf#page=7"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://tvbrics.com/es/news/bolivia-refuerza-su-presencia-informativa-en-la-agenda-conjunta-de-los-brics/"
+        },
+        {
+          "claim": "channel bo_vision_360:ch:section_page_r001 (homepage_listing) at https://www.vision360.bo/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.vision360.bo/"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: Periodismo Digital Visiomun360 S.A. (TSE-Akkreditierung 2025) | ownership_group: unbekannt | editorial_network: Kooperation mit TV BRICS berichtet März 2026 (nicht als staatliche Eigentümerschaft interpretieren); Quellenkennzeichnung prüfen",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: owner unknown; partner content",
+        "access note of the delivery: öffentliche Seite direkt im Recherchetool lesbar; Volltext-/Paywallstatus outletweit unbekannt"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.vision360.bo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_vision_360",
+      "portfolio_ref": {
+        "order": 46,
+        "research_id": "BO-R11",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_vision_360-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vision360.bo",
+        "https://vision360.bo"
+      ],
+      "why_in_the_set": "delivery class A; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "El Alto / La Paz",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_el_alteno:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "El Alteño",
+      "evidence": [
+        {
+          "claim": "the outlet El Alteño (https://elalteno.com.bo), country bo: Tageszeitung / Zeitung; El Alto / La Paz",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elalteno.com.bo"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.elalteno.com.bo/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.elalteno.com.bo/index.php/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://anp-bolivia.com/la-anp/"
+        },
+        {
+          "claim": "channel bo_el_alteno:ch:section_page_r001 (homepage_listing) at https://www.elalteno.com.bo/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.elalteno.com.bo/"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: El Alto / La Paz",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, BO-R12"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.elalteno.com.bo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_el_alteno",
+      "portfolio_ref": {
+        "order": 59,
+        "research_id": "BO-R12",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_el_alteno-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elalteno.com.bo",
+        "https://elalteno.com.bo"
+      ],
+      "why_in_the_set": "delivery class B; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Santa Cruz",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/La_Paz"
+      },
+      "channel_order": [
+        "bo_el_dia:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "bo",
+      "display_name": "El Día",
+      "evidence": [
+        {
+          "claim": "the outlet El Día (https://eldia.com.bo), country bo: Tageszeitung / Zeitung; Santa Cruz",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://eldia.com.bo"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://eldia.com.bo/files/docs/779120b6777c945146fd132abfc9358b.pdf#page=1"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://eldia.com.bo/files/docs/ed9e6e455eeb3a3cb2be741ecf81769f.pdf#page=1"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.biobiochile.cl/lista/autores/eldia"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://anp-bolivia.com/la-anp/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.eldia.com.bo/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.eldia.com.bo/"
+        },
+        {
+          "claim": "channel bo_el_dia:ch:section_page_r001 (homepage_listing) at https://www.eldia.com.bo/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.eldia.com.bo/"
+        },
+        {
+          "claim": "time zone America/La_Paz",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Santa Cruz",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, BO-R14"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: Editorial Día a Día S.A. | ownership_group: Editorial Día a Día S.A. | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "bo_el_dia:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.eldia.com.bo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "bo_el_dia",
+      "portfolio_ref": {
+        "order": 60,
+        "research_id": "BO-R14",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "bo_el_dia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.eldia.com.bo",
+        "https://eldia.com.bo"
+      ],
+      "why_in_the_set": "delivery class B; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Santa Ana (Occidente)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+        "sv_periodico_el_pais_santa_ana:ch:section_page_r001",
+        "sv_periodico_el_pais_santa_ana:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Periódico El País (Santa Ana)",
+      "evidence": [
+        {
+          "claim": "the outlet Periódico El País (Santa Ana) (https://elpais.com.sv), country sv: Salvadorianische Zeitung mit ausgeprägter Regionalberichterstattung aus Santa Ana und dem Westen.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpais.com.sv"
+        },
+        {
+          "claim": "named as a source for this outlet: Indexierte Verlagsliste mit datierten Beiträgen und Bezug Santa Ana am 25.11.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpais.com.sv/?Itemid=39&id=402&option=com_content&task=view"
+        },
+        {
+          "claim": "named as a source for this outlet: Drittbeleg für Feed-URL",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://rss.feedspot.com/el_salvador_news_rss_feeds/"
+        },
+        {
+          "claim": "channel sv_periodico_el_pais_santa_ana:ch:rss_r001 (rss) at https://elpais.com.sv/feed: third_party_evidenced; Drittverzeichnis nennt exakte Feed-Route am Publikationshost.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://rss.feedspot.com/el_salvador_news_rss_feeds/"
+        },
+        {
+          "claim": "channel sv_periodico_el_pais_santa_ana:ch:section_page_r001 (paginated_section) at https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view: publisher_indexed; Indexiertes Paginierungsbeispiel. Alte Queryparameter als mögliche Aliasse behandeln.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view"
+        },
+        {
+          "claim": "channel sv_periodico_el_pais_santa_ana:ch:section_page_r002 (section_listing) at https://elpais.com.sv/category/actualidad/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://elpais.com.sv/category/actualidad/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Santa Ana (Occidente)",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, SV-R07"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Herausgebergruppe offen. Identität über Ort, kanonischen Host und Redaktion überprüfen, um gleichnamige Zeitungen zu unterscheiden.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: press-release and event texts",
+        "access note of the delivery: Index und Drittverzeichnis vorhanden. Autorisierte reguläre Zugriffsstichprobe ausstehend."
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://elpais.com.sv/feed",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://elpais.com.sv/category/actualidad/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_periodico_el_pais_santa_ana",
+      "portfolio_ref": {
+        "order": 40,
+        "research_id": "SV-R07",
+        "tier": "T2_HIGHEST_STATED_VALUE",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_periodico_el_pais_santa_ana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpais.com.sv"
+      ],
+      "why_in_the_set": "delivery class A; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_contrapunto:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "ContraPunto",
+      "evidence": [
+        {
+          "claim": "the outlet ContraPunto (https://contrapunto.com.sv), country sv: Digitalnachrichten; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://contrapunto.com.sv"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.contrapunto.com.sv/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.contrapunto.com.sv/author/rcontrapunto/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://directorio.sembramedia.org/contrapunto-diario-digital/"
+        },
+        {
+          "claim": "channel sv_contrapunto:ch:section_page_r001 (homepage_listing) at https://www.contrapunto.com.sv/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=DIRECT_OPEN; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://www.contrapunto.com.sv/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: strong share of government notices; independence to be checked",
+        "access note of the delivery: öffentliche Seite direkt im Recherchetool lesbar; Volltext-/Paywallstatus outletweit unbekannt",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.contrapunto.com.sv/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_contrapunto",
+      "portfolio_ref": {
+        "order": 54,
+        "research_id": "SV-R09",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_contrapunto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.contrapunto.com.sv",
+        "https://contrapunto.com.sv"
+      ],
+      "why_in_the_set": "delivery class B; homepage or directory page only"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_diario_el_salvador:ch:section_page_r001",
+        "sv_diario_el_salvador:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Diario El Salvador",
+      "evidence": [
+        {
+          "claim": "the outlet Diario El Salvador (https://diarioelsalvador.com), country sv: Tageszeitung mit nationalem Ressort und Erklärprofil für Berichterstattung über Salvador.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarioelsalvador.com"
+        },
+        {
+          "claim": "named as a source for this outlet: Selbstauskunft zum publizistischen Profil",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://cms.diarioelsalvador.com/acerca-de-nosotros"
+        },
+        {
+          "claim": "named as a source for this outlet: Öffentliche Eigendarstellung",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarioelsalvador.com/depais/cuatro-anos-contando-el-otro-lado-de-la-historia/583175"
+        },
+        {
+          "claim": "channel sv_diario_el_salvador:ch:section_page_r001 (paginated_section) at https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D: publisher_indexed; Datiertes Listing mit Einträgen vom 30.10. Cursor ist ein Beispiel, kein stabiler Seed.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D"
+        },
+        {
+          "claim": "channel sv_diario_el_salvador:ch:section_page_r002 (paginated_section) at https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D: publisher_indexed; Datiertes Listing mit Einträgen vom 02.11. Cursor ist ein Beispiel.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Herausgeber-/Finanzierungsstruktur offen. Das eigene Profil betont die Transformation des Landes; Proben auf eigenständig redigierte Texte und Behördenmaterial ausrichten.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: Indexbelege auf öffentlichem Host. Für die spätere Prüfung ausschließlich reguläre Route des öffentlichen Hosts.",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_diario_el_salvador",
+      "portfolio_ref": {
+        "order": 55,
+        "research_id": "SV-R05",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_diario_el_salvador-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diarioelsalvador.com"
+      ],
+      "why_in_the_set": "delivery class C; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_diario_la_huella:ch:rss_r001",
+        "sv_diario_la_huella:ch:section_page_r001",
+        "sv_diario_la_huella:ch:section_page_r002",
+        "sv_diario_la_huella:ch:section_page_r003"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Diario La Huella",
+      "evidence": [
+        {
+          "claim": "the outlet Diario La Huella (https://diariolahuella.com), country sv: Salvadorianisches digitales Tagesnachrichtenmedium mit nationalen Politik- und Gesellschaftsmeldungen.",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com"
+        },
+        {
+          "claim": "named as a source for this outlet: Verlagshauptseite mit datierten Rubriken",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: Datiertes Novemberlisting",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/nacionales/"
+        },
+        {
+          "claim": "named as a source for this outlet: Datiertes Oktoberlisting",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/blog/"
+        },
+        {
+          "claim": "named as a source for this outlet: Drittbeleg für Feed",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://rss.feedspot.com/el_salvador_news_rss_feeds/"
+        },
+        {
+          "claim": "channel sv_diario_la_huella:ch:rss_r001 (rss) at https://diariolahuella.com/feed: third_party_evidenced; Exakter Feed am Publikationshost von Drittverzeichnis genannt.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://rss.feedspot.com/el_salvador_news_rss_feeds/"
+        },
+        {
+          "claim": "channel sv_diario_la_huella:ch:section_page_r001 (section_page) at https://diariolahuella.com/nacionales/: publisher_indexed; Verlagsrubrik mit Datumsangaben, im Index z. B. 19.11.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/nacionales/"
+        },
+        {
+          "claim": "channel sv_diario_la_huella:ch:section_page_r002 (section_page) at https://diariolahuella.com/blog/: publisher_indexed; Aktualitätsliste mit Indexbeispiel 13.10.; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/blog/"
+        },
+        {
+          "claim": "channel sv_diario_la_huella:ch:section_page_r003 (homepage_listing) at https://diariolahuella.com/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://diariolahuella.com/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Herausgebergruppe offen. Unabhängigkeit von bestehenden Gruppen nicht als belegt gewertet.",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: Öffentliche Indexbefunde. Zugriff und CORE-Volltextstichprobe noch offen.",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://diariolahuella.com/feed",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diariolahuella.com/nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://diariolahuella.com/blog/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://diariolahuella.com/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_diario_la_huella",
+      "portfolio_ref": {
+        "order": 56,
+        "research_id": "SV-R08",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_diario_la_huella-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariolahuella.com"
+      ],
+      "why_in_the_set": "delivery class C; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_diario_la_pagina:ch:section_page_r001",
+        "sv_diario_la_pagina:ch:archive_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Diario La Página",
+      "evidence": [
+        {
+          "claim": "the outlet Diario La Página (https://lapagina.com.sv), country sv: Digitalnachrichten; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapagina.com.sv"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapagina.com.sv/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapagina.com.sv/2026/12/"
+        },
+        {
+          "claim": "channel sv_diario_la_pagina:ch:section_page_r001 (homepage_listing) at https://lapagina.com.sv/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapagina.com.sv/"
+        },
+        {
+          "claim": "channel sv_diario_la_pagina:ch:archive_r001 (archive) at https://lapagina.com.sv/2026/12/: publisher_indexed; delivery 2026-12-27 column archive_url; evidence_level=PUBLISHER_INDEX; indexiert; kein Abrufnachweis; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://lapagina.com.sv/2026/12/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: unbekannt | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_diario_la_pagina:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://lapagina.com.sv/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "kind": "archive",
+          "url": "https://lapagina.com.sv/2026/12/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_diario_la_pagina",
+      "portfolio_ref": {
+        "order": 57,
+        "research_id": "SV-R14",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_diario_la_pagina-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lapagina.com.sv"
+      ],
+      "why_in_the_set": "delivery class C; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_focos:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "FOCOS",
+      "evidence": [
+        {
+          "claim": "the outlet FOCOS (https://focostv.com), country sv: Digitalnachrichten; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://focostv.com"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://focostv.com/sobre-focos/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://focostv.com/actualidad/"
+        },
+        {
+          "claim": "channel sv_focos:ch:section_page_r001 (section_listing) at https://focostv.com/actualidad/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://focostv.com/actualidad/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: unbekannt | ownership_group: Exil Costa Rica (Selbstbeschreibung) | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 3 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://focostv.com/actualidad/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_focos",
+      "portfolio_ref": {
+        "order": 58,
+        "research_id": "SV-R16",
+        "tier": "T3_FURTHER_NEWSROOMS",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_focos-url-rules/v1"
+      },
+      "web_origins": [
+        "https://focostv.com"
+      ],
+      "why_in_the_set": "delivery class C; listing page"
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_gatoencerrado:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "GatoEncerrado",
+      "evidence": [
+        {
+          "claim": "the outlet GatoEncerrado (https://gatoencerrado.news), country sv: Wochenzeitung / Magazin; nationaler Schwerpunkt; Redaktion ggf. Hauptstadt",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gatoencerrado.news"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gatoencerrado.news/"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gatoencerrado.news/?origen=app&tztc=1"
+        },
+        {
+          "claim": "named as a source for this outlet: delivery 2026-12-27, column evidence_urls",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gatoencerrado.news/quienes-somos/"
+        },
+        {
+          "claim": "channel sv_gatoencerrado:ch:section_page_r001 (homepage_listing) at https://gatoencerrado.news/: publisher_indexed; delivery 2026-12-27 column listing_url; evidence_level=PUBLISHER_INDEX; a hypothesis until a canary has read it",
+          "how": "passive third-party research of 2026-12-27 (research file config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json, RESEARCH_ONLY / NOT_LIVE_VALIDATED; no request by this project's crawler)",
+          "source": "https://gatoencerrado.news/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: publisher: Asociación Juvenil GatoEncerrado Media | ownership_group: AGEMEDIA | editorial_network: unbekannt",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "access note of the delivery: indexierte Seite/Quelle; Zugang und Artikelvolltext nicht qualifiziert",
+        "moved from wave 4 of the programme to wave 2 by this proposal"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://gatoencerrado.news/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_gatoencerrado",
+      "portfolio_ref": {
+        "order": 77,
+        "research_id": "SV-R17",
+        "tier": "T4_LOWER_EXPECTED_TEXT",
+        "wave": 2
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_gatoencerrado-url-rules/v1"
+      },
+      "web_origins": [
+        "https://gatoencerrado.news"
+      ],
+      "why_in_the_set": "unverified, rhythm unverified, profile investigative (claimed): less written text or a text-type check expected; homepage or directory page only"
+    }
+  ],
+  "not_a_claim": "a technical qualification set; not a sample of the press of any country; no address in it has been requested by this project; every address, property and owner statement is a claim of third-party research; registration is no statement that an outlet is eligible, independent or productive; language of the articles is not verified",
+  "open_for_the_operator": [
+    "whether registration may precede the identity check against the publishers' own pages",
+    "exile status, institutional control and the other CPD-0080 properties are not assigned by this proposal"
+  ],
+  "policy_version_after": "canary/2026-10-10.1",
+  "prepared_on": "2026-12-30",
+  "proposed": [],
+  "purpose": "outlets of source qualification wave 2 (bo, sv, uy); the registration enables a capped, separately authorised qualification and nothing else",
+  "record_stem": "q1_w2",
+  "schema": "coprepan-registry-registration-proposal/v1",
+  "selection_rule": "re-ordering of waves 2-4 of the qualification programme 2026-12-27.2 (recommended, WAVES_2_4.md): Uruguay and concentration countries first; channels only from evidenced routes on the outlet's own host that list articles",
+  "status": "PROPOSAL - nothing in it is registered; it becomes a registration only when it is approved and scripts/apply_registration_proposal.py is run with --write",
+  "timezone_basis": "per outlet, in its evidence: the country's one IANA zone, else the zone of the stated region or of the capital"
+}
