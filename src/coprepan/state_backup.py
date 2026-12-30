@@ -216,6 +216,40 @@ def losses(before: dict[str, list[Any]], now: dict[str, list[Any]]) -> list[str]
     return sorted(out)
 
 
+LOSSES = "losses.json"
+
+
+def read_losses(target: Path) -> dict[str, Any]:
+    """``{"open": {path: {...}}, "acknowledged": [...]}`` of a target. A loss stays open until the source holds the file again
+    or a person acknowledges it: one red run would be overwritten by the next green one."""
+    path = Path(target) / LOSSES
+    if not path.is_file():
+        return {"open": {}, "acknowledged": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_losses(target: Path, document: dict[str, Any]) -> None:
+    _write(Path(target) / LOSSES, json.dumps(document, indent=1, sort_keys=True).encode("utf-8"))
+
+
+def acknowledge(target: Path, paths: list[str] | None, reason: str) -> dict[str, Any]:
+    """A person states that open losses are accepted (all of them with ``paths=None``). Nothing is removed: the entry moves to
+    ``acknowledged`` with the reason, and the earlier manifests still restore the file."""
+    if not reason.strip():
+        raise StateBackupError("an acknowledgement states its reason")
+    with exclusive(Path(target), "state backup"):
+        document = read_losses(target)
+        wanted = sorted(document["open"]) if paths is None else paths
+        unknown = [p for p in wanted if p not in document["open"]]
+        if unknown:
+            raise StateBackupError(f"no open loss of that name: {unknown[:3]}")
+        for p in wanted:
+            document["acknowledged"].append({"path": p, **document["open"].pop(p), "acknowledged_at":
+                                             _now().isoformat(timespec="seconds"), "reason": reason.strip()})
+        _write_losses(target, document)
+    return {"acknowledged": len(wanted), "open": len(document["open"])}
+
+
 def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = None) -> dict[str, Any]:
     """One incremental run. A file that cannot be read is named in ``errors`` and taken at the next run."""
     source, target = Path(source), Path(target)
@@ -268,6 +302,15 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
         whole = previous is None or depth >= FULL_EVERY
         base = None if whole else manifests(target)[-1].name[: -len(".json.zst")]
         lost = losses(before, now)
+        record = read_losses(target)
+        for entry in lost:
+            key, kind = entry.rsplit(": ", 1)
+            record["open"].setdefault(key, {"what": kind, "bytes_before": before[key][0], "since_run": name})
+        for key, entry in list(record["open"].items()):                              # back again: no longer a loss
+            if key in now and now[key][0] >= entry["bytes_before"]:
+                del record["open"][key]
+        if record["open"] or (target / LOSSES).is_file():
+            _write_losses(target, record)                # before the manifest: an interrupted run finds the loss again
         document = {
             "schema": SCHEMA, "at": _now().isoformat(timespec="seconds"), "base": base, "lost": lost,
             "changed": now if whole else {k: v for k, v in now.items() if before.get(k) != v},
@@ -279,7 +322,8 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
                zstandard.ZstdCompressor(level=6).compress(json.dumps(document, separators=(",", ":")).encode("utf-8")))
     return {"run": name, "files": document["files"], "bytes": document["bytes"], "read_files": read_files,
             "read_bytes": read_bytes, "stored_bytes": segments.written, "errors": len(errors), "first_errors": errors[:5],
-            "lost": len(lost), "first_lost": lost[:10], "seconds": document["seconds"]}
+            "lost": len(record["open"]), "first_lost": [f"{k}: {v['what']}" for k, v in sorted(record["open"].items())[:10]],
+            "newly_lost": len(lost), "seconds": document["seconds"]}
 
 
 def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None = None,
@@ -438,7 +482,7 @@ def status(target: Path, second: Path | None = None) -> dict[str, Any]:
         return {"runs": 0}
     document = _load(paths[-1])
     out = {"runs": len(paths), "last_run": document["at"], "files": document["files"], "bytes": document["bytes"],
-           "errors": len(document["errors"]), "lost": sum(len(_load(p).get("lost", [])) for p in paths[-FULL_EVERY:]),
+           "errors": len(document["errors"]), "lost": len(read_losses(target)["open"]),
            "stored_bytes": sum(p.stat().st_size for p in (target / "segments").glob("*.zst")),
            "age_hours": round((_now() - datetime.fromisoformat(document["at"])).total_seconds() / 3600, 1),
            "free_bytes": shutil.disk_usage(target).free}

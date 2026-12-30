@@ -2,10 +2,10 @@
 
 ``run`` takes one incremental copy of the workspace into ``--target`` (a second disk), then copies what is new to
 ``--mirror`` (the share) unless the share is not to be used now, then re-reads segments that are due. ``status``,
-``verify`` and ``restore`` work on a target. Nothing is deleted, nothing is held by this: a deferred or failed run is
+``verify``, ``restore`` and ``acknowledge`` work on a target. Nothing is deleted, nothing is held by this: a deferred or failed run is
 caught up by the next one.
 
-Exit codes: 0 done or deferred; 1 files that could not be read, damage or a failed restore; 2 refused or failed.
+Exit codes: 0 done or deferred; 1 files that could not be read, open losses, damage or a failed restore; 2 refused or failed.
 """
 
 from __future__ import annotations
@@ -97,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
     command = commands.add_parser("verify")
     command.add_argument("--target", type=Path, required=True)
     command.add_argument("--max-age-days", type=int, default=state_backup.VERIFY_DAYS)
+    command = commands.add_parser("acknowledge", help="accept open losses, with a reason")
+    command.add_argument("--target", type=Path, required=True)
+    command.add_argument("--path", action="append", default=None, help="one open loss; without it: all")
+    command.add_argument("--reason", required=True)
     command = commands.add_parser("restore")
     command.add_argument("--target", type=Path, required=True)
     command.add_argument("--to", type=Path, required=True)
@@ -114,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
             out = state_backup.verify(arguments.target, max_age_days=arguments.max_age_days)
             emit(arguments.log, {"command": "verify", **out})
             return 1 if out["damaged"] else 0
+        if arguments.command == "acknowledge":
+            out = state_backup.acknowledge(arguments.target, arguments.path, arguments.reason)
+            emit(arguments.log, {"command": "acknowledge", "reason": arguments.reason, **out})
+            return 0
         out = state_backup.restore(arguments.target, arguments.to, manifest=arguments.manifest, prefix=arguments.prefix)
         bad = bool(out["failures"])
         if arguments.compare_with is not None:

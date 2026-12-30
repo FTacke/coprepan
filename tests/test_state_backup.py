@@ -209,3 +209,55 @@ def test_verify_notices_a_segment_that_was_gone_before_it_was_ever_verified(plac
     for path in (target / "segments").glob("*"):
         path.unlink()
     assert any("no index holds" in d for d in state_backup.verify(target)["damaged"])
+
+
+def test_a_loss_stays_open_until_the_file_is_back_or_a_person_accepts_it(places):
+    """One red run is overwritten by the next green one: a loss stays a loss (CPD-0078, 2026-12-30)."""
+    source, target = places
+    state_backup.run(source, target)
+    register = source / "admission/empty"
+    folder = source / "layers/nlp_annotation/00/aa/payload"
+    register.unlink()
+    folder.unlink()
+    assert state_backup.run(source, target)["lost"] == 2
+    again = state_backup.run(source, target)
+    assert again["lost"] == 2 and again["newly_lost"] == 0                          # the next run does not forget
+    write(source, "layers/nlp_annotation/00/aa/payload", b"x" * 500)
+    assert state_backup.run(source, target)["lost"] == 1                            # back again
+    with pytest.raises(state_backup.StateBackupError):
+        state_backup.acknowledge(target, ["admission/empty"], " ")
+    with pytest.raises(state_backup.StateBackupError):
+        state_backup.acknowledge(target, ["no/such/file"], "reason")
+    assert state_backup.acknowledge(target, ["admission/empty"], "removed on purpose") == {"acknowledged": 1, "open": 0}
+    assert state_backup.run(source, target)["lost"] == 0
+    assert state_backup.read_losses(target)["acknowledged"][0]["reason"] == "removed on purpose"
+
+
+def test_a_whole_folder_that_vanished_is_named_and_the_run_before_still_restores_it(places, tmp_path):
+    source, target = places
+    first = state_backup.run(source, target)
+    for path in (source / "layers").rglob("payload"):
+        path.unlink()
+    out = state_backup.run(source, target)
+    assert out["lost"] == 2 and all(x.startswith("layers/") for x in out["first_lost"])
+    then = tmp_path / "then"
+    assert state_backup.restore(target, then, manifest=first["run"])["failures"] == 0
+    assert (then / "layers/nlp_annotation/00/bb/payload").read_bytes() == b"x" * 500
+
+
+def test_a_run_cut_off_between_the_loss_record_and_the_manifest_finds_the_loss_again(places, monkeypatch):
+    source, target = places
+    state_backup.run(source, target)
+    (source / "admission/empty").unlink()
+    stored = state_backup._write
+
+    def stop_at_the_manifest(path, data):
+        if path.name.endswith(".json.zst"):
+            raise KeyboardInterrupt
+        stored(path, data)
+
+    monkeypatch.setattr(state_backup, "_write", stop_at_the_manifest)
+    with pytest.raises(KeyboardInterrupt):
+        state_backup.run(source, target)
+    monkeypatch.setattr(state_backup, "_write", stored)
+    assert state_backup.run(source, target)["lost"] == 1 and len(state_backup.read_losses(target)["open"]) == 1
