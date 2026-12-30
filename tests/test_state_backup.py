@@ -163,3 +163,49 @@ def test_the_command_defers_the_share_and_still_copies(places, tmp_path, monkeyp
     line = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
     assert code == 0 and line["mirror"] == {"deferred": "weekend"} and line["copy"]["files"] == 5
     assert not (tmp_path / "share").exists() and os.path.isdir(target / "manifests")
+
+
+def test_a_vanished_file_and_a_shorter_table_are_losses_and_a_cache_file_is_not(places):
+    """Night audit 2026-12-30: a register or a whole folder gone from the source was recorded as a normal removal, errors 0."""
+    source, target = places
+    write(source, "observatory/composition/c.json", b"{}")
+    assert state_backup.run(source, target)["lost"] == 0
+    (source / "observatory/composition/c.json").unlink()                         # removed in normal operation
+    assert state_backup.run(source, target)["lost"] == 0
+    (source / "layers/nlp_annotation/00/aa/payload").unlink()
+    (source / "discovery/events.jsonl").write_bytes(b'{"n": 0}\n')
+    out = state_backup.run(source, target)
+    assert out["lost"] == 2 and out["first_lost"][0].startswith("discovery/events.jsonl: shorter")
+    assert state_backup.status(target)["lost"] == 2                              # still said by the next status
+
+
+def test_what_normal_operation_removes_or_moves_on_is_not_a_loss(places):
+    """A queue entry moved on, a stop request and the markers of a finished check disappear every working day."""
+    source, target = places
+    gone = ["work/preservation_worker/inbox/pk1.json", "work/preservation_worker/receipts/pk1.json",
+            "work/preservation_worker/STOP", "work/preservation_worker/supervisor/gave_up.json", "intake/in1/STOP",
+            "checks/integrity/progress.state", "checks/integrity/attempt.json"]
+    for name in gone:
+        write(source, name, b"{}")
+    state_backup.run(source, target)
+    for name in gone:
+        (source / name).unlink()
+    assert state_backup.run(source, target)["lost"] == 0
+
+
+def test_verify_notices_a_segment_that_is_gone(places):
+    source, target = places
+    state_backup.run(source, target)
+    assert state_backup.verify(target)["damaged"] == []
+    for path in (target / "segments").glob("*"):
+        path.unlink()
+    damaged = state_backup.verify(target)["damaged"]
+    assert any("is gone" in d for d in damaged) and any("no index holds" in d for d in damaged)
+
+
+def test_verify_notices_a_segment_that_was_gone_before_it_was_ever_verified(places):
+    source, target = places
+    state_backup.run(source, target)
+    for path in (target / "segments").glob("*"):
+        path.unlink()
+    assert any("no index holds" in d for d in state_backup.verify(target)["damaged"])

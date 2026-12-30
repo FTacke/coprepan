@@ -63,7 +63,7 @@ def run(arguments: argparse.Namespace) -> int:
     below_normal_priority()
     result: dict = {"command": "run"}
     result["copy"] = state_backup.run(Path(runtime), arguments.target)
-    bad = bool(result["copy"]["errors"])
+    bad = bool(result["copy"]["errors"]) or bool(result["copy"]["lost"])
     result["verify"] = state_backup.verify(arguments.target, max_age_days=arguments.max_age_days)
     bad = bad or bool(result["verify"]["damaged"])
     if arguments.mirror is not None:

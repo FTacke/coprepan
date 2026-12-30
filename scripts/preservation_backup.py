@@ -130,7 +130,9 @@ def _full(args, primary: Path, backup: Path, evidence: Path | None) -> tuple[dic
     with tempfile.TemporaryDirectory(prefix="coprepan-restore-") as scratch:
         restore = B.restore_test(backup, base, Path(scratch) / "restore", samples=args.samples)
     print(json.dumps({k: v for k, v in restore.items() if k != "cases"}), flush=True)
-    ok = copied["ok"] and verification["ok"] and restore["all_ok"]
+    # an object the backup holds and the primary no longer lists is a loss on the primary (nothing is ever removed there): the
+    # incremental run raises MISSING_ON_PRIMARY for it, and a FULL run must not turn it into a new, clean baseline
+    ok = copied["ok"] and verification["ok"] and restore["all_ok"] and not verification["only_in_backup_count"]
     written = B._now()
     doc = {"written_at": written, "mode": B.MODE_FULL, "role": "BACKUP", "of": f"the PRESERVATION primary of the {args.holding} holding",
            "corpus": "coprepan", "holding": args.holding,

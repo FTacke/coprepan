@@ -213,8 +213,26 @@ def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: fl
             out["attention"].append(f"STALE_BACKUP: the newest verified copy ({newest[0]}) is {age} h old (limit {stale_hours} h)")
     if seen["unverified"]:
         out["attention"].append(f"UNVERIFIED_PRESENT: {seen['unverified']} (interrupted or failed copies, never counted)")
+    last = _last_backup_event(root)
+    if last.get("states_missing"):
+        out["attention"].append(f"STATES_MISSING: {last.get('states_missing_count')} state(s), e.g. {last['states_missing'][0]}")
     out["stale"] = any(a.startswith(("STALE_BACKUP", "NO_VERIFIED_COPY")) for a in out["attention"])
     return out
+
+
+def _last_backup_event(root: Path) -> dict[str, Any]:
+    try:
+        lines = (root / LOG).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    for line in reversed(lines):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("event") == "backup":
+            return event
+    return {}
 
 
 def _unfinished_preservation(root: Path) -> str | None:
@@ -271,6 +289,29 @@ def prune(root: Path, *, keep: int, today: str) -> dict[str, Any]:
             "removed": removed, "kept_back": kept_back}
 
 
+def missing_states(root: Path, dated: Path, store: Path | str) -> list[str]:
+    """The states that SHOULD be in the copy of ``dated`` and are not. Expected: every release the copy's registry records, and
+    every state any verified copy of this root has named -- less the states the live store's retirement journal retired. The
+    second source also catches a registry that lost its tail together with the state directory. The verification itself only
+    looks at the states that are there."""
+    from . import release, retention
+
+    copy = Store(dated / COPY_DIR)
+    expected = set(release.recorded_manifests(copy))
+    for name in classify(root)["verified"]:
+        record = read_record(root / name) or {}
+        expected.update(record.get("verified") or ())
+        expected.update(record.get("carried") or ())
+        expected.update(x["state"] for x in record.get("not_verified") or ())
+    retired: set[str] = set()
+    for event in retention.journal(store):
+        if event["event"] == "STATE_RETIRED":
+            retired.add(event["state"])
+        elif event["event"] == "STATE_RESTORED":
+            retired.discard(event["state"])
+    return sorted(expected - retired - set(copy.states()))
+
+
 def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT, today: str | None = None,
                verify_budget_seconds: float | None = VERIFY_BUDGET_SECONDS_DEFAULT,
                reverify_days: float | None = None, now: _dt.datetime | None = None) -> dict[str, Any]:
@@ -311,6 +352,15 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
 
     def finish(outcome: str, *, do_prune: bool, **extra) -> dict[str, Any]:
         result.update(outcome=outcome, **extra)
+        if do_prune:                                             # a good copy of what is THERE: is everything there?
+            try:
+                missing = missing_states(root, dated, store)
+            except (StoreError, OSError, ValueError, KeyError) as error:
+                missing = [f"the expected states cannot be read: {type(error).__name__}: {str(error)[:200]}"]
+            if missing:                                          # an older copy may hold the only remainder: prune nothing
+                result.update(outcome="STATES_MISSING", states_missing=missing[:50], states_missing_count=len(missing),
+                              blocker=f"{len(missing)} state(s) recorded or copied before are not in the store, e.g. {missing[0]}")
+                do_prune = False
         if do_prune:
             result["retention"] = prune(root, keep=keep, today=today)
         else:
@@ -428,7 +478,8 @@ def _resume_problem(dated: Path, record: dict[str, Any]) -> str | None:
         return f"{type(error).__name__}: {error}"
 
 
-EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "BLOCKED_LOCK": 3,
+EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "STATES_MISSING": 1,
+              "BLOCKED_LOCK": 3,
               "BLOCKED_UNVERIFIED_PRESENT": 3, "BLOCKED_ACTIVE": 3}
 
 __all__ = ["run_backup", "prune", "classify", "read_record", "read_started", "clear_interrupted", "newest_verified", "status",

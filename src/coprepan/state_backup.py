@@ -50,6 +50,11 @@ EXCLUDED = {
 }
 WEEKLY = {"csd/index.sqlite": 7}       # rebuilt in principle, not proven; taken as a consistent snapshot, at most weekly
 TRANSIENT = (".tmp", ".part", ".partial", ".lock", "-journal", "-wal", "-shm")
+# areas whose files are removed or moved away in normal operation; a file gone anywhere else, or a shorter append-only table,
+# is a LOSS. The preservation worker moves its queue entries on (to applied/ or rejected/, where they are expected to stay)
+REMOVABLE = ("observatory/", "work/preservation_worker/inbox/", "work/preservation_worker/receipts/",
+             "work/preservation_worker/supervisor/gave_up.json", "checks/integrity/progress.state", "checks/integrity/attempt.json")
+REMOVABLE_NAMES = ("STOP",)            # a stop request is a file, removed when the work starts again
 
 
 class StateBackupError(RuntimeError):
@@ -201,6 +206,16 @@ def _snapshot(path: Path, scratch: Path) -> Path:
     return copy
 
 
+def losses(before: dict[str, list[Any]], now: dict[str, list[Any]]) -> list[str]:
+    """What the source held at the run before and no longer holds: a vanished file outside :data:`REMOVABLE`, or a ``.jsonl``
+    table that became shorter. The earlier manifests still restore it; nothing else says that it is gone."""
+    out = [f"{k}: vanished" for k in set(before) - set(now)
+           if not k.startswith(REMOVABLE) and k.rsplit("/", 1)[-1] not in REMOVABLE_NAMES]
+    out += [f"{k}: shorter ({before[k][0]} -> {now[k][0]} bytes)" for k in set(before) & set(now)
+            if k.endswith(".jsonl") and now[k][0] < before[k][0]]
+    return sorted(out)
+
+
 def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = None) -> dict[str, Any]:
     """One incremental run. A file that cannot be read is named in ``errors`` and taken at the next run."""
     source, target = Path(source), Path(target)
@@ -252,8 +267,9 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
         segments.close()
         whole = previous is None or depth >= FULL_EVERY
         base = None if whole else manifests(target)[-1].name[: -len(".json.zst")]
+        lost = losses(before, now)
         document = {
-            "schema": SCHEMA, "at": _now().isoformat(timespec="seconds"), "base": base,
+            "schema": SCHEMA, "at": _now().isoformat(timespec="seconds"), "base": base, "lost": lost,
             "changed": now if whole else {k: v for k, v in now.items() if before.get(k) != v},
             "removed": [] if whole else sorted(set(before) - set(now)),
             "files": len(now), "bytes": sum(v[0] for v in now.values()), "errors": errors,
@@ -263,7 +279,7 @@ def run(source: Path, target: Path, *, progress: Callable[[str], None] | None = 
                zstandard.ZstdCompressor(level=6).compress(json.dumps(document, separators=(",", ":")).encode("utf-8")))
     return {"run": name, "files": document["files"], "bytes": document["bytes"], "read_files": read_files,
             "read_bytes": read_bytes, "stored_bytes": segments.written, "errors": len(errors), "first_errors": errors[:5],
-            "seconds": document["seconds"]}
+            "lost": len(lost), "first_lost": lost[:10], "seconds": document["seconds"]}
 
 
 def mirror(target: Path, second: Path, *, hold: Callable[[], str | None] | None = None,
@@ -307,6 +323,14 @@ def verify(target: Path, *, max_age_days: int = VERIFY_DAYS, hold: Callable[[], 
         decompressor = zstandard.ZstdDecompressor()
         checked, damaged, why = 0, [], None
         names = [p.name[:-4] for p in sorted((target / "segments").glob("*.idx"))]
+        # EXPECTED against PRESENT, not the present segments against themselves: a segment once verified that is gone, and a
+        # chunk the newest manifest lists that no index holds (a segment gone before it was ever verified)
+        there = {n for n in names if (target / "segments" / f"{n}.zst").is_file()}
+        damaged += [f"{n}: segment or index is gone" for n in sorted(set(state) - there)]
+        index = chunk_index(target)
+        unbacked = sorted(k for k, v in listing(target)[0].items() if any(c not in index for c in v[2]))
+        if unbacked:
+            damaged.append(f"{len(unbacked)} listed file(s) have a chunk no index holds, e.g. {unbacked[0]}")
         due = [n for n in names if n not in state or (_now() - datetime.fromisoformat(state[n])).days >= max_age_days]
         for name in sorted(due, key=lambda n: state.get(n, "")):
             why = hold() if hold else None
@@ -414,7 +438,7 @@ def status(target: Path, second: Path | None = None) -> dict[str, Any]:
         return {"runs": 0}
     document = _load(paths[-1])
     out = {"runs": len(paths), "last_run": document["at"], "files": document["files"], "bytes": document["bytes"],
-           "errors": len(document["errors"]),
+           "errors": len(document["errors"]), "lost": sum(len(_load(p).get("lost", [])) for p in paths[-FULL_EVERY:]),
            "stored_bytes": sum(p.stat().st_size for p in (target / "segments").glob("*.zst")),
            "age_hours": round((_now() - datetime.fromisoformat(document["at"])).total_seconds() / 3600, 1),
            "free_bytes": shutil.disk_usage(target).free}

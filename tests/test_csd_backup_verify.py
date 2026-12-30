@@ -325,3 +325,47 @@ def test_the_plan_names_no_candidate_when_a_release_record_cannot_be_established
         lifecycle.plan(Store(store.root), keep_last=1)
     with pytest.raises(lifecycle.LifecycleRefused):
         retention.gather(Store(store.root))
+
+
+# --- expected against present (night audit 2026-12-30) --------------------------------------------------------------------------------
+
+
+def _remove_state(store, name):
+    import shutil
+
+    for path in store.release_dir(name).rglob("*"):
+        os.chmod(path, 0o644)
+    shutil.rmtree(store.release_dir(name))
+
+
+def test_a_state_the_registry_records_and_the_store_lost_is_reported_and_nothing_is_pruned(tmp_path):
+    store, root = _setup(tmp_path)
+    backup.run_backup(store.root, root, keep=1, today="2026-12-01")
+    _remove_state(store, "s2")
+    out = backup.run_backup(store.root, root, keep=1, today="2026-12-02")
+    assert out["outcome"] == "STATES_MISSING" and out["states_missing"] == ["s2"] and backup.EXIT_CODES[out["outcome"]] == 1
+    assert (root / "2026-12-01").is_dir()                                        # the copy that still holds s2
+    assert any(a.startswith("STATES_MISSING") for a in backup.status(root)["attention"])
+    again = backup.run_backup(store.root, root, keep=1, today="2026-12-02")
+    assert again["outcome"] == "STATES_MISSING"
+
+
+def test_a_state_lost_together_with_its_registry_line_is_found_through_the_earlier_copy(tmp_path):
+    store, root = _setup(tmp_path)
+    backup.run_backup(store.root, root, keep=1, today="2026-12-01")
+    registry = sorted(store.root.rglob("REGISTRY*.jsonl"))[-1]
+    lines = registry.read_bytes().splitlines(keepends=True)
+    assert b'"r1"' in lines[-1]
+    registry.write_bytes(b"".join(lines[:-1]))
+    _remove_state(store, "r1")
+    out = backup.run_backup(store.root, root, keep=1, today="2026-12-02")
+    assert out["outcome"] == "STATES_MISSING" and out["states_missing"] == ["r1"] and (root / "2026-12-01").is_dir()
+
+
+def test_a_retired_state_is_not_missing(tmp_path):
+    store, root = _setup(tmp_path)
+    backup.run_backup(store.root, root, keep=7, today="2026-12-01")
+    retention._journal_append(Store(store.root), {"event": "STATE_RETIRED", "state": "s2"})
+    _remove_state(store, "s2")
+    out = backup.run_backup(store.root, root, keep=7, today="2026-12-02")
+    assert out["outcome"] == "COPIED"
