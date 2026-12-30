@@ -1,0 +1,450 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "entry": "ar_el_tribuno",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Regionale allgemeine Tagespresse aus Salta"
+        }
+      ],
+      "outlet_id": "ar_el_tribuno",
+      "values": {
+        "publication_rhythm": "daily",
+        "regional_general_daily": "yes",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "ar_pagina12",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Allgemeine argentinische Tageszeitung"
+        }
+      ],
+      "outlet_id": "ar_pagina12",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "ar_rio_negro",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Regionalzeitung für Río Negro, Neuquén und Patagonien mit allgemeiner Berichterstattung"
+        }
+      ],
+      "outlet_id": "ar_rio_negro",
+      "values": {
+        "media_type": "newspaper",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "bo_brujula_digital",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "generalistische bolivianische Digitalzeitung"
+        }
+      ],
+      "outlet_id": "bo_brujula_digital",
+      "values": {
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "bo_lostiempos",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Cochabambiner Zeitung"
+        }
+      ],
+      "outlet_id": "bo_lostiempos",
+      "values": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "cl_biobiochile",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Text-Nachrichtenredaktion eines chilenischen Rundfunkmediums"
+        }
+      ],
+      "outlet_id": "cl_biobiochile",
+      "values": {
+        "media_type": "broadcaster"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "co_elcolombiano",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Tageszeitung mit Schwerpunkt Medellín und Antioquia"
+        }
+      ],
+      "outlet_id": "co_elcolombiano",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "cr_diario_extra",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Nationales Boulevardblatt"
+        }
+      ],
+      "outlet_id": "cr_diario_extra",
+      "values": {
+        "media_type": "newspaper",
+        "regional_general_daily": "no"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "cr_la_nacion",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Landesweite allgemeine Tagespresse"
+        }
+      ],
+      "outlet_id": "cr_la_nacion",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "regional_general_daily": "no",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "cu_juventud_rebelde",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Kubanische Jugendzeitung"
+        }
+      ],
+      "outlet_id": "cu_juventud_rebelde",
+      "values": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "do_diario_libre",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Dominikanische allgemeine Tageszeitung"
+        }
+      ],
+      "outlet_id": "do_diario_libre",
+      "values": {
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "ec_el_comercio",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Ecuadorianische Zeitung mit nationaler und regionaler Berichterstattung"
+        }
+      ],
+      "outlet_id": "ec_el_comercio",
+      "values": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "es_el_mundo",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Überregionale spanische Tageszeitung"
+        }
+      ],
+      "outlet_id": "es_el_mundo",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "regional_general_daily": "no"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "gt_lahora",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Allgemeine guatemaltekische Tagespresse"
+        }
+      ],
+      "outlet_id": "gt_lahora",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "hn_el_heraldo",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Honduranische allgemeine Tagespresse"
+        }
+      ],
+      "outlet_id": "hn_el_heraldo",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "hn_la_prensa",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Publikumszeitung"
+        }
+      ],
+      "outlet_id": "hn_la_prensa",
+      "values": {
+        "media_type": "newspaper"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "mx_el_universal",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Nationale allgemeine Zeitung"
+        }
+      ],
+      "outlet_id": "mx_el_universal",
+      "values": {
+        "media_type": "newspaper",
+        "regional_general_daily": "no",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pa_laestrelladepanama",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Panamaische Tageszeitung"
+        }
+      ],
+      "outlet_id": "pa_laestrelladepanama",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pa_panama_america",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Panamaische Tageszeitung"
+        }
+      ],
+      "outlet_id": "pa_panama_america",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pe_el_comercio",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Peruanische Tageszeitung"
+        }
+      ],
+      "outlet_id": "pe_el_comercio",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pe_la_republica",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Peruanische Tageszeitung"
+        }
+      ],
+      "outlet_id": "pe_la_republica",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pr_el_nuevo_dia",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "allgemeines Nachrichtenmedium"
+        }
+      ],
+      "outlet_id": "pr_el_nuevo_dia",
+      "values": {
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pr_metro_puerto_rico",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Allgemeines Nachrichtenportal"
+        }
+      ],
+      "outlet_id": "pr_metro_puerto_rico",
+      "values": {
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "pr_noticel",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "allgemeines Nachrichtenmedium"
+        }
+      ],
+      "outlet_id": "pr_noticel",
+      "values": {
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "py_abc_color",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Paraguayische nationale Tageszeitung"
+        }
+      ],
+      "outlet_id": "py_abc_color",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "regional_general_daily": "no"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "sv_diario_co_latino",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Salvadorianische Tageszeitung"
+        }
+      ],
+      "outlet_id": "sv_diario_co_latino",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "sv_diario_el_mundo",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Salvadorianische Tageszeitung"
+        }
+      ],
+      "outlet_id": "sv_diario_el_mundo",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "uy_el_observador",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Nationale allgemeine Tagespresse"
+        }
+      ],
+      "outlet_id": "uy_el_observador",
+      "values": {
+        "media_type": "newspaper",
+        "regional_general_daily": "no",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "uy_el_pais",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Landesweite allgemeine Tageszeitung"
+        }
+      ],
+      "outlet_id": "uy_el_pais",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "regional_general_daily": "no",
+        "thematic_profile": "general"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "uy_ladiaria",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "Überregionale Tagespresse"
+        }
+      ],
+      "outlet_id": "uy_ladiaria",
+      "values": {
+        "media_type": "newspaper",
+        "publication_rhythm": "daily",
+        "regional_general_daily": "no"
+      }
+    },
+    {
+      "evidence": [
+        {
+          "entry": "uy_montevideo_portal",
+          "file": "config/source_discovery/research/CO.PRE.PAN_Source_Discovery_2026-12-17.json",
+          "quote": "allgemeines digitales Nachrichtenportal"
+        }
+      ],
+      "outlet_id": "uy_montevideo_portal",
+      "values": {
+        "thematic_profile": "general"
+      }
+    }
+  ],
+  "authority": "prepared by a Claude Code agent run under CPD-0080; no operator review of the single values",
+  "decision": "CPD-0080",
+  "left_open": {
+    "uy_el_observador": "publication_rhythm: a later search result says the print daily ended in April 2020 with a weekly print edition since"
+  },
+  "not_a_claim": "each value repeats a research statement about the outlet, not verified against the publisher; Tageszeitung/Tagespresse is read as newspaper and daily, Zeitung as newspaper only, allgemein/generalistisch as general",
+  "prepared_on": "2026-12-30",
+  "purpose": "values for the side table coprepan-outlet-profile/v2 only, from profile statements of the tracked research delivery; the registry is not changed",
+  "reviewed_on": "2026-12-30",
+  "schema": "coprepan-outlet-feature-supplement/v1"
+}

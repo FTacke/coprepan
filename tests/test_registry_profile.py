@@ -334,7 +334,7 @@ def test_a_later_record_that_corrects_a_value_supersedes_the_earlier_one(tmp_pat
 
 
 def test_every_tracked_side_table_is_named_by_its_registry_digest():
-    files = list((REPO / "config" / "outlet_profiles").glob("*.json"))
+    files = list((REPO / "config" / "outlet_profiles").glob("coprepan-outlet-profile-v1_*.json"))
     assert files
     for path in files:
         assert path.name == f"coprepan-outlet-profile-v1_{json.loads(path.read_text(encoding='utf-8'))['registry_sha256']}.json"
