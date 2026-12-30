@@ -1,7 +1,7 @@
 {
  "schema": "coprepan-collection-set/v1",
  "quarter": "2027-Q1",
- "note": "An outlet enters the next window when it is in this file and in the quarter release (CPD-0093). Qualification adds it in the merge that registers it.",
+ "note": "An outlet enters the next window when it is in this file and in the quarter release (CPD-0093). Qualification adds it in the merge that registers it. A listing here admits nothing: admission is the operator's judgement (CPD-0019), given by naming the outlet in the quarter release; `admitted_on` is the day the entry was written.",
  "base_plan": "config/intake/plans/in8-20261219-72h.json",
  "drop": [
   {

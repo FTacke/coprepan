@@ -10,7 +10,21 @@ adopted 14 daily and 8 weekly copies. **Implemented and tested on synthetic stor
 the registered task still runs `--keep 100000` (CPD-0083), nothing has been removed. A read-only check of 30.12. on the real
 backup root: nine verified copies, the rule would remove none today. The copies on the share are not thinned.
 
-**Newest state, 2026-12-27, noon (this block overrides the ones below where they differ;
+**Newest state, 2026-12-30, night (this block overrides the ones below where they differ;
+[year-end report](agent-runs/2026-12-28_coprepan-year-end-integration.md),
+[Q1 preparation](agent-runs/2026-12-30_coprepan-q1-intake-preparation.md)).**
+- **`in10` is closed** (30.12. 11:43, `COMPLETED`, verification `PASS`); no follow-up wave. No collection is running.
+- **Merged in the day** (`14966a2`): the audit repairs, CPD-0084 to 0086 and 0088, content-quality/12; El Observador reprocessed.
+- **Qualification wave 1** (Mexico, Nicaragua): 22 outlets registered, steps a and b done, 14 technically qualified. **No outlet
+  is admitted to an intake**; that is the operator's judgement (CPD-0019).
+- **2027-Q1 is not released.** Target 2.5 M and ceiling 3.0 M BODY words per country and quarter (operator order of 30.12.).
+- **Prepared for Q1, offline tested, never run productively:** quarter release check (CPD-0090), quota steering (CPD-0092),
+  unattended windows (CPD-0093; no scheduled task is registered), qualification waves `q1-p1` and 2 (nothing registered, armed or
+  requested).
+- **Candidate, not adopted:** `article_html/0.4.5` (CPD-0091); an independent AI review found article content removed by its first
+  table.
+
+**State of 2026-12-27, noon (this block overrides the ones below where they differ;
 [run report](agent-runs/2026-12-27_coprepan-wave-in10-and-closure-evidence.md)).**
 - **Acquisition is running:** the diversification wave `in10-20261227-72h` (DIA-2026-12-27-1: seven outlets of BO, CL, NI,
   SV, UY; 72 h; at most 3,000 requests) from 2026-12-27 11:44 to 2026-12-30 11:44. **While it runs, `main` changes under
