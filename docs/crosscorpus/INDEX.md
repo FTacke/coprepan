@@ -158,6 +158,14 @@ fraction; a fraction is not a canonical value of the release contract (§4.1 the
 today — no release document holds a share — but analysis tables could not be pinned as record sets
 of the release contract in that form.
 
+**NLP layer, verb forms with a wrong lemma** (reported by the Panhispanic Studies session on 30.12.2026, their PHS-D035; not
+reproduced here). `es_dep_news_trf` 3.8.0 has no label for the second person of the imperfect subjunctive, so `-ras`/`-ses`/
+`-rais`/`-seis` forms are read as first or third person and the rule lemmatiser returns the form itself (`hubieras`, `hubieses`,
+`tuvieras`, `fueras`). Reported for release `coprepan-csd-2026-12-26.001`: 54 unambiguous verbal forms of `haber` under another
+lemma; the person tag is wrong as well. Studies corrects when reading; no release is changed (its files of record stay as they
+are). Candidate for a versioned post-lemma correction in the next planned annotation version. Also reported, not checked for
+press text: voseo presents (`acordás`, `sabés`, `tenés`) tagged as preterites.
+
 ## 5. Milestones
 
 - 2026-10-07 — contract proposed (CPD-0008), validator and COPREPAN adapter built, two synthetic
