@@ -849,3 +849,12 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | route uses added | `AWAITS_OPERATOR_DECISION`, `ACTIVE_OUTLET_NO_NEW_ROUTE_WORK` | the builder |
 | gate added | `G_POP`: an operator decision on a special population or an admission, before any qualification | the program file |
 | tranches added | `N1_2027Q1_MX`, `N2_2027Q1_PRIORITY2`, `N3_2027Q1_CR`, `N4_2027Q1_RESERVE`, `A_ACTIVE`, `O_OPERATOR_DECISION` | `reviews_2026-12-27.json` |
+
+## 38. Additions of 2026-12-30 (CPD-0091, candidates; nothing adopted)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| extractor version | `article_html/0.4.5` (`extraction/3`, `CANDIDATE`): `0.4.4` with `body-templates/3` and `body-select/2` | `extraction_widgets.py` |
+| rule versions | `body-select/2` (machine-summary widget, channel invitation by link target; no new selection reason: `module_channel_promo`, `provenance_ai_note`, block field `module: ai_summary`), `body-templates/3` (table `config/extraction/body-templates_3.json`) | `extraction_widgets.py`, `scripts/build_body_templates.py` |
+| **outlet template**, under `body-templates/3` | at least 5 unrelated articles of one outlet **and** at least 1 % of its articles; a text under 4 words that another outlet prints without being its template is left out; `body-templates/2` kept complete | CPD-0091 |
+| evidence | **channel reach**: newest minus oldest entry date of one channel read (`docs/intake/quality/channel_reach_2026-12-30.json`) | the file |
