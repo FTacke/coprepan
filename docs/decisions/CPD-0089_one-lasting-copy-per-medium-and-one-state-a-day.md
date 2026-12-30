@@ -3,7 +3,8 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Status | `ACTIVE_WITH_VALIDATION_DEBT` once merged; each of the three tasks follows it only from its switch (see "Switching over") |
+| Status | `ACTIVE_WITH_VALIDATION_DEBT` |
+| In force | each of the three tasks follows it only from its switch (see "Switching over") |
 | Decided by | the operator, 30.12.2026: storage principles (13:47) and the direct switch without parallel operation (after 16:26), quoted below. The mechanism and its limits are this record's choices |
 | Kind | storage principle · backup mechanism · rhythm of the working states |
 | Scope | `src/coprepan/csd/lasting.py` (new), `backup.py`, `backup_verify.py`, `preserve.py`, `distribution.py`, `retention.py`, `idle.py`, `cycle.py`; `observatory_export.py`; `scripts/csd_press.py`, `scripts/install_csd_tasks.ps1` |
