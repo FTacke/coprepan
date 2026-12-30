@@ -849,3 +849,14 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | route uses added | `AWAITS_OPERATOR_DECISION`, `ACTIVE_OUTLET_NO_NEW_ROUTE_WORK` | the builder |
 | gate added | `G_POP`: an operator decision on a special population or an admission, before any qualification | the program file |
 | tranches added | `N1_2027Q1_MX`, `N2_2027Q1_PRIORITY2`, `N3_2027Q1_CR`, `N4_2027Q1_RESERVE`, `A_ACTIVE`, `O_OPERATOR_DECISION` | `reviews_2026-12-27.json` |
+
+## 38. Additions of 2026-12-30 (CPD-0093)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| **slot** (term) | a planned collection window of a schedule; its `intake_id` is its local start, `q1-20270108T0800` | `intake_schedule.py` |
+| **collection set** (term) | the committed list of what the next window polls: base plan, dropped and added outlets, rhythm, budget | `config/intake/collection/` |
+| **scheduler** (term) | the scheduled task `coprepan-intake-scheduler` and `scripts/intake_scheduler.py` | CPD-0093 |
+| slot states | `UPCOMING`, `OPEN`, `WAITING`, `WRITTEN`, `STARTING`, `RUNNING`, `CLOSING`, `DONE`, `FAILED_START`, `ENDED_EARLY`, `MISSED`, `UNREADABLE` | `intake_schedule.py` |
+| schema ids | `coprepan-intake-schedule/v1`, `coprepan-collection-set/v1`, `coprepan-scheduler-status/v1` | same, `derive_intake_plan.py` |
+| runtime directory | `<RUNTIME>/scheduler/` | `intake_scheduler.py` |

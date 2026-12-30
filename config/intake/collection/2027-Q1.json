@@ -1,0 +1,322 @@
+{
+ "schema": "coprepan-collection-set/v1",
+ "quarter": "2027-Q1",
+ "note": "An outlet enters the next window when it is in this file and in the quarter release (CPD-0093). Qualification adds it in the merge that registers it.",
+ "base_plan": "config/intake/plans/in8-20261219-72h.json",
+ "drop": [
+  {
+   "outlet_id": "cr_el_mundo",
+   "reason": "access hold: https://elmundo.cr answered 403"
+  },
+  {
+   "outlet_id": "ni_nicaragua_investiga",
+   "reason": "access hold: https://nicaraguainvestiga.com answered 429 in in10 (2026-12-29)"
+  },
+  {
+   "outlet_id": "uy_diario_cambio",
+   "reason": "no publication date on its pages (in9b: 44 of 44 held for the date)"
+  }
+ ],
+ "add": [
+  {
+   "outlet_id": "cu_cibercuba",
+   "evaluations": [
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T172142133931Z-0ee900555b11.json",
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T181459777865Z-5db34a67c289.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_am",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_amapola",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md; only own editorial material counts (CPD-0081)"
+  },
+  {
+   "outlet_id": "mx_aristegui_noticias",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_chiapas_paralelo",
+   "evaluations": [
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T172142133931Z-0ee900555b11.json",
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T181459777865Z-5db34a67c289.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md; only own editorial material counts (CPD-0081)"
+  },
+  {
+   "outlet_id": "mx_diario_de_yucatan",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_el_imparcial",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_nvi_noticias",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_pulso_diario_de_san_luis",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_vanguardia",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "mx_zeta",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "ni_100_noticias",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "ni_dario_medios_internacional",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "ni_divergentes",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "ni_la_lupa_feminista",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "ni_onda_local",
+   "evaluations": [
+    "docs/intake/qualification/q1_mxni_a_evaluation_acq1-20261230T135005001865Z-1efd8e12b67e.json",
+    "docs/intake/qualification/q1_mxni_b_evaluation_acq1-20261230T160827277770Z-218e2a89d82d.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  },
+  {
+   "outlet_id": "pr_claridad",
+   "evaluations": [
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T172142133931Z-0ee900555b11.json",
+    "docs/intake/qualification/qa_evaluation_acq1-20261217T181459777865Z-5db34a67c289.json"
+   ],
+   "admitted_on": "2026-12-30",
+   "basis": "window-1 derivation, docs/intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md"
+  }
+ ],
+ "budget": {
+  "target_body_words_per_country": 2500000
+ },
+ "poll_seconds": {
+  "ar_clarin:ch:rss_001": 3600,
+  "ar_clarin:ch:sitemap_001": 28800,
+  "ar_el_tribuno:ch:rss_r001": 3600,
+  "ar_el_tribuno:ch:rss_r002": 14400,
+  "ar_infobae:ch:rss_r001": 28800,
+  "ar_la_nacion:ch:rss_r001": 3600,
+  "ar_la_nacion:ch:sitemap_001": 21600,
+  "ar_la_nacion:ch:sitemap_003": 43200,
+  "ar_perfil:ch:rss_r001": 3600,
+  "ar_rio_negro:ch:rss_r001": 3600,
+  "bo_el_deber:ch:rss_main": 3600,
+  "bo_el_deber:ch:sitemap_main": 3600,
+  "bo_lostiempos:ch:section_page_q001": 28800,
+  "bo_lostiempos:ch:section_page_r001": 43200,
+  "cl_cooperativa:ch:rss_r001": 3600,
+  "cl_la_discusion:ch:rss_r001": 7200,
+  "cl_la_tercera:ch:rss_001": 7200,
+  "co_diario_del_huila:ch:rss_r001": 3600,
+  "co_el_espectador:ch:rss_001": 3600,
+  "co_el_espectador:ch:sitemap_003": 7200,
+  "co_elpais:ch:rss_002": 28800,
+  "co_elpais:ch:sitemap_001": 14400,
+  "co_semana:ch:rss_001": 7200,
+  "co_semana:ch:sitemap_r001": 7200,
+  "cr_crhoy:ch:sitemap_q001": 14400,
+  "cr_delfino_cr:ch:section_page_r001": 14400,
+  "cr_delfino_cr:ch:sitemap_index_q001": 43200,
+  "cr_delfino_cr:ch:sitemap_q001": 14400,
+  "cr_el_observador:ch:section_page_q001": 43200,
+  "cu_14ymedio:ch:rss_r001": 43200,
+  "cu_cibercuba:ch:sitemap_index_q001": 43200,
+  "cu_havanatimes:ch:rss_003": 14400,
+  "cu_havanatimes:ch:sitemap_index_001": 43200,
+  "cu_trabajadores:ch:rss_003": 28800,
+  "do_diario_libre:ch:rss_main": 7200,
+  "do_diario_libre:ch:sitemap_sitemapnews": 28800,
+  "do_el_nacional:ch:rss_r001": 7200,
+  "do_hoy:ch:rss_r001": 7200,
+  "do_listin_diario:ch:sitemap_001": 14400,
+  "ec_el_comercio:ch:rss_r001": 7200,
+  "ec_el_comercio:ch:sitemap_001": 28800,
+  "ec_el_mercurio:ch:rss_r001": 3600,
+  "ec_el_universo:ch:rss_r001": 7200,
+  "ec_la_republica_ec:ch:rss_r001": 7200,
+  "ec_primicias:ch:sitemap_001": 14400,
+  "es_abc:ch:rss_r001": 3600,
+  "es_el_correo:ch:rss_r001": 14400,
+  "es_eldiario_es:ch:rss_r001": 14400,
+  "es_la_vanguardia:ch:rss_r001": 7200,
+  "es_la_vanguardia:ch:rss_r002": 43200,
+  "gt_elsiglo:ch:rss_003": 43200,
+  "gt_elsiglo:ch:sitemap_001": 21600,
+  "gt_emisoras_unidas:ch:rss_r001": 14400,
+  "gt_lahora:ch:rss_003": 3600,
+  "gt_prensa_libre:ch:rss_003": 14400,
+  "gt_prensa_libre:ch:sitemap_001": 28800,
+  "gt_publinews:ch:rss_001": 28800,
+  "gt_publinews:ch:sitemap_001": 28800,
+  "hn_contracorriente:ch:rss_r001": 43200,
+  "hn_el_heraldo:ch:sitemap_001": 21600,
+  "hn_el_heraldo:ch:sitemap_002": 14400,
+  "hn_hondudiario:ch:rss_003": 3600,
+  "hn_hondudiario:ch:sitemap_index_001": 43200,
+  "hn_radio_progreso:ch:rss_r001": 43200,
+  "mx_am:ch:section_page_r001": 43200,
+  "mx_amapola:ch:section_page_r001": 43200,
+  "mx_aristegui_noticias:ch:section_page_r001": 14400,
+  "mx_chiapas_paralelo:ch:section_page_r002": 7200,
+  "mx_chiapas_paralelo:ch:section_page_r003": 7200,
+  "mx_chiapas_paralelo:ch:sitemap_index_q001": 43200,
+  "mx_chiapas_paralelo:ch:sitemap_q001": 7200,
+  "mx_diario_de_yucatan:ch:section_page_r001": 14400,
+  "mx_el_imparcial:ch:section_page_r001": 7200,
+  "mx_el_universal:ch:rss_004": 14400,
+  "mx_el_universal:ch:sitemap_001": 14400,
+  "mx_el_universal:ch:sitemap_014": 3600,
+  "mx_nvi_noticias:ch:section_page_r001": 7200,
+  "mx_pulso_diario_de_san_luis:ch:section_page_r001": 7200,
+  "mx_vanguardia:ch:section_page_r001": 7200,
+  "mx_zeta:ch:section_page_r001": 7200,
+  "ni_100_noticias:ch:archive_r001": 7200,
+  "ni_100_noticias:ch:section_page_r001": 7200,
+  "ni_confidencial:ch:rss_r001": 43200,
+  "ni_confidencial:ch:sitemap_001": 28800,
+  "ni_dario_medios_internacional:ch:section_page_r001": 7200,
+  "ni_divergentes:ch:section_page_r001": 43200,
+  "ni_divergentes:ch:section_page_r002": 43200,
+  "ni_la_lupa_feminista:ch:section_page_r001": 43200,
+  "ni_onda_local:ch:section_page_r001": 43200,
+  "pa_critica:ch:rss_001": 3600,
+  "pa_critica:ch:sitemap_002": 7200,
+  "pa_diaadia:ch:rss_001": 7200,
+  "pa_el_siglo:ch:sitemap_001": 21600,
+  "pa_el_siglo:ch:sitemap_002": 14400,
+  "pa_el_siglo:ch:sitemap_index_001": 43200,
+  "pa_la_prensa:ch:sitemap_001": 28800,
+  "pa_metro_libre:ch:sitemap_002": 14400,
+  "pa_metro_libre:ch:sitemap_index_001": 43200,
+  "pa_midiario:ch:sitemap_001": 14400,
+  "pa_midiario:ch:sitemap_002": 14400,
+  "pa_panama_america:ch:rss_r001": 3600,
+  "pe_diario_los_andes:ch:rss_r001": 28800,
+  "pe_diario_uno:ch:rss_r001": 7200,
+  "pe_diariocorreo:ch:rss_001": 7200,
+  "pe_diariocorreo:ch:sitemap_003": 14400,
+  "pe_el_buho:ch:rss_r001": 14400,
+  "pe_elperuano:ch:sitemap_002": 43200,
+  "pe_la_republica:ch:rss_r001": 28800,
+  "pr_claridad:ch:section_page_r001": 7200,
+  "pr_claridad:ch:section_page_r002": 7200,
+  "pr_el_nuevo_dia:ch:sitemap_index_001": 43200,
+  "pr_es_noticia:ch:section_page_r002": 43200,
+  "pr_es_noticia:ch:sitemap_index_q001": 43200,
+  "pr_metro_puerto_rico:ch:rss_001": 14400,
+  "pr_metro_puerto_rico:ch:sitemap_001": 14400,
+  "pr_noticel:ch:section_page_r001": 43200,
+  "py_abc_color:ch:rss_001": 14400,
+  "py_abc_color:ch:sitemap_002": 21600,
+  "py_abc_color:ch:sitemap_index_002": 43200,
+  "py_la_nacion:ch:sitemap_arc_outboundfeeds_sitemap_outputtype_xml": 7200,
+  "py_ultima_hora:ch:sitemap_index_001": 43200,
+  "py_ultima_hora:ch:sitemap_index_002": 43200,
+  "sv_diario_co_latino:ch:rss_r001": 7200,
+  "sv_diario_el_mundo:ch:section_page_r001": 28800,
+  "sv_el_diario_de_hoy:ch:rss_001": 14400,
+  "sv_el_diario_de_hoy:ch:sitemap_index_002": 43200,
+  "uy_el_observador:ch:sitemap_001": 7200,
+  "uy_el_observador:ch:sitemap_002": 28800,
+  "uy_el_telegrafo:ch:archive_r001": 43200,
+  "uy_montevideo_portal:ch:rss_r001": 3600,
+  "uy_montevideo_portal:ch:rss_r002": 7200,
+  "ve_correo_del_caroni:ch:rss_r001": 3600,
+  "ve_el_nacional:ch:rss_003": 14400,
+  "ve_el_nacional:ch:sitemap_002": 14400,
+  "ve_eldiario:ch:rss_003": 7200,
+  "ve_eldiario:ch:sitemap_001": 28800,
+  "ve_ultimas_noticias:ch:rss_003": 3600
+ },
+ "item_allowances": {
+  "ar_clarin": 720,
+  "ar_la_nacion": 720,
+  "py_abc_color": 720
+ }
+}

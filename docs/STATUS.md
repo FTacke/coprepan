@@ -948,6 +948,15 @@ Report: [`2026-10-10`](agent-runs/2026-10-10_governance-closure-and-autonomous-2
   (`ve_efecto_cocuyo` feed). **No outlet is thereby operationally stable; nothing is reviewed or labelled; nothing is activated.** The switch
   is `disabled`. Report: `docs/intake/reports/in1-20261010-24h/`; run report §9.
 
+### 5h. Unattended operation (2026-12-30, CPD-0093)
+
+- **Built:** `src/coprepan/intake_schedule.py`, `scripts/intake_scheduler.py`, the schedule and the collection set of 2027-Q1, the
+  derivation of a window from a collection set that leaves out held outlets and channels. `intake_operator.py` is unchanged.
+- **Validated:** offline only, against a temporary git repository and stand-ins for the start and the task
+  (`tests/test_intake_scheduler.py`).
+- **Not activated:** no task is registered, no quarter release exists (the schedule names none, so nothing would be written), no
+  window was started by it. A start from a scheduled task is unproven.
+
 ## 6. Validation debt
 
 **Named after the 24-hour intake of 2026-10-10/11** ([run report §10](agent-runs/2026-10-10_governance-closure-and-autonomous-24-hour-intake.md)): (D1) the extractors must improve, Mexico first and everywhere; (D2) more newspapers must be discovered, Mexico first; (D3) a criterion for the age of an article in regular intakes is to be discussed. None is started; offline findings on all three are in the run report §11.
