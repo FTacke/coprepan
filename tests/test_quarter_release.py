@@ -36,7 +36,8 @@ def window(intake_id="q1w2", reference=True, **ceilings):
                        "ceilings": {**PER_WINDOW, **ceilings}, "excluded_outlets": []}}
 
 
-PLAN = {"outlets": [{"outlet_id": "uy_a"}]}
+QUOTA = {"budget": {"ceiling_body_words_per_country": 3_000_000}, "quota": {"quarter": "2027-Q1"}}
+PLAN = {"outlets": [{"outlet_id": "uy_a"}], **QUOTA}
 
 
 def check(release_=None, record=None, plan=PLAN, others=(), today=TODAY):
@@ -136,3 +137,12 @@ def test_a_reference_outside_the_release_records_is_refused(reference):
     record["source"]["quarter_release"] = reference
     with pytest.raises(intake.IntakeStopped):
         quarter_release.release_reference(record)
+
+
+def test_a_plan_of_a_quarter_with_a_ceiling_cannot_run_unthrottled():
+    bare = {"outlets": PLAN["outlets"]}
+    for plan in (bare,
+                 {**PLAN, "budget": {"ceiling_body_words_per_country": 3_000_001}},
+                 {**PLAN, "budget": {}},
+                 {**PLAN, "quota": {"quarter": "2027-Q2"}}):
+        refused("carries its quota block", plan=plan)

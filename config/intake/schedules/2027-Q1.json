@@ -1,0 +1,23 @@
+{
+ "schema": "coprepan-intake-schedule/v1",
+ "quarter": "2027-Q1",
+ "timezone": "Europe/Berlin",
+ "release": null,
+ "collection_set": "config/intake/collection/2027-Q1.json",
+ "pattern": [
+  {"weekday": "mon", "time": "08:00", "hours": 72},
+  {"weekday": "thu", "time": "20:00", "hours": 72}
+ ],
+ "exceptions": [
+  {"date": "2027-01-04", "skip": true, "why": "window 1 is written and started by a session (window-1 runbook)"},
+  {"date": "2027-01-07", "skip": true, "why": "after window 1; the first unattended start is Friday"},
+  {"date": "2027-01-08", "time": "08:00", "hours": 60, "why": "first unattended start"},
+  {"date": "2027-01-14", "skip": true, "why": "qualification waves"},
+  {"date": "2027-01-15", "time": "08:00", "hours": 60, "why": "qualification waves"},
+  {"date": "2027-01-21", "skip": true, "why": "qualification waves"},
+  {"date": "2027-01-22", "time": "08:00", "hours": 60, "why": "qualification waves"}
+ ],
+ "minimum_hours": 12,
+ "maximum_overrun_hours": 4,
+ "budget": {"total_requests": 20000, "requests_per_window": 10000}
+}

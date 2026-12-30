@@ -861,3 +861,14 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | country state of a day | `COMPLETE`, `SAMPLED`, `REACHED` (rates file); `HELD_BY_CEILING` (cycle record) | same |
 | exclusion reason of the selection | `quarter_ceiling` | `coprepan.quarter_selection` |
 | runtime directory | `<RUNTIME>/sampling/<quarter>/rates/<day>[.<n>].json`, write-once | `coprepan.quota` |
+
+## 39. Additions of 2026-12-30 (CPD-0093)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| **slot** (term) | a planned collection window of a schedule; its `intake_id` is its local start, `q1-20270108T0800` | `intake_schedule.py` |
+| **collection set** (term) | the committed list of what the next window polls: base plan, dropped and added outlets, rhythm, budget | `config/intake/collection/` |
+| **scheduler** (term) | the scheduled task `coprepan-intake-scheduler` and `scripts/intake_scheduler.py` | CPD-0093 |
+| slot states | `UPCOMING`, `OPEN`, `WAITING`, `WRITTEN`, `STARTING`, `RUNNING`, `CLOSING`, `DONE`, `FAILED_START`, `ENDED_EARLY`, `MISSED`, `UNREADABLE` | `intake_schedule.py` |
+| schema ids | `coprepan-intake-schedule/v1`, `coprepan-collection-set/v1`, `coprepan-scheduler-status/v1` | same, `derive_intake_plan.py` |
+| runtime directory | `<RUNTIME>/scheduler/` | `intake_scheduler.py` |

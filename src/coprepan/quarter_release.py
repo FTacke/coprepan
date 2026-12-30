@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import intake
+from . import intake, quota
 from .canonical import sha256_bytes
 
 SCHEMA = "coprepan-quarter-release/v1"
@@ -113,6 +113,12 @@ def check_window(release: Mapping[str, Any], record: Mapping[str, Any], plan: Ma
     outside = sorted({outlet["outlet_id"] for outlet in plan["outlets"]} - set(release["outlets"]))
     if outside:
         raise intake.IntakeStopped(f"the plan names outlets the release does not: {outside}")
+    ceiling = quota.ceiling_for(release["quarter"])
+    if ceiling is not None:
+        stated = plan.get("budget", {}).get("ceiling_body_words_per_country")
+        if (plan.get("quota") or {}).get("quarter") != release["quarter"] or not stated or stated > ceiling:
+            raise intake.IntakeStopped(f"a plan of {release['quarter']} carries its quota block and a ceiling of at most {ceiling} "
+                                       "BODY words per country (CPD-0092)")
     over = sorted(name for name, value in ceilings.items() if value > release["limits"]["per_window"][name])
     if over:
         raise intake.IntakeStopped(f"the window exceeds the release's ceiling per window: {', '.join(over)}")

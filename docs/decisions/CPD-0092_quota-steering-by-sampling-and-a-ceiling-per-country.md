@@ -22,7 +22,9 @@ that no country be used up early in the quarter.
 
 1. **A plan says so.** A `quota` block (`quota-sampling/1`: quarter, seed, outlet exponent, day cap, priors per outlet) together
    with `ceiling_body_words_per_country`. One without the other is refused, so that no stated ceiling is unenforced. The ceiling
-   of a plan is at most 3,000,000 from 2027-Q1.
+   of a plan is at most 3,000,000 from 2027-Q1. Every derivation of a plan for a quarter with a ceiling adds the block, the
+   target and the ceiling (`derive_intake_plan.apply_quota`, priors from the measured outlet figures), and a window under a
+   quarter release is refused without them (`quarter_release.check_window`).
 2. **Sample before fetching.** A listed candidate is asked if `u(candidate_id) < rate(outlet, UTC day first listed)`, `u` a
    fixed hash. The rate is the inclusion probability and is in the selection record with its day.
 3. **Rates once a day**, written once to `<RUNTIME>/sampling/<quarter>/rates/<day>.json`, by whichever cycle needs them first:

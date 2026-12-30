@@ -177,6 +177,7 @@
   ],
   "conditions": [
     "the sessions commissioned by the operator write one window record per window, naming this release by digest, in the operator's name; no further order is needed for a window inside these limits",
+    "window records may be written and their windows started unattended by the scheduled task coprepan-intake-scheduler (CPD-0093)",
     "an outlet of qualification waves 2 to 4 enters a plan only after it is registered, technically qualified and judged suitable",
     "every gate of scripts/intake_operator.py start stays: a clean tree at origin/main, the test suite on the arming commit, a fresh scientific stock of 2027-Q1, a CLEAN workspace, the access holds",
     "only articles of 2027-Q1 by their original publication date in the outlet's local time (quarter-scope/1)",
