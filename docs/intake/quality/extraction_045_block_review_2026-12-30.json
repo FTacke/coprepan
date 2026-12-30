@@ -1,0 +1,1278 @@
+{
+ "reviewed_on": "2026-12-30",
+ "label": "AI review by one model (Claude Sonnet 5.6), not a human review; no second reader, no adjudication",
+ "candidate": "article_html/0.4.5 (body-templates/3, body-select/2), commit 41ee9bf",
+ "against": "the adopted extractor of each outlet (article_html/0.4.2; co_el_espectador 0.4.4)",
+ "method": {
+  "frame": "removed BODY blocks of the changed accepted documents (newest fetch per address); located through the author's per-document regression rows, then every sampled page re-extracted with both extractors from the stored bytes (0 differences from those rows in the removed blocks of the sampled pages)",
+  "frame_blocks": 6584,
+  "random_sample": "stratified by outlet and removal reason, seed 20261230, at least 2 per stratum, more for large strata; simple random within a stratum",
+  "forced_sample": "every removed block of the 4 documents shrinking by more than 30 % and of all 42 leaving the accepted set",
+  "text_census": "every distinct removed text per outlet and reason at least once (mx_el_universal channel variants as one); up to 6 occurrences of 20 doubtful texts",
+  "judged_on": "the block with its neighbours in the old BODY; whole or wider BODY for doubtful cases",
+  "verdicts": "FURNITURE rightly removed; TEXT journalistic content of this article wrongly removed; UNSURE standing text that structures or signs this article",
+  "not_covered": "rejected and unsure documents; pages not yet fetched; the BODY's missing furniture was looked at only at the start and end of sampled pages; no page was rendered or compared with a live view"
+ },
+ "precision": {
+  "random_sample": {
+   "blocks": 199,
+   "FURNITURE": 188,
+   "TEXT": 6,
+   "UNSURE": 5,
+   "furniture_of_judged": 0.9447,
+   "furniture_or_unsure_of_judged": 0.9698
+  },
+  "random_sample_weighted_to_the_frame": {
+   "FURNITURE": 0.967,
+   "TEXT": 0.0105,
+   "UNSURE": 0.0225
+  },
+  "note": "the weighted figure rests on 1 to 22 blocks per stratum; no interval computed. Use the named wrong patterns, not the third decimal",
+  "all_judged_blocks_not_representative": {
+   "blocks": 446,
+   "FURNITURE": 402,
+   "TEXT": 27,
+   "UNSURE": 17,
+   "furniture_of_judged": 0.9013,
+   "furniture_or_unsure_of_judged": 0.9395
+  },
+  "forced_sample": {
+   "blocks": 92,
+   "FURNITURE": 90,
+   "TEXT": 2,
+   "UNSURE": 0
+  },
+  "census_only_additions": {
+   "blocks": 160,
+   "FURNITURE": 129,
+   "TEXT": 19,
+   "UNSURE": 12
+  },
+  "distinct_texts": {
+   "judged": 207,
+   "with_a_TEXT_verdict": 7,
+   "with_an_UNSURE_verdict": 6
+  },
+  "by_reason_all_judged": {
+   "module_channel_promo": {
+    "blocks": 45,
+    "FURNITURE": 44,
+    "TEXT": 1,
+    "UNSURE": 0
+   },
+   "none": {
+    "blocks": 5,
+    "FURNITURE": 5,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "outlet_template": {
+    "blocks": 388,
+    "FURNITURE": 345,
+    "TEXT": 26,
+    "UNSURE": 17
+   },
+   "trailing_heading": {
+    "blocks": 8,
+    "FURNITURE": 8,
+    "TEXT": 0,
+    "UNSURE": 0
+   }
+  },
+  "by_outlet_all_judged": {
+   "ar_clarin": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_el_tribuno": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_infobae": {
+    "blocks": 5,
+    "FURNITURE": 5,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_la_nacion": {
+    "blocks": 21,
+    "FURNITURE": 13,
+    "TEXT": 0,
+    "UNSURE": 8
+   },
+   "ar_perfil": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_rio_negro": {
+    "blocks": 5,
+    "FURNITURE": 5,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "bo_el_deber": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_diario_del_huila": {
+    "blocks": 5,
+    "FURNITURE": 5,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_el_espectador": {
+    "blocks": 28,
+    "FURNITURE": 28,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_elpais": {
+    "blocks": 3,
+    "FURNITURE": 3,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_semana": {
+    "blocks": 52,
+    "FURNITURE": 50,
+    "TEXT": 2,
+    "UNSURE": 0
+   },
+   "cr_delfino_cr": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "cu_trabajadores": {
+    "blocks": 3,
+    "FURNITURE": 3,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "do_el_nacional": {
+    "blocks": 32,
+    "FURNITURE": 32,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "do_hoy": {
+    "blocks": 20,
+    "FURNITURE": 14,
+    "TEXT": 0,
+    "UNSURE": 6
+   },
+   "do_listin_diario": {
+    "blocks": 1,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_comercio": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_mercurio": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_universo": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "es_abc": {
+    "blocks": 26,
+    "FURNITURE": 8,
+    "TEXT": 18,
+    "UNSURE": 0
+   },
+   "gt_elsiglo": {
+    "blocks": 15,
+    "FURNITURE": 13,
+    "TEXT": 0,
+    "UNSURE": 2
+   },
+   "gt_emisoras_unidas": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "gt_prensa_libre": {
+    "blocks": 63,
+    "FURNITURE": 57,
+    "TEXT": 6,
+    "UNSURE": 0
+   },
+   "hn_contracorriente": {
+    "blocks": 3,
+    "FURNITURE": 3,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "mx_el_universal": {
+    "blocks": 76,
+    "FURNITURE": 76,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ni_confidencial": {
+    "blocks": 11,
+    "FURNITURE": 11,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pa_la_prensa": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pa_midiario": {
+    "blocks": 5,
+    "FURNITURE": 5,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_diario_los_andes": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_el_buho": {
+    "blocks": 8,
+    "FURNITURE": 8,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_elperuano": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_la_republica": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pr_el_nuevo_dia": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "py_abc_color": {
+    "blocks": 1,
+    "FURNITURE": 0,
+    "TEXT": 1,
+    "UNSURE": 0
+   },
+   "py_la_nacion": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "py_ultima_hora": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "sv_diario_co_latino": {
+    "blocks": 7,
+    "FURNITURE": 7,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "sv_el_diario_de_hoy": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "uy_el_observador": {
+    "blocks": 1,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ve_el_nacional": {
+    "blocks": 6,
+    "FURNITURE": 6,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ve_eldiario": {
+    "blocks": 3,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 1
+   }
+  },
+  "by_reason_random_sample": {
+   "module_channel_promo": {
+    "blocks": 23,
+    "FURNITURE": 22,
+    "TEXT": 1,
+    "UNSURE": 0
+   },
+   "none": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "outlet_template": {
+    "blocks": 170,
+    "FURNITURE": 160,
+    "TEXT": 5,
+    "UNSURE": 5
+   },
+   "trailing_heading": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   }
+  },
+  "by_outlet_random_sample": {
+   "ar_clarin": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_el_tribuno": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_infobae": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_la_nacion": {
+    "blocks": 2,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 1
+   },
+   "ar_perfil": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ar_rio_negro": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "bo_el_deber": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_diario_del_huila": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_el_espectador": {
+    "blocks": 22,
+    "FURNITURE": 22,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_elpais": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "co_semana": {
+    "blocks": 16,
+    "FURNITURE": 16,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "cr_delfino_cr": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "cu_trabajadores": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "do_el_nacional": {
+    "blocks": 10,
+    "FURNITURE": 10,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "do_hoy": {
+    "blocks": 8,
+    "FURNITURE": 6,
+    "TEXT": 0,
+    "UNSURE": 2
+   },
+   "do_listin_diario": {
+    "blocks": 1,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_comercio": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_mercurio": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ec_el_universo": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "es_abc": {
+    "blocks": 8,
+    "FURNITURE": 3,
+    "TEXT": 5,
+    "UNSURE": 0
+   },
+   "gt_elsiglo": {
+    "blocks": 2,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 1
+   },
+   "gt_emisoras_unidas": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "gt_prensa_libre": {
+    "blocks": 28,
+    "FURNITURE": 28,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "hn_contracorriente": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "mx_el_universal": {
+    "blocks": 28,
+    "FURNITURE": 28,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ni_confidencial": {
+    "blocks": 10,
+    "FURNITURE": 10,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pa_la_prensa": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pa_midiario": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_diario_los_andes": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_el_buho": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_elperuano": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pe_la_republica": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "pr_el_nuevo_dia": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "py_abc_color": {
+    "blocks": 1,
+    "FURNITURE": 0,
+    "TEXT": 1,
+    "UNSURE": 0
+   },
+   "py_la_nacion": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "py_ultima_hora": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "sv_diario_co_latino": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "sv_el_diario_de_hoy": {
+    "blocks": 2,
+    "FURNITURE": 2,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "uy_el_observador": {
+    "blocks": 1,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ve_el_nacional": {
+    "blocks": 4,
+    "FURNITURE": 4,
+    "TEXT": 0,
+    "UNSURE": 0
+   },
+   "ve_eldiario": {
+    "blocks": 2,
+    "FURNITURE": 1,
+    "TEXT": 0,
+    "UNSURE": 1
+   }
+  }
+ },
+ "sample_sizes_random_of_frame": {
+  "ar_clarin|outlet_template": {
+   "sampled": 2,
+   "frame": 142
+  },
+  "ar_el_tribuno|outlet_template": {
+   "sampled": 2,
+   "frame": 18
+  },
+  "ar_infobae|outlet_template": {
+   "sampled": 2,
+   "frame": 97
+  },
+  "ar_la_nacion|outlet_template": {
+   "sampled": 2,
+   "frame": 102
+  },
+  "ar_perfil|outlet_template": {
+   "sampled": 2,
+   "frame": 10
+  },
+  "ar_rio_negro|module_channel_promo": {
+   "sampled": 2,
+   "frame": 15
+  },
+  "ar_rio_negro|outlet_template": {
+   "sampled": 2,
+   "frame": 11
+  },
+  "bo_el_deber|module_channel_promo": {
+   "sampled": 2,
+   "frame": 42
+  },
+  "co_diario_del_huila|outlet_template": {
+   "sampled": 2,
+   "frame": 43
+  },
+  "co_el_espectador|none": {
+   "sampled": 2,
+   "frame": 5
+  },
+  "co_el_espectador|outlet_template": {
+   "sampled": 20,
+   "frame": 324
+  },
+  "co_elpais|outlet_template": {
+   "sampled": 2,
+   "frame": 10
+  },
+  "co_semana|outlet_template": {
+   "sampled": 16,
+   "frame": 1396
+  },
+  "cr_delfino_cr|outlet_template": {
+   "sampled": 2,
+   "frame": 21
+  },
+  "cu_trabajadores|outlet_template": {
+   "sampled": 2,
+   "frame": 10
+  },
+  "do_el_nacional|outlet_template": {
+   "sampled": 10,
+   "frame": 722
+  },
+  "do_hoy|outlet_template": {
+   "sampled": 8,
+   "frame": 238
+  },
+  "do_listin_diario|outlet_template": {
+   "sampled": 1,
+   "frame": 1
+  },
+  "ec_el_comercio|outlet_template": {
+   "sampled": 2,
+   "frame": 28
+  },
+  "ec_el_mercurio|outlet_template": {
+   "sampled": 2,
+   "frame": 27
+  },
+  "ec_el_universo|outlet_template": {
+   "sampled": 2,
+   "frame": 63
+  },
+  "es_abc|outlet_template": {
+   "sampled": 8,
+   "frame": 109
+  },
+  "gt_elsiglo|outlet_template": {
+   "sampled": 2,
+   "frame": 42
+  },
+  "gt_emisoras_unidas|outlet_template": {
+   "sampled": 2,
+   "frame": 2
+  },
+  "gt_prensa_libre|module_channel_promo": {
+   "sampled": 4,
+   "frame": 112
+  },
+  "gt_prensa_libre|outlet_template": {
+   "sampled": 22,
+   "frame": 425
+  },
+  "gt_prensa_libre|trailing_heading": {
+   "sampled": 2,
+   "frame": 17
+  },
+  "hn_contracorriente|outlet_template": {
+   "sampled": 2,
+   "frame": 15
+  },
+  "mx_el_universal|module_channel_promo": {
+   "sampled": 10,
+   "frame": 858
+  },
+  "mx_el_universal|outlet_template": {
+   "sampled": 18,
+   "frame": 943
+  },
+  "ni_confidencial|outlet_template": {
+   "sampled": 10,
+   "frame": 173
+  },
+  "pa_la_prensa|module_channel_promo": {
+   "sampled": 2,
+   "frame": 37
+  },
+  "pa_midiario|module_channel_promo": {
+   "sampled": 2,
+   "frame": 14
+  },
+  "pa_midiario|outlet_template": {
+   "sampled": 2,
+   "frame": 16
+  },
+  "pe_diario_los_andes|outlet_template": {
+   "sampled": 2,
+   "frame": 15
+  },
+  "pe_el_buho|outlet_template": {
+   "sampled": 2,
+   "frame": 82
+  },
+  "pe_elperuano|outlet_template": {
+   "sampled": 2,
+   "frame": 122
+  },
+  "pe_la_republica|outlet_template": {
+   "sampled": 2,
+   "frame": 34
+  },
+  "pr_el_nuevo_dia|outlet_template": {
+   "sampled": 2,
+   "frame": 11
+  },
+  "py_abc_color|module_channel_promo": {
+   "sampled": 1,
+   "frame": 1
+  },
+  "py_la_nacion|outlet_template": {
+   "sampled": 2,
+   "frame": 33
+  },
+  "py_ultima_hora|outlet_template": {
+   "sampled": 2,
+   "frame": 49
+  },
+  "sv_diario_co_latino|outlet_template": {
+   "sampled": 2,
+   "frame": 53
+  },
+  "sv_el_diario_de_hoy|outlet_template": {
+   "sampled": 2,
+   "frame": 34
+  },
+  "uy_el_observador|outlet_template": {
+   "sampled": 1,
+   "frame": 1
+  },
+  "ve_el_nacional|none": {
+   "sampled": 2,
+   "frame": 25
+  },
+  "ve_el_nacional|outlet_template": {
+   "sampled": 2,
+   "frame": 3
+  },
+  "ve_eldiario|outlet_template": {
+   "sampled": 2,
+   "frame": 33
+  }
+ },
+ "wrong": [
+  {
+   "document_id": "ft1:9ac52506e598c62714ca3c2f2d7c439126bc20edd29230d2617ca48a351f96e0",
+   "outlet": "co_semana",
+   "block_digest": "034a7a436a76a59de9fd941f",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Team name cut from a league standings table; its figures stay"
+  },
+  {
+   "document_id": "ft1:af3d02095be2c40f436ebc3d9fe7d20de5c90182cc4eb441a809029a08f2491a",
+   "outlet": "co_semana",
+   "block_digest": "b60d97e5c19aff68c002e110",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "City name cut from a price table; figures shift under another city"
+  },
+  {
+   "document_id": "ft1:29fe4ab034163d7c809d57bbb9554f882613fb5f0f0bb473eaffc7ef2f859038",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:3cef666ddb089f901b0644afdade06467b8b4cffb777079c7724195debcd9864",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:4a7c4452cf01791540b33871ce26a43eecebe002ac5c8c8611e20318f312978a",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:8ffee47cf81bb6adbf4c428c1ddd8988309d01f854fe807fd8753d34f754891b",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:b701535d19fc4a0416b42d4623c524b6011d038062231f4f41a174389b0e35cb",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:fc4a9d68d6eeba006f771801f8e2347799446169cb4334e0f98988ca4bd95cf9",
+   "outlet": "es_abc",
+   "block_digest": "265bc93df72f91f9bb854eeb",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Fourth-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:16f04e9c032008fdeaea07aacf27fda377b5067ebfc2ac5540e91f8d426ffa50",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:3cef666ddb089f901b0644afdade06467b8b4cffb777079c7724195debcd9864",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:98b00fc3a982a1611bae3bb8730f3f6d3d75615998e9b980e441337c1ebabe49",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:b5f341016be57611bda306b71ede9ad934f0bea57be1ff7e4735f1eca517890c",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:c4b61ffd3afd1263c95532dbd97773317b9070e090c6e4e0ce130d0881416ae8",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:f76ed3e5a188a3b6c7c39d5ec241907927770248bfccf8a737fae1abab5b4052",
+   "outlet": "es_abc",
+   "block_digest": "d584b809ec463d20a78428c0",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "data_cell_of_the_articles_table",
+   "paraphrase": "Third-prize amount cut from the article's own lottery prize table"
+  },
+  {
+   "document_id": "ft1:2675b716c989d3b22604a79c4cc7020f4ce1f6e8f4562a0928e7a18aca305625",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:29fe4ab034163d7c809d57bbb9554f882613fb5f0f0bb473eaffc7ef2f859038",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:98b00fc3a982a1611bae3bb8730f3f6d3d75615998e9b980e441337c1ebabe49",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:b5f341016be57611bda306b71ede9ad934f0bea57be1ff7e4735f1eca517890c",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:c4b61ffd3afd1263c95532dbd97773317b9070e090c6e4e0ce130d0881416ae8",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:fc4a9d68d6eeba006f771801f8e2347799446169cb4334e0f98988ca4bd95cf9",
+   "outlet": "es_abc",
+   "block_digest": "4a876802f404e756fbdd0285",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Heading of the article's winning-numbers list"
+  },
+  {
+   "document_id": "ft1:2e4598cc2117c1973c8f14ac321c2f9448606e8c5c7dbe85d74710115fcaea83",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": true,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:31aed10c27ad03854006b3ad446e4f7e4ce530e3dd671a833c319bb0cfd64d91",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:93a5f6fcf3a5a0df9c34db13fc0c58eef82ea155eb751f4d1036cb45e63f655b",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:944e1685d144e256973a7f73d20018a2734ece5373e44d9f0ae0298cbc6c1628",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:9f57d7cec4adbd121909829778f180ddabe32d60bab59de39c1923939f1fc712",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:e1eecf7a904962cdc202f469ac14dec9cea4d8c6673616ce643d3310fb83269f",
+   "outlet": "gt_prensa_libre",
+   "block_digest": "4f34937bdcaee6a800fdcb02",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "heading_over_the_articles_data",
+   "paraphrase": "Label of the event's admission price; the value stays orphaned"
+  },
+  {
+   "document_id": "ft1:04b66e8f35b46c83ae8db66567f18ca8a963bfa47c446080e225d3554324ba33",
+   "outlet": "py_abc_color",
+   "block_digest": "996c7016cdcdaae49e0dc686",
+   "reason": "module_channel_promo",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "list_item_with_channel_link",
+   "paraphrase": "One organisation in a flood-aid list, contact by WhatsApp group"
+  }
+ ],
+ "unsure": [
+  {
+   "document_id": "ft1:12891b0731922d3ecfe775bf23701de065a38f85c75abfea4ff4462074a09581",
+   "outlet": "ar_la_nacion",
+   "block_digest": "c6a84d1cf4ff79d489ddd42d",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing explainer subheading inside a service article"
+  },
+  {
+   "document_id": "ft1:dd32a6f0a9f49ecb195187bb75ffa2aaefb626b8c8ca76ba06b9f66853ee3266",
+   "outlet": "ar_la_nacion",
+   "block_digest": "c6a84d1cf4ff79d489ddd42d",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing explainer subheading inside a service article"
+  },
+  {
+   "document_id": "ft1:0b661f4c25484cd2113701864f731610eed06b7bb0db951928fd90a1644823f8",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:0bfbc4c54b26960b6875e2e8c0e3a297428cad0c3b3f5aa36892e27e9d5ba0f3",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:12901469407e7e0dcac2d963991a6d82ad9853476d2c135752ac48593ffbdafe",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:145f612a8f3ffb94c10bfbe84210f14a0d6e0ef57427f19241451549f8d64455",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:254017008fc9bc32f1013262b785fdaa65456ca27ec9a1d81a180ad4b66b969b",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:d7e5687795e71575c08dbc05b99d18d2fbe76856ef8d88d8492539d30ba1727e",
+   "outlet": "ar_la_nacion",
+   "block_digest": "203fdf0000007ca212f15a26",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading over the match details of a preview"
+  },
+  {
+   "document_id": "ft1:01af79b59605777e933bbcf926fd593c95cec46ce62b77f564cb376911a03a1b",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:3c444420d19baad93da48bce9cbdea4c9bbbe4b31acbf4b6e01db65615fb2035",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:58d51e7bccb6c74b216ab8db9d80364175d62804025bc6350313f0e5257067de",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:5938126f966858aacda8ea380419db3bc9b87f422cd9e6b6732593e6a7414722",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:61875a52a63f4b513f207ac3f6ecc9fc6564538588adde29a80af9b62a6a8465",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:dd3687dbe86d9ec56b77620180d0b7c91af08e505d99dd683a9ec364537a95a0",
+   "outlet": "do_hoy",
+   "block_digest": "432d688d959e6518d965584b",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "standing_subheading",
+   "paraphrase": "Standing subheading opening the 'on this day' list"
+  },
+  {
+   "document_id": "ft1:5fd1857a753884e0d8a68a429ef47bb5f6a27b585e1c18edb19697284d90a9f7",
+   "outlet": "gt_elsiglo",
+   "block_digest": "d36ca487046876d9400bb6e4",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "columnist_sign_off",
+   "paraphrase": "Columnist's closing motto or column name, first line"
+  },
+  {
+   "document_id": "ft1:ad7592486dfcccfeeebb7612e1edfe8b2ad9484bd8823e6ad15810d6316f2582",
+   "outlet": "gt_elsiglo",
+   "block_digest": "d5f84c2da87a35ebc60b0f21",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": false,
+   "pattern": "columnist_sign_off",
+   "paraphrase": "Columnist's closing motto, second line"
+  },
+  {
+   "document_id": "ft1:1790b731d13ffd32338a4e7ba80aff779007fd63a0216f60d582bb57efa812ed",
+   "outlet": "ve_eldiario",
+   "block_digest": "e6b3dedf2c9bc1e7c9e58b16",
+   "reason": "outlet_template",
+   "document_leaves_accepted_set": false,
+   "in_random_sample": true,
+   "pattern": "standing_lead_in_sentence",
+   "paraphrase": "Standing sentence introducing the day's news in a digest"
+  }
+ ],
+ "frame_counts_of_wrong_texts": {
+  "note": "occurrences in the accepted frame of texts whose sampled occurrences were all judged TEXT; not each read",
+  "es_abc three lottery texts (two prize amounts, one list heading)": 48,
+  "gt_prensa_libre admission label": 14,
+  "py_abc_color list item with WhatsApp link": 1,
+  "co_semana city or team label inside a data table": "unknown; 2 of 18 sampled city-label blocks of co_semana were table cells, the other 16 furniture"
+ },
+ "leaving_documents": {
+  "documents": 42,
+  "too_short": 41,
+  "paid_teaser": 1,
+  "finding": "no flip depends on a block judged TEXT. The paid_teaser flip follows the removal of two section labels from a page that declares itself not free: BODY characters go from 1526 to 1494 against 1665 stated, under the 90 % limit"
+ },
+ "widget_and_channel_rules_outside_the_frame": {
+  "outlet": "mx_pulso_diario_de_san_luis",
+  "pages": 5,
+  "removed_blocks": 25,
+  "FURNITURE": 25,
+  "TEXT": 0,
+  "UNSURE": 0,
+  "note": "qualification-run pages, not in the processing ledger; not part of the precision figures"
+ },
+ "furniture_still_in_the_body_seen": [
+  "co_el_espectador: further section and newsletter invitations at the end of articles",
+  "do_el_nacional, do_hoy: the section label of an inline related card stays when its author line goes",
+  "mx_el_universal: some editor initials still close the article",
+  "pe_el_buho: hashtag block at the end",
+  "cr_delfino_cr: partner's contact and social lines at the end of partner content"
+ ],
+ "other_findings": [
+  "the table is applied to every outlet: bare amounts, dates, city names and one-word labels entered for one outlet remove the same block anywhere; the short-shared exclusion only knows the outlets of the build",
+  "the recurring-subheading safeguard (a heading over running text stays) kept the probed sport and horoscope headings; it does not protect a label over a short value, a list or a table, nor cells that are not headings",
+  "30 removals of the frame (ve_el_nacional 25, co_el_espectador 5) carry neither selection reason nor module; the two texts are furniture, the rule that removed them cannot be read from the record"
+ ],
+ "reviewer_recommendation": "not yet with this table; correct the lottery and admission entries (and decide on city labels in tables), rerun the regression, then adopt. Adoption remains the operator's decision"
+}
