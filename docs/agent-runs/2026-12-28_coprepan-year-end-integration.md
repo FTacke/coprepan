@@ -1,115 +1,139 @@
-# 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup rotation, preparation of 2027-Q1 (Session D)
+# 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup integrity, preparation of 2027-Q1 (Session D)
 
 ```text
 Status:              IN_PROGRESS
 run_started_at:      2026-12-28T12:50:00+01:00 (order received, about; first clock reading of this order 12:54)
 timezone:            Europe/Berlin
-Kind:                implementation on a branch + operation (two scheduled tasks changed); merge, activation, reprocessing and qualification still to come
-EXTERNAL_API_USAGE = NONE. No publisher request by this run; the wave in10 runs under its own authorisation.
+Kind:                implementation + integration + operation (merge and activation, reprocessing, registration, qualification)
+EXTERNAL_API_USAGE = publisher requests of qualification wave 1, step a only (DOA-2026-12-30-1): 43 requests,
+                     62 transport calls, listing pages of 22 outlets of Mexico and Nicaragua, no article page
 ```
 
-Order, the operator's brief of 2026-12-28: no follow-up wave after `in10`, document the gap; after `in10` is finalised
-integrate all prepared changes and the audit repairs, test fully, merge and push; then reprocess El Observador and run the
-authorised source qualification for Mexico and Nicaragua; suspend the removal of older CSD backups and prepare a graduated
-retention for decision; repair and validate the three further audit findings at once; prepare the 2027-Q1 collection from
-04.01. (its release is separate); coordinate with the audit session.
+Orders: the operator's brief of 2026-12-28 and, on 2026-12-30, the year-end brief with its addendum. No follow-up wave after
+`in10`; integrate the prepared changes and the audit repairs, test fully, merge and push; reprocess El Observador; run the
+authorised source qualification for Mexico and Nicaragua; prepare the 2027-Q1 collection from 04.01. (its release is separate).
 
-## 1. State (14:30)
+## 1. State (30.12., after step a of the qualification)
 
-| item of the order | state |
+| item | state |
 |---|---|
-| gap documented | done, on `main` (CPD-0082) |
-| removal of older CSD backups suspended | done (both tasks changed, CPD-0083) |
-| retention proposal | written, on `main`, nothing decided |
-| three audit findings | repaired and tested **on the branch**, not active |
-| integration of the prepared branches | done **on the branch** `int/year-end-2026-12`; merge and push of code still to come |
-| merge, push, activation | after `in10` is finalised (2026-12-30 11:44) |
-| El Observador reprocessing, qualification wave 1 | after the merge; qualification wave 1 prepared offline (section 5a) |
-| 2027-Q1 collection | prepared offline (section 5b); release not given |
+| `in10` finalised and checked | done, PASS (wave report of 27.12., section 8) |
+| integration of the prepared branches and audit repairs | **merged and pushed** (`14966a2`), active |
+| content-quality/12, El Observador reprocessed | done |
+| backup: loss detection and second-copy protection | active; state backup proven with it; **the CSD run of 22:20 is outstanding** |
+| graduated retention 14 daily + 8 weekly | **suspended** by the operator on 30.12.; nothing was removed |
+| registration of 22 outlets, qualification step a | done; switch disabled again on `origin/main` |
+| qualification step b (article pages) | outstanding; record would expire 31.12. |
+| 2027-Q1 collection | proposal and runbook written; **not released** |
 
-## 2. Done outside the branch
+## 2. `in10` and the scientific stock
 
-- **`main` (documents only):** CPD-0082 and CPD-0083, and `docs/storage/DECISION_PAPER_CSD_BACKUP_RETENTION_2026-12-28.md`.
-  **The two records as published fail the repository contract test** (missing sections, a status line, rows in the
-  architecture index). Repaired on the branch; `main` fails that test until the merge. The wave runs no tests.
-- **Scheduled tasks:** `COPREPAN_CSDBackup` and `COPREPAN_CSDPreserve` from `--keep 7` to `--keep 100000`. The former
-  definitions are under `<RUNTIME>/csd/status/task_backup_2026-12-28/`. No copy was touched. The share held two dated copies
-  at the time, so the preservation run then active (old value) had nothing to remove.
+`in10-20261227-72h` closed at 11:43 on 30.12. (`COMPLETED`, verification `PASS`, 942 requests, 0 errors); the first productive
+incremental closing check passed. It added 316 documents and 144,358 body words. `uy_el_telegrafo` gave 29 of 29 pages with
+paywall text. The hold on `nicaraguainvestiga.com` (rate limited) stays.
 
-## 3. The branch `int/year-end-2026-12`
+Stock of 2026-Q4 (snapshot of 30.12. 15:04 UTC): **48,473 documents, 24,724,544 body words**.
 
-Worktree `worktrees/coprepan/integration`, local, not pushed.
+| country | attainment | country | attainment | country | attainment | country | attainment |
+|---|---|---|---|---|---|---|---|
+| ni | 16.2 % | mx | 40.7 % | es | 72.5 % | py | 108.5 % |
+| uy | 19.2 % | pr | 40.5 % | hn | 74.6 % | co | 112.0 % |
+| cr | 22.9 % | pe | 54.4 % | gt | 77.7 % | do | 112.5 % |
+| bo | 27.8 % | cl | 61.6 % | ec | 80.1 % | ar | 114.8 % |
+| sv | 30.2 % | pa | 64.5 % | | | | |
+| cu | 37.2 % | ve | 68.3 % | | | | |
 
-- **Merged:** `audit/cross-corpus-2026-12-28`, `sci/rules-validation-sample-2026-12-27`, `sci/source-qualification-2027q1`,
-  `audit/cross-corpus-2026-12-28-q1`, and `main` up to the CPD records. Conflicts: the test list and the decision registry,
-  both sides kept.
-- **Found by the first full run of the merged state and repaired:** the rules review package took the adopted rule set
-  (`content-quality/12` after the Q1 merge) where its frozen design is about `/11`.
-- **The three findings** (CPD-0084, CPD-0085):
-  - record files: review verdicts and profile tables no longer count as a code change for a running intake;
-  - quarter turn: the previous quarter's stock is closed in `scientific/stock/closing/` while its backlog drains;
-  - gate: a `--suite release_gate` run that skips a gate test for a missing CSD pin fails.
-- **Also:** verdicts only by registered reviewers, a person's verdict not overridden by an agent's, atomic write (CPD-0084);
-  a `robots.txt` request nobody answered is asked again after an hour and a file after a day; a poll nobody answered no
-  longer counts as quiet; new plans leave out channels that name a period before their quarter (`derive_intake_plan.py
-  --as-of`); the task installer states `--keep 100000`.
-- **One regression of this run, found and repaired:** the first form of the robots change read the clock once more and made
-  `test_intake_interleaved` fail under its stepping test clock.
+Nothing is acquired from 30.12. 11:44 until a release for 2027-Q1, apart from the qualification (accepted gap, CPD-0082).
 
-## 4. Checks (measured 28.12.)
+## 3. Integrated and activated
 
-| run | state of the branch | result |
+Merge `14966a2`: the audit repairs (quarter turn and closing stock, record files that no longer count as a code change, review
+verdicts only by registered reviewers, robots and quiet-poll corrections), accented paths, loss detection of the backups,
+explicit UTC publication times in the outlet's local zone (CPD-0088; simulation on the existing data: 0 differences; no
+retroactive change), the outlet table, content-quality/12, the gate tool with its new test selection.
+
+Added after the merge: `4f8e812`, the mirror of the state backup never overwrites a file of the second copy (a different size is
+reported as a conflict and the run fails); `9d168b3`, the retention suspension in the task installer and the records.
+
+Activation: processing and CSD cycle were paused about 13:36 to 13:49; copies of `processing.jsonl` and the index were taken
+first (`activation_backups\2026-12-30_cpd0081`, sha256 equal). Both tasks ran with exit 0 afterwards.
+
+**El Observador:** 903 documents reprocessed, 91 join the stock, 1 held for its publication date, 0 errors, 0 removed; CSD
+increment `w-20261230T124616-reprocess` (188,089 new rows), verification PASS; membership 48,380 → 48,471.
+
+## 4. Checks (30.12.)
+
+| run | tree | result |
 |---|---|---|
-| full suite, 3 processes + CSD modules under the CSD interpreter | merged, before the repairs | 1 failure (the rules check) |
-| the same | `6a6d093` | 9 failures (8 record form, 1 the regression above) |
-| the same | `ba71210` | 3,840 passed, 37 skipped, 0 failed |
-| the same | `9741cf3` (with wave 1 prepared) | **3,848 passed, 37 skipped, 0 failed** |
-| the same with the clock at 2027-01-04 | `55121db` | 3,847 passed, 37 skipped, 1 failure of the simulation (below) |
+| release gate, full | integration branch | GREEN, 1,172 passed, 0 failed, 0 skipped (release-gate tests only) |
+| weekly gate | integration branch | GREEN, 3,907 passed, 0 failed, 18 skipped |
+| merge gate | `main` after the merge | GREEN, 259 passed, 0 skipped |
+| merge gate | registration commit | GREEN, 1,054 passed, 13 skipped |
+| full suite | arming commit of step a | 3,560 passed (preflight of the run) |
 
-The gate rule was tried both ways: collecting the gate under the shared interpreter ends with a failure, under the CSD
-interpreter with success (1,133 tests against 998).
+The 18 skips of the weekly gate: 7 need the phase-3 extractor extras, which no environment has installed; 1 short file names;
+1 symbolic link; 9 proposals or inventories already applied. None is a release-gate or mandatory CSD test. The permission check
+of the audit session had refused it the gate run in its clone; this session ran the gate under the operator's order.
 
-The clock run moves `datetime.now` and `date.today` in every test interpreter, not the system time. Its first form collided with
-libraries that derive their own date classes (CSD modules crashed, one test failed); those parts were run again with the
-libraries loaded first. The one remaining failure, `test_an_open_pack_that_is_being_written_is_not_opened`, sets a file time from
-the moved clock while the code compares it with the system time (`integrity.py`, `time.time()`); on a really moved clock the two
-agree. No dependence on the quarter was found in the tests; SQLite and system time were not moved.
+## 5. Backup and restore evidence
 
-## 5a. Qualification wave 1, prepared offline (commits 5496d24, 17caeeb)
+- **CSD dated copies:** every object of all nine copies read back and hashed: 0 mismatches (30.12. about 10:00).
+- **Restores:** the night audit restored release 26.001 from the copy of 29.12.; earlier share restores of the state backup and
+  release 3 are in their own reports.
+- **State backup with the new code** (30.12. 14:00): 0 errors, 0 lost, no conflict, both copies without a damaged file.
+- **Negative tests:** missing working-state directory, vanished register, lost expected file, damaged file, interrupted run
+  (isolated test directories; the CSD backup and retention tests: 63 passed).
+- **Open:** the first productive CSD backup with the new code (30.12. 22:20). Success: a new copy, exit 0, no missing state or
+  file reported, nothing removed, and a restore probe from it.
+- `COPREPAN_CSDPreserve` at 12:00 ended with exit 3: its 90-minute budget for the share was used up; it continues on its next run.
 
-Registration proposal for 23 new outlets with 27 channels (`config/registry_review/q1_mx_ni_proposal_2026-12-28.json`), draft of
-the authorisation record and runbook (`docs/intake/wave/QUALIFICATION_WAVE1_*_2026-12-30.*`). Dry run of 22 outlets (without El
-Informador, terms first): 26 channels, nothing refused, nothing written. Animal Político is left out: the other host rests on
-third-party research only. Identity and imprint are established for **no** outlet; publisher and ownership are third-party claims.
-Planned: step a, channels only, 132 transport requests; step b, articles, second record, at most 264 and 88 articles. Nothing was
-registered, issued, armed or requested. Seven tests that pin registry counts now add what a registration record states; with no
-record they check what they checked before (affected modules: 349 passed, 1 skipped, the subagent run).
+## 6. Retention and storage
 
-## 5b. First collection window of 2027-Q1, prepared offline (commit 55121db)
+The 14 + 8 rotation was suspended on the day it was confirmed; the tasks keep `--keep 100000` and **no storage is saved**. Nine
+copies, 27.4 GB, none removed. The 28.12. estimate stands: without removal the CSD copies fill D: between April and July 2027
+(D: about 1.5 TB free on 30.12.). The audit session designs an incremental form under the operator's order; it is not active, and
+a migration, a new format or any removal needs its own release. A further disk of 22 or 24 TB is planned by the operator.
 
-Runbook and unsigned record template (`docs/intake/wave/Q1_2027_WINDOW1_*`). Dry run of the plan derivation into a scratch
-directory (base `in8`, as of 04.01.): 75 outlets, 114 channels, valid against the holds of 27.12.; three held outlets dropped
-(`cr_el_mundo`, `gt_lahora`, `uy_diario_cambio`). The start needs a fresh scientific stock of 2027-Q1, which the processing task
-writes once the computer runs after 01.01. The budget in the template (72 hours, 40,000 requests, 20,000 in 24 hours) is a
-proposal from earlier records. No plan is committed and nothing is authorised.
+Later on 30.12. (after 16:26), by the audit session's verbatim record of the operator's order
+(`corapan_workspace/work/operator_orders/2026-12-30_H_daily-state-and-incremental-backup.md`): one regular CSD working state a
+day, and the direct switch to an incremental CSD backup after its technical qualification, the last fully verified old copy kept
+and any further removal put forward for release. That work is the audit session's, on its own branch; this run changed nothing
+for it. Last fully verified copy on the share at that time: 2026-12-27.
 
-## 5. Open
+## 7. Qualification wave 1 (Mexico, Nicaragua)
 
-- **Before the registration:** the operator says whether outlets are registered on third-party research, with identity checked
-  from the preserved pages of the first qualification request (as on 2026-12-17), or identity first.
-- **Q1 collection:** its release and budget (per window or for the quarter).
-- **Reviewer register is empty:** no own-material verdict can be recorded until the operator names reviewers.
-- **From the retention reading, code only, not tried:** a missing working-state directory would probably not be noticed by
-  the backup verification (no comparison with the registry).
-- **Audit session:** its test-selection gate branch is announced for 28./29.12.; integrated if tested by the merge,
-  otherwise afterwards.
-- **For the operator:** the seven questions of the retention proposal; the copies accumulate, and by the proposal's estimate
-  D: would be full between April and July 2027.
-- **Not proven:** nothing of the branch has run in production.
+22 outlets registered with 26 channels (`3e459b4`). Identity and imprint are established for **none**; publisher and ownership
+are third-party claims.
 
-## 6. Next steps
+Step a, run `acq1-20261230T135005001865Z-1efd8e12b67e`: 43 requests (62 transport calls), verification PASS, switch disabled
+again (`c711d82`). 18 outlets have readable listing pages. No rule and no step b for: `ni_la_mesa_redonda` (access control
+observed, origin held), `mx_el_debate` and `mx_el_sol_de_mexico` (held addresses), `mx_el_diario_de_juarez` (robots.txt not
+reachable). No held path is requested again.
 
-1. Today and 29.12.: the follow-up checks of the wave report; take in the audit session's gate branch if it arrives tested.
-2. 30.12. after 11:44: finalise `in10` and its closing check; merge `main` into the branch, full suite, merge into `main`,
-   push; activate by `docs/extraction/VERSION_ACTIVATION_RUNBOOK.md`; reprocess the named documents.
-3. 30.–31.12.: registrations and qualification wave 1 (Mexico, Nicaragua; at most 24 outlets, 432 requests, 192 articles).
+## 8. 2027-Q1
+
+`docs/intake/wave/Q1_2027_WINDOW1_PROPOSAL_2026-12-30.md` and `..._RUNBOOK_2027-01-04.md`: start on Monday 04.01. at the
+earliest, 72 hours, 75 outlets in 20 countries, about 4.4 to 8.9 million words, proposed budget 40,000 requests (20,000 in
+24 hours). The start needs the operator's release and a scientific stock of 2027-Q1, which the processing task writes once the
+computer runs after 01.01.
+
+## 9. Decisions for the operator
+
+Release and budget of the 2027-Q1 window; confirmation of the identity of the 22 registrations; qualification waves 2 to 4; the
+use of `uy_el_telegrafo` (paywall); the use of `uy_diario_cambio`; further sources for Nicaragua and Uruguay; reviewers for
+`config/validation/reviewers.json` (empty, so no own-material verdict of Chiapas Paralelo can be recorded); the size of the
+review control group (40, proposed about 120); El Informador's terms; the Windows update pause ends on 10.01.; the release of an
+incremental backup migration.
+
+Reported by the NLP morphology session (30.12.), not checked here: about 300,000 SYM tokens (typographic quotation marks and
+the like) count as words under the cross-corpus denominator in the press, 0 to 2.9 % by outlet. Changing the rule is a
+cross-corpus decision; nothing was changed.
+
+## 10. Next checks
+
+| when | check | success |
+|---|---|---|
+| 30.12. 22:20, read 23:33 | first CSD backup with the new code, restore probe | section 5 |
+| 30.–31.12. | qualification step b | switch disabled on `origin/main`, evidence committed |
+| 02.01. | weekly complete recovery check | PASS |
+| 04.01., before any start | stock of 2027-Q1 exists, share reachable | runbook preconditions |

@@ -114,13 +114,16 @@ Rechnung: Artikelabrufe 3.770/Tag × 3 bis 6 Tage = 11.000–23.000, dazu Kanal-
 
 19 gesperrte Domains und 20 gesperrte Einzeladressen [Holds], neu dazu `nicaraguainvestiga.com` (in10). Keine Umgehung, kein Verlagskontakt (CPD-0075); Paywall-, Login- und Challenge-Seiten bleiben draußen. Die Lücke 30.12., 11:44, bis Jahresende ist akzeptiert (CPD-0082).
 
-### Offene technische Voraussetzungen (beim Schreiben)
+### Technische Voraussetzungen (Stand 30.12., nach der Zusammenführung)
 
-1. Integrationszweig nach `main` zusammenführen (57 Commits voraus; `main` hat noch `content-quality/11`), volle Testsuite, Push.
-2. El-Observador-Neuverarbeitung; Qualifikationswelle 1 samt Allow-Regeln bis 31.12.
-3. Rechner ab 01.01. an, damit der Bestand 2027-Q1 geschrieben wird (sonst verweigert der Start).
-4. Aufgaben für Zustandssicherung, Konservierung und CSD aktiv. Die CSD-Sicherung entfernt nichts (CPD-0083; 14/8 ausgesetzt, eine inkrementelle Sicherung wird entworfen); frei auf `D:` derzeit 1,6 TB.
-5. Holds frisch ableiten, Plan schreiben, Freigabeprotokoll einmal schreiben, sauberer Stand auf `origin/main`.
+Erledigt: Zusammenführung nach `main` mit Testlauf und Push; content-quality/12 aktiv; El Observador nachverarbeitet; Qualifikation Welle 1, Schritt a.
+
+Offen:
+
+1. Qualifikation Welle 1, Schritt b samt Allow-Regeln, bis 31.12.
+2. Rechner ab 01.01. an, damit der Bestand 2027-Q1 geschrieben wird (sonst verweigert der Start).
+3. Aufgaben für Zustandssicherung, Konservierung und CSD aktiv, Netzfreigabe erreichbar. Die CSD-Sicherung entfernt nichts (CPD-0083; 14/8 ausgesetzt, eine inkrementelle Sicherung wird entworfen).
+4. Holds frisch ableiten, Plan schreiben, Freigabeprotokoll einmal schreiben, sauberer Stand auf `origin/main`.
 
 ## 3. Weg zur kontinuierlichen, ausgewogenen Erhebung
 
