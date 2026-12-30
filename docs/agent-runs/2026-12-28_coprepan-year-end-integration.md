@@ -5,8 +5,8 @@ Status:              IN_PROGRESS
 run_started_at:      2026-12-28T12:50:00+01:00 (order received, about; first clock reading of this order 12:54)
 timezone:            Europe/Berlin
 Kind:                implementation + integration + operation (merge and activation, reprocessing, registration, qualification)
-EXTERNAL_API_USAGE = publisher requests of qualification wave 1, step a only (DOA-2026-12-30-1): 43 requests,
-                     62 transport calls, listing pages of 22 outlets of Mexico and Nicaragua, no article page
+EXTERNAL_API_USAGE = PUBLISHER_REQUESTS  (qualification wave 1, step a only, DOA-2026-12-30-1: 43 requests,
+                     62 transport calls, listing pages of 22 outlets of Mexico and Nicaragua, no article page)
 ```
 
 Orders: the operator's brief of 2026-12-28 and, on 2026-12-30, the year-end brief with its addendum. No follow-up wave after
