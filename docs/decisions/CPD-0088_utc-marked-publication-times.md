@@ -33,6 +33,11 @@ outlet's own (two outlets of one country can fall into different quarters for on
 Simulated on 30.12.2026, read-only: no statement in the processing ledger (415,368 stored statements of 69,162 rows with a date
 record) or in the five discovery files is read differently. No existing date, quarter or release would change.
 
+## Alternatives considered
+
+- **Leave the two forms unread:** a stamp the publisher marks as UTC would be lost or dated by the wall clock.
+- **A new rule version of the quarter scope:** nothing stored changes, so a new name would separate records that are read alike.
+
 ## Not covered
 
 - A publisher who stamps local time as `Z` stays a publisher error: the mark is taken at its word. A stamp more than the zone

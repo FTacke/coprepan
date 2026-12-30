@@ -35,6 +35,12 @@ copies at that moment, so it had nothing to remove.
 - `scripts/install_csd_tasks.ps1` still states `--keep 7` on `main`; **re-installing the tasks from `main` would restore
   the rotation.** The script's value follows with the integration after `in10`.
 
+## Superseded in part (2026-12-30)
+
+The retention rule adopted on 30.12.2026 is [CPD-0087](CPD-0087_csd-backup-retention-daily-and-weekly.md). It replaces this
+suspension for `COPREPAN_CSDBackup` once its conditions are met; until then this record stands. `COPREPAN_CSDPreserve` stays at
+`--keep 100000`.
+
 ## Not decided here
 
 The retention rule that replaces the suspension: which copies are kept how long, and whether anything is ever removed.

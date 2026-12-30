@@ -869,12 +869,17 @@ The preservation roots hold sealed packs, manifests and releases; the CSD store 
 
 **Losses (night audit 2026-12-30).** A run compares what the source holds with what it held at the run before. A vanished file outside the areas that normal operation empties, or a shorter `.jsonl` table, is recorded as an **open loss** (`losses.json` of the target): the run and every later run exit 1 and `status` counts it until the file is back at least at its former size, or a person accepts it with `scripts/state_backup.py acknowledge --target <target> [--path <file>] --reason "..."`. The earlier manifests restore the file (`restore --manifest <run before the loss>`). Not noticed: a file rewritten in place at the same or a greater length; `verify` reads the stored chunks, not the source. The daily CSD backup has its own check, expected against present (`STATES_MISSING`).
 
-## 25. The daily CSD backup copy and its working states (CPD-0079, 2026-12-27)
+## 25. The daily CSD backup copy and its working states (CPD-0079, 2026-12-27; retention CPD-0087, 2026-12-30)
 
-**Status: implemented and tested on synthetic stores; no production run yet.** Record: [CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md).
+**Status:** the incremental verification runs in production since 2026-12-27; no copy is removed today (CPD-0083). The retention
+below is implemented and tested on synthetic stores, **not active**. Records:
+[CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md),
+[CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md).
 
-`COPREPAN_CSDBackup` makes a full copy of the CSD store into `csd_backup/<date>/store` and keeps the newest 7 verified copies
-(`csd/backup.py`). Its `BACKUP_VERIFIED.json` says, per copy:
+`COPREPAN_CSDBackup` makes a full copy of the CSD store into `csd_backup/<date>/store` (`csd/backup.py`). Retention
+(`csd/backup_retention.py`): 14 daily and 8 weekly verified copies, plus every copy that still holds or supports something the
+others do not; dry run `csd_press.py backup-retention`. A run that finds a state or a file of an earlier copy missing
+(`STATES_MISSING`, `FILES_MISSING`) removes nothing. Its `BACKUP_VERIFIED.json` says, per copy:
 
 | Key | Meaning |
 |---|---|
