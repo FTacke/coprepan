@@ -16,6 +16,11 @@ publisher contact, no productive Q1 collection.
 `PARTIAL`: the plan is ready for release and the code is tested on its branch, but **not merged** (agreed: the incremental CSD
 backup of the audit session is merged first), and nothing is released.
 
+> **Later the same evening (30.12., about 20:40)** the operator's order replaced the unthrottled volume plan of this report by a
+> target of 2.5 M and a ceiling of 3 M BODY words per country and quarter and extended the preparation (discovery,
+> qualification, unattended windows). The volume figures and the open release question below are no longer current; the report
+> of the night run of 30./31.12. carries the state.
+
 ## 1. Result
 
 - **Plan for release:** `docs/intake/wave/Q1_2027_PLAN_2026-12-30.md` with annexes in `docs/intake/wave/q1_2027/`.
