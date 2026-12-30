@@ -163,8 +163,10 @@ reproduced here). `es_dep_news_trf` 3.8.0 has no label for the second person of 
 `-rais`/`-seis` forms are read as first or third person and the rule lemmatiser returns the form itself (`hubieras`, `hubieses`,
 `tuvieras`, `fueras`). Reported for release `coprepan-csd-2026-12-26.001`: 54 unambiguous verbal forms of `haber` under another
 lemma; the person tag is wrong as well. Studies corrects when reading; no release is changed (its files of record stay as they
-are). Candidate for a versioned post-lemma correction in the next planned annotation version. Also reported, not checked for
-press text: voseo presents (`acordás`, `sabés`, `tenés`) tagged as preterites.
+are). Candidate for a versioned post-lemma correction in the next planned annotation version. Also reported, then not checked for
+press text: voseo presents (`acordás`, `sabés`, `tenés`) tagged as preterites. The facts on the press annotation for the
+morphological audit of Studies, with counts on release 3, are in
+[the handover of 30.12.](NLP_HANDOVER_COPREPAN_2026-12-30.md).
 
 ## 5. Milestones
 
