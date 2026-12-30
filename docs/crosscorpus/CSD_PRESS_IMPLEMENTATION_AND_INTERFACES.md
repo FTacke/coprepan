@@ -174,7 +174,8 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 The protection copy of the store is built once, locally, and moved on; it is never built a second time from the working store.
 
 1. **BACKUP (D:, local).** `csd_press.py backup` makes the day's copy with `copy_store`, verifies it in full and writes
-   `BACKUP_VERIFIED.json` (22:20). This is the only packaging step.
+   `BACKUP_VERIFIED.json` (22:20). This is the only packaging step. Which dated copies stay: 14 daily and 8 weekly, with the
+   protections of [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md) (not active yet; CPD-0083 until then).
 2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` takes the newest dated BACKUP copy that has that record,
    checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
    file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into
@@ -211,7 +212,7 @@ The protection copy of the store is built once, locally, and moved on; it is nev
    resumes. A foreign staging directory is never touched; a dated
    directory without a record is reported and never overwritten (`BLOCKED_UNRECORDED_PRESENT`); a copy that failed its
    verification is kept as `.failed-<date>-<token>` for a person and blocks that date. A date with `PRESERVE_VERIFIED.json`
-   is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (7) verified preserved copies, never the
+   is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (default 7; the task runs `--keep 100000`, so nothing is thinned, CPD-0087) verified preserved copies, never the
    newest, an unrecorded directory or one that holds more than the copy, its record and the owner marker.
 
 6. **`csd/` is no preserved object (operator addendum 2, 2026-12-17).** The CSD copies live in `<COPREPAN_PRESERVATION_ROOT>/csd`,
