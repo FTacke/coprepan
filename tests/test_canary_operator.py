@@ -15,6 +15,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import shutil
 import subprocess
 from datetime import date
@@ -85,7 +86,7 @@ def states(world) -> dict:
 
 
 def fake_runner(world, fail=(), interrupt=None, tests_output="1400 passed, 8 skipped in 1.0s", incomplete_receipt=False, pins=None):
-    """Real git in the temporary repository; the driver, the preflight and pytest are recorders."""
+    """Real git in the temporary repository; the driver, the preflight and the test run are recorders."""
     real = tool.make_runner(world.work)
     pushes = [0]
 
@@ -99,7 +100,7 @@ def fake_runner(world, fail=(), interrupt=None, tests_output="1400 passed, 8 ski
                     raise tool.Stop(f"git push failed ({name})")
             return real(*command, capture=capture)
         flag = command[command.index("-m") + 1] if "-m" in command else None
-        step = ("tests" if flag == "pytest" else flag.rsplit(".", 1)[-1] + ":" + command[command.index(flag) + 1]) if flag else "?"
+        step = flag.rsplit(".", 1)[-1] + ":" + command[command.index(flag) + 1] if flag else "tests" if command[1] == tool.GATE_TOOL else "?"
         step = {"canary:preflight": "preflight"}.get(step, step.replace("canary_driver:", ""))
         world.calls.append(step)
         world.seen.setdefault(step, []).append({"file": states(world)["file"], "head": git(world.work, "rev-parse", "HEAD"), "command": list(command)})
@@ -109,7 +110,12 @@ def fake_runner(world, fail=(), interrupt=None, tests_output="1400 passed, 8 ski
             raise KeyboardInterrupt()
         option = lambda name: command[command.index(name) + 1]  # noqa: E731
         if step == "tests":
-            return tests_output
+            counts = {word: int(number) for number, word in re.findall(r"(\d+) (passed|failed)", tests_output)}
+            Path(option("--json")).write_text(json.dumps({
+                "level": command[2], "rc": int("failed" in counts), "commit": git(world.work, "rev-parse", "HEAD"), "complete_checkout": True,
+                "plan": {"reused": {}, "problems": []},
+                "result": {"passed": counts.get("passed", 0), "failed": counts.get("failed", 0), "not_executed": []}}), encoding="utf-8")
+            return ""
         if step == "baseline":
             # Under a delegated authorisation the real driver pins the record's block; the recorder does the same with
             # the real check, so that the wrapper is tested against what the driver would write (or against `pins`).
@@ -322,11 +328,30 @@ def test_the_command_line_offers_no_way_to_pass_a_confirmation_or_widen_the_scop
     assert world.calls == []
 
 
-def test_the_test_summary_counts_a_pass_only_when_nothing_failed_or_errored():
-    assert tool.test_summary("....\n1382 passed, 8 skipped in 333.75s (0:05:33)\n") == 1382
-    for bad in ("3 failed, 1397 passed in 3.0s", "1 error in 0.5s", "1380 passed, 2 errors in 1s", "no tests ran in 0.1s", ""):
+def test_the_tests_are_the_whole_gate_run_and_count_only_when_green_complete_and_of_this_commit(tmp_path):
+    good = {"level": "weekly", "rc": 0, "commit": "c" * 40, "complete_checkout": True, "plan": {"reused": {}, "problems": []},
+            "result": {"passed": 1382, "failed": 0, "not_executed": []}}
+    asked, result = [], tmp_path / "result.json"
+
+    def answering(document):
+        def run(*command, capture=False):
+            asked.append(command[1:])
+            if document is not None:
+                result.write_text(json.dumps(document), encoding="utf-8")
+            return ""
+        return run
+
+    assert tool.full_tests(answering(good), result, "c" * 40) == 1382
+    assert asked == [("scripts/gate_v1.py", "weekly", "--json", str(result))] and (REPO / tool.GATE_TOOL).is_file()
+    for change in ({"level": "merge"}, {"rc": 1}, {"commit": "d" * 40}, {"complete_checkout": False},
+                   {"plan": {"reused": {"test_x.py": {}}, "problems": []}}, {"plan": {"reused": {}, "problems": ["p"]}},
+                   {"result": {"passed": 1, "failed": 1, "not_executed": []}}, {"result": {"passed": 1, "failed": 0, "not_executed": ["test_x.py"]}},
+                   {"result": {"passed": 0, "failed": 0, "not_executed": []}}, {"result": {}}):
         with pytest.raises(tool.Stop):
-            tool.test_summary(bad)
+            tool.full_tests(answering({**good, **change}), result, "c" * 40)
+    result.write_text(json.dumps(good), encoding="utf-8")
+    with pytest.raises(tool.Stop):                                      # a result left by an earlier run is not this one's
+        tool.full_tests(answering(None), result, "c" * 40)
 
 
 def test_the_null_device_and_a_file_are_not_a_terminal(tmp_path, monkeypatch):

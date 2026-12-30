@@ -59,6 +59,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY / "src"))
 POLICY = REPOSITORY / "config" / "acquisition_policy.json"
 POLICY_RELATIVE = "config/acquisition_policy.json"
+GATE_TOOL = "scripts/gate_v1.py"
 SWITCH = re.compile(r'("external_acquisition":\s*")(enabled|disabled)(")')
 REQUIRED_FREE_BYTES = 21474836480        # the runbook's value: 20 GiB on the interim target
 PLANNED_FILESYSTEM_BYTES = 2000000000000  # the 2 TB the operator named; a statement, not a measurement
@@ -129,13 +130,24 @@ def confirm_digest(manifest: dict, stdin=None) -> None:
         raise Stop("the digest typed is not the digest of the manifest: nothing was frozen")
 
 
-def test_summary(output: str) -> int:
-    """The number passed, from the last line of a ``pytest -q`` run — and only when nothing failed or errored."""
-    last = output.strip().splitlines()[-1] if output.strip() else ""
-    found = re.search(r"(\d+) passed", last)
-    if not found or re.search(r"\b\d+ (failed|errors?)\b", last):
-        raise Stop("the test suite did not pass:\n" + "\n".join(output.strip().splitlines()[-15:]))
-    return int(found.group(1))
+def full_tests(run, result: Path, commit: str) -> int:
+    """Every test module, nothing taken over, by the gate tool (CPD-0086), level ``weekly``: the modules a plain ``pytest -q``
+    collects (the two suite lists together are every ``tests/test_*.py``, held by the repository contract), each in a process of its
+    own and several at once, with the CSD interpreter, which is the workstation's own plus pyarrow and duckdb. The number passed,
+    read from the tool's result file -- and only for a green, complete run of ``commit``.
+    """
+    result.unlink(missing_ok=True)                         # an earlier answer is never read for this one
+    run(sys.executable, GATE_TOOL, "weekly", "--json", str(result), capture=True)
+    try:
+        document = json.loads(result.read_text(encoding="utf-8"))
+        plan, done = document["plan"], document["result"]
+        green = (document["level"] == "weekly" and document["rc"] == 0 and document["commit"] == commit and document["complete_checkout"]
+                 and not plan["reused"] and not plan["problems"] and done["failed"] == 0 and not done["not_executed"] and done["passed"] > 0)
+    except (OSError, ValueError, KeyError, TypeError) as failure:
+        raise Stop(f"the test run left no readable result: {failure!r}") from failure
+    if not green:
+        raise Stop(f"the test suite did not pass, or not completely, on {commit[:12]}: {result.name}")
+    return done["passed"]
 
 
 def git_changed(run, path: str) -> bool:
@@ -325,7 +337,7 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, scratc
 
         # §2 — tests on P;  §3 — baseline: build, the operator's digest, freeze, commit, push
         print("Running the full test suite on the arming commit …", flush=True)
-        passed = test_summary(run(sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", capture=True))
+        passed = full_tests(run, scratch / f"tests-{arguments.label}-{today}-armed.json", pinned)
         run(sys.executable, "-m", "coprepan.canary_driver", "baseline", *outlets, "--commit", pinned, "--operator", arguments.operator,
             "--tests-passed", str(passed), "--required-free-bytes", str(REQUIRED_FREE_BYTES), "--out", str(manifest_path), *authorized)
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -401,7 +413,8 @@ def main(argv: list[str] | None = None, *, repository: Path = REPOSITORY, scratc
     if armed and status != 2:
         try:                                                  # §6: the tests on the disarmed tree
             print("Running the full test suite on the disarmed tree …", flush=True)
-            print(f"Tests on the disarmed tree: {test_summary(run(sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', capture=True))} passed.")
+            disarmed = run("git", "rev-parse", "HEAD", capture=True).strip()
+            print(f"Tests on the disarmed tree: {full_tests(run, scratch / f'tests-{arguments.label}-{today}-disarmed.json', disarmed)} passed.")
         except Stop as failure:
             print(f"NOTE: {failure}")
             status = status or 1

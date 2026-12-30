@@ -88,7 +88,10 @@ runtime workspace, which a worktree does not resolve).
 3. Today is inside the validity of the record (below: 2026-12-31 to 2027-01-03). **A record with `--issued-on 2026-12-31` is
    refused before 00:00 of that day**; arm after midnight, or issue with the day of arming.
 4. Time: the two canaries of wave 1 took 97 and 88 minutes from arming to disarming (measured from the commit times of
-   2026-12-30), with the full test suite run twice in each.
+   2026-12-30), with the serial test suite run twice in each. From this branch the canary tool runs every test module through
+   `scripts/gate_v1.py weekly` instead (nothing reused, in parallel, CSD interpreter); a green weekly run took 744 s on 2026-12-30
+   (measured, another worktree). It works in the lowest processor class, so a busy machine slows it. The old warning not to arm
+   between 01:15 and 07:45 no longer applies: the test that depended on the time of day was fixed on 2026-12-19.
 
 ```bash
 git status --porcelain                                  # empty
