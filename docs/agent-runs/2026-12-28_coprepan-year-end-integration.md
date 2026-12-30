@@ -5,15 +5,16 @@ Status:              IN_PROGRESS
 run_started_at:      2026-12-28T12:50:00+01:00 (order received, about; first clock reading of this order 12:54)
 timezone:            Europe/Berlin
 Kind:                implementation + integration + operation (merge and activation, reprocessing, registration, qualification)
-EXTERNAL_API_USAGE = PUBLISHER_REQUESTS  (qualification wave 1, step a only, DOA-2026-12-30-1: 43 requests,
-                     62 transport calls, listing pages of 22 outlets of Mexico and Nicaragua, no article page)
+EXTERNAL_API_USAGE = PUBLISHER_REQUESTS  (qualification wave 1 only. Step a, DOA-2026-12-30-1: 43 requests, 62 transport
+                     calls, listing pages of 22 outlets. Step b, DOA-2026-12-30-2: 128 requests, 140 transport calls,
+                     listing and article pages of 18 outlets of Mexico and Nicaragua)
 ```
 
 Orders: the operator's brief of 2026-12-28 and, on 2026-12-30, the year-end brief with its addendum. No follow-up wave after
 `in10`; integrate the prepared changes and the audit repairs, test fully, merge and push; reprocess El Observador; run the
 authorised source qualification for Mexico and Nicaragua; prepare the 2027-Q1 collection from 04.01. (its release is separate).
 
-## 1. State (30.12., after step a of the qualification)
+## 1. State (30.12., 18:45, after step b of the qualification)
 
 | item | state |
 |---|---|
@@ -23,7 +24,7 @@ authorised source qualification for Mexico and Nicaragua; prepare the 2027-Q1 co
 | backup: loss detection and second-copy protection | active; state backup proven with it; **the CSD run of 22:20 is outstanding** |
 | graduated retention 14 daily + 8 weekly | **suspended** by the operator on 30.12.; nothing was removed |
 | registration of 22 outlets, qualification step a | done; switch disabled again on `origin/main` |
-| qualification step b (article pages) | outstanding; record would expire 31.12. |
+| qualification step b (article pages) | done; 14 of 18 outlets gave dated, readable articles of the quarter |
 | 2027-Q1 collection | proposal and runbook written; **not released** |
 
 ## 2. `in10` and the scientific stock
@@ -108,7 +109,27 @@ are third-party claims.
 Step a, run `acq1-20261230T135005001865Z-1efd8e12b67e`: 43 requests (62 transport calls), verification PASS, switch disabled
 again (`c711d82`). 18 outlets have readable listing pages. No rule and no step b for: `ni_la_mesa_redonda` (access control
 observed, origin held), `mx_el_debate` and `mx_el_sol_de_mexico` (held addresses), `mx_el_diario_de_juarez` (robots.txt not
-reachable). No held path is requested again.
+reachable). No held path is requested again. Allow rules for the 18 were written from the preserved listing pages (`3b50e02`).
+
+Step b, run `acq1-20261230T160827277770Z-218e2a89d82d`: 128 requests (140 transport calls, ceiling 216), verification PASS,
+switch disabled again at 18:07 (`76677a7`), 3,578 tests passed on the disarmed tree. All 29 pending packs of both steps were
+promoted to the preservation share by 18:38 (`preserve-deferred`, nothing still pending).
+
+Publication dates were read from the preserved pages with `publication_date.decide` (79 successful article pages);
+extraction with the experimental baseline extractor.
+
+| result | outlets |
+|---|---|
+| dated articles of 2026-Q4 with body text | Mexico: am, amapola, aristegui_noticias, diario_de_yucatan, el_imparcial, nvi_noticias, pulso_diario_de_san_luis, vanguardia, zeta. Nicaragua: 100_noticias, dario_medios_internacional (4 of 5), divergentes, la_lupa_feminista, onda_local |
+| access refused | `mx_imagen_del_golfo` (403, origin held) |
+| server error on every article | `ni_nicaragua_actual` (500 five times) |
+| no publication date found | `ni_agenda_propia_nicaragua` |
+| only old articles listed | `ni_radio_vos` (2020 to 2024) |
+
+This is the technical result only. No outlet is admitted to an intake: that is the operator's judgement (CPD-0019), and
+several of the Nicaraguan outlets are exile media. The sample of `mx_amapola` ends on 06.11.; its listing should be looked at
+before a plan counts on it. `ni_la_mesa_redonda`, `mx_el_debate`, `mx_el_sol_de_mexico` and `mx_el_diario_de_juarez` had no
+step b.
 
 ## 8. 2027-Q1
 
@@ -119,7 +140,8 @@ computer runs after 01.01.
 
 ## 9. Decisions for the operator
 
-Release and budget of the 2027-Q1 window; confirmation of the identity of the 22 registrations; qualification waves 2 to 4; the
+Release and budget of the 2027-Q1 window; confirmation of the identity of the 22 registrations; which of the 14 technically
+qualified outlets join the plan; qualification waves 2 to 4; the
 use of `uy_el_telegrafo` (paywall); the use of `uy_diario_cambio`; further sources for Nicaragua and Uruguay; reviewers for
 `config/validation/reviewers.json` (empty, so no own-material verdict of Chiapas Paralelo can be recorded); the size of the
 review control group (40, proposed about 120); El Informador's terms; the Windows update pause ends on 10.01.; the release of an
@@ -134,6 +156,5 @@ cross-corpus decision; nothing was changed.
 | when | check | success |
 |---|---|---|
 | 30.12. 22:20, read 23:33 | first CSD backup with the new code, restore probe | section 5 |
-| 30.–31.12. | qualification step b | switch disabled on `origin/main`, evidence committed |
 | 02.01. | weekly complete recovery check | PASS |
 | 04.01., before any start | stock of 2027-Q1 exists, share reachable | runbook preconditions |
