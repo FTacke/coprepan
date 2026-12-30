@@ -14,6 +14,11 @@
 > [publication-date check](DATE_VALIDATION_DESIGN_2026-12-07.md), the [second metadata control](METADATA2_AND_REUSE_DESIGN_2026-12-07.md);
 > done: the [`section-map/2` check](SECTION_MAP_2_CHECK_2026-12-07.md).
 
+> **2026-12-30 (operator order, for all three projects):** new BAEA reviews follow the common rules BAEA/v1.1, kept once in CO.RA.PAN:
+> `docs/methodology/BAEA_COLLECTED_REVIEW_RULES_v1_1.md` (decision D242 there). In short: a view may show any useful number of cases and answers may be
+> given together; every case keeps its own evidence, uncertainty, correction and record; control cases are answered before any recommendation is
+> shown; the number of messages is no measure of quality. The role of BAEA here (CPD-0045) and all finished reviews stay as they are.
+
 | Document | What it is |
 |---|---|
 | [Plan v1](BODY_CORE_VALIDATION_PLAN_2026-11-16.md) | the pre-registration: population, design, sample size, measures, independence (`PROPOSED`) |

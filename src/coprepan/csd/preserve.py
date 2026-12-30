@@ -64,6 +64,7 @@ from . import protection
 from .store import Store, StoreError, utc_now
 
 RECORD = "PRESERVE_VERIFIED.json"
+FAILED_RECORD = "PRESERVE_VERIFY_FAILED.json"   # the lasting copy failed a verification: its record under another name
 LOG = "preserve_log.jsonl"
 STATE = "preserve_state.json"
 OWNER = "STAGING_OWNER.json"
@@ -224,9 +225,12 @@ def classify(root: Path) -> dict[str, list[str]]:
 # --- the local source: the newest verified BACKUP copy ---------------------------------------------------------------------
 
 
-def verified_backups(backup_root: Path) -> list[tuple[str, dict[str, Any]]]:
-    """``(date, BACKUP_VERIFIED.json)`` of every verified BACKUP copy, newest first. Local reads only."""
+def verified_backups(backup_root: Path, *, lasting: bool = True) -> list[tuple[str, dict[str, Any]]]:
+    """``(date, BACKUP_VERIFIED.json)`` of every verified BACKUP copy, the lasting copy (CPD-0089) first, then newest first. Local
+    reads only."""
     out = []
+    if lasting and (rec := B.read_record(Path(backup_root) / B.LASTING)):
+        out.append((B.LASTING, rec))
     for p in sorted(Path(backup_root).iterdir(), reverse=True):
         if p.is_dir() and not p.is_symlink() and B._is_date_name(p.name):
             rec = B.read_record(p)
@@ -303,6 +307,8 @@ def _preserved(record: Mapping[str, Any]) -> dict[str, Any]:
     """What the local state keeps of a preserved copy: its identity, and the level each part of it was verified to."""
     out = {"date": record.get("date"), "backup_copy_id": record.get("source_backup_copy_id"), "preserved_copy_id": record.get("copy_id"),
            "at": record.get("at"), "bytes": record.get("bytes_copied")}
+    if record.get("content_key"):
+        out["content_key"] = record["content_key"]
     if record.get("policy"):
         other = record.get("other_states") or {}
         out.update(policy=record["policy"], protection_key=record.get("protection_key"),
@@ -1018,7 +1024,10 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, keep: int = KE
                 pass
         return result
 
-    candidates = verified_backups(backup_root)
+    candidates = verified_backups(backup_root, lasting=False)
+    if B.read_record(backup_root / B.LASTING):
+        raise StoreError(f"{backup_root / B.LASTING} is the verified lasting copy: no further full copy goes to PRESERVATION (CPD-0089); "
+                         "run `preserve --lasting`")
     if not candidates:
         return finish("NO_VERIFIED_BACKUP", blocker=f"{backup_root} holds no verified BACKUP copy (BACKUP_VERIFIED.json): nothing to preserve")
     date, brec = candidates[0]
@@ -1295,10 +1304,17 @@ def status(backup_root: Path | str, to_root: Path | str | None = None, *, now: _
     cover = local.get("covered") if isinstance(local.get("covered"), dict) else {}
     through = max(filter(None, (newest_p, cover.get("date") if cover.get("preserved_date") in preserved else None)), default=None)
     pending = [(d, r) for d, r in backups if through is None or d > through]
+    if backups and backups[0][0] == B.LASTING:               # one copy: what counts is whether PRESERVATION holds the same content
+        from . import lasting
+
+        since = lasting.pending_since(backups[0][1], last or {})
+        pending = [(B.LASTING, {**backups[0][1], "at": since})] if since else []
     if through and through != newest_p:
         out["covered_without_a_new_copy"] = cover
     both = sorted(d for d, r in backups if d in preserved and preserved[d].get("backup_copy_id") in (None, r.get("copy_id")))
     out["fully_protected_date"] = both[-1] if both else None
+    if both and both[-1] == B.LASTING:
+        out["fully_protected_at"] = preserved[B.LASTING].get("at")
     out["pending"] = [{"date": d, "state": "PENDING_PRESERVATION", "protection": "D: only", "backup_verified_at": r.get("at"),
                        "age_hours": _hours(_instant(r.get("at")) or now, now)} for d, r in pending]
     job = local.get("pending") if isinstance(local.get("pending"), dict) else None

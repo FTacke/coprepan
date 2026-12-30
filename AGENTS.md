@@ -146,6 +146,17 @@ here-strings mangle line breaks, backslashes, quotes and line endings here.
   `EXCHANGE`, `BACKUP`. Detail: [`docs/storage/INDEX.md`](docs/storage/INDEX.md).
 - Prefer central configuration and shared path utilities over paths in individual scripts.
 
+**Stored once per medium (operator rule of 2026-12-30, [CPD-0089](docs/decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md); CO.RA.PAN D237).**
+
+- Storage grows only with new or changed data, never with the calendar. An unchanged object is stored once per independent medium;
+  states, versions and releases refer to what they share. A daily check is not a daily copy.
+- Before a new store, copy, state table or backup, answer in the plan: (1) What is lost without it, and which existing copy already
+  serves that purpose? (2) Is the data primary, a human decision, costly, or can it be made again? (3) Does new data or the calendar
+  write it? (4) Is anything unchanged written again, and why? (5) On which medium does it lie, and does that fail independently?
+  (6) How is it verified and restored? (7) What ends it, and what does it cost by the end of 2029?
+- Primary data that cannot be obtained again and human decisions are never put at risk to save space. Removal, migration and the end
+  of a backup path need the operator's release.
+
 ## 7. Network and acquisition safety
 
 - **No live network access from a test, ever.** Tests replay recorded fixtures. `tests/conftest.py`

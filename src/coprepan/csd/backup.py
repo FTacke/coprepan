@@ -41,6 +41,7 @@ RECORD = "BACKUP_VERIFIED.json"
 STARTED = "BACKUP_STARTED.json"          # 2026-12-22: written into the dated directory BEFORE the copy; names the process
 LOG = "backup_log.jsonl"
 COPY_DIR = "store"
+LASTING = "lasting"                      # the one supplemented copy (``lasting``, CPD-0089); once it is verified, no dated copy is made
 CREATED_BY = "csd_press backup"
 KEEP_DEFAULT = 7
 STALE_HOURS_DEFAULT = 36                 # a newest verified copy older than this is an attention item (status, exit code)
@@ -185,10 +186,30 @@ def clear_interrupted(root: Path) -> dict[str, Any]:
     return {"removed": removed, "kept": kept}
 
 
-def newest_verified(root: Path) -> tuple[str, dict[str, Any]] | None:
+def verified_names(root: Path) -> list[str]:
+    """The verified copies, the one to rely on first: the lasting copy, then the dated ones, newest first."""
     root = Path(root)
-    names = sorted(classify(root)["verified"]) if root.is_dir() else []
-    return (names[-1], read_record(root / names[-1]) or {}) if names else None
+    if not root.is_dir():
+        return []
+    return ([LASTING] if read_record(root / LASTING) else []) + sorted(classify(root)["verified"], reverse=True)
+
+
+def newest_verified(root: Path) -> tuple[str, dict[str, Any]] | None:
+    names = verified_names(root)
+    return (names[0], read_record(Path(root) / names[0]) or {}) if names else None
+
+
+def usable_root(root: Path) -> None:
+    """Refuse a backup root that is unreachable or lies inside the preservation BACKUP root."""
+    from ..primary_backup import MARKER as PRESERVATION_BACKUP_MARKER
+
+    if not root.parent.is_dir():
+        raise StoreError(f"{root.parent}: the backup root's parent does not exist (an unreachable root is a refusal)")
+    for place in (root, *root.parents):
+        if (place / PRESERVATION_BACKUP_MARKER).is_file():
+            raise StoreError(f"{root} lies inside the preservation BACKUP root {place} ({PRESERVATION_BACKUP_MARKER}: a copy of "
+                             "PRESERVATION in which nothing is deleted by a tool, verified against its baseline): the CSD "
+                             "copies, which this module prunes, need a root of their own")
 
 
 def status(root: Path | str, *, now: _dt.datetime | None = None, stale_hours: float = STALE_HOURS_DEFAULT) -> dict[str, Any]:
@@ -347,16 +368,10 @@ def run_backup(store: Path | str, root: Path | str, *, keep: int = KEEP_DEFAULT,
     reverify_days = backup_verify.REVERIFY_DAYS_DEFAULT if reverify_days is None else float(reverify_days)
     if reverify_days < 1:
         raise ValueError("reverify_days must be at least 1")
-    from ..primary_backup import MARKER as PRESERVATION_BACKUP_MARKER
-
     root = Path(root)
-    if not root.parent.is_dir():
-        raise StoreError(f"{root.parent}: the backup root's parent does not exist (an unreachable root is a refusal)")
-    for place in (root, *root.parents):
-        if (place / PRESERVATION_BACKUP_MARKER).is_file():
-            raise StoreError(f"{root} lies inside the preservation BACKUP root {place} ({PRESERVATION_BACKUP_MARKER}: a copy of "
-                             "PRESERVATION in which nothing is deleted by a tool, verified against its baseline): the CSD "
-                             "copies, which this module prunes, need a root of their own")
+    usable_root(root)
+    if read_record(root / LASTING):
+        raise StoreError(f"{root / LASTING} is the verified lasting copy: no further full copy is made (CPD-0089); run `backup --lasting`")
     root.mkdir(exist_ok=True)
     today = today or _dt.datetime.now().astimezone().date().isoformat()
     if not _is_date_name(today):
@@ -519,7 +534,8 @@ def _resume_problem(dated: Path, record: dict[str, Any]) -> str | None:
         return f"{type(error).__name__}: {error}"
 
 
-EXIT_CODES = {"COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "STATES_MISSING": 1,
+EXIT_CODES = {"SUPPLEMENTED": 0, "UNCHANGED": 0, "CONFLICT": 1, "SOURCE_DAMAGED": 1,     # the lasting copy
+              "COPIED": 0, "RESUMED": 0, "ALREADY_VERIFIED": 0, "VERIFY_FAILED": 1, "COPY_FAILED": 1, "STATES_MISSING": 1,
               "FILES_MISSING": 1, "BLOCKED_LOCK": 3,
               "BLOCKED_UNVERIFIED_PRESENT": 3, "BLOCKED_ACTIVE": 3}
 

@@ -3,7 +3,8 @@
 Stand 28.12.2026. Entwurf, nichts wurde geändert oder gelöscht. Seit heute ist die Rotation ausgesetzt (CPD-0083, `--keep 100000`). GB = 10⁹ Byte. Zahlen aus einem lesenden Durchgang eines Subagenten von Session D; nicht unabhängig nachgemessen. Keine Entscheidung: entschieden ist bisher nur die Aussetzung ([CPD-0083](../decisions/CPD-0083_csd-backup-rotation-suspended.md)).
 
 *Nachtrag 30.12.2026: Der Betreiber hat 14 tägliche und 8 wöchentliche Stände bestätigt
-([CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md)); die Vorlage bleibt unverändert als Stand vom 28.12.*
+([CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md)); die Vorlage bleibt unverändert als Stand vom 28.12.
+Dieselbe Regel wurde am 30.12. ausgesetzt und durch [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md) ersetzt.*
 
 ## 1. Empfehlung
 
