@@ -872,7 +872,8 @@ The preservation roots hold sealed packs, manifests and releases; the CSD store 
 ## 25. The daily CSD backup copy and its working states (CPD-0079, 2026-12-27; retention CPD-0087, 2026-12-30)
 
 **Status:** the incremental verification runs in production since 2026-12-27; no copy is removed today (CPD-0083). The retention
-below is implemented and tested on synthetic stores, **not active**. Records:
+below is implemented and tested on synthetic stores, **suspended on 2026-12-30 and never active** (the backup is to become
+incremental). Records:
 [CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md),
 [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md).
 

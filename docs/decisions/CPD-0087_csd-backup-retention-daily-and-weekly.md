@@ -3,13 +3,29 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Status | `ACTIVE_WITH_VALIDATION_DEBT` |
-| In force | **only after** the merge, a real backup run of this code with its proof, a dry run on the real root and the change of the task's arguments. Until then [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) stands and nothing is removed |
+| Status | `PARTIALLY_SUPERSEDED` |
+| In force | **the retention (14 daily, 8 weekly) is suspended since 30.12.2026 and was never activated**; [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) stands and nothing is removed. In force are only the checks: expected against present, a copy altered since, removal as one rename |
 | Decided by | the operator (30.12.2026), quoted below. How a dependency is read, and the protections beyond those of the order, are this record's choices and are not confirmed |
 | Kind | retention rule · change of the backup record's readers · new refusals |
 | Scope | `src/coprepan/csd/backup.py`, `backup_retention.py` (new); `csd_press.py backup` and `backup-retention` (new); `scripts/install_csd_tasks.ps1`. The number 0086 is taken on another branch |
 | Does not change | the copy, its verification (CPD-0079), any release, the working store, any state; the copies on PRESERVATION (not thinned: `--keep 100000`; `preserve.py` untouched) |
 | Evidence | `tests/test_csd_backup_retention.py` (synthetic stores); the read-only check of the real root below |
+
+## Suspended (30.12.2026, about 13:00)
+
+The project lead's addendum of the same day replaces the retention of this record. Verbatim:
+
+> Die bisher diskutierte beziehungsweise freigegebene Strategie mit 14 Tages- und 8 Wochenvollkopien wird hiermit ausgesetzt. Keine
+> weitere Entwicklung einer auf regelmäßig wiederholten physischen Vollkopien beruhenden langfristigen Sicherungsarchitektur.
+> Bereits begonnene Implementierungen und Aktivierungen zunächst prüfen. Keine darauf beruhenden neuen Löschungen durchführen.
+> Die Reparatur der Verlusterkennung in CO.PRE.PAN, Integritätsprüfungen und sonstige unabhängige Verbesserungen ausdrücklich
+> fortsetzen. Bestehende funktionierende Sicherungen bis zur nachgewiesenen Ablösung aufrechterhalten.
+
+The order reached this session as the file the audit session wrote
+(`corapan_workspace/work/operator_orders/2026-12-30_incremental-backup-architecture.md`). The backup is to become incremental
+(one physical copy of unchanged content per backup holding); the audit session holds the architecture. Checked on 30.12.: the
+rule was never in a task, the registered task runs `--keep 100000`, nothing has been removed. The installer no longer states
+`--keep-daily` or `--keep-weekly`. The code and its dry run stay, unused for removal.
 
 ## Context
 

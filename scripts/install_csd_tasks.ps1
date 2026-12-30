@@ -22,17 +22,16 @@
     COPREPAN_CSDCycle      cycle                            every 15 min at :12 :27 :42 :57           2 h
     COPREPAN_CSDCompact    compact-due --index <index>      daily 20:50                               1 h 20 min
     COPREPAN_CSDBackup     backup --to-root <CsdBackupRoot> daily 22:20                               2 h 50 min
-                           --keep-daily 14 --keep-weekly 8 --reverify-days 14
+                           --keep 100000                                                      (no limit)
     COPREPAN_CSDPreserve   preserve --backup-root           Mon-Fri 12:00                             none
                            <CsdBackupRoot> --to-root
                            <CsdPreservationRoot> --keep 100000                                                      (no limit)
     COPREPAN_CSDReconcile  reconcile                        weekly Wednesday 19:50                    1 h
     COPREPAN_CSDLifecycle  lifecycle --keep-last 8          weekly Thursday 19:50                     30 min
 
-    Retention (operator decision, CPD-0087): the backup keeps the newest 14 verified daily copies and of the older ones the newest
-    of each of 8 ISO weeks; a copy beyond that is removed only if the retained copies hold everything it holds and nothing carries
-    from it (`csd_press.py backup-retention` is the dry run). The copies on PRESERVATION are NOT thinned (--keep 100000).
-    Re-installing with this script starts the removal: merge, the real run and the dry run of CPD-0087 come first.
+    Retention: NOTHING IS REMOVED (--keep 100000, CPD-0083). The rule of 14 daily and 8 weekly copies (CPD-0087) was suspended by
+    the order of 30.12.2026: the backup is to become incremental, and no physical deletion happens without a separate release.
+    Do not add --keep-daily or --keep-weekly to a task. `csd_press.py backup-retention` stays as a read-only dry run.
 
     Why these times (registered tasks read on 2026-12-17; config/resource_policy.json; CPD-0033/0035/0060):
     * Session D's processing tick (CoPrepan-ScientificProcessing) starts every 15 min at :04 :19 :34 :49 and processes at
@@ -181,7 +180,7 @@ function Get-TaskPlan {
            Args = (Head 'COPREPAN_CSDCompact') + " compact-due --store $(Q $store) --index $(Q $index)"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(20).AddMinutes(50)); When = 'daily 20:50' },
         @{ Name = 'COPREPAN_CSDBackup'; Limit = (New-TimeSpan -Hours 2 -Minutes 50); CatchUp = $false
-           Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --keep-daily 14 --keep-weekly 8 --reverify-days 14"
+           Args = (Head 'COPREPAN_CSDBackup') + " backup --store $(Q $store) --to-root $(Q $toRoot) --keep 100000"
            Trigger = (New-ScheduledTaskTrigger -Daily -At $today.AddHours(22).AddMinutes(20)); When = 'daily 22:20' },
         @{ Name = 'COPREPAN_CSDPreserve'; Limit = (New-TimeSpan); CatchUp = $true     # no time limit: a copy is finished, or carried on (CPD-0070)
            Args = (Head 'COPREPAN_CSDPreserve') + " preserve --backup-root $(Q $toRoot) --to-root $(Q $toPreserve) --keep 100000"

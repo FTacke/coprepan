@@ -119,7 +119,7 @@ Rechnung: Artikelabrufe 3.770/Tag × 3 bis 6 Tage = 11.000–23.000, dazu Kanal-
 1. Integrationszweig nach `main` zusammenführen (57 Commits voraus; `main` hat noch `content-quality/11`), volle Testsuite, Push.
 2. El-Observador-Neuverarbeitung; Qualifikationswelle 1 samt Allow-Regeln bis 31.12.
 3. Rechner ab 01.01. an, damit der Bestand 2027-Q1 geschrieben wird (sonst verweigert der Start).
-4. Aufgaben für Zustandssicherung, Konservierung und CSD aktiv. Aufbewahrung der CSD-Sicherungen 14/8 (CPD-0087) wird nach dem Sicherungsnachweis aktiviert; frei auf `D:` derzeit 1,6 TB.
+4. Aufgaben für Zustandssicherung, Konservierung und CSD aktiv. Die CSD-Sicherung entfernt nichts (CPD-0083; 14/8 ausgesetzt, eine inkrementelle Sicherung wird entworfen); frei auf `D:` derzeit 1,6 TB.
 5. Holds frisch ableiten, Plan schreiben, Freigabeprotokoll einmal schreiben, sauberer Stand auf `origin/main`.
 
 ## 3. Weg zur kontinuierlichen, ausgewogenen Erhebung

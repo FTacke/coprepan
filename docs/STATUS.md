@@ -4,7 +4,8 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
-**CSD backup retention, 2026-12-30 ([CPD-0087](decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md)).** The operator
+**CSD backup retention, 2026-12-30: 14 daily and 8 weekly copies SUSPENDED the same day, never active; nothing is removed.** The
+backup is to become incremental ([CPD-0087](decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md), section "Suspended"). Before the suspension: The operator
 adopted 14 daily and 8 weekly copies. **Implemented and tested on synthetic stores; not active:** no production run of this code,
 the registered task still runs `--keep 100000` (CPD-0083), nothing has been removed. A read-only check of 30.12. on the real
 backup root: nine verified copies, the rule would remove none today. The copies on the share are not thinned.
