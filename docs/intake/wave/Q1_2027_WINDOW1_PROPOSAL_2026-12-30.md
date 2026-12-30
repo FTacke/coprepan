@@ -116,11 +116,11 @@ Rechnung: Artikelabrufe 3.770/Tag × 3 bis 6 Tage = 11.000–23.000, dazu Kanal-
 
 ### Technische Voraussetzungen (Stand 30.12., nach der Zusammenführung)
 
-Erledigt: Zusammenführung nach `main` mit Testlauf und Push; content-quality/12 aktiv; El Observador nachverarbeitet; Qualifikation Welle 1, Schritt a.
+Erledigt: Zusammenführung nach `main` mit Testlauf und Push; content-quality/12 aktiv; El Observador nachverarbeitet; Qualifikation Welle 1, Schritte a und b.
 
 Offen:
 
-1. Qualifikation Welle 1, Schritt b samt Allow-Regeln, bis 31.12.
+1. Entscheidung, welche der 14 technisch qualifizierten Outlets aus Mexiko und Nicaragua (Qualifikation Welle 1, 30.12.) in den Plan kommen; die Mengen oben enthalten sie nicht.
 2. Rechner ab 01.01. an, damit der Bestand 2027-Q1 geschrieben wird (sonst verweigert der Start).
 3. Aufgaben für Zustandssicherung, Konservierung und CSD aktiv, Netzfreigabe erreichbar. Die CSD-Sicherung entfernt nichts (CPD-0083; 14/8 ausgesetzt, eine inkrementelle Sicherung wird entworfen).
 4. Holds frisch ableiten, Plan schreiben, Freigabeprotokoll einmal schreiben, sauberer Stand auf `origin/main`.
