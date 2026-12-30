@@ -354,6 +354,13 @@ def test_the_tests_are_the_whole_gate_run_and_count_only_when_green_complete_and
         tool.full_tests(answering(None), result, "c" * 40)
 
 
+def test_the_test_summary_counts_a_pass_only_when_nothing_failed_or_errored():
+    assert tool.test_summary("....\n1382 passed, 8 skipped in 333.75s (0:05:33)\n") == 1382
+    for bad in ("3 failed, 1397 passed in 3.0s", "1 error in 0.5s", "1380 passed, 2 errors in 1s", "no tests ran in 0.1s", ""):
+        with pytest.raises(tool.Stop):
+            tool.test_summary(bad)
+
+
 def test_the_null_device_and_a_file_are_not_a_terminal(tmp_path, monkeypatch):
     """Found by starting the tool with `< /dev/null`: on Windows `isatty()` is true for NUL, and the prompt was shown."""
     import os

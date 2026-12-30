@@ -130,6 +130,15 @@ def confirm_digest(manifest: dict, stdin=None) -> None:
         raise Stop("the digest typed is not the digest of the manifest: nothing was frozen")
 
 
+def test_summary(output: str) -> int:
+    """The number passed, from the last line of a ``pytest -q`` run — and only when nothing failed or errored."""
+    last = output.strip().splitlines()[-1] if output.strip() else ""
+    found = re.search(r"(\d+) passed", last)
+    if not found or re.search(r"\b\d+ (failed|errors?)\b", last):
+        raise Stop("the test suite did not pass:\n" + "\n".join(output.strip().splitlines()[-15:]))
+    return int(found.group(1))
+
+
 def full_tests(run, result: Path, commit: str) -> int:
     """Every test module, nothing taken over, by the gate tool (CPD-0086), level ``weekly``: the modules a plain ``pytest -q``
     collects (the two suite lists together are every ``tests/test_*.py``, held by the repository contract), each in a process of its
