@@ -870,3 +870,14 @@ def test_a_run_gives_way_to_production_with_everything_it_starts(short, wanted):
     if short and done.stdout.split()[1:] == ["1"]:
         pytest.skip("this test runs with low disk priority itself, and a process cannot be told apart from that")
     assert done.stdout.split() == wanted, done.stdout + done.stderr
+
+
+def test_the_record_of_a_child_is_not_written_with_a_replaced_os_write(tmp_path, monkeypatch):
+    """A crash test replaces ``os.write`` to stop its child half way through a write; the tracer's own lines must not reach it."""
+    import gate_trace as GT
+
+    record = GT.NotedRecord(str(tmp_path / "record.jsonl"))
+    monkeypatch.setattr(os, "write", lambda *a: (_ for _ in ()).throw(AssertionError("the replaced write was used")))
+    record.files.add("src/x.py")
+    monkeypatch.undo()
+    assert "src/x.py" in (tmp_path / "record.jsonl").read_text(encoding="utf-8")

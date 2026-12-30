@@ -116,6 +116,9 @@ class Record:
                 "flags": sorted(self.flags), "why": self.why, "children": self.children}
 
 
+_WRITE = os.write                                # taken at load: a test may replace ``os.write`` to stop its child mid-write
+
+
 class _Noted(set):
     """A set that writes every new entry to an open file before it is used."""
 
@@ -143,7 +146,7 @@ class NotedRecord(Record):
             setattr(self, name, _Noted(name, self.note))
 
     def note(self, name: str, item: Any) -> None:
-        os.write(self._fd, (json.dumps([name, item]) + "\n").encode("utf-8"))
+        _WRITE(self._fd, (json.dumps([name, item]) + "\n").encode("utf-8"))
 
     def flag(self, name: str, why: str) -> None:
         if name not in self.flags:
