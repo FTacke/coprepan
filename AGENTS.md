@@ -296,6 +296,34 @@ introduces it.
   of every write path, preservation and storage, the pinned contracts, the CSD, the intake controller
   and its incremental check; the list is `tests/suites/release_gate.txt`) and it is never empty
   (`tests/test_repository_contract.py` fails if it is); do not put a placeholder test in it.
+- **While working and for a merge use the gate tool** ([CPD-0086](docs/decisions/CPD-0086_test-scope-by-recorded-inputs.md);
+  the same tool as in CO.RA.PAN). It takes the CSD interpreter by itself.
+  - While working: `python scripts/gate_v1.py dev`. It runs what your change can have affected.
+  - On the integrated state, and again in `main` after the merge and before a push: `python scripts/gate_v1.py merge`. In
+    `main` it reuses what passed on the same content. Put its last line into the run report. `gate_v1.py plan` explains the
+    selection and runs nothing. Every module runs in a process of its own and without the caller's `COPREPAN_*` variables: a
+    test module lies directly in `tests/`, writes under `tmp_path` only and does not rely on what another module left behind.
+  - The tool itself runs the whole release gate when a change touches the test infrastructure (`whole_production_suite` in
+    `config/gate_policy_v1.json`). Never narrow that class and never add a test to a list to make it run or not run.
+  - Before a release, or to arm an intake: the complete release gate stays required. `python scripts/gate_v1.py full` takes
+    over a result only when it passed within seven days on this very checkout, environment and machine; anything unclear runs.
+    `weekly` runs both suites and takes over nothing.
+  - Orientation, not a limit: a small, local change should pass the whole way (gate on the integrated state, merge, gate in
+    `main`) in under five minutes. Nothing stops at five minutes and no needed test is dropped for it. If small changes miss
+    it again and again, look for the cause (`gate_v1.py plan`, `gate_v1.py structure`); if they meet it, leave it.
+  - A red gate in `main` is fixed or the merge reverted in the same run.
+- **Writing tests** (CPD-0086). The coverage grows with the project; the cost of a small change must not. No limit applies to
+  the number of tests, modules or dependencies, nor to run time, and no needed check is dropped because it is slow.
+  - Every functional change has tests that fit its risk; every repaired defect gets a regression test that fails without the
+    repair. Look first for a test to extend or to parametrise; add no case that would fail only together with an existing one.
+  - Test the function or rule itself: small, independent of other modules, on the smallest input that shows the property.
+  - Search the whole repository, read complete holdings, start processes or build large inputs only when the property needs
+    it. A module that starts a program in the checkout runs after every change; start it outside (`cwd=tmp_path`) or name the
+    files it needs.
+  - Prove waiting and parallelism with events and barriers, not with a clock: a limit of one or two seconds fails on a busy
+    machine. Where a time limit is the property, the blocked side stands still far longer than the limit.
+  - What a file in `src/` does while it is loaded concerns every test that loads it.
+  - The gate prints `NOTE` when a new or changed test module is broad or slow. A note blocks nothing.
 - **Tests never touch the network, a storage root, a production ledger or a reference
   repository.** They write only under `tmp_path`. After a full run no tracked file is modified; if
   one is, that is a test bug to fix and name in the run report.
