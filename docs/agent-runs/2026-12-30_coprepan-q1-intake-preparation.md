@@ -55,7 +55,9 @@ No full suite was run: nothing was merged and nothing armed.
 - **Studies (NLP morphology):** proposed a second named count `crosscorpus-word-count/v1` (tokens with a letter or digit).
   Answered: nothing speaks against it; the scientific stock and the 2-million target stay on
   `crosscorpus-token-denominator/v2`; first as a stand-off layer; adoption is the project lead's. Their figure (1.26 % of
-  counted tokens without letter or digit) was not re-measured here.
+  counted tokens without letter or digit) was not re-measured here. Later the same evening Studies reported the proposal in
+  its `main` as `phs-word-count/v1` (Unicode L* and N*), and a plan for the NLP post-correction that starts only on the
+  project lead's release and CO.PRE.PAN's adoption; neither was reviewed here.
 
 ## 5. Not done
 
