@@ -1,7 +1,7 @@
 # 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup integrity, preparation of 2027-Q1 (Session D)
 
 ```text
-Status:              IN_PROGRESS
+Status:              PASS
 run_started_at:      2026-12-28T12:50:00+01:00 (order received, about; first clock reading of this order 12:54)
 timezone:            Europe/Berlin
 Kind:                implementation + integration + operation (merge and activation, reprocessing, registration, qualification)
@@ -21,7 +21,7 @@ authorised source qualification for Mexico and Nicaragua; prepare the 2027-Q1 co
 | `in10` finalised and checked | done, PASS (wave report of 27.12., section 8) |
 | integration of the prepared branches and audit repairs | **merged and pushed** (`14966a2`), active |
 | content-quality/12, El Observador reprocessed | done |
-| backup: loss detection and second-copy protection | active; state backup proven with it; **the CSD run of 22:20 is outstanding** |
+| backup: loss detection and second-copy protection | active; state backup proven with it; CSD run of 30.12. 22:20 checked (section 5) |
 | graduated retention 14 daily + 8 weekly | **suspended** by the operator on 30.12.; nothing was removed |
 | registration of 22 outlets, qualification step a | done; switch disabled again on `origin/main` |
 | qualification step b (article pages) | done; 14 of 18 outlets gave dated, readable articles of the quarter |
@@ -84,8 +84,10 @@ of the audit session had refused it the gate run in its clone; this session ran 
 - **State backup with the new code** (30.12. 14:00): 0 errors, 0 lost, no conflict, both copies without a damaged file.
 - **Negative tests:** missing working-state directory, vanished register, lost expected file, damaged file, interrupted run
   (isolated test directories; the CSD backup and retention tests: 63 passed).
-- **Open:** the first productive CSD backup with the new code (30.12. 22:20). Success: a new copy, exit 0, no missing state or
-  file reported, nothing removed, and a restore probe from it.
+- **First productive CSD backup with the new code** (30.12. 22:20, checked 23:25): `COPIED`, task result 0, copy and
+  verification complete (37 states verified on this copy, 530 carried, 0 not verified), retention removed nothing.
+- **Restore probe from that copy** (isolated scratch directory, removed afterwards): 13,948 files, 3,903,907,368 bytes;
+  release `coprepan-csd-2026-12-17.001` and working state `w-20261230T125702` verified, 0 failed, 0 not verified.
 - `COPREPAN_CSDPreserve` at 12:00 ended with exit 3: its 90-minute budget for the share was used up; it continues on its next run.
 
 ## 6. Retention and storage
@@ -155,6 +157,5 @@ cross-corpus decision; nothing was changed.
 
 | when | check | success |
 |---|---|---|
-| 30.12. 22:20, read 23:33 | first CSD backup with the new code, restore probe | section 5 |
 | 02.01. | weekly complete recovery check | PASS |
 | 04.01., before any start | stock of 2027-Q1 exists, share reachable | runbook preconditions |
