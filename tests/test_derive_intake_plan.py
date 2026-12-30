@@ -103,3 +103,7 @@ def test_a_channel_of_an_earlier_quarter_is_no_way_to_new_articles():
     for url in ("https://x.test/feed/", "https://x.test/sitemap_index.xml", "https://x.test/archivo/", "https://x.test/2027/",
                 "https://x.test/n/20261013-nota"):
         assert not past(url, as_of), url
+
+
+def test_an_address_with_an_impossible_date_names_no_period():
+    assert _script().of_a_past_period("https://x.test/2026/02/31/", datetime.date(2027, 1, 4)) is False

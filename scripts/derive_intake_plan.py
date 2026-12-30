@@ -44,12 +44,15 @@ def of_a_past_period(url: str, as_of: date) -> bool:
     if found is None:
         return False
     year, month, day = (int(part) if part else None for part in found.groups())
-    if day:
-        end = date(year, month, day)
-    elif month:
-        end = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
-    else:
-        end = date(year, 12, 31)
+    try:
+        if day:
+            end = date(year, month, day)
+        elif month:
+            end = date(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)
+        else:
+            end = date(year, 12, 31)
+    except ValueError:                                   # /2026/02/31/ names no period: the channel stays
+        return False
     return end < quarter_of(as_of).start
 
 
