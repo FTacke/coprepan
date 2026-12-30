@@ -84,6 +84,48 @@ def test_a_channel_invitation_is_known_by_the_target_of_its_link():
     assert len(body(run(page(p(PROSE[:3]) + cited + p(PROSE[3:]))))) == len(PROSE) + 1
 
 
+def test_an_item_of_a_list_whose_other_items_stay_is_not_an_invitation():
+    item = f'<li>Comedor del barrio: recibe donaciones de alimentos. Contacto: <a href="{CHANNEL}">grupo de WhatsApp</a></li>'
+    others = ["<li>Casa parroquial: recibe ropa de abrigo y mantas para las familias.</li>",
+              "<li>Cruz local: recibe agua potable y productos de limpieza en su sede.</li>"]
+    x = run(page(p(PROSE[:3]) + f"<ul>{others[0]}{item}{others[1]}</ul>" + p(PROSE[3:])))
+    assert any(t.startswith("Comedor del barrio") for t in body(x))
+    # alone in its list, or among other invitations only, it is one
+    for listed in (f"<ul>{item}</ul>", f"<ul>{item}{item.replace('Comedor', 'Ropero')}</ul>"):
+        assert not any("Contacto:" in t for t in body(run(page(p(PROSE[:3]) + listed + p(PROSE[3:])))))
+
+
+def test_a_newer_digest_never_takes_a_figure_a_table_cell_or_a_label_over_its_value():
+    cell, label, figure, furniture = "Santa Rosa", "Admisión", "500.000 €", "Boletín de la tarde"
+    html = page(p(PROSE[:2]) + f"<p>{figure}</p>"
+                + f"<table><tr><td><p>{cell}</p></td><td><p>41 puntos</p></td></tr></table>"
+                + f"<h2>{label}</h2><p>Libre</p>" + f"<p>{furniture}</p>" + p(PROSE[2:]))
+    table = frozenset(B.template_digest(t) for t in (cell, label, figure, furniture))
+    x = run(html, templates=table)
+    assert {cell, label, figure} <= set(body(x)) and furniture not in body(x)
+    assert [b["selection"] for b in x.record["blocks"] if b["text"] == furniture] == [
+        {"rule": W.TEMPLATE_RULE_4, "decision": E.SELECTION_EXCLUDED, "reason": "outlet_template"}]
+    # the same label before running text, and the same cell outside a table, are taken
+    plain = run(page(p(PROSE[:3]) + f"<p>{label}</p><p>{cell}</p>" + p(PROSE[3:])), templates=table)
+    assert body(plain) == PROSE
+
+
+def test_a_block_the_table_takes_from_an_included_lead_says_so():
+    lead = ("Nota de la redacción: parte de este archivo fue recuperado y ordenado por el equipo de la hemeroteca del diario, "
+            "que revisa cada texto antes de publicarlo de nuevo.")
+    html = page(p(PROSE)).replace('<div class="post-text">', f'<p>{lead}</p><div class="post-text">')
+    assert lead in body(run(html, B.ARTICLE_4_2))                                                  # brought in as the lead
+    taken = [b for b in run(html, templates=frozenset({B.template_digest(lead)})).record["blocks"] if b["text"] == lead]
+    assert taken[0]["role"] == E.ROLE_NON_BODY and taken[0]["selection"]["reason"] == "outlet_template"
+
+
+def test_a_bare_amount_number_or_date_is_known_by_its_form():
+    for text in ("500.000€", "Gs. 200.000", "30 de diciembre de 2026", "12 - 45 - 77", "US$ 3,5 millones", "3º"):
+        assert W.is_bare_figure(text), text
+    for text in ("4 Patas", "3º Premio", "Admisión", "Fuente: EFE.", "Temporada 2026"):
+        assert not W.is_bare_figure(text), text
+
+
 def test_on_an_ordinary_page_the_body_is_0_4_2s():
     x, old = run(page(p(PROSE))), run(page(p(PROSE)), B.ARTICLE_4_2)
     assert x.record["extractor"] == {"name": "article_html", "version": "0.4.5"}
@@ -108,10 +150,11 @@ def test_a_template_needs_five_stories_and_a_share_and_a_short_shared_label_is_l
         return {"outlet": outlet, "url": f"u{outlet}{number}", "at": "2026-12-01", "body": f"{outlet}{number}",
                 "blocks": [(B.template_digest(t), len(t.split()), "paragraph", t) for t in texts]}
 
+    price = "$ 200.000"
     promo = "Reciba cada mañana las noticias de la ciudad en su correo electrónico"
     rare = "Un párrafo que solo se repite en unas pocas notas de un medio grande"
     wall, stamp = "¿Ya eres suscriptor? Inicia sesión", "12:05 am"
-    pages = [made("a", n, promo, "Sucesos", wall, stamp) for n in range(6)] + [made("b", 1, "Sucesos")]
+    pages = [made("a", n, promo, "Sucesos", wall, stamp, price) for n in range(6)] + [made("b", 1, "Sucesos")]
     pages += [made("c", n, *([rare] if n < 5 else [])) for n in range(600)]
     found, _, _ = T.table_of(pages)
     assert B.template_digest(promo) in found
@@ -119,3 +162,4 @@ def test_a_template_needs_five_stories_and_a_share_and_a_short_shared_label_is_l
     assert not {B.template_digest(wall), B.template_digest(stamp)} & set(found)
     assert B.template_digest("Sucesos") not in found          # a short label another outlet prints too
     assert B.template_digest(rare) not in found               # five stories, but under one per cent of the outlet
+    assert B.template_digest(price) not in found              # a bare amount is never a template
