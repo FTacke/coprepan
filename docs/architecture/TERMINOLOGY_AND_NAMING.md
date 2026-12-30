@@ -849,3 +849,15 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | route uses added | `AWAITS_OPERATOR_DECISION`, `ACTIVE_OUTLET_NO_NEW_ROUTE_WORK` | the builder |
 | gate added | `G_POP`: an operator decision on a special population or an admission, before any qualification | the program file |
 | tranches added | `N1_2027Q1_MX`, `N2_2027Q1_PRIORITY2`, `N3_2027Q1_CR`, `N4_2027Q1_RESERVE`, `A_ACTIVE`, `O_OPERATOR_DECISION` | `reviews_2026-12-27.json` |
+
+## 38. Additions of 2026-12-30 (CPD-0092)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| rule versions | `quota-sampling/1`, `quarter-selection/1` | `coprepan.quota`, `coprepan.quarter_selection` |
+| schema id minted | `coprepan-sampling-rates/v1` | `coprepan.quota` |
+| plan block | `quota`; budget field `ceiling_body_words_per_country` | CPD-0092 |
+| **rate** (of an outlet and UTC day) | share of the listed candidates that are asked; the inclusion probability | same |
+| country state of a day | `COMPLETE`, `SAMPLED`, `REACHED` (rates file); `HELD_BY_CEILING` (cycle record) | same |
+| exclusion reason of the selection | `quarter_ceiling` | `coprepan.quarter_selection` |
+| runtime directory | `<RUNTIME>/sampling/<quarter>/rates/<day>[.<n>].json`, write-once | `coprepan.quota` |

@@ -37,7 +37,7 @@ from urllib.parse import urlsplit
 
 from . import (access_control, acquisition, adaptive, canary_driver, core_pipeline, discovery, exchange, extraction, fetcher as F,
                http_acquisition, incremental_check, integrity, local_first, naming, outage_spool, pack, policy as policy_module, preservation,
-               preservation_worker, quarter, quarter_intake, recovery, schedule)
+               preservation_worker, quarter, quarter_intake, quota, recovery, schedule)
 from .canonical import record_json, sha256_bytes, write_bytes_atomic
 from .exclusive import WorkspaceBusy, exclusive
 from .identity import format_instant
@@ -142,6 +142,7 @@ class IntakeBudget:
     limit_window_seconds: int = 0            # /5: the limits per outlet and origin hold over any window of this length
     requests_per_window: int = 0             # /5: every transport call of the intake in one window
     target_body_words_per_country: int = 0   # /5: what the allocation steers towards; not a limit
+    ceiling_body_words_per_country: int = 0  # with a quota block (CPD-0092): no article is started near it
 
     def __post_init__(self) -> None:
         for name in self.__dataclass_fields__:
@@ -158,7 +159,8 @@ class IntakeBudget:
     def as_record(self) -> dict[str, int]:
         # drain_seconds is written only when it is used: a /2 plan's budget stays the record it was
         optional = ("drain_seconds", "transport_requests_per_outlet", "transport_requests_per_origin", "expected_new_items_per_cycle",
-                    "clarification_items_per_outlet_cycle", "limit_window_seconds", "requests_per_window", "target_body_words_per_country")
+                    "clarification_items_per_outlet_cycle", "limit_window_seconds", "requests_per_window", "target_body_words_per_country",
+                    "ceiling_body_words_per_country")
         return {name: getattr(self, name) for name in self.__dataclass_fields__ if name not in optional or getattr(self, name)}
 
     @property
@@ -240,6 +242,25 @@ def build_plan(readiness: Mapping[str, Any], *, intake_id: str, budget: IntakeBu
             "left_out": dict(sorted(left_out.items())), "outlets": chosen}
 
 
+def _validate_quota(plan: Mapping[str, Any], budget: IntakeBudget) -> None:
+    """CPD-0092: a ceiling and a quota block come together, so that no stated ceiling is one the controller does not enforce."""
+    if "quota" not in plan:
+        if budget.ceiling_body_words_per_country:
+            raise IntakeStopped("a ceiling is enforced only with a quota block, and the plan has none")
+        return
+    if plan["controller"] not in ADAPTIVE_CONTROLLERS:
+        raise IntakeStopped(f"{plan['controller']} has no quota")
+    try:
+        quota.validate_block(plan["quota"])
+        binding = quota.ceiling_for(plan["quota"]["quarter"])
+    except quota.QuotaError as error:
+        raise IntakeStopped(f"quota: {error}") from error
+    if not budget.target_body_words_per_country <= budget.ceiling_body_words_per_country:
+        raise IntakeStopped("a quota plan states ceiling_body_words_per_country, at least its target")
+    if binding is not None and budget.ceiling_body_words_per_country > binding:
+        raise IntakeStopped(f"the ceiling of {plan['quota']['quarter']} is {binding} words per country")
+
+
 def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, Any], holds: Mapping[str, str]) -> IntakeBudget:
     """A plan can be run only against the registry, the policy and the holds as they are now. Raises with the reason."""
     if plan.get("schema") != PLAN_SCHEMA or plan.get("controller") not in CONTROLLERS:
@@ -259,6 +280,7 @@ def validate_plan(plan: Mapping[str, Any], registry_: Any, policy: Mapping[str, 
                                 "target_body_words_per_country")
     elif any(window_fields):
         raise IntakeStopped(f"{plan['controller']} has no rolling window and no target")
+    _validate_quota(plan, budget)
     for outlet in plan["outlets"]:
         allowance = outlet.get("allowance")
         if plan["controller"] == CONTROLLER_2:

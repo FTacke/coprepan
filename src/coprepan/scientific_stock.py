@@ -22,13 +22,14 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from . import adoption, core_pipeline, own_material as OM, registry as R, source_monitor
+from . import adoption, core_pipeline, own_material as OM, quota, registry as R, source_monitor
 from . import scientific_processing as SP
 from .quarter import Quarter, quarter_of
 
 COUNTING_RULE = "crosscorpus-token-denominator/v2"
 COUNTED_TEXT_TYPE = "body"
-TARGET_BODY_WORDS = 2_000_000              # per country and calendar quarter (brief of 2026-12-10)
+# the target per country and calendar quarter is quota.target_for(quarter): 2.0 M up to 2026-Q4, 2.5 M from 2027-Q1, when
+# there is also a ceiling (CPD-0092)
 MIN_YIELD_DOCUMENTS = 30
 REWRITE_MINUTES = 60                       # an unchanged stock is written again only when the newest file is this old
 IDENTITY = "identity.jsonl"                # <workspace>/scientific/: document identity of rows written before scientific-processing/3
@@ -209,6 +210,13 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
              "cross_outlet_groups": sum(1 for g in groups if len({r["outlet_id"] for r in g}) > 1),
              "body_words_in_later_copies": sum(sum(_words(r) for r in sorted(g, key=lambda r: r["_started"])[1:]) for g in groups),
              "documents_with_body_digest": sum(1 for r in counted.values() if r["_body"]), "documents_counted": len(counted)}
+    # CPD-0092: per country the words of the later copies, which the target does not count (the ceiling does)
+    for entry in countries.values():
+        entry["exact_copy_words"] = 0
+    for group in groups:
+        for row in sorted(group, key=lambda r: r["_started"])[1:]:
+            countries[country.get(row["outlet_id"], "unknown")]["exact_copy_words"] += _words(row)
+    target, ceiling = quota.target_for(quarter.label), quota.ceiling_for(quarter.label)
     # yields and pending
     def ratio(tally):
         return tally[1] / tally[0] if tally and tally[0] >= MIN_YIELD_DOCUMENTS else None
@@ -251,8 +259,9 @@ def compute(workspace: core_pipeline.Workspace, scope: SP.Scope, *, now: datetim
         "pipeline": {"scope_version": scope.version, "carried_over": sorted(scope.carries), "core": "content-quality (adopted, per row)",
                      "extractor": adoption.EXTRACTOR, "publication_date": "publication-date/1",
                      **({"extractor_by_outlet": dict(adoption.EXTRACTOR_BY_OUTLET)} if adoption.EXTRACTOR_BY_OUTLET else {})},
-        "target_body_words_per_country": TARGET_BODY_WORDS,
-        "countries": [{"country_id": c, **v, "attainment": round(v["body_words"] / TARGET_BODY_WORDS, 4)} for c, v in sorted(countries.items())],
+        "target_body_words_per_country": target,
+        **({} if ceiling is None else {"ceiling_body_words_per_country": ceiling}),
+        "countries": [{"country_id": c, **v, "attainment": round(v["body_words"] / target, 4)} for c, v in sorted(countries.items())],
         "rows": table,
         "outlets": outlets,
         "pending": {"documents": sum(pending.values()), "expected_additional_body_words": pending_words,
@@ -405,4 +414,4 @@ def backfill_identity(workspace: core_pipeline.Workspace, scope: SP.Scope, *, li
     return {"wanted": len(wanted), "written": written, "not_in_a_legacy_pack": len(missing), "extraction_mismatch": mismatched}
 
 
-__all__ = ["compute", "write", "identities", "COUNTING_RULE", "TARGET_BODY_WORDS", "STOCK_VERSION"]
+__all__ = ["compute", "write", "identities", "COUNTING_RULE", "STOCK_VERSION"]

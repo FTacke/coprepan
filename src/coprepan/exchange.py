@@ -237,6 +237,7 @@ class OutletStock:
     pending_documents: int
     expected_additional_body_words: int
     yield_per_fetched_document: float | None
+    processed_documents: int = 0          # processed documents of the quarter (CPD-0092); 0 for a stock without the field
 
 
 @dataclass(frozen=True)
@@ -252,6 +253,8 @@ class Stock:
     # not yet preserved on the share): ``country_id -> (documents, body words)``. Informational -- the words are counted in ``words``
     # all the same, so that the country balance does not over-collect while the share is away. Empty for a stock without the field.
     local_basis: Mapping[str, tuple[int, int]] = field(default_factory=dict)
+    # CPD-0092, additive: per country the words of ``words`` that are later exact copies of another document's BODY
+    exact_copy_words: Mapping[str, int] = field(default_factory=dict)
 
 
 def stock_directory(runtime: Path) -> Path:
@@ -266,6 +269,7 @@ def validate_stock(doc: Mapping[str, Any], *, name: str = "", sha256: str = "") 
     ``outlets[{outlet_id, pending_documents, expected_additional_body_words, yield_body_words_per_fetched_document}]`` (the yield may
     be ``null``); ``runs_accounted[run_id]`` -- runs whose items are all in the stock or counted as pending.
     Optional (CPD-0068): ``countries[{country_id, local_basis: {documents, words}}]``, read into :attr:`Stock.local_basis`.
+    Optional (CPD-0092): ``countries[{country_id, exact_copy_words}]`` and ``outlets[{processed_documents_in_quarter}]``.
     """
     _require(isinstance(doc, Mapping) and doc.get("schema") == STOCK_SCHEMA, f"not a {STOCK_SCHEMA}")
     for key in ("quarter", "counting_rule", "generated_at", "data_as_of", "rows", "outlets", "runs_accounted"):
@@ -289,15 +293,20 @@ def validate_stock(doc: Mapping[str, Any], *, name: str = "", sha256: str = "") 
         per = row.get("yield_body_words_per_fetched_document")
         _require(per is None or (isinstance(per, (int, float)) and not isinstance(per, bool) and 0 <= per < 20000), f"yield: {per!r}")
         outlets[row["outlet_id"]] = OutletStock(_count(row.get("pending_documents"), "pending_documents"),
-                                                int(round(float(row.get("expected_additional_body_words", 0)))), None if per is None else float(per))
+                                                int(round(float(row.get("expected_additional_body_words", 0)))), None if per is None else float(per),
+                                                _count(row.get("processed_documents_in_quarter", 0), "processed_documents_in_quarter"))
     local: dict[str, tuple[int, int]] = {}
+    copies: dict[str, int] = {}
     for entry in doc.get("countries") or ():
+        if isinstance(entry, Mapping) and "exact_copy_words" in entry:
+            _require("country_id" in entry, f"countries[] without a country_id: {entry}")
+            copies[entry["country_id"]] = _count(entry["exact_copy_words"], "exact_copy_words")
         stated = entry.get("local_basis") if isinstance(entry, Mapping) else None
         if stated is not None:                        # additive field: absent -> as before; present -> exactly {documents, words}
             _require(isinstance(stated, Mapping) and set(stated) == {"documents", "words"} and "country_id" in entry,
                      f"countries[].local_basis is {{documents, words}}: {entry}")
             local[entry["country_id"]] = (_count(stated["documents"], "local_basis.documents"), _count(stated["words"], "local_basis.words"))
-    return Stock(doc["quarter"], generated, words, outlets, frozenset(str(r) for r in doc["runs_accounted"]), name, sha256, local)
+    return Stock(doc["quarter"], generated, words, outlets, frozenset(str(r) for r in doc["runs_accounted"]), name, sha256, local, copies)
 
 
 FRESH, STALE, MISSING, INVALID = "FRESH", "STALE", "MISSING", "INVALID"
