@@ -34,13 +34,17 @@ One row only where there is something to say.
 
 | Column | Meaning |
 |---|---|
-| `document_version_id`, `token_id` | anchor |
+| `document_id`, `token_id` | anchor; `document_id` is named as in the other CSD tables and holds the `document_version_id` |
 | `post_lemma, post_mood, post_tense, post_person, post_number`, `rule_id` | only where a value is corrected |
 | `analysis_state` | `KEPT`, `CORRECTED`, `OPEN` (the parser's reading is impossible, the form does not decide) |
 | `open_features`, `ambiguity_types` | what the form leaves open (`phs-morph-ambiguity/v1`) |
 
-A second small layer on documents records that a document was processed, with rule version, bundle digest and the digest of the
-parser artefact it read. So "no row" means "nothing to say" and never "not processed".
+Where `rule_id` is set, **all five** `post_` values replace the parser's, and an empty one means "no value".
+
+A second table, `morph_post_documents`, has one row per processed document: `document_id`, `correction_id`, `correction_version`,
+`correction_sha256`, `bundle_sha256`, `input_sha256` (the parser artefact it read), `n_rows` (0 is valid). So "no row" means
+"nothing to say" and never "not processed". **A release carries the layer only when every document with tokens is processed;
+otherwise it leaves both tables out.** Both have the layer version `morph-post/v1`.
 
 Expected on the release `coprepan-csd-2026-12-26.001`: **852,627 rows** on 30.2 million tokens: 3,352 morphology corrected; 15,993
 finite verbs and 2,095 other tokens with the lemma alone corrected; 841,494 with something open; 875 impossible and left as they
@@ -59,15 +63,15 @@ row (99,077 radio, 67,188 press). This second implementation found one fault of 
 repaired at the source before anything was active.
 
 **No second correction.** `refuse_double` stops when the data already carry the layer. Studies refuses its own correction on a
-release that states `morph_post`. It cannot read the layer yet: that work (LA-S1, owner Studies) must be finished **before** the
-first release with the layer.
+release that states `morph_post`. It reads both tables since its commit `f385f05` (LA-S1, reported by Studies on 31.12.2026; its
+reader checks: `docs/decisions/PHS-D040_reading_morph_post.md` there).
 
 ## 5. Order
 
 ```
 nlp_annotation (unchanged)
   -> morph_post            one pass per document over stored tokens
-  -> verbal complexes      shared rules, reading the corrected values (task LA-3)
+  -> verbal complexes      shared rules (task LA-3): under rules v2 they read the parser's values, as the radio does
   -> release               own tables beside tokens
 ```
 
@@ -88,7 +92,7 @@ Ids are shared with Studies (`docs/architecture/NLP_ROADMAP.md`) and CO.RA.PAN (
 | LA-P4 | backfill over the stored tokens, resumable by document (expected: minutes on one computer) | **OPERATOR** | LA-P3 | the numbers of §3 on the same stock |
 | LA-P5 | first regular release with the layer | **OPERATOR** | LA-P4; LA-S1 in Studies | release checks; Studies reads it |
 | **LA-1** | reference sample for verbal complexes, press part: perfect, preterite, passive, *ir a*, *estar* + gerund, and the periphrases the rules miss. It records what the text has, not what a rule found | Studies prepares, project lead reviews; CO.PRE.PAN admits the documents | an addendum to the common review rules, size and criteria fixed before the draw | criteria met |
-| **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`). Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met |
+| **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`), **reading the parser's values under v2 as the radio does**, so that one name means one thing in both corpora; corrected values are read from v3 on, in both. Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met |
 | LA-2 | rules for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (0 % formed today) and *seguir / llevar / venir* + gerund (1–3 %) | CO.RA.PAN | end of HISTORIC | rules v3 |
 | LA-4 | word count by form as a **second** named count: curly quotation marks, dashes, `%` and `$` are tagged as symbols and count as words today, 1.24 % of the press words, 0.7 to 2.0 % by country. Existing columns and collection targets stay on their present count | project lead decides, then CO.PRE.PAN | OD-26 in Studies | the vectors of the proposal pass; both counts in the release |
 | LA-5 to LA-8 | *o sea* as a fixed expression (about 490 in the press); lemma of verbs with pronouns; list of markers; pronouns that are not reflexive | Studies | – | arrive as a new bundle version; here only the copy and its digest change |
