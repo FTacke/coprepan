@@ -1,0 +1,118 @@
+{
+  "fetch_records": 62,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 22,
+  "pending_pack_and_index_bytes": 2520973,
+  "received_body_bytes": 2568704,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 15.351418,
+    "median": 8.330911,
+    "n": 62,
+    "p90": 10.102216
+  },
+  "requests": {
+    "by_outlet": {
+      "mx_am": {
+        "item": 0,
+        "other": 4
+      },
+      "mx_amapola": {
+        "item": 0,
+        "other": 4
+      },
+      "mx_aristegui_noticias": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_diario_de_yucatan": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_el_debate": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_el_diario_de_juarez": {
+        "item": 0,
+        "other": 1
+      },
+      "mx_el_imparcial": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_el_sol_de_mexico": {
+        "item": 0,
+        "other": 3
+      },
+      "mx_imagen_del_golfo": {
+        "item": 0,
+        "other": 3
+      },
+      "mx_nvi_noticias": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_pulso_diario_de_san_luis": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_vanguardia": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_zeta": {
+        "item": 0,
+        "other": 2
+      },
+      "ni_100_noticias": {
+        "item": 0,
+        "other": 3
+      },
+      "ni_agenda_propia_nicaragua": {
+        "item": 0,
+        "other": 4
+      },
+      "ni_dario_medios_internacional": {
+        "item": 0,
+        "other": 3
+      },
+      "ni_divergentes": {
+        "item": 0,
+        "other": 6
+      },
+      "ni_la_lupa_feminista": {
+        "item": 0,
+        "other": 4
+      },
+      "ni_la_mesa_redonda": {
+        "item": 0,
+        "other": 1
+      },
+      "ni_nicaragua_actual": {
+        "item": 0,
+        "other": 4
+      },
+      "ni_onda_local": {
+        "item": 0,
+        "other": 2
+      },
+      "ni_radio_vos": {
+        "item": 0,
+        "other": 4
+      }
+    },
+    "item": 0,
+    "other": 62,
+    "total": 62
+  },
+  "response_classes": {
+    "200": 55,
+    "302": 1,
+    "403": 4,
+    "404": 2
+  },
+  "run_id": "acq1-20261230T135005001865Z-1efd8e12b67e",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
