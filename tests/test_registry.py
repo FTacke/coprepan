@@ -83,7 +83,7 @@ def test_the_tracked_registry_is_valid_and_every_registration_has_a_record():
     # the URL rules, channels. The registry is the registration with its amendments, in the order of their records.
     amended = {outlet_id: {"web_origins": list(entry["web_origins"]), "url_rules_version": entry["url_rules"]["version"],
                            "significant_query_params": [], "channel_ids": set(entry["channel_ids"].values())} for outlet_id, entry in recorded.items()}
-    for path in sorted((REPO / "config" / "registry_review").glob("*_amendment_*.json")):
+    for path in sorted((REPO / "config" / "registry_review").glob("*_amendment_*.json"), key=lambda p: (p.stem.rsplit("_", 1)[-1], p.name)):
         record = json.loads(path.read_text(encoding="utf-8"))
         assert record["schema"] == "coprepan-registry-amendment/v1" and record["gate"] == "O-11" and record["authority"]
         for change in record["amendments"]:

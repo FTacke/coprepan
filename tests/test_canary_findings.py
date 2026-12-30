@@ -665,7 +665,7 @@ def test_every_outlet_hypothesis_has_one_disposition_and_what_is_registered_is_w
     # what later, applied registrations added (the source qualification of 2026-12-17; qualification wave 1 of Mexico and Nicaragua):
     # named by their own records, nothing else
     review = CHECKOUT / "config" / "registry_review"
-    later = {row["outlet_id"] for pattern in ("qa_registration_2026-12-17.json", "q1_mx_ni_registration_*.json")
+    later = {row["outlet_id"] for pattern in ("qa_registration_2026-12-17.json", "q1_*_registration_*.json")
              for path in sorted(review.glob(pattern)) for row in json.loads(path.read_text(encoding="utf-8"))["registered"]}
     assert registered == by_rules | later and len(by_rules) == 114
     assert "co_el_tiempo" not in registered

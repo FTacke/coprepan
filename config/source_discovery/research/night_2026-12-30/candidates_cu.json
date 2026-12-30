@@ -1,0 +1,391 @@
+{
+ "prepared_on": "2026-12-30",
+ "region": "cu",
+ "note": "the 7 objects of the priority wave of 2026-12-30, taken from the night research file candidates_cu.json (sha256 8b9f5bb6935ce8f888e6418effaedda936d8d1e2e0cb6aabb25f4d8b5efcbfb9); 0 source entries on held or refused hosts removed; nothing else changed",
+ "candidates": [
+  {
+   "research_id": "CU-N01",
+   "country_id": "cu",
+   "name": "Girón",
+   "outlet_id": "cu_giron",
+   "status": "new",
+   "origin": "https://giron.cu/",
+   "routes": [
+    {
+     "url": "http://www.giron.cu/index.php/feed/",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://giron.cu/",
+     "evidence_note": "RSS icon in the page header; advertised with http and www, the site itself answers on https://giron.cu"
+    },
+    {
+     "url": "https://giron.cu/category/de-matanzas/",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://giron.cu/",
+     "evidence_note": "provincial section linked from the home page"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Matanzas",
+   "city": "Matanzas",
+   "timezone": "America/Havana",
+   "profile": "Online and weekly newspaper of Matanzas province.",
+   "sources": [
+    {
+     "url": "https://giron.cu/periodico-giron-quienes-somos/",
+     "what_it_supports": "official press medium of Matanzas province, founded 1960, weekly print edition"
+    },
+    {
+     "url": "https://giron.cu/2026/12/27/veinte-suenos-frente-al-tablero/",
+     "what_it_supports": "dated article with staff byline, about 200 words"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "self-described official press medium of Matanzas province; the page does not name the sponsoring body",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-28",
+   "own_production": "own article with staff byline seen (1 of 1 checked)",
+   "syndication_risk": "national and world sections likely reprint agency text (estimated)",
+   "expected_articles_per_week": 20,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "first Matanzas/Varadero voice; regional, not Havana",
+   "risks": "feed address differs in scheme and host from the origin; redirect handling needed",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Reachable, open, dated full text with author, advertised feed, own article seen."
+  },
+  {
+   "research_id": "CU-N02",
+   "country_id": "cu",
+   "name": "Tribuna de La Habana",
+   "outlet_id": "cu_tribuna_de_la_habana",
+   "status": "new",
+   "origin": "https://www.tribuna.cu/",
+   "routes": [
+    {
+     "url": "https://www.tribuna.cu/feed/",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.tribuna.cu/",
+     "evidence_note": "feed icon on the home page"
+    },
+    {
+     "url": "https://www.tribuna.cu/categoria/capitalinas/",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.tribuna.cu/",
+     "evidence_note": "Havana city section"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "La Habana",
+   "city": "La Habana",
+   "timezone": "America/Havana",
+   "profile": "Provincial newspaper of Havana.",
+   "sources": [
+    {
+     "url": "https://www.tribuna.cu/",
+     "what_it_supports": "provincial newspaper of the PCC in Havana; items dated 28-30.12.2026"
+    },
+    {
+     "url": "https://www.tribuna.cu/colectivos-laborales-realizan-actos-de-reafirmacion-revolucionaria-en-la-habana-y-repudian-agresion-de-estados-unidos-contra-cuba/",
+     "what_it_supports": "dated, bylined, about 400 words, no agency credit"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "official provincial organ of the Communist Party of Cuba (La Habana)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "own article seen (1 of 1 checked)",
+   "syndication_risk": "Cuba and world sections likely reprint agency text (estimated)",
+   "expected_articles_per_week": 35,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "municipal Havana reporting, distinct from the national dailies",
+   "risks": "capital bias; official press",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Reachable, open, advertised feed, high publication rhythm, own reporting seen."
+  },
+  {
+   "research_id": "CU-N03",
+   "country_id": "cu",
+   "name": "Vanguardia",
+   "outlet_id": "cu_vanguardia",
+   "status": "new",
+   "origin": "https://www.vanguardia.cu/",
+   "routes": [
+    {
+     "url": "https://www.vanguardia.cu/villa-clara",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.vanguardia.cu/",
+     "evidence_note": "provincial section linked from the home page"
+    },
+    {
+     "url": "https://www.vanguardia.cu/de-cuba",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.vanguardia.cu/",
+     "evidence_note": "national section"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Villa Clara",
+   "city": "Santa Clara",
+   "timezone": "America/Havana",
+   "profile": "Provincial newspaper of Villa Clara.",
+   "sources": [
+    {
+     "url": "https://www.vanguardia.cu/",
+     "what_it_supports": "newspaper of Villa Clara province; updated 30.12.2026"
+    },
+    {
+     "url": "https://www.vanguardia.cu/villa-clara/38502-condenan-santaclarenos-agresion-militar-de-los-estados-unidos-contra-cuba",
+     "what_it_supports": "dated 28.12.2026, staff byline, 250-300 words"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "provincial newspaper; party control not stated on the pages fetched",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "own article seen (1 of 1 checked)",
+   "syndication_risk": "national/world items likely agency (estimated)",
+   "expected_articles_per_week": 30,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "central Cuba",
+   "risks": "no dates on the listing, date must come from the article page",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Reachable, open, own reporting with staff byline; no feed seen, needs a section-page channel."
+  },
+  {
+   "research_id": "CU-R-GRANMA",
+   "country_id": "cu",
+   "name": "Granma",
+   "outlet_id": "cu_granma",
+   "status": "known_registered",
+   "origin": "https://www.granma.cu/",
+   "routes": [
+    {
+     "url": "https://www.granma.cu/feed",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.granma.cu/",
+     "evidence_note": "the only feed advertised: RSS icon linking to /feed"
+    },
+    {
+     "url": "https://www.granma.cu/cuba",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.granma.cu/",
+     "evidence_note": "section linked in the navigation"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "La Habana",
+   "timezone": "America/Havana",
+   "profile": "National daily.",
+   "sources": [
+    {
+     "url": "https://www.granma.cu/",
+     "what_it_supports": "items dated 30.12.2026 with time, open access"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "organ of the Central Committee of the PCC (search result title, granma.cu)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "national daily with own newsroom (assumed; no article checked in this run)",
+   "syndication_risk": "government statements reproduced verbatim across official media",
+   "expected_articles_per_week": 200,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "largest national text source; official stratum",
+   "risks": "volume can dominate the country cell: needs a share limit",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Registry entry exists as proposed without an evidenced channel; the home page advertises /feed."
+  },
+  {
+   "research_id": "CU-R-JR",
+   "country_id": "cu",
+   "name": "Juventud Rebelde",
+   "outlet_id": "cu_juventud_rebelde",
+   "status": "known_registered",
+   "origin": "https://www.juventudrebelde.cu/",
+   "routes": [
+    {
+     "url": "https://www.juventudrebelde.cu/rss",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.juventudrebelde.cu/",
+     "evidence_note": "RSS link on the home page"
+    },
+    {
+     "url": "https://www.juventudrebelde.cu/cuba",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.juventudrebelde.cu/",
+     "evidence_note": "Cuba section"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "La Habana",
+   "timezone": "America/Havana",
+   "profile": "National youth daily.",
+   "sources": [
+    {
+     "url": "https://www.juventudrebelde.cu/",
+     "what_it_supports": "items dated 29-30.12.2026"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "organ of the Union of Young Communists (known; not re-verified in this run)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "own newsroom (assumed; no article checked)",
+   "syndication_risk": "shares statements with Granma",
+   "expected_articles_per_week": 100,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "second national official daily",
+   "risks": "official stratum",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Registered sitemap ends in 2021; the home page advertises /rss, one probe should fix the channel."
+  },
+  {
+   "research_id": "CU-R-P26",
+   "country_id": "cu",
+   "name": "Periódico 26",
+   "outlet_id": "cu_periodico26",
+   "status": "known_registered",
+   "origin": "https://www.periodico26.cu/",
+   "routes": [
+    {
+     "url": "https://www.periodico26.cu/index.php/es/?format=feed&type=rss",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "http://www.periodico26.cu/",
+     "evidence_note": "advertised feed link"
+    },
+    {
+     "url": "https://www.periodico26.cu/index.php/es/de-las-tunas-2",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "http://www.periodico26.cu/",
+     "evidence_note": "provincial section"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Las Tunas",
+   "city": "Las Tunas",
+   "timezone": "America/Havana",
+   "profile": "Provincial newspaper of Las Tunas.",
+   "sources": [
+    {
+     "url": "https://www.periodico26.cu/index.php/es/de-las-tunas-2/27686-sesiona-en-las-tunas-ultimo-consejo-de-gobierno-provincial-del-ano-2026",
+     "what_it_supports": "dated 28.12.2026, staff byline, about 250 words"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "provincial official press (not re-verified)",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "own article seen (1 of 1 checked)",
+   "syndication_risk": "world section carries Prensa Latina (seen)",
+   "expected_articles_per_week": 30,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "eastern-central province",
+   "risks": "registry origin must move to https; robots file not read in this run",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Registered on http; the site now serves https://www.periodico26.cu with a feed. Earlier failure was robots on the http origin."
+  },
+  {
+   "research_id": "CU-N04",
+   "country_id": "cu",
+   "name": "OnCubaNews",
+   "outlet_id": "cu_oncuba",
+   "status": "new",
+   "origin": "https://oncubanews.com/",
+   "routes": [
+    {
+     "url": "https://oncubanews.com/feed",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://oncubanews.com/",
+     "evidence_note": "footer/header RSS icon links the relative path 'feed'; absolute form resolved, not fetched"
+    },
+    {
+     "url": "https://oncubanews.com/category/cuba/",
+     "kind": "section_page",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://oncubanews.com/",
+     "evidence_note": "header navigation"
+    },
+    {
+     "url": "https://oncubanews.com/noticias/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://oncubanews.com/noticias/",
+     "evidence_note": "news listing with items of 28-30.12.2026"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "La Habana",
+   "timezone": "America/Havana",
+   "profile": "Private digital outlet with offices in Havana and Miami.",
+   "sources": [
+    {
+     "url": "https://oncubanews.com/nosotros/",
+     "what_it_supports": "founded 2012 by Hugo Cancio, Fuego Enterprises; offices in Havana and Miami"
+    },
+    {
+     "url": "https://oncubanews.com/terminos-de-uso/",
+     "what_it_supports": "reproduction allowed with attribution; no clause on scraping, databases or TDM"
+    },
+    {
+     "url": "https://oncubanews.com/cuba/francia-desaconseja-viajar-a-cuba-por-la-preocupante-situacion-de-seguridad-susceptible-de-evolucionar-rapidamente/",
+     "what_it_supports": "dated 29.12.2026, Redacción OnCuba, 450-500 words, partly based on EFE"
+    }
+   ],
+   "publisher": "Fuego Enterprises, Inc.",
+   "ownership_note": "Fuego Enterprises, Inc. (publisher's about page)",
+   "institutional_control": "private company, US-based",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "no wall seen on the pages fetched",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "most items 'Redacción OnCuba'; 7 EFE among about 35 listed items (counted on one page)",
+   "syndication_risk": "EFE items must be identified by byline; an AI-generated image caption was seen on another article",
+   "expected_articles_per_week": 100,
+   "volume_basis": "estimated from the dated items visible on one listing page during an event surge; not measured",
+   "diversity_contribution": "non-state, non-exile-activist position; culture, economy, society",
+   "risks": "production place mixed (Havana/Miami); record separately",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Independent of the state press, high frequency, open; own desk plus clearly labelled EFE."
+  }
+ ]
+}

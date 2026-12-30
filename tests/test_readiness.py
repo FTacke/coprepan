@@ -175,7 +175,7 @@ def test_the_repository_as_committed_is_pre_freeze_and_says_why():
     assert m["state"] == "PRE_FREEZE" and m["schema"] == "coprepan-acquisition-baseline/v1"
     assert [reason.split(":")[0] for reason in m["blocking"]] == (["O-1"] if m["policy"]["external_acquisition"] == "disabled" else []) + ["O-3", "O-4"]
     assert m["schedule_policy"]["version"].startswith("canary/") and m["components"]["extractor_lifecycle"] == "EXPERIMENTAL"
-    assert (m["registry"]["outlets"], m["registry"]["registered"], m["registry"]["proposed"], m["registry"]["channels"]) == (137 + len(WAVE1), 128 + len(WAVE1), 9, 500 + WAVE1_CHANNELS)
+    assert (m["registry"]["outlets"], m["registry"]["registered"], m["registry"]["proposed"], m["registry"]["channels"]) == (137 + len(Q1_NEW), 128 + len(Q1), 9 - len(Q1_ROWS), 500 + Q1_CHANNELS)
     assert m["policy"]["status"] == "DECIDED" and m["policy"]["external_acquisition"] in ("enabled", "disabled")   # decided; armed only for the canary
     assert m["crawler_identity"]["state"] == "configured" and m["crawler_identity"]["identity"]["operator"]["crawler_name"] == "PanhispanicMediaResearchBot"
     assert m["storage_target"] == {"status": "not_configured"} and m["code"]["commit"] == COMMIT
@@ -321,10 +321,17 @@ def test_the_first_frozen_canary_baseline_was_a_correct_artefact_that_the_old_ch
 REGISTRY = REPO / "config" / "outlet_registry.json"
 PACKAGE = REPO / "config" / "registry_review" / "outlet_review_package.json"
 PAGE = REPO / "docs" / "corpus_supply" / "REGISTRY_REVIEW_PACKAGE.md"
-# What the registration of qualification wave 1 (Mexico, Nicaragua) adds, read from its own record: nothing until it is applied.
-WAVE1 = [entry for path in sorted((REPO / "config" / "registry_review").glob("q1_mx_ni_registration_*.json"))
-         for entry in json.loads(path.read_text(encoding="utf-8"))["registered"]]
-WAVE1_CHANNELS = sum(len(entry["new_channels"]) for entry in WAVE1)
+# What the Q1 qualification waves add, read from their own records (q1_mx_ni, q1_p1, q1_w2, ...): nothing until one is applied.
+# New outlets, rows that were still proposed and are registered by a wave, and channels of registrations and amendments.
+Q1 = [entry for path in sorted((REPO / "config" / "registry_review").glob("q1_*_registration_*.json"))
+      for entry in json.loads(path.read_text(encoding="utf-8"))["registered"]]
+Q1_NEW = [entry for entry in Q1 if entry.get("new_outlet")]
+Q1_ROWS = [entry for entry in Q1 if not entry.get("new_outlet")]
+Q1_CHANNELS = sum(len(entry["new_channels"]) for entry in Q1) + sum(
+    len(entry["add_channels"]) for path in sorted((REPO / "config" / "registry_review").glob("q1_*_amendment_*.json"))
+    for entry in json.loads(path.read_text(encoding="utf-8"))["amendments"])
+# A row without any channel before its registration leaves the "find channels" group of the review package.
+Q1_ROWS_FROM_NO_CHANNEL = [entry for entry in Q1_ROWS if len(entry["new_channels"]) == len(entry["channel_ids"])]
 
 
 def test_the_tracked_package_is_what_the_generator_produces_from_the_tracked_registry(tmp_path):
@@ -338,14 +345,14 @@ def test_the_package_recommends_and_registers_nothing():
     review = RR.build_review(json.loads(before.decode("utf-8")))
     assert REGISTRY.read_bytes() == before and review["status"].startswith("RECOMMENDATION_ONLY")
     registry = R.load_registry(REGISTRY)
-    assert sum(o["registration_status"] == "registered" for o in registry.outlets.values()) == 128 + len(WAVE1)   # by a registration record, not by the package
-    assert (review["summary"]["outlets"], review["summary"]["channels"]) == (137 + len(WAVE1), 500 + WAVE1_CHANNELS)
+    assert sum(o["registration_status"] == "registered" for o in registry.outlets.values()) == 128 + len(Q1)   # by a registration record, not by the package
+    assert (review["summary"]["outlets"], review["summary"]["channels"]) == (137 + len(Q1_NEW), 500 + Q1_CHANNELS)
 
 
 # Outlets that were never in the legacy system: those a registration record marks as new (wave C: 9; the qualification of 2026-10-09: 35; the source qualification of 2026-12-17: 11).
 NEW_TO_THE_REGISTRY = {entry["outlet_id"] for path in sorted((Path(__file__).resolve().parents[1] / "config" / "registry_review").glob("*_registration_*.json"))
                        for entry in json.loads(path.read_text(encoding="utf-8"))["registered"] if entry.get("new_outlet")}
-assert len(NEW_TO_THE_REGISTRY) == 55 + len(WAVE1) and {"ar_el_tribuno", "pr_noticel", "ar_infobae"} <= NEW_TO_THE_REGISTRY
+assert len(NEW_TO_THE_REGISTRY) == 55 + len(Q1_NEW) and {"ar_el_tribuno", "pr_noticel", "ar_infobae"} <= NEW_TO_THE_REGISTRY
 
 
 def test_every_outlet_has_the_fields_a_reviewer_needs():
@@ -371,11 +378,12 @@ def test_every_outlet_has_the_fields_a_reviewer_needs():
 def test_the_id_convention_is_uniform_and_collision_free_on_the_real_proposal():
     review = json.loads(PACKAGE.read_text(encoding="utf-8"))
     recommended = [entry["recommended_outlet_id"] for entry in review["outlets"]]
-    assert len(set(recommended)) == len(recommended) == 137 + len(WAVE1) and None not in recommended
+    assert len(set(recommended)) == len(recommended) == 137 + len(Q1_NEW) and None not in recommended
     from coprepan import naming
     assert all(naming.is_outlet_id(value) for value in recommended)
     changed = {e["outlet_id"]: e["recommended_outlet_id"] for e in review["outlets"] if e["recommended_outlet_id"] != e["outlet_id"]}
-    assert len(changed) == review["summary"]["ids_changed_by_the_convention"] == 27   # 21 of the legacy import; hn_criterio and ni_articulo66 of wave C; cr_el_mundo, cr_el_observador, pr_es_noticia and uy_el_telegrafo of the source qualification of 2026-12-17 (registered under the ids of their proposal)
+    assert len(changed) == review["summary"]["ids_changed_by_the_convention"] == 27 + sum(
+        entry["outlet_id"] in {new["outlet_id"] for new in Q1_NEW} for entry in review["outlets"] if entry["outlet_id"] in changed)   # 21 of the legacy import; hn_criterio and ni_articulo66 of wave C; cr_el_mundo, cr_el_observador, pr_es_noticia and uy_el_telegrafo of the source qualification of 2026-12-17 (registered under the ids of their proposal)
     assert changed["co_elpais"] == "co_el_pais" and changed["pa_laestrelladepanama"] == "pa_la_estrella_de_panama"
     assert changed["bo_lostiempos"] == "bo_los_tiempos" and "uy_el_pais" not in changed
     # the legacy code stays provenance: every alias maps to exactly one recommended id
@@ -389,7 +397,7 @@ def test_channel_ids_are_unique_and_well_formed():
 
     review = json.loads(PACKAGE.read_text(encoding="utf-8"))
     ids = [channel["recommended_channel_id"] for entry in review["outlets"] for channel in entry["channels"]]
-    assert len(ids) == len(set(ids)) == 500 + WAVE1_CHANNELS and all(is_channel_id(value) for value in ids)
+    assert len(ids) == len(set(ids)) == 500 + Q1_CHANNELS and all(is_channel_id(value) for value in ids)
     assert all(len(value.split(":ch:")[1]) <= 60 for value in ids)
 
 
@@ -404,7 +412,8 @@ def test_review_cases_are_flagged_and_never_merged():
     assert by_id["cr_crhoy"]["additional_origin_candidates"] == []        # registered by the amendment of 2026-11-14 (it was ["https://crhoy.com"])
     assert by_id["co_el_tiempo"]["recommended_action"] == "FIND_CHANNELS_OR_LEAVE_UNREGISTERED"
     assert review["summary"]["by_recommended_action"] == {
-        "CHECK_CHANNEL_ATTRIBUTION": 5, "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 126 + len(WAVE1), "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 6}
+        "CHECK_CHANNEL_ATTRIBUTION": 5, "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 126 + len(Q1_NEW) + len(Q1_ROWS_FROM_NO_CHANNEL),
+        "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 6 - len(Q1_ROWS_FROM_NO_CHANNEL)}
 
 
 def test_same_outlet_candidates_are_a_review_case_not_a_merge():
