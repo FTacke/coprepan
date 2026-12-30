@@ -30,7 +30,7 @@ See the scope in CPD-0089. Nothing was moved, deleted or overwritten in a store,
 | new tests `tests/test_csd_lasting.py` | 37 passed |
 | existing modules around backup, preservation, retention, cycle, export | 238 passed |
 | trial gate of the branch, 17:32 | 1,824 passed, 2 failed: the form of the header of CPD-0089; corrected, module 195 passed |
-| gate on the state with the current `main` | open |
+| gate on the branch with `main` 76677a7, 18:40 | GREEN: 846 passed, 0 failed, 5 skipped (126 modules with an earlier PASS) |
 | qualification on real data | passed: [figures](../storage/CSD_LASTING_COPY_QUALIFICATION_2026-12-30.md) |
 
 ## Open
