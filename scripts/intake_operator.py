@@ -420,7 +420,7 @@ def command_plan(arguments, repository: Path) -> int:
 
 def authorized_plan(run, repository: Path, record_path: Path, today):
     """The record, the plan it names and the block a baseline pins — or a stop. Nothing is armed here."""
-    from coprepan import intake
+    from coprepan import intake, quarter_release
 
     try:
         relative = record_path.resolve().relative_to(repository.resolve()).as_posix()
@@ -440,6 +440,7 @@ def authorized_plan(run, repository: Path, record_path: Path, today):
             raise Stop(f"a plan is written once: {plan_relative} is not committed exactly once")
         plan = json.loads((repository / plan_relative).read_text(encoding="utf-8"))
         intake.check_authorization(record, plan, plan_path=plan_relative, policy_version=plan["policy_version"], today=today)
+        quarter_release.check_record_in_checkout(run, repository, record, relative, plan, today)
     except intake.IntakeStopped as refusal:
         raise Stop(f"the authorisation does not cover this intake: {refusal}") from refusal
     return record, plan, plan_relative, intake.authorization_block(record, relative, record_bytes)
