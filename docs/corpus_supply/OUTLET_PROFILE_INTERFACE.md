@@ -187,3 +187,33 @@ evidence items carried a basis, it is derived from the source they cite (`outlet
 2. a decision whether `media_type` replaces or stands beside `outlet_kind` (`outlet_type` keeps its values today);
 3. new CSD states only; sealed releases stay as they are and are joined with this table;
 4. Studies: join by `outlet_id`, filter by value, state the undocumented share, pin the digest of the file used.
+
+## 7. `coprepan-outlet-profile/v2`: the feature table with evidence and validity (2026-12-30)
+
+A new table beside v1; the v1 file stays as released. Implemented, not consumed by CSD or Studies; no registry, contract,
+plan or collection change. Code: `src/coprepan/outlet_feature_table.py`; command:
+`python scripts/export_outlet_profiles.py --features`.
+
+| | |
+|---|---|
+| Name | `coprepan-outlet-profile-v2_<sha256 of the registry file>_2026-12-30.json`; never replaced, pinned by SHA-256 |
+| Coverage | every outlet of that registry state exactly once, registered and proposed (`registration_status`) |
+| Later outlets | have no row. Read with `outlet_feature_table.cell`: `unknown`, status `not_covered_by_this_version`, never a value or default. A reader of the raw file does the same |
+| Row | `outlet_id`, `country_id`, `registration_status`, `features` (the ten columns of §3), `open_claims` |
+| Cell | `value`, `status`, `basis`, `assigned_on`, `evidence_dated`, `valid_from`, `valid_to`, `validity`, `in_registry`, `evidence` |
+
+**Status.** `publisher_self_description`, `research_claim`, `search_claim` (none of the three is an independent
+verification), `operator_decision`; `unknown`, `no_condition_recorded` and `not_covered_by_this_version` state no property.
+
+**Time.** No validity start or end is known for any value: `valid_from` and `valid_to` are `unknown`. `evidence_dated` is
+the date the evidence carries (preserved pack, cited file or stated retrieval), `assigned_on` the date of recording.
+Neither is a start of validity.
+
+**Supplement.** `config/registry_review/outlet_feature_supplement_2026-12-30.json` holds values that exist in v2 only
+(`in_registry` false): profile statements of the research delivery of 2026-12-17, each with its quote, which the build
+checks. Reading used: Tageszeitung or Tagespresse = newspaper and daily; Zeitung = newspaper; allgemein or
+generalistisch = general; national or supra-regional = not a regional general daily. No operator reviewed them. A value
+that a registry assignment record states supersedes a supplement value. A query restricted to registry values filters on
+`in_registry`.
+
+**Open claims** (claims to check, and labels of the passive search of 2026-10-09) are listed per outlet and set no value.

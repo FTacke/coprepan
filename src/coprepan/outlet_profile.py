@@ -60,10 +60,10 @@ def _covers(item: Mapping[str, Any], field: str) -> bool:
     return True
 
 
-def _assigned(records: Path) -> dict[tuple[str, str], tuple[str, str, str]]:
-    """(outlet_id, field) -> (value, basis, date): of the latest value any record sets, from the first record that set it."""
+def _assigned(records: Path) -> dict[tuple[str, str], tuple[str, str, str, str, list[Mapping[str, Any]]]]:
+    """(outlet_id, field) -> (value, basis, date, record file, evidence items): of the latest value any record sets, from the first record that set it."""
     loaded = [(json.loads(path.read_text(encoding="utf-8")), path.name) for path in records.glob("*_profile_assignment_*.json")]
-    found: dict[tuple[str, str], tuple[str, str, str]] = {}
+    found: dict[tuple[str, str], tuple[str, str, str, str, list[Mapping[str, Any]]]] = {}
     for record, name in sorted(loaded, key=lambda pair: (pair[0]["reviewed_on"], pair[1])):
         for entry in record["assignments"]:
             for field, value in entry["profile"].items():
@@ -79,14 +79,15 @@ def _assigned(records: Path) -> dict[tuple[str, str], tuple[str, str, str]]:
                     basis = items[0].get("basis") or _basis_of(items[0]["source"])
                 if basis not in BASES[:-1]:
                     raise OutletProfileError(f"{name}: {entry['outlet_id']}: basis {basis!r} is not one of {BASES[:-1]}")
-                found[key] = (value, basis, record["reviewed_on"])
-    typed: dict[str, tuple[str, str, str]] = {}
+                found[key] = (value, basis, record["reviewed_on"], name, items)
+    typed: dict[str, tuple[str, str, str, str, list[Mapping[str, Any]]]] = {}
     registrations = [(json.loads(path.read_text(encoding="utf-8")), path.name) for path in records.glob("*registration*.json")]
     for record, name in sorted(registrations, key=lambda pair: (pair[0].get("reviewed_on", ""), pair[1])):  # they set outlet_type
         for entry in record.get("registered", []):
             value = entry.get("attributes_set", {}).get("outlet_type")
             if value and value != registry.UNKNOWN and typed.get(entry["outlet_id"], (None,))[0] != value:
-                typed[entry["outlet_id"]] = (value, _basis_of(f"config/registry_review/{name}"), record["reviewed_on"])
+                typed[entry["outlet_id"]] = (value, _basis_of(f"config/registry_review/{name}"), record["reviewed_on"],
+                                               name, list(entry.get("evidence", [])))
     for identifier, stated in typed.items():
         found.setdefault((identifier, "outlet_type"), stated)
     return found
