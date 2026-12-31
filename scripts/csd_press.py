@@ -380,14 +380,14 @@ def main(argv=None) -> int:
         print(json.dumps(press_qualify.bundle_equivalence(a.store, a.state, a.bundle, record=a.record), indent=1, ensure_ascii=False))
         return 0
     if a.command == "refreeze":
-        from coprepan.csd import press, release as R
+        from coprepan.csd import linguistic, release as R
         from coprepan.csd.identity import sha256_file
 
         store = Store(a.store)
         documents, cluster_of, binding, groups = R.binding_of(store, a.state)
         old = R.manifest(store, a.state)
         with store.writer("csd_press refreeze"):
-            out = R.freeze(store, press.load_spec(), state_id=a.new_state, kind="working_state", documents=documents,
+            out = R.freeze(store, linguistic.spec_for_state(store, a.state), state_id=a.new_state,kind="working_state", documents=documents,
                            cluster_of=cluster_of, binding=binding, groups=groups, previous=None,
                            provenance={**old.get("provenance", {}), "refrozen_from": {
                                "state": a.state, "manifest_sha256": sha256_file(store.release_dir(a.state) / "CSD_RELEASE.json"),
@@ -399,7 +399,7 @@ def main(argv=None) -> int:
     if a.command == "freeze":
         from datetime import datetime
 
-        from coprepan.csd import press, release as R
+        from coprepan.csd import linguistic, release as R
 
         if not a.decision_id or not a.by:
             parser.error("freeze needs --decision-id and --by (a release is frozen only under a recorded release decision)")
@@ -409,17 +409,19 @@ def main(argv=None) -> int:
         decision = {"id": a.decision_id, "by": a.by, "at": a.at or datetime.now().astimezone().isoformat(timespec="seconds")}
         store = Store(a.store)
         with store.writer("csd_press freeze"):
-            out = R.freeze_release(store, press.load_spec(), from_state=a.from_state, release_id=a.release_id, decision=decision,
-                                   members=members, without_layers=a.without_layers)
-        print(json.dumps({k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
-                                               "types_sha256", "registry_head", "statistics", "seconds")}, indent=1))
+            out = R.freeze_release(store, linguistic.spec_for_state(store, a.from_state), from_state=a.from_state,
+                                   release_id=a.release_id, decision=decision, members=members, without_layers=a.without_layers)
+        layered = out["readings"].get("linguistic_layers")
+        print(json.dumps({**{k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
+                                                 "types_sha256", "registry_head", "statistics", "seconds")},
+                          **({"linguistic_layers": layered} if layered else {})}, indent=1))
         return 0
     if a.command == "restate-status":
-        from coprepan.csd import press, restate
+        from coprepan.csd import linguistic, restate
 
         try:
             out = restate.restate_status(store_root=a.store, index_path=a.index, state_id=a.state, layers=a.layers, status=a.status,
-                                         decision=a.decision, expected_spec=press.load_spec())
+                                         decision=a.decision, expected_spec=linguistic.head_spec(a.store, a.index))
         except restate.RestateRefused as error:
             print(json.dumps({"event": "restate-status", "outcome": "REFUSED", "reason": str(error)}, indent=1))
             return 3
@@ -431,11 +433,11 @@ def main(argv=None) -> int:
         print(json.dumps(out, indent=1, sort_keys=True, default=str))
         return 0 if out["rows_proof"]["identical"] else 1
     if a.command == "restate-versions":
-        from coprepan.csd import press, restate
+        from coprepan.csd import linguistic, restate
 
         try:
             out = restate.restate_versions(store_root=a.store, index_path=a.index, state_id=a.state, layers=a.layers,
-                                           decision=a.decision, expected_spec=press.load_spec())
+                                           decision=a.decision, expected_spec=linguistic.head_spec(a.store, a.index))
         except restate.RestateRefused as error:
             print(json.dumps({"event": "restate-versions", "outcome": "REFUSED", "reason": str(error)}, indent=1))
             return 3

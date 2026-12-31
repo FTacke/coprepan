@@ -142,8 +142,8 @@ def _freeze_and_move_head(idx: WorkIndex, store: Store, *, state_id: str, previo
 
     located: dict[tuple[str, str, str], tuple] = {}
     for k, pid in new_binding.items():
-        p = prev[k]
-        if p[0] == pid and available(p[1]):
+        p = prev.get(k)                                # a key the head did not have: a layer added by ``csd.linguistic``
+        if p is not None and p[0] == pid and available(p[1]):
             located[k] = tuple(p[:4])
             continue
         where = next(((s, a, n) for s, a, n in idx.locations(pid) if available(s)), None)
@@ -159,7 +159,7 @@ def _freeze_and_move_head(idx: WorkIndex, store: Store, *, state_id: str, previo
         frozen = _adopt(store, state_id, documents, cluster_of, new_binding, groups)
         man = R.manifest(store, state_id)
         if man["corpus_spec"]["sha256"] != new_spec.sha256() or man.get("previous_release") != previous or \
-                (man.get("provenance") or {}).get("spec_change", {}).get("from_spec_sha256") != spec_change["from_spec_sha256"]:
+                (man.get("provenance") or {}).get("spec_change", {}).get("from_spec_sha256") != (spec_change or {}).get("from_spec_sha256"):
             raise WorkIndexError(f"{state_id} is frozen but is not this restatement: a person decides")
         frozen["freeze_validation"] = {"mode": "adopted"}
     else:
@@ -177,8 +177,8 @@ def _freeze_and_move_head(idx: WorkIndex, store: Store, *, state_id: str, previo
     t0 = time.perf_counter()
     need: dict[str, set[str]] = {}
     for k, v in located.items():
-        p = prev[k]
-        if p[0] == v[0] and p[1] == v[1]:
+        p = prev.get(k)
+        if p is not None and p[0] == v[0] and p[1] == v[1]:
             located[k] = (*v[:4], p[4], p[5])
         else:
             need.setdefault(v[1], set()).add(v[0])

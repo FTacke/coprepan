@@ -1,0 +1,391 @@
+"""The linguistic layers in the Corpus Supply Database (LA-P2, prepared and INACTIVE; docs/nlp/MORPH_POST_LAYER.md).
+
+What is checked: nothing is switched on as committed, and a switch needs a recorded decision for the pinned rule bytes; on a synthetic
+store of 100 documents with tokens (and one without), under the press specification itself: the dry run writes nothing, a write without
+the switches is refused, the backfill is resumable and idempotent, the layer conforms and is complete, the token and NER rows are the
+same by digest, a release takes the layer only when switched on and complete, and the way back. On a real workspace with real packs
+(synthetic pages, stand-in annotator): an intake with the switch off is the intake of today, and the intake path and the backfill path
+give the same parts. Switches are injected; the committed configuration is never changed. Needs pyarrow and duckdb; everything is
+written below ``tmp_path``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+pa = pytest.importorskip("pyarrow")
+duckdb = pytest.importorskip("duckdb")
+
+from coprepan import linguistic_layers as LL, nlp_annotation, shared_annotation  # noqa: E402
+from coprepan.csd import idle, linguistic as LI, press as P, press_incremental, release as R, restate, verify  # noqa: E402
+from coprepan.csd.identity import sha256_file  # noqa: E402
+from coprepan.csd.intake import Intake  # noqa: E402
+from coprepan.csd.store import Store  # noqa: E402
+from coprepan.csd.work_index import WorkIndex  # noqa: E402
+
+from test_targeted_reprocessing import Bench  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+ON = LL.Switches(on={("morph_post", use): "CPD-0094" for use in LL.USES})
+NOT_FOR_RELEASE = LL.Switches(on={("morph_post", use): "CPD-0094" for use in ("new_documents", "backfill")})
+OFF = LL.Switches()
+LAYER_TABLES = ("morph_post", "morph_post_documents")
+TOKEN_LAYERS = ["token", "ner"]
+
+WORDS = [("Ayer", "ADV", "ayer", {}), ("hablamos", "VERB", "hablar", {"Mood": "Ind", "Number": "Plur", "Person": "1", "Tense": "Pres"}),
+         ("y", "CCONJ", "y", {}), ("acordás", "VERB", "acordás", {"Mood": "Ind", "Number": "Sing", "Person": "3", "Tense": "Past"}),
+         ("la", "DET", "el", {"Gender": "Fem"}), ("casa", "NOUN", "casa", {"Gender": "Fem"}), (".", "PUNCT", ".", {})]
+
+
+# --- the switch --------------------------------------------------------------------------------------------------------------------
+
+
+def test_as_committed_nothing_is_switched_on():
+    switches = LL.load_switches(REPO)
+    assert switches.on == {} and switches.off == {}
+    assert all(switches.layers(use) == () for use in LL.USES)
+    written = json.loads((REPO / LL.SWITCHES_PATH).read_text(encoding="utf-8"))["layers"]
+    assert written == {name: {use: None for use in LL.USES} for name in LL.LAYERS}
+
+
+def test_without_a_layer_the_press_specification_is_the_one_of_today():
+    plain = P.load_spec()
+    assert plain.sha256() == P.load_spec(()).sha256() and plain.raw == json.loads(json.dumps(P.spec_json()))
+    assert P.types_json() == P.types_json(()) and not set(LAYER_TABLES) & set(P.types_json())
+    layered = P.load_spec(("morph_post",))
+    assert [t.name for t in layered.tables if t.name not in {x.name for x in plain.tables}] == list(LAYER_TABLES)
+    assert layered.without_tables(LAYER_TABLES).raw["tables"] == plain.raw["tables"]
+    assert layered.without_tables(LAYER_TABLES).raw["layers"] == plain.raw["layers"]
+
+
+def _checkout(folder: Path, entry, *, decision_file: str | None = "CPD-9999_switch.md") -> Path:
+    (folder / "config" / "scientific").mkdir(parents=True)
+    (folder / "docs" / "decisions").mkdir(parents=True)
+    if decision_file:
+        (folder / "docs" / "decisions" / decision_file).write_text("# synthetic\n", encoding="utf-8")
+    (folder / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {"morph_post": {"new_documents": entry}}}),
+                                           encoding="utf-8")
+    return folder
+
+
+def _components() -> dict:
+    parts = shared_annotation.load().read_instrument()["components"]
+    return {c: parts[c]["sha256"] for c in LL.MORPH_POST.components}
+
+
+def test_a_switch_counts_only_with_a_recorded_decision_for_the_pinned_rule_bytes(tmp_path):
+    entry = {"decision": "CPD-9999", "components": _components()}
+    on = LL.load_switches(_checkout(tmp_path / "on", entry))
+    assert on.layers("new_documents") == ("morph_post",) and on.layers("backfill") == () and on.layers("release") == ()
+    other = LL.load_switches(_checkout(tmp_path / "other", {**entry, "components": {**_components(), "morphology": "0" * 64}}))
+    assert other.on == {} and "other rule bytes" in other.refusal("morph_post", "new_documents")
+    for name, bad, decision_file in (("no-record", entry, None), ("word", {"decision": "yes", "components": _components()}, "CPD-9999_x.md"),
+                                     ("true", True, "CPD-9999_x.md"), ("extra", {**entry, "force": True}, "CPD-9999_x.md")):
+        with pytest.raises(LL.SwitchRefused):
+            LL.load_switches(_checkout(tmp_path / name, bad, decision_file=decision_file))
+    assert LL.load_switches(tmp_path / "no-file").on == {}
+
+
+def test_values_that_are_corrected_already_are_not_corrected_again():
+    tokens = [{"token_id": "d:0", "form": "casa", "upos": "NOUN", "lemma": "casa", "morph": {}}]
+    key = ("tokens", "token")
+    stated = nlp_annotation.instrument_identity()
+    doc = LL.DocumentInput("d", stated, {key: tokens}, {key: "a" * 64}, {key: ("token_id", "form", "upos", "lemma", "morph", "rule_id")})
+    with pytest.raises(shared_annotation.load().morphology.DoubleCorrection):
+        LL.compute(["morph_post"], doc)
+
+
+# --- a synthetic store of 100 documents under the press specification ---------------------------------------------------------------
+
+
+def _row(spec, table: str, layer: str, **values) -> dict:
+    return {c: values.get(c) for c in spec.table(table).layer_columns(layer)}
+
+
+def _document(spec, i: int, words=WORDS):
+    dvid = f"ar_x:doc:{i:04d}:v:aaa"
+    stated = {"fetch_id": f"f{i}", "nlp_fingerprint": f"fp{i}", "extraction_payload_sha256": f"{i:064d}", "extractor": "article_html/0.4.4",
+              "scope_version": "scope/1", "metadata_fingerprint": f"m{i}"}
+    meta = {"document": {"country_id": "ar", "outlet_id": "ar_x"}, "provenance": stated, "core": {"core_ruleset": "content-quality/8"},
+            "publication_date": {"pd_rule": "publication-date/1", "publication_month": "2026-12"},
+            "metadata": {"m_version": "editorial-metadata/3"}, "extraction": {},
+            "nlp": {"nlp_version": "nlp/1", "nlp_instrument": nlp_annotation.instrument_identity()}}
+    documents = {layer: [_row(spec, "documents", layer, **meta[layer])] for layer in spec.table("documents").layers}
+    tokens = [_row(spec, "tokens", "token", token_id=f"{dvid}:TOKEN:{n}", form=form, upos=upos, lemma=lemma, morph=morph, counted=True)
+              for n, (form, upos, lemma, morph) in enumerate(words)]
+    ner = [_row(spec, "tokens", "ner", token_id=t["token_id"], ent_iob="O") for t in tokens]
+    return dvid, {"documents": documents, "tokens": {"token": tokens, "ner": ner}}
+
+
+def _seed_index(store: Store, state: str, path: Path) -> None:
+    """What ``press_incremental`` leaves after committing ``state``."""
+    idx = WorkIndex(path)
+    idx.begin()
+    idx.sync_catalogue(store)
+    _docs, _clusters, binding, groups = R.binding_of(store, state)
+    located = {}
+    for key, pid in binding.items():
+        seg, start, rows = store.current_location(pid)
+        binds = next(p for p in idx.catalogue(seg) if p["part_id"] == pid)["binds"]
+        located[key] = (pid, seg, start, rows, str(binds["layer_version"]), binds["status"])
+    idx.set_head(located, groups)
+    man = R.manifest(store, state)
+    sha = sha256_file(store.release_dir(state) / "CSD_RELEASE.json")
+    idx.put("head", {"state": state, "manifest_sha256": sha})
+    idx.put("head_validation", {"state": state, "manifest_sha256": sha, "validator": R.FREEZE_VALIDATOR,
+                                "spec_sha256": man["corpus_spec"]["sha256"], "types_sha256": man["types_sha256"],
+                                "binding_sha256": WorkIndex.binding_digest(located), "mode": "full"})
+    number = idx.journal_begin(state, 0)
+    idx.journal_end(number, "COMMITTED", 0, {"state": state})
+    idx.commit()
+    idx.close()
+
+
+class Stock:
+    def __init__(self, tmp_path: Path, documents: int = 100) -> None:
+        self.root, self.index, self.workdir = tmp_path / "store", tmp_path / "index.sqlite", tmp_path / "work"
+        store = Store(self.root, create=True)
+        spec = P.load_spec()
+        store.register_types(P.types_json(), source=P.SPEC_NAME)
+        intake = Intake(store, spec, intake_id="in-s0", staging=True)
+        made = [_document(spec, i) for i in range(documents)] + [_document(spec, 9000, words=[])]       # one without tokens
+        for dvid, tables in made:
+            intake.add_document(dvid, tables)
+        # the tables the specification declares references for
+        reuse = _row(spec, "relations", "reuse", target_document_id=made[0][0])
+        intake.add_table("relations", made[1][0], {"reuse": [reuse]}, cluster=intake.cluster_of[made[1][0]])
+        intake.add_group("exclusions", "run-1", {"exclusion": [_row(spec, "exclusions", "exclusion", fetch_id="f-x", reason="held")]})
+        intake.close()
+        R.freeze(store, spec, state_id="s0", kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding, groups=intake.groups)
+        _seed_index(store, "s0", self.index)
+        self.documents, self.empty = [d for d, _t in made[:-1]], made[-1][0]
+
+    def backfill(self, state: str, **kw):
+        kw.setdefault("switches", ON)
+        return LI.backfill(store_root=self.root, index_path=self.index, state_id=state, layers=["morph_post"], workdir=self.workdir, **kw)
+
+    def store(self) -> Store:
+        return Store(self.root)
+
+    def head(self) -> str:
+        return LI.head_of_index(self.index)
+
+    def data_files(self) -> dict[str, str]:
+        """Every file of the store and the journal; the writer lock's own file says only that somebody looked."""
+        found = [p for base in (self.root, self.workdir) if base.exists() for p in base.rglob("*") if p.is_file()]
+        return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(found) if not p.name.startswith(".writer.lock")}
+
+
+@pytest.fixture
+def stock(tmp_path):
+    return Stock(tmp_path)
+
+
+def test_the_dry_run_writes_nothing_and_counts(stock):
+    before = stock.data_files()
+    out = LI.plan(store_root=stock.root, state_id="s0", layers=["morph_post"], compute=10)
+    assert stock.data_files() == before and not stock.workdir.exists()
+    assert (out["documents"], out["documents_with_tokens"], out["tokens"]) == (101, 100, 100 * len(WORDS))
+    assert out["layers"]["morph_post"] == {"carried_by_the_state": False, "documents_done": 0, "documents_to_do": 100}
+    assert out["sample"]["documents"] == 10 and out["sample"]["rows"]["morph_post"] > 0 and out["sample"]["failed"] == {}
+
+
+def test_without_the_switches_every_write_is_refused_and_nothing_is_written(stock):
+    before = stock.data_files()
+    half = LL.Switches(on={("morph_post", "new_documents"): "CPD-0094"})
+    for switches in (OFF, half, None):                              # None: the committed configuration
+        with pytest.raises(LI.LinguisticRefused):
+            stock.backfill("s1", switches=switches)
+    for switches in (OFF, None):
+        with pytest.raises(LI.LinguisticRefused):
+            LI.introduce(store_root=stock.root, index_path=stock.index, state_id="s1", layers=["morph_post"], switches=switches)
+    assert stock.data_files() == before and stock.head() == "s0"
+
+
+def test_the_script_plans_by_default_and_refuses_to_write_as_committed(stock, capsys):
+    spec = importlib.util.spec_from_file_location("linguistic_backfill", REPO / "scripts" / "linguistic_backfill.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    before = stock.data_files()
+    store, index = ["--store", str(stock.root)], ["--index", str(stock.index)]
+    assert script.main([]) == 2
+    capsys.readouterr()
+    assert script.main(["plan", *store, *index, "--compute", "3"]) == 0
+    assert json.loads(capsys.readouterr().out)["dry_run"] is True
+    for step in (["introduce"], ["backfill", "--workdir", str(stock.workdir)]):
+        assert script.main([*step, *store, *index, "--state", "s1"]) == 3
+        assert json.loads(capsys.readouterr().out)["outcome"] == "REFUSED"
+    assert stock.data_files() == before and stock.head() == "s0"
+
+
+def test_a_hundred_documents_resumable_conforming_idempotent_tokens_unchanged(stock):
+    tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
+    with pytest.raises(RuntimeError, match="injected interruption"):
+        stock.backfill("s1", batch_documents=30, fail_after_batches=2)
+    assert stock.head() == "s0" and "s1" not in stock.store().states()
+    done = stock.backfill("s1", batch_documents=30)
+    assert (done["written"], done["documents_processed"], done["remaining"]["morph_post"], done["failed"]) == (True, 40, 0, {})
+    assert done["token_parts_unchanged"] and done["spec_changed"] and stock.head() == "s1"
+
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    documents, _clusters, binding, _groups = R.binding_of(store, "s1")
+    bundle = shared_annotation.load()
+    assert bundle.conformance() == []
+    assert LI.layer_problems(store, spec, binding, documents, "morph_post") == []
+    assert verify.verify_state(store, "s1", full=True)["ok"]
+    assert restate.rows_identical(tokens_before, restate.layer_rows_digest(stock.root, "s1", TOKEN_LAYERS))
+
+    rows = LI.document_rows(store, spec, binding, "morph_post")
+    assert sorted(rows) == sorted(stock.documents) and stock.empty not in rows
+    sample = rows[stock.documents[7]]
+    tokens = [{"token_id": f"{stock.documents[7]}:TOKEN:{n}", "form": f, "upos": u, "lemma": le, "morph": json.dumps(m)}
+              for n, (f, u, le, m) in enumerate(WORDS)]
+    expected_rows, expected = shared_annotation.morph_post(nlp_annotation.instrument_identity(), tokens,
+                                                           input_sha256=sample["input_sha256"])
+    assert {**sample} == {**expected, "document_id": stock.documents[7]} and expected["n_rows"] == len(expected_rows) > 0
+    bound = duckdb.connect()
+    from coprepan.csd import views
+
+    for statement in views.view_sql(store, "s1", allow_working_state=True):
+        bound.execute(statement)
+    assert bound.execute("select count(*), count(distinct document_id) from morph_post").fetchone() == (100 * expected["n_rows"], 100)
+    assert bound.execute("select count(*) from morph_post p anti join tokens t using (document_id, token_id)").fetchone() == (0,)
+
+    before = stock.data_files()
+    again = stock.backfill("s2")
+    assert again["written"] is False and stock.data_files() == before and stock.head() == "s1"
+
+
+def test_a_release_takes_the_layer_only_when_switched_on_and_complete(stock):
+    stock.backfill("s1", max_documents=60)                       # a slice: the layer is incomplete
+    store = stock.store()
+    decision = {"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"}
+    documents, clusters, binding, groups = R.binding_of(store, "s1")
+
+    def freeze_release(state, name, switches):
+        with store.writer("test"):
+            return R.freeze_release(store, LI.spec_for_state(store, state), from_state=state, release_id=name, decision=decision,
+                                    linguistic_switches=switches)
+
+    partial = freeze_release("s1", "r-partial", ON)
+    assert not set(LAYER_TABLES) & set(partial["tables"]) and partial["readings"]["linguistic_layers"]["morph_post"]["included"] is False
+    assert "40" in " ".join(partial["readings"]["linguistic_layers"]["morph_post"]["why"])
+    with pytest.raises(R.FreezeRefused, match="morph_post"), store.writer("test"):      # nobody binds an incomplete layer into a release
+        R.freeze(store, LI.spec_for_state(store, "s1"), state_id="r-forced", kind="release", documents=documents, cluster_of=clusters,
+                 binding=binding, groups=groups, previous="s1", readings={"release_decision": decision})
+
+    done = stock.backfill("s2")
+    assert (done["documents_processed"], done["remaining"]["morph_post"], done["spec_changed"]) == (40, 0, False)
+    store.refresh()
+    switched_off = freeze_release("s2", "r-off", NOT_FOR_RELEASE)
+    committed = freeze_release("s2", "r-committed", None)
+    for release in (switched_off, committed):
+        assert not set(LAYER_TABLES) & set(release["tables"])
+        assert release["readings"]["linguistic_layers"]["morph_post"]["included"] is False
+    with_layer = freeze_release("s2", "r-on", ON)
+    assert set(LAYER_TABLES) <= set(with_layer["tables"]) and with_layer["readings"]["linguistic_layers"]["morph_post"]["included"]
+    assert {"morph_post", "morph_post_document"} <= set(with_layer["layers"])
+    for name in ("r-partial", "r-off", "r-on"):
+        assert verify.verify_state(Store(stock.root), name)["ok"], name
+    assert restate.rows_identical(restate.layer_rows_digest(stock.root, "r-off", TOKEN_LAYERS),
+                                  restate.layer_rows_digest(stock.root, "r-on", TOKEN_LAYERS))
+
+
+def test_the_way_back_drops_the_tables_and_changes_nothing_else(stock):
+    stock.backfill("s1")
+    with pytest.raises(LI.LinguisticRefused):
+        LI.remove(store_root=stock.root, index_path=stock.index, state_id="s2", layers=["morph_post"], decision="")
+    out = LI.remove(store_root=stock.root, index_path=stock.index, state_id="s2", layers=["morph_post"], decision="CPD-0094")
+    assert out["written"] and stock.head() == "s2"
+    store = stock.store()
+    assert LI.state_layers(store, "s2") == () and LI.spec_for_state(store, "s2").sha256() == P.load_spec().sha256()
+    assert R.binding_of(store, "s2")[2] == R.binding_of(store, "s0")[2]
+    again = stock.backfill("s3")                                 # and forward again: the parts are found, not written twice
+    assert again["written"] and (again["parts_new"], again["rows_new"]) == (0, 0)
+
+
+def test_a_state_frozen_but_not_committed_is_adopted(stock):
+    with pytest.raises(RuntimeError, match="after the freeze"):
+        stock.backfill("s1", fail_at="after_freeze")
+    assert stock.head() == "s0" and "s1" in stock.store().states()
+    out = stock.backfill("s1")
+    assert out["adopted"] and stock.head() == "s1"
+
+
+# --- the incremental intake ------------------------------------------------------------------------------------------------------
+
+
+def _increment(bench: Bench, state: str, switches):
+    return press_incremental.build_increment(runtime=bench.workspace.root, ledger=bench.ledger, store_root=bench.store,
+                                             index_path=bench.index, state_id=state, linguistic_switches=switches)
+
+
+@pytest.fixture
+def delivered(tmp_path, monkeypatch):
+    bench = Bench(tmp_path, monkeypatch)
+    bench.deliver(["gated", "plain_e", "hidden"])            # hidden: not CORE, so that there is an exclusion
+    assert bench.process()["processed"] == 3
+    return bench
+
+
+def test_with_the_switch_off_the_intake_is_the_intake_of_today(delivered):
+    out = _increment(delivered, "s1", None)                      # the committed configuration
+    store = Store(delivered.store)
+    assert "linguistic" not in out and not set(LAYER_TABLES) & set(store.types())
+    assert json.loads((store.release_dir("s1") / "CORPUS_SPEC.json").read_text(encoding="utf-8")) == json.loads(
+        json.dumps(P.load_spec().to_json()))
+    assert not {t for t, _l, _k in R.binding_of(store, "s1")[2]} & set(LAYER_TABLES)
+
+
+def test_a_switch_that_is_on_changes_a_running_chain_only_by_the_declared_step(delivered):
+    _increment(delivered, "s1", OFF)
+    delivered.deliver(["plain_s"], minute=10)
+    delivered.process()
+    pending = _increment(delivered, "s2", ON)
+    assert pending["linguistic"]["pending_introduction"] == ["morph_post"] and pending["linguistic"]["written_for_new_documents"] == []
+    store = Store(delivered.store)
+    assert LI.state_layers(store, "s2") == ()
+    out = LI.introduce(store_root=delivered.store, index_path=delivered.index, state_id="s3", layers=["morph_post"], switches=ON)
+    assert out["written"] and LI.state_layers(Store(delivered.store), "s3") == ("morph_post",)
+    probe = idle.probe(runtime=delivered.workspace.root, ledger=delivered.ledger, store_root=delivered.store, index_path=delivered.index)
+    assert probe["idle"], probe
+
+    delivered.deliver(["brand"], minute=20)
+    delivered.process()
+    written = _increment(delivered, "s4", ON)
+    assert written["linguistic"]["written_for_new_documents"] == ["morph_post"] and written["linguistic"]["failed"] == {}
+    store = Store(delivered.store)
+    documents, _c, binding, _g = R.binding_of(store, "s4")
+    have = {k for t, _l, k in binding if t == "morph_post_documents"}
+    assert len(have) == 1 and len(documents) == 4
+    checked = verify.verify_state(store, "s4", full=True)
+    assert checked["ok"], {k: v for k, v in checked.items() if isinstance(v, dict) and not v.get("ok", True)}
+
+    # switched off again: the chain keeps the tables and the rows it has, a new document gets none
+    delivered.deliver(["other"], minute=30)
+    delivered.process()
+    _increment(delivered, "s5", OFF)
+    store = Store(delivered.store)
+    assert LI.state_layers(store, "s5") == ("morph_post",)
+    assert {k for t, _l, k in R.binding_of(store, "s5")[2] if t == "morph_post_documents"} == have
+
+
+def test_the_intake_and_the_backfill_give_the_same_parts(delivered, tmp_path):
+    out = _increment(delivered, "s1", ON)                        # a first state: the chain begins with the layer
+    assert out["linguistic"]["written_for_new_documents"] == ["morph_post"] and out["linguistic"]["failed"] == {}
+    store = Store(delivered.store)
+    by_intake = {k: pid for k, pid in R.binding_of(store, "s1")[2].items() if k[0] in LAYER_TABLES}
+    assert len({k for _t, _l, k in by_intake}) == 2
+    LI.remove(store_root=delivered.store, index_path=delivered.index, state_id="s2", layers=["morph_post"], decision="CPD-0094")
+    done = LI.backfill(store_root=delivered.store, index_path=delivered.index, state_id="s3", layers=["morph_post"],
+                       workdir=tmp_path / "work", switches=ON)
+    assert (done["documents_processed"], done["parts_new"], done["failed"]) == (2, 0, {})
+    by_backfill = {k: pid for k, pid in R.binding_of(Store(delivered.store), "s3")[2].items() if k[0] in LAYER_TABLES}
+    assert by_backfill == by_intake

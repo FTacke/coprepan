@@ -207,7 +207,19 @@ class Intake:
         return self._part(table, layer, document_id, rows, base_rows=base_rows, merged=merged, doc_parts=doc_parts,
                           anchor=anchor_part, cluster=cluster)
 
-    def restate_part(self, table_name: str, layer: str, key: str, rows: list[Mapping[str, Any]], *, entry: Mapping[str, Any],
+    def add_computed(self, table_name: str, document_id: str, rows: list[Mapping[str, Any]], *, pins: Mapping[str, Any],
+                     cluster: str) -> str:
+        """The one part of a one-layer table computed from a part bound elsewhere (a linguistic layer over stored tokens). Its pins
+        are those of the part it was computed from (``pins``: that part's binds); a freeze refuses them when they differ."""
+        self._refuse_withdrawn(document_id)
+        table = self.spec.table(table_name)
+        if table.kind == "corpus_scoped" or len(table.layers) != 1 or table.name == self.spec.documents_table \
+                or self.spec.layers[table.base].on_document_layers:
+            raise IntakeRefused(f"{table_name}: add_computed takes a one-layer document table without document-level readings")
+        return self._part(table, table.base, document_id, rows, base_rows=rows, merged=pins, doc_parts={}, anchor=None,
+                          cluster=cluster)
+
+    def restate_part(self,table_name: str, layer: str, key: str, rows: list[Mapping[str, Any]], *, entry: Mapping[str, Any],
                      cluster: str) -> str:
         """One stored part bound again under this intake's specification, in which only the layer's admission status differs from
         the status the part was bound under -- a declared status change (``restate``), never an instrument run. ``entry`` is the

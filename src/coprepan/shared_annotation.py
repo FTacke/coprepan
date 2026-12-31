@@ -1,4 +1,5 @@
-"""The shared Linguistic Annotation of both corpora, as this corpus uses it (CPD-0094). **PREPARED, NOT ACTIVE**: nothing productive imports this.
+"""The shared Linguistic Annotation of both corpora, as this corpus uses it (CPD-0094). **PREPARED, NOT ACTIVE**: only
+``linguistic_layers`` uses it, and nothing does while ``config/scientific/linguistic_layers.json`` switches nothing on.
 
 The rules are not here. They are in the bundle ``crosscorpus-linguistic-annotation/v1``, whose canonical home is CO.RA.PAN; this repository holds a
 byte-identical copy and its digest. :func:`load` compares the two before it runs a line of the copy. What is here is only what belongs to the press:
@@ -49,15 +50,16 @@ def morph_post(nlp_instrument: str, tokens: Iterable[Mapping[str, Any]], *, inpu
                existing_layers: Sequence[str] = ()) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The layer ``morph_post`` of one document from its rows of the table ``tokens`` and its ``documents.nlp_instrument``."""
     bundle = load()
-    rows, document = bundle.layers.morph_post(_rules(), ((t["token_id"], t["form"], t["upos"], t["lemma"], t["morph"]) for t in tokens), input_sha256=input_sha256,
+    rows, document = bundle.layers.morph_post(rules(),((t["token_id"], t["form"], t["upos"], t["lemma"], t["morph"]) for t in tokens), input_sha256=input_sha256,
                                        recorded=bundle.identity.from_press(nlp_instrument), instrument=bundle.read_instrument(), existing_layers=existing_layers)
     return [{"token_id": row.pop("anchor"), **row} for row in rows], document
 
 
 @functools.lru_cache(maxsize=1)
-def _rules() -> Any:
+def rules() -> Any:
+    """The correction rules of the bundle, loaded once."""
     bundle = load()
     return bundle.morphology.load_rules(bundle.HERE / bundle.RULES)
 
 
-__all__ = ["CONTRACT", "PROFILE", "SharedAnnotationRefused", "load", "morph_post"]
+__all__ = ["CONTRACT", "PROFILE", "SharedAnnotationRefused", "load", "rules", "morph_post"]

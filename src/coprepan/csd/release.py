@@ -338,6 +338,13 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
             problems.append(f"{key}: pin {pin} has {len(values)} values across its parts")
     # rule 1 (a (table, layer, document) bound twice) and rule 5 (two versions of a layer for one document) cannot occur in a
     # mapping keyed by (table, layer, document); a binding assembled from lists is checked by ``assemble``.
+    if kind == "release" and package_derivation is None and spec.corpus == OWN_CORPUS and not problems:
+        from .. import linguistic_layers as LL
+
+        if {t for t, _l, _k in binding} & {t for layer in LL.LAYERS.values() for t in layer.tables}:
+            from .linguistic import bound_problems                  # a linguistic layer goes in complete or not at all
+
+            problems += bound_problems(store, spec, binding, documents)
     if problems:
         raise FreezeRefused(f"{len(problems)} problem(s): " + "; ".join(problems[:10]))
 
@@ -449,13 +456,16 @@ def manifest(store: Store, state_id: str) -> dict[str, Any]:
 
 def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_id: str, decision: Mapping[str, Any],
                    members: Sequence[str] | None = None, readings: Mapping[str, Any] | None = None,
-                   without_layers: Sequence[str] = ()) -> dict[str, Any]:
+                   without_layers: Sequence[str] = (), linguistic_switches=None) -> dict[str, Any]:
     """Section 6.5 (text revision 3.3): a release frozen FROM a working state. It binds only parts the working state binds,
     for the members the decision names (default: all of them, in the state's order); it reads no source and adds no part --
     the store's catalogue is the same before and after, or the freeze fails. ``previous_release`` and
     ``provenance.from_state`` name the working state; ``readings.release_decision`` is ``decision`` ({id, by, at}).
     ``without_layers`` (section 3.5): stand-off layers the release leaves out (``CorpusSpec.without_layers`` refuses one a kept
-    part depends on); the release's specification then differs from the state's, a declared ``spec_change``."""
+    part depends on); the release's specification then differs from the state's, a declared ``spec_change``.
+    A linguistic layer the state carries (``linguistic_layers``) is left out, both its tables, unless its ``release`` switch is on
+    (``linguistic_switches``, default: the tracked configuration) and it is complete for the members
+    (``csd.linguistic.release_selection``); ``readings.linguistic_layers`` says which."""
     source = manifest(store, from_state)
     if source.get("freeze_kind") != "working_state":
         raise FreezeRefused(f"{from_state}: a release is frozen from a working state, not from a {source.get('freeze_kind')}")
@@ -481,6 +491,23 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
         raise FreezeRefused(f"{len(unknown)} member(s) the working state does not bind, e.g. {unknown[0]}")
     chosen = set(members)
     order = [d for d in documents if d in chosen]                       # the working state's reading order
+    layered: dict[str, Any] = {}
+    if spec.corpus == OWN_CORPUS:
+        from .. import linguistic_layers as LL
+
+        have = {t.name for t in spec.tables}
+        names = [n for n, layer in LL.LAYERS.items() if set(layer.tables) <= have]
+        if names:
+            from .linguistic import release_selection
+
+            switches = linguistic_switches if linguistic_switches is not None else LL.load_switches()
+            gone, layered = release_selection(store, spec, binding, order, names, switches)
+            if gone:
+                spec = spec.without_tables(gone)
+                binding = {k: pid for k, pid in binding.items() if k[0] not in gone}
+                reason = f"the release leaves out linguistic table(s) {', '.join(sorted(gone))}"
+                spec_change = {"from_spec_sha256": source["corpus_spec"]["sha256"],
+                               "reason": f"{spec_change['reason']}; {reason}" if spec_change else reason}
     kinds = {t.name: t.kind for t in spec.tables}
     keep = {k: pid for k, pid in binding.items()
             if k[1] not in drop and (kinds.get(k[0]) == "corpus_scoped" or k[2] in chosen)}
@@ -490,7 +517,8 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
                     cluster_of={d: cluster_of[d] for d in order}, binding=keep, groups=groups, previous=from_state,
                     provenance={"kind": "csd-continuous-freeze/v1", "from_state": from_state,
                                 "from_state_manifest_sha256": sha256_file(store.release_dir(from_state) / "CSD_RELEASE.json")},
-                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision)},
+                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision),
+                              **({"linguistic_layers": layered} if layered else {})},
                     spec_change=spec_change)
     store.refresh()
     if (frozenset(store.segments()), store.sizes().get("segment_files")) != before:

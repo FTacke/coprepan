@@ -73,8 +73,13 @@ def test_one_document_of_the_press():
         shared_annotation.morph_post(stated, tokens, input_sha256="c" * 64, existing_layers=["morph_post"])
 
 
-def test_nothing_productive_uses_it_yet():
+def test_nothing_productive_uses_it_while_nothing_is_switched_on():
+    """Its one user is the layer registry, and as committed it loads nothing of it (LA-P2, prepared and inactive)."""
     users = [path.name for path in (REPO / "src/coprepan").rglob("*.py") if path.name != "shared_annotation.py" and any(
         "shared_annotation" in (getattr(node, "module", None) or "") + " ".join(alias.name for alias in node.names)
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if isinstance(node, (ast.Import, ast.ImportFrom)))]
-    assert users == []
+    assert users == ["linguistic_layers.py"]
+    say = ("from coprepan import linguistic_layers as L, shared_annotation as s; on = L.load_switches().on; "
+           "print(len(on), s.load.cache_info().currsize)")
+    done = subprocess.run([sys.executable, "-c", say], capture_output=True, text=True, env=os.environ | {"PYTHONPATH": str(REPO / "src")})
+    assert (done.returncode, done.stdout.split()) == (0, ["0", "0"]), done.stderr
