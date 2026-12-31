@@ -1,0 +1,100 @@
+{
+  "schema": "coprepan-operator-authorization/v1",
+  "authorization_id": "DOA-2026-12-31-9",
+  "kind": "DELEGATED_OPERATOR_AUTHORIZATION",
+  "issued_on": "2026-12-31",
+  "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+  "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository",
+  "source": {
+    "form": "Written order of the operator of 2026-12-30 (evening); the clauses below are quoted, not paraphrased. This record is written by the commissioned agent: it is the agent's transcription of the commission, not a document signed by the operator, and it grants nothing the order does not. The order authorises the discovery and qualification checks needed, with proportionate probe requests, the registration of suitable candidates and extraction rules, and no collection outside the plan. The caps of this record are those of a source qualification wave (at most 24 outlets and 100 article requests a canary, per outlet 18 transport requests over both steps; CPD-0025, CPD-0036). The split into a reading and an item step follows the first source qualification (2026-12-17).",
+    "authorising_clauses": [
+      "Ich autorisiere mit diesem Auftrag die hierfür erforderlichen wissenschaftlichen und technischen Discovery- und Qualifikationsprüfungen einschließlich der notwendigen verhältnismäßigen Probeabrufe, der Registrierung geeigneter Kandidaten sowie der Entwicklung und Prüfung entsprechender Extraktionsregeln.",
+      "Keine Umgehung verbindlicher Zugangsbeschränkungen.",
+      "Dieser Auftrag ist keine Autorisierung einer außerplanmäßigen Massenerhebung."
+    ]
+  },
+  "valid_until": "2027-01-03",
+  "policy_versions": [
+    "canary/2026-10-10.1"
+  ],
+  "actions_authorized": [
+    "turn external_acquisition on for exactly one canary of the wave and off again",
+    "run the tests on the arming commit, build the canary baseline of that commit and freeze it by its digest under this record",
+    "apply the registration proposal config/registry_review/q1_w4_proposal_2026-12-31.json for exactly the 6 outlets of the wave (--only) by scripts/apply_registration_proposal.py, test, commit and push (before the canary; the record names its digest)",
+    "make the requests the canary driver makes for the wave's outlets within its limits: robots files and at most two registered channel documents per outlet, at most 6 transport requests per outlet; no item page",
+    "keep every received answer sealed and PRESERVATION_PENDING in the runtime workspace (CPD-0036); verify, measure, commit and push the evidence",
+    "later, on a weekday and within every gate of shared storage, promote exactly the packs this wave left pending (canary_driver preserve-deferred)"
+  ],
+  "not_authorized": [
+    "any outlet outside the wave; any outlet under a hold",
+    "any request to an origin or a URL under a hold, and any way around a bot challenge, a captcha, a paywall, a login, a robots decision, a crawl delay or a rate limit",
+    "any request beyond the wave's limits; a second canary of the wave; an automatic extension of budget or time",
+    "any publisher request after 2027-01-03 23:59 Europe/Berlin; any contact with a publisher (CPD-0075)",
+    "a mass collection outside the plan; an intake, a scheduler, a repeated or backfill acquisition, production activation, a change of the acquisition policy other than the switch",
+    "any change to a frozen baseline, a receipt, an earlier authorisation record or a decision record of the past; any claim of a human confirmation"
+  ],
+  "holds_in_force": [
+    "every hold the driver derives from a preserved or pending answer of any run (access-hold-scope/1) at the time of the run; checked before issue against config/source_discovery/access_holds_2026-12-31_before_q1_w4.json",
+    "the source-hold register config/monitoring/source_holds.json",
+    "the research-TDM override of CPD-0017 applies as it is in the policy in force; this record does not widen it"
+  ],
+  "technical_gates": [
+    "no intake wave and no collection window is running or armed; clean working tree and HEAD equal to origin/main before arming",
+    "this record tracked, touched by exactly one commit, unmodified and pushed",
+    "every outlet of the wave registered (with channels, URL rules and time zone); a named registration proposal has the digest named",
+    "the full test suite passes on the arming commit",
+    "the baseline is READY_TO_FREEZE with nothing blocking, pins this record's id and digest and the wave, and is frozen once",
+    "the canary's budget is capped by the wave's limits (CPD-0024); a wave is at most 24 outlets (CPD-0025)",
+    "the policy's pace, one attempt per request, one request at a time",
+    "verification after the run: local read-back and fixity, pending equals received, receipt re-derived, budget respected",
+    "disarming read back in the file, in HEAD and on origin/main"
+  ],
+  "stop_conditions": [
+    "any technical gate not met",
+    "the canary is not exactly the wave's outlets, or a limit of its budget exceeds the wave's",
+    "the policy version is not one this record names, or the record is out of date",
+    "the wave already has a frozen baseline",
+    "a measurable impairment of CO.RA.PAN's production: no further wave is started",
+    "a refusal by the agent environment's own permission layer: recorded, not worked around"
+  ],
+  "disarming": "After the wave's canary, whatever its outcome, external_acquisition is set to disabled, committed and pushed, and the state is read back from the file, HEAD and origin/main. A run that cannot show this ends as not disarmed, never as done.",
+  "decisions": [
+    "one wave of 6 outlets: 6 x 6 = 36 transport requests at most in this step, of the 108 (18 per outlet) of the wave over both steps",
+    "preservation is deferred and local (PRESERVATION_PENDING in the runtime workspace); promotion is a separate, gated step"
+  ],
+  "waves": [
+    {
+      "label": "q1-w4-a",
+      "outlets": [
+        "cr_el_guardian",
+        "cr_la_region",
+        "cr_la_republica",
+        "cr_monumental",
+        "cr_noticias_repretel",
+        "cr_semanario_universidad"
+      ],
+      "registration": {
+        "proposal": "config/registry_review/q1_w4_proposal_2026-12-31.json",
+        "proposal_sha256": "89b0de085726326b9c8542837f364757e3098a2705cc2835820908e8383ef916",
+        "only": [
+          "cr_el_guardian",
+          "cr_la_region",
+          "cr_la_republica",
+          "cr_monumental",
+          "cr_noticias_repretel",
+          "cr_semanario_universidad"
+        ]
+      },
+      "canaries": 1,
+      "preservation": "deferred_local",
+      "limits": {
+        "item_requests_total": 0,
+        "item_requests_per_outlet": 0,
+        "other_requests_per_outlet": 6,
+        "total_requests_ceiling": 36,
+        "channels_per_outlet": 2
+      },
+      "note": "first step: the channels of 6 outlets of Costa Rica are read; the step requests no article"
+    }
+  ]
+}
