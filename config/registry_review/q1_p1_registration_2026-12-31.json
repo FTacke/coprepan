@@ -1,0 +1,2081 @@
+{
+  "authority": "reviewed and approved by Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-1 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN)); proposal 2026-12-30 prepared by an agent run (CPD-0019)",
+  "deferred": {},
+  "gate": "O-11",
+  "not_a_claim": "a technical qualification set; not a sample of the press of any country; no address in it has been requested by this project's crawler; every address, property and owner statement is a claim of third-party or agent research; registration is no statement that an outlet is eligible, independent or productive; language of the articles is not verified",
+  "proposal_sha256": "41de430ddc3c9d5ac17e417584ef7048d30c3236532122e495c4d132180d543e",
+  "registered": [
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Havana"
+      },
+      "channel_ids": {
+        "cu_granma:ch:rss_q001": "cu_granma:ch:rss_q001",
+        "cu_granma:ch:section_page_q001": "cu_granma:ch:section_page_q001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Granma",
+      "evidence": [
+        {
+          "claim": "the outlet Granma (https://www.granma.cu/), country cu: National daily.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.granma.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: items dated 30.12.2026 with time, open access",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.granma.cu/"
+        },
+        {
+          "claim": "channel cu_granma:ch:rss_r001 (rss) at https://www.granma.cu/feed: publisher_page_observed; the only feed advertised: RSS icon linking to /feed; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.granma.cu/"
+        },
+        {
+          "claim": "channel cu_granma:ch:section_page_r001 (section_page) at https://www.granma.cu/cuba: publisher_page_observed; section linked in the navigation; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.granma.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: volume can dominate the country cell: needs a share limit",
+        "access note of the delivery: no wall seen on the pages fetched",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): organ of the Central Committee of the PCC (search result title, granma.cu)",
+        "own production (claim of the candidate file): national daily with own newsroom (assumed; no article checked in this run)",
+        "syndication risk (claim of the candidate file): government statements reproduced verbatim across official media",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cu_granma:ch:rss_q001",
+          "kind": "rss",
+          "url": "https://www.granma.cu/feed",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_granma:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://www.granma.cu/cuba",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "cu_granma",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cu_granma-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.granma.cu"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_nueva_radio_ya:ch:section_page_r001": "ni_nueva_radio_ya:ch:section_page_r001",
+        "ni_nueva_radio_ya:ch:section_page_r002": "ni_nueva_radio_ya:ch:section_page_r002",
+        "ni_nueva_radio_ya:ch:section_page_r003": "ni_nueva_radio_ya:ch:section_page_r003",
+        "ni_nueva_radio_ya:ch:section_page_r004": "ni_nueva_radio_ya:ch:section_page_r004",
+        "ni_nueva_radio_ya:ch:section_page_r005": "ni_nueva_radio_ya:ch:section_page_r005"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "La Nueva Radio YA",
+      "evidence": [
+        {
+          "claim": "the outlet La Nueva Radio YA (https://nuevaya.com.ni/), country ni: Managua radio station with a large daily written news site; self-described 'principios sandinistas'.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: founded 1999, director general named, offices in Edificio Radio Sandino, self-description",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/acerca-de/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 30 Dec 2026, byline, about 250 words, full text, no paywall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/nacionales/telcor-proyecta-105-millones-de-dolares-en-inversion-y-portabilidad-numerica-movil-en-2027/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated, byline, about 120-150 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/sucesos/camara-captan-momento-en-que-delincuente-ingresa-a-robar-vivienda-en-esteli/"
+        },
+        {
+          "claim": "channel ni_nueva_radio_ya:ch:section_page_r001 (section_listing) at https://nuevaya.com.ni/nacionales/: publisher_page_observed; 12 dated items 26-30 Dec 2026; pagination /nacionales/page/N/; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/nacionales/"
+        },
+        {
+          "claim": "channel ni_nueva_radio_ya:ch:section_page_r002 (section_listing) at https://nuevaya.com.ni/sucesos/: publisher_page_observed; section linked on homepage with items of 30 Dec; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/"
+        },
+        {
+          "claim": "channel ni_nueva_radio_ya:ch:section_page_r003 (section_listing) at https://nuevaya.com.ni/ya-mi-municipio/: publisher_page_observed; municipal news section (Matagalpa, Esteli, Masaya items); a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/"
+        },
+        {
+          "claim": "channel ni_nueva_radio_ya:ch:section_page_r004 (section_listing) at https://nuevaya.com.ni/politicas/: publisher_page_observed; linked section, content not read; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/"
+        },
+        {
+          "claim": "channel ni_nueva_radio_ya:ch:section_page_r005 (section_listing) at https://nuevaya.com.ni/judiciales-ya/: publisher_page_observed; linked section, content not read; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://nuevaya.com.ni/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: footer credits Entretenimiento Digital S.A.; owner not stated on the page",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: short texts fall under the 150-word threshold; exclude Loto, farandula, curiosas, efemerides, opinion and self-promotion",
+        "access note of the delivery: no wall seen on two articles",
+        "publisher (claim of the candidate file): Entretenimiento Digital S.A. (footer)",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): self-described sandinista orientation; homepage network block links El 19 Digital, Viva Nicaragua, Canal 4, Canal 6 and Sputnik; formal control unknown",
+        "own production (claim of the candidate file): bylined local and incident reporting seen; government announcements also carried",
+        "syndication risk (claim of the candidate file): government announcements overlap with other pro-government media; international items probably agency based",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://nuevaya.com.ni/nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://nuevaya.com.ni/sucesos/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://nuevaya.com.ni/ya-mi-municipio/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r004",
+          "kind": "section_page",
+          "url": "https://nuevaya.com.ni/politicas/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r005",
+          "kind": "section_page",
+          "url": "https://nuevaya.com.ni/judiciales-ya/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_nueva_radio_ya",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_nueva_radio_ya-url-rules/v1"
+      },
+      "web_origins": [
+        "https://nuevaya.com.ni"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_radio_nicaragua:ch:section_page_r001": "ni_radio_nicaragua:ch:section_page_r001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Radio Nicaragua",
+      "evidence": [
+        {
+          "claim": "the outlet Radio Nicaragua (https://radionicaragua.com.ni/), country ni: State radio, self-described 'La Voz Oficial del Estado', with dated written news.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radionicaragua.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: state status and mission",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radionicaragua.com.ni/institucional/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 30 Dec 2026, byline, about 180 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radionicaragua.com.ni/hospital-regional-cesar-amador-molina-incorpora-nuevos-equipos/"
+        },
+        {
+          "claim": "named as a source for this outlet: about 750 words; ministry policy list, not journalism",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radionicaragua.com.ni/lineas-de-accion-del-mti-ano-2027/"
+        },
+        {
+          "claim": "named as a source for this outlet: operator hint only; NOT read (request timed out 30.12.)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.hacienda.gob.ni/hacienda/pppresupuesto2024/mpmp/257.RadioNicaragua.pdf"
+        },
+        {
+          "claim": "channel ni_radio_nicaragua:ch:section_page_r001 (paginated_listing) at https://radionicaragua.com.ni/category/nacionales/: publisher_page_observed; 12 items per page, pagination /page/2/ onwards; listing shows no dates, article pages do; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radionicaragua.com.ni/category/nacionales/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: state outlet by self-description; legal owner not stated on the page",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: ministry action-line lists, speeches, curiosas and opinion must be excluded by section or rule; own-material review advised",
+        "access note of the delivery: no wall seen",
+        "publisher (claim of the candidate file): Radio Nicaragua",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): state (self-description)",
+        "own production (claim of the candidate file): mixed: bylined reports next to verbatim-looking ministry texts",
+        "syndication risk (claim of the candidate file): high for government material; speeches section ('Discurso') republished on Canal 6 and elsewhere",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_radio_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://radionicaragua.com.ni/category/nacionales/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_radio_nicaragua",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_radio_nicaragua-url-rules/v1"
+      },
+      "web_origins": [
+        "https://radionicaragua.com.ni"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Matagalpa, Jinotega",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_mosaico_csi:ch:section_page_r001": "ni_mosaico_csi:ch:section_page_r001",
+        "ni_mosaico_csi:ch:section_page_r002": "ni_mosaico_csi:ch:section_page_r002",
+        "ni_mosaico_csi:ch:section_page_r003": "ni_mosaico_csi:ch:section_page_r003",
+        "ni_mosaico_csi:ch:section_page_r004": "ni_mosaico_csi:ch:section_page_r004"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Mosaico CSI",
+      "evidence": [
+        {
+          "claim": "the outlet Mosaico CSI (https://mosaicocsi.com/), country ni: Independent regional outlet, radio programme since 2008, digital since 2015; team inside and outside Nicaragua.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: history, location, independence statement, team inside and outside the country",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/quienes-somos/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated, institutional byline, about 250-300 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/2026/12/28/nino-de-dos-anos-muere-atropellado-por-un-bus-en-waslala/"
+        },
+        {
+          "claim": "channel ni_mosaico_csi:ch:section_page_r001 (paginated_listing) at https://mosaicocsi.com/category/matagalpa/: publisher_page_observed; 13 items 7-28 Dec; URLs carry /YYYY/MM/DD/; pagination /page/N/; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/category/matagalpa/"
+        },
+        {
+          "claim": "channel ni_mosaico_csi:ch:section_page_r002 (section_listing) at https://mosaicocsi.com/category/jinotega/: publisher_page_observed; linked section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/"
+        },
+        {
+          "claim": "channel ni_mosaico_csi:ch:section_page_r003 (section_listing) at https://mosaicocsi.com/category/sociedad/: publisher_page_observed; linked section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/"
+        },
+        {
+          "claim": "channel ni_mosaico_csi:ch:section_page_r004 (homepage_listing) at https://mosaicocsi.com/: publisher_page_observed; dated items 27-28 Dec; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://mosaicocsi.com/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Matagalpa, Jinotega",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_ni.json, NI-N04"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: exclude Fe, Valores para crecer, Opinion, Verificaciones as needed; Terms of use page not read, check before registration",
+        "access note of the delivery: donation appeal only. The 27.12. research tool failed to open the site; on 30.12. home, about, section and article pages answered",
+        "publisher (claim of the candidate file): Mosaico CSI",
+        "access model (claim of the candidate file): open",
+        "institutional control (claim of the candidate file): self-described independent",
+        "own production (claim of the candidate file): own regional reporting under house byline",
+        "syndication risk (claim of the candidate file): low; some church and international items",
+        "latest publication seen (claim of the candidate file): 2026-12-28"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://mosaicocsi.com/category/matagalpa/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://mosaicocsi.com/category/jinotega/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://mosaicocsi.com/category/sociedad/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r004",
+          "kind": "section_page",
+          "url": "https://mosaicocsi.com/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_mosaico_csi",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_mosaico_csi-url-rules/v1"
+      },
+      "web_origins": [
+        "https://mosaicocsi.com"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Costa Caribe (RACCN, RACCS)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_noticias_bluefields:ch:section_page_r001": "ni_noticias_bluefields:ch:section_page_r001",
+        "ni_noticias_bluefields:ch:section_page_r002": "ni_noticias_bluefields:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Noticias de Bluefields",
+      "evidence": [
+        {
+          "claim": "the outlet Noticias de Bluefields (https://noticiasbluefields.com/), country ni: Independent digital outlet of Caribbean Coast journalists, founded 2012.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://noticiasbluefields.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: founded 2012, group of coastal journalists, independent",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://noticiasbluefields.com/sobre-nosotros/"
+        },
+        {
+          "claim": "named as a source for this outlet: open own regional report",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://noticiasbluefields.com/blog/pacientes-renales-regresan-a-bluefields-tras-ocho-meses-en-esteli/"
+        },
+        {
+          "claim": "channel ni_noticias_bluefields:ch:section_page_r001 (section_listing) at https://noticiasbluefields.com/blog/category/costa-caribe/: publisher_page_observed; 10 dated items 22 Nov - 29 Dec 2026; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://noticiasbluefields.com/blog/category/costa-caribe/"
+        },
+        {
+          "claim": "channel ni_noticias_bluefields:ch:section_page_r002 (section_listing) at https://noticiasbluefields.com/blog/category/portada/: search_evidence; appears in search results; not fetched; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://noticiasbluefields.com/blog/category/portada/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Costa Caribe (RACCN, RACCS)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_ni.json, NI-N05"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: house byline; check language (Spanish only) and article length",
+        "publisher (claim of the candidate file): Noticias de Bluefields",
+        "access model (claim of the candidate file): open",
+        "institutional control (claim of the candidate file): self-described independent",
+        "own production (claim of the candidate file): own local reporting",
+        "syndication risk (claim of the candidate file): low",
+        "latest publication seen (claim of the candidate file): 2026-12-29"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://noticiasbluefields.com/blog/category/costa-caribe/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://noticiasbluefields.com/blog/category/portada/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_noticias_bluefields",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_noticias_bluefields-url-rules/v1"
+      },
+      "web_origins": [
+        "https://noticiasbluefields.com"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Matanzas",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Havana"
+      },
+      "channel_ids": {
+        "cu_giron:ch:section_page_r001": "cu_giron:ch:section_page_r001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Girón",
+      "evidence": [
+        {
+          "claim": "the outlet Girón (https://giron.cu/), country cu: Online and weekly newspaper of Matanzas province.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://giron.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: official press medium of Matanzas province, founded 1960, weekly print edition",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://giron.cu/periodico-giron-quienes-somos/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated article with staff byline, about 200 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://giron.cu/2026/12/27/veinte-suenos-frente-al-tablero/"
+        },
+        {
+          "claim": "channel cu_giron:ch:section_page_r001 (section_page) at https://giron.cu/category/de-matanzas/: publisher_page_observed; provincial section linked from the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://giron.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Matanzas",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_cu.json, CU-N01"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: feed address differs in scheme and host from the origin; redirect handling needed",
+        "access note of the delivery: no wall seen on the pages fetched",
+        "route not registered (it is not https): http://www.giron.cu/index.php/feed/",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): self-described official press medium of Matanzas province; the page does not name the sponsoring body",
+        "own production (claim of the candidate file): own article with staff byline seen (1 of 1 checked)",
+        "syndication risk (claim of the candidate file): national and world sections likely reprint agency text (estimated)",
+        "latest publication seen (claim of the candidate file): 2026-12-28"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cu_giron:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://giron.cu/category/de-matanzas/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "cu_giron",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cu_giron-url-rules/v1"
+      },
+      "web_origins": [
+        "https://giron.cu"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "La Habana",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Havana"
+      },
+      "channel_ids": {
+        "cu_tribuna_de_la_habana:ch:rss_r001": "cu_tribuna_de_la_habana:ch:rss_r001",
+        "cu_tribuna_de_la_habana:ch:section_page_r001": "cu_tribuna_de_la_habana:ch:section_page_r001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Tribuna de La Habana",
+      "evidence": [
+        {
+          "claim": "the outlet Tribuna de La Habana (https://www.tribuna.cu/), country cu: Provincial newspaper of Havana.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.tribuna.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: provincial newspaper of the PCC in Havana; items dated 28-30.12.2026",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.tribuna.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated, bylined, about 400 words, no agency credit",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.tribuna.cu/colectivos-laborales-realizan-actos-de-reafirmacion-revolucionaria-en-la-habana-y-repudian-agresion-de-estados-unidos-contra-cuba/"
+        },
+        {
+          "claim": "channel cu_tribuna_de_la_habana:ch:rss_r001 (rss) at https://www.tribuna.cu/feed/: publisher_page_observed; feed icon on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.tribuna.cu/"
+        },
+        {
+          "claim": "channel cu_tribuna_de_la_habana:ch:section_page_r001 (section_page) at https://www.tribuna.cu/categoria/capitalinas/: publisher_page_observed; Havana city section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.tribuna.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: La Habana",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_cu.json, CU-N02"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: capital bias; official press",
+        "access note of the delivery: no wall seen on the pages fetched",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): official provincial organ of the Communist Party of Cuba (La Habana)",
+        "own production (claim of the candidate file): own article seen (1 of 1 checked)",
+        "syndication risk (claim of the candidate file): Cuba and world sections likely reprint agency text (estimated)",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://www.tribuna.cu/feed/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.tribuna.cu/categoria/capitalinas/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "cu_tribuna_de_la_habana",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cu_tribuna_de_la_habana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.tribuna.cu"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Villa Clara",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Havana"
+      },
+      "channel_ids": {
+        "cu_vanguardia:ch:section_page_r001": "cu_vanguardia:ch:section_page_r001",
+        "cu_vanguardia:ch:section_page_r002": "cu_vanguardia:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Vanguardia",
+      "evidence": [
+        {
+          "claim": "the outlet Vanguardia (https://www.vanguardia.cu/), country cu: Provincial newspaper of Villa Clara.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vanguardia.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: newspaper of Villa Clara province; updated 30.12.2026",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vanguardia.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 28.12.2026, staff byline, 250-300 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vanguardia.cu/villa-clara/38502-condenan-santaclarenos-agresion-militar-de-los-estados-unidos-contra-cuba"
+        },
+        {
+          "claim": "channel cu_vanguardia:ch:section_page_r001 (section_page) at https://www.vanguardia.cu/villa-clara: publisher_page_observed; provincial section linked from the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vanguardia.cu/"
+        },
+        {
+          "claim": "channel cu_vanguardia:ch:section_page_r002 (section_page) at https://www.vanguardia.cu/de-cuba: publisher_page_observed; national section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vanguardia.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Villa Clara",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_cu.json, CU-N03"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: no dates on the listing, date must come from the article page",
+        "access note of the delivery: no wall seen on the pages fetched",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): provincial newspaper; party control not stated on the pages fetched",
+        "own production (claim of the candidate file): own article seen (1 of 1 checked)",
+        "syndication risk (claim of the candidate file): national/world items likely agency (estimated)",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.vanguardia.cu/villa-clara",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.vanguardia.cu/de-cuba",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "cu_vanguardia",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cu_vanguardia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vanguardia.cu"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Havana"
+      },
+      "channel_ids": {
+        "cu_oncuba:ch:rss_r001": "cu_oncuba:ch:rss_r001",
+        "cu_oncuba:ch:section_page_r001": "cu_oncuba:ch:section_page_r001",
+        "cu_oncuba:ch:section_page_r002": "cu_oncuba:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "OnCubaNews",
+      "evidence": [
+        {
+          "claim": "the outlet OnCubaNews (https://oncubanews.com/), country cu: Private digital outlet with offices in Havana and Miami.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: founded 2012 by Hugo Cancio, Fuego Enterprises; offices in Havana and Miami",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/nosotros/"
+        },
+        {
+          "claim": "named as a source for this outlet: reproduction allowed with attribution; no clause on scraping, databases or TDM",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/terminos-de-uso/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 29.12.2026, Redacción OnCuba, 450-500 words, partly based on EFE",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/cuba/francia-desaconseja-viajar-a-cuba-por-la-preocupante-situacion-de-seguridad-susceptible-de-evolucionar-rapidamente/"
+        },
+        {
+          "claim": "channel cu_oncuba:ch:rss_r001 (rss) at https://oncubanews.com/feed: publisher_page_observed; footer/header RSS icon links the relative path 'feed'; absolute form resolved, not fetched; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/"
+        },
+        {
+          "claim": "channel cu_oncuba:ch:section_page_r001 (section_page) at https://oncubanews.com/category/cuba/: publisher_page_observed; header navigation; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/"
+        },
+        {
+          "claim": "channel cu_oncuba:ch:section_page_r002 (section_listing) at https://oncubanews.com/noticias/: publisher_page_observed; news listing with items of 28-30.12.2026; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://oncubanews.com/noticias/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Fuego Enterprises, Inc. (publisher's about page)",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: production place mixed (Havana/Miami); record separately",
+        "access note of the delivery: no wall seen on the pages fetched",
+        "publisher (claim of the candidate file): Fuego Enterprises, Inc.",
+        "access model (claim of the candidate file): open",
+        "institutional control (claim of the candidate file): private company, US-based",
+        "own production (claim of the candidate file): most items 'Redacción OnCuba'; 7 EFE among about 35 listed items (counted on one page)",
+        "syndication risk (claim of the candidate file): EFE items must be identified by byline; an AI-generated image caption was seen on another article",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "cu_oncuba:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://oncubanews.com/feed",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://oncubanews.com/category/cuba/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://oncubanews.com/noticias/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "cu_oncuba",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "cu_oncuba-url-rules/v1"
+      },
+      "web_origins": [
+        "https://oncubanews.com"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Maldonado",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_fm_gente:ch:section_page_r001": "uy_fm_gente:ch:section_page_r001",
+        "uy_fm_gente:ch:section_page_r002": "uy_fm_gente:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "FM Gente",
+      "evidence": [
+        {
+          "claim": "the outlet FM Gente (https://www.fmgente.com.uy/), country uy: Radio-run written news site for Maldonado and Punta del Este.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.fmgente.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.fmgente.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: written body ~550 words, 'Redacción FM GENTE', no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.fmgente.com.uy/noticias/miguel-abella-tengo-ansias-poder-85500.html"
+        },
+        {
+          "claim": "channel uy_fm_gente:ch:section_page_r001 (homepage_listing) at https://www.fmgente.com.uy/: publisher_page_observed; dated items 2026-12-30, latest 16:00; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.fmgente.com.uy/"
+        },
+        {
+          "claim": "channel uy_fm_gente:ch:section_page_r002 (section_listing) at https://www.fmgente.com.uy/noticias/interes-general/18: publisher_indexed; numbered section page in search index; section /noticias/interes-general/ linked on home; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.fmgente.com.uy/noticias/interes-general/18"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Maldonado",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-N01"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): FM Gente 107.1",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): local interviews and reports observed (1 article sampled)",
+        "syndication risk (claim of the candidate file): national/international sections may carry agency text",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.fmgente.com.uy/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.fmgente.com.uy/noticias/interes-general/18",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_fm_gente",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_fm_gente-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.fmgente.com.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Soriano",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_agesor:ch:section_page_r001": "uy_agesor:ch:section_page_r001",
+        "uy_agesor:ch:section_page_r002": "uy_agesor:ch:section_page_r002",
+        "uy_agesor:ch:section_page_r003": "uy_agesor:ch:section_page_r003"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "AGESOR",
+      "evidence": [
+        {
+          "claim": "the outlet AGESOR (https://agesor.com.uy/), country uy: 24-hour news site for Mercedes and Soriano.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agesor.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agesor.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: body ~160 words, timestamp, free access statement",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agesor.com.uy/noticia.php?id=89027"
+        },
+        {
+          "claim": "channel uy_agesor:ch:section_page_r001 (homepage_listing) at https://agesor.com.uy/: publisher_page_observed; items 2026-12-28 to 12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agesor.com.uy/"
+        },
+        {
+          "claim": "channel uy_agesor:ch:section_page_r002 (section_listing) at https://www.agesor.com.uy/noticias.php?cat=7: publisher_page_observed; section linked on the home page (Comunidad); a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agesor.com.uy/"
+        },
+        {
+          "claim": "channel uy_agesor:ch:section_page_r003 (section_listing) at https://www.agesor.com.uy/noticias.php?cat=2: publisher_page_observed; section linked on the home page (Policiales); a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agesor.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Soriano",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-N02"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Short bodies; official-notice share needs the content gate. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): AGESOR",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): local police, municipal and river reports (no bylines)",
+        "syndication risk (claim of the candidate file): institutional notices and some national wire-like items",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_agesor:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://agesor.com.uy/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.agesor.com.uy/noticias.php?cat=7",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://www.agesor.com.uy/noticias.php?cat=2",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_agesor",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_agesor-url-rules/v1"
+      },
+      "web_origins": [
+        "https://agesor.com.uy",
+        "https://www.agesor.com.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Rocha",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_inforocha:ch:section_page_r001": "uy_inforocha:ch:section_page_r001",
+        "uy_inforocha:ch:section_page_r002": "uy_inforocha:ch:section_page_r002",
+        "uy_inforocha:ch:section_page_r003": "uy_inforocha:ch:section_page_r003"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "InfoRocha",
+      "evidence": [
+        {
+          "claim": "the outlet InfoRocha (https://inforocha.uy/), country uy: Local news site for the department of Rocha.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, 148 items in December so far",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: body ~190 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/2026/12/30/un-hombre-fue-detenido-en-investigacion-por-hurtos-a-comercios-de-rocha/"
+        },
+        {
+          "claim": "named as a source for this outlet: OPI member list (discovery evidence)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://opi.org.uy/"
+        },
+        {
+          "claim": "channel uy_inforocha:ch:section_page_r001 (section_listing) at https://inforocha.uy/category/actualidad/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/"
+        },
+        {
+          "claim": "channel uy_inforocha:ch:section_page_r002 (section_listing) at https://inforocha.uy/category/policiales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/"
+        },
+        {
+          "claim": "channel uy_inforocha:ch:section_page_r003 (homepage_listing) at https://inforocha.uy/: publisher_page_observed; items dated 2026-12-19 to 12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://inforocha.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Rocha",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-N03"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): InfoRocha",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): mostly local; no bylines",
+        "syndication risk (claim of the candidate file): departmental government notices",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://inforocha.uy/category/actualidad/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://inforocha.uy/category/policiales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://inforocha.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_inforocha",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_inforocha-url-rules/v1"
+      },
+      "web_origins": [
+        "https://inforocha.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Durazno",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_el_acontecer:ch:section_page_r001": "uy_el_acontecer:ch:section_page_r001",
+        "uy_el_acontecer:ch:section_page_r002": "uy_el_acontecer:ch:section_page_r002",
+        "uy_el_acontecer:ch:section_page_r003": "uy_el_acontecer:ch:section_page_r003",
+        "uy_el_acontecer:ch:section_page_r004": "uy_el_acontecer:ch:section_page_r004"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "El Acontecer",
+      "evidence": [
+        {
+          "claim": "the outlet El Acontecer (https://elacontecer.com.uy/), country uy: Daily newspaper of Durazno with bylined reporting.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, date, ~400 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/sociedad/rio-yi-durazno-nuevas-lluvias-30-diciembre-2026/"
+        },
+        {
+          "claim": "channel uy_el_acontecer:ch:section_page_r001 (section_listing) at https://elacontecer.com.uy/sociedad/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "channel uy_el_acontecer:ch:section_page_r002 (section_listing) at https://elacontecer.com.uy/politica/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "channel uy_el_acontecer:ch:section_page_r003 (section_listing) at https://elacontecer.com.uy/policial/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "channel uy_el_acontecer:ch:section_page_r004 (homepage_listing) at https://elacontecer.com.uy/: publisher_page_observed; items 2026-12-28 to 12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elacontecer.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Durazno",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-R09"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Exclude tendencias/necrologicos/farmacia pages. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): El Acontecer (diario)",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): bylined local reporting observed",
+        "syndication risk (claim of the candidate file): 'uruguay' and 'tendencias' sections may be non-local",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://elacontecer.com.uy/sociedad/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://elacontecer.com.uy/politica/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://elacontecer.com.uy/policial/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r004",
+          "kind": "section_page",
+          "url": "https://elacontecer.com.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_el_acontecer",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_el_acontecer-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elacontecer.com.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Salto",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_el_pueblo_salto:ch:section_page_r001": "uy_el_pueblo_salto:ch:section_page_r001",
+        "uy_el_pueblo_salto:ch:section_page_r002": "uy_el_pueblo_salto:ch:section_page_r002",
+        "uy_el_pueblo_salto:ch:section_page_r003": "uy_el_pueblo_salto:ch:section_page_r003"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "El Pueblo (Salto)",
+      "evidence": [
+        {
+          "claim": "the outlet El Pueblo (Salto) (https://elpueblodigital.uy/), country uy: Daily newspaper of Salto (LISECOR S.A.).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher, director, OPI membership, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: ~200 words, 'Redacción EL PUEBLO', no wall seen",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/salto-amanece-desbordado-debido-a-las-intensas-lluvias-que-cayeron-durante-la-madrugada/"
+        },
+        {
+          "claim": "channel uy_el_pueblo_salto:ch:section_page_r001 (section_listing) at https://elpueblodigital.uy/seccion/politica-y-gobierno/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/"
+        },
+        {
+          "claim": "channel uy_el_pueblo_salto:ch:section_page_r002 (section_listing) at https://elpueblodigital.uy/seccion/policiales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/"
+        },
+        {
+          "claim": "channel uy_el_pueblo_salto:ch:section_page_r003 (homepage_listing) at https://elpueblodigital.uy/: publisher_page_observed; items 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://elpueblodigital.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Salto",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-R12"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: LISECOR S.A. (stated on publisher site)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "access note of the delivery: Subscription link in the menu (print); no gate seen on the sampled article.",
+        "publisher (claim of the candidate file): LISECOR S.A.",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): editorial-staff reporting on Salto; some items labelled external content",
+        "syndication risk (claim of the candidate file): 'contenido externo' items must be excluded",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://elpueblodigital.uy/seccion/politica-y-gobierno/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://elpueblodigital.uy/seccion/policiales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://elpueblodigital.uy/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_el_pueblo_salto",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_el_pueblo_salto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpueblodigital.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Florida",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_florida_noticias:ch:archive_r001": "uy_florida_noticias:ch:archive_r001",
+        "uy_florida_noticias:ch:section_page_r001": "uy_florida_noticias:ch:section_page_r001",
+        "uy_florida_noticias:ch:section_page_r002": "uy_florida_noticias:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Florida Noticias",
+      "evidence": [
+        {
+          "claim": "the outlet Florida Noticias (https://floridanoticias.com.uy/), country uy: Local online daily of TVF Medios (TV Florida, FM Florida 89.3).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher group, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: ~140 words, no byline, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/detuvieron-a-un-joven-con-182-envoltorios-de-pasta-base-se-fue-a-la-carcel/"
+        },
+        {
+          "claim": "channel uy_florida_noticias:ch:section_page_r001 (section_listing) at https://floridanoticias.com.uy/category/sociedad/florida/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/"
+        },
+        {
+          "claim": "channel uy_florida_noticias:ch:section_page_r002 (section_listing) at https://floridanoticias.com.uy/category/politica/departamental/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/"
+        },
+        {
+          "claim": "channel uy_florida_noticias:ch:archive_r001 (archive) at https://floridanoticias.com.uy/blog/: publisher_page_observed; 'Todas las noticias' link; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://floridanoticias.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Florida",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json, UY-N06"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: part of TVF Medios (footer)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Short bodies. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): TVF Medios",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): local interviews and police items",
+        "syndication risk (claim of the candidate file): intendencia announcements",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://floridanoticias.com.uy/category/sociedad/florida/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://floridanoticias.com.uy/category/politica/departamental/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "kind": "archive",
+          "url": "https://floridanoticias.com.uy/blog/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_florida_noticias",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_florida_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://floridanoticias.com.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_radio_montecarlo:ch:section_page_r001": "uy_radio_montecarlo:ch:section_page_r001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Radio Montecarlo",
+      "evidence": [
+        {
+          "claim": "the outlet Radio Montecarlo (http://www.radiomontecarlo.com.uy/), country uy: National AM broadcaster with a written news site.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "http://www.radiomontecarlo.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: company, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "http://www.radiomontecarlo.com.uy/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, time, ~145 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiomontecarlo.com.uy/2026/12/30/nacionales/no-habra-aumento-de-los-combustibles-para-el-mes-de-enero/"
+        },
+        {
+          "claim": "channel uy_radio_montecarlo:ch:section_page_r001 (section_listing) at https://www.radiomontecarlo.com.uy/nacionales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "http://www.radiomontecarlo.com.uy/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Monte Carlo S.A. (footer). Possible common group with Telenoche/Canal 4: NOT verified here",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Short bodies; home redirects to http; check group overlap with uy_telenoche.",
+        "route not registered (it is not https): http://www.radiomontecarlo.com.uy/",
+        "publisher (claim of the candidate file): Monte Carlo S.A.",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): bylined national items",
+        "syndication risk (claim of the candidate file): international section may be agency text",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.radiomontecarlo.com.uy/nacionales/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_radio_montecarlo",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_radio_montecarlo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.radiomontecarlo.com.uy"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Montevideo"
+      },
+      "channel_ids": {
+        "uy_teledoce_telemundo:ch:section_page_r001": "uy_teledoce_telemundo:ch:section_page_r001",
+        "uy_teledoce_telemundo:ch:section_page_r002": "uy_teledoce_telemundo:ch:section_page_r002",
+        "uy_teledoce_telemundo:ch:section_page_r003": "uy_teledoce_telemundo:ch:section_page_r003"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Telemundo (Teledoce)",
+      "evidence": [
+        {
+          "claim": "the outlet Telemundo (Teledoce) (https://www.teledoce.com/telemundo/), country uy: News site of the national TV channel Teledoce.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/telemundo/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/telemundo/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-30 15:07, ~240 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/telemundo/nacionales/murio-un-hombre-luego-que-un-remolcador-de-buquebus-volcara-en-el-puerto-de-colonia-mientras-asistia-el-atraque-de-un-buque/"
+        },
+        {
+          "claim": "channel uy_teledoce_telemundo:ch:section_page_r001 (section_page) at https://www.teledoce.com/telemundo/nacionales/: publisher_page_observed; section linked on home; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/"
+        },
+        {
+          "claim": "channel uy_teledoce_telemundo:ch:section_page_r002 (section_page) at https://www.teledoce.com/telemundo/policiales/: publisher_page_observed; section linked on home; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/"
+        },
+        {
+          "claim": "channel uy_teledoce_telemundo:ch:section_page_r003 (homepage_listing) at https://www.teledoce.com/telemundo/: publisher_page_observed; news front page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.teledoce.com/telemundo/"
+        },
+        {
+          "claim": "time zone America/Montevideo",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Video-only items must fail the BODY gate; volume unmeasured.",
+        "shared platform: the outlet is the path /telemundo/ of its origin; the allow rule has to be bound to that path, and no other title of the platform is registered on this origin",
+        "publisher (claim of the candidate file): Teledoce",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): national news; no byline on sample",
+        "syndication risk (claim of the candidate file): international/economy may be agency",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.teledoce.com/telemundo/nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.teledoce.com/telemundo/policiales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://www.teledoce.com/telemundo/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "uy_teledoce_telemundo",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "uy_teledoce_telemundo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.teledoce.com"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_canal_4:ch:section_page_r001": "ni_canal_4:ch:section_page_r001"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Canal 4",
+      "evidence": [
+        {
+          "claim": "the outlet Canal 4 (https://www.canal4.com.ni/), country ni: Pro-government TV channel with a dated written Nicaragua section.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.canal4.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 30 Dec 2026, 'Redaccion Canal 4', about 800 words, ministry content, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.canal4.com.ni/nicaragua-proyecta-nuevas-carreteras-y-obras-estrategicas-para-2027/"
+        },
+        {
+          "claim": "named as a source for this outlet: sections include dedicated Rosario Murillo and speeches sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.canal4.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: RSF-documented family control (inventory statement, not re-verified)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/CO.PRE.PAN_Deep_Discovery_2026-12-27.json"
+        },
+        {
+          "claim": "channel ni_canal_4:ch:section_page_r001 (paginated_listing) at https://www.canal4.com.ni/nicaragua/: publisher_page_observed; 10 dated items 29-30 Dec (7 on 29th); pagination /nicaragua/page/N/; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.canal4.com.ni/nicaragua/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: family control per RSF as recorded in the 27.12. inventory; not stated on the site",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: counts in one editorial network with other state-aligned outlets for concentration; exclude speeches, Murillo section, opinion, loviral",
+        "publisher (claim of the candidate file): Canal 4 Nicaragua",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): government-aligned (inventory, RSF); site itself states nothing",
+        "own production (claim of the candidate file): bylined texts, but of 10 listed items about 5 clearly and 4 probably government-sourced",
+        "syndication risk (claim of the candidate file): high (government announcements, shared network with TN8/El 19 Digital)",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_canal_4:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.canal4.com.ni/nicaragua/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_canal_4",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_canal_4-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.canal4.com.ni"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_vos_tv:ch:section_page_r001": "ni_vos_tv:ch:section_page_r001",
+        "ni_vos_tv:ch:section_page_r002": "ni_vos_tv:ch:section_page_r002",
+        "ni_vos_tv:ch:section_page_r003": "ni_vos_tv:ch:section_page_r003"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "VOS TV",
+      "evidence": [
+        {
+          "claim": "the outlet VOS TV (https://vostv.com.ni/), country ni: Privately branded domestic TV channel with a written news site.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://vostv.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 30 Dec 2026, no personal byline, about 100 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://vostv.com.ni/nacionales/53517-controlan-incendio-forestal-en-los-pinares-de-dipi/"
+        },
+        {
+          "claim": "channel ni_vos_tv:ch:section_page_r001 (section_listing) at https://vostv.com.ni/nacionales/: publisher_page_observed; section linked, items observed on homepage; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://vostv.com.ni/"
+        },
+        {
+          "claim": "channel ni_vos_tv:ch:section_page_r002 (section_listing) at https://vostv.com.ni/economia/: publisher_page_observed; section linked; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://vostv.com.ni/"
+        },
+        {
+          "claim": "channel ni_vos_tv:ch:section_page_r003 (section_listing) at https://vostv.com.ni/reportajes/: publisher_page_observed; section linked, not read; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://vostv.com.ni/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: the only sampled article is under 150 words; exclude empresas, rse, farandula, videos, galerias",
+        "publisher (claim of the candidate file): VOS TV",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): short own items; corporate (RSE, empresas) content present",
+        "syndication risk (claim of the candidate file): medium",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://vostv.com.ni/nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://vostv.com.ni/economia/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://vostv.com.ni/reportajes/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_vos_tv",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_vos_tv-url-rules/v1"
+      },
+      "web_origins": [
+        "https://vostv.com.ni"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_barricada:ch:section_page_r001": "ni_barricada:ch:section_page_r001",
+        "ni_barricada:ch:section_page_r002": "ni_barricada:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Diario Barricada",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Barricada (https://diariobarricada.com/), country ni: FSLN-branded digital successor of the party daily.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariobarricada.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: sections, FSLN logo in footer",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariobarricada.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: date on article, byline, about 250-300 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariobarricada.com/economia/china-y-mexico-exploran-oportunidades-comerciales-con-nicaragua-en-el-ii-foro-de-nicaragua-exporta-2026/"
+        },
+        {
+          "claim": "named as a source for this outlet: search-result summary: pro-government Sandinista outlet; page not fetched",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://statemediamonitor.com/2026/06/barricada/"
+        },
+        {
+          "claim": "channel ni_barricada:ch:section_page_r001 (paginated_listing) at https://diariobarricada.com/category/nacionales: publisher_page_observed; 13 items; /page/N/ up to 1395; no dates on listing; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariobarricada.com/category/nacionales"
+        },
+        {
+          "claim": "channel ni_barricada:ch:section_page_r002 (section_listing) at https://diariobarricada.com/category/economia: publisher_page_observed; linked section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariobarricada.com/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: FSLN logo in footer; legal owner unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: exclude discursos, historia, efemerides, analisis, official messages",
+        "access note of the delivery: optional login shown, does not block the article",
+        "publisher (claim of the candidate file): Diario Barricada",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): party-aligned (FSLN branding)",
+        "own production (claim of the candidate file): bylined short news",
+        "syndication risk (claim of the candidate file): high for government statements and international items",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_barricada:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diariobarricada.com/category/nacionales",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_barricada:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://diariobarricada.com/category/economia",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_barricada",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_barricada-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariobarricada.com"
+      ]
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Managua"
+      },
+      "channel_ids": {
+        "ni_viva_nicaragua:ch:section_page_r001": "ni_viva_nicaragua:ch:section_page_r001",
+        "ni_viva_nicaragua:ch:section_page_r002": "ni_viva_nicaragua:ch:section_page_r002"
+      },
+      "channels_disabled_for_the_canary": [],
+      "display_name": "Viva Nicaragua (Canal 13)",
+      "evidence": [
+        {
+          "claim": "the outlet Viva Nicaragua (Canal 13) (https://www.vivanicaragua.com.ni/), country ni: TV channel news site with short social and municipal items.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vivanicaragua.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher Canal Trece, Celeste S.A",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vivanicaragua.com.ni/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, date 29/30 Dec, about 150-200 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vivanicaragua.com.ni/2026/12/30/sociales/wiwili-mujeres-salud-inauguracion/"
+        },
+        {
+          "claim": "channel ni_viva_nicaragua:ch:section_page_r001 (section_listing) at https://www.vivanicaragua.com.ni/noticias/: publisher_page_observed; section linked; article URLs carry /YYYY/MM/DD/; section page itself not fetched; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vivanicaragua.com.ni/"
+        },
+        {
+          "claim": "channel ni_viva_nicaragua:ch:section_page_r002 (homepage_listing) at https://www.vivanicaragua.com.ni/: publisher_page_observed; 10 items of 30 Dec; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.vivanicaragua.com.ni/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_decided_by_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Celeste S.A (footer); persons behind it not verified",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: many items at or under 150 words; large share of virals and entertainment",
+        "publisher (claim of the candidate file): Viva Nicaragua Canal Trece, Celeste S.A",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "institutional control (claim of the candidate file): unknown (linked in the Nueva Radio YA network block)",
+        "own production (claim of the candidate file): bylined municipal items",
+        "syndication risk (claim of the candidate file): high for international, viral and government items",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.vivanicaragua.com.ni/noticias/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.vivanicaragua.com.ni/",
+          "valid_from": "unknown"
+        }
+      ],
+      "new_outlet": true,
+      "outlet_id": "ni_viva_nicaragua",
+      "review_notes_cleared": [],
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "ni_viva_nicaragua-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vivanicaragua.com.ni"
+      ]
+    }
+  ],
+  "registry_sha256_after": "1561ec7415695efc151604af5a465b366135a753d2373272ee879d6eb8d16aa1",
+  "registry_sha256_before": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c",
+  "reviewed_on": "2026-12-31",
+  "schema": "coprepan-registry-registration/v1",
+  "scope": "outlets of source qualification wave 5 (cu, ni, uy); the registration enables a capped, separately authorised qualification and nothing else",
+  "selection_rule": "candidate files of agent research: objects with recommendation 'qualify' and status 'new' or 'known_candidate', or named; channels only from evidenced routes on the outlet's own host that list articles",
+  "timezone_basis": "per outlet, in its evidence: the country's one IANA zone, else the zone of the stated region or of the capital"
+}

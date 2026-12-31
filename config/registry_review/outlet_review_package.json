@@ -3905,10 +3905,87 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 0,
-      "channel_kinds": {},
-      "channel_legacy_statuses": {},
-      "channels": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cu_giron:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_giron:ch:section_page_category_de_matanzas",
+          "url": "https://giron.cu/category/de-matanzas/"
+        }
+      ],
+      "country_id": "cu",
+      "display_name": "Girón",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cu_giron",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cu_giron",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://giron.cu"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "rss": 1,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "cu_granma:ch:rss_q001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_granma:ch:rss_main",
+          "url": "https://www.granma.cu/feed"
+        },
+        {
+          "channel_id": "cu_granma:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_granma:ch:section_page_cuba",
+          "url": "https://www.granma.cu/cuba"
+        }
+      ],
       "country_id": "cu",
       "display_name": "Granma",
       "hosts_not_of_the_outlet": [],
@@ -3925,7 +4002,7 @@
       "outlet_id": "cu_granma",
       "publisher": "unknown",
       "publisher_evidence": [],
-      "recommended_action": "FIND_CHANNELS_OR_LEAVE_UNREGISTERED",
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
       "recommended_outlet_id": "cu_granma",
       "unknown_fields": [
         "outlet_type",
@@ -3934,13 +4011,11 @@
         "region",
         "scope",
         "access_model",
-        "medium",
-        "timezone",
-        "same_outlet_basis"
+        "medium"
       ],
-      "url_rules_are_placeholder": true,
+      "url_rules_are_placeholder": false,
       "warnings": [
-        "no_channel"
+        "no_channel_was_active_in_legacy"
       ],
       "web_origins": [
         "https://www.granma.cu"
@@ -4069,11 +4144,14 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 1,
+      "channel_count": 3,
       "channel_kinds": {
+        "rss": 1,
+        "section_page": 1,
         "sitemap_index": 1
       },
       "channel_legacy_statuses": {
+        "None": 2,
         "inactive": 1
       },
       "channels": [
@@ -4088,6 +4166,30 @@
           "notes": [],
           "recommended_channel_id": "cu_juventud_rebelde:ch:sitemap_index_main",
           "url": "https://www.juventudrebelde.cu/sitemap.xml"
+        },
+        {
+          "channel_id": "cu_juventud_rebelde:ch:rss_q001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_juventud_rebelde:ch:rss_main",
+          "url": "https://www.juventudrebelde.cu/rss"
+        },
+        {
+          "channel_id": "cu_juventud_rebelde:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_juventud_rebelde:ch:section_page_cuba",
+          "url": "https://www.juventudrebelde.cu/cuba"
         }
       ],
       "country_id": "cu",
@@ -4127,12 +4229,89 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 2,
+      "channel_count": 3,
       "channel_kinds": {
-        "atom": 1,
-        "rss": 1
+        "rss": 1,
+        "section_page": 2
       },
       "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "cu_oncuba:ch:rss_r001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_oncubanews:ch:rss_main",
+          "url": "https://oncubanews.com/feed"
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_oncubanews:ch:section_page_category_cuba",
+          "url": "https://oncubanews.com/category/cuba/"
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_oncubanews:ch:section_page_noticias",
+          "url": "https://oncubanews.com/noticias/"
+        }
+      ],
+      "country_id": "cu",
+      "display_name": "OnCubaNews",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cu_oncuba",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cu_oncubanews",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://oncubanews.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "atom": 1,
+        "rss": 2,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2,
         "technically_empty": 2
       },
       "channels": [
@@ -4159,6 +4338,30 @@
           "notes": [],
           "recommended_channel_id": "cu_periodico_26:ch:atom_index_php_es_format_feed_type_atom",
           "url": "http://www.periodico26.cu/index.php/es/?format=feed&type=atom"
+        },
+        {
+          "channel_id": "cu_periodico26:ch:rss_q001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_periodico_26:ch:rss_index_php_es_format_feed_type_rss_2",
+          "url": "https://www.periodico26.cu/index.php/es/?format=feed&type=rss"
+        },
+        {
+          "channel_id": "cu_periodico26:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_periodico_26:ch:section_page_index_php_es_de_las_tunas_2",
+          "url": "https://www.periodico26.cu/index.php/es/de-las-tunas-2"
         }
       ],
       "country_id": "cu",
@@ -4197,7 +4400,8 @@
       ],
       "web_origins": [
         "http://www.periodico26.cu",
-        "http://periodico26.cu"
+        "http://periodico26.cu",
+        "https://www.periodico26.cu"
       ]
     },
     {
@@ -4332,6 +4536,126 @@
       "warnings": [],
       "web_origins": [
         "https://www.trabajadores.cu"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "rss": 1,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:rss_r001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_tribuna_de_la_habana:ch:rss_main",
+          "url": "https://www.tribuna.cu/feed/"
+        },
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_tribuna_de_la_habana:ch:section_page_categoria_capitalinas",
+          "url": "https://www.tribuna.cu/categoria/capitalinas/"
+        }
+      ],
+      "country_id": "cu",
+      "display_name": "Tribuna de La Habana",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cu_tribuna_de_la_habana",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cu_tribuna_de_la_habana",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.tribuna.cu"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_vanguardia:ch:section_page_villa_clara",
+          "url": "https://www.vanguardia.cu/villa-clara"
+        },
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cu_vanguardia:ch:section_page_de_cuba",
+          "url": "https://www.vanguardia.cu/de-cuba"
+        }
+      ],
+      "country_id": "cu",
+      "display_name": "Vanguardia",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cu_vanguardia",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cu_vanguardia",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "display_name_shared_across_countries",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.vanguardia.cu"
       ]
     },
     {
@@ -8259,6 +8583,7 @@
       ],
       "url_rules_are_placeholder": false,
       "warnings": [
+        "display_name_shared_across_countries",
         "no_channel_was_active_in_legacy"
       ],
       "web_origins": [
@@ -8376,12 +8701,13 @@
     },
     {
       "additional_origin_candidates": [],
-      "channel_count": 1,
+      "channel_count": 2,
       "channel_kinds": {
+        "rss": 1,
         "section_page": 1
       },
       "channel_legacy_statuses": {
-        "None": 1
+        "None": 2
       },
       "channels": [
         {
@@ -8395,6 +8721,18 @@
           "notes": [],
           "recommended_channel_id": "ni_agenda_propia_nicaragua:ch:section_page_category_noticias",
           "url": "https://agendapropianicaragua.press/category/noticias/"
+        },
+        {
+          "channel_id": "ni_agenda_propia_nicaragua:ch:rss_q001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_agenda_propia_nicaragua:ch:rss_category_noticias_feed",
+          "url": "https://agendapropianicaragua.press/category/noticias/feed/"
         }
       ],
       "country_id": "ni",
@@ -8484,6 +8822,117 @@
       ],
       "web_origins": [
         "https://www.articulo66.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "ni_barricada:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_diario_barricada:ch:section_page_category_nacionales",
+          "url": "https://diariobarricada.com/category/nacionales"
+        },
+        {
+          "channel_id": "ni_barricada:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_diario_barricada:ch:section_page_category_economia",
+          "url": "https://diariobarricada.com/category/economia"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Diario Barricada",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_barricada",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_diario_barricada",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://diariobarricada.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "ni_canal_4:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_canal_4:ch:section_page_nicaragua",
+          "url": "https://www.canal4.com.ni/nicaragua/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Canal 4",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_canal_4",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_canal_4",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.canal4.com.ni"
       ]
     },
     {
@@ -9002,6 +9451,89 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "section_page": 4
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_mosaico_csi:ch:section_page_category_matagalpa",
+          "url": "https://mosaicocsi.com/category/matagalpa/"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_mosaico_csi:ch:section_page_category_jinotega",
+          "url": "https://mosaicocsi.com/category/jinotega/"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_mosaico_csi:ch:section_page_category_sociedad",
+          "url": "https://mosaicocsi.com/category/sociedad/"
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_mosaico_csi:ch:section_page_root",
+          "url": "https://mosaicocsi.com/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Mosaico CSI",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_mosaico_csi",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_mosaico_csi",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://mosaicocsi.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
         "section_page": 1
@@ -9100,6 +9632,164 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_noticias_de_bluefields:ch:section_page_blog_category_costa_caribe",
+          "url": "https://noticiasbluefields.com/blog/category/costa-caribe/"
+        },
+        {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_noticias_de_bluefields:ch:section_page_blog_category_portada",
+          "url": "https://noticiasbluefields.com/blog/category/portada/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Noticias de Bluefields",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_noticias_bluefields",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_noticias_de_bluefields",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://noticiasbluefields.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 5,
+      "channel_kinds": {
+        "section_page": 5
+      },
+      "channel_legacy_statuses": {
+        "None": 5
+      },
+      "channels": [
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_nueva_radio_ya:ch:section_page_nacionales",
+          "url": "https://nuevaya.com.ni/nacionales/"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_nueva_radio_ya:ch:section_page_sucesos",
+          "url": "https://nuevaya.com.ni/sucesos/"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_nueva_radio_ya:ch:section_page_ya_mi_municipio",
+          "url": "https://nuevaya.com.ni/ya-mi-municipio/"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_nueva_radio_ya:ch:section_page_politicas",
+          "url": "https://nuevaya.com.ni/politicas/"
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r005",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_la_nueva_radio_ya:ch:section_page_judiciales_ya",
+          "url": "https://nuevaya.com.ni/judiciales-ya/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "La Nueva Radio YA",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_nueva_radio_ya",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_la_nueva_radio_ya",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://nuevaya.com.ni"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
         "section_page": 1
@@ -9158,6 +9848,55 @@
       },
       "channels": [
         {
+          "channel_id": "ni_radio_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_radio_nicaragua:ch:section_page_category_nacionales",
+          "url": "https://radionicaragua.com.ni/category/nacionales/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Radio Nicaragua",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_radio_nicaragua",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_radio_nicaragua",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://radionicaragua.com.ni"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
           "channel_id": "ni_radio_vos:ch:section_page_r001",
           "kind": "section_page",
           "legacy_discovered_by": null,
@@ -9192,6 +9931,141 @@
       ],
       "web_origins": [
         "https://laradiovos.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_viva_nicaragua_canal_13:ch:section_page_noticias",
+          "url": "https://www.vivanicaragua.com.ni/noticias/"
+        },
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_viva_nicaragua_canal_13:ch:section_page_root",
+          "url": "https://www.vivanicaragua.com.ni/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "Viva Nicaragua (Canal 13)",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_viva_nicaragua",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_viva_nicaragua_canal_13",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.vivanicaragua.com.ni"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_vos_tv:ch:section_page_nacionales",
+          "url": "https://vostv.com.ni/nacionales/"
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_vos_tv:ch:section_page_economia",
+          "url": "https://vostv.com.ni/economia/"
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "ni_vos_tv:ch:section_page_reportajes",
+          "url": "https://vostv.com.ni/reportajes/"
+        }
+      ],
+      "country_id": "ni",
+      "display_name": "VOS TV",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "ni_vos_tv",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "ni_vos_tv",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://vostv.com.ni"
       ]
     },
     {
@@ -12292,6 +13166,78 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_agesor:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_agesor:ch:section_page_root",
+          "url": "https://agesor.com.uy/"
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_agesor:ch:section_page_noticias_cat_7",
+          "url": "https://www.agesor.com.uy/noticias.php?cat=7"
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_agesor:ch:section_page_noticias_cat_2",
+          "url": "https://www.agesor.com.uy/noticias.php?cat=2"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "AGESOR",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_agesor",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_agesor",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://agesor.com.uy",
+        "https://www.agesor.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 5,
       "channel_kinds": {
         "section_page": 5
@@ -12383,6 +13329,89 @@
       ],
       "web_origins": [
         "https://diariocambio.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "section_page": 4
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_acontecer:ch:section_page_sociedad",
+          "url": "https://elacontecer.com.uy/sociedad/"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_acontecer:ch:section_page_politica",
+          "url": "https://elacontecer.com.uy/politica/"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_acontecer:ch:section_page_policial",
+          "url": "https://elacontecer.com.uy/policial/"
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_acontecer:ch:section_page_root",
+          "url": "https://elacontecer.com.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "El Acontecer",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_el_acontecer",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_el_acontecer",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elacontecer.com.uy"
       ]
     },
     {
@@ -12638,6 +13667,77 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_pueblo_salto:ch:section_page_seccion_politica_y_gobierno",
+          "url": "https://elpueblodigital.uy/seccion/politica-y-gobierno/"
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_pueblo_salto:ch:section_page_seccion_policiales",
+          "url": "https://elpueblodigital.uy/seccion/policiales/"
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_el_pueblo_salto:ch:section_page_root",
+          "url": "https://elpueblodigital.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "El Pueblo (Salto)",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_el_pueblo_salto",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_el_pueblo_salto",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elpueblodigital.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 5,
       "channel_kinds": {
         "archive": 3,
@@ -12732,6 +13832,208 @@
       ],
       "web_origins": [
         "https://www.eltelegrafo.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_florida_noticias:ch:section_page_category_sociedad_florida",
+          "url": "https://floridanoticias.com.uy/category/sociedad/florida/"
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_florida_noticias:ch:section_page_category_politica_departamental",
+          "url": "https://floridanoticias.com.uy/category/politica/departamental/"
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_florida_noticias:ch:archive_blog",
+          "url": "https://floridanoticias.com.uy/blog/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Florida Noticias",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_florida_noticias",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_florida_noticias",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://floridanoticias.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_fm_gente:ch:section_page_root",
+          "url": "https://www.fmgente.com.uy/"
+        },
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_fm_gente:ch:section_page_noticias_interes_general_18",
+          "url": "https://www.fmgente.com.uy/noticias/interes-general/18"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "FM Gente",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_fm_gente",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_fm_gente",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.fmgente.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_inforocha:ch:section_page_category_actualidad",
+          "url": "https://inforocha.uy/category/actualidad/"
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_inforocha:ch:section_page_category_policiales",
+          "url": "https://inforocha.uy/category/policiales/"
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_inforocha:ch:section_page_root",
+          "url": "https://inforocha.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "InfoRocha",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_inforocha",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_inforocha",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://inforocha.uy"
       ]
     },
     {
@@ -12912,6 +14214,129 @@
       ],
       "web_origins": [
         "https://www.montevideo.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_radio_montecarlo:ch:section_page_nacionales",
+          "url": "https://www.radiomontecarlo.com.uy/nacionales/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Radio Montecarlo",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_radio_montecarlo",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_radio_montecarlo",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.radiomontecarlo.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_telemundo_teledoce:ch:section_page_telemundo_nacionales",
+          "url": "https://www.teledoce.com/telemundo/nacionales/"
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_telemundo_teledoce:ch:section_page_telemundo_policiales",
+          "url": "https://www.teledoce.com/telemundo/policiales/"
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_telemundo_teledoce:ch:section_page_telemundo",
+          "url": "https://www.teledoce.com/telemundo/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Telemundo (Teledoce)",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_teledoce_telemundo",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_telemundo_teledoce",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "id_spelling_differs_from_the_convention",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.teledoce.com"
       ]
     },
     {
@@ -13768,7 +15193,7 @@
       ]
     }
   ],
-  "registry_sha256": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c",
+  "registry_sha256": "edee3edd2d0fa1c098afb307295dd74c1dca2badb7f7734e764d3560e8cb1be3",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -13784,23 +15209,23 @@
   "summary": {
     "by_recommended_action": {
       "CHECK_CHANNEL_ATTRIBUTION": 5,
-      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 148,
-      "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 6
+      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 169,
+      "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 5
     },
     "by_warning": {
       "channels_of_unknown_type": 5,
       "channels_on_hosts_that_are_not_the_outlet": 4,
       "channels_on_the_origin_of_another_outlet": 1,
-      "display_name_shared_across_countries": 25,
-      "id_spelling_differs_from_the_convention": 27,
+      "display_name_shared_across_countries": 27,
+      "id_spelling_differs_from_the_convention": 33,
       "legacy_code_is_not_ascii": 6,
-      "no_channel": 6,
-      "no_channel_was_active_in_legacy": 123,
+      "no_channel": 5,
+      "no_channel_was_active_in_legacy": 144,
       "origin_is_plain_http": 1
     },
-    "channels": 526,
-    "ids_changed_by_the_convention": 27,
-    "outlets": 159,
+    "channels": 583,
+    "ids_changed_by_the_convention": 33,
+    "outlets": 179,
     "review_cases": 1
   }
 }

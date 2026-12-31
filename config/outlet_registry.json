@@ -5401,7 +5401,77 @@
     },
     {
       "access_model": "unknown",
-      "channels": [],
+      "channels": [
+        {
+          "channel_id": "cu_giron:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://giron.cu/category/de-matanzas/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "Girón",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_giron",
+      "outlet_type": "unknown",
+      "region": "Matanzas",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_giron-url-rules/v1"
+      },
+      "web_origins": [
+        "https://giron.cu"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cu_granma:ch:rss_q001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.granma.cu/feed",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_granma:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.granma.cu/cuba",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
       "city": "unknown",
       "country_id": "cu",
       "display_names": [
@@ -5442,16 +5512,16 @@
       "outlet_id": "cu_granma",
       "outlet_type": "unknown",
       "region": "unknown",
-      "registration_status": "proposed",
+      "registration_status": "registered",
       "review_notes": [],
-      "same_outlet_basis": "unknown",
+      "same_outlet_basis": "not_applicable",
       "scope": "unknown",
-      "timezone": "unknown",
+      "timezone": "America/Havana",
       "url_rules": {
         "significant_query_params": [],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "proposed"
+        "version": "cu_granma-url-rules/v1"
       },
       "web_origins": [
         "https://www.granma.cu"
@@ -5755,6 +5825,28 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "cu_juventud_rebelde:ch:rss_q001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.juventudrebelde.cu/rss",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_juventud_rebelde:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.juventudrebelde.cu/cuba",
+              "valid_from": "unknown"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -5816,6 +5908,75 @@
       },
       "web_origins": [
         "https://www.juventudrebelde.cu"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cu_oncuba:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oncubanews.com/feed",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oncubanews.com/category/cuba/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_oncuba:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://oncubanews.com/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "OnCubaNews",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_oncuba",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_oncuba-url-rules/v1"
+      },
+      "web_origins": [
+        "https://oncubanews.com"
       ]
     },
     {
@@ -5886,6 +6047,28 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "cu_periodico26:ch:rss_q001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.periodico26.cu/index.php/es/?format=feed&type=rss",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_periodico26:ch:section_page_q001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.periodico26.cu/index.php/es/de-las-tunas-2",
+              "valid_from": "unknown"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -5947,7 +6130,8 @@
       },
       "web_origins": [
         "http://www.periodico26.cu",
-        "http://periodico26.cu"
+        "http://periodico26.cu",
+        "https://www.periodico26.cu"
       ]
     },
     {
@@ -6245,6 +6429,122 @@
       },
       "web_origins": [
         "https://www.trabajadores.cu"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.tribuna.cu/feed/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_tribuna_de_la_habana:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.tribuna.cu/categoria/capitalinas/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "Tribuna de La Habana",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_tribuna_de_la_habana",
+      "outlet_type": "unknown",
+      "region": "La Habana",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_tribuna_de_la_habana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.tribuna.cu"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.vanguardia.cu/villa-clara",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cu_vanguardia:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.vanguardia.cu/de-cuba",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cu",
+      "display_names": [
+        {
+          "name": "Vanguardia",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cu_vanguardia",
+      "outlet_type": "unknown",
+      "region": "Villa Clara",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Havana",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cu_vanguardia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vanguardia.cu"
       ]
     },
     {
@@ -12285,6 +12585,17 @@
               "valid_from": "unknown"
             }
           ]
+        },
+        {
+          "channel_id": "ni_agenda_propia_nicaragua:ch:rss_q001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://agendapropianicaragua.press/category/noticias/feed/",
+              "valid_from": "unknown"
+            }
+          ]
         }
       ],
       "city": "unknown",
@@ -12375,6 +12686,111 @@
       },
       "web_origins": [
         "https://www.articulo66.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_barricada:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariobarricada.com/category/nacionales",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_barricada:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariobarricada.com/category/economia",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Diario Barricada",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_barricada",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_barricada-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariobarricada.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_canal_4:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.canal4.com.ni/nicaragua/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Canal 4",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_canal_4",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_canal_4-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.canal4.com.ni"
       ]
     },
     {
@@ -13030,6 +13446,86 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://mosaicocsi.com/category/matagalpa/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://mosaicocsi.com/category/jinotega/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://mosaicocsi.com/category/sociedad/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_mosaico_csi:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://mosaicocsi.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Mosaico CSI",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_mosaico_csi",
+      "outlet_type": "unknown",
+      "region": "Matagalpa, Jinotega",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_mosaico_csi-url-rules/v1"
+      },
+      "web_origins": [
+        "https://mosaicocsi.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_nicaragua_actual:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -13124,6 +13620,155 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://noticiasbluefields.com/blog/category/costa-caribe/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_noticias_bluefields:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://noticiasbluefields.com/blog/category/portada/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Noticias de Bluefields",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_noticias_bluefields",
+      "outlet_type": "unknown",
+      "region": "Costa Caribe (RACCN, RACCS)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_noticias_bluefields-url-rules/v1"
+      },
+      "web_origins": [
+        "https://noticiasbluefields.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nuevaya.com.ni/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nuevaya.com.ni/sucesos/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nuevaya.com.ni/ya-mi-municipio/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nuevaya.com.ni/politicas/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_nueva_radio_ya:ch:section_page_r005",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://nuevaya.com.ni/judiciales-ya/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "La Nueva Radio YA",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_nueva_radio_ya",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_nueva_radio_ya-url-rules/v1"
+      },
+      "web_origins": [
+        "https://nuevaya.com.ni"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_onda_local:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -13171,6 +13816,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "ni_radio_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://radionicaragua.com.ni/category/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Radio Nicaragua",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_radio_nicaragua",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_radio_nicaragua-url-rules/v1"
+      },
+      "web_origins": [
+        "https://radionicaragua.com.ni"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "ni_radio_vos:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -13212,6 +13904,133 @@
       },
       "web_origins": [
         "https://laradiovos.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.vivanicaragua.com.ni/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_viva_nicaragua:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.vivanicaragua.com.ni/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "Viva Nicaragua (Canal 13)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_viva_nicaragua",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_viva_nicaragua-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vivanicaragua.com.ni"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://vostv.com.ni/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://vostv.com.ni/economia/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "ni_vos_tv:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://vostv.com.ni/reportajes/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "ni",
+      "display_names": [
+        {
+          "name": "VOS TV",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "ni_vos_tv",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Managua",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "ni_vos_tv-url-rules/v1"
+      },
+      "web_origins": [
+        "https://vostv.com.ni"
       ]
     },
     {
@@ -18709,6 +19528,76 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "uy_agesor:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://agesor.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.agesor.com.uy/noticias.php?cat=7",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_agesor:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.agesor.com.uy/noticias.php?cat=2",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "AGESOR",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_agesor",
+      "outlet_type": "unknown",
+      "region": "Soriano",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_agesor-url-rules/v1"
+      },
+      "web_origins": [
+        "https://agesor.com.uy",
+        "https://www.agesor.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "uy_diario_cambio:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -18803,6 +19692,86 @@
       },
       "web_origins": [
         "https://diariocambio.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elacontecer.com.uy/sociedad/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elacontecer.com.uy/politica/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elacontecer.com.uy/policial/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_acontecer:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elacontecer.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "El Acontecer",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_el_acontecer",
+      "outlet_type": "unknown",
+      "region": "Durazno",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_el_acontecer-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elacontecer.com.uy"
       ]
     },
     {
@@ -19301,6 +20270,75 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpueblodigital.uy/seccion/politica-y-gobierno/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpueblodigital.uy/seccion/policiales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_el_pueblo_salto:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpueblodigital.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "El Pueblo (Salto)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_el_pueblo_salto",
+      "outlet_type": "unknown",
+      "region": "Salto",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_el_pueblo_salto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpueblodigital.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "uy_el_telegrafo:ch:archive_r001",
           "kind": "archive",
           "legacy_observed": {},
@@ -19395,6 +20433,202 @@
       },
       "web_origins": [
         "https://www.eltelegrafo.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://floridanoticias.com.uy/category/sociedad/florida/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://floridanoticias.com.uy/category/politica/departamental/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://floridanoticias.com.uy/blog/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Florida Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_florida_noticias",
+      "outlet_type": "unknown",
+      "region": "Florida",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_florida_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://floridanoticias.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.fmgente.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.fmgente.com.uy/noticias/interes-general/18",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "FM Gente",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_fm_gente",
+      "outlet_type": "unknown",
+      "region": "Maldonado",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_fm_gente-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.fmgente.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://inforocha.uy/category/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://inforocha.uy/category/policiales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_inforocha:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://inforocha.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "InfoRocha",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_inforocha",
+      "outlet_type": "unknown",
+      "region": "Rocha",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_inforocha-url-rules/v1"
+      },
+      "web_origins": [
+        "https://inforocha.uy"
       ]
     },
     {
@@ -19638,6 +20872,122 @@
       },
       "web_origins": [
         "https://www.montevideo.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.radiomontecarlo.com.uy/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Radio Montecarlo",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_radio_montecarlo",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_radio_montecarlo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.radiomontecarlo.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.teledoce.com/telemundo/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.teledoce.com/telemundo/policiales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_teledoce_telemundo:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.teledoce.com/telemundo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Telemundo (Teledoce)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_teledoce_telemundo",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_teledoce_telemundo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.teledoce.com"
       ]
     },
     {

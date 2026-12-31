@@ -1,0 +1,127 @@
+{
+  "fetch_records": 93,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 29,
+  "pending_pack_and_index_bytes": 5710622,
+  "received_body_bytes": 5515046,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 21.70057,
+    "median": 8.64373,
+    "n": 93,
+    "p90": 10.906959
+  },
+  "requests": {
+    "by_outlet": {
+      "cu_giron": {
+        "item": 0,
+        "other": 4
+      },
+      "cu_granma": {
+        "item": 0,
+        "other": 3
+      },
+      "cu_juventud_rebelde": {
+        "item": 0,
+        "other": 6
+      },
+      "cu_oncuba": {
+        "item": 0,
+        "other": 3
+      },
+      "cu_periodico26": {
+        "item": 0,
+        "other": 3
+      },
+      "cu_tribuna_de_la_habana": {
+        "item": 0,
+        "other": 5
+      },
+      "cu_vanguardia": {
+        "item": 0,
+        "other": 1
+      },
+      "ni_agenda_propia_nicaragua": {
+        "item": 0,
+        "other": 5
+      },
+      "ni_barricada": {
+        "item": 0,
+        "other": 5
+      },
+      "ni_canal_4": {
+        "item": 0,
+        "other": 4
+      },
+      "ni_mosaico_csi": {
+        "item": 0,
+        "other": 1
+      },
+      "ni_noticias_bluefields": {
+        "item": 0,
+        "other": 6
+      },
+      "ni_nueva_radio_ya": {
+        "item": 0,
+        "other": 6
+      },
+      "ni_radio_nicaragua": {
+        "item": 0,
+        "other": 4
+      },
+      "ni_viva_nicaragua": {
+        "item": 0,
+        "other": 3
+      },
+      "ni_vos_tv": {
+        "item": 0,
+        "other": 3
+      },
+      "uy_agesor": {
+        "item": 0,
+        "other": 6
+      },
+      "uy_el_acontecer": {
+        "item": 0,
+        "other": 6
+      },
+      "uy_el_pueblo_salto": {
+        "item": 0,
+        "other": 3
+      },
+      "uy_florida_noticias": {
+        "item": 0,
+        "other": 6
+      },
+      "uy_fm_gente": {
+        "item": 0,
+        "other": 5
+      },
+      "uy_inforocha": {
+        "item": 0,
+        "other": 6
+      },
+      "uy_radio_montecarlo": {
+        "item": 0,
+        "other": 2
+      },
+      "uy_teledoce_telemundo": {
+        "item": 0,
+        "other": 1
+      }
+    },
+    "item": 0,
+    "other": 97,
+    "total": 97
+  },
+  "response_classes": {
+    "200": 85,
+    "301": 2,
+    "403": 3,
+    "404": 2,
+    "failed:timeout": 1
+  },
+  "run_id": "acq1-20261230T234906344389Z-61f2e6a2b67d",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}

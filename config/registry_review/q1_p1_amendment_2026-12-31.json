@@ -1,0 +1,168 @@
+{
+  "amendments": [
+    {
+      "add_channels": [
+        {
+          "channel_id": "ni_agenda_propia_nicaragua:ch:rss_q001",
+          "kind": "rss",
+          "url": "https://agendapropianicaragua.press/category/noticias/feed/",
+          "valid_from": "unknown"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the outlet Agenda Propia Nicaragua (https://agendapropianicaragua.press/), country ni: Exile, narrative and feminist newsroom (self-description, recorded).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agendapropianicaragua.press/"
+        },
+        {
+          "claim": "named as a source for this outlet: date present in span.bs-blog-date on 4 of 4 posts, latest 2026-12-28",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "docs/intake/wave/q1_2027/source_questions.md"
+        },
+        {
+          "claim": "channel ni_agenda_propia_nicaragua:ch:rss_q001 (rss) at https://agendapropianicaragua.press/category/noticias/feed/: publisher_page_observed; advertised on the stored listing page per source_questions.md section 3; never requested; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_ni.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://agendapropianicaragua.press/category/noticias/"
+        },
+        {
+          "claim": "time zone America/Managua",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "outlet_id": "ni_agenda_propia_nicaragua",
+      "reason": "fix is known: read the feed (1 request) or a publisher-bound header date rule, testable offline on stored pages | gender perspective, exile",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cu_juventud_rebelde:ch:rss_q001",
+          "kind": "rss",
+          "url": "https://www.juventudrebelde.cu/rss",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_juventud_rebelde:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://www.juventudrebelde.cu/cuba",
+          "valid_from": "unknown"
+        }
+      ],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the outlet Juventud Rebelde (https://www.juventudrebelde.cu/), country cu: National youth daily.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.juventudrebelde.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: items dated 29-30.12.2026",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.juventudrebelde.cu/"
+        },
+        {
+          "claim": "channel cu_juventud_rebelde:ch:rss_q001 (rss) at https://www.juventudrebelde.cu/rss: publisher_page_observed; RSS link on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.juventudrebelde.cu/"
+        },
+        {
+          "claim": "channel cu_juventud_rebelde:ch:section_page_q001 (section_page) at https://www.juventudrebelde.cu/cuba: publisher_page_observed; Cuba section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.juventudrebelde.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "outlet_id": "cu_juventud_rebelde",
+      "reason": "Registered sitemap ends in 2021; the home page advertises /rss, one probe should fix the channel. | second national official daily",
+      "url_rules": null
+    },
+    {
+      "add_channels": [
+        {
+          "channel_id": "cu_periodico26:ch:rss_q001",
+          "kind": "rss",
+          "url": "https://www.periodico26.cu/index.php/es/?format=feed&type=rss",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "cu_periodico26:ch:section_page_q001",
+          "kind": "section_page",
+          "url": "https://www.periodico26.cu/index.php/es/de-las-tunas-2",
+          "valid_from": "unknown"
+        }
+      ],
+      "add_web_origins": [
+        "https://www.periodico26.cu"
+      ],
+      "evidence": [
+        {
+          "claim": "the outlet Periódico 26 (https://www.periodico26.cu/), country cu: Provincial newspaper of Las Tunas.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.periodico26.cu/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated 28.12.2026, staff byline, about 250 words",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.periodico26.cu/index.php/es/de-las-tunas-2/27686-sesiona-en-las-tunas-ultimo-consejo-de-gobierno-provincial-del-ano-2026"
+        },
+        {
+          "claim": "channel cu_periodico26:ch:rss_q001 (rss) at https://www.periodico26.cu/index.php/es/?format=feed&type=rss: publisher_page_observed; advertised feed link; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "http://www.periodico26.cu/"
+        },
+        {
+          "claim": "channel cu_periodico26:ch:section_page_q001 (section_page) at https://www.periodico26.cu/index.php/es/de-las-tunas-2: publisher_page_observed; provincial section; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "http://www.periodico26.cu/"
+        },
+        {
+          "claim": "time zone America/Havana",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Las Tunas",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30/candidates_cu.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30/candidates_cu.json, CU-R-P26"
+        }
+      ],
+      "outlet_id": "cu_periodico26",
+      "reason": "Registered on http; the site now serves https://www.periodico26.cu with a feed. Earlier failure was robots on the http origin. | eastern-central province",
+      "url_rules": null
+    }
+  ],
+  "authority": "reviewed and approved by Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-1 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN)); amendment 2026-12-30 prepared by an agent run (CPD-0025)",
+  "gate": "O-11",
+  "inputs": {
+    "candidates": [
+      {
+        "file": "config/source_discovery/research/night_2026-12-30/candidates_ni.json",
+        "sha256": "fba078abbaca1dcdaaf8f27c535bd3a55bdeaef9bd7e4707afbd9d9ddb4a01ca"
+      },
+      {
+        "file": "config/source_discovery/research/night_2026-12-30/candidates_cu.json",
+        "sha256": "42fd06e35b8269ce72f509611564284bf5af8801307b1dd3156d37485f347e9f"
+      },
+      {
+        "file": "config/source_discovery/research/night_2026-12-30/candidates_uy_ca.json",
+        "sha256": "f9ab865f3d2ab22bb262ce87bb728ebf261c780145343f278f45f23d2a2ac3f9"
+      }
+    ],
+    "registry_sha256_when_built": "992e039b705420e1feea312bfa559a36bfc45c69f3c25a055ccf05f8c2d1d53c"
+  },
+  "prepared_on": "2026-12-30",
+  "purpose": "new channels of registered outlets of source qualification wave 5; nothing is removed",
+  "record_stem": "q1_p1",
+  "registry_sha256_after": "edee3edd2d0fa1c098afb307295dd74c1dca2badb7f7734e764d3560e8cb1be3",
+  "registry_sha256_before": "1561ec7415695efc151604af5a465b366135a753d2373272ee879d6eb8d16aa1",
+  "reviewed_on": "2026-12-31",
+  "schema": "coprepan-registry-amendment/v1",
+  "status": "PROPOSAL - it changes the registry only when scripts/amend_registration.py is run with --write"
+}
