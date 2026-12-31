@@ -25,8 +25,11 @@ morning): prepare the CO.PRE.PAN side of the shared NLP version change of both c
 - **Collection is not released.** Window 1 needs the operator's quarter release; the plan and release template are ready.
 - **The shared linguistic annotation 1.3.0 is merged and pushed, inactive** (section 7).
 
-`PARTIAL` because: the exact cut of a quarter at the ceiling is not yet wired into a release (being built, section 6), the
-canary packs of the night are not yet copied to the share (section 8), and the outlets rest on an AI screening only.
+- **The ceiling of 3 M is enforced exactly in the release path** (CPD-0095, merged and pushed on 31.12. about 20:00; tested
+  on invented data only, section 6).
+
+`PARTIAL` because: the canary packs of the night are not yet copied to the share (section 8), and the outlets rest on an AI
+screening only.
 
 ## 2. Discovery and qualification
 
@@ -97,8 +100,8 @@ understated. Effective number = 1 / sum of squared word shares. Location: capita
 `docs/intake/wave/Q1_2027_PLAN_2026-12-31.md` (supersedes the plan of 30.12.; the recommendation to collect unthrottled is
 withdrawn). Central estimate per quarter, scenario with the new outlets: about 97,000 accepted documents, 126,000 item requests
 (about 1,450 a day), 53–72 GB of pages, layers, CSD and tables, 0.4–0.5 h processing a day. Steering is `quota-sampling/1`
-(CPD-0092), applied by every plan derivation of 2027-Q1. The exact cut of the corpus (`quarter-selection/1`) is built but **not
-wired into a release**. The release template names 165 outlets; a plan takes an outlet only when it is also in the collection
+(CPD-0092), applied by every plan derivation of 2027-Q1. The exact cut of the corpus (`quarter-selection/1`) is applied when a
+release is frozen (CPD-0095, section 6). The release template names 165 outlets; a plan takes an outlet only when it is also in the collection
 set `config/intake/collection/2027-Q1.json`. **Nothing is released.**
 
 ## 5. Adapters and extraction
@@ -148,9 +151,15 @@ sporadically this night and pass alone; a failing suite on the arming commit sto
 
 **Ceiling per country.** Plans and releases without the quota block or above 3 M are refused; during collection no article of a
 country is started once accepted and expected words reach the ceiling minus max(30,000, a day's budget), counted over all
-windows of the quarter through the scientific stock. This is an estimate. The exact cut (`coprepan.quarter_selection`) is **not
-yet part of any release**; wiring it in was taken over on the evening of 31.12. after the audit session relayed that the operator
-wants it enforced exactly (branch `sci/quarter-cut-release`, not merged yet).
+windows of the quarter through the scientific stock. This brake is an estimate.
+
+**Exact cut (CPD-0095, on `main`, 03d6bbe).** Built on the evening of 31.12. after the audit session relayed that the operator
+wants the ceiling enforced exactly. Freezing a press release cuts each quarter and country from 2027-Q1 to at most 3 M BODY words
+(`quarter-selection/1`, ordered by `editorial_id`), records what was left out, and an independent check in freeze and verify
+refuses a release above the ceiling. The stock itself is not cut and nothing is deleted. Undated documents fetched before 2027
+stay; later ones are left out with a stated reason. **Proven on invented data only**; on the real release
+`coprepan-csd-2026-12-26.001` a read-only count found no member in a quarter with a ceiling and no undated member. Not covered:
+`analysis_export.export_bundle` (freezes no release). Native v1 releases holding 2027 material are refused, not cut.
 
 **Start on 01.01.:** not prepared. The plan starts window 1 by hand on 04.01.; the release template is valid from 04.01. The
 read-only check of the scheduler on 31.12. gave `ready: false` (no quarter release), with a probe plan of 138 outlets and 198
@@ -195,11 +204,13 @@ channels for 08.01.
 ## 8. Preservation and backup
 
 - The packs of the night's canaries are preserved locally; their copies to the share are **deferred** (11 receipts of this and
-  the previous wave, 1,056 records), to be run in one background job once the audit session's preservation run has finished:
+  the previous wave, 1,056 records), to be run in one background job after the audit session's preservation run of 01.01. 12:00
+  (agreed: that session is still copying on the evening of 31.12.):
   `python scripts/preserve_qualification_backlog.py --receipt-glob "docs/canary/evidence/acq1-2026123*/canary-receipt-*.json"`.
   The packs of the crashed canary q1-p1-b have no receipt and stay pending.
 - CSD: the backup of 30.12. 22:20 reported `COPIED` with nothing removed. The preservation task of 31.12. 12:00 had refused
-  (CPD-0089: task without `--lasting`); the audit session switched it in the late afternoon.
+  (CPD-0089: task without `--lasting`); the audit session switched it in the late afternoon. As that session reported at
+  19:55, its run of the evening ended on its time budget, not on an error: 5,782 files (1.69 GB) on the share, 8,166 open.
 - A first attempt to preserve during the night was too slow for the time limit and was stopped by this session; the ledger was
   checked and is intact.
 
@@ -217,7 +228,8 @@ request; the same record was run again as `docs/canary/RUNBOOK.md` section 10 al
 The first start of q1-w4-a stopped the same way (one crash-recovery test under load; alone 32 passed); it was run again with
 the same record and completed. After the last canary: disarmed, `HEAD` = `origin/main`, 4220 tests passed on the disarmed tree.
 Allow rules of wave w4: merge gate 1179/0 (10 skipped). Shared annotation 1.3.0: merge gate 1585/0. Collection entries of
-wave w4: merge gate 925/0.
+wave w4: merge gate 925/0. Quarter cut (CPD-0095): merge gate 1663 passed, 0 failed, 1 skipped (the log does not name it),
+tree `15d958ee481a1538`, commit 03d6bbe.
 
 ## 10. Deficits and open decisions
 
@@ -246,11 +258,13 @@ wave w4: merge gate 925/0.
 8. `StartWhenAvailable` off on the CSD tasks (audit session's tasks).
 9. Admission of state media and of official statements (ni, cu).
 10. Start of collection on 04.01. as planned, or earlier (needs a release valid from that day and a session).
+11. Releases of one quarter (CPD-0095): when the stock grows, a document of an earlier release can drop out of a later one;
+    keep earlier members instead, and which release of a quarter is the quarter's corpus?
 
 ## 11. Closing states
 
 - Qualification, rules, evidence, collection set, Q1 plan and the linguistic layers: committed, merged, **pushed** to `main`
-  (up to 9c9108b). Every canary ended disarmed: `external_acquisition` is `disabled` in the file, in `HEAD` and on `origin/main`.
+  (up to 9c9108b; the quarter cut up to 03d6bbe). Every canary ended disarmed: `external_acquisition` is `disabled` in the file, in `HEAD` and on `origin/main`.
 - No corpus release, no activation of a linguistic layer, no backfill, no scheduled task registered, nothing deleted that
   existed before this run.
 - Worktrees of this session (`integration`, `q1-qualification`, `q1-steering`, `q1-scheduler`, `q1-adapters`, `la-p2`,
