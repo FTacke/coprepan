@@ -95,3 +95,24 @@ published. Gates of the corpus untouched.
 ## Recommended next run
 
 Merge of the inactive LA-P2 code after its gate, once the machine carries a full gate again; then the rehearsal on a copy.
+
+## Follow-up the same day: the form the Studies reader reads
+
+Written after the merge into `main` (`2937a5f`); the sections above describe the state before it.
+
+- **Fault of the merged form, found by a review of another session and reproduced:** Studies' reader (`62c0751`) refused a release
+  carrying `morph_post` (`phs_morph_layer_version`). It reads a **stand-off layer of `tokens`** and the layers `morph_post` and
+  `morph_post_documents`; the merged code made a table of its own and named the document layer `morph_post_document`. The CSD tests
+  checked the writer against itself only. No state or release with that form exists (all switches off).
+- **Repaired** on `fix/morph-post-standoff` (from `main`; `a9a07b0`): rows, values and content digests as before; a layer part also
+  binds its token part; a release leaves the layer out as a stand-off layer (contract section 3.5). A test now states the manifest
+  names Studies asks for. 798 targeted tests passed; Studies' `phs_check_morph_layer` PASS on a release built by this writer.
+- **Complexes** (`feat/morph-post-complexes`, `eacda3f`): the same repair, and the names Studies and the radio use (layer `vc` over
+  `verbal_complexes` and `verbal_complex_members`, `verbal_complex_documents`). The press specification now allows one layer in
+  several tables only as the base layer of each. 805 targeted tests passed.
+- **Test release for Studies** (scratch folder of the run, invented text, pinned parser): both Studies checks PASS. Its complexes
+  state `ACCEPTED_WITH_LIMITATION` by a replacement in memory, because no release takes `PROVISIONAL`; the code is unchanged.
+- **Seen in that text, for the reference sample LA-1** (rules of the bundle, not changed here): in *habían, antes de la reunión,
+  presentado* the *de* of *antes de la reunión* is a member (particle) of the complex.
+- **Open:** neither branch is merged or pushed; no full gate (a publisher canary was running). Leaving a whole table out of a release
+  (`morph_post_documents`, the complex tables) is not spelled out by contract section 3.5, which names stand-off layers only.
