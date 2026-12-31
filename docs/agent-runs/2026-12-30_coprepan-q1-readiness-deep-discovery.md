@@ -201,6 +201,10 @@ channels for 08.01.
   components early and no interim backfill. Activation, backfill and release (LA-P3 to P5) are the operator's in any case. Under
   that decision Q1 documents from 04.01. would be taken in without the layers and get them by a later backfill from their stored
   tokens (no new fetch or parser run).
+- **Later, also relayed by Studies (31.12. late evening):** the press text does not change in the common NLP step; activation
+  and backfill wait for one consolidated decision of the project lead (plan, inactive: `panhispanic_studies`
+  `docs/nlp_dev/CONSOLIDATED_PLAN.md`, `main` ed7ce7a, not read by this session). Studies states that it read some released
+  press units of `coprepan-csd-2026-12-26.001` as local training text for its radio punctuation work.
 - Test release on invented text for Studies: CSD root
   `D:\ClaudeTmp\claude\s\263906026761\scratchpad\la-p2\fixture_release_1.3.0\ws\csd\store`, `coprepan-csd-2099-01-01.001`,
   manifest `35e6167e…`; Studies reads it with 14/14 (`morph_post`) and 19/19 (complexes).
@@ -221,6 +225,9 @@ channels for 08.01.
 - CSD: the backup of 30.12. 22:20 reported `COPIED` with nothing removed. The preservation task of 31.12. 12:00 had refused
   (CPD-0089: task without `--lasting`); the audit session switched it in the late afternoon. As that session reported at
   19:55, its run of the evening ended on its time budget, not on an error: 5,782 files (1.69 GB) on the share, 8,166 open.
+- **First incremental backup of the lasting copy, 31.12. 22:20: passed** (read from `COPREPAN_CSDBackup.log` and the task):
+  task result 0, `SUPPLEMENTED`, 16 new files (43.6 MB), 13,962 files (3.94 GB) held, 0 moved, 0 conflicts, 0 damaged,
+  0 only in the copy; verification complete and ok (513 states carried).
 - A first attempt to preserve during the night was too slow for the time limit and was stopped by this session; the ledger was
   checked and is intact.
 
