@@ -75,7 +75,7 @@ def verbal_complexes(tokens: Sequence[Mapping[str, Any]], post_rows: Sequence[Ma
         given = [token(index=index, text=t["form"], char_start=t["char_start"] or 0, char_end=t["char_end"] or 0, lemma=t["lemma"], pos=t["upos"],
                        tag=t["xpos"] or "", morph=json.loads(t["morph"]) if isinstance(t["morph"], str) else dict(t["morph"] or {}),
                        dep=t["deprel"], head_index=index if t["head_token_id"] is None else at[t["head_token_id"]],
-                       sentence_index=sentences.setdefault(t["sentence_id"], len(sentences)), is_punct=_is_punct(t["form"]))
+                       sentence_index=sentences.setdefault(t["sentence_id"], len(sentences)), is_punct=_is_punct_from_form(t["form"]))
                  for index, t in enumerate(own)]
         found, of_found = bundle.layers.verbal_complexes(unit_id, given, {at[i]: post[i] for i in ids if i in post})
         for row in found:
@@ -93,7 +93,7 @@ def verbal_complexes(tokens: Sequence[Mapping[str, Any]], post_rows: Sequence[Ma
     return complexes, members
 
 
-def _is_punct(form: str) -> bool:
+def _is_punct_from_form(form: str) -> bool:
     """The tokeniser's ``is_punct``, which the stored tokens do not carry: every character is Unicode punctuation (spaCy's own definition;
     ``tests/test_csd_linguistic_layers.py`` holds it against every token of the bundle's reference parses)."""
     return bool(form) and all(unicodedata.category(character).startswith("P") for character in form)

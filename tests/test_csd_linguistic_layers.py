@@ -423,7 +423,7 @@ def test_the_press_translation_gives_the_reference_answers_of_the_bundle():
     assert shared_annotation.load().conformance() == []
     checked = 0
     for case in _cases():
-        assert [t["is_punct"] for t in case["tokens"]] == [shared_annotation._is_punct(t["text"]) for t in case["tokens"]], case["name"]
+        assert [t["is_punct"] for t in case["tokens"]] == [shared_annotation._is_punct_from_form(t["text"]) for t in case["tokens"]], case["name"]
         tokens = [{**t, "morph": json.dumps(t["morph"])} for t in _stored_tokens(case, "d")]
         post, _document_row = shared_annotation.morph_post(nlp_annotation.instrument_identity(), tokens, input_sha256="a" * 64)
         complexes, members = shared_annotation.verbal_complexes(tokens, post)
