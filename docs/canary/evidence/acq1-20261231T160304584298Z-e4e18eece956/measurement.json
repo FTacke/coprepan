@@ -1,0 +1,47 @@
+{
+  "fetch_records": 48,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 5,
+  "pending_pack_and_index_bytes": 1675049,
+  "received_body_bytes": 1504496,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 20.094657,
+    "median": 9.924309,
+    "n": 48,
+    "p90": 19.931478
+  },
+  "requests": {
+    "by_outlet": {
+      "cr_el_guardian": {
+        "item": 6,
+        "other": 2
+      },
+      "cr_la_region": {
+        "item": 6,
+        "other": 4
+      },
+      "cr_la_republica": {
+        "item": 6,
+        "other": 2
+      },
+      "cr_monumental": {
+        "item": 6,
+        "other": 4
+      },
+      "cr_semanario_universidad": {
+        "item": 6,
+        "other": 6
+      }
+    },
+    "item": 30,
+    "other": 18,
+    "total": 48
+  },
+  "response_classes": {
+    "200": 48
+  },
+  "run_id": "acq1-20261231T160304584298Z-e4e18eece956",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
