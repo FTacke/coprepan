@@ -253,9 +253,10 @@ names the version it reads, has to follow.
   status of parts already bound is a `remove` and a `backfill` (`csd_press restate-status` refuses a layer spread over several
   tables; the parts are computed from the stored tokens).
 - **A failure** in the complexes of a document leaves the document and its `morph_post` in place and is named.
-- **Measured with the candidate rules `v3`, not again with `v3.1`** (31.12.2026, read only, computed in memory; section 8 is
-  `morph_post` alone): release `coprepan-csd-2026-12-26.001` 2,906,916 complexes and 3,334,607 members in all 48,064 documents, no
-  failure; the head's further 407 documents 20,837 and 23,902. `v3` also joined *seguir, llevar, venir* + gerund, so the counts of
-  `v3.1` differ; they are **not measured**. Computing both layers over the release took 720 s. 2,000 documents written to a scratch
-  store: 4.1 MB objects and 1.0 MB catalogues, 4.7 s; **E** about 100 MB and 23 MB for the head, about 145,000 further bound parts
-  (with `morph_post` about +38 % over today), a backfill of both layers 15 to 20 minutes.
+- **Measured** with `v3.1` (31.12.2026, read only, computed in memory; section 8 is `morph_post` alone): release
+  `coprepan-csd-2026-12-26.001` **2,919,710 complexes** and **3,334,450 members** in all 48,064 documents, no failure; the head's
+  further 407 documents (`w-20261230T231201`) 20,923 and 23,899. (The candidate `v3`, which also joined the gerund periphrases, gave
+  2,906,916 and 3,334,607: two verbs are now two complexes.) Computing both layers over the release took 608 s on one thread at
+  below normal priority. Size and write time were measured with `v3` and not again: 2,000 documents written to a scratch store,
+  4.1 MB objects and 1.0 MB catalogues, 4.7 s; **E** about 100 MB and 23 MB for the head, about 145,000 further bound parts (with
+  `morph_post` about +38 % over today), a backfill of both layers 15 to 20 minutes.

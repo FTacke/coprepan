@@ -116,3 +116,25 @@ Written after the merge into `main` (`2937a5f`); the sections above describe the
   presentado* the *de* of *antes de la reunión* is a member (particle) of the complex.
 - **Open:** neither branch is merged or pushed; no full gate (a publisher canary was running). Leaving a whole table out of a release
   (`morph_post_documents`, the complex tables) is not spelled out by contract section 3.5, which names stand-off layers only.
+
+## Follow-up: bundle 1.2.0 (final), on `feat/morph-post-complexes`
+
+- **Bundle:** `crosscorpus-linguistic-annotation/1.2.0` (tree `1cfc38299b9219ddde95804e2e83ef0b1ebd91840dab4173b54a91fc3714e9b8`,
+  instrument `ff2c02a0…`, complex component `00f7aa6e…`), copied byte for byte from CO.RA.PAN `425087aa9a`. CO.RA.PAN's `main` did
+  not hold the commit (it is on `feat/verbal-complex-v3` and `integration/joint-version-2026-12-31`, with the same bundle tree). The
+  candidate 1.1.0 is withdrawn and was never merged. Commit `5bb2f89`.
+- **Status:** the complex layer is `ACCEPTED_WITH_LIMITATION` (before: `PROVISIONAL`). Basis: `INSTRUMENT.json` states the rules as
+  `QUALIFIED: BAEA_EXPERT LA-1` for perfect, passive, *ir a*, *estar* + gerund (32 of 32) and *tener que, haber que, volver a,
+  acabar de, empezar a, dejar de* (25 of 27); *seguir, llevar, venir* + gerund missed the criterion and are not applied. The status
+  says admission, not release: all switches stay off. The release check refuses the layer where the pinned instrument does not say
+  `QUALIFIED`.
+- **No hard-coded version or digest** in code or tests (checked by search; the pin and the documentation name them). A successor
+  arrives as a copy and a pin.
+- **Measured**, read only, on the real stock (no canary running then; merge gates were): release `coprepan-csd-2026-12-26.001`
+  2,919,710 complexes and 3,334,450 members in 48,064 documents, no failure, 608 s; the head's further 407 documents 20,923 and
+  23,899. Sizes not measured again (section 9 of the layer document).
+- **Checks:** 14 targeted test files, serially: 806 passed. Test release with invented text and the pinned parser, frozen from the
+  intake state without any status substitution; `phs_check_morph_layer` 14 of 14 and `phs_check_complex_layer` 18 of 18 PASS and
+  `vc_at_source` TRUE with Studies `main` `d738154` and with `shared-la` `8dfd8fa`. The known fault of the bundle shows in it
+  (*habían de presentado*).
+- **Not run:** the full gate; no backfill, freeze or `verify --full` on real data. Not merged, not pushed, not published on `main`.
