@@ -1,0 +1,58 @@
+{
+  "amendments": [
+    {
+      "add_channels": [],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the parameter id names the article",
+          "how": "read from the listing pages preserved locally by this project; nothing requested for this amendment",
+          "source": "https://www.agesor.com.uy/noticia.php?id=89030"
+        }
+      ],
+      "outlet_id": "uy_agesor",
+      "reason": "article addresses are noticia.php?id=<number>; the key held no parameter, so 300 different article addresses folded into one key",
+      "url_rules": {
+        "basis": "300 distinct values of id under the one key https://agesor.com.uy/noticia.php in the preserved discovery events",
+        "significant_query_params": [
+          "id"
+        ],
+        "version": "uy_agesor-url-rules/v2"
+      }
+    },
+    {
+      "add_channels": [],
+      "add_web_origins": [],
+      "evidence": [
+        {
+          "claim": "the parameter id_prod names the article",
+          "how": "read from the listing page preserved locally by this project; nothing requested for this amendment",
+          "source": "https://www.diariocronicas.com.uy/"
+        }
+      ],
+      "outlet_id": "uy_diario_cronicas_mercedes",
+      "reason": "article addresses are the site root with ?id_prod=<number>; the key held no parameter, so the listing produced a single candidate (the site root)",
+      "url_rules": {
+        "basis": "25 distinct values of id_prod under the one key https://www.diariocronicas.com.uy/ in the preserved discovery events; id_cat names a section and stays dropped",
+        "significant_query_params": [
+          "id_prod"
+        ],
+        "version": "uy_diario_cronicas_mercedes-url-rules/v2"
+      }
+    }
+  ],
+  "authority": "reviewed and approved by Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository under DOA-2026-12-31-3 (DELEGATED_OPERATOR_AUTHORIZATION; issued by Felix Tacke (operator of CO.PRE.PAN)); amendment 2026-12-31 prepared by an agent run (CPD-0025)",
+  "gate": "O-11",
+  "inputs": [
+    "discovery events of run acq1-20261230T234906344389Z-61f2e6a2b67d (uy_agesor)",
+    "discovery events of run acq1-20261231T034525359062Z-42b62da943a3 (uy_diario_cronicas_mercedes)"
+  ],
+  "prepared_on": "2026-12-31",
+  "purpose": "Declare the query parameter that names an article for two Uruguayan outlets whose addresses carry their identity in the query; without it every article of the outlet folds into one URL key.",
+  "record_stem": "q1_w2_url_rules",
+  "registry_sha256_after": "9c6078a5aa0f9249ccc9201b806cc8b831a31b03d69a518eb00479fe5ff0915d",
+  "registry_sha256_before": "ac360d7a75e0dda0f418a304f4c8f4366988eca03255c1177a12b69ce61685c3",
+  "reviewed_on": "2026-12-31",
+  "schema": "coprepan-registry-amendment/v1",
+  "status": "proposal"
+}

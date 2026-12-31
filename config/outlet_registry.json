@@ -20389,10 +20389,12 @@
       "scope": "regional",
       "timezone": "America/Montevideo",
       "url_rules": {
-        "significant_query_params": [],
+        "significant_query_params": [
+          "id"
+        ],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "uy_agesor-url-rules/v1"
+        "version": "uy_agesor-url-rules/v2"
       },
       "web_origins": [
         "https://agesor.com.uy",
@@ -20700,10 +20702,12 @@
       "scope": "regional",
       "timezone": "America/Montevideo",
       "url_rules": {
-        "significant_query_params": [],
+        "significant_query_params": [
+          "id_prod"
+        ],
         "strip_path_prefixes": [],
         "strip_path_suffixes": [],
-        "version": "uy_diario_cronicas_mercedes-url-rules/v1"
+        "version": "uy_diario_cronicas_mercedes-url-rules/v2"
       },
       "web_origins": [
         "https://www.diariocronicas.com.uy",

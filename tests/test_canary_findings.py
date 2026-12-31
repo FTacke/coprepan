@@ -580,7 +580,9 @@ def test_a_nameless_query_is_kept_only_for_an_outlet_that_declares_it_and_named_
     assert key(both, f"{origin}/x?id=7&abc") == f"{origin}/x?abc&id=7"
     tracked = R.load_registry(CHECKOUT / "config" / "outlet_registry.json")
     assert tracked.url_rules("uy_montevideo_portal").significant_query_params == (NAMELESS_QUERY,)
-    assert [o for o in tracked.outlets.values() if o["url_rules"]["significant_query_params"]] == [tracked.outlets["uy_montevideo_portal"]]
+    # who declares a significant parameter, each on the evidence of an amendment record (the last two: q1_w2_url_rules, 2026-12-31)
+    assert {o["outlet_id"]: o["url_rules"]["significant_query_params"] for o in tracked.outlets.values() if o["url_rules"]["significant_query_params"]} == {
+        "uy_agesor": ["id"], "uy_diario_cronicas_mercedes": ["id_prod"], "uy_montevideo_portal": [""]}
     assert tracked.outlets["ec_el_universo"]["web_origins"] == ["https://www.eluniverso.com", "https://eluniverso.com"]             # F11
 
 

@@ -1,0 +1,50 @@
+{
+  "schema": "coprepan-registry-amendment/v1",
+  "gate": "O-11",
+  "record_stem": "q1_w2_url_rules",
+  "prepared_on": "2026-12-31",
+  "purpose": "Declare the query parameter that names an article for two Uruguayan outlets whose addresses carry their identity in the query; without it every article of the outlet folds into one URL key.",
+  "status": "proposal",
+  "inputs": [
+    "discovery events of run acq1-20261230T234906344389Z-61f2e6a2b67d (uy_agesor)",
+    "discovery events of run acq1-20261231T034525359062Z-42b62da943a3 (uy_diario_cronicas_mercedes)"
+  ],
+  "amendments": [
+    {
+      "outlet_id": "uy_agesor",
+      "reason": "article addresses are noticia.php?id=<number>; the key held no parameter, so 300 different article addresses folded into one key",
+      "add_web_origins": [],
+      "add_channels": [],
+      "url_rules": {
+        "version": "uy_agesor-url-rules/v2",
+        "significant_query_params": ["id"],
+        "basis": "300 distinct values of id under the one key https://agesor.com.uy/noticia.php in the preserved discovery events"
+      },
+      "evidence": [
+        {
+          "claim": "the parameter id names the article",
+          "how": "read from the listing pages preserved locally by this project; nothing requested for this amendment",
+          "source": "https://www.agesor.com.uy/noticia.php?id=89030"
+        }
+      ]
+    },
+    {
+      "outlet_id": "uy_diario_cronicas_mercedes",
+      "reason": "article addresses are the site root with ?id_prod=<number>; the key held no parameter, so the listing produced a single candidate (the site root)",
+      "add_web_origins": [],
+      "add_channels": [],
+      "url_rules": {
+        "version": "uy_diario_cronicas_mercedes-url-rules/v2",
+        "significant_query_params": ["id_prod"],
+        "basis": "25 distinct values of id_prod under the one key https://www.diariocronicas.com.uy/ in the preserved discovery events; id_cat names a section and stays dropped"
+      },
+      "evidence": [
+        {
+          "claim": "the parameter id_prod names the article",
+          "how": "read from the listing page preserved locally by this project; nothing requested for this amendment",
+          "source": "https://www.diariocronicas.com.uy/"
+        }
+      ]
+    }
+  ]
+}
