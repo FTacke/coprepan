@@ -1,0 +1,109 @@
+{
+  "fetch_records": 157,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 20,
+  "pending_pack_and_index_bytes": 4278831,
+  "received_body_bytes": 3771860,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 29.474659,
+    "median": 9.789595,
+    "n": 157,
+    "p90": 10.493146
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_el_alteno": {
+        "item": 4,
+        "other": 2
+      },
+      "bo_la_patria": {
+        "item": 4,
+        "other": 7
+      },
+      "bo_urgente_bo": {
+        "item": 4,
+        "other": 5
+      },
+      "bo_vision_360": {
+        "item": 4,
+        "other": 2
+      },
+      "sv_contrapunto": {
+        "item": 4,
+        "other": 2
+      },
+      "sv_diario_el_salvador": {
+        "item": 4,
+        "other": 7
+      },
+      "sv_diario_la_huella": {
+        "item": 4,
+        "other": 6
+      },
+      "sv_diario_la_pagina": {
+        "item": 4,
+        "other": 5
+      },
+      "sv_focos": {
+        "item": 4,
+        "other": 4
+      },
+      "sv_gatoencerrado": {
+        "item": 4,
+        "other": 2
+      },
+      "sv_periodico_el_pais_santa_ana": {
+        "item": 4,
+        "other": 6
+      },
+      "uy_caras_y_caretas": {
+        "item": 4,
+        "other": 6
+      },
+      "uy_correo_de_punta_del_este": {
+        "item": 4,
+        "other": 4
+      },
+      "uy_diario_atlas": {
+        "item": 4,
+        "other": 4
+      },
+      "uy_diario_cronicas_mercedes": {
+        "item": 4,
+        "other": 2
+      },
+      "uy_diario_la_noticia": {
+        "item": 4,
+        "other": 2
+      },
+      "uy_diario_norte": {
+        "item": 4,
+        "other": 4
+      },
+      "uy_la_prensa": {
+        "item": 4,
+        "other": 2
+      },
+      "uy_subrayado": {
+        "item": 4,
+        "other": 4
+      },
+      "uy_telenoche": {
+        "item": 4,
+        "other": 4
+      }
+    },
+    "item": 80,
+    "other": 80,
+    "total": 160
+  },
+  "response_classes": {
+    "200": 153,
+    "404": 3,
+    "500": 1
+  },
+  "run_id": "acq1-20261231T050511273736Z-918311b39a4e",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
