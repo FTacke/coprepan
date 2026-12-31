@@ -10,7 +10,7 @@ import json
 from collections import Counter
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import identity, morphology, verbal_complex_v3
+from . import approval, identity, morphology, verbal_complex_v3
 from .tokens import AnnotatedToken
 
 COLUMNS = morphology.Judgement._fields[:-1]
@@ -109,7 +109,9 @@ def release_problems(document_rows: Iterable[Mapping[str, Any]], layer_rows: Map
 
 def complex_release_problems(document_rows: Iterable[Mapping[str, Any]], layer_rows: Mapping[Any, int], documents: Iterable[Any], *, key: str,
                              instrument: Mapping[str, Any], rules: morphology.Rules) -> list[str]:
-    """The same for the verbal complexes; ``layer_rows``: complexes per document. The release has to pass :func:`release_problems` as well."""
+    """The same for the verbal complexes; ``layer_rows``: complexes per document. The release has to pass :func:`release_problems` as well.
+    Rules without an approval (:mod:`.approval`) go into no release."""
     rows = list(document_rows)
     other = sum(row["correction_sha256"] != rules.correction_sha256 for row in rows)
-    return _release_problems(rows, layer_rows, documents, key=key, count="n_complexes", other=other, instrument=instrument, layers=COMPLEXES)
+    refused = approval.refusal(instrument, "verbal_complexes")
+    return [refused] * bool(refused) + _release_problems(rows, layer_rows, documents, key=key, count="n_complexes", other=other, instrument=instrument, layers=COMPLEXES)

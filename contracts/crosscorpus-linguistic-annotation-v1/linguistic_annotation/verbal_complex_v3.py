@@ -1,10 +1,11 @@
-"""Verbal complexes with the periphrases the parser does not mark (``corapan3-verbal-complex/v3.1``).
+"""Verbal complexes with the periphrases the parser does not mark (``corapan3-verbal-complex/v3.2``).
 
 v2 joins what the parser attaches as an auxiliary: *haber, ser, estar, ir a, poder, deber*. The parser gives *tener que, haber que, volver a, acabar de,
 empezar a, dejar de* another shape: the first verb is the head and the second hangs on it (``xcomp``, ``conj``).
-v3.1 turns such a pair round, so that the first verb is an auxiliary of the second as everywhere else, and hands the text to the unchanged rules of v2.
-*seguir, llevar, venir* with a gerund missed the criterion of the review LA-1 (10 of 12, 90 % asked) and are ``CANDIDATES``: the layer does not apply them, so a gerund is
-joined only where the parser marks it, as in v2. The candidate version v3, never in use, joined them.
+v3 turns such a pair round, so that the first verb is an auxiliary of the second as everywhere else, and hands the text to the unchanged rules of v2.
+New in v3.2: *seguir, llevar, venir* with a gerund (``GERUNDS``). Version 1.2.0 of the bundle (rules v3.1) leaves them to the parser, because an earlier form of these rules
+missed the criterion of the review LA-1 (10 of 12, 90 % asked). That result stands; the project lead approved them for the general annotation (``approval`` in INSTRUMENT.json). Who joined two verbs is said by ``evidence``: ``dependency`` is the parser, ``construction`` a rule;
+a complex with *venir* carries a note, because course (*viene creciendo*) and movement (*viene bajando*) have no border in the form.
 v3 also gives *ha* back to *tenido* and *habido*, and *va a* to *tener*, where the parser left them apart. A complex has the same fields; new are only values: the pattern ``ASPECTUAL_INFINITIVE``, more lemmas in ``modal`` and ``aspectual``, the evidence
 ``construction``. In a chain ``modal`` and ``aspectual`` name the innermost verb, as in v2; ``members`` holds all of them.
 
@@ -20,7 +21,7 @@ from typing import Any, Mapping, NamedTuple, Sequence
 from . import verbal_complex as v2
 from .tokens import AnnotatedToken, AnnotatedView
 
-RULES_VERSION = "corapan3-verbal-complex/v3.1"
+RULES_VERSION = "corapan3-verbal-complex/v3.2"
 PATTERNS = (*v2.PATTERNS, "ASPECTUAL_INFINITIVE")
 
 
@@ -34,7 +35,7 @@ class Construction(NamedTuple):
 _XCOMP = frozenset({"xcomp"})
 #: The parser hangs the verb after *tener que* and *haber que* on the first one as ``conj``.
 _QUE = frozenset({"conj", "xcomp", "ccomp"})
-CONSTRUCTIONS = {
+INFINITIVES = {
     "tener": Construction("que", "INFINITIVE", _QUE, "SUBJECT"),
     "haber": Construction("que", "INFINITIVE", _QUE, "ADVERB"),
     "volver": Construction("a", "INFINITIVE", _XCOMP, "SUBJECT"),
@@ -42,15 +43,23 @@ CONSTRUCTIONS = {
     "empezar": Construction("a", "INFINITIVE", _XCOMP, "SUBJECT"),
     "dejar": Construction("de", "INFINITIVE", _XCOMP, "SUBJECT"),
 }
-#: Not qualified: only for the development of a later version, never for the layer.
-CANDIDATES = {
-    "seguir": Construction("", "GERUND", _XCOMP, "SUBJECT"),
+#: Reviewed by language models, not by an expert; each verb was judged by itself, so one can be taken out without the others.
+GERUNDS = {
+    "seguir": Construction("", "GERUND", frozenset({"xcomp", "advcl", "ccomp", "dep"}), "SUBJECT"),
     "llevar": Construction("", "GERUND", frozenset({"xcomp", "advcl"}), "TIME"),
-    "venir": Construction("", "GERUND", _XCOMP, "TIME"),
+    "venir": Construction("", "GERUND", frozenset({"xcomp", "advcl"}), "TIME"),
 }
+CONSTRUCTIONS = {**INFINITIVES, **GERUNDS}
+MOVEMENT_NOTE = "venir + gerund: course or movement, the form does not decide"
 #: *vino corriendo*: the gerund says how somebody came, it is no periphrasis. With a stretch of time it is: *lleva dos horas corriendo*.
 MANNER_OF_MOTION = frozenset({"andar", "caminar", "cabalgar", "conducir", "correr", "galopar", "gatear", "manejar", "marchar", "nadar", "navegar",
                               "pedalear", "remar", "rodar", "saltar", "trotar", "volar"})
+#: *lo viene manejando*, *se viene conduciendo mal*: with an object these two say how something is run, not how somebody comes.
+STEERING = frozenset({"manejar", "conducir"})
+#: Words of hesitation that may stand between the two verbs: *seguir pues manteniendo*, *seguir este aportando*.
+FILLERS = frozenset({"pues", "este", "bueno", "como", "eh"})
+#: What may stand before the time word of a stretch of time: *más de*, *cerca de*, *entre tres y cuatro*, *por lo menos*, *desde hace*.
+_STRETCH = frozenset({"de", "del", "entre", "desde", "por", "a", "y", "o", "hace", "hacía"})
 #: *tiene mucho que decir, no hay nada que hacer*: the infinitive belongs to the quantity.
 QUANTITIES = frozenset({"algo", "alguien", "alguno", "bastante", "cuanto", "cuánto", "demasiado", "más", "menos", "mucho", "nada", "nadie", "ninguno", "poco",
                         "qué", "que", "suficiente", "tanto", "todo", "uno", "varios"})
@@ -98,6 +107,79 @@ def _gap_allows(gap: Sequence[AnnotatedToken], rule: Construction, first: Annota
     return all(of_subject(w.index) for w in rest)
 
 
+def _time(t: AnnotatedToken) -> bool:
+    return v2._lemma(t) in TIME_WORDS - {"desde"} or t.text.lower() in TIME_WORDS - {"desde"}
+
+
+def _stretch_of_time(gap: Sequence[AnnotatedToken]) -> bool:
+    """Is the gap nothing but one stretch of time, with pronouns and adverbs: *más de tres años*, *desde las nueve de la mañana*, *usted*? *dos años en el punto de
+    mira* is not: there the gerund adds a second statement."""
+    seen = False
+    for w in gap:
+        text = w.text.lower()
+        if _time(w) or text in {"mañana", "tarde", "madrugada", "mediodía"}:
+            seen = True
+        elif w.pos in _FREE or w.pos in {"DET", "NUM", "ADJ"} or text in {"medio", "media", "pico", "menos"} or text in FILLERS:
+            continue
+        elif text not in _STRETCH or (seen and text not in {"y", "de", "o"}):
+            return False
+    return seen
+
+
+def _dated(after: Sequence[AnnotatedToken]) -> bool:
+    """*hace años, desde 2014, desde hace tiempo* right after the gerund; *desde la plaza* is a place."""
+    if not after or after[0].text.lower() not in {"desde", "hace"}:
+        return False
+    return after[0].text.lower() == "hace" or any(w.text.lower() in {"hace", "que"} or w.pos == "NUM" or _time(w) for w in after[1:4])
+
+
+def _gerund(first: AnnotatedToken, second: AnnotatedToken, link: str, between: Sequence[AnnotatedToken], after: Sequence[AnnotatedToken], before: Sequence[AnnotatedToken],
+            heads: dict[int, int], deps: dict[int, str], lexical: int, rule: Construction) -> bool:
+    """Is *seguir, llevar, venir* with this gerund one construction? Decided for each verb by what is known of it."""
+    name = _verb(first)
+    rest = [w for w in between if w.text.lower() not in FILLERS]
+    if name == "seguir":
+        if link == "dep" and _verb(second) in {"ser", "estar"}:
+            return False                                     # v2 joins these
+        if link != "xcomp":
+            return not between                               # *sigue habiendo*; *siguió con la línea diciendo* is a second statement
+        return _gap_allows(rest, rule, first, lexical, heads, deps)
+    # *llevó, llevado* is never the auxiliary; *se vino realizando desde 1950* is one in the River Plate region, *vino acompañando a su hija* is not
+    if (v2._tense(first) == "PAST" or v2._form(first) == "PARTICIPLE") and (name == "llevar" or (link != "xcomp" and v2._form(first) == "FINITE")):
+        return False
+    whole = second.index - first.index == len(between) + 1       # no comma, no quotation mark between them
+    timed = bool(rest) and whole and _stretch_of_time(rest)
+    if name == "llevar":
+        return timed or (link == "xcomp" and all(w.pos in _FREE for w in rest) and _verb(second) not in MANNER_OF_MOTION)
+    if timed:
+        return True
+    if any(w.pos not in _FREE for w in rest) or (between and link != "xcomp"):
+        return False
+    if _verb(second) not in MANNER_OF_MOTION:
+        return True
+    if _verb(second) in STEERING and any(w.pos == "PRON" and w.text.lower() in {"lo", "la", "los", "las", "se"} for w in before[-2:]):
+        return True
+    return _dated(after)                                         # *venimos remando hace años*
+
+
+def _attach(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict[int, str], rules: Mapping[str, Construction]) -> None:
+    """Two attachments of the parser that hide a gerund. *sigue siendo utilizado*: it hangs *siendo* on *sigue*; it belongs to the participle. *como lo vengo diciendo,
+    es ...*: it calls *vengo* an auxiliary of a verb far away, though the gerund hangs on it."""
+    for at, first in enumerate(words[:-1]):
+        rule, near = rules.get(_verb(first)), words[at + 1]
+        if rule is None or rule.form != "GERUND" or not v2._is_verbal(first) or v2._form(near) != "GERUND" or heads[near.index] != first.index:
+            continue
+        if deps[first.index] in {"aux", "aux:pass", "cop"} and deps[near.index] == "xcomp":
+            deps[first.index] = "parataxis"
+        if _verb(near) == "ser" and deps[near.index] in {"aux", "aux:pass", "mark", "dep"}:
+            for w in words[at + 2:at + 5]:
+                if heads[w.index] == first.index and deps[w.index] == "xcomp" and v2._is_verbal(w) and v2._form(w) == "PARTICIPLE":
+                    heads[near.index], deps[near.index] = w.index, "aux:pass"
+                    break
+                if w.pos not in _FREE:
+                    break
+
+
 def _left_apart(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict[int, str]) -> set[int]:
     """Give auxiliaries back to their verb where the parser left them apart, mostly before *tenido* and *habido*, which are auxiliaries' own forms. Two cases:
     the auxiliary hangs on the verb after it without a name (``dep``: *ha tenido*, *va a tener*); or *haber* and an invariable participle stand side by side
@@ -135,6 +217,7 @@ def _left_apart(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: di
 def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict[int, str], rules: Mapping[str, Construction]) -> dict[int, int | None]:
     """Turn round every construction of one sentence, the last first, so that *tiene que volver a salir* ends as two auxiliaries of *salir*. ``heads`` and
     ``deps`` are changed in place; the answer is the particle of each verb that became an auxiliary."""
+    _attach(words, heads, deps, rules)
     place = {t.index: i for i, t in enumerate(words)}
     found: dict[int, int | None] = {}
 
@@ -165,10 +248,11 @@ def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict
             if not at or any(w.pos not in _FREE for w in between[at[-1] + 1:]):
                 continue
             particle, between = between[at[-1]], between[:at[-1]] + between[at[-1] + 1:]
-        timed = any(v2._lemma(w) in TIME_WORDS or w.text.lower() in TIME_WORDS for w in between)
-        if rule.gap == "TIME" and not timed and (deps[lexical.index] == "advcl" or _verb(second) in MANNER_OF_MOTION):
-            continue                                     # *vino corriendo*, *lleva el paquete corriendo*
-        if not _gap_allows(between, rule, first, lexical.index, heads, deps):
+        if rule.form == "GERUND":
+            if not _gerund(first, second, deps[lexical.index], between, words[place[second.index] + 1:], words[:place[first.index]],
+                           heads, deps, lexical.index, rule):
+                continue
+        elif not _gap_allows(between, rule, first, lexical.index, heads, deps):
             continue
         # *hay que ir a comprar*: after another auxiliary *ir* is the movement, and what follows is its purpose (v2 decides *va a ir a comer* so)
         later = sorted((t for t in chain if place[t.index] > place[second.index]), key=lambda t: place[t.index])
@@ -206,6 +290,8 @@ def _typed(complex_: v2.VerbalComplex, found: dict[int, int | None], adjacent: s
                 role = "AUX_ASPECTUAL"
                 notes.remove(f"untyped auxiliary {m.text!r} kept as AUX_OTHER")
             m = replace(m, role=role, evidence="construction")
+            if m.lemma == "venir":
+                notes.append(MOVEMENT_NOTE)
         members.append(m)
     held = {m.token_index for m in members}
     for index in (found[m.token_index] for m in mine):
@@ -258,9 +344,9 @@ def prepared(text_id: str, tokens: Sequence[AnnotatedToken], post_rows: Mapping[
     return AnnotatedView(text_id, tuple(out))
 
 
-def derive(view: AnnotatedView, turn_id: str | None = None, *, candidates: bool = False) -> list[v2.VerbalComplex]:
-    """Every verbal complex of a view made by :func:`prepared`. ``candidates``: with the constructions that are not qualified, for development."""
-    rules = {**CONSTRUCTIONS, **CANDIDATES} if candidates else CONSTRUCTIONS
+def derive(view: AnnotatedView, turn_id: str | None = None) -> list[v2.VerbalComplex]:
+    """Every verbal complex of a view made by :func:`prepared`."""
+    rules = CONSTRUCTIONS
     heads, deps = {t.index: t.head_index for t in view.tokens}, {t.index: t.dep for t in view.tokens}
     found: dict[int, int | None] = {}
     adjacent: set[int] = set()
@@ -277,4 +363,4 @@ def derive(view: AnnotatedView, turn_id: str | None = None, *, candidates: bool 
     return [_typed(c, found, adjacent, by_index, rules) for c in v2.derive(view, turn_id)]
 
 
-__all__ = ["CANDIDATES", "CONSTRUCTIONS", "MANNER_OF_MOTION", "PATTERNS", "QUANTITIES", "RULES_VERSION", "TIME_WORDS", "derive", "prepared"]
+__all__ = ["CONSTRUCTIONS", "GERUNDS", "INFINITIVES", "MANNER_OF_MOTION", "MOVEMENT_NOTE", "PATTERNS", "QUANTITIES", "RULES_VERSION", "TIME_WORDS", "derive", "prepared"]

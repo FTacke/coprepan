@@ -30,7 +30,7 @@ class SharedAnnotationRefused(RuntimeError):
 
 @functools.lru_cache(maxsize=1)
 def load(checkout: Path = _CHECKOUT) -> ModuleType:
-    """The bundle's module (``identity, layers, morphology, parsing, verbal_complex, word_count``), or a refusal."""
+    """The bundle's module (``approval, identity, layers, morphology, parsing, verbal_complex, word_count``), or a refusal."""
     pin = json.loads((checkout / release_contract.PINS_PATH).read_text(encoding="utf-8"))["contracts"][CONTRACT]
     directory = checkout / pin["path"]
     found = release_contract.tree_digest(directory)

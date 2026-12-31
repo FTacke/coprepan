@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True                                  # a cache file i
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from linguistic_annotation import identity, layers, morphology, parsing, verbal_complex, verbal_complex_v3, word_count  # noqa: E402
+from linguistic_annotation import approval, identity, layers, morphology, parsing, verbal_complex, verbal_complex_v3, word_count  # noqa: E402
 from linguistic_annotation.tokens import AnnotatedToken, AnnotatedView  # noqa: E402
 
 RULES = "rules/morph-post-v1"
@@ -99,6 +99,14 @@ def conformance(root: Path = HERE) -> list[str]:
     for case in cases["updates"]:
         if identity.updates(case["recorded"], cases["instrument"], case["layers"]) != case["steps"]:
             wrong.append(f"updates {case['name']}")
+    for case in json.loads((root / "conformance/approval.json").read_text(encoding="utf-8"))["cases"]:
+        if (approval.refusal(case["instrument"], "verbal_complexes") is None) != case["usable"]:
+            wrong.append(f"approval {case['name']}")
+    groups = instrument["approval"]["verbal_complexes"]["groups"]
+    if set(verbal_complex_v3.CONSTRUCTIONS) != {verb for group in groups.values() for verb in group.get("verbs", [])}:
+        wrong.append("the approval does not name the verbs the rules apply")
+    if "-candidate" not in instrument["id"] and (refused := approval.refusal(instrument, "verbal_complexes")):
+        wrong.append(refused)
     if sealed(instrument, root) != instrument:
         wrong.append("INSTRUMENT.json does not state the digests of the files beside it: seal the bundle in its canonical home")
     if rules.correction_sha256 not in instrument["components"]["morphology"]["same_answers_as"] or rules.version != instrument["components"]["morphology"]["version"]:
@@ -135,6 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     wrong = parser_conformance(threads=args.threads) if args.command == "parser" else conformance()
     if args.command == "check" and args.sha256 and args.sha256 != tree_sha256():
         wrong.append(f"the bundle is {tree_sha256()}, pinned is {args.sha256}")
+    if args.command == "copy" and "-candidate" in read_instrument()["id"]:
+        wrong.append("a candidate is not handed to another repository")
     if args.command == "copy" and not wrong:
         if args.target.name != HERE.name or args.target.parent.name != "contracts":
             wrong.append(f"the target has to be contracts/{HERE.name} of a repository")

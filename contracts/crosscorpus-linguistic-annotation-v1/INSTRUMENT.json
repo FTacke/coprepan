@@ -1,4 +1,94 @@
 {
+ "approval": {
+  "verbal_complexes": {
+   "component": "corapan3-verbal-complex/v3.2",
+   "component_sha256": "c85ebde1882f569a18f6c0101c2caa1918227baa232606149c381b72dab5ddbf",
+   "groups": {
+    "auxiliaries": {
+     "basis": "BAEA_EXPERT LA-1, block A: 32 of 32",
+     "constructions": [
+      "haber + participle",
+      "ser + participle",
+      "ir a + infinitive",
+      "estar + gerund"
+     ],
+     "qualification": "MET"
+    },
+    "gerunds": {
+     "ai_evaluation": {
+      "passages": 444,
+      "precision_percent": {
+       "llevar": {
+        "estimate": 99.9,
+        "lower_limit": 93.4
+       },
+       "seguir": {
+        "estimate": 100.0,
+        "lower_limit": 86.0
+       },
+       "venir": {
+        "estimate": 96.4,
+        "lower_limit": 88.5
+       }
+      },
+      "protocol": "gerund-net-benefit/1 (panhispanic_studies, docs/methodology/GERUND_PERIPHRASES_NET_BENEFIT.md)",
+      "standing": "development evidence by language models, no expert qualification"
+     },
+     "basis": "BAEA_EXPERT LA-1, block C: 10 of 12, 90 % asked; an earlier form of the rules",
+     "constructions": [
+      "seguir + gerund",
+      "llevar + gerund",
+      "venir + gerund"
+     ],
+     "limits": [
+      "llevar and venir met the rules of the evaluation only in a second sample",
+      "venir: the choice of these rules over the earlier ones did not meet every rule fixed beforehand; accepted by the project lead",
+      "venir + gerund can be a movement: every link a rule made carries a note",
+      "no figure for a single country",
+      "a study of these constructions validates its own passages"
+     ],
+     "operator_approval": {
+      "by": "project lead",
+      "date": "2026-12-31",
+      "decision": "LA-11 (D245, supplement 3; PHS-D043)",
+      "not_in_scope": [
+       "activation",
+       "backfill",
+       "release",
+       "qualification for a study of these constructions"
+      ],
+      "scope": "general corpus annotation of both corpora"
+     },
+     "qualification": "MISSED",
+     "verbs": [
+      "seguir",
+      "llevar",
+      "venir"
+     ]
+    },
+    "infinitives": {
+     "basis": "BAEA_EXPERT LA-1, block B: 25 of 27",
+     "constructions": [
+      "tener que",
+      "haber que",
+      "volver a",
+      "acabar de",
+      "empezar a",
+      "dejar de"
+     ],
+     "qualification": "MET",
+     "verbs": [
+      "tener",
+      "haber",
+      "volver",
+      "acabar",
+      "empezar",
+      "dejar"
+     ]
+    }
+   }
+  }
+ },
  "components": {
   "ambiguity": {
    "files": {
@@ -65,13 +155,13 @@
    "files": {
     "linguistic_annotation/tokens.py": "95153a0b36bf1b79d06118a073d343bd792ac201dc0c1cd8902e3657895912f8",
     "linguistic_annotation/verbal_complex.py": "cc5bbfc7e777b612330e0d4e4dc4bf003bff07ac1cf0c2bb9e273d63541d52a7",
-    "linguistic_annotation/verbal_complex_v3.py": "fd51ab0dbf12a2e9e90c333f65b6815aa3556a6ce4fadec7d85496baeb1590da"
+    "linguistic_annotation/verbal_complex_v3.py": "0f8c55f51a75bd1a3ab28e87f44a330015c828dfa8a7f47a3fa0010da6b75ffd"
    },
    "gives": "layer verbal_complexes: complexes and their members",
-   "id": "corapan3-verbal-complex/v3.1",
+   "id": "corapan3-verbal-complex/v3.2",
    "reads": "morph_post",
    "same_answers_as": [],
-   "sha256": "00f7aa6e64717dc831f8071799414206ed50e8e1004c0fbd0e9d014277b201fc"
+   "sha256": "c85ebde1882f569a18f6c0101c2caa1918227baa232606149c381b72dab5ddbf"
   },
   "word_count": {
    "files": {
@@ -84,7 +174,7 @@
    "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
   }
  },
- "id": "crosscorpus-linguistic-annotation/1.2.0",
+ "id": "crosscorpus-linguistic-annotation/1.3.0",
  "libraries": {
   "curated-tokenizers": [
    "0.0.9"
@@ -129,11 +219,11 @@
   "ambiguity": "TECHNICAL: follows from the forms of the lexicon",
   "morphology": "QUALIFIED: BAEA_EXPERT 40 of 40 (morph_es_3)",
   "parser": "IN USE: model of the maker, no reference of our own for lemma and dependencies",
-  "verbal_complexes": "QUALIFIED: BAEA_EXPERT LA-1 (corapan3-verbal-complex/v3.1); perfect, passive, ir a, estar + gerund 32 of 32; tener que, haber que, volver a, acabar de, empezar a, dejar de 25 of 27; seguir, llevar, venir + gerund missed the criterion and are not applied",
+  "verbal_complexes": "PARTLY QUALIFIED, see `approval`: BAEA_EXPERT LA-1 met for perfect, passive, ir a, estar + gerund (32 of 32) and tener que, haber que, volver a, acabar de, empezar a, dejar de (25 of 27); missed for seguir, llevar, venir + gerund (10 of 12), which are applied by the operator's approval LA-11 with stated limits",
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "ff2c02a030cc378bb83c30941c0c9c8d04be410f0d97d77ef1c1d7535251d75b",
+ "sha256": "89096932cd797cff5053fb5b95a43d48bb7511056cc0a41404ae70efd569ae9a",
  "uses": {
   "ambiguity": [
    "parser",

@@ -90,7 +90,7 @@ release built by this writer, all 14 layer checks PASS.
 ```
 nlp_annotation (unchanged)
   -> morph_post            one pass per document over stored tokens
-  -> verbal complexes      shared rules (task LA-3): corapan3-verbal-complex/v3.1 reads the tokens and morph_post (section 9)
+  -> verbal complexes      shared rules (task LA-3): corapan3-verbal-complex/v3.2 reads the tokens and morph_post (section 9)
   -> release               morph_post as columns of tokens (stand-off), the other tables beside it
 ```
 
@@ -111,9 +111,9 @@ Ids are shared with Studies (`docs/architecture/NLP_ROADMAP.md`) and CO.RA.PAN (
 | LA-P4 | backfill over the stored tokens, one pass for all layers that are ready, resumable by document (expected: minutes on one computer) | **OPERATOR** | LA-P3 | the numbers of §3 on the same stock |
 | LA-P5 | first regular release with the layer | **OPERATOR** | LA-P4; LA-S1 in Studies | release checks; Studies reads it |
 | LA-9 | `nlp_annotation` uses the shared parser instead of its own annotator | CO.PRE.PAN; activation **OPERATOR** | LA-P2 | no difference to the present annotator on 100 documents |
-| **LA-1** | reference sample for verbal complexes, press part: perfect, preterite, passive, *ir a*, *estar* + gerund, and the periphrases the rules miss. It records what the text has, not what a rule found | Studies prepares, project lead reviews; CO.PRE.PAN admits the documents | an addendum to the common review rules, size and criteria fixed before the draw | criteria met. **31.12.2026** (instrument 1.2.0): met for perfect, passive, *ir a*, *estar* + gerund (32 of 32) and for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (25 of 27); *seguir, llevar, venir* + gerund **missed** it (10 of 12) and are not applied |
+| **LA-1** | reference sample for verbal complexes, press part: perfect, preterite, passive, *ir a*, *estar* + gerund, and the periphrases the rules miss. It records what the text has, not what a rule found | Studies prepares, project lead reviews; CO.PRE.PAN admits the documents | an addendum to the common review rules, size and criteria fixed before the draw | criteria met. **31.12.2026** (instrument 1.2.0): met for perfect, passive, *ir a*, *estar* + gerund (32 of 32) and for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (25 of 27); *seguir, llevar, venir* + gerund **missed** it (10 of 12). Since 1.3.0 they are applied by the operator's approval LA-11, which is no qualification |
 | **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`, already in the shared bundle), **reading the parser's values under v2 as the radio does**, so that one name means one thing in both corpora; corrected values are read from v3 on, in both. Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met. **Built** with v3.1, all switches off (section 9) |
-| LA-2 | rules for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (0 % formed today) and *seguir / llevar / venir* + gerund (1–3 %) | CO.RA.PAN | end of HISTORIC | rules v3. **31.12.2026:** v3.1 holds the first six; *seguir / llevar / venir* + gerund stay open (a later version) |
+| LA-2 | rules for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (0 % formed today) and *seguir / llevar / venir* + gerund (1–3 %) | CO.RA.PAN | end of HISTORIC | rules v3. **31.12.2026:** v3.2 (bundle 1.3.0) holds all of them: the first six qualified, *seguir / llevar / venir* + gerund by the operator's approval LA-11 |
 | LA-4 | word count by form as a **second** named count: curly quotation marks, dashes, `%` and `$` are tagged as symbols and count as words today, 1.24 % of the press words, 0.7 to 2.0 % by country. Existing columns and collection targets stay on their present count | project lead decides, then CO.PRE.PAN | OD-26 in Studies | the vectors of the proposal pass; both counts in the release |
 | LA-5 to LA-8 | *o sea* as a fixed expression (about 490 in the press); lemma of verbs with pronouns; list of markers; pronouns that are not reflexive | Studies | – | arrive as a new version of the shared bundle; here only the copy and its pin change |
 
@@ -224,36 +224,48 @@ extrapolation or an estimate; everything else is measured or counted.
 | backup copies of the store | copy the new files once; the verification register (`EVIDENCE.jsonl`) grows with the new parts, not measured |
 | Observatory export | reads `documents` and `relations` only; a backfill state is a new state for its composition cache, figures unchanged (read in the code, not run) |
 
-## 9. The verbal complexes (`corapan3-verbal-complex/v3.1`): built, qualified without the gerund periphrases, OFF
+## 9. The verbal complexes (`corapan3-verbal-complex/v3.2`): built, partly qualified, partly approved, OFF
 
-Instrument `crosscorpus-linguistic-annotation/1.2.0` (bundle `1cfc3829…`, complex component `00f7aa6e…`, CO.RA.PAN commit
-`425087aa`). The instrument states: **QUALIFIED** by the review LA-1 for perfect, passive, *ir a*, *estar* + gerund (32 of 32) and
-*tener que, haber que, volver a, acabar de, empezar a, dejar de* (25 of 27). ***seguir, llevar, venir* + gerund missed the criterion
-(10 of 12) and are not applied**: no frequency of those periphrases comes from this layer; a gerund is joined only where the parser
-marks it. Known fault, per the bundle: a preposition between two verbs that belongs to something else can stand among the members as
-a particle. The candidate 1.1.0 (rules `v3`) is withdrawn. A successor version may follow a supplementary evaluation of the gerund
-block. Code and tests read version and digests from the pinned `INSTRUMENT.json`, so a successor arrives as a copy and a pin; a
-switch then has to name the new digests, stored complexes of the old rules count as not current, and the Studies reader, which
-names the version it reads, has to follow.
+Instrument `crosscorpus-linguistic-annotation/1.3.0` (bundle `fc81fdbb…`, complex component `c85ebde1…`, CO.RA.PAN commit
+`4c77f493`). What the rules rest on, per group (`INSTRUMENT.json` `approval`; CONTRACT.md sections 8 and 9):
+
+| Group | Expert's review LA-1 | May be used because |
+|---|---|---|
+| *haber* and *ser* + participle, *ir a* + infinitive, *estar* + gerund | met (32 of 32) | qualified |
+| *tener que, haber que, volver a, acabar de, empezar a, dejar de* | met (25 of 27) | qualified |
+| *seguir, llevar, venir* + gerund | **missed** (10 of 12; an earlier form of the rules) | **approved by the operator** (LA-11, 31.12.2026) for the general annotation; **not qualified** |
+
+The approval is recorded in the bundle (`approval.verbal_complexes.groups.gerunds.operator_approval`) and in CO.RA.PAN's D245,
+supplement 3; it does not cover activation, backfill, release or a study of these constructions. Its limits, from the bundle: no
+figure holds for a single country; *venir* + gerund can be a movement, and every link a rule made carries a note; **a study of
+these constructions validates its own passages**. `evidence` of a member says who joined: `dependency` the parser, `construction` a
+rule. Known faults, per the bundle: where the parser itself joins *sigue siendo*, *sigue* is named as the main verb; a preposition
+between two verbs that belongs to something else can stand among the members as a particle. 1.1.0 (candidate) and 1.2.0 (without the
+gerunds) were never merged here. Code and tests read version and digests from the pinned `INSTRUMENT.json`, so a successor arrives
+as a copy and a pin; a switch then has to name the new digests, stored complexes of the old rules count as not current, and the
+Studies reader, which names the version it reads, has to follow.
 
 - **Tables:** `verbal_complexes` (anchor `complex_id`), `verbal_complex_members` (`complex_id`, `member_position` from 0),
   `verbal_complex_documents`. Columns as in CO.RA.PAN's extension (`release_analysis/verbal_complexes.py`), with `unit_id` for the
   turn, `*_token_id` for every index, and without the radio's turn, contribution-unit, core and CD columns. A text of the rules is
   one unit; `complex_id` is `<unit_id>:VC<index of the predicate in the unit>`.
 - **Layer names**, as the radio's and as Studies reads them (PHS-D042): one layer `vc` spread over `verbal_complexes` and
-  `verbal_complex_members`, and `verbal_complex_documents` for the document table, all of version `corapan3-verbal-complex/v3.1`. The
+  `verbal_complex_members`, and `verbal_complex_documents` for the document table, all of version `corapan3-verbal-complex/v3.2`. The
   press specification allows one layer in several tables only as the base layer of each.
 - **Reads:** the stored tokens and the `morph_post` rows of the same tokens. The stored tokens carry no `is_punct`; the press states
   it as "every character is Unicode punctuation" (held against all tokens of the bundle's reference parses, where it agrees).
 - **Switch:** three of its own, `components` with `morphology`, `ambiguity` and `verbal_complexes`. It counts for a use only
   where `morph_post` is on for that use. A chain takes it only beside `morph_post`, and `morph_post` cannot be removed under it.
-- **Release:** its admission status is `ACCEPTED_WITH_LIMITATION`, as `morph_post`'s: the instrument says QUALIFIED, and the
-  limitations are named above (`PRODUCTION` is not used here). A release still takes it only with the `release` switch, only with
-  `morph_post`, all or nothing. Where the pinned instrument does not say QUALIFIED, the release check refuses the layer. A change of
-  status of parts already bound is a `remove` and a `backfill` (`csd_press restate-status` refuses a layer spread over several
-  tables; the parts are computed from the stored tokens).
+- **Release:** its admission status is `ACCEPTED_WITH_LIMITATION`, as `morph_post`'s: the layer is admitted with the limits above
+  (`PRODUCTION` is not used here; `PROVISIONAL` would contradict the approval for the general annotation). The release manifest
+  states version and status only; who approved what is in the pinned instrument. A release takes the layer only with the `release`
+  switch, only with `morph_post`, all or nothing. **Whether the pinned rules may be used** is asked of the bundle
+  (`approval.refusal`): its release check refuses the layer otherwise, and no switch counts. A change of status of parts already
+  bound is a `remove` and a `backfill` (`csd_press restate-status` refuses a layer spread over several tables; the parts are
+  computed from the stored tokens).
 - **A failure** in the complexes of a document leaves the document and its `morph_post` in place and is named.
-- **Measured** with `v3.1` (31.12.2026, read only, computed in memory; section 8 is `morph_post` alone): release
+- **Measured** with `v3.1`, **not again with `v3.2`** (31.12.2026, read only, computed in memory; section 8 is `morph_post` alone):
+  `v3.2` joins the gerund periphrases, so its counts differ and are **not measured**. Release
   `coprepan-csd-2026-12-26.001` **2,919,710 complexes** and **3,334,450 members** in all 48,064 documents, no failure; the head's
   further 407 documents (`w-20261230T231201`) 20,923 and 23,899. (The candidate `v3`, which also joined the gerund periphrases, gave
   2,906,916 and 3,334,607: two verbs are now two complexes.) Computing both layers over the release took 608 s on one thread at

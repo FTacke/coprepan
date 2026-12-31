@@ -578,9 +578,8 @@ def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_
     assert _layer_part(R.binding_of(stock.store(), "s3")[2]) == morph
 
 
-def test_qualified_complexes_go_into_a_release_with_their_provenance(tmp_path):
-    stated = shared_annotation.load().read_instrument()["qualification"]["verbal_complexes"]
-    assert stated.startswith("QUALIFIED: ") and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"      # the one follows the other
+def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path):
+    assert LL.VERBAL_COMPLEXES.refused() is None and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
     store = stock.store()
@@ -606,29 +605,59 @@ def test_qualified_complexes_go_into_a_release_with_their_provenance(tmp_path):
     assert not {"verbal_complex", "verbal_complex_member", "verbal_complex_document"} & set(layers)
 
 
-def test_complexes_of_unqualified_rules_go_into_no_release(tmp_path, monkeypatch):
+def _without_the_gerund_approval(bundle) -> dict:
+    """A copy of the pinned instrument in which nobody approved the group that missed its review."""
+    instrument = json.loads(json.dumps(bundle.read_instrument()))
+    del instrument["approval"]["verbal_complexes"]["groups"]["gerunds"]["operator_approval"]
+    return instrument
+
+
+def _freeze_both(store, spec, state: str, release_id: str):
+    with store.writer("test"):
+        return R.freeze_release(store, spec, from_state=state, release_id=release_id, linguistic_switches=ON_BOTH,
+                                decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+
+
+def _left_out(store, spec, release) -> str:
+    """The release took morph_post and nothing of the complexes; why. And nothing freezes the complexes past the check."""
+    assert _carries(release) and not set(COMPLEX_TABLES) & set(release["tables"]) and "vc" not in release["layers"]
+    documents, clusters, binding, groups = R.binding_of(store, "s1")
+    store.refresh()
+    with pytest.raises(R.FreezeRefused), store.writer("test"):
+        R.freeze(store, spec, state_id="r-forced", kind="release", documents=documents, cluster_of=clusters, binding=binding,
+                 groups=groups, previous="s1", readings={"release_decision": {"id": "t", "by": "t", "at": "2026-12-31T00:00:00Z"}})
+    return " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
+
+
+def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch):
+    stock = Stock(tmp_path, documents=5, case=_case())
+    stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    documents, _clusters, binding, _groups = R.binding_of(store, "s1")
+    bundle = shared_annotation.load()
+    unapproved = _without_the_gerund_approval(bundle)
+    monkeypatch.setattr(bundle, "read_instrument", lambda *_: unapproved)
+    refusal = "verbal_complexes: gerunds: criterion MISSED and no approval of the operator"
+    assert LI.layer_problems(store, spec, binding, documents, "verbal_complexes") == [refusal]          # the bundle's own check
+    assert refusal in _left_out(store, spec, _freeze_both(store, spec, "s1", "r1"))
+
+    checkout = _checkout(tmp_path / "c", None)                # a switch written for exactly these rule bytes does not count either
+    entry = {"decision": "CPD-9999", "components": {c: unapproved["components"][c]["sha256"] for c in LL.VERBAL_COMPLEXES.components}}
+    (checkout / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {
+        "morph_post": {"new_documents": {"decision": "CPD-9999", "components": _components()}},
+        "verbal_complexes": {"new_documents": entry}}}), encoding="utf-8")
+    loaded = LL.load_switches(checkout)
+    assert loaded.layers("new_documents") == ("morph_post",) and refusal in loaded.refusal("verbal_complexes", "new_documents")
+
+
+def test_a_provisional_layer_goes_into_no_release(tmp_path, monkeypatch):
     monkeypatch.setitem(LL.LAYERS, "verbal_complexes", dataclasses.replace(LL.VERBAL_COMPLEXES, status="PROVISIONAL"))
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
     store = stock.store()
     spec = LI.spec_for_state(store, "s1")
-    documents, clusters, binding, groups = R.binding_of(store, "s1")
-    bundle = shared_annotation.load()
-    pending = {**bundle.read_instrument(), "qualification": {**bundle.read_instrument()["qualification"], "verbal_complexes": "PENDING: x"}}
-    with monkeypatch.context() as patch:             # a pin whose instrument does not say QUALIFIED
-        patch.setattr(bundle, "read_instrument", lambda *_: pending)
-        problems = LI.layer_problems(store, spec, binding, documents, "verbal_complexes")
-    assert problems == ["the pinned instrument does not state the complex rules as qualified: PENDING: x"]
-
-    with store.writer("test"):                       # a release takes morph_post and not the complexes
-        release = R.freeze_release(store, spec, from_state="s1", release_id="r1", linguistic_switches=ON_BOTH,
-                                   decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
-    assert _carries(release) and not set(COMPLEX_TABLES) & set(release["tables"]) and "vc" not in release["layers"]
-    assert "PROVISIONAL" in " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
-    store.refresh()
-    with pytest.raises(R.FreezeRefused), store.writer("test"):
-        R.freeze(store, spec, state_id="r-forced", kind="release", documents=documents, cluster_of=clusters, binding=binding,
-                 groups=groups, previous="s1", readings={"release_decision": {"id": "t", "by": "t", "at": "2026-12-31T00:00:00Z"}})
+    assert "PROVISIONAL" in _left_out(store, spec, _freeze_both(store, spec, "s1", "r1"))
 
 
 def _complex_part_of(binding) -> dict:

@@ -71,6 +71,7 @@ class Layer:
     reads: tuple[str, ...] = ("token_id", "form", "upos", "lemma", "morph")     # the token columns compute() reads
     status: str = STATUS                         # the CSD admission status of its parts
     standoff: tuple[tuple[str, str], ...] = ()   # those of row_tables that are stand-off layers of a table the press has already
+    refused: Callable[[], str | None] = lambda: None   # why the pinned rules may not be used at all, as the bundle says
 
     @property
     def keys(self) -> tuple[tuple[str, str], ...]:
@@ -199,15 +200,17 @@ def _complex_current(row: Mapping[str, Any], input_sha256: str) -> bool:
             == (part["id"], part["sha256"], shared_annotation.rules().correction_sha256))
 
 
+def _complex_refused() -> str | None:
+    bundle = shared_annotation.load()
+    return bundle.approval.refusal(bundle.read_instrument(), "verbal_complexes")
+
+
 def _complex_release_problems(document_rows: Iterable[Mapping[str, Any]], row_counts: Mapping[tuple[str, str], Mapping[str, int]],
                               documents: Iterable[str]) -> list[str]:
     bundle = shared_annotation.load()
     rows, part = list(document_rows), _complex_part()
     problems = bundle.layers.complex_release_problems(rows, row_counts.get(_CX_ROWS, {}), documents, key="document_id",
                                                       instrument=bundle.read_instrument(), rules=shared_annotation.rules())
-    stated_of_rules = str(bundle.read_instrument()["qualification"]["verbal_complexes"])
-    if not stated_of_rules.startswith("QUALIFIED"):
-        problems.append(f"the pinned instrument does not state the complex rules as qualified: {stated_of_rules}")
     members, stated = row_counts.get(_CX_MEMBERS, {}), {row["document_id"]: row["n_complexes"] for row in rows}
     for what, n in (("documents whose members do not go with their complexes",
                      sum((count > 0) != (members.get(d, 0) > 0) for d, count in stated.items())),
@@ -218,11 +221,12 @@ def _complex_release_problems(document_rows: Iterable[Mapping[str, Any]], row_co
     return problems
 
 
-#: admitted (:data:`STATUS`): the review passed for the rules the bundle applies (INSTRUMENT.json qualification says what is and is not applied).
-#: A release still needs the release switch, and takes none of these layers where the pinned instrument does not say QUALIFIED
+#: admitted (:data:`STATUS`): accepted with the limits the instrument states (INSTRUMENT.json ``approval``: per group of rules an expert's
+#: qualification or the operator's approval). Whether the pinned rules may be used is one question of the bundle, ``approval.refusal``: its
+#: release check asks it, and no switch of a use counts where it refuses (CONTRACT.md section 9)
 VERBAL_COMPLEXES = Layer("verbal_complexes", ("morphology", "ambiguity", "verbal_complexes"), (_CX_ROWS, _CX_MEMBERS), _CX_DOCUMENT, (_TOKENS,),
                          _complex_spec, _complex_types, _complex_compute, _complex_current, _complex_release_problems, after=("morph_post",),
-                         count="n_complexes",
+                         count="n_complexes", refused=_complex_refused,
                          reads=("token_id", "form", "upos", "xpos", "lemma", "morph", "deprel", "head_token_id", "sentence_id", "unit_id",
                                 "char_start", "char_end"))
 
@@ -304,6 +308,10 @@ def load_switches(checkout: Path = _CHECKOUT) -> Switches:
                 raise SwitchRefused(f"{SWITCHES_PATH}: {name}/{use}: null, or {{decision: CPD-nnnn, components: {{id: sha256}}}}")
             if not list((checkout / "docs" / "decisions").glob(f"{entry['decision']}_*.md")):
                 raise SwitchRefused(f"{SWITCHES_PATH}: {name}/{use}: {entry['decision']} is no recorded decision (docs/decisions)")
+            refused = LAYERS[name].refused()
+            if refused:
+                off[(name, use)] = f"{name}: {use}: the pinned rules may not be used: {refused}"
+                continue
             parts = shared_annotation.load().read_instrument()["components"]
             decided, pinned = entry["components"], {c: parts[c]["sha256"] for c in LAYERS[name].components}
             if decided == pinned:

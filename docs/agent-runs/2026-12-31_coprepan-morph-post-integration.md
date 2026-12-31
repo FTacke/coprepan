@@ -142,3 +142,21 @@ Written after the merge into `main` (`2937a5f`); the sections above describe the
   `vc_at_source` TRUE with Studies `main` `d738154` and with `shared-la` `8dfd8fa`. The known fault of the bundle shows in it
   (*habían de presentado*).
 - **Not run:** the full gate; no backfill, freeze or `verify --full` on real data. Not merged, not pushed, not published on `main`.
+
+## Follow-up: bundle 1.3.0, on `feat/morph-post-complexes`
+
+- **Bundle:** `crosscorpus-linguistic-annotation/1.3.0` (tree `fc81fdbbf0f51c1a2cb8cde50f737d4560baa3caefc1f09a746bab8a1741edca`,
+  instrument `89096932…`, complex component `corapan3-verbal-complex/v3.2` `c85ebde1…`), copied byte for byte from CO.RA.PAN
+  `4c77f49301` and pinned. CO.RA.PAN's `main` did not hold the commit. The 1.2.0 of the section above was never merged.
+- **What changed for the press:** *seguir, llevar, venir* + gerund are applied. The expert's review LA-1 **missed** for them (10 of
+  12); the project lead approved them for the general annotation (LA-11), which is no qualification. The record is in the bundle
+  (`INSTRUMENT.json` `approval`, CONTRACT.md sections 8 and 9) and in CO.RA.PAN's D245, supplement 3, at that commit.
+- **Release and switch:** the own guard on the qualification sentence is gone; the bundle's `complex_release_problems()` asks
+  `approval.refusal()` itself. Added: a switch of the complexes does not count where `approval.refusal()` refuses (the contract says
+  the writers ask it). Status of the layer unchanged, `ACCEPTED_WITH_LIMITATION`. All switches stay off.
+- **Test release** (invented sentences, pinned parser, no substitution): all eight gerund sentences gave the expected complexes,
+  one of them also in a title unit. `phs_check_morph_layer` 14 of 14 and `phs_check_complex_layer` 19 of 19 PASS with the Studies
+  worktree for 1.3 (uncommitted at the time, on `55d402e`). Studies `main` (`55d402e`) still reads `v3.1`: 2 of its 18 complex
+  checks fail.
+- **Not measured:** the real stock with `v3.2` (a canary ran). **Not run:** the full gate. Not merged, not pushed, not published on
+  `main`.
