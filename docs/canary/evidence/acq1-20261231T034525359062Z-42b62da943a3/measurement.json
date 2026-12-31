@@ -1,0 +1,126 @@
+{
+  "fetch_records": 75,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 24,
+  "pending_pack_and_index_bytes": 1568158,
+  "received_body_bytes": 1342000,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 24.758737,
+    "median": 9.167671,
+    "n": 75,
+    "p90": 10.372583
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_correo_del_sur": {
+        "item": 0,
+        "other": 3
+      },
+      "bo_el_alteno": {
+        "item": 0,
+        "other": 2
+      },
+      "bo_el_dia": {
+        "item": 0,
+        "other": 1
+      },
+      "bo_el_potosi": {
+        "item": 0,
+        "other": 1
+      },
+      "bo_la_patria": {
+        "item": 0,
+        "other": 6
+      },
+      "bo_urgente_bo": {
+        "item": 0,
+        "other": 5
+      },
+      "bo_vision_360": {
+        "item": 0,
+        "other": 2
+      },
+      "sv_contrapunto": {
+        "item": 0,
+        "other": 2
+      },
+      "sv_diario_el_salvador": {
+        "item": 0,
+        "other": 6
+      },
+      "sv_diario_la_huella": {
+        "item": 0,
+        "other": 3
+      },
+      "sv_diario_la_pagina": {
+        "item": 0,
+        "other": 5
+      },
+      "sv_focos": {
+        "item": 0,
+        "other": 4
+      },
+      "sv_gatoencerrado": {
+        "item": 0,
+        "other": 2
+      },
+      "sv_periodico_el_pais_santa_ana": {
+        "item": 0,
+        "other": 3
+      },
+      "uy_caras_y_caretas": {
+        "item": 0,
+        "other": 5
+      },
+      "uy_correo_de_punta_del_este": {
+        "item": 0,
+        "other": 4
+      },
+      "uy_diario_atlas": {
+        "item": 0,
+        "other": 4
+      },
+      "uy_diario_cronicas_mercedes": {
+        "item": 0,
+        "other": 2
+      },
+      "uy_diario_la_noticia": {
+        "item": 0,
+        "other": 2
+      },
+      "uy_diario_norte": {
+        "item": 0,
+        "other": 4
+      },
+      "uy_hoy_canelones": {
+        "item": 0,
+        "other": 3
+      },
+      "uy_la_prensa": {
+        "item": 0,
+        "other": 2
+      },
+      "uy_subrayado": {
+        "item": 0,
+        "other": 4
+      },
+      "uy_telenoche": {
+        "item": 0,
+        "other": 4
+      }
+    },
+    "item": 0,
+    "other": 79,
+    "total": 79
+  },
+  "response_classes": {
+    "200": 67,
+    "301": 1,
+    "403": 3,
+    "404": 4
+  },
+  "run_id": "acq1-20261231T034525359062Z-42b62da943a3",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
