@@ -55,6 +55,19 @@ CONTENTS_KEPT = 60                              # how many earlier contents a re
 LEDGER_AGE_DAYS = 36500                         # the ledger's rows do not expire here: the re-reading takes the oldest first
 LOCK_WAIT_SECONDS_DEFAULT = 3600.0              # a day's state (one a day, frozen in the evening) may still be written when the backup starts
 BLOCK = 1 << 20
+HELD_WAITS = (0.2, 0.5, 1.0, 2.0, 5.0, 10.0)   # seconds: somebody else holds a file for a moment
+
+
+def _move(source: Path, target: Path) -> None:
+    """``os.replace``, again after a moment while somebody else holds a file: a share or a virus scanner reads a file that was just
+    written and refuses its renaming for that long (WinError 32 and 5). After the last wait the error stands."""
+    for wait in HELD_WAITS:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            time.sleep(wait)
+    os.replace(source, target)
 
 
 class SupplementRefused(StoreError):
@@ -91,7 +104,7 @@ def _write(source: Path, target: Path, *, expected: str | None) -> tuple[int, st
     if sha256_file(temporary) != read.hexdigest():
         os.remove(temporary)
         raise OSError(f"{target}: read back with other content than written")
-    os.replace(temporary, target)
+    _move(temporary, target)
     return size, read.hexdigest()
 
 
@@ -175,10 +188,10 @@ def supplement(source: Path | str, root: Path | str, *, medium: str, stop: Calla
                 return False
             aside = root / SET_ASIDE / f"{utc_now().replace(':', '')}-{rel.replace('/', '_')}"
             aside.parent.mkdir(exist_ok=True)
-            os.replace(dst / rel, aside)
+            _move(dst / rel, aside)
             _size, sha = _write(theirs[rel][1], dst / rel, expected=want)
             if sha is None:                                         # the source changed between two readings
-                os.replace(aside, dst / rel)
+                _move(aside, dst / rel)
                 out["conflicts"].append(f"{rel}: {why}; the source changed while it was read")
                 return False
             note(rel, sha)
@@ -250,7 +263,7 @@ def supplement(source: Path | str, root: Path | str, *, medium: str, stop: Calla
                             out["conflicts"].append(f"{old}: {held[old][0]} bytes in the copy, {size} at the source's {rel}")
                             continue
                         target.parent.mkdir(parents=True, exist_ok=True)
-                        os.replace(held.pop(old)[1], target)
+                        _move(held.pop(old)[1], target)
                         ledger.rows.pop(old, None)
                         note(rel, recorded(rel) or sha256_file(target))
                         out["moved"] += 1
@@ -288,7 +301,7 @@ def _compact(ledger) -> None:
         handle.write("".join(json.dumps(ledger.rows[rel], sort_keys=True) + "\n" for rel in sorted(ledger.rows)))
         handle.flush()
         os.fsync(handle.fileno())
-    os.replace(temporary, ledger.path)
+    _move(temporary, ledger.path)
 
 
 def content_key(listing: Mapping[str, tuple[int, Path]]) -> str:
@@ -304,7 +317,7 @@ def _write_json(path: Path, value: Any) -> None:
         handle.write(json.dumps(value, indent=1, sort_keys=True) + "\n")
         handle.flush()
         os.fsync(handle.fileno())
-    os.replace(temporary, path)
+    _move(temporary, path)
 
 
 def _losses(root: Path, source: Path, copy: Path, only_here: list[str]) -> list[str]:
@@ -381,7 +394,7 @@ def run_backup(store: Path | str, root: Path | str, *, verify_budget_seconds: fl
 
     def retract() -> None:
         if (place / B.RECORD).is_file():
-            os.replace(place / B.RECORD, place / B.RETRACTED)
+            _move(place / B.RECORD, place / B.RETRACTED)
 
     try:
         checked = backup_verify.verify_copy(root, place, budget_seconds=verify_budget_seconds, reverify_days=reverify_days, now=now,
@@ -510,14 +523,14 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, hold: Callable
                           blocker=f"{checked.get('stopped')}; the verification so far is kept, the next run carries on")
         if not checked["ok"] or checked["copy_id"] == record.get("copy_id"):
             if (place / P.RECORD).is_file():
-                os.replace(place / P.RECORD, place / P.FAILED_RECORD)
+                _move(place / P.RECORD, place / P.FAILED_RECORD)
             else:
                 _write_json(place / P.FAILED_RECORD, {"at": utc_now(), "problems": checked.get("problems")})
             return finish("VERIFY_FAILED", blocker=f"the lasting copy on PRESERVATION did not verify: {(checked.get('problems') or [])[:3]}; "
                                                    "the next run reads all of it and repairs what the local copy can prove")
         if damaged:
             with contextlib.suppress(OSError):
-                os.replace(place / P.FAILED_RECORD, place / (P.FAILED_RECORD + ".resolved"))
+                _move(place / P.FAILED_RECORD, place / (P.FAILED_RECORD + ".resolved"))
             if _reported_damage(backup_root, "PRESERVATION", there.get("copy_id")):
                 _damage_resolved(backup_root, "PRESERVATION")
         levels = checked["levels"]

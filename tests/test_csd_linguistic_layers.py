@@ -11,6 +11,7 @@ written below ``tmp_path``.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import json
@@ -36,6 +37,16 @@ ON = LL.Switches(on={("morph_post", use): "CPD-0094" for use in LL.USES})
 NOT_FOR_RELEASE = LL.Switches(on={("morph_post", use): "CPD-0094" for use in ("new_documents", "backfill")})
 OFF = LL.Switches()
 LAYER_KEYS = {("tokens", "morph_post"), ("morph_post_documents", "morph_post_documents")}
+COMPLEX_TABLES = ("verbal_complexes", "verbal_complex_members", "verbal_complex_documents")
+BOTH = ["morph_post", "verbal_complexes"]
+ON_BOTH = LL.Switches(on={(layer, use): "CPD-0094" for layer in BOTH for use in LL.USES})
+#: what Studies reads of the complexes (panhispanic_studies R/complex_layer.R, phs_check_complex_layer): table -> columns
+STUDIES_COMPLEX_COLUMNS = {
+    "verbal_complexes": ["document_id", "complex_id", "paradigm", "finiteness", "mood", "tense", "perfect_scope", "default_reference",
+                         "future_periphrasis", "aspectual", "predicate_lemma", "predicate_token_id", "finite_carrier_token_id", "unit_id"],
+    "verbal_complex_members": ["document_id", "complex_id", "member_position", "token_id", "role"],
+    "verbal_complex_documents": ["document_id", "rules_version", "rules_sha256", "correction_sha256", "input_sha256", "n_complexes",
+                                 "annotation_identity"]}
 TOKEN_LAYERS = ["token", "ner"]
 #: what the Studies reader looks for (panhispanic_studies R/morph_layer.R, R/morph_layer_read.R): its names, its columns
 STUDIES_COLUMNS = ["post_lemma", "post_mood", "post_tense", "post_person", "post_number", "rule_id", "analysis_state", "open_features",
@@ -129,7 +140,7 @@ def _row(spec, table: str, layer: str, **values) -> dict:
     return {c: values.get(c) for c in spec.table(table).layer_columns(layer)}
 
 
-def _document(spec, i: int, words=WORDS):
+def _document(spec, i: int, words=WORDS, case=None):
     dvid = f"ar_x:doc:{i:04d}:v:aaa"
     stated = {"fetch_id": f"f{i}", "nlp_fingerprint": f"fp{i}", "extraction_payload_sha256": f"{i:064d}", "extractor": "article_html/0.4.4",
               "scope_version": "scope/1", "metadata_fingerprint": f"m{i}"}
@@ -139,7 +150,8 @@ def _document(spec, i: int, words=WORDS):
             "nlp": {"nlp_version": "nlp/1", "nlp_instrument": nlp_annotation.instrument_identity()}}
     documents = {layer: [_row(spec, "documents", layer, **meta[layer])] for layer in spec.table("documents").layers}
     tokens = [_row(spec, "tokens", "token", token_id=f"{dvid}:TOKEN:{n}", form=form, upos=upos, lemma=lemma, morph=morph, counted=True)
-              for n, (form, upos, lemma, morph) in enumerate(words)]
+              for n, (form, upos, lemma, morph) in enumerate(words)] if case is None else \
+        [_row(spec, "tokens", "token", **t, counted=True) for t in _stored_tokens(case, dvid)]
     ner = [_row(spec, "tokens", "ner", token_id=t["token_id"], ent_iob="O") for t in tokens]
     return dvid, {"documents": documents, "tokens": {"token": tokens, "ner": ner}}
 
@@ -169,13 +181,13 @@ def _seed_index(store: Store, state: str, path: Path) -> None:
 
 
 class Stock:
-    def __init__(self, tmp_path: Path, documents: int = 100) -> None:
+    def __init__(self, tmp_path: Path, documents: int = 100, case=None) -> None:
         self.root, self.index, self.workdir = tmp_path / "store", tmp_path / "index.sqlite", tmp_path / "work"
         store = Store(self.root, create=True)
         spec = P.load_spec()
         store.register_types(P.types_json(), source=P.SPEC_NAME)
         intake = Intake(store, spec, intake_id="in-s0", staging=True)
-        made = [_document(spec, i) for i in range(documents)] + [_document(spec, 9000, words=[])]       # one without tokens
+        made = [_document(spec, i, case=case) for i in range(documents)] + [_document(spec, 9000, words=[])]       # one without tokens
         for dvid, tables in made:
             intake.add_document(dvid, tables)
         # the tables the specification declares references for
@@ -190,7 +202,8 @@ class Stock:
 
     def backfill(self, state: str, **kw):
         kw.setdefault("switches", ON)
-        return LI.backfill(store_root=self.root, index_path=self.index, state_id=state, layers=["morph_post"], workdir=self.workdir, **kw)
+        kw.setdefault("layers", ["morph_post"])
+        return LI.backfill(store_root=self.root, index_path=self.index, state_id=state, workdir=self.workdir, **kw)
 
     def store(self) -> Store:
         return Store(self.root)
@@ -453,3 +466,238 @@ def test_the_intake_and_the_backfill_give_the_same_parts(delivered, tmp_path):
     assert (done["documents_processed"], done["parts_new"], done["failed"]) == (2, 0, {})
     by_backfill = _layer_part(R.binding_of(Store(delivered.store), "s3")[2])
     assert by_backfill == by_intake
+
+
+# --- the verbal complexes: the second layer, switched on its own ----------------------------------------------------------------------
+
+
+def _cases() -> list[dict]:
+    path = REPO / "contracts" / "crosscorpus-linguistic-annotation-v1" / "conformance" / "texts.json"
+    return json.loads(path.read_text(encoding="utf-8"))["texts"]
+
+
+def _stored_tokens(case: dict, dvid: str) -> list[dict]:
+    """A reference parse of the bundle as the press stores it: one unit, ids for indices, no is_punct."""
+    ids = {t["index"]: f"{dvid}:TOKEN:{n:08d}" for n, t in enumerate(case["tokens"])}
+    return [{"token_id": ids[t["index"]], "unit_id": f"{dvid}:UNIT:0", "sentence_id": f"{dvid}:SENT:{t['sentence_index']}",
+             "form": t["text"], "upos": t["pos"], "xpos": t["tag"] or None, "lemma": t["lemma"], "morph": t["morph"], "deprel": t["dep"],
+             "head_token_id": None if t["head_index"] == t["index"] else ids[t["head_index"]], "char_start": t["char_start"],
+             "char_end": t["char_end"]} for t in case["tokens"]]
+
+
+def _case() -> dict:
+    """The first reference text with a chain of two words or more and a punctuation mark."""
+    return next(c for c in _cases() if any(x["member_count"] > 1 for x in c["layer"][0]) and any(t["is_punct"] for t in c["tokens"]))
+
+
+def test_the_press_translation_gives_the_reference_answers_of_the_bundle():
+    assert shared_annotation.load().conformance() == []
+    checked = 0
+    for case in _cases():
+        assert [t["is_punct"] for t in case["tokens"]] == [shared_annotation._is_punct_from_form(t["text"]) for t in case["tokens"]], case["name"]
+        tokens = [{**t, "morph": json.dumps(t["morph"])} for t in _stored_tokens(case, "d")]
+        post, _document_row = shared_annotation.morph_post(nlp_annotation.instrument_identity(), tokens, input_sha256="a" * 64)
+        complexes, members = shared_annotation.verbal_complexes(tokens, post)
+        theirs, their_members = case["layer"]
+        at = {t["token_id"]: case["tokens"][n]["index"] for n, t in enumerate(tokens)}
+        assert len(complexes) == len(theirs) and len(members) == len(their_members), case["name"]
+        for have, want in zip(complexes, theirs):
+            assert have["unit_id"] == "d:UNIT:0" and at.get(have["predicate_token_id"]) == want["predicate_index"]
+            assert at.get(have["finite_carrier_token_id"]) == want["finite_carrier_index"]
+            assert [at[i] for i in have["member_token_ids"]] == want["member_indices"], case["name"]
+            assert (have["paradigm"], have["tense"], have["mood"], have["patterns"]) == (want["paradigm"], want["tense"], want["mood"],
+                                                                                    want["patterns"]), case["name"]
+            assert set(have) == set(LL._CX_TYPES), case["name"]
+        for have, want in zip(members, their_members):
+            assert at[have["token_id"]] == want["token_index"] and have["role"] == want["role"] and set(have) == set(LL._CX_MEMBER_TYPES)
+        checked += len(complexes)
+    assert checked > 50
+
+
+def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph_post(tmp_path, stock):
+    assert LL.load_switches(REPO).layers("backfill") == ()
+    only = LL.Switches(on={("verbal_complexes", use): "CPD-0094" for use in LL.USES})
+    assert only.layers("new_documents") == () and "morph_post" in only.refusal("verbal_complexes", "backfill")
+    assert ON.layers("backfill") == ("morph_post",) and ON_BOTH.layers("backfill") == tuple(BOTH)
+    parts = shared_annotation.load().read_instrument()["components"]
+    entry = {"decision": "CPD-9999", "components": {c: parts[c]["sha256"] for c in LL.VERBAL_COMPLEXES.components}}
+    checkout = _checkout(tmp_path / "c", None)
+    (checkout / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {
+        "morph_post": {"new_documents": {"decision": "CPD-9999", "components": _components()}},
+        "verbal_complexes": {"new_documents": entry, "backfill": entry}}}), encoding="utf-8")
+    loaded = LL.load_switches(checkout)
+    assert loaded.layers("new_documents") == tuple(BOTH) and loaded.layers("backfill") == ()
+    before = stock.data_files()
+    for names, switches in ((["verbal_complexes"], only), (["verbal_complexes"], ON_BOTH), (BOTH, ON)):
+        with pytest.raises(LI.LinguisticRefused):               # not switched on, or morph_post neither carried nor named
+            stock.backfill("s1", layers=names, switches=switches)
+    with pytest.raises(LI.LinguisticRefused, match="reads morph_post"):
+        LI.introduce(store_root=stock.root, index_path=stock.index, state_id="s1", layers=["verbal_complexes"], switches=ON_BOTH)
+    assert stock.data_files() == before
+
+
+def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_post_unchanged(tmp_path):
+    case = _case()
+    stock = Stock(tmp_path, case=case)
+    tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
+    stock.backfill("s1")                                                    # morph_post first, alone
+    morph = _layer_part(R.binding_of(stock.store(), "s1")[2])
+    with pytest.raises(RuntimeError, match="injected interruption"):
+        stock.backfill("s2", layers=["verbal_complexes"], switches=ON_BOTH, batch_documents=30, fail_after_batches=2)
+    assert stock.head() == "s1"
+    done = stock.backfill("s2", layers=["verbal_complexes"], switches=ON_BOTH, batch_documents=30)
+    assert (done["written"], done["documents_processed"], done["remaining"], done["failed"]) == (True, 40, {"verbal_complexes": 0}, {})
+    assert done["token_parts_unchanged"] and done["spec_changed"]
+
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s2")
+    documents, clusters, binding, groups = R.binding_of(store, "s2")
+    assert LI.state_layers(store, "s2") == tuple(BOTH)
+    assert _layer_part(binding) == morph                                          # morph_post: not rebound
+    assert restate.rows_identical(tokens_before, restate.layer_rows_digest(stock.root, "s2", TOKEN_LAYERS))
+    assert LI.layer_problems(store, spec, binding, documents, "verbal_complexes") == []
+    assert verify.verify_state(store, "s2", full=True)["ok"]
+    rows = LI.document_rows(store, spec, binding, "verbal_complexes")
+    expected = len(case["layer"][0])
+    assert sorted(rows) == sorted(stock.documents) and {r["n_complexes"] for r in rows.values()} == {expected}
+    from coprepan.csd import views
+
+    bound = duckdb.connect()
+    for statement in views.view_sql(store, "s2", allow_working_state=True):
+        bound.execute(statement)
+    assert bound.execute("select count(*), count(distinct document_id) from verbal_complexes").fetchone() == (100 * expected, 100)
+    assert bound.execute("select count(*) from verbal_complex_members").fetchone() == (100 * len(case["layer"][1]),)
+    assert bound.execute("select count(*) from verbal_complex_members m anti join tokens t using (document_id, token_id)").fetchone() == (0,)
+
+    before = stock.data_files()
+    assert stock.backfill("s3", layers=BOTH, switches=ON_BOTH)["written"] is False and stock.data_files() == before
+
+    with pytest.raises(LI.LinguisticRefused, match="together with what it reads"):
+        LI.remove(store_root=stock.root, index_path=stock.index, state_id="s3", layers=["morph_post"], decision="CPD-0094")
+    LI.remove(store_root=stock.root, index_path=stock.index, state_id="s3", layers=["verbal_complexes"], decision="CPD-0094")
+    assert _layer_part(R.binding_of(stock.store(), "s3")[2]) == morph
+
+
+def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path):
+    assert LL.VERBAL_COMPLEXES.refused() is None and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"
+    stock = Stock(tmp_path, documents=5, case=_case())
+    stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    with store.writer("test"):
+        release = R.freeze_release(store, spec, from_state="s1", release_id="r1", linguistic_switches=ON_BOTH,
+                                   decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+    assert _carries(release) and set(COMPLEX_TABLES) <= set(release["tables"])
+    assert verify.verify_state(Store(stock.root), "r1", full=True)["ok"]
+    row = LI.document_rows(store, spec, R.binding_of(store, "s1")[2], "verbal_complexes")[stock.documents[0]]
+    part = shared_annotation.load().read_instrument()["components"]["verbal_complexes"]
+    assert (row["rules_version"], row["rules_sha256"]) == (part["id"], part["sha256"]) and len(row["input_sha256"]) == 64
+    assert part["sha256"] in row["annotation_identity"]
+
+    # the shape the Studies reader asks the manifest for, name by name (PHS-D042)
+    tables, layers = release["tables"], release["layers"]
+    for table, columns in STUDIES_COMPLEX_COLUMNS.items():
+        assert set(columns) - {"document_id"} <= set(tables[table]["columns"]), table
+    for name in ("vc", "verbal_complex_documents"):
+        assert layers[name]["versions"] == [part["id"]] and layers[name]["admission_status"] in STUDIES_ADMITTED
+    assert set(tables["verbal_complexes"]["layers"]) == set(tables["verbal_complex_members"]["layers"]) == {"vc"}
+    assert set(tables["verbal_complex_documents"]["layers"]) == {"verbal_complex_documents"}
+    assert not {"verbal_complex", "verbal_complex_member", "verbal_complex_document"} & set(layers)
+
+
+def _without_the_gerund_approval(bundle) -> dict:
+    """A copy of the pinned instrument in which nobody approved the group that missed its review."""
+    instrument = json.loads(json.dumps(bundle.read_instrument()))
+    del instrument["approval"]["verbal_complexes"]["groups"]["gerunds"]["operator_approval"]
+    return instrument
+
+
+def _freeze_both(store, spec, state: str, release_id: str):
+    with store.writer("test"):
+        return R.freeze_release(store, spec, from_state=state, release_id=release_id, linguistic_switches=ON_BOTH,
+                                decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+
+
+def _left_out(store, spec, release) -> str:
+    """The release took morph_post and nothing of the complexes; why. And nothing freezes the complexes past the check."""
+    assert _carries(release) and not set(COMPLEX_TABLES) & set(release["tables"]) and "vc" not in release["layers"]
+    documents, clusters, binding, groups = R.binding_of(store, "s1")
+    store.refresh()
+    with pytest.raises(R.FreezeRefused), store.writer("test"):
+        R.freeze(store, spec, state_id="r-forced", kind="release", documents=documents, cluster_of=clusters, binding=binding,
+                 groups=groups, previous="s1", readings={"release_decision": {"id": "t", "by": "t", "at": "2026-12-31T00:00:00Z"}})
+    return " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
+
+
+def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch):
+    stock = Stock(tmp_path, documents=5, case=_case())
+    stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    documents, _clusters, binding, _groups = R.binding_of(store, "s1")
+    bundle = shared_annotation.load()
+    unapproved = _without_the_gerund_approval(bundle)
+    monkeypatch.setattr(bundle, "read_instrument", lambda *_: unapproved)
+    refusal = "verbal_complexes: gerunds: criterion MISSED and no approval of the operator"
+    assert LI.layer_problems(store, spec, binding, documents, "verbal_complexes") == [refusal]          # the bundle's own check
+    assert refusal in _left_out(store, spec, _freeze_both(store, spec, "s1", "r1"))
+
+    checkout = _checkout(tmp_path / "c", None)                # a switch written for exactly these rule bytes does not count either
+    entry = {"decision": "CPD-9999", "components": {c: unapproved["components"][c]["sha256"] for c in LL.VERBAL_COMPLEXES.components}}
+    (checkout / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {
+        "morph_post": {"new_documents": {"decision": "CPD-9999", "components": _components()}},
+        "verbal_complexes": {"new_documents": entry}}}), encoding="utf-8")
+    loaded = LL.load_switches(checkout)
+    assert loaded.layers("new_documents") == ("morph_post",) and refusal in loaded.refusal("verbal_complexes", "new_documents")
+
+
+def test_a_provisional_layer_goes_into_no_release(tmp_path, monkeypatch):
+    monkeypatch.setitem(LL.LAYERS, "verbal_complexes", dataclasses.replace(LL.VERBAL_COMPLEXES, status="PROVISIONAL"))
+    stock = Stock(tmp_path, documents=5, case=_case())
+    stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    assert "PROVISIONAL" in _left_out(store, spec, _freeze_both(store, spec, "s1", "r1"))
+
+
+def _complex_part_of(binding) -> dict:
+    return {k: pid for k, pid in binding.items() if k[:2] in LAYER_KEYS or k[0] in COMPLEX_TABLES}
+
+
+def test_one_layer_lies_in_several_tables_only_as_their_base_layer():
+    from coprepan.csd import spec as S
+
+    layered = P.load_spec(tuple(BOTH))
+    assert [t.name for t in layered.tables if "vc" in t.layers] == ["verbal_complexes", "verbal_complex_members"]
+    raw = json.loads(json.dumps(layered.raw))
+    next(t for t in raw["tables"] if t["name"] == "units")["layers"]["vc"] = ["complex_id"]           # beside another base
+    with pytest.raises(S.SpecError, match="one layer, one table"):
+        S.load(raw)
+    one_gone = layered.without_tables(["verbal_complex_members"])                                     # the layer stays with the other
+    assert "vc" in one_gone.layers and "vc" not in layered.without_tables(["verbal_complexes", "verbal_complex_members"]).layers
+    with pytest.raises(restate.RestateRefused, match="several tables"):
+        restate._check_layers(layered, ["vc"])
+
+
+def test_complexes_from_the_intake_and_from_the_backfill_are_the_same_parts(delivered, tmp_path):
+    out = _increment(delivered, "s1", ON_BOTH)
+    assert out["linguistic"]["written_for_new_documents"] == BOTH and out["linguistic"]["failed"] == {}
+    by_intake = _complex_part_of(R.binding_of(Store(delivered.store), "s1")[2])
+    assert len({k for t, _l, k in by_intake if t == "verbal_complex_documents"}) == 2
+    LI.remove(store_root=delivered.store, index_path=delivered.index, state_id="s2", layers=BOTH, decision="CPD-0094")
+    done = LI.backfill(store_root=delivered.store, index_path=delivered.index, state_id="s3", layers=BOTH, workdir=tmp_path / "work",
+                       switches=ON_BOTH)
+    assert (done["documents_processed"], done["parts_new"], done["failed"]) == (2, 0, {})
+    assert _complex_part_of(R.binding_of(Store(delivered.store), "s3")[2]) == by_intake
+
+
+def test_complexes_that_fail_take_neither_the_document_nor_morph_post_with_them(delivered, monkeypatch):
+    def broken(_doc):
+        raise ValueError("synthetic")
+
+    monkeypatch.setitem(LL.LAYERS, "verbal_complexes", dataclasses.replace(LL.VERBAL_COMPLEXES, compute=broken))
+    out = _increment(delivered, "s1", ON_BOTH)
+    assert len(out["linguistic"]["failed"]) == 2 and all("synthetic" in why for why in out["linguistic"]["failed"].values())
+    _documents, _c, binding, _g = R.binding_of(Store(delivered.store), "s1")
+    assert len({k for t, _l, k in binding if t == "morph_post_documents"}) == 2
+    assert not {t for t, _l, _k in binding} & set(COMPLEX_TABLES)

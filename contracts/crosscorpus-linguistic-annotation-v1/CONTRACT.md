@@ -12,10 +12,12 @@ future, with the same linguistic instrument.
 | `INSTRUMENT.json` | the instrument: every component with id and content digest, admitted library versions, the two media profiles, what each use rests on |
 | `linguistic_annotation/parsing.py` | parser and entity model, held to the bytes of their files |
 | `linguistic_annotation/morphology.py`, `rules/morph-post-v1/` | morphological correction `morph_es_3` and the marks of ambiguity |
-| `linguistic_annotation/verbal_complex.py` | verbal complexes `corapan3-verbal-complex/v2` |
+| `linguistic_annotation/verbal_complex_v3.py` | verbal complexes `corapan3-verbal-complex/v3.2`: *tener que, haber que, volver a, acabar de, empezar a, dejar de* + infinitive and *seguir, llevar, venir* + gerund, put before the rules of v2; auxiliaries the parser left apart (*ha · tenido*) given back to their verb |
+| `linguistic_annotation/verbal_complex.py` | the rules of `corapan3-verbal-complex/v2`: v3 calls them; the radio's present production has the same file |
 | `linguistic_annotation/word_count.py` | word count by form `phs-word-count/v1` (proposed, OD-26 in Studies) |
-| `linguistic_annotation/layers.py` | the layer `morph_post` of one document; the check before a release carries it |
+| `linguistic_annotation/layers.py` | the layers `morph_post` and `verbal_complexes`; the checks before a release carries them |
 | `linguistic_annotation/identity.py` | which instrument annotated a document, comparison, what a change makes stale |
+| `linguistic_annotation/approval.py` | may a component be used: qualification, AI evaluation and operator's approval kept apart (section 9) |
 | `conformance/` | made-up texts and cases with their reference answers |
 | `bundle.py` | `check`, `parser`, `copy`, `seal` |
 
@@ -60,7 +62,7 @@ Only the components a use rests on (`uses`) are compared. Two releases with diff
 |---|---|
 | parser, its files, a library that is not admitted, text preparation, sentence policy | `parse` and everything after it |
 | entity model | `entities` |
-| correction or marks | `morph_post`; also `verbal_complexes` once their rules read the corrected values (`reads` in `INSTRUMENT.json`; v2 reads the parser's) |
+| correction or marks | `morph_post`; also `verbal_complexes`: v3 reads the corrected values (`reads` in `INSTRUMENT.json`; v2 read the parser's) |
 | complex rules | `verbal_complexes` |
 | word count | `word_count` |
 
@@ -91,3 +93,44 @@ documents, other rules, a document that needs an update to this instrument.
 
 One document is one unit of work: read stored tokens, `layers.morph_post()`, store rows and document row together. `layers.is_current()` says what is done, so a run can be
 stopped, repeated and continued, and a second run writes nothing. The corpus' own writer stores; sealed releases are never touched.
+
+## 8. The layer `verbal_complexes`
+
+`layers.verbal_complexes(text_id, tokens, post_rows)` answers for one text (a turn, a unit), from the parser's tokens and the rows of `morph_post` of the same text. It drops the
+punctuation itself and leads heads on through it. The corpus writes its own token ids in the place of `*_index` and adds its own links (CORE, BODY, Communicative Distance).
+
+| Table | Rows |
+|---|---|
+| `verbal_complexes` | one per complex: predicate, finiteness, tense, mood, paradigm, perfect, voice, modal, aspectual, patterns, members with roles |
+| `verbal_complex_members` | one per member: position, token, role, evidence |
+| `verbal_complex_documents` | one per document, also when it has no complex (`layers.verbal_complex_document()`); refused without `morph_post` of this instrument |
+
+- **The two layers are switched on one by one.** `morph_post` does not need the complexes. The complexes need `morph_post`.
+- **Form, not meaning.** Whether *acaba de llegar* is "just arrived" or "finished arriving", and whether *vino cantando* tells the manner, a study decides.
+- `modal` and `aspectual` name the innermost verb of a chain; whoever needs all of them reads the members.
+- ***seguir, llevar, venir* + gerund: approved by the operator, not qualified by an expert.** An earlier form of the rules missed the criterion of LA-1 (10 of 12; 90 % asked), and this result stands. Two
+  independent language models and a third for their differences judged 444 fresh passages (protocol `gerund-net-benefit/1` in Studies): precision *seguir* 100 % (lower limit 86), *llevar* 99.9 % (93),
+  *venir* 96.4 % (88); the parser alone finds about 1 in 100. On this ground the project lead approved the rules for the **general** annotation (LA-11, 2026-12-31). No figure holds for a single
+  country, and the estimated number of wrong links is no upper limit. **A study of these constructions validates its own passages, *venir* above all.**
+- **Origin of a link.** `evidence` of the member: `dependency` the parser, `construction` a rule of v3, `adjacency` or `rule` the others. Every *venir* joined by the rule carries the
+  note `venir + gerund: course or movement, the form does not decide`: a study of *venir* looks at the passages itself.
+- Known fault of v2, unchanged: where the parser itself joins *sigue siendo*, *sigue* is named as the main verb.
+- Known fault, without effect on verbs, main verb and tense: a preposition between two verbs that belongs to something else can stand among the members as a particle.
+- Left out on purpose, because no reference covers them: *comenzar a, ponerse a, llegar a, terminar de*, *continuar* and *andar* where the parser does not mark them.
+- Release check: `layers.complex_release_problems()` beside `layers.release_problems()`.
+
+`qualification` in `INSTRUMENT.json` says for every component what its quality rests on, in words. It is no part of the component's digest: a review changes the statement, not the answers.
+
+## 9. Five statements that are never one
+
+| | Where it stands |
+|---|---|
+| A. Did an expert's review meet its criterion, for each group of rules | `approval.<component>.groups.<group>.qualification`: `MET`, `MISSED`, `NOT_REVIEWED`, with `basis` |
+| B. What language models found | `…ai_evaluation`; it never makes a group usable |
+| C. Did the project lead take a group over in spite of A | `…operator_approval`: decision, date, scope, what is not in it; `limits` |
+| D. Is the version technically sound | `bundle.py check` and `bundle.py parser` |
+| E. Does a corpus produce with it | the switch of that corpus; **never stated here** |
+
+**One question, one function.** `approval.refusal(instrument, "verbal_complexes")` answers whether the rules may be used, and why not. The writers of both corpora and the reader in Studies ask it (Studies in R; the cases in
+`conformance/approval.json` bind both). It refuses a candidate, another rule version, the same version with another digest, a group without an approval, an unknown word. An approval names the digest of the component;
+`bundle.py seal` never writes it, so a changed rule is not approved until somebody approves it. `layers.complex_release_problems()` asks it as well.

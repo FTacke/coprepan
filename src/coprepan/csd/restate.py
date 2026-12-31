@@ -83,6 +83,8 @@ def _check_layers(spec: S.CorpusSpec, layers: Sequence[str]) -> dict[str, S.Tabl
         if t is None:
             problems.append(f"{name}: no table holds it")
             continue
+        if sum(name in other.layers for other in spec.tables) > 1:
+            problems.append(f"{name}: a layer spread over several tables is not restated here")
         if t.kind == "corpus_scoped":
             problems.append(f"{name}: a layer of the corpus_scoped table {t.name} is not restated here")
         if t.base == name and len(t.layers) > 1:
@@ -407,6 +409,8 @@ def restate_versions(*, store_root: Path | str, index_path: Path | str, state_id
         owner = {l: table for table in new_spec.tables for l in table.layers}
         if any(owner[l].kind == "corpus_scoped" for l in layers):
             raise RestateRefused("a layer of a corpus_scoped table has no version per document")
+        if any(sum(l in table.layers for table in new_spec.tables) > 1 for l in layers):
+            raise RestateRefused("a layer spread over several tables is not restated here")
 
         idx.begin()
         t0 = time.perf_counter()
@@ -505,6 +509,7 @@ def layer_rows_digest(store_root: Path | str, state_id: str, layers: Sequence[st
         if problem:
             raise StoreError(f"{state_id}: {problem}")
     spec = S.load(_frozen_spec(store, state_id))
+    spread = {l for l in layers if sum(l in t.layers for t in spec.tables) > 1}        # one digest over every table of the layer
     wanted = set(layers)
     partial: dict[str, set[str]] = {}
     for r in pq.read_table(d / "PARTS.parquet").to_pylist():
@@ -528,7 +533,8 @@ def layer_rows_digest(store_root: Path | str, state_id: str, layers: Sequence[st
                 seg, start, n = store.current_location(p["part_id"])
                 part = pq.read_table(store.object_path(seg), columns=cols).slice(start, n)
             values = [[r[c] for c in cols] for r in part.to_pylist()]
-            per[layer][p["document_id"]] = hashlib.sha256(canonical(values).encode("utf-8")).hexdigest()
+            key = f"{s['table']}\x1f{p['document_id']}" if layer in spread else p["document_id"]
+            per[layer][key] = hashlib.sha256(canonical(values).encode("utf-8")).hexdigest()
             out[layer]["parts"] += 1
             out[layer]["rows"] += len(values)
             out[layer]["statuses"].add(s["status"])

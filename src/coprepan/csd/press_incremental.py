@@ -534,7 +534,9 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                 continue
             if writing:                                         # a linguistic layer never holds the document itself back
                 try:
-                    LI.add_to_document(doc.document_id, doc.tables, writing, spec)
+                    not_there = LI.add_to_document(doc.document_id, doc.tables, writing, spec)
+                    if not_there:
+                        layer_failed[doc.document_id] = "; ".join(f"{n}: {w}" for n, w in not_there.items())[:300]
                 except Exception as error:
                     layer_failed[doc.document_id] = f"{type(error).__name__}: {error}"[:300]
             # a work met once in this intake is decided now (against the member, from metadata, before any part is written); a

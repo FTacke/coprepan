@@ -1,7 +1,8 @@
 {
   "schema": "coprepan-linguistic-layers/v1",
-  "note": "Switches of the stand-off layers of the shared Linguistic Annotation (docs/nlp/MORPH_POST_LAYER.md section 7). Every entry is null: OFF. new_documents (LA-P3), backfill (LA-P4) and release (LA-P5) are separate releases of the project lead; a switch is {\"decision\": \"CPD-nnnn\", \"components\": {\"morphology\": \"<sha256>\", \"ambiguity\": \"<sha256>\"}} with the digests of INSTRUMENT.json and a recorded decision. A switch decided for other rule bytes than the pinned ones is off.",
+  "note": "Switches of the stand-off layers of the shared Linguistic Annotation (docs/nlp/MORPH_POST_LAYER.md section 7). Every entry is null: OFF. new_documents (LA-P3), backfill (LA-P4) and release (LA-P5) are separate releases of the project lead; a switch is {\"decision\": \"CPD-nnnn\", \"components\": {\"<component>\": \"<sha256>\"}} with a recorded decision and the digests of INSTRUMENT.json for every component of the layer (morph_post: morphology, ambiguity; verbal_complexes: morphology, ambiguity, verbal_complexes). A switch decided for other rule bytes than the pinned ones is off. verbal_complexes reads what morph_post says: it counts for a use only where morph_post is switched on for that use.",
   "layers": {
-    "morph_post": {"new_documents": null, "backfill": null, "release": null}
+    "morph_post": {"new_documents": null, "backfill": null, "release": null},
+    "verbal_complexes": {"new_documents": null, "backfill": null, "release": null}
   }
 }

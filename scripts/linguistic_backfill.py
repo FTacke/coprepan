@@ -28,7 +28,8 @@ def main(argv=None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--store", type=Path, required=True)
         p.add_argument("--index", type=Path, required=name != "plan", help="the work index whose head is meant")
-        p.add_argument("--layer", action="append", dest="layers", choices=sorted(LL.LAYERS), help="default: every layer")
+        p.add_argument("--layer", action="append", dest="layers", choices=sorted(LL.LAYERS),
+                       help="default: every layer (plan, remove); the layers switched on for new documents (introduce) or backfill")
         if name == "plan":
             p.add_argument("--state", default=None, help="the state to look at (default: the head of --index, read only)")
             p.add_argument("--compute", type=int, default=0, metavar="N", help="compute N documents in memory, write nothing")
@@ -44,8 +45,11 @@ def main(argv=None) -> int:
     if a.command is None:
         parser.print_help()
         return 2
-    layers = a.layers or list(LL.LAYERS)
     try:
+        layers = a.layers or list(LL.LAYERS)
+        if not a.layers and a.command in ("introduce", "backfill"):
+            # what is switched on; with nothing switched on the step is asked for every layer and refused
+            layers = list(LL.load_switches().layers("backfill" if a.command == "backfill" else "new_documents")) or layers
         if a.command == "plan":
             if not a.state and not a.index:
                 parser.error("plan needs --state or --index")
