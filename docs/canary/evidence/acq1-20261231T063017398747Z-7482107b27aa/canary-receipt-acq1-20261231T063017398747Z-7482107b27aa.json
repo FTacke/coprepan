@@ -1,0 +1,1138 @@
+{
+  "baseline_id": "71e6682a7d2734f225f11611aaf950b33bca8496e5ac4d032cf32a60c31a7e00",
+  "bytes": {
+    "preserved_objects": 0,
+    "received_bodies": 2901888
+  },
+  "channels": {
+    "gt_agencia_ocote": [
+      "gt_agencia_ocote:ch:section_page_r001",
+      "gt_agencia_ocote:ch:section_page_r002"
+    ],
+    "gt_concriterio": [
+      "gt_concriterio:ch:section_page_r001"
+    ],
+    "gt_la_voz_de_xela": [
+      "gt_la_voz_de_xela:ch:section_page_r001"
+    ],
+    "gt_republica": [
+      "gt_republica:ch:section_page_r001"
+    ],
+    "gt_stereo_100": [
+      "gt_stereo_100:ch:section_page_r001",
+      "gt_stereo_100:ch:section_page_r002"
+    ],
+    "hn_expediente_publico": [
+      "hn_expediente_publico:ch:rss_r001",
+      "hn_expediente_publico:ch:section_page_r001"
+    ],
+    "hn_hch": [
+      "hn_hch:ch:section_page_r001",
+      "hn_hch:ch:section_page_r002"
+    ],
+    "hn_radio_hrn": [
+      "hn_radio_hrn:ch:rss_r001",
+      "hn_radio_hrn:ch:section_page_r001"
+    ],
+    "hn_reporteros_de_investigacion": [
+      "hn_reporteros_de_investigacion:ch:section_page_r001",
+      "hn_reporteros_de_investigacion:ch:section_page_r002"
+    ],
+    "hn_tunota": [
+      "hn_tunota:ch:rss_r001"
+    ],
+    "pe_diario_sin_fronteras": [
+      "pe_diario_sin_fronteras:ch:section_page_r001"
+    ],
+    "pe_el_tiempo_piura": [
+      "pe_el_tiempo_piura:ch:rss_r001"
+    ],
+    "pe_huanca_york_times": [
+      "pe_huanca_york_times:ch:section_page_r001",
+      "pe_huanca_york_times:ch:section_page_r002"
+    ],
+    "pe_pro_y_contra": [
+      "pe_pro_y_contra:ch:section_page_r001"
+    ],
+    "pe_rpp": [
+      "pe_rpp:ch:section_page_r001"
+    ],
+    "pr_la_semana": [
+      "pr_la_semana:ch:section_page_r001",
+      "pr_la_semana:ch:section_page_r002"
+    ],
+    "pr_radio_isla": [
+      "pr_radio_isla:ch:section_page_r001"
+    ],
+    "pr_semanario_vision": [
+      "pr_semanario_vision:ch:section_page_r001",
+      "pr_semanario_vision:ch:section_page_r002"
+    ],
+    "pr_sin_comillas": [
+      "pr_sin_comillas:ch:section_page_r001",
+      "pr_sin_comillas:ch:section_page_r002"
+    ],
+    "pr_todas": [
+      "pr_todas:ch:section_page_r001"
+    ],
+    "pr_wapa": [
+      "pr_wapa:ch:section_page_r001"
+    ],
+    "sv_alharaca": [
+      "sv_alharaca:ch:section_page_r001",
+      "sv_alharaca:ch:section_page_r002"
+    ],
+    "sv_univo_news": [
+      "sv_univo_news:ch:section_page_r001"
+    ],
+    "sv_ysuca": [
+      "sv_ysuca:ch:rss_r001",
+      "sv_ysuca:ch:section_page_r001"
+    ]
+  },
+  "checkpoints": [
+    {
+      "after": "A_probe",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.61
+    },
+    {
+      "after": "B_discovery",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.74
+    },
+    {
+      "after": "C_item_fetch:gt_agencia_ocote",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.48
+    },
+    {
+      "after": "E_derive:gt_agencia_ocote",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 3.97
+    },
+    {
+      "after": "C_item_fetch:gt_concriterio",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.09
+    },
+    {
+      "after": "E_derive:gt_concriterio",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.42
+    },
+    {
+      "after": "C_item_fetch:gt_la_voz_de_xela",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.53
+    },
+    {
+      "after": "E_derive:gt_la_voz_de_xela",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.05
+    },
+    {
+      "after": "C_item_fetch:gt_republica",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.2
+    },
+    {
+      "after": "E_derive:gt_republica",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.58
+    },
+    {
+      "after": "C_item_fetch:gt_stereo_100",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.52
+    },
+    {
+      "after": "E_derive:gt_stereo_100",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 3.94
+    },
+    {
+      "after": "C_item_fetch:hn_expediente_publico",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.49
+    },
+    {
+      "after": "E_derive:hn_expediente_publico",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.06
+    },
+    {
+      "after": "C_item_fetch:hn_hch",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 3.99
+    },
+    {
+      "after": "E_derive:hn_hch",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 3.91
+    },
+    {
+      "after": "C_item_fetch:hn_radio_hrn",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.39
+    },
+    {
+      "after": "E_derive:hn_radio_hrn",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 3.89
+    },
+    {
+      "after": "C_item_fetch:hn_reporteros_de_investigacion",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.05
+    },
+    {
+      "after": "E_derive:hn_reporteros_de_investigacion",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.64
+    },
+    {
+      "after": "C_item_fetch:hn_tunota",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.2
+    },
+    {
+      "after": "E_derive:hn_tunota",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.39
+    },
+    {
+      "after": "C_item_fetch:pe_diario_sin_fronteras",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.42
+    },
+    {
+      "after": "E_derive:pe_diario_sin_fronteras",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.03
+    },
+    {
+      "after": "C_item_fetch:pe_el_tiempo_piura",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.0
+    },
+    {
+      "after": "E_derive:pe_el_tiempo_piura",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.69
+    },
+    {
+      "after": "C_item_fetch:pe_huanca_york_times",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.28
+    },
+    {
+      "after": "E_derive:pe_huanca_york_times",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.61
+    },
+    {
+      "after": "C_item_fetch:pe_pro_y_contra",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.39
+    },
+    {
+      "after": "E_derive:pe_pro_y_contra",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.28
+    },
+    {
+      "after": "C_item_fetch:pe_rpp",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.83
+    },
+    {
+      "after": "E_derive:pe_rpp",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.95
+    },
+    {
+      "after": "C_item_fetch:pr_la_semana",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.58
+    },
+    {
+      "after": "E_derive:pr_la_semana",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.48
+    },
+    {
+      "after": "C_item_fetch:pr_radio_isla",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.58
+    },
+    {
+      "after": "E_derive:pr_radio_isla",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.81
+    },
+    {
+      "after": "C_item_fetch:pr_semanario_vision",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.47
+    },
+    {
+      "after": "E_derive:pr_semanario_vision",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.86
+    },
+    {
+      "after": "C_item_fetch:pr_sin_comillas",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.38
+    },
+    {
+      "after": "E_derive:pr_sin_comillas",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.89
+    },
+    {
+      "after": "C_item_fetch:pr_todas",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.66
+    },
+    {
+      "after": "E_derive:pr_todas",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.56
+    },
+    {
+      "after": "C_item_fetch:pr_wapa",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.14
+    },
+    {
+      "after": "E_derive:pr_wapa",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.39
+    },
+    {
+      "after": "C_item_fetch:sv_alharaca",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.06
+    },
+    {
+      "after": "E_derive:sv_alharaca",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.31
+    },
+    {
+      "after": "C_item_fetch:sv_univo_news",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.51
+    },
+    {
+      "after": "E_derive:sv_univo_news",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.49
+    },
+    {
+      "after": "C_item_fetch:sv_ysuca",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.62
+    },
+    {
+      "after": "E_derive:sv_ysuca",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.62
+    }
+  ],
+  "commit": "67933ca6fb87e67aec0b3f7c42fe1f34baa9b43e",
+  "counts": {
+    "candidates": 1903,
+    "discovery_documents_fetched": 60,
+    "failed": 0,
+    "fetch_records": 84,
+    "items_fetched": 0,
+    "pending": 84,
+    "preserved": 0,
+    "refused": 9,
+    "spooled_objects_pending": 0
+  },
+  "crawler_identity_sha256": "aa719a1e27f0fa3e3b04ed5826598a9b1b931a91391c77a98998a3651953bc4b",
+  "driver": "canary-driver/8",
+  "expansion_requests": {
+    "by_outlet": {
+      "gt_agencia_ocote": 3,
+      "gt_concriterio": 2,
+      "gt_la_voz_de_xela": 0,
+      "gt_republica": 0,
+      "gt_stereo_100": 0,
+      "hn_expediente_publico": 0,
+      "hn_hch": 3,
+      "hn_radio_hrn": 2,
+      "hn_reporteros_de_investigacion": 3,
+      "hn_tunota": 0,
+      "pe_diario_sin_fronteras": 2,
+      "pe_el_tiempo_piura": 0,
+      "pe_huanca_york_times": 3,
+      "pe_pro_y_contra": 0,
+      "pe_rpp": 0,
+      "pr_la_semana": 0,
+      "pr_radio_isla": 2,
+      "pr_semanario_vision": 1,
+      "pr_sin_comillas": 3,
+      "pr_todas": 2,
+      "pr_wapa": 0,
+      "sv_alharaca": 0,
+      "sv_univo_news": 2,
+      "sv_ysuca": 0
+    },
+    "total": 28
+  },
+  "fetcher_transport_calls": 87,
+  "finished_at": "2026-12-31T07:11:55.295751Z",
+  "operator_authorization": {
+    "authorization_id": "DOA-2026-12-31-5",
+    "authorization_sha256": "49800fac5b66c84e6e5e743981eb1e4a50a13412eca10bee2d65e02cf93a0d49",
+    "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+    "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository",
+    "mode": "DELEGATED_OPERATOR_AUTHORIZATION",
+    "preservation": "deferred_local",
+    "record": "config/operator_authorizations/2026-12-31_source-qualification-w5.json",
+    "wave": "q1-w5-a"
+  },
+  "outlets": [
+    "gt_agencia_ocote",
+    "gt_concriterio",
+    "gt_la_voz_de_xela",
+    "gt_republica",
+    "gt_stereo_100",
+    "hn_expediente_publico",
+    "hn_hch",
+    "hn_radio_hrn",
+    "hn_reporteros_de_investigacion",
+    "hn_tunota",
+    "pe_diario_sin_fronteras",
+    "pe_el_tiempo_piura",
+    "pe_huanca_york_times",
+    "pe_pro_y_contra",
+    "pe_rpp",
+    "pr_la_semana",
+    "pr_radio_isla",
+    "pr_semanario_vision",
+    "pr_sin_comillas",
+    "pr_todas",
+    "pr_wapa",
+    "sv_alharaca",
+    "sv_univo_news",
+    "sv_ysuca"
+  ],
+  "packs": [
+    "pk1-gt_agencia_ocote-20261231-000",
+    "pk1-gt_concriterio-20261231-000",
+    "pk1-gt_la_voz_de_xela-20261231-000",
+    "pk1-gt_republica-20261231-000",
+    "pk1-gt_stereo_100-20261231-000",
+    "pk1-hn_expediente_publico-20261231-000",
+    "pk1-hn_hch-20261231-000",
+    "pk1-hn_radio_hrn-20261231-000",
+    "pk1-hn_reporteros_de_investigacion-20261231-000",
+    "pk1-hn_tunota-20261231-000",
+    "pk1-pe_diario_sin_fronteras-20261231-000",
+    "pk1-pe_el_tiempo_piura-20261231-000",
+    "pk1-pe_huanca_york_times-20261231-000",
+    "pk1-pe_pro_y_contra-20261231-000",
+    "pk1-pe_rpp-20261231-000",
+    "pk1-pr_la_semana-20261231-000",
+    "pk1-pr_radio_isla-20261231-000",
+    "pk1-pr_semanario_vision-20261231-000",
+    "pk1-pr_sin_comillas-20261231-000",
+    "pk1-pr_todas-20261231-000",
+    "pk1-pr_wapa-20261231-000",
+    "pk1-sv_alharaca-20261231-000",
+    "pk1-sv_univo_news-20261231-000",
+    "pk1-sv_ysuca-20261231-000"
+  ],
+  "policy_layers": {
+    "acquisition_decisions": {
+      "ALLOW": 59,
+      "ALLOW_RESEARCH_OVERRIDE": 1,
+      "HOLD": 1,
+      "None": 8
+    },
+    "answered_2xx_under_research_override": 1,
+    "by_outlet": {
+      "gt_agencia_ocote": {
+        "access_classes_observed": {
+          "none_observed": 6
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 5,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 5
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "d2bb7f336403ae5d6f5be1232895ccdaf860a7750364023abbe4208f3325e58a",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "gt_concriterio": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "fdc54dabb0f64cde49f72aec75887746e816eb6bf503396dc44f743091f7d453",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "gt_la_voz_de_xela": {
+        "access_classes_observed": {
+          "none_observed": 1
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 0,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_PARSE_ERROR": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "def0651c1d67c3d9acb70f9e8ead179727e3ab861d7ae7f7f0150fa49fc8197c",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "gt_republica": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "2201b1188ec50cbcd02917f31c0b1a08b90351d001bb7aff44cb56380c9166c0",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "gt_stereo_100": {
+        "access_classes_observed": {
+          "none_observed": 3
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 2,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 2
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "c3d9be96eedd2b58a81cea2c1828fc4fc5f20f8c1472d2a41612ba182dac5ff2",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "hn_expediente_publico": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "e1f21c9aa28d50ca112ed357f34b67c550597effd4d42fd55b4e27300dd8f9c1",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "hn_hch": {
+        "access_classes_observed": {
+          "none_observed": 6
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 5,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 5
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "3a260c2245efc334da7ce04cac81645deb00b24c6e14684ceb08a09ba41f2be4",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "hn_radio_hrn": {
+        "access_classes_observed": {
+          "none_observed": 5
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 4,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 4
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "0f634774db022785518bc7163fcc7de1ea90747f0be12215091a393c579f6886",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "hn_reporteros_de_investigacion": {
+        "access_classes_observed": {
+          "none_observed": 6
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 5,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 5
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "834c46025841ed3873be9186bc9f325ef0706535504c5161ec8ca6bb66cc43f2",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "hn_tunota": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "a4526d6e42fdbbf3c6c645da72fd147b6988043bdcb455b67609c867d5ff439b",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pe_diario_sin_fronteras": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "83c2f4485b4891bff7c067726498fffca7e5eadda42e0796ad290cbb6e076e00",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pe_el_tiempo_piura": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "c93af2c444377f6f6bfef2400aa67427fc5402c0cc5f9da6e1233c6a8304da53",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pe_huanca_york_times": {
+        "access_classes_observed": {
+          "none_observed": 6
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 5,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 5
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "787579f94abff3da00983d2109f4c33250064e2c996b5aa2435faa2f5adde014",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pe_pro_y_contra": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "b84be2d9671aea55d2fd070759fdd4a6299af05071a8b08c8304a019f6d75afe",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pe_rpp": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "ea68378a531805b5423ab1b16b3571957a72201a8b7c559328ca9be9d37ea58e",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_la_semana": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "0026e8f606971b7bddf9976b7dd45d7b20607c8356ed89d6861490edfd8b8c7e",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_radio_isla": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "e63622f3ce2c7efaf76f1a03974ceb280178a9790ce44c5bbcc68a34723f5a3f",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_semanario_vision": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_sin_comillas": {
+        "access_classes_observed": {
+          "none_observed": 6
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 5,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 5
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "7edda801316b583d30bfd607bed76793a8c4ecc94288c20ddc23ca94fe686a53",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_todas": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "302708908c1c0866877bedc6cad3a0d5e2a07041126df0eb7aaa16babdd4daf7",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "pr_wapa": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 1,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "c2941e84c18e18e3ac36ca976c7a68d6aa20ddd9c229a2fd15688073b13ece7e",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "sv_alharaca": {
+        "access_classes_observed": {
+          "none_observed": 3
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 2,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 2
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "eced42e89e8d1567730b2a10d6715e29ffcfe4999ea14e98a0a9b07290b6505d",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "sv_univo_news": {
+        "access_classes_observed": {
+          "none_observed": 4
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 3,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 3
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "99900332cd842b464f3833e700897415b4b11b5deecb74b5ca9d12d2dfefe3d4",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "sv_ysuca": {
+        "access_classes_observed": {
+          "none_observed": 2
+        },
+        "answered_2xx_under_research_override": 1,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 0,
+        "requests_under_research_override": 1,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_DISALLOW_OBSERVED": 1
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "c3bf577ded0f15c1a6f8c3b25895b0286f99f3c288c8edbe075744717ff4098f",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      }
+    },
+    "direct_opt_outs": 0,
+    "holds": {},
+    "legal_review_holds": 0,
+    "outlets_with_access_control": [],
+    "outlets_with_applicable_disallow": [
+      "sv_ysuca"
+    ],
+    "requests_stopped_by_access_control": 0,
+    "requests_under_research_override": 1,
+    "semantics": "robots-decision/3"
+  },
+  "policy_version": "canary/2026-10-10.1",
+  "preservation": "deferred_local",
+  "refused": {
+    "DEFERRED:robots_parse_error": 1,
+    "DENIED:canary_budget_exhausted": 8
+  },
+  "requests": {
+    "by_outlet": {
+      "gt_agencia_ocote": {
+        "item": 0,
+        "other": 6
+      },
+      "gt_concriterio": {
+        "item": 0,
+        "other": 4
+      },
+      "gt_la_voz_de_xela": {
+        "item": 0,
+        "other": 1
+      },
+      "gt_republica": {
+        "item": 0,
+        "other": 2
+      },
+      "gt_stereo_100": {
+        "item": 0,
+        "other": 3
+      },
+      "hn_expediente_publico": {
+        "item": 0,
+        "other": 3
+      },
+      "hn_hch": {
+        "item": 0,
+        "other": 6
+      },
+      "hn_radio_hrn": {
+        "item": 0,
+        "other": 5
+      },
+      "hn_reporteros_de_investigacion": {
+        "item": 0,
+        "other": 6
+      },
+      "hn_tunota": {
+        "item": 0,
+        "other": 2
+      },
+      "pe_diario_sin_fronteras": {
+        "item": 0,
+        "other": 4
+      },
+      "pe_el_tiempo_piura": {
+        "item": 0,
+        "other": 2
+      },
+      "pe_huanca_york_times": {
+        "item": 0,
+        "other": 6
+      },
+      "pe_pro_y_contra": {
+        "item": 0,
+        "other": 2
+      },
+      "pe_rpp": {
+        "item": 0,
+        "other": 2
+      },
+      "pr_la_semana": {
+        "item": 0,
+        "other": 3
+      },
+      "pr_radio_isla": {
+        "item": 0,
+        "other": 4
+      },
+      "pr_semanario_vision": {
+        "item": 0,
+        "other": 4
+      },
+      "pr_sin_comillas": {
+        "item": 0,
+        "other": 6
+      },
+      "pr_todas": {
+        "item": 0,
+        "other": 4
+      },
+      "pr_wapa": {
+        "item": 0,
+        "other": 2
+      },
+      "sv_alharaca": {
+        "item": 0,
+        "other": 3
+      },
+      "sv_univo_news": {
+        "item": 0,
+        "other": 4
+      },
+      "sv_ysuca": {
+        "item": 0,
+        "other": 3
+      }
+    },
+    "item": 0,
+    "other": 87,
+    "total": 87
+  },
+  "research_tdm": {
+    "decided_in": "CPD-0017",
+    "research_tdm_policy_sha256": "df3d48c3a1587c4909835c818733275396389fe7fbc97c36d4775e6ecc7c63ae",
+    "research_tdm_policy_version": "SCIENTIFIC_TDM_POLICY_V1",
+    "robots_decision_semantics": "robots-decision/3",
+    "robots_mode": "research_tdm_override"
+  },
+  "response_classes": {
+    "200": 83,
+    "301": 1
+  },
+  "run_id": "acq1-20261231T063017398747Z-7482107b27aa",
+  "schedule_policy_version": "canary/2026-10-08.1",
+  "schema": "coprepan-canary-receipt/v1",
+  "started_at": "2026-12-31T06:30:17.398747Z",
+  "status": "COMPLETE_PRESERVATION_DEFERRED",
+  "storage_contract_sha256": "49a3ca88c084eee26e40caa1dd987155bf8062c99c81d8cb734a7990a8afb036",
+  "user_agent": "PanhispanicMediaResearchBot/0.3.0 (+https://coprepan.hispanistica.com/crawler/; felix.tacke@uni-marburg.de)"
+}
