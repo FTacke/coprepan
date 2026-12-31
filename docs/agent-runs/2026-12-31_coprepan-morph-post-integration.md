@@ -1,4 +1,4 @@
-# CO.PRE.PAN integration of `morph_post`: built and tested, inactive, not merged — 2026-12-31
+# CO.PRE.PAN integration of `morph_post`: built, tested and merged, inactive — 2026-12-31
 
 ```text
 run_started_at:      unknown
@@ -7,8 +7,13 @@ run_ended_at:        2026-12-31T11:33:08Z
 
 The start was not read from a clock; the end is the clock reading taken when this report was written.
 
-**Status: `PARTIAL`** — kind: implementation, prepared and not active. Built and tested by targeted test modules; **not** claimed: the
-merge gate, a merge, a push, a rehearsal of a write on real data, or anything about linguistic quality.
+**Status: `PARTIAL`** — kind: implementation, prepared and not active. Built, tested, merged into `main` and pushed; **not** claimed: a
+rehearsal of a write on real data, or anything about linguistic quality.
+
+**Merge (coordinating session, 31.12.).** `feat/shared-linguistic-annotation` (`9fa4034`, with the rule it adds to `AGENTS.md`, confirmed
+by the user) is in `main` as `38f5aa7`: merge gate GREEN, 1566 passed, 0 failed, 10 skipped. `feat/morph-post-writer` is in `main` as
+`2937a5f`: merge gate GREEN, 989 passed, 0 failed, 1 skipped. The complexes branch is local and **not** merged; it gained one commit,
+`8ee0872` (the punctuation flag named as derived from the form; Studies confirmed the definition; 26 passed).
 
 `EXTERNAL_API_USAGE = NONE`
 
@@ -71,16 +76,15 @@ section 8, and section 9 on the candidate branch.
 - LA-P2 acceptance on 100 documents: conformance of the bundle, resumption after an interruption, a second run writes nothing, token
   and NER rows the same by digest; the same for the candidate layer on its branch, with `morph_post` parts not rebound.
 
-**Not run:** the gate (`scripts/gate_v1.py`), by instruction, because a publisher canary ran on the machine; `csd_preserve`,
-`csd_backup_retention`, `csd_preservation_exclusion`, `csd_supplements` after the change. No write-mode backfill, freeze or
+**Not run by the sub-agent:** the gate (`scripts/gate_v1.py`; the merge gate above was run afterwards) and `csd_preserve`,
+`csd_backup_retention`, `csd_preservation_exclusion`, `csd_supplements` outside that gate. No write-mode backfill, freeze or
 `verify --full` on real data or a copy of it; their times are estimates. The growth of the backup's verification register was not
 measured. The Observatory export was read in the code, not run.
 
 ## Open
 
-- **Merge:** gate on the state integrated with `origin/main`, then merge and push of `feat/morph-post-writer`. The publisher task runs
-  from the primary checkout: take the merged code there between two waves.
-- **This report** is not yet published on `main` (`scripts/publish_run_report.py`).
+- **Timing:** activation is not needed before 04.01.2027: the layer is computed from stored tokens, so documents collected earlier are
+  completed by the backfill. If new Q1 documents are to carry it from their first intake, LA-P3 and `introduce` have to come before.
 - **Before LA-P4:** rehearse steps 4 to 6 of the runbook on a copy of the store and its work index.
 - **Before LA-P5:** the release's data dictionary (supplements) needs the new columns; the draft `crosscorpus-release/v1` names no such
   table.
@@ -89,9 +93,8 @@ measured. The Observatory export was read in the code, not run.
 
 ## Working tree and gates
 
-Worktree `worktrees/coprepan/la-p2` kept, on `feat/morph-post-writer`. Committed on two local branches; not merged, not pushed; report not
-published. Gates of the corpus untouched.
+Worktree `worktrees/coprepan/la-p2` kept (the complexes branch is only local). Gates of the corpus untouched.
 
 ## Recommended next run
 
-Merge of the inactive LA-P2 code after its gate, once the machine carries a full gate again; then the rehearsal on a copy.
+The rehearsal of the backfill on a copy of the store.
