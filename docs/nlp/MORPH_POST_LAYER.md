@@ -42,7 +42,8 @@ One row only where there is something to say.
 Where `rule_id` is set, **all five** `post_` values replace the parser's, and an empty one means "no value".
 
 A second table, `morph_post_documents`, has one row per processed document: `document_id`, `correction_id`, `correction_version`,
-`correction_sha256`, `bundle_sha256`, `input_sha256` (the parser artefact it read), `n_rows` (0 is valid). So "no row" means
+`correction_sha256`, `bundle_sha256`, `input_sha256` (the parser artefact it read), `n_rows` (0 is valid), `annotation_identity` (which instrument, canonical
+JSON; since CPD-0094). So "no row" means
 "nothing to say" and never "not processed". **A release carries the layer only when every document with tokens is processed;
 otherwise it leaves both tables out.** Both have the layer version `morph-post/v1`.
 
@@ -52,11 +53,13 @@ are (groups overlap). A backfill that gives other numbers on that stock is wrong
 
 ## 4. What exists already
 
+Since 2026-12-31 everything here comes from the implementation shared by both corpora ([CPD-0094](../decisions/CPD-0094_one-linguistic-instrument-for-both-corpora.md)):
+
 | Part | Where | State |
 |---|---|---|
-| Rule bundle `morph-post/v1` | [`contracts/morph-post-v1/`](../../contracts/morph-post-v1/DIGEST.json), bundle `ed8da1f8…e955` | byte copy of the export of Studies; the digest is checked on loading; never edited here |
-| Rules in Python | [`src/coprepan/nlp_postcorrection.py`](../../src/coprepan/nlp_postcorrection.py) | standard library only, nothing from `coprepan`, so CO.RA.PAN can use the same file |
-| Tests | [`tests/test_nlp_postcorrection.py`](../../tests/test_nlp_postcorrection.py) | the vectors of the bundle, the pins, the refusal of a second correction, and that nothing imports the module |
+| Rules, Python code, reference cases | [`contracts/crosscorpus-linguistic-annotation-v1/`](../../contracts/crosscorpus-linguistic-annotation-v1/CONTRACT.md); the rule files in it are `morph-post/v1`, `ed8da1f8…e955` | byte copy from CO.RA.PAN, pinned; never edited here |
+| The way in | [`src/coprepan/shared_annotation.py`](../../src/coprepan/shared_annotation.py) | compares the copy with the pin before it imports it; `morph_post()` gives rows and document row of one document from `tokens` |
+| Tests | [`tests/test_shared_annotation.py`](../../tests/test_shared_annotation.py) | the copy, the refusal of other bytes, a document with JSON morphology, and that nothing productive imports it |
 
 Checked once against the R implementation of Studies: **all 166,265 distinct observations** of both sealed releases give the same
 row (99,077 radio, 67,188 press). This second implementation found one fault of the rules (*verse* got the lemma *versar*); it was
@@ -86,16 +89,17 @@ Ids are shared with Studies (`docs/architecture/NLP_ROADMAP.md`) and CO.RA.PAN (
 
 | Id | Task | Owner | Needs | Done when |
 |---|---|---|---|---|
-| LA-P1 | review and merge of bundle, module, tests and this page | CO.PRE.PAN | merge of the audit branch | on `main`, still imported by nothing |
-| LA-P2 | writer of the layer and of the document record; entry in the release contract and validator; decide whether a document without a row needs an empty part | CO.PRE.PAN | LA-P1 | 100 documents: conformance passes, a second run is identical, `tokens` unchanged by digest |
+| LA-P1 | shared implementation, pin, adapter and tests | CO.PRE.PAN | – | on `main`, still imported by nothing productive |
+| LA-P2 | writer: calls `shared_annotation.morph_post()` per document, stores rows and document row together, skips what `layers.is_current()` calls done; entry in the release contract and validator; `layers.release_problems()` stops the release builder; decide whether a document without a row needs an empty part | CO.PRE.PAN | LA-P1 | 100 documents: conformance passes, a second run writes nothing, `tokens` unchanged by digest |
 | LA-P3 | activation for new documents | **OPERATOR** | LA-P2 | recorded decision |
-| LA-P4 | backfill over the stored tokens, resumable by document (expected: minutes on one computer) | **OPERATOR** | LA-P3 | the numbers of §3 on the same stock |
+| LA-P4 | backfill over the stored tokens, one pass for all layers that are ready, resumable by document (expected: minutes on one computer) | **OPERATOR** | LA-P3 | the numbers of §3 on the same stock |
 | LA-P5 | first regular release with the layer | **OPERATOR** | LA-P4; LA-S1 in Studies | release checks; Studies reads it |
+| LA-9 | `nlp_annotation` uses the shared parser instead of its own annotator | CO.PRE.PAN; activation **OPERATOR** | LA-P2 | no difference to the present annotator on 100 documents |
 | **LA-1** | reference sample for verbal complexes, press part: perfect, preterite, passive, *ir a*, *estar* + gerund, and the periphrases the rules miss. It records what the text has, not what a rule found | Studies prepares, project lead reviews; CO.PRE.PAN admits the documents | an addendum to the common review rules, size and criteria fixed before the draw | criteria met |
-| **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`), **reading the parser's values under v2 as the radio does**, so that one name means one thing in both corpora; corrected values are read from v3 on, in both. Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met |
+| **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`, already in the shared bundle), **reading the parser's values under v2 as the radio does**, so that one name means one thing in both corpora; corrected values are read from v3 on, in both. Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met |
 | LA-2 | rules for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (0 % formed today) and *seguir / llevar / venir* + gerund (1–3 %) | CO.RA.PAN | end of HISTORIC | rules v3 |
 | LA-4 | word count by form as a **second** named count: curly quotation marks, dashes, `%` and `$` are tagged as symbols and count as words today, 1.24 % of the press words, 0.7 to 2.0 % by country. Existing columns and collection targets stay on their present count | project lead decides, then CO.PRE.PAN | OD-26 in Studies | the vectors of the proposal pass; both counts in the release |
-| LA-5 to LA-8 | *o sea* as a fixed expression (about 490 in the press); lemma of verbs with pronouns; list of markers; pronouns that are not reflexive | Studies | – | arrive as a new bundle version; here only the copy and its digest change |
+| LA-5 to LA-8 | *o sea* as a fixed expression (about 490 in the press); lemma of verbs with pronouns; list of markers; pronouns that are not reflexive | Studies | – | arrive as a new version of the shared bundle; here only the copy and its pin change |
 
 Recommended order: LA-P1, LA-P2, then the operator releases; LA-1 is prepared beside them; LA-3 after LA-P2. The press does not
 wait for the radio, except for LA-2.

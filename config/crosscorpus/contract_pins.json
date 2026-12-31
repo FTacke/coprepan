@@ -2,6 +2,17 @@
   "schema": "coprepan-crosscorpus-contract-pins/v1",
   "note": "Which cross-corpus contract bundles this repository works against. A bundle is a verbatim copy of its canonical home; bundle_sha256 is the tree digest of the copy (contract section 14). For crosscorpus-storage/v1 it equals the digest the other repository pins. For crosscorpus-release/v1 it did not from 2026-10-08 (the canonical home pinned draft revision 2, this pin revision 1; found 2026-10-22) until 2026-11-14, when this repository took revision 2 over (CPD-0034; docs/crosscorpus/INDEX.md section 1a): both then named draft revision 2, which stays DRAFT and is not jointly adopted. On 2026-11-28 this repository took draft revision 3 over (typed written text; CPD-0047) from the CO.RA.PAN integration branch, before CO.RA.PAN's main and before its adoption record: revision 3 is taken locally, DRAFT, not jointly adopted, and no release may be built under it before the joint adoption (contract section 14.3). The copy is never edited here. Checked by tests/test_release_contract.py; read by coprepan.release_contract.load_contract, which refuses a copy that is not the pinned one.",
   "contracts": {
+    "crosscorpus-linguistic-annotation/v1": {
+      "status": "PREPARED",
+      "canonical_home": "corapan",
+      "path": "contracts/crosscorpus-linguistic-annotation-v1",
+      "bundle_sha256": "20cc4423b16130a7cf0b072523b8aa0dc0f12bf347801edb9797a92bee569c5b",
+      "instrument": "crosscorpus-linguistic-annotation/1.0.0",
+      "instrument_sha256": "167f7d0ce541de09733da9c5e276857c35ea694dd3e5b7e9ca570cd78b897584",
+      "taken_from_commit": "292e5d41190d91ce0c636b34a5c0de32cc1ca95a",
+      "local_implementation": "src/coprepan/shared_annotation.py",
+      "local_decision": "CPD-0094"
+    },
     "crosscorpus-release/v1": {
       "status": "DRAFT",
       "canonical_home": "corapan",

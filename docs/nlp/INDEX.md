@@ -13,6 +13,8 @@ written then and are kept; where they differ from §12–§13, §12–§13 are c
 
 **Prepared, not active (2026-12-30):** [`MORPH_POST_LAYER.md`](MORPH_POST_LAYER.md) -- corrected verb morphology and marked ambiguity as a
 layer beside the parser's tokens, shared with CO.RA.PAN; it also holds the open tasks for verbal complexes and the word count.
+**Since 2026-12-31** the shared steps have one implementation, [`crosscorpus-linguistic-annotation/v1`](../../contracts/crosscorpus-linguistic-annotation-v1/CONTRACT.md)
+([CPD-0094](../decisions/CPD-0094_one-linguistic-instrument-for-both-corpora.md)); the authoritative values of §2 are in its `INSTRUMENT.json`. `nlp_annotation.py` stays productive until its activation.
 
 ---
 
