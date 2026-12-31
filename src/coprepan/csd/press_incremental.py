@@ -33,6 +33,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
 
+from .. import linguistic_layers as LL
+from . import linguistic as LI
 from . import press as P
 from . import release as R
 from .intake import Intake
@@ -291,9 +293,15 @@ class _Steps(dict):
 
 def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, state_id: str, staging: bool = True,
                     full_check: bool = False, crash_after_freeze: bool = False, progress=None, probe=None,
-                    reference_freeze: bool = False, hard_exit: str | None = None) -> dict[str, Any]:
+                    reference_freeze: bool = False, hard_exit: str | None = None, linguistic_switches=None) -> dict[str, Any]:
     """``probe``: an optional callable giving the process's (bytes read, bytes written) so far; the result then carries
-    ``io_by_step``. ``reference_freeze``: validate every binding entry (the reference path) instead of carrying the head's."""
+    ``io_by_step``. ``reference_freeze``: validate every binding entry (the reference path) instead of carrying the head's.
+
+    Linguistic layers (``linguistic_layers``; inactive): the chain continues with the layer tables its head carries. A new document
+    gets the rows of a carried layer only when the ``new_documents`` switch is on (``linguistic_switches``, default: the tracked
+    configuration); a switch that is on for a layer the head does not carry adds nothing (``csd.linguistic.introduce`` is the
+    declared step) and is reported. A document whose layer cannot be computed is taken in without it and named: the layer is then
+    incomplete and no release takes it until a backfill has completed it."""
     from ..analysis_contract import ContractViolation
     from .. import analysis_export, pack
 
@@ -306,15 +314,14 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
     try:
         store = Store(store_root, create=True)
         lock.enter_context(store.writer(f"press increment {state_id}"))      # one writer per store, as press_build
-        spec = P.load_spec()
-        store.register_types(P.types_json(), source=P.SPEC_NAME)
         ctx = _Context(Path(runtime))
         head = idx.get("head")
         adopt = None
         begun = idx.begun()
-        if begun and begun.get("kind") == "restate":   # a declared status change is resumed by its own step, never adopted here
-            raise WorkIndexError(f"a status restatement to {begun['state_id']} was begun and did not commit; rerun it "
-                                 "(csd_press restate-status or restate-versions, the one that was begun) before the next intake")
+        if begun and begun.get("kind"):                # a declared step (restate, layers) is resumed by its own, never adopted here
+            raise WorkIndexError(f"a {begun['kind']} step to {begun['state_id']} was begun and did not commit; rerun it "
+                                 "(csd_press restate-status or restate-versions, or linguistic_backfill: the one that was begun) "
+                                 "before the next intake")
         if begun:                                  # a crash after the journal was begun: was the state frozen?
             if begun["state_id"] in store.states():
                 adopt = begun["state_id"]
@@ -322,9 +329,20 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                     raise WorkIndexError(f"intake {begun['intake_no']} froze {adopt} but did not commit; rerun it as {adopt}")
             else:
                 idx.journal_end(begun["intake_no"], "ABANDONED", None, {"reason": "not frozen; redone"})
+        switches = linguistic_switches if linguistic_switches is not None else LL.load_switches()
+        switched = switches.layers("new_documents")
         if head:
             if head["state"] not in store.states() or _sha_file(store.release_dir(head["state"]) / "CSD_RELEASE.json") != head["manifest_sha256"]:
                 raise WorkIndexError(f"the index's head {head['state']} is not the state frozen in this store")
+            carried_layers = LI.state_layers(store, head["state"])
+        else:
+            carried_layers = switched                  # the first state of a chain: nothing to change a specification against
+        writing = [n for n in carried_layers if n in switched]
+        layer_tables = LI.layer_tables(carried_layers)
+        spec = LI.press_spec(carried_layers)
+        store.register_types(LI.press_types(carried_layers), source=P.SPEC_NAME)
+        layer_failed: dict[str, str] = {}
+        if head:
             R.check_continuation(store, head["state"], spec)
         stored_versions = idx.get("scope_versions")
         if stored_versions is not None and stored_versions != ctx.versions:
@@ -514,6 +532,11 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
             if doc.document_id in withdrawn:                    # an intake refuses a withdrawn document (section 6.3)
                 refuse(fid, WITHDRAWN)
                 continue
+            if writing:                                         # a linguistic layer never holds the document itself back
+                try:
+                    LI.add_to_document(doc.document_id, doc.tables, writing, spec)
+                except Exception as error:
+                    layer_failed[doc.document_id] = f"{type(error).__name__}: {error}"[:300]
             # a work met once in this intake is decided now (against the member, from metadata, before any part is written); a
             # work met several times -- or one whose work could not be known before reading -- waits for the end of the intake
             defer = work is None or len(hint[work]) > 1
@@ -555,9 +578,15 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
 
         # --- 5. binding: carried, new documents, relations --------------------------------------------------------------------
         prev = idx.head_binding()
+        document_tables = (*PER_DOCUMENT_TABLES, *layer_tables)
+        # a document taken in again keeps the head's layer parts only if its token part is the same one
+        tokens_base = spec.table("tokens").base
+        retaken = {d for d in intake.cluster_of
+                   if (p := prev.get(("tokens", tokens_base, d))) is None or p[0] != intake.binding[("tokens", tokens_base, d)]}
         binding: dict[tuple[str, str, str], tuple[str, str] | str] = {
-            k: v for k, v in prev.items() if k[0] in PER_DOCUMENT_TABLES and k[2] in dvids}
-        binding.update({k: v for k, v in intake.binding.items() if k[2] in dvids and k[0] in PER_DOCUMENT_TABLES})
+            k: v for k, v in prev.items()
+            if k[0] in document_tables and k[2] in dvids and not (k[0] in layer_tables and k[2] in retaken)}
+        binding.update({k: v for k, v in intake.binding.items() if k[2] in dvids and k[0] in document_tables})
         lacking = [d for d in dvids if ("documents", spec.table("documents").base, d) not in binding]
         if lacking:
             raise WorkIndexError(f"{len(lacking)} member(s) without parts, e.g. {lacking[0]}: the index and the store disagree")
@@ -724,6 +753,11 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
                   "legacy": legacy, "catalogues_synced": len(synced_before) + len(synced), "receipt": receipt, "cursor": {"from": check["offset"], **cursor},
                   "prefix_check": check, "manifest_sha256": frozen["manifest_sha256"], "adopted": bool(adopt),
                   "freeze_validation": validation, **head_change}
+        if carried_layers or switched:
+            result["linguistic"] = {"carried": list(carried_layers), "written_for_new_documents": writing,
+                                    "pending_introduction": [n for n in switched if n not in carried_layers],
+                                    "refused_switches": {f"{n}/{u}": why for (n, u), why in switches.off.items()},
+                                    "failed": layer_failed}
         idx.journal_end(intake_no, "ADOPTED" if adopt else "COMMITTED", cursor["offset"],
                         {"state": state_id, "manifest_sha256": frozen["manifest_sha256"], "freeze_validation": validation})
         idx.commit()

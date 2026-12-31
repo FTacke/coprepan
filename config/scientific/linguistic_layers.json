@@ -1,0 +1,7 @@
+{
+  "schema": "coprepan-linguistic-layers/v1",
+  "note": "Switches of the stand-off layers of the shared Linguistic Annotation (docs/nlp/MORPH_POST_LAYER.md section 7). Every entry is null: OFF. new_documents (LA-P3), backfill (LA-P4) and release (LA-P5) are separate releases of the project lead; a switch is {\"decision\": \"CPD-nnnn\", \"components\": {\"morphology\": \"<sha256>\", \"ambiguity\": \"<sha256>\"}} with the digests of INSTRUMENT.json and a recorded decision. A switch decided for other rule bytes than the pinned ones is off.",
+  "layers": {
+    "morph_post": {"new_documents": null, "backfill": null, "release": null}
+  }
+}

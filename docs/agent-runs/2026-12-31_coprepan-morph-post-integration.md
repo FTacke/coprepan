@@ -1,0 +1,97 @@
+# CO.PRE.PAN integration of `morph_post`: built and tested, inactive, not merged — 2026-12-31
+
+```text
+run_started_at:      unknown
+run_ended_at:        2026-12-31T11:33:08Z
+```
+
+The start was not read from a clock; the end is the clock reading taken when this report was written.
+
+**Status: `PARTIAL`** — kind: implementation, prepared and not active. Built and tested by targeted test modules; **not** claimed: the
+merge gate, a merge, a push, a rehearsal of a write on real data, or anything about linguistic quality.
+
+`EXTERNAL_API_USAGE = NONE`
+
+**Brief.** Order of the project lead of 31.12.2026: build and qualify what is still missing for productive integration of the shared
+Linguistic Annotation on the CO.PRE.PAN side (LA-P2 in [MORPH_POST_LAYER.md](../nlp/MORPH_POST_LAYER.md)), with no activation, backfill or
+release. Carried out by a sub-agent of the coordinating session.
+
+**Repository state at start.** `9fa4034` (branch `feat/morph-post-writer`, own worktree). `main` moved to `82e9748` during the run with
+canary evidence and arm/disarm commits only; none touches a file of this run.
+
+## Changes
+
+| Branch | Commit | Bundle | Content |
+|---|---|---|---|
+| `feat/morph-post-writer` | `cb2ba4d` | 1.0.0 (`d01cad98…`, pinned) | writer, intake wiring, release selection and freeze gate, backfill; every switch off |
+| `feat/morph-post-writer` | `1e6ec14` | 1.0.0 | measured size and cost |
+| `feat/morph-post-writer` | the commit of this report | 1.0.0 | this report |
+| `feat/morph-post-complexes` (off `1e6ec14`, local) | `c8d641b`, `0d8aac1` | **1.1.0 candidate** (`77531a9e…`, CO.RA.PAN `fdadf52705`) | verbal complexes as a second layer, own switches all off, `PROVISIONAL`; its measured figures |
+
+The candidate branch is not to be merged before the canonical home says the bundle is final. A first candidate named to this run
+(`7fad5e49cf`) was discarded before anything was built on it.
+
+No linguistic rule was written or changed here. No stored data, release, plan, authorisation or productive path was changed; the primary
+checkout and the other worktrees were not touched (the CO.RA.PAN worktree `shared-la` was read, and its bundle copied).
+
+**One departure from the wording of the order:** the layer of a new document is computed where the document enters the Corpus Supply
+Database (`csd/press_incremental`), not in `nlp_annotation`: `token_id` exists only there. With the switch off the intake is the intake of
+before (tested: same specification; no type, table or result key added).
+
+**One assumption of the candidate layer:** the stored tokens carry no `is_punct`; the press states it as "every character is Unicode
+punctuation". It agrees with all tokens of the bundle's reference parses.
+
+## Measured
+
+Read only, from the real store (head `w-20261230T231201`), one process at low priority; computed in memory, thrown away.
+
+| | release `coprepan-csd-2026-12-26.001` | head |
+|---|---|---|
+| documents / tokens | 48,064 / 30,165,968 | 48,471 / 30,388,764 |
+| `morph_post` rows | **852,627** (the documented figure) | 858,418 |
+| `verbal_complexes` / members (candidate) | 2,906,916 / 3,334,607 | 2,927,753 / 3,358,509 |
+| documents that could not be computed | 0 | 0 |
+
+Time: `morph_post` alone 145 s plus 24 s to read the head, peak memory 2.0 GB; both layers over the release 720 s (memory not taken).
+Sizes, from 2,000 documents written to a scratch store, **extrapolated**: `morph_post` about 12 MB objects and 16 MB catalogues; the
+candidate's tables about 100 MB and 23 MB; bound parts from 633,095 to about 730,000, with both layers about 875,000. A backfill is
+expected to take under 10 minutes (`morph_post`) or 15 to 20 minutes (both). Details: [MORPH_POST_LAYER.md](../nlp/MORPH_POST_LAYER.md)
+section 8, and section 9 on the candidate branch.
+
+## Checks
+
+- Branch `feat/morph-post-writer`: `test_csd_linguistic_layers.py` 14 passed. Modules `shared_annotation`, `repository_contract`,
+  `csd_restate`, `csd_store`, `csd_work_index`, `targeted_reprocessing`, `csd_cross_repository`, `csd_vectors`: first run 385 passed,
+  3 failed (tests that replace `press.load_spec` by a function without arguments; repaired in the calling code), then
+  `csd_linguistic_layers`, `csd_restate`, `csd_store`, `targeted_reprocessing` 135 passed. After the repair: `csd_ops_repairs`,
+  `csd_cycle_escalation`, `csd_lasting`, `csd_nlp_accounting`, `csd_distribution`, `csd_retention`, `csd_backup_verify`,
+  `csd_cross_repository`, `shared_annotation`, `repository_contract` 395 passed.
+- Branch `feat/morph-post-complexes`: `csd_linguistic_layers`, `shared_annotation`, `repository_contract`, `release_contract`,
+  `csd_restate`, `csd_store`, `csd_work_index`, `targeted_reprocessing`, `csd_cross_repository`, `csd_vectors`: 749 passed.
+- LA-P2 acceptance on 100 documents: conformance of the bundle, resumption after an interruption, a second run writes nothing, token
+  and NER rows the same by digest; the same for the candidate layer on its branch, with `morph_post` parts not rebound.
+
+**Not run:** the gate (`scripts/gate_v1.py`), by instruction, because a publisher canary ran on the machine; `csd_preserve`,
+`csd_backup_retention`, `csd_preservation_exclusion`, `csd_supplements` after the change. No write-mode backfill, freeze or
+`verify --full` on real data or a copy of it; their times are estimates. The growth of the backup's verification register was not
+measured. The Observatory export was read in the code, not run.
+
+## Open
+
+- **Merge:** gate on the state integrated with `origin/main`, then merge and push of `feat/morph-post-writer`. The publisher task runs
+  from the primary checkout: take the merged code there between two waves.
+- **This report** is not yet published on `main` (`scripts/publish_run_report.py`).
+- **Before LA-P4:** rehearse steps 4 to 6 of the runbook on a copy of the store and its work index.
+- **Before LA-P5:** the release's data dictionary (supplements) needs the new columns; the draft `crosscorpus-release/v1` names no such
+  table.
+- **Operator:** LA-P3, LA-P4, LA-P5, each a recorded decision (CPD) with the component digests; for the complexes the review LA-1, the
+  final bundle and then the change of the admission status.
+
+## Working tree and gates
+
+Worktree `worktrees/coprepan/la-p2` kept, on `feat/morph-post-writer`. Committed on two local branches; not merged, not pushed; report not
+published. Gates of the corpus untouched.
+
+## Recommended next run
+
+Merge of the inactive LA-P2 code after its gate, once the machine carries a full gate again; then the rehearsal on a copy.

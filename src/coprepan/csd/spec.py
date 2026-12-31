@@ -173,6 +173,30 @@ class CorpusSpec:
         raw["name"] = f"{raw['name']}+without={','.join(drop)}"
         return load(raw)
 
+    def without_tables(self, names: Sequence[str]) -> "CorpusSpec":
+        """The specification of a release that leaves out whole tables of its working state (a linguistic layer that is not complete or
+        not switched on for releases). Refused for the documents table and when a kept layer takes input from, or binds on, a left-out one."""
+        drop = sorted(set(names))
+        unknown = [n for n in drop if n not in {t.name for t in self.tables}]
+        if not drop or unknown:
+            raise SpecError(f"no table(s) to leave out: {unknown or 'none named'}")
+        if self.documents_table in drop:
+            raise SpecError("the documents table is never left out")
+        raw = json.loads(canonical(self.raw))
+        gone = {l for t in self.tables if t.name in drop for l in t.layers}
+        raw["tables"] = [t for t in raw["tables"] if t["name"] not in drop]
+        raw["layers"] = {k: v for k, v in raw["layers"].items() if k not in gone}
+        problems = [f"{k} depends on {x}" for k, v in raw["layers"].items()
+                    for x in (*v.get("inputs", ()), *v.get("on_document_layers", ())) if x in gone]
+        if problems:
+            raise SpecError("a kept part depends on a left-out table: " + "; ".join(problems))
+        if raw.get("references"):
+            raw["references"] = [r for r in raw["references"] if r["table"] not in drop]
+            if not raw["references"]:
+                del raw["references"]
+        raw["name"] = f"{raw['name']}+without-tables={','.join(drop)}"
+        return load(raw)
+
 
 def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None = None) -> CorpusSpec:
     """Validate and load a spec; anything unknown or inconsistent is refused.

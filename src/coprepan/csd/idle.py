@@ -40,7 +40,7 @@ def probe(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, st
           now: _dt.datetime | None = None) -> dict[str, Any]:
     """``{"idle": bool, "why": str, "cursor": {...}, "head": {"state", "manifest_sha256"} | None}``. Takes the store's writer lock
     for the reading (``StoreError`` when another writer holds it: the cycle's lock step has already dealt with that)."""
-    from . import press as P
+    from . import linguistic as LI
     from . import release as R
     from .press_incremental import _Context, _sha_file
 
@@ -76,8 +76,7 @@ def probe(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, st
             if head["state"] not in store.states() or _sha_file(store.release_dir(head["state"]) / "CSD_RELEASE.json") != head["manifest_sha256"]:
                 out["why"] = "the head named by the index is not the state frozen in the store"
                 return out
-            spec = P.load_spec()
-            R.check_continuation(store, head["state"], spec)
+            R.check_continuation(store, head["state"], LI.spec_for_state(store, head["state"]))
             ctx = _Context(Path(runtime))
             if idx.get("scope_versions") != ctx.versions:
                 out["why"] = "scope versions changed"

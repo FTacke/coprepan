@@ -150,7 +150,7 @@ def spec_json() -> dict[str, Any]:
     }
 
 
-def types_json() -> dict[str, dict[str, str]]:
+def types_json(layers: Iterable[str] = ()) -> dict[str, dict[str, str]]:
     s, i, b, j, f, ls = "str", "int", "bool", "json", "float", "list_str"
     doc = {c: s for c in DOC_BASE}
     doc.update({"text_type_tokens": j, "tokens_counted": i, "tokens_total": i})
@@ -181,14 +181,30 @@ def types_json() -> dict[str, dict[str, str]]:
                 "attempt": i})
     exc = {"fetch_id": s, "reason": s, "document_version_id": s, "detail": j}
     out = {c: s for c in OUTLET}
-    return {"documents": doc, "units": units, "sentences": sents, "tokens": toks, "relations": rel, "decisions": dec,
-            "exclusions": exc, "outlets": out}
+    registry = {"documents": doc, "units": units, "sentences": sents, "tokens": toks, "relations": rel, "decisions": dec,
+                "exclusions": exc, "outlets": out}
+    if layers:
+        from .. import linguistic_layers as LL
+
+        for layer in LL.ordered(layers):
+            registry.update(layer.types())
+    return registry
 
 
-def load_spec():
+def load_spec(layers: Iterable[str] = ()):
+    """The press specification; ``layers``: the stand-off linguistic layers a state carries (``linguistic_layers``, none by default).
+    Without one it is :func:`spec_json`, unchanged."""
     from . import spec as S
 
-    return S.load(spec_json())
+    raw = spec_json()
+    if layers:
+        from .. import linguistic_layers as LL
+
+        for layer in LL.ordered(layers):
+            tables, specs = layer.spec()
+            raw["tables"] += tables
+            raw["layers"].update(specs)
+    return S.load(raw)
 
 
 # --- one document ------------------------------------------------------------------------------------------------------------------
