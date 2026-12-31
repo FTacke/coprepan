@@ -1,0 +1,523 @@
+{
+  "outlets": {
+    "cr_el_guardian": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 28,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_el_guardian:ch:section_page_r001": {
+          "candidates_listed": 29,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elguardian.cr/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elguardian.cr/"
+            }
+          ],
+          "entries": 83,
+          "entry_problems": {
+            "off_origin": 1
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 83,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1
+      }
+    },
+    "cr_la_region": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 52,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_la_region:ch:section_page_r001": {
+          "candidates_listed": 54,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/page/3/"
+            }
+          ],
+          "entries": 218,
+          "entry_problems": {
+            "off_origin": 21
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 73,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 74,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 3
+      }
+    },
+    "cr_la_republica": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 42,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_la_republica:ch:section_page_r001": {
+          "candidates_listed": 44,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.larepublica.net/nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.larepublica.net/nacionales/"
+            }
+          ],
+          "entries": 117,
+          "entry_problems": {
+            "no_link": 2,
+            "not_http": 2,
+            "off_origin": 8
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 117,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1
+      }
+    },
+    "cr_monumental": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 67,
+        "REJECTED:generic: binary_document_out_of_scope .pdf": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_monumental:ch:section_page_r001": {
+          "candidates_listed": 70,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/page/3/"
+            }
+          ],
+          "entries": 317,
+          "entry_problems": {
+            "no_link": 6,
+            "off_origin": 24
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 104,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 106,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 107,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 3
+      }
+    },
+    "cr_noticias_repretel": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 30,
+        "REJECTED:generic: is_a_registered_channel_document": 1
+      },
+      "channels": {
+        "cr_noticias_repretel:ch:section_page_r001": {
+          "candidates_listed": 31,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/"
+            }
+          ],
+          "entries": 38,
+          "entry_problems": {
+            "off_origin": 5
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 38,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 5.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 1
+      }
+    },
+    "cr_semanario_universidad": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:generic: listed_by_a_listing_channel_and_no_outlet_allow_rule": 88,
+        "REJECTED:generic: asset_extension .gif": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1
+      },
+      "channels": {
+        "cr_semanario_universidad:ch:section_page_r001": {
+          "candidates_listed": 53,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://semanariouniversidad.com/pais/page/49/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/pais/page/49/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://semanariouniversidad.com/pais/page/50/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/pais/page/50/"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://semanariouniversidad.com/pais/page/51/"
+            }
+          ],
+          "entries": 182,
+          "entry_problems": {
+            "not_http": 8,
+            "off_origin": 24
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_semanario_universidad:ch:section_page_r003": {
+          "candidates_listed": 64,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/page/3/"
+            }
+          ],
+          "entries": 272,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {},
+      "items": [],
+      "items_2xx": 0,
+      "items_requested": 0,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 5
+      },
+      "requests_per_2xx_item": null,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 20.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    }
+  },
+  "run_id": "acq1-20261231T150446266920Z-87ad5756f3fc",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 0,
+    "items_requested": 0,
+    "outlets": 6,
+    "outlets_with_2xx_items": 0
+  }
+}
