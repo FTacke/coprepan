@@ -8578,6 +8578,111 @@
     },
     {
       "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.agenciaocote.com/blog/category/factica/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "gt_agencia_ocote:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.agenciaocote.com/blog/category/ambiente/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "gt",
+      "display_names": [
+        {
+          "name": "Agencia Ocote",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "gt_agencia_ocote",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Guatemala",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "gt_agencia_ocote-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.agenciaocote.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://concriterio.gt/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "gt",
+      "display_names": [
+        {
+          "name": "ConCriterio",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "gt_concriterio",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Guatemala",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "gt_concriterio-url-rules/v1"
+      },
+      "web_origins": [
+        "https://concriterio.gt"
+      ]
+    },
+    {
+      "access_model": "unknown",
       "channels": [],
       "city": "unknown",
       "country_id": "gt",
@@ -9013,6 +9118,53 @@
       },
       "web_origins": [
         "https://emisorasunidas.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "gt_la_voz_de_xela:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.lavozdexela.com/publicaciones/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "gt",
+      "display_names": [
+        {
+          "name": "La Voz de Xela",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "gt_la_voz_de_xela",
+      "outlet_type": "unknown",
+      "region": "Quetzaltenango",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Guatemala",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "gt_la_voz_de_xela-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.lavozdexela.com"
       ]
     },
     {
@@ -9860,6 +10012,122 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://republica.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "gt",
+      "display_names": [
+        {
+          "name": "República",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "gt_republica",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Guatemala",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "gt_republica-url-rules/v1"
+      },
+      "web_origins": [
+        "https://republica.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://stereo100.com.gt/category/xela/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://stereo100.com.gt/category/region/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://stereo100.com.gt/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "gt",
+      "display_names": [
+        {
+          "name": "Stereo 100",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "gt_stereo_100",
+      "outlet_type": "unknown",
+      "region": "Quetzaltenango",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Guatemala",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "gt_stereo_100-url-rules/v1"
+      },
+      "web_origins": [
+        "https://stereo100.com.gt"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "hn_contracorriente:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -10209,6 +10477,133 @@
       },
       "web_origins": [
         "https://www.elheraldo.hn"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.expedientepublico.org/rss",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "hn_expediente_publico:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.expedientepublico.org/pais/honduras/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "hn",
+      "display_names": [
+        {
+          "name": "Expediente Público",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "hn_expediente_publico",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Tegucigalpa",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "hn_expediente_publico-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.expedientepublico.org"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "hn_hch:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hch.tv/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hch.tv/sucesos/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "hn_hch:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hch.tv/ultimo-momento/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "hn",
+      "display_names": [
+        {
+          "name": "HCH Televisión Digital",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "hn_hch",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Tegucigalpa",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "hn_hch-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hch.tv"
       ]
     },
     {
@@ -10989,6 +11384,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "hn_radio_hrn:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.radiohrn.hn/rss",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.radiohrn.hn/seccion/nacionales",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "hn",
+      "display_names": [
+        {
+          "name": "Radio HRN",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "hn_radio_hrn",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Tegucigalpa",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "hn_radio_hrn-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.radiohrn.hn"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "hn_radio_progreso:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -11031,6 +11484,112 @@
       "web_origins": [
         "https://radioprogresohn.net",
         "https://www.radioprogresohn.net"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://reporterosdeinvestigacion.com/category/investigaciones/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://reporterosdeinvestigacion.com/category/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "hn",
+      "display_names": [
+        {
+          "name": "Reporteros de Investigación",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "hn_reporteros_de_investigacion",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Tegucigalpa",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "hn_reporteros_de_investigacion-url-rules/v1"
+      },
+      "web_origins": [
+        "https://reporterosdeinvestigacion.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "hn_tunota:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.tunota.com/rss",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "hn",
+      "display_names": [
+        {
+          "name": "Tu Nota",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "hn_tunota",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Tegucigalpa",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "hn_tunota-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.tunota.com",
+        "https://tunota.com"
       ]
     },
     {
@@ -15660,6 +16219,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariosinfronteras.com.pe/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pe",
+      "display_names": [
+        {
+          "name": "Diario Sin Fronteras",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pe_diario_sin_fronteras",
+      "outlet_type": "unknown",
+      "region": "Sur (Puno, Tacna, Arequipa, Moquegua)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Lima",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pe_diario_sin_fronteras-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariosinfronteras.com.pe"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "pe_diario_uno:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -16548,6 +17154,53 @@
       },
       "web_origins": [
         "https://elcomercio.pe"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://eltiempo.pe/feed/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pe",
+      "display_names": [
+        {
+          "name": "El Tiempo (Piura)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pe_el_tiempo_piura",
+      "outlet_type": "unknown",
+      "region": "Piura",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Lima",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pe_el_tiempo_piura-url-rules/v1"
+      },
+      "web_origins": [
+        "https://eltiempo.pe"
       ]
     },
     {
@@ -17483,6 +18136,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hytimes.pe/category/sociedad/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pe_huanca_york_times:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hytimes.pe/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pe",
+      "display_names": [
+        {
+          "name": "Huanca York Times",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pe_huanca_york_times",
+      "outlet_type": "unknown",
+      "region": "Junin",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Lima",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pe_huanca_york_times-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hytimes.pe"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "pe_la_republica:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -17617,6 +18328,100 @@
       },
       "web_origins": [
         "https://peru21.pe"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://proycontra.com.pe/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pe",
+      "display_names": [
+        {
+          "name": "Diario Pro & Contra",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pe_pro_y_contra",
+      "outlet_type": "unknown",
+      "region": "Loreto",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Lima",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pe_pro_y_contra-url-rules/v1"
+      },
+      "web_origins": [
+        "https://proycontra.com.pe"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pe_rpp:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://rpp.pe/ultimas-noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pe",
+      "display_names": [
+        {
+          "name": "RPP Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pe_rpp",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Lima",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pe_rpp-url-rules/v1"
+      },
+      "web_origins": [
+        "https://rpp.pe"
       ]
     },
     {
@@ -17917,6 +18722,65 @@
       },
       "web_origins": [
         "https://esnoticiapr.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_la_semana:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lasemanapr.com/noticias/categories/regionales",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pr_la_semana:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.lasemanapr.com/noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "La Semana",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_la_semana",
+      "outlet_type": "unknown",
+      "region": "East-central",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_la_semana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lasemanapr.com",
+        "https://www.lasemanapr.com"
       ]
     },
     {
@@ -18423,6 +19287,263 @@
       },
       "web_origins": [
         "https://www.primerahora.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://radioisla.tv/category/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Radio Isla",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_radio_isla",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_radio_isla-url-rules/v1"
+      },
+      "web_origins": [
+        "https://radioisla.tv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://periodicovision.com/categoria/regionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pr_semanario_vision:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://periodicovision.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Semanario Visión",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_semanario_vision",
+      "outlet_type": "unknown",
+      "region": "West",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_semanario_vision-url-rules/v1"
+      },
+      "web_origins": [
+        "https://periodicovision.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://sincomillas.com/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "pr_sin_comillas:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://sincomillas.com/categoria/economia/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Sin Comillas",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_sin_comillas",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_sin_comillas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://sincomillas.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://todaspr.com/category/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "Todas",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_todas",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_todas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://todaspr.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://wapa.tv/noticias/locales/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "pr",
+      "display_names": [
+        {
+          "name": "WAPA (Noticentro)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "pr_wapa",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Puerto_Rico",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "pr_wapa-url-rules/v1"
+      },
+      "web_origins": [
+        "https://wapa.tv"
       ]
     },
     {
@@ -19478,6 +20599,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.alharaca.sv/democracia/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_alharaca:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.alharaca.sv/medio-ambiente/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Alharaca",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_alharaca",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_alharaca-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.alharaca.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "sv_contrapunto:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -20327,6 +21506,122 @@
       },
       "web_origins": [
         "https://elpais.com.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://univonews.com/category/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "UNIVO News",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_univo_news",
+      "outlet_type": "unknown",
+      "region": "San Miguel",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_univo_news-url-rules/v1"
+      },
+      "web_origins": [
+        "https://univonews.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://ysuca.org.sv/feed",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_ysuca:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://ysuca.org.sv/noticias-nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_ysuca:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://ysuca.org.sv/regional/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Radio YSUCA",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_ysuca",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_ysuca-url-rules/v1"
+      },
+      "web_origins": [
+        "https://ysuca.org.sv"
       ]
     },
     {
