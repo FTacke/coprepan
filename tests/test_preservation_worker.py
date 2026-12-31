@@ -70,6 +70,27 @@ def test_applying_the_receipt_makes_the_pack_preserved_without_the_share_and_the
     assert again == {"preserved": {}, "rejected": {}, "already": [], "busy": []}                                 # repeatable
 
 
+def test_an_inbox_entry_the_worker_still_has_open_is_filed_at_a_later_pass(tmp_path, site, monkeypatch):  # noqa: F811
+    """Windows refuses to move a file another process has open (found by the two-process test under a loaded suite): applying a
+    receipt must not fail for that."""
+    run, pack_id = pending(tmp_path, site)
+    step(run)
+    real = os.replace
+
+    def held_open(source, target):
+        if Path(source).parent.name == W.INBOX:
+            raise PermissionError(32, "used by another process")
+        real(source, target)
+
+    monkeypatch.setattr(W.os, "replace", held_open)
+    applied = W.apply_receipts(run.workspace, now=NOW)
+    monkeypatch.undo()
+    assert applied["preserved"][pack_id]["state"] == preservation.STATE_PRESERVED
+    assert W.inbox_path(run.workspace, pack_id).is_file()                                 # left where it is, nothing lost
+    assert W.reconcile(run.workspace, D.pending_pack_ids(run.workspace), now=NOW)["settled"] == [W.inbox_path(run.workspace, pack_id).stem]
+    assert not W.inbox_path(run.workspace, pack_id).exists()
+
+
 def test_a_step_killed_after_the_promotion_loses_nothing_and_is_simply_run_again(tmp_path, site, monkeypatch):  # noqa: F811
     run, pack_id = pending(tmp_path, site)
 

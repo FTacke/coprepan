@@ -130,7 +130,10 @@ def _read_settled(path: Path, sleep: Callable[[float], None] = time.sleep) -> tu
     return None, "busy"
 
 
-def _move(workspace: core_pipeline.Workspace, path: Path, destination: str, *, suffix: str = "") -> None:
+def _move(workspace: core_pipeline.Workspace, path: Path, destination: str, *, suffix: str = "",
+          sleep: Callable[[float], None] = time.sleep) -> bool:
+    """File ``path`` away. ``False`` when somebody still has it open after the retries (Windows refuses to move an open file, e.g. an
+    inbox entry the worker process is reading): it stays where it is and a later pass files it."""
     target = worker_directory(workspace) / destination
     target.mkdir(parents=True, exist_ok=True)
     name = path.name if not suffix else path.name[: -len(".json")] + suffix + ".json"
@@ -138,7 +141,15 @@ def _move(workspace: core_pipeline.Workspace, path: Path, destination: str, *, s
     while final.exists():                                  # nothing already filed away is ever replaced: a second record gets a number
         count += 1
         final = target / f"{name[: -len('.json')]}.{count}.json"
-    os.replace(path, final)
+    for wait in (*READ_RETRY_SECONDS, None):
+        try:
+            os.replace(path, final)
+            return True
+        except PermissionError:
+            if wait is None:
+                break
+            sleep(wait)
+    return False
 
 
 # --- liveness: one worker at a time, and a probe that does not disturb it ------------------------------------------
@@ -271,8 +282,8 @@ def reconcile(workspace: core_pipeline.Workspace, pending: Iterable[str], *, now
         stale = worker_directory(workspace) / RECEIPTS / f"{name}.json"
         if stale.exists():
             _move(workspace, stale, APPLIED, suffix=".settled")
-        _move(workspace, path, APPLIED, suffix=".inbox")
-        out["settled"].append(name)
+        if _move(workspace, path, APPLIED, suffix=".inbox"):
+            out["settled"].append(name)
     return out
 
 
