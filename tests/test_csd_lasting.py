@@ -385,6 +385,25 @@ def test_the_share_receives_what_is_new_once_and_the_status_says_what_waits(worl
     assert P.status(world["root"])["protection"] == "FULL"
 
 
+@pytest.mark.parametrize("refusals, outcome", [(2, "PRESERVED"), (100, "SHARE_UNAVAILABLE")])
+def test_a_file_the_share_holds_for_a_moment_is_moved_again_and_a_lasting_refusal_stands(world, monkeypatch, refusals, outcome):
+    real, refused = os.replace, {}
+
+    def held(source, target):
+        name = str(target)
+        if "objects" in name and str(world["to"]) in name and refused.setdefault("name", name) == name and refused.get("n", 0) < refusals:
+            refused["n"] = refused.get("n", 0) + 1
+            raise PermissionError(13, "held by another process", str(source))
+        return real(source, target)
+
+    monkeypatch.setattr(L, "HELD_WAITS", (0.0,) * 3)
+    world["to"].parent.mkdir()
+    monkeypatch.setattr(L.os, "replace", held)
+    result = L.run_preserve(world["root"], world["to"], require_other_volume=False)
+    assert result["outcome"] == outcome, result.get("blocker")
+    assert refused["n"] == min(refusals, 4)
+
+
 def test_the_hold_and_the_time_budget_stop_the_transfer_and_the_next_run_carries_on(world):
     held = send(world, hold=lambda: ("SCHEDULED_PAUSE", "window"))
     assert held["outcome"] == "SCHEDULED_PAUSE" and not world["to"].exists()
