@@ -41,6 +41,8 @@
 - **Ceiling of a quarter** ([CPD-0095](../decisions/CPD-0095_the-quarter-ceiling-in-the-release-path.md)): a release is cut to at
   most 3,000,000 qualified BODY words per country and quarter from 2027-Q1 (`quarter_ceiling`); a release may then be frozen
   from a `<state>.cut-…` working state.
+  An undated member fetched before 2027 (outlet's zone) stays; fetched later, or without a fetch time, it is left out and
+  counted in `readings.quarter_selection.undated_left_out`.
 
 ## 1. What it is
 

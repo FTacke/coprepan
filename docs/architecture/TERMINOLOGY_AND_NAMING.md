@@ -864,7 +864,8 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 
 *(2026-12-31, CPD-0095, in a CSD release: `readings.quarter_selection`; provenance kind `csd-quarter-ceiling-cut/v1`; working
 state id `<source state>.cut-<12 hex of the kept membership>`; findings `QUARTER_CEILING_EXCEEDED`, `QUARTER_CEILING_UNCHECKABLE`
-— `coprepan.csd.quarter_ceiling`, `coprepan.release_export`.)*
+— `coprepan.csd.quarter_ceiling`, `coprepan.release_export`; reason of an undated member left out `undated_no_provable_quarter`, in
+`readings.quarter_selection.undated_left_out`.)*
 
 ## 39. Additions of 2026-12-30 (CPD-0093)
 

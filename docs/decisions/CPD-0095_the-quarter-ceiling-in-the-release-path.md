@@ -10,7 +10,7 @@
 | Scope | `coprepan.csd.quarter_ceiling`, `csd.release.freeze` and `freeze_release`, `csd.verify`, `release_export` |
 | Builds on / amends | amends CPD-0092 (*how `quarter-selection/1` enters a release* was left open) |
 | Does not change | collection, processing, the stock, any plan or authorisation; raw data; working states; releases whose members all lie before 2027-Q1 (CSD); CO.RA.PAN; the joint contracts and their pinned bundles |
-| Evidence | `tests/test_csd_quarter_ceiling.py`, `tests/test_release_export.py`. Synthetic data only; no release of real data exists |
+| Evidence | `tests/test_csd_quarter_ceiling.py`, `tests/test_release_export.py` (synthetic data); a read-only count on release `coprepan-csd-2026-12-26.001` |
 
 ## Context
 
@@ -31,15 +31,29 @@ CPD-0092: at most 3,000,000 qualified BODY words per country and quarter from 20
 4. **Reuse rows.** A release holds no row that names a non-member (contract §15.3) and adds no part (§6.5). Where a kept document
    names one left out, a `working_state` `<state>.cut-<12 hex>` of the kept members is frozen first, in which only those rows are
    left out, and the release is frozen from it. The source state is unchanged and the chain's head does not move.
-5. **Independent check.** `freeze` refuses a press release above the ceiling, whoever calls it (packages included), and one
-   whose members it cannot count (no date; in a quarter with a ceiling no country or word count). `verify` reports such a release
-   as `FAIL` and writes no seal. `ceiling_words` can only tighten the ceiling.
-6. **Native exports** (`crosscorpus-release/v1`) carry no word count: `build_release` and `freeze_release` of `release_export`
-   refuse a release of kind `release` that holds a document of a quarter with a ceiling, or an undated one. Fixtures are not
-   judged.
+5. **Undated members** are in no quarter (`quarter-scope/1`). An article cannot have been published after it was fetched: fetched
+   (`documents.provenance.fetch_started_at`, as a day in the outlet's zone `publication_date.pd_time_zone`) before the first
+   quarter with a ceiling, the member stays as before this decision. Without a zone, only where UTC-12 and UTC+14 agree on the
+   quarter. Fetched later, or with no fetch time bound (which counts as later), it is left out, and
+   `readings.quarter_selection.undated_left_out` states the reason `undated_no_provable_quarter`, documents, BODY words, how many
+   had no word count or no fetch time, and their membership digest. Point 4 applies to them too.
+6. **Independent check.** `freeze` refuses a press release above the ceiling, whoever calls it (packages included), one that
+   holds an undated member point 5 leaves out, and one with a member it cannot read (an unreadable date; in a quarter with a
+   ceiling no country or word count). `verify` reports such a release as `FAIL` and writes no seal. `ceiling_words` can only
+   tighten the ceiling.
+7. **Native exports** (`crosscorpus-release/v1`) carry no word count: `build_release` and `freeze_release` of `release_export`
+   refuse a release of kind `release` that holds a document of a quarter with a ceiling. For an undated document the export holds
+   no fetch instant; the fetch day is the UTC day in the source's pack id, plus one day for any zone. Before the first ceiling
+   quarter it stays; otherwise the release is refused, because a release of whole exports cannot leave one document out. Fixtures
+   are not judged.
+
+**Measured** (read only, 2026-12-31) on `coprepan-csd-2026-12-26.001`: 48,064 members, 24,539,136 BODY words; **0 undated
+members (0 words)**, no member without a word count, no member in a quarter with a ceiling, no finding of the check.
 
 ## Alternatives considered
 
+- **Refuse any release with an undated member.** Rejected: it would refuse releases of the 2026 stock for a document that
+  cannot belong to a quarter with a ceiling.
 - **Cut the working state instead of the release.** Rejected: the working state is the stock; the ceiling is a limit of the
   quarter corpus, and nothing is deleted or withheld from later steps.
 - **Refuse a release above the ceiling and leave the cut to whoever names the members.** Rejected: the selection would depend on
