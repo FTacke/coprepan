@@ -232,4 +232,8 @@ stays and this section and its code go.
   means: change the status in `linguistic_layers`, restate the parts' status (`csd_press restate-status`), then the `release`
   switch. All or nothing per release, and only with `morph_post`.
 - **A failure** in the complexes of a document leaves the document and its `morph_post` in place and is named.
-- **Not measured** on the real stock: rows, size and time of this layer (section 8 is `morph_post` alone).
+- **Measured** (31.12.2026, read only, computed in memory; section 8 is `morph_post` alone): release `coprepan-csd-2026-12-26.001`
+  **2,906,916 complexes** and **3,334,607 members** in all 48,064 documents, no failure; the head's further 407 documents 20,837 and
+  23,902. Computing both layers over the release took 720 s. 2,000 documents written to a scratch store: 4.1 MB objects and 1.0 MB
+  catalogues, 4.7 s; **E** about 100 MB and 23 MB for the head, about 145,000 further bound parts (with `morph_post` about +38 %
+  over today), a backfill of both layers 15 to 20 minutes. No statement about their linguistic quality: that is LA-1.
