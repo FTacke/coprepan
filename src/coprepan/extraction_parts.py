@@ -4,15 +4,18 @@
 has its own condition; a page that meets none has 0.4.5's blocks. A page with the two parts of a reading gate keeps 0.4.5's
 blocks whatever else it holds.
 
+*The article's text*, for rules 1 and 2, is an element that stands in an ``<article>`` that holds an ``h1``, that does not hold
+an ``h1`` itself, and that carries at least :data:`MIN_RUNNING_WORDS` words of unlinked running text. An element with the
+headline in it is the article's wrapper: its standfirst and labels would enter BODY with it.
+
 1. **A footer is not the article.** When the density rule's container stands in a ``<footer>`` that holds no ``h1``, the
    container is chosen again without the text of any ``<footer>`` -- the about-us text of a page footer outscores a short
-   article. The second choice counts only when it stands in the page's article, an ``<article>`` that holds an ``h1``;
-   otherwise the first stays (a menu or a sign-up box would be no better than the footer).
+   article. The second choice counts only when it is the article's text; otherwise the first stays (a menu, a caption or a
+   sign-up box would be no better than the footer).
 2. **The declared article body.** When exactly one element declares itself the article's text (RDFa ``schema:text`` or
-   ``schema:articleBody``, or ``itemprop="articleBody"``), it stands in an ``<article>`` that holds an ``h1``, it carries at
-   least :data:`MIN_DECLARED_WORDS` words of unlinked running text, and every container chosen is **outside** that
-   ``<article>``, the declared element is the container -- a list of teasers outscores a short article. A container inside or
-   around that ``<article>`` is left as it is.
+   ``schema:articleBody``, or ``itemprop="articleBody"``), it is the article's text, and every container chosen is **outside**
+   its ``<article>``, the declared element is the container -- a list of teasers outscores a short article. A container inside
+   or around that ``<article>`` is left as it is.
 3. **The text widgets of a page builder.** When the container is, or stands in, an Elementor text widget, the other text
    widgets of the same Elementor document belong to the article: an article written as one widget per section had only its
    densest section. A widget in navigation, a header, a footer, an aside, a form, a figure or another ``<article>`` does not.
@@ -44,7 +47,7 @@ PARTS_RULE = "body-select/3"
 QUIZ_REASON = "module_quiz"
 DECLARED_PROPERTIES = frozenset({"schema:text", "schema:articlebody"})
 DECLARED_ITEMPROP = "articlebody"
-MIN_DECLARED_WORDS = 25
+MIN_RUNNING_WORDS = 25
 BUILDER_PART, BUILDER_DOCUMENT = "elementor-widget-text-editor", "elementor"
 ANSWER_ATTRIBUTES = frozenset({"data-correct", "data-correct-answer", "data-correct-option", "data-correct-type",
                                "data-is-correct", "data-answer-correct"})
@@ -91,6 +94,14 @@ class _Parts(W._Marks):
         article = next((e for e in self.chain(element) if self.tag_of.get(e) == "article"), None)
         return article if article is not None and self.holds_h1(article) else None
 
+    def is_article_text(self, element: int) -> bool:
+        """Running text of the page's article, without its headline."""
+        if self.article_with_h1(element) is None or self.holds_h1(element):
+            return False
+        return sum(len(item["text"].split()) for item in self.raw if element in self._elements(item)
+                   and E._BLOCK_TAGS.get(item["tag"], "unstructured_text") in A._SCORED
+                   and item.get("link", 0) <= A.MAX_LINK_SHARE * len(item["text"])) >= MIN_RUNNING_WORDS
+
     # -- 1. a footer is not the article ------------------------------------------------------------------------------------
 
     def _best(self) -> int | None:
@@ -107,7 +118,7 @@ class _Parts(W._Marks):
             other = super()._best()
         finally:
             self.raw, self._without_footer = keep, False
-        if other is not None and self.article_with_h1(other) is not None:
+        if other is not None and self.is_article_text(other):
             return other
         return super()._best()                    # the first choice, with its scores
 
@@ -117,15 +128,12 @@ class _Parts(W._Marks):
         if len(self.declared) != 1 or not chosen:
             return None
         element = next(iter(self.declared))
-        article = self.article_with_h1(element)
-        if article is None:
+        if not self.is_article_text(element):
             return None
+        article = self.article_with_h1(element)
         if any(article in self.chain(c) or c in self.chain(article) for c in chosen):
             return None
-        words = sum(len(item["text"].split()) for item in self.raw if element in self._elements(item)
-                    and E._BLOCK_TAGS.get(item["tag"], "unstructured_text") in A._SCORED
-                    and item.get("link", 0) <= A.MAX_LINK_SHARE * len(item["text"]))
-        return element if words >= MIN_DECLARED_WORDS else None
+        return element
 
     def _builder_parts(self, chosen: list[int]) -> list[int]:
         if not chosen:
@@ -261,4 +269,4 @@ def extract_v4_6(body: bytes, *, body_sha256: str, content_type: str, declared_c
 ARTICLE_4_6 = E.Extractor(A.NAME, VERSION_4_6, extract_v4_6, E.LIFECYCLE_CANDIDATE, record_schema=E.EXTRACTION_SCHEMA_3)   # not adopted
 
 __all__ = ["ARTICLE_4_6", "VERSION_4_6", "PARTS_RULE", "QUIZ_REASON", "DECLARED_PROPERTIES", "DECLARED_ITEMPROP",
-           "MIN_DECLARED_WORDS", "BUILDER_PART", "BUILDER_DOCUMENT", "ANSWER_ATTRIBUTES", "extract_v4_6"]
+           "MIN_RUNNING_WORDS", "BUILDER_PART", "BUILDER_DOCUMENT", "ANSWER_ATTRIBUTES", "extract_v4_6"]

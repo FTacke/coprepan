@@ -67,6 +67,18 @@ def test_a_footer_that_holds_the_headline_is_broken_markup_and_stays():
     assert body_of(same_as_0_4_5(html)) == [words("largo", 60)]
 
 
+def test_the_footer_is_not_exchanged_for_a_wrapper_that_holds_the_headline():
+    """A short article whose standfirst stands beside the headline: the second choice would be the whole wrapper."""
+    html = page(f'<div id="wrap"><article>{H1}<p class="entradilla">{words("entradilla", 25)}</p>'
+                f'<div class="entry"><p>{words("corto", 20)}</p></div></article>'
+                f'<footer><div><p>{ABOUT}</p></div></footer></div>')
+    assert body_of(same_as_0_4_5(html)) == [ABOUT]
+
+
+def test_the_footer_is_not_exchanged_for_a_few_words():
+    assert body_of(same_as_0_4_5(footed(short=[words("pie", 12)]))) == [ABOUT]
+
+
 # --- 2. the declared article body -----------------------------------------------------------------------------------------
 
 TEASERS = "".join(f'<li><h3><a href="/{i}">OTRA NOTA {i}</a></h3><p>{words(f"adelanto{i}x", 45)}</p></li>' for i in range(4))
