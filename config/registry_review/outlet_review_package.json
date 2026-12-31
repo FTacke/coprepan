@@ -1578,6 +1578,56 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_erbol:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_erbol:ch:section_page_root",
+          "url": "https://www.erbol.com.bo/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "ERBOL",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_erbol",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_erbol",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.erbol.com.bo",
+        "https://erbol.com.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 4,
       "channel_kinds": {
         "section_page": 4
@@ -2168,6 +2218,55 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_unitel:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_unitel:ch:section_page_ultimas_noticias",
+          "url": "https://unitel.bo/ultimas-noticias"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "Unitel",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_unitel",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_unitel",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://unitel.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 2,
       "channel_kinds": {
         "section_page": 2
@@ -2279,6 +2378,56 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_adn_radio:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_adn_radio:ch:section_page_noticias_p1",
+          "url": "https://www.adnradio.cl/noticias/p1/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "ADN Radio",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_adn_radio",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_adn_radio",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.adnradio.cl",
+        "https://adnradio.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 4,
       "channel_kinds": {
         "rss": 1,
@@ -2382,6 +2531,56 @@
       "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_ciper:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_ciper:ch:section_page_page_5",
+          "url": "https://www.ciperchile.cl/page/5/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "CIPER",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_ciper",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_ciper",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.ciperchile.cl",
+        "https://ciperchile.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
         "rss": 1
       },
       "channel_legacy_statuses": {
@@ -2425,6 +2624,151 @@
       ],
       "web_origins": [
         "https://www.cooperativa.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_diario_chanarcillo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_diario_chanarcillo:ch:section_page_root",
+          "url": "https://www.chanarcillo.cl/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "Diario Chañarcillo",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_diario_chanarcillo",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_diario_chanarcillo",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.chanarcillo.cl",
+        "https://chanarcillo.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_diario_concepcion:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_diario_concepcion:ch:section_page_lang_es",
+          "url": "https://www.diarioconcepcion.cl/?lang=es"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "Diario Concepción",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_diario_concepcion",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_diario_concepcion",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.diarioconcepcion.cl",
+        "https://diarioconcepcion.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_el_desconcierto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_desconcierto:ch:section_page_ultimas_noticias",
+          "url": "https://eldesconcierto.cl/ultimas-noticias"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "El Desconcierto",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_el_desconcierto",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_el_desconcierto",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://eldesconcierto.cl"
       ]
     },
     {
@@ -2514,6 +2858,187 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "section_page": 4
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_mostrador:ch:section_page_noticias_pais",
+          "url": "https://www.elmostrador.cl/noticias/pais/"
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_mostrador:ch:section_page_claves_chile_page_1",
+          "url": "https://www.elmostrador.cl/claves/chile/page/1/"
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_mostrador:ch:section_page_categoria_tendencias_page_1",
+          "url": "https://www.elmostrador.cl/categoria/tendencias/page/1/"
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_mostrador:ch:section_page_categoria_noticias_page_2",
+          "url": "https://www.elmostrador.cl/categoria/noticias/page/2/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "El Mostrador",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_el_mostrador",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_el_mostrador",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elmostrador.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_el_pinguino:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_pinguino:ch:section_page_root",
+          "url": "https://www.elpinguino.com/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "El Pingüino",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_el_pinguino",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_el_pinguino",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elpinguino.com",
+        "https://elpinguino.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_el_rancaguino:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_el_rancaguino:ch:section_page_root",
+          "url": "https://www.elrancaguino.cl/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "El Rancagüino",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_el_rancaguino",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_el_rancaguino",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elrancaguino.cl",
+        "https://elrancaguino.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
         "rss": 1
@@ -2559,6 +3084,54 @@
       ],
       "web_origins": [
         "https://ladiscusion.cl"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cl_la_prensa_austral:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cl_la_prensa_austral:ch:section_page_root",
+          "url": "https://www.lpa.cl/"
+        }
+      ],
+      "country_id": "cl",
+      "display_name": "La Prensa Austral",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cl_la_prensa_austral",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cl_la_prensa_austral",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.lpa.cl",
+        "https://lpa.cl"
       ]
     },
     {
@@ -3467,6 +4040,55 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_ameliarueda_com:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_ameliarueda_com:ch:section_page_noticias_costa_rica",
+          "url": "https://ameliarueda.com/noticias-costa-rica"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "AmeliaRueda.com",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_ameliarueda_com",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_ameliarueda_com",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://ameliarueda.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 4,
       "channel_kinds": {
         "rss": 1,
@@ -3896,6 +4518,53 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_guana_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_guana_noticias:ch:section_page_latest_news",
+          "url": "https://guananoticias.com/latest-news/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "Guana Noticias",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_guana_noticias",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_guana_noticias",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://guananoticias.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 4,
       "channel_kinds": {
         "rss": 2,
@@ -3988,6 +4657,100 @@
       ],
       "web_origins": [
         "https://www.nacion.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_pz_actual:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_pz_actual:ch:section_page_root",
+          "url": "https://pzactual.com/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "PZ Actual",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_pz_actual",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_pz_actual",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://pzactual.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_san_carlos_digital:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_san_carlos_digital:ch:section_page_root",
+          "url": "https://sancarlosdigital.com/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "San Carlos Digital",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_san_carlos_digital",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_san_carlos_digital",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://sancarlosdigital.com"
       ]
     },
     {
@@ -8661,6 +9424,56 @@
       },
       "channels": [
         {
+          "channel_id": "mx_el_financiero:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_el_financiero:ch:section_page_nacional",
+          "url": "https://www.elfinanciero.com.mx/nacional/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "El Financiero",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_el_financiero",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_el_financiero",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elfinanciero.com.mx",
+        "https://elfinanciero.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
           "channel_id": "mx_el_imparcial:ch:section_page_r001",
           "kind": "section_page",
           "legacy_discovered_by": null,
@@ -9132,6 +9945,56 @@
       },
       "channels": [
         {
+          "channel_id": "mx_excelsior:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_excelsior:ch:section_page_root",
+          "url": "https://www.excelsior.com.mx/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Excélsior",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_excelsior",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_excelsior",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.excelsior.com.mx",
+        "https://excelsior.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
           "channel_id": "mx_imagen_del_golfo:ch:section_page_r001",
           "kind": "section_page",
           "legacy_discovered_by": null,
@@ -9501,6 +10364,103 @@
       },
       "channels": [
         {
+          "channel_id": "mx_perimetral:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_perimetral:ch:section_page_root",
+          "url": "https://perimetral.net/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Perimetral",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_perimetral",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_perimetral",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://perimetral.net"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "mx_por_esto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_por_esto:ch:section_page_ultima_hora",
+          "url": "https://www.poresto.com/ultima-hora/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Por Esto!",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_por_esto",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_por_esto",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.poresto.com",
+        "https://poresto.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
           "channel_id": "mx_pulso_diario_de_san_luis:ch:section_page_r001",
           "kind": "section_page",
           "legacy_discovered_by": null,
@@ -9536,6 +10496,77 @@
       "web_origins": [
         "https://pulsoslp.com.mx",
         "https://www.pulsoslp.com.mx"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_riodoce:ch:section_page_category_estatal",
+          "url": "https://riodoce.mx/category/estatal/"
+        },
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_riodoce:ch:section_page_category_noticias",
+          "url": "https://riodoce.mx/category/noticias/"
+        },
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_riodoce:ch:section_page_inicio",
+          "url": "https://riodoce.mx/inicio/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "Ríodoce",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_riodoce",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_riodoce",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://riodoce.mx"
       ]
     },
     {
@@ -9631,6 +10662,78 @@
       ],
       "web_origins": [
         "https://zetatijuana.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "mx_zonadocs:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_zonadocs:ch:section_page_category_medio_ambiente_page_2",
+          "url": "https://www.zonadocs.mx/category/medio-ambiente/page/2/"
+        },
+        {
+          "channel_id": "mx_zonadocs:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_zonadocs:ch:section_page_root",
+          "url": "https://www.zonadocs.mx/"
+        },
+        {
+          "channel_id": "mx_zonadocs:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "mx_zonadocs:ch:archive_2026",
+          "url": "https://www.zonadocs.mx/2026/"
+        }
+      ],
+      "country_id": "mx",
+      "display_name": "ZonaDocs",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "mx_zonadocs",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "mx_zonadocs",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.zonadocs.mx"
       ]
     },
     {
@@ -14979,6 +16082,68 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "sv_el_faro:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_el_faro:ch:archive_es_archivo",
+          "url": "https://elfaro.net/es/archivo"
+        },
+        {
+          "channel_id": "sv_el_faro:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_el_faro:ch:section_page_es_el_salvador",
+          "url": "https://elfaro.net/es/el_salvador"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "El Faro",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_el_faro",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_el_faro",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elfaro.net"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
         "section_page": 1
@@ -15227,6 +16392,117 @@
       ],
       "web_origins": [
         "https://elpais.com.sv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "sv_revista_factum:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_revista_factum:ch:section_page_tag_el_salvador",
+          "url": "https://www.revistafactum.com/tag/el-salvador/"
+        },
+        {
+          "channel_id": "sv_revista_factum:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_revista_factum:ch:section_page_root",
+          "url": "https://www.revistafactum.com/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "Revista Factum",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_revista_factum",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_revista_factum",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.revistafactum.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "sv_tcs_ahora:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_tcs_ahora:ch:section_page_root",
+          "url": "https://www.tcsahora.com/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "TCS Ahora",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_tcs_ahora",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_tcs_ahora",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.tcsahora.com",
+        "https://tcsahora.com"
       ]
     },
     {
@@ -17885,7 +19161,7 @@
       ]
     }
   ],
-  "registry_sha256": "48af87dd5546dd6b73513e1a841b80d9f46c46cb37c13ac7d7c4b7899a86dcd0",
+  "registry_sha256": "081325dcd426ed187ae6b35cfc50cce72a52e49df0b67235aa925faa20a3abb1",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -17901,7 +19177,7 @@
   "summary": {
     "by_recommended_action": {
       "CHECK_CHANNEL_ATTRIBUTION": 5,
-      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 217,
+      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 241,
       "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 5
     },
     "by_warning": {
@@ -17912,12 +19188,12 @@
       "id_spelling_differs_from_the_convention": 39,
       "legacy_code_is_not_ascii": 6,
       "no_channel": 5,
-      "no_channel_was_active_in_legacy": 192,
+      "no_channel_was_active_in_legacy": 216,
       "origin_is_plain_http": 1
     },
-    "channels": 661,
+    "channels": 694,
     "ids_changed_by_the_convention": 39,
-    "outlets": 227,
+    "outlets": 251,
     "review_cases": 1
   }
 }

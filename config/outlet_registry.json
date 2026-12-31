@@ -1475,6 +1475,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "bo_erbol:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.erbol.com.bo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "ERBOL",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_erbol",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_erbol-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.erbol.com.bo",
+        "https://erbol.com.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "bo_la_patria:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -2456,6 +2504,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "bo_unitel:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://unitel.bo/ultimas-noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "Unitel",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_unitel",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_unitel-url-rules/v1"
+      },
+      "web_origins": [
+        "https://unitel.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "bo_urgente_bo:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -2556,6 +2651,54 @@
       "web_origins": [
         "https://www.vision360.bo",
         "https://vision360.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_adn_radio:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.adnradio.cl/noticias/p1/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "ADN Radio",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_adn_radio",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_adn_radio-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.adnradio.cl",
+        "https://adnradio.cl"
       ]
     },
     {
@@ -2753,6 +2896,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cl_ciper:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.ciperchile.cl/page/5/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "CIPER",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_ciper",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_ciper-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.ciperchile.cl",
+        "https://ciperchile.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cl_cooperativa:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -2794,6 +2985,149 @@
       },
       "web_origins": [
         "https://www.cooperativa.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_diario_chanarcillo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.chanarcillo.cl/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "Diario Chañarcillo",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_diario_chanarcillo",
+      "outlet_type": "unknown",
+      "region": "Atacama (Copiapó)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_diario_chanarcillo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.chanarcillo.cl",
+        "https://chanarcillo.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_diario_concepcion:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.diarioconcepcion.cl/?lang=es",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "Diario Concepción",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_diario_concepcion",
+      "outlet_type": "unknown",
+      "region": "Biobío (Concepción)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_diario_concepcion-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.diarioconcepcion.cl",
+        "https://diarioconcepcion.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_el_desconcierto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://eldesconcierto.cl/ultimas-noticias",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "El Desconcierto",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_el_desconcierto",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_el_desconcierto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://eldesconcierto.cl"
       ]
     },
     {
@@ -2958,6 +3292,182 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cl_el_mostrador:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elmostrador.cl/noticias/pais/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elmostrador.cl/claves/chile/page/1/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elmostrador.cl/categoria/tendencias/page/1/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "cl_el_mostrador:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elmostrador.cl/categoria/noticias/page/2/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "El Mostrador",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_el_mostrador",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_el_mostrador-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elmostrador.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_el_pinguino:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elpinguino.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "El Pingüino",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_el_pinguino",
+      "outlet_type": "unknown",
+      "region": "Magallanes (Punta Arenas)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Punta_Arenas",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_el_pinguino-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elpinguino.com",
+        "https://elpinguino.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_el_rancaguino:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elrancaguino.cl/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "El Rancagüino",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_el_rancaguino",
+      "outlet_type": "unknown",
+      "region": "O’Higgins (Rancagua)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Santiago",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_el_rancaguino-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elrancaguino.cl",
+        "https://elrancaguino.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cl_la_discusion:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -2999,6 +3509,54 @@
       },
       "web_origins": [
         "https://ladiscusion.cl"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cl_la_prensa_austral:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.lpa.cl/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cl",
+      "display_names": [
+        {
+          "name": "La Prensa Austral",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cl_la_prensa_austral",
+      "outlet_type": "unknown",
+      "region": "Magallanes",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Punta_Arenas",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cl_la_prensa_austral-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.lpa.cl",
+        "https://lpa.cl"
       ]
     },
     {
@@ -4698,6 +5256,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cr_ameliarueda_com:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://ameliarueda.com/noticias-costa-rica",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "AmeliaRueda.com",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_ameliarueda_com",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_ameliarueda_com-url-rules/v1"
+      },
+      "web_origins": [
+        "https://ameliarueda.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cr_crhoy:ch:sitemap_index_001",
           "kind": "sitemap_index",
           "legacy_observed": {
@@ -5298,6 +5903,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "cr_guana_noticias:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://guananoticias.com/latest-news/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "Guana Noticias",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_guana_noticias",
+      "outlet_type": "unknown",
+      "region": "Guanacaste / Pazifikküste",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_guana_noticias-url-rules/v1"
+      },
+      "web_origins": [
+        "https://guananoticias.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "cr_la_nacion:ch:sitemap_001",
           "kind": "sitemap",
           "legacy_observed": {
@@ -5461,6 +6113,100 @@
       },
       "web_origins": [
         "https://www.nacion.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cr_pz_actual:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://pzactual.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "PZ Actual",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_pz_actual",
+      "outlet_type": "unknown",
+      "region": "Pérez Zeledón / Zona Sur",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_pz_actual-url-rules/v1"
+      },
+      "web_origins": [
+        "https://pzactual.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "cr_san_carlos_digital:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://sancarlosdigital.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "cr",
+      "display_names": [
+        {
+          "name": "San Carlos Digital",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "cr_san_carlos_digital",
+      "outlet_type": "unknown",
+      "region": "Alajuela (San Carlos)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Costa_Rica",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "cr_san_carlos_digital-url-rules/v1"
+      },
+      "web_origins": [
+        "https://sancarlosdigital.com"
       ]
     },
     {
@@ -12028,6 +12774,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_el_financiero:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elfinanciero.com.mx/nacional/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "El Financiero",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_el_financiero",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_el_financiero-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elfinanciero.com.mx",
+        "https://elfinanciero.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_el_imparcial:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -12944,6 +13738,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_excelsior:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.excelsior.com.mx/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Excélsior",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_excelsior",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_excelsior-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.excelsior.com.mx",
+        "https://excelsior.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_imagen_del_golfo:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -13333,6 +14175,101 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "mx_perimetral:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://perimetral.net/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Perimetral",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_perimetral",
+      "outlet_type": "unknown",
+      "region": "Jalisco",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_perimetral-url-rules/v1"
+      },
+      "web_origins": [
+        "https://perimetral.net"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_por_esto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.poresto.com/ultima-hora/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Por Esto!",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_por_esto",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Merida",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_por_esto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.poresto.com",
+        "https://poresto.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "mx_pulso_diario_de_san_luis:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -13375,6 +14312,75 @@
       "web_origins": [
         "https://pulsoslp.com.mx",
         "https://www.pulsoslp.com.mx"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://riodoce.mx/category/estatal/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://riodoce.mx/category/noticias/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_riodoce:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://riodoce.mx/inicio/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "Ríodoce",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_riodoce",
+      "outlet_type": "unknown",
+      "region": "Sinaloa",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mazatlan",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_riodoce-url-rules/v1"
+      },
+      "web_origins": [
+        "https://riodoce.mx"
       ]
     },
     {
@@ -13469,6 +14475,75 @@
       },
       "web_origins": [
         "https://zetatijuana.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "mx_zonadocs:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.zonadocs.mx/category/medio-ambiente/page/2/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_zonadocs:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.zonadocs.mx/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "mx_zonadocs:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.zonadocs.mx/2026/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "mx",
+      "display_names": [
+        {
+          "name": "ZonaDocs",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "mx_zonadocs",
+      "outlet_type": "unknown",
+      "region": "Jalisco",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Mexico_City",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "mx_zonadocs-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.zonadocs.mx"
       ]
     },
     {
@@ -21249,6 +22324,64 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "sv_el_faro:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elfaro.net/es/archivo",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_el_faro:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elfaro.net/es/el_salvador",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "El Faro",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_el_faro",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_el_faro-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elfaro.net"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "sv_focos:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -21506,6 +22639,112 @@
       },
       "web_origins": [
         "https://elpais.com.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_revista_factum:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.revistafactum.com/tag/el-salvador/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_revista_factum:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.revistafactum.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Revista Factum",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_revista_factum",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_revista_factum-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.revistafactum.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_tcs_ahora:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.tcsahora.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "TCS Ahora",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_tcs_ahora",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_tcs_ahora-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.tcsahora.com",
+        "https://tcsahora.com"
       ]
     },
     {
