@@ -15,6 +15,7 @@ from typing import Any, Callable, Mapping
 from . import adoption, content_quality as Q, content_quality_8 as Q8, content_quality_9 as Q9, content_quality_10 as Q10, content_quality_11 as Q11, content_quality_12 as Q12, extraction as E
 from .extraction_body import ARTICLE_4_2
 from .extraction_gate import ARTICLE_4_4
+from .extraction_parts import ARTICLE_4_6
 from .extraction_widgets import ARTICLE_4_5
 
 
@@ -43,7 +44,7 @@ def _module_ruleset(name: str, module: Any) -> Ruleset:
     return Ruleset(name, _without_address(module.access_features), module.assess, module.assess_corpus)
 
 
-EXTRACTORS: Mapping[str, E.Extractor] = {e.stage_version: e for e in (ARTICLE_4_2, ARTICLE_4_4, ARTICLE_4_5)}
+EXTRACTORS: Mapping[str, E.Extractor] = {e.stage_version: e for e in (ARTICLE_4_2, ARTICLE_4_4, ARTICLE_4_5, ARTICLE_4_6)}
 
 RULESETS: Mapping[str, Ruleset] = {r.name: r for r in (
     Ruleset(Q.RULESET_5, _without_address(Q.access_features), partial(Q.assess, ruleset=Q.RULESET_5),
