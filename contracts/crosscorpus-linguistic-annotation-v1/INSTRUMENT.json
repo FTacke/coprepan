@@ -65,13 +65,13 @@
    "files": {
     "linguistic_annotation/tokens.py": "95153a0b36bf1b79d06118a073d343bd792ac201dc0c1cd8902e3657895912f8",
     "linguistic_annotation/verbal_complex.py": "cc5bbfc7e777b612330e0d4e4dc4bf003bff07ac1cf0c2bb9e273d63541d52a7",
-    "linguistic_annotation/verbal_complex_v3.py": "75653f4c1be1f0023514212eb9cb932cc28af853dbc1e02944a780ee7d195359"
+    "linguistic_annotation/verbal_complex_v3.py": "fd51ab0dbf12a2e9e90c333f65b6815aa3556a6ce4fadec7d85496baeb1590da"
    },
    "gives": "layer verbal_complexes: complexes and their members",
-   "id": "corapan3-verbal-complex/v3",
+   "id": "corapan3-verbal-complex/v3.1",
    "reads": "morph_post",
    "same_answers_as": [],
-   "sha256": "f0849247ad00bc002df8a6448fcc03c1cd9df9d3ce372e38cc3ab7000e119e37"
+   "sha256": "00f7aa6e64717dc831f8071799414206ed50e8e1004c0fbd0e9d014277b201fc"
   },
   "word_count": {
    "files": {
@@ -84,7 +84,7 @@
    "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
   }
  },
- "id": "crosscorpus-linguistic-annotation/1.1.0",
+ "id": "crosscorpus-linguistic-annotation/1.2.0",
  "libraries": {
   "curated-tokenizers": [
    "0.0.9"
@@ -129,11 +129,11 @@
   "ambiguity": "TECHNICAL: follows from the forms of the lexicon",
   "morphology": "QUALIFIED: BAEA_EXPERT 40 of 40 (morph_es_3)",
   "parser": "IN USE: model of the maker, no reference of our own for lemma and dependencies",
-  "verbal_complexes": "PENDING: LA-1",
+  "verbal_complexes": "QUALIFIED: BAEA_EXPERT LA-1 (corapan3-verbal-complex/v3.1); perfect, passive, ir a, estar + gerund 32 of 32; tener que, haber que, volver a, acabar de, empezar a, dejar de 25 of 27; seguir, llevar, venir + gerund missed the criterion and are not applied",
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "f297ba91c460b23a9b76b31ad1e811c12a19bb51f153ff5088b61fc18828d311",
+ "sha256": "ff2c02a030cc378bb83c30941c0c9c8d04be410f0d97d77ef1c1d7535251d75b",
  "uses": {
   "ambiguity": [
    "parser",

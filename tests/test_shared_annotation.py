@@ -67,7 +67,7 @@ def test_one_document_of_the_press():
         ("acordás", "VERB", "acordás", {"Mood": "Ind", "Number": "Sing", "Person": "3", "Tense": "Past"})])]
     stated = json.dumps(nlp_annotation.instrument_identity())
     rows, document = shared_annotation.morph_post(stated, tokens, input_sha256="c" * 64)
-    assert [row["token_id"] for row in rows] == ["d:1", "d:2"] and (document["n_rows"], document["correction_id"]) == (2, "morph_es_3")
+    assert [row["token_id"] for row in rows] == ["d:1", "d:2"] and (document["n_rows"], document["correction_id"]) == (2, shared_annotation.load().read_instrument()["components"]["morphology"]["id"])
     assert rows[1]["post_tense"] == "Pres" and json.loads(document["annotation_identity"])["profile"] == shared_annotation.PROFILE
     with pytest.raises(shared_annotation.load().morphology.DoubleCorrection):
         shared_annotation.morph_post(stated, tokens, input_sha256="c" * 64, existing_layers=["morph_post"])

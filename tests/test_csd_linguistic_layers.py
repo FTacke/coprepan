@@ -468,7 +468,7 @@ def test_the_intake_and_the_backfill_give_the_same_parts(delivered, tmp_path):
     assert by_backfill == by_intake
 
 
-# --- the verbal complexes (bundle 1.1.0 candidate): the second layer, switched on its own -----------------------------------------
+# --- the verbal complexes: the second layer, switched on its own ----------------------------------------------------------------------
 
 
 def _cases() -> list[dict]:
@@ -572,24 +572,15 @@ def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_
     before = stock.data_files()
     assert stock.backfill("s3", layers=BOTH, switches=ON_BOTH)["written"] is False and stock.data_files() == before
 
-    with store.writer("test"):                       # a release takes morph_post and, unqualified, not the complexes
-        release = R.freeze_release(store, spec, from_state="s2", release_id="r1", linguistic_switches=ON_BOTH,
-                                   decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
-    assert _carries(release) and not set(COMPLEX_TABLES) & set(release["tables"]) and "vc" not in release["layers"]
-    assert "PROVISIONAL" in " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
-    store.refresh()
-    with pytest.raises(R.FreezeRefused), store.writer("test"):
-        R.freeze(store, spec, state_id="r-forced", kind="release", documents=documents, cluster_of=clusters, binding=binding,
-                 groups=groups, previous="s2", readings={"release_decision": {"id": "t", "by": "t", "at": "2026-12-31T00:00:00Z"}})
-
     with pytest.raises(LI.LinguisticRefused, match="together with what it reads"):
         LI.remove(store_root=stock.root, index_path=stock.index, state_id="s3", layers=["morph_post"], decision="CPD-0094")
     LI.remove(store_root=stock.root, index_path=stock.index, state_id="s3", layers=["verbal_complexes"], decision="CPD-0094")
     assert _layer_part(R.binding_of(stock.store(), "s3")[2]) == morph
 
 
-def test_qualified_complexes_go_into_a_release_with_their_provenance(tmp_path, monkeypatch):
-    monkeypatch.setitem(LL.LAYERS, "verbal_complexes", dataclasses.replace(LL.VERBAL_COMPLEXES, status=LL.STATUS))
+def test_qualified_complexes_go_into_a_release_with_their_provenance(tmp_path):
+    stated = shared_annotation.load().read_instrument()["qualification"]["verbal_complexes"]
+    assert stated.startswith("QUALIFIED: ") and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"      # the one follows the other
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
     store = stock.store()
@@ -609,10 +600,35 @@ def test_qualified_complexes_go_into_a_release_with_their_provenance(tmp_path, m
     for table, columns in STUDIES_COMPLEX_COLUMNS.items():
         assert set(columns) - {"document_id"} <= set(tables[table]["columns"]), table
     for name in ("vc", "verbal_complex_documents"):
-        assert layers[name]["versions"] == ["corapan3-verbal-complex/v3"] and layers[name]["admission_status"] in STUDIES_ADMITTED
+        assert layers[name]["versions"] == [part["id"]] and layers[name]["admission_status"] in STUDIES_ADMITTED
     assert set(tables["verbal_complexes"]["layers"]) == set(tables["verbal_complex_members"]["layers"]) == {"vc"}
     assert set(tables["verbal_complex_documents"]["layers"]) == {"verbal_complex_documents"}
     assert not {"verbal_complex", "verbal_complex_member", "verbal_complex_document"} & set(layers)
+
+
+def test_complexes_of_unqualified_rules_go_into_no_release(tmp_path, monkeypatch):
+    monkeypatch.setitem(LL.LAYERS, "verbal_complexes", dataclasses.replace(LL.VERBAL_COMPLEXES, status="PROVISIONAL"))
+    stock = Stock(tmp_path, documents=5, case=_case())
+    stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    documents, clusters, binding, groups = R.binding_of(store, "s1")
+    bundle = shared_annotation.load()
+    pending = {**bundle.read_instrument(), "qualification": {**bundle.read_instrument()["qualification"], "verbal_complexes": "PENDING: x"}}
+    with monkeypatch.context() as patch:             # a pin whose instrument does not say QUALIFIED
+        patch.setattr(bundle, "read_instrument", lambda *_: pending)
+        problems = LI.layer_problems(store, spec, binding, documents, "verbal_complexes")
+    assert problems == ["the pinned instrument does not state the complex rules as qualified: PENDING: x"]
+
+    with store.writer("test"):                       # a release takes morph_post and not the complexes
+        release = R.freeze_release(store, spec, from_state="s1", release_id="r1", linguistic_switches=ON_BOTH,
+                                   decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+    assert _carries(release) and not set(COMPLEX_TABLES) & set(release["tables"]) and "vc" not in release["layers"]
+    assert "PROVISIONAL" in " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
+    store.refresh()
+    with pytest.raises(R.FreezeRefused), store.writer("test"):
+        R.freeze(store, spec, state_id="r-forced", kind="release", documents=documents, cluster_of=clusters, binding=binding,
+                 groups=groups, previous="s1", readings={"release_decision": {"id": "t", "by": "t", "at": "2026-12-31T00:00:00Z"}})
 
 
 def _complex_part_of(binding) -> dict:

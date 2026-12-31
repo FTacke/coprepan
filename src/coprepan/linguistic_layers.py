@@ -5,7 +5,8 @@ No linguistic rule is here. The rules and the checks of a layer come from the pi
 the press side: which CSD tables a layer has, which stored rows of a document it reads, and who may switch it on. A layer is one
 :class:`Layer` in :data:`LAYERS`: its tables, its inputs, ``compute`` (which may read what an earlier layer computed,
 ``DocumentInput.computed``), ``is_current`` and ``release_problems``. Writer, backfill, release gate and switch are generic. The verbal
-complexes (bundle 1.1.0) come after ``morph_post`` and are switched on their own.
+complexes come after ``morph_post`` and are switched on their own. Which version of the rules that is, and their digests, is read
+from the pinned INSTRUMENT.json: no code here names one.
 
 A switch is off unless the tracked configuration names, for this very use (``new_documents``, ``backfill``, ``release``: the three operator
 releases LA-P3 to LA-P5), a recorded decision **and** the digests of the instrument components the layer rests on. There is no environment
@@ -204,6 +205,9 @@ def _complex_release_problems(document_rows: Iterable[Mapping[str, Any]], row_co
     rows, part = list(document_rows), _complex_part()
     problems = bundle.layers.complex_release_problems(rows, row_counts.get(_CX_ROWS, {}), documents, key="document_id",
                                                       instrument=bundle.read_instrument(), rules=shared_annotation.rules())
+    stated_of_rules = str(bundle.read_instrument()["qualification"]["verbal_complexes"])
+    if not stated_of_rules.startswith("QUALIFIED"):
+        problems.append(f"the pinned instrument does not state the complex rules as qualified: {stated_of_rules}")
     members, stated = row_counts.get(_CX_MEMBERS, {}), {row["document_id"]: row["n_complexes"] for row in rows}
     for what, n in (("documents whose members do not go with their complexes",
                      sum((count > 0) != (members.get(d, 0) > 0) for d, count in stated.items())),
@@ -214,10 +218,11 @@ def _complex_release_problems(document_rows: Iterable[Mapping[str, Any]], row_co
     return problems
 
 
-#: PROVISIONAL until the review LA-1 of the rules has passed (INSTRUMENT.json qualification): no release takes a PROVISIONAL layer
+#: admitted (:data:`STATUS`): the review passed for the rules the bundle applies (INSTRUMENT.json qualification says what is and is not applied).
+#: A release still needs the release switch, and takes none of these layers where the pinned instrument does not say QUALIFIED
 VERBAL_COMPLEXES = Layer("verbal_complexes", ("morphology", "ambiguity", "verbal_complexes"), (_CX_ROWS, _CX_MEMBERS), _CX_DOCUMENT, (_TOKENS,),
                          _complex_spec, _complex_types, _complex_compute, _complex_current, _complex_release_problems, after=("morph_post",),
-                         count="n_complexes", status="PROVISIONAL",
+                         count="n_complexes",
                          reads=("token_id", "form", "upos", "xpos", "lemma", "morph", "deprel", "head_token_id", "sentence_id", "unit_id",
                                 "char_start", "char_end"))
 

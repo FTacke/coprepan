@@ -1,8 +1,10 @@
-"""Verbal complexes with the periphrases the parser does not mark (``corapan3-verbal-complex/v3``).
+"""Verbal complexes with the periphrases the parser does not mark (``corapan3-verbal-complex/v3.1``).
 
 v2 joins what the parser attaches as an auxiliary: *haber, ser, estar, ir a, poder, deber*. The parser gives *tener que, haber que, volver a, acabar de,
-empezar a, dejar de* and *seguir, llevar, venir* with a gerund another shape: the first verb is the head and the second hangs on it (``xcomp``, ``conj``).
-v3 turns such a pair round, so that the first verb is an auxiliary of the second as everywhere else, and hands the text to the unchanged rules of v2.
+empezar a, dejar de* another shape: the first verb is the head and the second hangs on it (``xcomp``, ``conj``).
+v3.1 turns such a pair round, so that the first verb is an auxiliary of the second as everywhere else, and hands the text to the unchanged rules of v2.
+*seguir, llevar, venir* with a gerund missed the criterion of the review LA-1 (10 of 12, 90 % asked) and are ``CANDIDATES``: the layer does not apply them, so a gerund is
+joined only where the parser marks it, as in v2. The candidate version v3, never in use, joined them.
 v3 also gives *ha* back to *tenido* and *habido*, and *va a* to *tener*, where the parser left them apart. A complex has the same fields; new are only values: the pattern ``ASPECTUAL_INFINITIVE``, more lemmas in ``modal`` and ``aspectual``, the evidence
 ``construction``. In a chain ``modal`` and ``aspectual`` name the innermost verb, as in v2; ``members`` holds all of them.
 
@@ -18,7 +20,7 @@ from typing import Any, Mapping, NamedTuple, Sequence
 from . import verbal_complex as v2
 from .tokens import AnnotatedToken, AnnotatedView
 
-RULES_VERSION = "corapan3-verbal-complex/v3"
+RULES_VERSION = "corapan3-verbal-complex/v3.1"
 PATTERNS = (*v2.PATTERNS, "ASPECTUAL_INFINITIVE")
 
 
@@ -39,6 +41,9 @@ CONSTRUCTIONS = {
     "acabar": Construction("de", "INFINITIVE", _XCOMP, "SUBJECT"),
     "empezar": Construction("a", "INFINITIVE", _XCOMP, "SUBJECT"),
     "dejar": Construction("de", "INFINITIVE", _XCOMP, "SUBJECT"),
+}
+#: Not qualified: only for the development of a later version, never for the layer.
+CANDIDATES = {
     "seguir": Construction("", "GERUND", _XCOMP, "SUBJECT"),
     "llevar": Construction("", "GERUND", frozenset({"xcomp", "advcl"}), "TIME"),
     "venir": Construction("", "GERUND", _XCOMP, "TIME"),
@@ -127,7 +132,7 @@ def _left_apart(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: di
     return adjacent
 
 
-def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict[int, str]) -> dict[int, int | None]:
+def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict[int, str], rules: Mapping[str, Construction]) -> dict[int, int | None]:
     """Turn round every construction of one sentence, the last first, so that *tiene que volver a salir* ends as two auxiliaries of *salir*. ``heads`` and
     ``deps`` are changed in place; the answer is the particle of each verb that became an auxiliary."""
     place = {t.index: i for i, t in enumerate(words)}
@@ -138,7 +143,7 @@ def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict
         return [t for t in words if heads[t.index] == head and t.index != head and v2._aux_like(replace(t, dep=deps[t.index]), by)]
 
     for first in reversed(words):
-        rule = CONSTRUCTIONS.get(_verb(first))
+        rule = rules.get(_verb(first))
         if rule is None or not v2._is_verbal(first) or deps[first.index] in {"aux", "aux:pass", "cop"}:
             continue
         options = []
@@ -183,7 +188,7 @@ def _sentence(words: Sequence[AnnotatedToken], heads: dict[int, int], deps: dict
     return found
 
 
-def _typed(complex_: v2.VerbalComplex, found: dict[int, int | None], adjacent: set[int], by_index: dict[int, AnnotatedToken]) -> v2.VerbalComplex:
+def _typed(complex_: v2.VerbalComplex, found: dict[int, int | None], adjacent: set[int], by_index: dict[int, AnnotatedToken], rules: Mapping[str, Construction]) -> v2.VerbalComplex:
     """Name the members v3 added: v2 does not know an auxiliary with *a* or *de* and an infinitive."""
     mine = [m for m in complex_.members if m.token_index in found]
     if any(m.token_index in adjacent for m in complex_.members):
@@ -197,7 +202,7 @@ def _typed(complex_: v2.VerbalComplex, found: dict[int, int | None], adjacent: s
     for m in complex_.members:
         if m.token_index in found:
             role = m.role
-            if role == "AUX_OTHER" and CONSTRUCTIONS[m.lemma].particle in {"a", "de"}:
+            if role == "AUX_OTHER" and rules[m.lemma].particle in {"a", "de"}:
                 role = "AUX_ASPECTUAL"
                 notes.remove(f"untyped auxiliary {m.text!r} kept as AUX_OTHER")
             m = replace(m, role=role, evidence="construction")
@@ -217,7 +222,7 @@ def _typed(complex_: v2.VerbalComplex, found: dict[int, int | None], adjacent: s
         if m.role in {"PARTICLE", "PREDICATE", "AUX_OTHER"} or (
                 m.role == "COPULA" and m.token_index != complex_.predicate_index and m.lemma not in {"ser", "estar"}):
             continue
-        new = m.token_index in found and m.role == "AUX_ASPECTUAL" and CONSTRUCTIONS[m.lemma].particle
+        new = m.token_index in found and m.role == "AUX_ASPECTUAL" and rules[m.lemma].particle
         named.append("ASPECTUAL_INFINITIVE" if new else next(patterns))
     return replace(out, members=tuple(members), notes=tuple(notes), aspectual=aspectual, patterns=tuple(named))
 
@@ -253,8 +258,9 @@ def prepared(text_id: str, tokens: Sequence[AnnotatedToken], post_rows: Mapping[
     return AnnotatedView(text_id, tuple(out))
 
 
-def derive(view: AnnotatedView, turn_id: str | None = None) -> list[v2.VerbalComplex]:
-    """Every verbal complex of a view made by :func:`prepared`."""
+def derive(view: AnnotatedView, turn_id: str | None = None, *, candidates: bool = False) -> list[v2.VerbalComplex]:
+    """Every verbal complex of a view made by :func:`prepared`. ``candidates``: with the constructions that are not qualified, for development."""
+    rules = {**CONSTRUCTIONS, **CANDIDATES} if candidates else CONSTRUCTIONS
     heads, deps = {t.index: t.head_index for t in view.tokens}, {t.index: t.dep for t in view.tokens}
     found: dict[int, int | None] = {}
     adjacent: set[int] = set()
@@ -262,13 +268,13 @@ def derive(view: AnnotatedView, turn_id: str | None = None) -> list[v2.VerbalCom
         known = {t.index for t in words}
         if all(heads[i] in known for i in known):
             adjacent |= _left_apart(words, heads, deps)
-            if any(_verb(t) in CONSTRUCTIONS for t in words):
-                found.update(_sentence(words, heads, deps))
+            if any(_verb(t) in rules for t in words):
+                found.update(_sentence(words, heads, deps, rules))
     # the lemma of *haberse* and *volverse* is ``haber él`` and ``volver él``; as auxiliaries they are *haber* and *volver*
     view = replace(view, tokens=tuple(replace(t, head_index=heads[t.index], dep=deps[t.index], lemma=_verb(t) if v2._is_verbal(t) and deps[t.index] in {"aux", "aux:pass"} else t.lemma)
                                       for t in view.tokens))
     by_index = {t.index: t for t in view.tokens}
-    return [_typed(c, found, adjacent, by_index) for c in v2.derive(view, turn_id)]
+    return [_typed(c, found, adjacent, by_index, rules) for c in v2.derive(view, turn_id)]
 
 
-__all__ = ["CONSTRUCTIONS", "MANNER_OF_MOTION", "PATTERNS", "QUANTITIES", "RULES_VERSION", "TIME_WORDS", "derive", "prepared"]
+__all__ = ["CANDIDATES", "CONSTRUCTIONS", "MANNER_OF_MOTION", "PATTERNS", "QUANTITIES", "RULES_VERSION", "TIME_WORDS", "derive", "prepared"]
