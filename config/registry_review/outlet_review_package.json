@@ -1202,6 +1202,101 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_correo_del_sur:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_correo_del_sur:ch:section_page_local",
+          "url": "https://correodelsur.com/local"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "Correo del Sur",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_correo_del_sur",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_correo_del_sur",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://correodelsur.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_el_alteno:ch:section_page_root",
+          "url": "https://www.elalteno.com.bo/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "El Alteño",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_el_alteno",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_el_alteno",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.elalteno.com.bo",
+        "https://elalteno.com.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 6,
       "channel_kinds": {
         "rss": 1,
@@ -1318,6 +1413,126 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_el_dia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_el_dia:ch:section_page_root",
+          "url": "https://www.eldia.com.bo/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "El Día",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_el_dia",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_el_dia",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.eldia.com.bo",
+        "https://eldia.com.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_el_potosi:ch:section_page_local",
+          "url": "https://elpotosi.net/local/"
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_el_potosi:ch:section_page_tpl_64110",
+          "url": "https://elpotosi.net/?tpl=64110"
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_el_potosi:ch:archive_hemeroteca_local_20190226",
+          "url": "https://elpotosi.net/hemeroteca/local/20190226"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "El Potosí",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_el_potosi",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_el_potosi",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elpotosi.net"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 0,
       "channel_kinds": {},
       "channel_legacy_statuses": {},
@@ -1359,6 +1574,89 @@
       ],
       "web_origins": [
         "https://www.eldiario.net"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "section_page": 4
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_la_patria:ch:section_page_enfoque_nacional",
+          "url": "https://lapatria.bo/enfoque-nacional/"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_la_patria:ch:section_page_categoria_enfoque_nacional_page_55",
+          "url": "https://lapatria.bo/categoria/enfoque-nacional/page/55/"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_la_patria:ch:section_page_tag_oruro",
+          "url": "https://lapatria.bo/tag/oruro/"
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_la_patria:ch:section_page_categoria_cultura_viva_eventos",
+          "url": "https://lapatria.bo/categoria/cultura-viva/eventos/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "La Patria",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_la_patria",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_la_patria",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://lapatria.bo"
       ]
     },
     {
@@ -1866,6 +2164,117 @@
       ],
       "web_origins": [
         "https://www.paginasiete.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_urgente_bo:ch:section_page_tendencias",
+          "url": "https://www.urgente.bo/tendencias"
+        },
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_urgente_bo:ch:section_page_root",
+          "url": "https://www.urgente.bo/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "Urgente.bo",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_urgente_bo",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_urgente_bo",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.urgente.bo"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "bo_vision_360:ch:section_page_root",
+          "url": "https://www.vision360.bo/"
+        }
+      ],
+      "country_id": "bo",
+      "display_name": "Visión 360",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "bo_vision_360",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "bo_vision_360",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.vision360.bo",
+        "https://vision360.bo"
       ]
     },
     {
@@ -12872,6 +13281,56 @@
       "additional_origin_candidates": [],
       "channel_count": 1,
       "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_contrapunto:ch:section_page_root",
+          "url": "https://www.contrapunto.com.sv/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "ContraPunto",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_contrapunto",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_contrapunto",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.contrapunto.com.sv",
+        "https://contrapunto.com.sv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
         "rss": 1
       },
       "channel_legacy_statuses": {
@@ -12973,6 +13432,215 @@
       ],
       "web_origins": [
         "https://diario.elmundo.sv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_el_salvador:ch:section_page_seccion_depais_after_yxjyyxljb2_4906069d",
+          "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D"
+        },
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_el_salvador:ch:section_page_seccion_depais_after_yxjyyxljb2_e8b4c303",
+          "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "Diario El Salvador",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_diario_el_salvador",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_diario_el_salvador",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://diarioelsalvador.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "rss": 1,
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_huella:ch:rss_main",
+          "url": "https://diariolahuella.com/feed"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_huella:ch:section_page_nacionales",
+          "url": "https://diariolahuella.com/nacionales/"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_huella:ch:section_page_blog",
+          "url": "https://diariolahuella.com/blog/"
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_huella:ch:section_page_root",
+          "url": "https://diariolahuella.com/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "Diario La Huella",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_diario_la_huella",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_diario_la_huella",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://diariolahuella.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 2,
+      "channel_kinds": {
+        "archive": 1,
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 2
+      },
+      "channels": [
+        {
+          "channel_id": "sv_diario_la_pagina:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_pagina:ch:section_page_root",
+          "url": "https://lapagina.com.sv/"
+        },
+        {
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "kind": "archive",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_diario_la_pagina:ch:archive_2026_12",
+          "url": "https://lapagina.com.sv/2026/12/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "Diario La Página",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_diario_la_pagina",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_diario_la_pagina",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://lapagina.com.sv"
       ]
     },
     {
@@ -13084,6 +13752,104 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_focos:ch:section_page_actualidad",
+          "url": "https://focostv.com/actualidad/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "FOCOS",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_focos",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_focos",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://focostv.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_gatoencerrado:ch:section_page_root",
+          "url": "https://gatoencerrado.news/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "GatoEncerrado",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_gatoencerrado",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_gatoencerrado",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://gatoencerrado.news"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 3,
       "channel_kinds": {
         "section_page": 3
@@ -13168,6 +13934,78 @@
       "additional_origin_candidates": [],
       "channel_count": 3,
       "channel_kinds": {
+        "rss": 1,
+        "section_page": 2
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "kind": "rss",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_main",
+          "url": "https://elpais.com.sv/feed"
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_page_2_itemid_39_id_402_option_9b8cc48b",
+          "url": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view"
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_category_actualidad",
+          "url": "https://elpais.com.sv/category/actualidad/"
+        }
+      ],
+      "country_id": "sv",
+      "display_name": "Periódico El País (Santa Ana)",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "sv_periodico_el_pais_santa_ana",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "sv_periodico_el_pais_santa_ana",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elpais.com.sv"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
         "section_page": 3
       },
       "channel_legacy_statuses": {
@@ -13234,6 +14072,173 @@
       "web_origins": [
         "https://agesor.com.uy",
         "https://www.agesor.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 3,
+      "channel_kinds": {
+        "section_page": 3
+      },
+      "channel_legacy_statuses": {
+        "None": 3
+      },
+      "channels": [
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_caras_y_caretas:ch:section_page_politica",
+          "url": "https://www.carasycaretas.com.uy/politica"
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_caras_y_caretas:ch:section_page_interior",
+          "url": "https://www.carasycaretas.com.uy/interior/"
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_caras_y_caretas:ch:section_page_root",
+          "url": "https://www.carasycaretas.com.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Caras y Caretas",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_caras_y_caretas",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_caras_y_caretas",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.carasycaretas.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_correo_de_punta_del_este:ch:section_page_category_culturales",
+          "url": "https://correopuntadeleste.com/category/culturales/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Correo de Punta del Este",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_correo_de_punta_del_este",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_correo_de_punta_del_este",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://correopuntadeleste.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_atlas:ch:section_page_category_melo",
+          "url": "https://atlasdiario.com.uy/category/melo/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Diario Atlas",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_diario_atlas",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_diario_atlas",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://atlasdiario.com.uy"
       ]
     },
     {
@@ -13329,6 +14334,148 @@
       ],
       "web_origins": [
         "https://diariocambio.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_cronicas_mercedes:ch:section_page_root",
+          "url": "https://www.diariocronicas.com.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Diario Crónicas (Mercedes)",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_diario_cronicas_mercedes",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_diario_cronicas_mercedes",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.diariocronicas.com.uy",
+        "https://diariocronicas.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_la_noticia:ch:section_page_root",
+          "url": "https://diariolanoticia.com.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Diario La Noticia",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_diario_la_noticia",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_diario_la_noticia",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://diariolanoticia.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_diario_norte:ch:section_page_destacados",
+          "url": "https://diarionorte.com.uy/destacados"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Diario Norte",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_diario_norte",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_diario_norte",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://diarionorte.com.uy"
       ]
     },
     {
@@ -13967,6 +15114,53 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_hoy_canelones:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_hoy_canelones:ch:section_page_cat_2_page_2",
+          "url": "https://hoycanelones.com.uy/?cat=2&page=2"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Hoy Canelones",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_hoy_canelones",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_hoy_canelones",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://hoycanelones.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 3,
       "channel_kinds": {
         "section_page": 3
@@ -14034,6 +15228,55 @@
       ],
       "web_origins": [
         "https://inforocha.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_la_prensa:ch:section_page_root",
+          "url": "https://laprensa.com.uy/"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "La Prensa",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_la_prensa",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_la_prensa",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "display_name_shared_across_countries",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://laprensa.com.uy",
+        "https://www.laprensa.com.uy"
       ]
     },
     {
@@ -14267,6 +15510,56 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_subrayado:ch:section_page_subrayado_a6228",
+          "url": "https://www.subrayado.com.uy/subrayado-a6228"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Subrayado",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_subrayado",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_subrayado",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.subrayado.com.uy",
+        "https://subrayado.com.uy"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 3,
       "channel_kinds": {
         "section_page": 3
@@ -14337,6 +15630,56 @@
       ],
       "web_origins": [
         "https://www.teledoce.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "uy_telenoche:ch:section_page_gobierno_a136",
+          "url": "https://www.telenoche.com.uy/gobierno-a136"
+        }
+      ],
+      "country_id": "uy",
+      "display_name": "Telenoche",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "uy_telenoche",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "uy_telenoche",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.telenoche.com.uy",
+        "https://telenoche.com.uy"
       ]
     },
     {
@@ -15193,7 +16536,7 @@
       ]
     }
   ],
-  "registry_sha256": "edee3edd2d0fa1c098afb307295dd74c1dca2badb7f7734e764d3560e8cb1be3",
+  "registry_sha256": "ac360d7a75e0dda0f418a304f4c8f4366988eca03255c1177a12b69ce61685c3",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -15209,23 +16552,23 @@
   "summary": {
     "by_recommended_action": {
       "CHECK_CHANNEL_ATTRIBUTION": 5,
-      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 169,
+      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 193,
       "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 5
     },
     "by_warning": {
       "channels_of_unknown_type": 5,
       "channels_on_hosts_that_are_not_the_outlet": 4,
       "channels_on_the_origin_of_another_outlet": 1,
-      "display_name_shared_across_countries": 27,
+      "display_name_shared_across_countries": 28,
       "id_spelling_differs_from_the_convention": 33,
       "legacy_code_is_not_ascii": 6,
       "no_channel": 5,
-      "no_channel_was_active_in_legacy": 144,
+      "no_channel_was_active_in_legacy": 168,
       "origin_is_plain_http": 1
     },
-    "channels": 583,
+    "channels": 622,
     "ids_changed_by_the_convention": 33,
-    "outlets": 179,
+    "outlets": 203,
     "review_cases": 1
   }
 }

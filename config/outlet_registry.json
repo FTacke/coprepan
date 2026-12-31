@@ -940,6 +940,101 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "bo_correo_del_sur:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://correodelsur.com/local",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "Correo del Sur",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_correo_del_sur",
+      "outlet_type": "unknown",
+      "region": "Chuquisaca (Sucre)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_correo_del_sur-url-rules/v1"
+      },
+      "web_origins": [
+        "https://correodelsur.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.elalteno.com.bo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "El Alteño",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_el_alteno",
+      "outlet_type": "unknown",
+      "region": "El Alto / La Paz",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_el_alteno-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.elalteno.com.bo",
+        "https://elalteno.com.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "bo_el_deber:ch:sitemap_main",
           "kind": "sitemap",
           "legacy_observed": {
@@ -1203,6 +1298,123 @@
     },
     {
       "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_el_dia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.eldia.com.bo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "El Día",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_el_dia",
+      "outlet_type": "unknown",
+      "region": "Santa Cruz",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_el_dia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.eldia.com.bo",
+        "https://eldia.com.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpotosi.net/local/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpotosi.net/?tpl=64110",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_el_potosi:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpotosi.net/hemeroteca/local/20190226",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "El Potosí",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_el_potosi",
+      "outlet_type": "unknown",
+      "region": "Potosí",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_el_potosi-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpotosi.net"
+      ]
+    },
+    {
+      "access_model": "unknown",
       "channels": [],
       "city": "unknown",
       "country_id": "bo",
@@ -1257,6 +1469,86 @@
       },
       "web_origins": [
         "https://www.eldiario.net"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapatria.bo/enfoque-nacional/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/55/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapatria.bo/tag/oruro/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_la_patria:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapatria.bo/categoria/cultura-viva/eventos/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "La Patria",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_la_patria",
+      "outlet_type": "unknown",
+      "region": "Oruro",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_la_patria-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lapatria.bo"
       ]
     },
     {
@@ -2158,6 +2450,112 @@
       },
       "web_origins": [
         "https://www.paginasiete.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.urgente.bo/tendencias",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "bo_urgente_bo:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.urgente.bo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "Urgente.bo",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_urgente_bo",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_urgente_bo-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.urgente.bo"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.vision360.bo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "bo",
+      "display_names": [
+        {
+          "name": "Visión 360",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "bo_vision_360",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/La_Paz",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "bo_vision_360-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.vision360.bo",
+        "https://vision360.bo"
       ]
     },
     {
@@ -19080,6 +19478,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.contrapunto.com.sv/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "ContraPunto",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_contrapunto",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_contrapunto-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.contrapunto.com.sv",
+        "https://contrapunto.com.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "sv_diario_co_latino:ch:rss_r001",
           "kind": "rss",
           "legacy_observed": {},
@@ -19198,6 +19644,202 @@
       },
       "web_origins": [
         "https://diario.elmundo.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Diario El Salvador",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_diario_el_salvador",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_diario_el_salvador-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diarioelsalvador.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariolahuella.com/feed",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariolahuella.com/nacionales/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariolahuella.com/blog/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_diario_la_huella:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariolahuella.com/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Diario La Huella",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_diario_la_huella",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_diario_la_huella-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariolahuella.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_diario_la_pagina:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapagina.com.sv/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "kind": "archive",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://lapagina.com.sv/2026/12/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Diario La Página",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_diario_la_pagina",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_diario_la_pagina-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lapagina.com.sv"
       ]
     },
     {
@@ -19428,6 +20070,100 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://focostv.com/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "FOCOS",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_focos",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_focos-url-rules/v1"
+      },
+      "web_origins": [
+        "https://focostv.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://gatoencerrado.news/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "GatoEncerrado",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_gatoencerrado",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_gatoencerrado-url-rules/v1"
+      },
+      "web_origins": [
+        "https://gatoencerrado.news"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "sv_la_prensa_grafica:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -19528,6 +20264,75 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "kind": "rss",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpais.com.sv/feed",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://elpais.com.sv/category/actualidad/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "sv",
+      "display_names": [
+        {
+          "name": "Periódico El País (Santa Ana)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "sv_periodico_el_pais_santa_ana",
+      "outlet_type": "unknown",
+      "region": "Santa Ana (Occidente)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/El_Salvador",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "sv_periodico_el_pais_santa_ana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://elpais.com.sv"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "uy_agesor:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -19592,6 +20397,169 @@
       "web_origins": [
         "https://agesor.com.uy",
         "https://www.agesor.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.carasycaretas.com.uy/politica",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.carasycaretas.com.uy/interior/",
+              "valid_from": "unknown"
+            }
+          ]
+        },
+        {
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.carasycaretas.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Caras y Caretas",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_caras_y_caretas",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_caras_y_caretas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.carasycaretas.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://correopuntadeleste.com/category/culturales/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Correo de Punta del Este",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_correo_de_punta_del_este",
+      "outlet_type": "unknown",
+      "region": "Maldonado",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_correo_de_punta_del_este-url-rules/v1"
+      },
+      "web_origins": [
+        "https://correopuntadeleste.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://atlasdiario.com.uy/category/melo/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Diario Atlas",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_diario_atlas",
+      "outlet_type": "unknown",
+      "region": "Cerro Largo (Melo)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_diario_atlas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://atlasdiario.com.uy"
       ]
     },
     {
@@ -19692,6 +20660,148 @@
       },
       "web_origins": [
         "https://diariocambio.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.diariocronicas.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Diario Crónicas (Mercedes)",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_diario_cronicas_mercedes",
+      "outlet_type": "unknown",
+      "region": "Soriano (Mercedes)",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_diario_cronicas_mercedes-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.diariocronicas.com.uy",
+        "https://diariocronicas.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diariolanoticia.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Diario La Noticia",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_diario_la_noticia",
+      "outlet_type": "unknown",
+      "region": "Artigas",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_diario_la_noticia-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariolanoticia.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://diarionorte.com.uy/destacados",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Diario Norte",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_diario_norte",
+      "outlet_type": "unknown",
+      "region": "Rivera",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_diario_norte-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diarionorte.com.uy"
       ]
     },
     {
@@ -20566,6 +21676,53 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "uy_hoy_canelones:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://hoycanelones.com.uy/?cat=2&page=2",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Hoy Canelones",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_hoy_canelones",
+      "outlet_type": "unknown",
+      "region": "Canelones",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_hoy_canelones-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hoycanelones.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "uy_inforocha:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -20629,6 +21786,54 @@
       },
       "web_origins": [
         "https://inforocha.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://laprensa.com.uy/",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "La Prensa",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_la_prensa",
+      "outlet_type": "unknown",
+      "region": "Salto",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "regional",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_la_prensa-url-rules/v1"
+      },
+      "web_origins": [
+        "https://laprensa.com.uy",
+        "https://www.laprensa.com.uy"
       ]
     },
     {
@@ -20925,6 +22130,54 @@
       "access_model": "unknown",
       "channels": [
         {
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.subrayado.com.uy/subrayado-a6228",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Subrayado",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_subrayado",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_subrayado-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.subrayado.com.uy",
+        "https://subrayado.com.uy"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
           "channel_id": "uy_teledoce_telemundo:ch:section_page_r001",
           "kind": "section_page",
           "legacy_observed": {},
@@ -20988,6 +22241,54 @@
       },
       "web_origins": [
         "https://www.teledoce.com"
+      ]
+    },
+    {
+      "access_model": "unknown",
+      "channels": [
+        {
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_observed": {},
+          "url_history": [
+            {
+              "url": "https://www.telenoche.com.uy/gobierno-a136",
+              "valid_from": "unknown"
+            }
+          ]
+        }
+      ],
+      "city": "unknown",
+      "country_id": "uy",
+      "display_names": [
+        {
+          "name": "Telenoche",
+          "valid_from": "unknown",
+          "valid_to": "unknown"
+        }
+      ],
+      "editions": [],
+      "legacy_aliases": [],
+      "legacy_observed": {},
+      "medium": "unknown",
+      "outlet_group": "unknown",
+      "outlet_id": "uy_telenoche",
+      "outlet_type": "unknown",
+      "region": "unknown",
+      "registration_status": "registered",
+      "review_notes": [],
+      "same_outlet_basis": "not_applicable",
+      "scope": "unknown",
+      "timezone": "America/Montevideo",
+      "url_rules": {
+        "significant_query_params": [],
+        "strip_path_prefixes": [],
+        "strip_path_suffixes": [],
+        "version": "uy_telenoche-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.telenoche.com.uy",
+        "https://telenoche.com.uy"
       ]
     },
     {
