@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from typing import Mapping
+from urllib.parse import quote
 
 from .canonical import sha256_bytes
 from .extraction import ContentDecodingError, decode_content
@@ -28,6 +29,14 @@ EVIDENCE_NOT_CONSULTED = "not_consulted"
 EVIDENCE_STATES = (EVIDENCE_FETCHED, EVIDENCE_ABSENT, EVIDENCE_UNREACHABLE, EVIDENCE_NOT_CONSULTED)
 
 MAX_ROBOTS_BYTES = 500 * 1024  # RFC 9309 §2.5: at least 500 kibibytes must be parsed
+
+
+def percent_encoded(path: str) -> str:
+    """A path with its query as HTTP sends it and as RFC 9309 §2.2.2 compares it: every character outside ASCII
+    percent-encoded as UTF-8, every existing ``%xx`` in upper case, everything else unchanged (so a link that is
+    already encoded is not encoded twice)."""
+    encoded = "".join(character if character.isascii() else quote(character, errors="replace") for character in path)
+    return re.sub("%[0-9a-fA-F]{2}", lambda match: match.group(0).upper(), encoded)
 
 
 @dataclass(frozen=True)
@@ -47,9 +56,10 @@ class RobotsRules:
         """
         rules = self.groups.get(product_token.lower(), self.groups.get("*", ()))
         best: tuple[int, bool, str] | None = None
+        compared = percent_encoded(path or "/")
         for allow, pattern in rules:
-            if pattern and _matches(pattern, path or "/"):
-                candidate = (len(pattern), allow, pattern)
+            if pattern and _matches(percent_encoded(pattern), compared):
+                candidate = (len(percent_encoded(pattern)), allow, pattern)
                 if best is None or candidate[:2] > best[:2]:
                     best = candidate
         if best is None:

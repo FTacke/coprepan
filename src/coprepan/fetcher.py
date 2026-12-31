@@ -173,6 +173,15 @@ ROBOTS_RETRY_SECONDS = 3600
 ROBOTS_MAX_AGE_SECONDS = 24 * 3600
 
 
+def _utf8_header(value: str) -> str:
+    """A header value read back as UTF-8 where it is UTF-8: ``http.client`` decodes headers as Latin-1, so a ``Location``
+    with a raw accented letter would otherwise be followed as two wrong characters."""
+    try:
+        return value.encode("latin-1").decode("utf-8")
+    except UnicodeError:
+        return value
+
+
 class HttpFetcher:
     def __init__(
         self,
@@ -322,7 +331,7 @@ class HttpFetcher:
                                         redirect_statuses=tuple(statuses), **common)
             location = dict((k.lower(), v) for k, v in headers).get("location")
             if status in REDIRECT_STATUSES and location:
-                target = urljoin(url, location.strip())
+                target = urljoin(url, _utf8_header(location.strip()))
                 if len(chain) >= self.limits.max_redirects:
                     return RecordedExchange(fetch_finished_at=self.clock(), failure_reason="redirect_limit_exceeded",
                                             failure_detail=f"more than {self.limits.max_redirects} redirects",
@@ -385,7 +394,8 @@ class HttpFetcher:
         deadline = time.monotonic() + self.limits.total_seconds if self.limits.total_seconds is not None else None
         try:
             path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
-            connection.putrequest("GET", path, skip_host=True, skip_accept_encoding=True)
+            # an accented link would otherwise end the whole run in UnicodeEncodeError (canary of 2026-12-31)
+            connection.putrequest("GET", robots.percent_encoded(path), skip_host=True, skip_accept_encoding=True)
             connection.putheader("Host", parts.netloc)
             for name, value in self._request_headers(extra):
                 connection.putheader(name, value)

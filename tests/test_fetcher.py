@@ -16,6 +16,7 @@ from coprepan import acquisition as A
 from coprepan import fetcher as F
 from coprepan import policy as P
 from coprepan import registry as R
+from coprepan import robots
 from coprepan.crawler_identity import loopback_test_identity
 from support_http import FakeClock, LocalSite, Response
 
@@ -154,6 +155,34 @@ def test_redirects_are_followed_and_the_chain_is_recorded(site):
     assert site.paths() == ["/robots.txt", "/viejo", "/medio", "/robots.txt", "/amp/nuevo"]
     assert [headers["host"] for _, headers in site.requests] == [
         "www.diario-ejemplo.test"] * 3 + ["m.diario-ejemplo.test"] * 2
+
+
+def test_an_accented_link_is_sent_percent_encoded_and_recorded_as_given(site):
+    site.routes["/noticia/inauguraci%C3%B3n-del-a%C3%B1o"] = Response(200, HTML, PAGE)
+    fetcher, _ = make_fetcher(site)
+    exchange = get(fetcher, "/noticia/inauguración-del-año").last
+    assert exchange.status == 200 and exchange.body == PAGE
+    assert exchange.requested_url == f"{WWW}/noticia/inauguración-del-año"
+    # an encoded link is not encoded twice
+    assert get(fetcher, "/noticia/inauguraci%C3%B3n-del-a%C3%B1o").last.status == 200
+    assert site.paths()[1:] == ["/noticia/inauguraci%C3%B3n-del-a%C3%B1o"] * 2
+
+
+def test_a_redirect_to_an_accented_location_sent_as_utf8_bytes_is_followed(site):
+    raw = "/año".encode("utf-8").decode("latin-1")  # what a server that writes UTF-8 bytes into the header sends
+    site.routes["/ano"] = Response(301, [("Location", raw)])
+    site.routes["/a%C3%B1o"] = Response(200, HTML, PAGE)
+    fetcher, _ = make_fetcher(site)
+    exchange = get(fetcher, "/ano").last
+    assert exchange.status == 200 and exchange.final_url == f"{WWW}/año"
+
+
+@pytest.mark.parametrize("rule", ["Disallow: /opinión/", "Disallow: /opini%C3%B3n/", "Disallow: /opini%c3%b3n/"])
+def test_a_robots_rule_and_an_accented_path_are_compared_percent_encoded(rule):
+    rules = robots.parse_robots(f"User-agent: *\n{rule}\n".encode("utf-8"))
+    for path in ("/opinión/columna", "/opini%C3%B3n/columna", "/opini%c3%b3n/columna"):
+        assert rules.evaluate("anything", path)[0] == robots.DISALLOWED
+    assert rules.evaluate("anything", "/opinion/columna")[0] == robots.ALLOWED
 
 
 def test_a_redirect_loop_ends_at_the_limit_as_a_failed_fetch(site):
