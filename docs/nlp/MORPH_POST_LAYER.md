@@ -56,7 +56,9 @@ rests on another parser artefact than the bound tokens, and the release check co
 
 Expected on the release `coprepan-csd-2026-12-26.001`: **852,627 rows** on 30.2 million tokens: 3,352 morphology corrected; 15,993
 finite verbs and 2,095 other tokens with the lemma alone corrected; 841,494 with something open; 875 impossible and left as they
-are (groups overlap). A backfill that gives other numbers on that stock is wrong.
+are (groups overlap). A backfill that gives other numbers on that stock is wrong. **Reproduced on 31.12.2026** by the code of section 7,
+computed in memory over the stored tokens of that release: 852,627 rows, of them 3,352 `CORRECTED`, 875 `OPEN`, 2,095 without a
+state (lemma of another token), 846,297 `KEPT`, 8 `NOT_JUDGED`.
 
 ## 4. What exists already
 
@@ -191,3 +193,23 @@ A compute failure of one document never stops the intake: the document is taken 
 - A new rule version (another component digest) makes the stored rows stale: decide the switch again, then backfill.
 - A further layer is one more entry in `linguistic_layers.LAYERS`. A layer that reads more than the tokens needs its inputs read in
   `csd/linguistic._computed`, which refuses one until then.
+
+## 8. Size and cost (31.12.2026)
+
+Read only, from the real store (head `w-20261230T231201`), one process at low priority while a publisher canary ran. **E** marks an
+extrapolation or an estimate; everything else is measured or counted.
+
+| | Value |
+|---|---|
+| documents / tokens of the head | 48,471 (all with tokens) / 30,388,764 |
+| rows of `morph_post` | 858,418 (release of 26.12.: 852,627) |
+| rows of `morph_post_documents` | 48,471 |
+| recorded annotator instruments | one, accepted by the bundle, all 48,471 documents |
+| documents that cannot be computed | 0 |
+| time, computing the whole stock in memory | 145 s, plus 24 s to read the head; peak memory 2.0 GB |
+| time, a whole backfill | **E** under 10 minutes: writing the parts about 25 s (2,000 documents: 1.0 s), one full freeze about 20 s (the release freeze of 627,697 parts took 15.2 s); index update and `verify --full` not measured |
+| new data objects / segment catalogues | **E** 12 MB / 16 MB (2,000 documents written to a scratch store: 0.49 / 0.64 MB); today bound segments 822 MB, catalogues 1,314 MB |
+| bound parts | **E** 633,095 -> about 730,000 (+15 %): every later freeze carries and records that many more; the work index gets as many rows |
+| per later intake | two more segments; **E** about 0.6 MB per 1,000 new documents |
+| backup copies of the store | copy the new files once; the verification register (`EVIDENCE.jsonl`) grows with the new parts, not measured |
+| Observatory export | reads `documents` and `relations` only; a backfill state is a new state for its composition cache, figures unchanged (read in the code, not run) |
