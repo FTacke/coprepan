@@ -1,0 +1,773 @@
+{
+  "outlets": {
+    "cr_el_guardian": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$": 15,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 10,
+        "REJECTED:outlet: path_pattern ^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$": 2,
+        "REJECTED:outlet: path_prefix /author": 1
+      },
+      "channels": {
+        "cr_el_guardian:ch:section_page_r001": {
+          "candidates_listed": 29,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elguardian.cr/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elguardian.cr/"
+            }
+          ],
+          "entries": 83,
+          "entry_problems": {
+            "off_origin": 1
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 83,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/estado-de-la-nacion-expansion-crimen-organizado/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/estado-de-la-nacion-expansion-crimen-organizado/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/laura-fernandez-reprende-a-rodrigo-chaves-lero-lero/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/laura-fernandez-reprende-a-rodrigo-chaves-lero-lero/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/pln-plan-alternativo-ley-de-armonizacion-electrica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/pln-plan-alternativo-ley-de-armonizacion-electrica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/sala-iv-cifras-divulgadas-alquiler-edificio-impala/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/sala-iv-cifras-divulgadas-alquiler-edificio-impala/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/orlando-aguirre-responde-laura-fernandez-presupuesto/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/orlando-aguirre-responde-laura-fernandez-presupuesto/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "final_url": "https://elguardian.cr/laura-fernandez-recorte-al-poder-judicial-entrega/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elguardian.cr/laura-fernandez-recorte-al-poder-judicial-entrega/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "cr_la_region": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$": 30,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: path_pattern ^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$": 1,
+        "REJECTED:outlet: path_prefix /categorias": 21
+      },
+      "channels": {
+        "cr_la_region:ch:section_page_r001": {
+          "candidates_listed": 54,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://laregion.cr/categorias/noticias-costa-rica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laregion.cr/categorias/noticias-costa-rica/page/3/"
+            }
+          ],
+          "entries": 218,
+          "entry_problems": {
+            "off_origin": 21
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 73,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 74,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/gobierno-anuncia-el-desalojo-de-150-vecinos-en-tiricias-de-pocosol-y-recuerda-el-caso-de-chorreras/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/gobierno-anuncia-el-desalojo-de-150-vecinos-en-tiricias-de-pocosol-y-recuerda-el-caso-de-chorreras/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/san-carlos-rechaza-veto-de-juan-diego-gonzalez-contra-acuerdo-de-respaldo-a-mujeres-en-politica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/san-carlos-rechaza-veto-de-juan-diego-gonzalez-contra-acuerdo-de-respaldo-a-mujeres-en-politica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/presupuesto-2027-ruben-hernandez-plantea-dos-salidas-juridicas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/presupuesto-2027-ruben-hernandez-plantea-dos-salidas-juridicas/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/ninos-aplauden-insultos-de-rodrigo-chaves-contra-diana-murillo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/ninos-aplauden-insultos-de-rodrigo-chaves-contra-diana-murillo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/ocde-destaca-avances-del-poder-judicial-y-senala-rezagos-en-transparencia-del-ejecutivo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/ocde-destaca-avances-del-poder-judicial-y-senala-rezagos-en-transparencia-del-ejecutivo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "final_url": "https://laregion.cr/dengue-y-chikungunya-sintomas-y-senales-de-alerta/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laregion.cr/dengue-y-chikungunya-sintomas-y-senales-de-alerta/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 9
+      }
+    },
+    "cr_la_republica": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 3,
+        "QUALIFIED:outlet: allow_pattern ^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$": 12,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 19,
+        "REJECTED:outlet: path_pattern ^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$": 1,
+        "REJECTED:outlet: path_prefix /autor": 5,
+        "REJECTED:outlet: path_prefix /editorial": 1,
+        "REJECTED:outlet: path_prefix /mediakit": 2
+      },
+      "channels": {
+        "cr_la_republica:ch:section_page_r001": {
+          "candidates_listed": 44,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.larepublica.net/nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.larepublica.net/nacionales/"
+            }
+          ],
+          "entries": 117,
+          "entry_problems": {
+            "no_link": 2,
+            "not_http": 2,
+            "off_origin": 8
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 117,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/china-en-costa-rica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/china-en-costa-rica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/conozca-las-4-tendencias-que-marcaran-las-finanzas-empresariales-en-2027/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/conozca-las-4-tendencias-que-marcaran-las-finanzas-empresariales-en-2027/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/como-ordenar-las-finanzas-personales-en-2027-con-cinco-pasos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/como-ordenar-las-finanzas-personales-en-2027-con-cinco-pasos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/banco-nacional-fondo-de-emergencia/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/banco-nacional-fondo-de-emergencia/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/fotomultas-se-atrasan-hasta-2028-todo-lo-que-debe-saber/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/fotomultas-se-atrasan-hasta-2028-todo-lo-que-debe-saber/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "final_url": "https://www.larepublica.net/770-personas-le-seguiran-la-pista-a-la-extraccion-ilegal-de-flora-y-fauna-a-final-de-ano/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.larepublica.net/770-personas-le-seguiran-la-pista-a-la-extraccion-ilegal-de-flora-y-fauna-a-final-de-ano/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.17,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "cr_monumental": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 1,
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$": 56,
+        "REJECTED:generic: binary_document_out_of_scope .pdf": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 4,
+        "REJECTED:outlet: path_prefix /category": 15
+      },
+      "channels": {
+        "cr_monumental:ch:section_page_r001": {
+          "candidates_listed": 67,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.monumental.co.cr/category/nacionales/politica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.monumental.co.cr/category/nacionales/politica/page/3/"
+            }
+          ],
+          "entries": 317,
+          "entry_problems": {
+            "no_link": 6,
+            "off_origin": 24
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 104,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 106,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 107,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/la-embajada-de-estados-unidos-en-cuba-renovo-la-alerta-de-seguridad-y-pidio-a-sus-ciudadanos-que-consideren-abandonar-la-isla/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/la-embajada-de-estados-unidos-en-cuba-renovo-la-alerta-de-seguridad-y-pidio-a-sus-ciudadanos-que-consideren-abandonar-la-isla/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/comercios-fueron-multados-con-mas-de-%e2%82%a1411-millones-durante-este-ano-por-faltas-contra-consumidores/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/comercios-fueron-multados-con-mas-de-%e2%82%a1411-millones-durante-este-ano-por-faltas-contra-consumidores/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/alcalde-de-garabito-de-pronuncia-tras-disparos-a-edificio-municipal/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/alcalde-de-garabito-de-pronuncia-tras-disparos-a-edificio-municipal/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/electricidad-salarios-minimos-del-sector-privado-peajes-de-la-ruta-27-y-multas-cambiaran-a-partir-de-este-viernes/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/electricidad-salarios-minimos-del-sector-privado-peajes-de-la-ruta-27-y-multas-cambiaran-a-partir-de-este-viernes/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/mucho-frio-y-viento-en-ultimo-dia-del-ano-empuje-frio-11-ya-esta-sobre-el-pais/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/mucho-frio-y-viento-en-ultimo-dia-del-ano-empuje-frio-11-ya-esta-sobre-el-pais/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "final_url": "https://www.monumental.co.cr/2026/12/31/regimen-de-cuba-desafio-a-trump-y-descarto-negociaciones-con-estados-unidos-tras-la-operacion-militar-en-la-habana/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.monumental.co.cr/2026/12/31/regimen-de-cuba-desafio-a-trump-y-descarto-negociaciones-con-estados-unidos-tras-la-operacion-militar-en-la-habana/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 9
+      }
+    },
+    "cr_semanario_universidad": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 1,
+        "QUALIFIED:outlet: allow_pattern ^/(pais|mundo|cultura|deportes|universitarias|ultima-hora|tecnologia|ideasdebates|opinion)/[^/]+-[^/]+-[^/]+/?$": 48,
+        "REJECTED:generic: asset_extension .gif": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 19,
+        "REJECTED:outlet: path_prefix /author": 14,
+        "REJECTED:outlet: path_prefix /cdn-cgi": 1,
+        "REJECTED:outlet: path_prefix /sin-categoria": 1,
+        "REJECTED:outlet: path_prefix /suplementos": 4
+      },
+      "channels": {
+        "cr_semanario_universidad:ch:section_page_r001": {
+          "candidates_listed": 53,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://semanariouniversidad.com/pais/page/49/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/pais/page/49/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://semanariouniversidad.com/pais/page/50/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/pais/page/50/"
+            },
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://semanariouniversidad.com/pais/page/51/"
+            }
+          ],
+          "entries": 182,
+          "entry_problems": {
+            "not_http": 8,
+            "off_origin": 24
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "cr_semanario_universidad:ch:section_page_r003": {
+          "candidates_listed": 64,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://semanariouniversidad.com/ultima-hora/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://semanariouniversidad.com/ultima-hora/page/3/"
+            }
+          ],
+          "entries": 272,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 91,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 6,
+          "items_requested": 6
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 6
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/el-papa-llama-a-un-dialogo-constructivo-entre-ee-uu-y-cuba/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/el-papa-llama-a-un-dialogo-constructivo-entre-ee-uu-y-cuba/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/potencias-hacen-fuertes-criticas-en-la-onu-al-ataque-de-eeuu-contra-cuba/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/potencias-hacen-fuertes-criticas-en-la-onu-al-ataque-de-eeuu-contra-cuba/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/ataque-de-ee-uu-contra-cuba-abre-interrogantes-sobre-respuesta-de-la-habana-y-riesgos-regionales/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/ataque-de-ee-uu-contra-cuba-abre-interrogantes-sobre-respuesta-de-la-habana-y-riesgos-regionales/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/presidente-cubano-dice-que-su-pais-no-se-rendira-tras-ataque-de-ee-uu/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/presidente-cubano-dice-que-su-pais-no-se-rendira-tras-ataque-de-ee-uu/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/consejo-de-seguridad-de-la-onu-celebrara-reunion-de-urgencia-sobre-cuba-el-martes-a-las-15h00-gmt/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/consejo-de-seguridad-de-la-onu-celebrara-reunion-de-urgencia-sobre-cuba-el-martes-a-las-15h00-gmt/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "final_url": "https://semanariouniversidad.com/mundo/macron-condena-el-ataque-ee-uu-contra-cuba-y-pide-moderacion-trump-le-dice-que-se-concentre-en-francia/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://semanariouniversidad.com/mundo/macron-condena-el-ataque-ee-uu-contra-cuba-y-pide-moderacion-trump-le-dice-que-se-concentre-en-francia/"
+        }
+      ],
+      "items_2xx": 6,
+      "items_requested": 6,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 5,
+        "item:200": 6
+      },
+      "requests_per_2xx_item": 1.83,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 20.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11
+      }
+    }
+  },
+  "run_id": "acq1-20261231T160304584298Z-e4e18eece956",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 30,
+    "items_requested": 30,
+    "outlets": 5,
+    "outlets_with_2xx_items": 5
+  }
+}

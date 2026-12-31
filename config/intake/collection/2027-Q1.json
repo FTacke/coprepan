@@ -73,6 +73,33 @@
    "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
   },
   {
+   "outlet_id": "cr_el_guardian",
+   "evaluations": [
+    "docs/intake/qualification/q1_w4_a_evaluation_acq1-20261231T150446266920Z-87ad5756f3fc.json",
+    "docs/intake/qualification/q1_w4_b_evaluation_acq1-20261231T160304584298Z-e4e18eece956.json"
+   ],
+   "admitted_on": "2026-12-31",
+   "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
+  },
+  {
+   "outlet_id": "cr_la_region",
+   "evaluations": [
+    "docs/intake/qualification/q1_w4_a_evaluation_acq1-20261231T150446266920Z-87ad5756f3fc.json",
+    "docs/intake/qualification/q1_w4_b_evaluation_acq1-20261231T160304584298Z-e4e18eece956.json"
+   ],
+   "admitted_on": "2026-12-31",
+   "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
+  },
+  {
+   "outlet_id": "cr_monumental",
+   "evaluations": [
+    "docs/intake/qualification/q1_w4_a_evaluation_acq1-20261231T150446266920Z-87ad5756f3fc.json",
+    "docs/intake/qualification/q1_w4_b_evaluation_acq1-20261231T160304584298Z-e4e18eece956.json"
+   ],
+   "admitted_on": "2026-12-31",
+   "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
+  },
+  {
    "outlet_id": "cu_cibercuba",
    "evaluations": [
     "docs/intake/qualification/qa_evaluation_acq1-20261217T172142133931Z-0ee900555b11.json",
