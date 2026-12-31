@@ -30,14 +30,16 @@ def _row(spec, table: str, layer: str, **values) -> dict:
     return {c: values.get(c) for c in spec.table(table).layer_columns(layer)}
 
 
-def doc(spec, i: int, *, country="ar", day=Q1, body=10, target=None, work=None):
-    """One invented member: ``body`` BODY words (and three title words, which the ceiling does not count)."""
+def doc(spec, i: int, *, country="ar", day=Q1, body=10, target=None, work=None, fetched=None, zone=None):
+    """One invented member: ``body`` BODY words (and three title words, which the ceiling does not count). ``fetched`` and ``zone``
+    matter for a member without a date (``day=None``)."""
     dvid = f"{country}_x:doc:{i:04d}:v:aaa"
     meta = {"document": {"country_id": country, "outlet_id": f"{country}_x", "date": day,
                          "editorial_id": work or f"{country}_x:doc:{i:04d}"},
             "provenance": {"fetch_id": f"f{i}", "nlp_fingerprint": f"fp{i}", "extraction_payload_sha256": f"{i:064d}",
-                           "scope_version": "scope/1"},
-            "publication_date": {"pd_rule": "publication-date/1", "pd_date": day, "publication_month": day and day[:7]},
+                           "scope_version": "scope/1", "fetch_started_at": fetched},
+            "publication_date": {"pd_rule": "publication-date/1", "pd_date": day, "pd_time_zone": zone,
+                                 "publication_month": day and day[:7]},
             "nlp": {"nlp_version": "nlp/1", "nlp_parser_words_by_text_type": None if body is None else {"body": body, "title": 3}}}
     tables = {"documents": {layer: [_row(spec, "documents", layer, **values)] for layer, values in meta.items()},
               "tokens": {"token": [_row(spec, "tokens", "token", token_id=f"{dvid}:TOKEN:0", form=f"inventada{i}", counted=True)]}}
@@ -238,7 +240,66 @@ def test_quarters_before_2027_are_not_touched(stock):
     assert result["ok"] and result["quarter_ceiling"] == {"ok": True, "problems": []}
 
 
-@pytest.mark.parametrize("change,why", [({"body": None}, "no BODY word count"), ({"day": None}, "no publication date")])
+BA = "America/Argentina/Buenos_Aires"                                        # UTC-3, the year round
+# (fetch instant, zone, whether the fetch proves a quarter before the first ceiling)
+UNDATED = [("2026-12-05T12:00:00Z", BA, True),
+           ("2027-01-01T02:59:59Z", BA, True),                                # 31.12. 23:59:59 for the outlet
+           ("2027-01-01T03:00:00Z", BA, False),                               # 1.1. 00:00 for the outlet
+           ("2026-12-31T23:30:00Z", "Europe/Madrid", False),                  # already 2027 for the outlet
+           ("2026-12-30T12:00:00Z", None, True),                              # no zone: every zone still in 2026
+           ("2026-12-31T11:00:00Z", "unknown", False),                        # no zone: UTC+14 is in 2027
+           ("2027-02-01T12:00:00Z", BA, False),
+           (None, BA, False),
+           ("2026-12-05T12:00:00", BA, False)]                                # no offset: no instant
+
+
+def test_an_undated_member_is_judged_by_its_fetch(stock):
+    store, spec = stock
+    docs = [doc(spec, i, day=None, fetched=fetched, zone=zone) for i, (fetched, zone, _ok) in enumerate(UNDATED)]
+    early = {d for (d, _t), (_f, _z, ok) in zip(docs, UNDATED) if ok}
+    dated = [doc(spec, 20, day=Q4)]
+    grow(store, spec, "s1", docs + dated)
+    every, clusters, binding, groups = R.binding_of(store, "s1")
+    assert QC.release_problems(store, spec, binding, every) == [
+        f"QUARTER_CEILING_UNCHECKABLE: 6 member(s) without a publication date whose fetch does not prove a quarter without a "
+        f"ceiling, e.g. {docs[2][0]}"]
+    with pytest.raises(R.FreezeRefused, match="whose fetch does not prove"):
+        R.freeze(store, spec, state_id="direct", kind="release", documents=every, cluster_of=clusters, binding=binding,
+                 groups=groups, readings={"release_decision": DECISION})
+
+    out = release(store, spec, "s1", "r1")
+
+    assert set(members(store, "r1")) == early | {dated[0][0]} and len(early) == 3
+    record = out["readings"]["quarter_selection"]
+    assert record["quarters"] == {} and record["excluded"]["documents"] == 6
+    assert record["undated_left_out"] == {
+        "reason": "undated_no_provable_quarter", "documents": 6, "body_words": 60, "documents_without_word_count": 0,
+        "documents_without_fetch_time": 2, "membership_sha256": record["excluded"]["membership_sha256"]}
+    result = verify.verify_state(store, "r1")
+    assert result["ok"] and result["quarter_ceiling"]["ok"]
+    assert len(members(store, "s1")) == 10                                      # nothing is deleted
+
+
+def test_undated_members_fetched_before_2027_change_nothing(stock):
+    store, spec = stock
+    grow(store, spec, "s1", [doc(spec, i, day=None, fetched="2026-12-05T12:00:00Z", zone=BA) for i in range(3)])
+    out = release(store, spec, "s1", "r1", ceiling_words=5)
+    assert out["documents"] == 5 and out["previous_release"] == "s1" and "quarter_selection" not in out["readings"]
+    assert verify.verify_state(store, "r1")["ok"]
+
+
+def test_a_reuse_row_naming_an_undated_member_left_out_is_stated_again(stock):
+    store, spec = stock
+    left = doc(spec, 1, day=None, fetched="2027-02-01T12:00:00Z", zone=BA)
+    grow(store, spec, "s1", [left, doc(spec, 2, target=[left[0]]), doc(spec, 3, day=None, body=None)])
+    out = release(store, spec, "s1", "r1")
+    assert out["previous_release"].startswith("s1.cut-") and targets(store, "r1") == {}
+    said = out["readings"]["quarter_selection"]["undated_left_out"]
+    assert (said["documents"], said["body_words"], said["documents_without_word_count"]) == (2, 10, 1)
+    assert verify.verify_state(store, "r1", full=True)["ok"]
+
+
+@pytest.mark.parametrize("change,why", [({"body": None}, "no BODY word count"), ({"day": "2027"}, "is no calendar date")])
 def test_what_cannot_be_counted_is_not_released(stock, change, why):
     store, spec = stock
     grow(store, spec, "s1", [doc(spec, 1), doc(spec, 2, **change)])

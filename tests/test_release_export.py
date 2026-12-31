@@ -225,9 +225,14 @@ def test_no_release_of_exports_holds_a_quarter_that_has_a_ceiling(pipeline, monk
 
     with pytest.raises(X.ExportRefused, match="QUARTER_CEILING_UNCHECKABLE.*2027-Q1"):
         attempt("2027-01-15", "coprepan-2027.1")
-    with pytest.raises(X.ExportRefused, match="without a publication date"):
-        attempt(None, "coprepan-2026.2")
+    with monkeypatch.context() as patched:                  # undated, fetched in a quarter that has a ceiling: no provable quarter
+        patched.setattr(quota, "FIRST_QUOTA_QUARTER", "2026-Q3")
+        with pytest.raises(X.ExportRefused, match="without a publication date"):
+            attempt(None, "coprepan-2026.2")
     assert not (pipeline.exports.parent / "releases").exists()
+    undated, undated_digest = attempt(None, "coprepan-2026.2")                  # fetched before the first ceiling: as before
+    assert X.freeze_release(undated, exports_root=pipeline.exports, frozen_by="fixture", frozen_at=CREATED,
+                            confirmation=undated_digest)["state"] == "FROZEN"
     directory, digest = attempt("2026-09-04", "coprepan-2026.1")                # before the first ceiling: as before
     arguments = dict(exports_root=pipeline.exports, frozen_by="fixture", frozen_at=CREATED, confirmation=digest)
     with monkeypatch.context() as patched:                                      # the freeze checks for itself

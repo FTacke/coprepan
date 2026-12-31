@@ -6,6 +6,11 @@ publication date (``date`` of the documents base layer ``document``, the ``publi
 and the BODY words of the annotation (``documents.nlp.nlp_parser_words_by_text_type``). Later exact copies count, as they do against
 the ceiling in the stock. A quarter without a ceiling is not judged.
 
+**A member without a publication date** is in no quarter (``quarter-scope/1``). Its article cannot have been published after it was
+fetched: fetched (``documents.provenance.fetch_started_at``, as a day in the outlet's zone, ``publication_date.pd_time_zone``)
+before the first quarter with a ceiling, it is not judged. Fetched later, or with no fetch time bound, its quarter cannot be
+proved to have none: the cut leaves it out with its own reason (:data:`UNDATED_REASON`) and the check refuses a release holding it.
+
 * :func:`select` cuts the members named for a release (``quarter-selection/1``, one quarter at a time) and says what it did.
 * :func:`release_problems` only adds up what a binding holds. ``release.freeze`` and ``verify.verify_state`` use it, so that a
   release made another way is refused or reported.
@@ -18,7 +23,7 @@ the ceiling in the stock. A quarter without a ceiling is not judged.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Mapping, Sequence
 
 from .. import quarter as Q
@@ -32,6 +37,9 @@ READING = "quarter_selection"                                  # readings.quarte
 CUT_STATE_KIND = "csd-quarter-ceiling-cut/v1"
 NLP = "nlp"
 WORDS_COLUMN = "nlp_parser_words_by_text_type"
+FETCH_LAYER, FETCH_COLUMN = "provenance", "fetch_started_at"
+ZONE_LAYER, ZONE_COLUMN = "publication_date", "pd_time_zone"
+UNDATED_REASON = "undated_no_provable_quarter"
 EXCEEDED = "QUARTER_CEILING_EXCEEDED"
 UNCHECKABLE = "QUARTER_CEILING_UNCHECKABLE"
 
@@ -55,46 +63,79 @@ def _values(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str
     return {key: value for _t, _l, key, _pid, value in column_values(store, keys, {(table, layer)}, column)}
 
 
-def member_facts(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str], *,
-                 ceiling_words: int | None = None) -> tuple[dict[str, tuple[str, str, int, str | None]], list[str]]:
-    """``({document: (quarter, country, body_words, work)}, problems)`` of the members in a quarter with a ceiling. A member whose
-    quarter, or (in such a quarter) country or words, cannot be read is a problem: what cannot be checked is not released."""
+def _fetched(value: Any) -> datetime | None:
+    """A bound fetch instant, or ``None``: a value without an offset is no instant."""
+    try:
+        instant = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return instant if instant.tzinfo else None
+
+
+def _words_of(by_type: Any) -> int | None:
     from .. import scientific_stock as SS  # noqa: PLC0415 -- the one counting rule of the target and the ceiling
 
+    if isinstance(by_type, str):
+        by_type = json.loads(by_type)
+    return SS._words({"nlp": {"parser_words_by_text_type": by_type}}) if isinstance(by_type, Mapping) else None
+
+
+def member_facts(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str], *,
+                 ceiling_words: int | None = None,
+                 ) -> tuple[dict[str, tuple[str, str, int, str | None]], dict[str, tuple[int | None, bool]], list[str]]:
+    """``(facts, unprovable, problems)``. ``facts``: ``{document: (quarter, country, body_words, work)}`` of the members of a
+    quarter with a ceiling. ``unprovable``: ``{document: (body_words or None, fetch time bound)}`` of the undated members whose
+    fetch does not prove a quarter without one. A problem is a member that cannot be read: an unreadable date, or (in a quarter with
+    a ceiling) no country or word count; what cannot be checked is not released."""
     base = spec.table(spec.documents_table).base
     dates = _values(store, spec, binding, documents, base, "date")
     quarters: dict[str, str] = {}
+    undated: list[str] = []
     problems: list[str] = []
     for document in documents:
+        stated = dates.get(document)
+        if not stated:
+            undated.append(document)
+            continue
         try:
-            label = Q.quarter_of(date.fromisoformat(str(dates.get(document))[:10])).label
+            label = Q.quarter_of(date.fromisoformat(str(stated)[:10])).label
         except ValueError:
-            problems.append(f"{UNCHECKABLE}: {document}: no publication date in documents.{base}.date, so no quarter")
+            problems.append(f"{UNCHECKABLE}: {document}: documents.{base}.date {stated!r} is no calendar date")
             continue
         if _ceiling(label, ceiling_words) is not None:
             quarters[document] = label
+    fetches = _values(store, spec, binding, undated, FETCH_LAYER, FETCH_COLUMN)
+    zones = _values(store, spec, binding, undated, ZONE_LAYER, ZONE_COLUMN)
+    late: dict[str, bool] = {}
+    for document in undated:
+        instant = _fetched(fetches.get(document))
+        # local_date gives no day where the zone is unknown and the zones of the world disagree about the quarter
+        day = None if instant is None else Q.local_date(instant, zones.get(document))
+        if day is None or _ceiling(Q.quarter_of(day).label, ceiling_words) is not None:
+            late[document] = instant is not None
     wanted = [d for d in documents if d in quarters]
     countries = _values(store, spec, binding, wanted, base, "country_id")
     works = _values(store, spec, binding, wanted, base, "editorial_id")
-    counts = _values(store, spec, binding, wanted, NLP, WORDS_COLUMN)
+    counts = _values(store, spec, binding, [*wanted, *late], NLP, WORDS_COLUMN)
     facts: dict[str, tuple[str, str, int, str | None]] = {}
     for document in wanted:
-        country, by_type = countries.get(document), counts.get(document)
-        if isinstance(by_type, str):
-            by_type = json.loads(by_type)
-        if not country or not isinstance(by_type, Mapping):
+        country, words = countries.get(document), _words_of(counts.get(document))
+        if not country or words is None:
             problems.append(f"{UNCHECKABLE}: {document}: {quarters[document]} has a ceiling and the release binds no "
                             f"{'country' if not country else 'BODY word count (documents.' + NLP + '.' + WORDS_COLUMN + ')'} for it")
             continue
-        words = SS._words({"nlp": {"parser_words_by_text_type": by_type}})
         facts[document] = (quarters[document], str(country), words, works.get(document))
-    return facts, problems
+    return facts, {d: (_words_of(counts.get(d)), bound) for d, bound in late.items()}, problems
 
 
 def release_problems(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str], *,
                      ceiling_words: int | None = None) -> list[str]:
-    """The independent check: what these members hold per quarter and country, against the ceiling. No selection is made."""
-    facts, problems = member_facts(store, spec, binding, documents, ceiling_words=ceiling_words)
+    """The independent check: what these members hold per quarter and country, against the ceiling, and that none of them is
+    undated with no provable quarter. No selection is made."""
+    facts, unprovable, problems = member_facts(store, spec, binding, documents, ceiling_words=ceiling_words)
+    if unprovable:
+        problems.append(f"{UNCHECKABLE}: {len(unprovable)} member(s) without a publication date whose fetch does not prove a "
+                        f"quarter without a ceiling, e.g. {next(iter(unprovable))}")
     totals: dict[tuple[str, str], int] = {}
     for label, country, words, _work in facts.values():
         totals[(label, country)] = totals.get((label, country), 0) + words
@@ -108,16 +149,16 @@ def release_problems(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str,
 def select(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str], *,
            ceiling_words: int | None = None) -> tuple[list[str], dict[str, Any] | None]:
     """``(kept members in the given order, record)`` of the members named for a release. The record is ``None`` when none of them
-    lies in a quarter with a ceiling. The documents are ordered by their work id (``editorial_id``), so that a newer text of an
-    article keeps the article's place."""
+    lies in a quarter with a ceiling or is undated with no provable quarter. The documents of a quarter are ordered by their work id
+    (``editorial_id``), so that a newer text of an article keeps the article's place."""
     from .. import scientific_stock as SS  # noqa: PLC0415
 
-    facts, problems = member_facts(store, spec, binding, documents, ceiling_words=ceiling_words)
+    facts, unprovable, problems = member_facts(store, spec, binding, documents, ceiling_words=ceiling_words)
     if problems:
         raise CeilingRefused(f"{len(problems)} problem(s): " + "; ".join(problems[:5]))
-    if not facts:
+    if not facts and not unprovable:
         return list(documents), None
-    excluded: set[str] = set()
+    excluded: set[str] = set(unprovable)
     quarters: dict[str, Any] = {}
     for label in sorted({row[0] for row in facts.values()}):
         of_work: dict[str, str] = {}
@@ -147,7 +188,17 @@ def select(store: Store, spec: CorpusSpec, binding: Mapping[tuple[str, str, str]
               "candidates": {"documents": len(documents), "membership_sha256": membership_sha256(list(documents))},
               "excluded": {"documents": len(excluded), "membership_sha256": membership_sha256([d for d in documents if d in excluded])},
               "quarters": quarters}
-    return [d for d in documents if d not in excluded], record
+    if unprovable:
+        record["undated_left_out"] = {
+            "reason": UNDATED_REASON, "documents": len(unprovable),
+            "body_words": sum(words or 0 for words, _bound in unprovable.values()),
+            "documents_without_word_count": sum(words is None for words, _bound in unprovable.values()),
+            "documents_without_fetch_time": sum(not bound for _words, bound in unprovable.values()),
+            "membership_sha256": membership_sha256([d for d in documents if d in unprovable])}
+    kept_members = [d for d in documents if d not in excluded]
+    if not kept_members:
+        raise CeilingRefused(f"no member is left: {len(unprovable)} undated with no provable quarter, {len(excluded)} left out")
+    return kept_members, record
 
 
 def _rows(store: Store, spec: CorpusSpec, table: str, layer: str, part_id: str) -> list[dict[str, Any]]:
@@ -212,5 +263,5 @@ def restate_relations(store: Store, spec: CorpusSpec, *, from_state: str, member
     return state_id, keep
 
 
-__all__ = ["READING", "CUT_STATE_KIND", "EXCEEDED", "UNCHECKABLE", "CeilingRefused", "member_facts", "release_problems", "select",
-           "restate_relations"]
+__all__ = ["READING", "CUT_STATE_KIND", "EXCEEDED", "UNCHECKABLE", "UNDATED_REASON", "CeilingRefused", "member_facts",
+           "release_problems", "select", "restate_relations"]

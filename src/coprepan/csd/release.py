@@ -482,7 +482,8 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
     unless its ``release`` switch is on (``linguistic_switches``, default: the tracked configuration) and it is complete for the members
     (``csd.linguistic.release_selection``); ``readings.linguistic_layers`` says which.
 
-    CO.PRE.PAN, CPD-0095: of the members named, those of a quarter with a ceiling are cut per country (``quarter_ceiling.select``);
+    CO.PRE.PAN, CPD-0095: of the members named, those of a quarter with a ceiling are cut per country, and undated ones whose fetch
+    does not prove a quarter without one are left out (``quarter_ceiling.select``);
     ``readings.quarter_selection`` says what was kept and left out. Where a kept document's reuse row names one left out, the release
     is frozen from a working state of the kept members that states those rows again (``previous_release`` names it; the reading
     names the state asked for). ``ceiling_words`` only tightens the ceiling."""
