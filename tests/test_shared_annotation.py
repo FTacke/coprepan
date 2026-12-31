@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -23,10 +26,25 @@ def test_the_copy_is_the_pinned_one_and_gives_its_reference_answers():
     assert PIN["canonical_home"] == "corapan"
 
 
+def _checkout(folder):
+    shutil.copytree(REPO / PIN["path"], folder / PIN["path"], ignore=shutil.ignore_patterns("__pycache__"))
+    (folder / release_contract.PINS_PATH).parent.mkdir(parents=True)
+    shutil.copy(REPO / release_contract.PINS_PATH, folder / release_contract.PINS_PATH)
+
+
+def test_a_second_start_is_not_refused_because_of_a_cache_of_the_first(tmp_path):
+    """As in production: Python may write caches, and every start compares the digest again."""
+    _checkout(tmp_path)
+    say = "import sys, pathlib; from coprepan import shared_annotation as s; b = s.load(pathlib.Path(sys.argv[1])); print(len(b.layers.COLUMNS), sys.dont_write_bytecode)"
+    env = {name: value for name, value in os.environ.items() if name != "PYTHONDONTWRITEBYTECODE"} | {"PYTHONPATH": str(REPO / "src")}
+    for _ in range(2):
+        done = subprocess.run([sys.executable, "-c", say, str(tmp_path)], capture_output=True, text=True, env=env)
+        assert (done.returncode, done.stdout.split()) == (0, ["9", "False"]), done.stderr
+    assert not list(tmp_path.rglob("__pycache__"))
+
+
 def test_an_edited_copy_is_refused_before_it_runs(tmp_path):
-    shutil.copytree(REPO / PIN["path"], tmp_path / PIN["path"])
-    (tmp_path / release_contract.PINS_PATH).parent.mkdir(parents=True)
-    shutil.copy(REPO / release_contract.PINS_PATH, tmp_path / release_contract.PINS_PATH)
+    _checkout(tmp_path)
     code = tmp_path / PIN["path"] / "bundle.py"
     code.write_text("raise SystemExit('ran')\n" + code.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     with pytest.raises(shared_annotation.SharedAnnotationRefused, match="never edited here"):

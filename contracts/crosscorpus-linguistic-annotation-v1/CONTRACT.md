@@ -27,8 +27,10 @@ Python standard library only; spaCy is needed for `parsing.py` alone. No network
 2. Every other copy is made with `python bundle.py copy <repository>/contracts/crosscorpus-linguistic-annotation-v1`, never edited, and pinned by its tree digest
    (crosscorpus-release/v1 section 4) in `config/crosscorpus/contract_pins.json`.
 3. A corpus uses the instrument only through an adapter that compares the tree digest with its pin **before** it imports anything. Other bytes: refused.
+   The adapter sets `sys.dont_write_bytecode` before it loads `bundle.py` and takes the modules from it: a cache folder inside the directory changes the digest.
 4. A change: edit in the home, raise the ids concerned, `bundle.py seal`, `bundle.py check`, `bundle.py parser`, merge, copy, pin. A corpus takes a new version when it is
    ready; until then its old copy goes on working. Neither waits for the other.
+   The home is merged first, then the copies: its tests refuse a copy with a digest it does not know.
 5. A component's digest covers the files that decide its answers. If a change gives **proven** identical answers (a comment, a speed-up), the older digest is added to
    `same_answers_as` with the proof in the commit; then nothing becomes stale. Changed rules never go there.
 6. A rule version needs the scientific qualification of its own that the project lead sets. A green `check` is technical and says nothing about linguistic quality.

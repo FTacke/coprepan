@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True                                  # a cache file i
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from linguistic_annotation import identity, morphology, parsing, verbal_complex, word_count  # noqa: E402
+from linguistic_annotation import identity, layers, morphology, parsing, verbal_complex, word_count  # noqa: E402
 from linguistic_annotation.tokens import AnnotatedToken, AnnotatedView  # noqa: E402
 
 RULES = "rules/morph-post-v1"

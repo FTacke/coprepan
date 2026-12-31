@@ -6,10 +6,10 @@
       "status": "PREPARED",
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-linguistic-annotation-v1",
-      "bundle_sha256": "20cc4423b16130a7cf0b072523b8aa0dc0f12bf347801edb9797a92bee569c5b",
+      "bundle_sha256": "d01cad9881b3276856d51fc3e324c8d82a239ee2975efaf731e63398dcff9dac",
       "instrument": "crosscorpus-linguistic-annotation/1.0.0",
       "instrument_sha256": "167f7d0ce541de09733da9c5e276857c35ea694dd3e5b7e9ca570cd78b897584",
-      "taken_from_commit": "292e5d41190d91ce0c636b34a5c0de32cc1ca95a",
+      "taken_from_commit": "7de49a5e48873065a6b7df10626274728359149c",
       "local_implementation": "src/coprepan/shared_annotation.py",
       "local_decision": "CPD-0094"
     },

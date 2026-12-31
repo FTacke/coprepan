@@ -34,10 +34,10 @@ def load(checkout: Path = _CHECKOUT) -> ModuleType:
     found = release_contract.tree_digest(directory)
     if found != pin["bundle_sha256"]:
         raise SharedAnnotationRefused(f"{pin['path']} is {found}, pinned is {pin['bundle_sha256']}: the shared rules are changed in their canonical "
-                                      f"home ({pin['canonical_home']}) and copied from there, never edited here")
+                                      f"home ({pin['canonical_home']}) and copied from there, never edited here (a __pycache__ folder counts as well)")
     spec = importlib.util.spec_from_file_location("crosscorpus_linguistic_annotation", directory / "bundle.py")
     module = importlib.util.module_from_spec(spec)
-    before = sys.dont_write_bytecode
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True   # a cache folder would change the digest, and the next start would be refused
     try:
         spec.loader.exec_module(module)
     finally:
@@ -49,9 +49,7 @@ def morph_post(nlp_instrument: str, tokens: Iterable[Mapping[str, Any]], *, inpu
                existing_layers: Sequence[str] = ()) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The layer ``morph_post`` of one document from its rows of the table ``tokens`` and its ``documents.nlp_instrument``."""
     bundle = load()
-    from linguistic_annotation import layers   # noqa: PLC0415  (the verified copy, put on the path by its bundle)
-
-    rows, document = layers.morph_post(_rules(), ((t["token_id"], t["form"], t["upos"], t["lemma"], t["morph"]) for t in tokens), input_sha256=input_sha256,
+    rows, document = bundle.layers.morph_post(_rules(), ((t["token_id"], t["form"], t["upos"], t["lemma"], t["morph"]) for t in tokens), input_sha256=input_sha256,
                                        recorded=bundle.identity.from_press(nlp_instrument), instrument=bundle.read_instrument(), existing_layers=existing_layers)
     return [{"token_id": row.pop("anchor"), **row} for row in rows], document
 
