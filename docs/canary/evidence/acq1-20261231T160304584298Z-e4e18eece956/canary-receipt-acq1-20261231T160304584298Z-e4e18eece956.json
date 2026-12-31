@@ -1,0 +1,316 @@
+{
+  "baseline_id": "961edde69ad84533126f297009b7e61c8760694f23618128fc1902af173262c3",
+  "bytes": {
+    "preserved_objects": 0,
+    "received_bodies": 1504496
+  },
+  "channels": {
+    "cr_el_guardian": [
+      "cr_el_guardian:ch:section_page_r001"
+    ],
+    "cr_la_region": [
+      "cr_la_region:ch:section_page_r001"
+    ],
+    "cr_la_republica": [
+      "cr_la_republica:ch:section_page_r001"
+    ],
+    "cr_monumental": [
+      "cr_monumental:ch:section_page_r001"
+    ],
+    "cr_semanario_universidad": [
+      "cr_semanario_universidad:ch:section_page_r003",
+      "cr_semanario_universidad:ch:section_page_r001"
+    ]
+  },
+  "checkpoints": [
+    {
+      "after": "A_probe",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 41.48
+    },
+    {
+      "after": "B_discovery",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 8.03
+    },
+    {
+      "after": "C_item_fetch:cr_el_guardian",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.64
+    },
+    {
+      "after": "E_derive:cr_el_guardian",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.83
+    },
+    {
+      "after": "C_item_fetch:cr_la_region",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 7.33
+    },
+    {
+      "after": "E_derive:cr_la_region",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 8.0
+    },
+    {
+      "after": "C_item_fetch:cr_la_republica",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 7.72
+    },
+    {
+      "after": "E_derive:cr_la_republica",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.91
+    },
+    {
+      "after": "C_item_fetch:cr_monumental",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 9.02
+    },
+    {
+      "after": "E_derive:cr_monumental",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 8.05
+    },
+    {
+      "after": "C_item_fetch:cr_semanario_universidad",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 7.45
+    },
+    {
+      "after": "E_derive:cr_semanario_universidad",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 7.74
+    }
+  ],
+  "commit": "61d68beeaa65e9b97dfea10ef48e5b80798cff3c",
+  "counts": {
+    "candidates": 10,
+    "discovery_documents_fetched": 13,
+    "failed": 0,
+    "fetch_records": 48,
+    "items_fetched": 30,
+    "pending": 48,
+    "preserved": 0,
+    "refused": 1,
+    "spooled_objects_pending": 0
+  },
+  "crawler_identity_sha256": "aa719a1e27f0fa3e3b04ed5826598a9b1b931a91391c77a98998a3651953bc4b",
+  "driver": "canary-driver/8",
+  "expansion_requests": {
+    "by_outlet": {
+      "cr_el_guardian": 0,
+      "cr_la_region": 2,
+      "cr_la_republica": 0,
+      "cr_monumental": 2,
+      "cr_semanario_universidad": 3
+    },
+    "total": 7
+  },
+  "fetcher_transport_calls": 48,
+  "finished_at": "2026-12-31T16:26:10.391371Z",
+  "operator_authorization": {
+    "authorization_id": "DOA-2026-12-31-10",
+    "authorization_sha256": "1db05f19dbddaea06760a5f9775832196e519e992ddc75efb5fda5e956ac57b6",
+    "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+    "issued_to": "Claude Code agent commissioned with the operator's order of 2026-12-30 (evening), in this repository",
+    "mode": "DELEGATED_OPERATOR_AUTHORIZATION",
+    "preservation": "deferred_local",
+    "record": "config/operator_authorizations/2026-12-31_source-qualification-w4-items.json",
+    "wave": "q1-w4-b"
+  },
+  "outlets": [
+    "cr_el_guardian",
+    "cr_la_region",
+    "cr_la_republica",
+    "cr_monumental",
+    "cr_semanario_universidad"
+  ],
+  "packs": [
+    "pk1-cr_el_guardian-20261231-001",
+    "pk1-cr_la_region-20261231-001",
+    "pk1-cr_la_republica-20261231-001",
+    "pk1-cr_monumental-20261231-001",
+    "pk1-cr_semanario_universidad-20261231-001"
+  ],
+  "policy_layers": {
+    "acquisition_decisions": {
+      "ALLOW": 43,
+      "None": 1
+    },
+    "answered_2xx_under_research_override": 0,
+    "by_outlet": {
+      "cr_el_guardian": {
+        "access_classes_observed": {
+          "none_observed": 8
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 7,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 7
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "81646b3094f89fee8a2ed2600ebe55a78800d93d5d83d9a719f0a2bc72e4772e",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "cr_la_region": {
+        "access_classes_observed": {
+          "none_observed": 10
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 9,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 9
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "98570e034b1736961f335439f148a4b222a3e5142cd2b42ec9c7e3cab17b7562",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "cr_la_republica": {
+        "access_classes_observed": {
+          "none_observed": 8
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 7,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 7
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "3bb6bfaa809b67f6b3632b95083888e207eae01898d4e3212dd546330bcd5cb5",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "cr_monumental": {
+        "access_classes_observed": {
+          "none_observed": 10
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 9,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 9
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "09c0c98a369f7cd61ad90a5bdb25bbbe90ebb95df797ca7f66c6a73a7bf78a6d",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "cr_semanario_universidad": {
+        "access_classes_observed": {
+          "none_observed": 12
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 11,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 11
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "ee781ce1c17dd094b871f3564138e30907a9eca8f6ed9dae1c0e78b3ed9088d8",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      }
+    },
+    "direct_opt_outs": 0,
+    "holds": {},
+    "legal_review_holds": 0,
+    "outlets_with_access_control": [],
+    "outlets_with_applicable_disallow": [],
+    "requests_stopped_by_access_control": 0,
+    "requests_under_research_override": 0,
+    "semantics": "robots-decision/3"
+  },
+  "policy_version": "canary/2026-10-10.1",
+  "preservation": "deferred_local",
+  "refused": {
+    "DENIED:canary_budget_exhausted": 1
+  },
+  "requests": {
+    "by_outlet": {
+      "cr_el_guardian": {
+        "item": 6,
+        "other": 2
+      },
+      "cr_la_region": {
+        "item": 6,
+        "other": 4
+      },
+      "cr_la_republica": {
+        "item": 6,
+        "other": 2
+      },
+      "cr_monumental": {
+        "item": 6,
+        "other": 4
+      },
+      "cr_semanario_universidad": {
+        "item": 6,
+        "other": 6
+      }
+    },
+    "item": 30,
+    "other": 18,
+    "total": 48
+  },
+  "research_tdm": {
+    "decided_in": "CPD-0017",
+    "research_tdm_policy_sha256": "df3d48c3a1587c4909835c818733275396389fe7fbc97c36d4775e6ecc7c63ae",
+    "research_tdm_policy_version": "SCIENTIFIC_TDM_POLICY_V1",
+    "robots_decision_semantics": "robots-decision/3",
+    "robots_mode": "research_tdm_override"
+  },
+  "response_classes": {
+    "200": 48
+  },
+  "run_id": "acq1-20261231T160304584298Z-e4e18eece956",
+  "schedule_policy_version": "canary/2026-10-08.1",
+  "schema": "coprepan-canary-receipt/v1",
+  "started_at": "2026-12-31T16:03:04.584298Z",
+  "status": "COMPLETE_PRESERVATION_DEFERRED",
+  "storage_contract_sha256": "49a3ca88c084eee26e40caa1dd987155bf8062c99c81d8cb734a7990a8afb036",
+  "user_agent": "PanhispanicMediaResearchBot/0.3.0 (+https://coprepan.hispanistica.com/crawler/; felix.tacke@uni-marburg.de)"
+}
