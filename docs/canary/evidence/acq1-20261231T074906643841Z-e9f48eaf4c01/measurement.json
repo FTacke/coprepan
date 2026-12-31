@@ -1,0 +1,107 @@
+{
+  "fetch_records": 168,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 20,
+  "pending_pack_and_index_bytes": 7818058,
+  "received_body_bytes": 7291007,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 22.072285,
+    "median": 9.766573,
+    "n": 168,
+    "p90": 10.459743
+  },
+  "requests": {
+    "by_outlet": {
+      "gt_agencia_ocote": {
+        "item": 4,
+        "other": 7
+      },
+      "gt_concriterio": {
+        "item": 4,
+        "other": 4
+      },
+      "gt_republica": {
+        "item": 4,
+        "other": 2
+      },
+      "gt_stereo_100": {
+        "item": 4,
+        "other": 3
+      },
+      "hn_expediente_publico": {
+        "item": 4,
+        "other": 6
+      },
+      "hn_hch": {
+        "item": 4,
+        "other": 7
+      },
+      "hn_radio_hrn": {
+        "item": 4,
+        "other": 5
+      },
+      "hn_reporteros_de_investigacion": {
+        "item": 4,
+        "other": 7
+      },
+      "pe_diario_sin_fronteras": {
+        "item": 4,
+        "other": 4
+      },
+      "pe_el_tiempo_piura": {
+        "item": 4,
+        "other": 2
+      },
+      "pe_huanca_york_times": {
+        "item": 4,
+        "other": 7
+      },
+      "pe_pro_y_contra": {
+        "item": 4,
+        "other": 2
+      },
+      "pr_radio_isla": {
+        "item": 4,
+        "other": 4
+      },
+      "pr_semanario_vision": {
+        "item": 4,
+        "other": 4
+      },
+      "pr_sin_comillas": {
+        "item": 4,
+        "other": 7
+      },
+      "pr_todas": {
+        "item": 4,
+        "other": 4
+      },
+      "pr_wapa": {
+        "item": 4,
+        "other": 2
+      },
+      "sv_alharaca": {
+        "item": 4,
+        "other": 3
+      },
+      "sv_univo_news": {
+        "item": 4,
+        "other": 4
+      },
+      "sv_ysuca": {
+        "item": 4,
+        "other": 6
+      }
+    },
+    "item": 80,
+    "other": 90,
+    "total": 170
+  },
+  "response_classes": {
+    "200": 168
+  },
+  "run_id": "acq1-20261231T074906643841Z-e9f48eaf4c01",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
