@@ -1,6 +1,6 @@
 {
   "schema": "coprepan-candidate-rules/v1",
-  "note": "Per-outlet URL rules for candidate qualification (src/coprepan/candidate_filter.py). The legacy system had no per-outlet URL rule that could be carried over, and none may be guessed from how an outlet is assumed to structure its URLs. An entry is added by review, per registered outlet, with a version: {\"<outlet_id>\": {\"version\": \"…\", \"reject_path_prefixes\": [], \"reject_path_patterns\": [], \"allow_path_patterns\": []}}. The two entries of 2026-10-09 were written from the listing pages preserved in wave C1 (run acq1-20261009T151252138498Z-114b77603c1f) and checked against every link those pages named; the review is in docs/agent-runs/2026-10-09_autonomous-acquisition-recovery-and-three-wave-execution.md. The two entries of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) were written the same way from the listing pages preserved in the waves of 2026-10-09 and 2026-11-14 (packs pk1-sv_diario_el_mundo-20261009-000 / -20261114-000, pk1-bo_lostiempos-20261009-000 / -20261114-000, fetch ids in docs/intake/qualification/qa_offline_diagnosis_2026-12-17.md and the test tests/test_qa_candidate_rules.py) and checked against every same-host link those pages named; the dated lostiempos pattern does not decide which month an article belongs to (the quarter scope and the publication date do). The three entries of 2026-12-17 (cr_delfino_cr, cr_el_mundo, uy_el_telegrafo) were written from the listing pages preserved by the qualification wave qa-1 (run acq1-20261217T164056479982Z-2a01dde62ab1, packs pk1-cr_delfino_cr-20261217-000, pk1-cr_el_mundo-20261217-000, pk1-uy_el_telegrafo-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py). The six entries of 2026-12-17 (cr_el_observador, cu_cibercuba, mx_chiapas_paralelo, pr_claridad, pr_es_noticia, uy_diario_cambio) were written from the listing pages preserved by the qualification wave qa-2 (run acq1-20261217T172142133931Z-0ee900555b11, packs pk1-<outlet>-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py). The 18 entries of 2026-12-30 (Mexico and Nicaragua, qualification wave 1) were written from the listing pages preserved by run acq1-20261230T135005001865Z-1efd8e12b67e and checked against every same-host link those pages named (tests/test_qa_candidate_rules_mx_ni.py). An outlet with a hold or without a readable listing has no entry. The entries of 2026-12-31 (Nicaragua, Cuba, Uruguay; priority wave q1-p1) were written from the listing pages preserved locally by run acq1-20261230T234906344389Z-61f2e6a2b67d and checked against every same-host link those pages named (tests/test_qa_candidate_rules_p1.py). Speeches, readers' letters, government statements and obituaries are rejected where the outlet names them by path. An outlet with a hold or without a readable listing has no entry. The entries of 2026-12-31 for Uruguay, Bolivia and El Salvador (second wave, q1-w2) were written from the listing pages preserved locally by run acq1-20261231T034525359062Z-42b62da943a3 and checked against every address those pages named (tests/test_qa_candidate_rules_w2.py). Company announcements and sponsored sections are rejected where the outlet names them by path; sponsored text published under an ordinary article address cannot be told apart by its address. An outlet with a hold, without a readable listing or without article links on it has no entry. The entries of 2026-12-31 for Peru, Guatemala, Puerto Rico, Honduras and El Salvador (deficit countries, q1-w5) were written from the listing pages preserved locally by run acq1-20261231T063017398747Z-7482107b27aa and checked against every address those pages named (tests/test_qa_candidate_rules_w5.py). Sections for company announcements and real-estate promotion are rejected where the outlet names them by path. An outlet with a hold, without a readable listing or without article links on it has no entry.",
+  "note": "Per-outlet URL rules for candidate qualification (src/coprepan/candidate_filter.py). The legacy system had no per-outlet URL rule that could be carried over, and none may be guessed from how an outlet is assumed to structure its URLs. An entry is added by review, per registered outlet, with a version: {\"<outlet_id>\": {\"version\": \"…\", \"reject_path_prefixes\": [], \"reject_path_patterns\": [], \"allow_path_patterns\": []}}. The two entries of 2026-10-09 were written from the listing pages preserved in wave C1 (run acq1-20261009T151252138498Z-114b77603c1f) and checked against every link those pages named; the review is in docs/agent-runs/2026-10-09_autonomous-acquisition-recovery-and-three-wave-execution.md. The two entries of 2026-12-17 (sv_diario_el_mundo, bo_lostiempos) were written the same way from the listing pages preserved in the waves of 2026-10-09 and 2026-11-14 (packs pk1-sv_diario_el_mundo-20261009-000 / -20261114-000, pk1-bo_lostiempos-20261009-000 / -20261114-000, fetch ids in docs/intake/qualification/qa_offline_diagnosis_2026-12-17.md and the test tests/test_qa_candidate_rules.py) and checked against every same-host link those pages named; the dated lostiempos pattern does not decide which month an article belongs to (the quarter scope and the publication date do). The three entries of 2026-12-17 (cr_delfino_cr, cr_el_mundo, uy_el_telegrafo) were written from the listing pages preserved by the qualification wave qa-1 (run acq1-20261217T164056479982Z-2a01dde62ab1, packs pk1-cr_delfino_cr-20261217-000, pk1-cr_el_mundo-20261217-000, pk1-uy_el_telegrafo-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py). The six entries of 2026-12-17 (cr_el_observador, cu_cibercuba, mx_chiapas_paralelo, pr_claridad, pr_es_noticia, uy_diario_cambio) were written from the listing pages preserved by the qualification wave qa-2 (run acq1-20261217T172142133931Z-0ee900555b11, packs pk1-<outlet>-20261217-000) and checked against every same-host link those pages named (tests/test_qa_candidate_rules.py). The 18 entries of 2026-12-30 (Mexico and Nicaragua, qualification wave 1) were written from the listing pages preserved by run acq1-20261230T135005001865Z-1efd8e12b67e and checked against every same-host link those pages named (tests/test_qa_candidate_rules_mx_ni.py). An outlet with a hold or without a readable listing has no entry. The entries of 2026-12-31 (Nicaragua, Cuba, Uruguay; priority wave q1-p1) were written from the listing pages preserved locally by run acq1-20261230T234906344389Z-61f2e6a2b67d and checked against every same-host link those pages named (tests/test_qa_candidate_rules_p1.py). Speeches, readers' letters, government statements and obituaries are rejected where the outlet names them by path. An outlet with a hold or without a readable listing has no entry. The entries of 2026-12-31 for Uruguay, Bolivia and El Salvador (second wave, q1-w2) were written from the listing pages preserved locally by run acq1-20261231T034525359062Z-42b62da943a3 and checked against every address those pages named (tests/test_qa_candidate_rules_w2.py). Company announcements and sponsored sections are rejected where the outlet names them by path; sponsored text published under an ordinary article address cannot be told apart by its address. An outlet with a hold, without a readable listing or without article links on it has no entry. The entries of 2026-12-31 for Peru, Guatemala, Puerto Rico, Honduras and El Salvador (deficit countries, q1-w5) were written from the listing pages preserved locally by run acq1-20261231T063017398747Z-7482107b27aa and checked against every address those pages named (tests/test_qa_candidate_rules_w5.py). Sections for company announcements and real-estate promotion are rejected where the outlet names them by path. An outlet with a hold, without a readable listing or without article links on it has no entry. The entries of 2026-12-31 for Chile, Mexico, Costa Rica, El Salvador and Bolivia (wave q1-w3) were written from the listing pages preserved locally by run acq1-20261231T101814891531Z-3c0880cf54af and checked against every address those pages named (tests/test_qa_candidate_rules_w3.py). Sponsored sections, company announcements, readers' letters, programme pages and horoscopes are rejected where the outlet names them by path; sponsored text published under an ordinary article address cannot be told apart by its address. An outlet with a hold, without a readable listing or without article links on it has no entry.",
   "outlets": {
     "hn_criterio": {
       "version": "hn_criterio-candidate-rules/v1",
@@ -1022,6 +1022,388 @@
       "reject_path_patterns": [],
       "allow_path_patterns": [
         "^/20[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "bo_erbol": {
+      "version": "bo_erbol-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/programacion",
+        "/poll",
+        "/afiliados",
+        "/institucional",
+        "/proyectoscapacitacion"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(nacional|seguridad|deporte|mundo|opinion|econom%C3%ADa|economia|gente|medio-ambiente)/[^/]+-[^/]+/?$"
+      ]
+    },
+    "bo_unitel": {
+      "version": "bo_unitel-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/noticias/branded-content",
+        "/television",
+        "/apps"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/noticias/[a-z-]+/[a-z0-9-]+-[A-Z]{2}[0-9]{7,}/?$"
+      ]
+    },
+    "cl_adn_radio": {
+      "version": "cl_adn_radio-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/page",
+        "/programas",
+        "/programacion",
+        "/podcast",
+        "/usuarios"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "cl_ciper": {
+      "version": "cl_ciper-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/author",
+        "/autores",
+        "/multimedia",
+        "/page",
+        "/talleres",
+        "/festival"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(2022/02/26|2024/11/28)/"
+      ],
+      "allow_path_patterns": [
+        "^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "cl_diario_chanarcillo": {
+      "version": "cl_diario_chanarcillo-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/diario-digital"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$"
+      ]
+    },
+    "cl_diario_concepcion": {
+      "version": "cl_diario_concepcion-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/carta-al-director",
+        "/documentos",
+        "/edicionimpresa",
+        "/search"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/contacto"
+      ],
+      "allow_path_patterns": [
+        "^/(ciudad|economia|opinion|editorial|politica|deportes|cultura|ciencia-y-sociedad)/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+\\.html$"
+      ]
+    },
+    "cl_el_desconcierto": {
+      "version": "cl_el_desconcierto-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/publicidad",
+        "/privacidad",
+        "/contacto",
+        "/suscripcion-newsletter",
+        "/rss",
+        "/cdn-cgi"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/([a-z-]+/)?[a-z0-9-]+-n[0-9]{5,}/?$"
+      ]
+    },
+    "cl_el_mostrador": {
+      "version": "cl_el_mostrador-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/autor",
+        "/categoria",
+        "/page",
+        "/_files",
+        "/agenda-pais",
+        "/noticias/multimedia",
+        "/noticias/opinion/cartas",
+        "/tv",
+        "/vodcast"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(noticias(/[a-z-]+){1,2}|aqui-[a-z-]+|mercados|cultura(/[a-z-]+)?)/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "cl_el_pinguino": {
+      "version": "cl_el_pinguino-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/columnista",
+        "/ediciondigital",
+        "/senal-online"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(cronica|regional|nacional|internacional|politica|policial|tribunales|deportes|cultura|entretencion|educacion|tendencias|opinion)/[^/]+-[^/]+/?$"
+      ]
+    },
+    "cl_el_rancaguino": {
+      "version": "cl_el_rancaguino-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/campeonato-nacional",
+        "/ohiggins-de-rancagua",
+        "/estadisticas-deportivas",
+        "/diario-digital",
+        "/publicidad",
+        "/legales",
+        "/quienes-somos",
+        "/nuestra-historia",
+        "/politica-privacidad"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "cr_ameliarueda_com": {
+      "version": "cr_ameliarueda_com-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/ultimas-noticias",
+        "/videos",
+        "/podcasts",
+        "/privacidad"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/noticia/[^/]+-[^/]+/?$"
+      ]
+    },
+    "cr_guana_noticias": {
+      "version": "cr_guana_noticias-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/nosotros",
+        "/latest-news",
+        "/cdn-cgi"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(nacionales|comunales|sucesos|politica|deportes|salud|turistear|ultima-hora|mas/[a-z-]+)/[^/]+-[^/]+/?$"
+      ]
+    },
+    "cr_pz_actual": {
+      "version": "cr_pz_actual-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/cdn-cgi"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$"
+      ]
+    },
+    "cr_san_carlos_digital": {
+      "version": "cr_san_carlos_digital-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/actualidad",
+        "/juegos",
+        "/mediakit",
+        "/a-fondo",
+        "/destacada"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$"
+      ]
+    },
+    "mx_el_financiero": {
+      "version": "mx_el_financiero-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/tv",
+        "/rss",
+        "/mundo-empresa",
+        "/suplementos",
+        "/aviso-de-privacidad",
+        "/directorio",
+        "/quienes-somos"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(nacional|economia|empresas|mercados|mundo|opinion|estados|cdmx|edomex|monterrey|jalisco|queretaro|sinaloa|sonora|peninsula|deportes|entretenimiento|espectaculos|culturas|ciencia|salud|tech|autos|border|estilo|viajes|food-and-drink|mis-finanzas|inmobiliario|transporte-y-movilidad|el-preguntario|bloomberg-businessweek)(/[a-z-]+)?/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$"
+      ]
+    },
+    "mx_excelsior": {
+      "version": "mx_excelsior-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/temas",
+        "/juegos",
+        "/trivias",
+        "/user",
+        "/suscripcion",
+        "/anunciate",
+        "/directorio",
+        "/aviso-privacidad-integral",
+        "/terminos-condiciones-uso",
+        "/tv",
+        "/radio",
+        "/impreso",
+        "/suplementos"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/((ciudad-de-mexico|estado-de-mexico|nacional|internacional|politica|politica-ambiental|finanzas|deportes|espectaculos|cultura|estilo-de-vida|salud|tecnologia|mujeres|redes-sociales)/[a-z0-9]+(-[a-z0-9]+){2,}|opinion/([a-z-]+/[a-z0-9-]+|[a-z-]+-[0-9]{1,2}-[a-z]+-20[0-9]{2}))/?$"
+      ]
+    },
+    "mx_perimetral": {
+      "version": "mx_perimetral-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/authors",
+        "/page",
+        "/contacto",
+        "/transparencia",
+        "/gratificaciones"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$",
+        "^/resumen-sonoro-"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$"
+      ]
+    },
+    "mx_por_esto": {
+      "version": "mx_por_esto-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/autor",
+        "/edicion-impresa",
+        "/newsletters",
+        "/lomasleido",
+        "/fotos",
+        "/videos",
+        "/el-tiempo"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)"
+      ],
+      "allow_path_patterns": [
+        "^/(campeche|yucatan|quintana-roo|mexico|internacional|deportes|entretenimiento|cultura|turismo|opinion)(/[a-z-]+)?/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+\\.html$"
+      ]
+    },
+    "mx_zonadocs": {
+      "version": "mx_zonadocs-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/autores"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){2,}/?$"
+      ]
+    },
+    "sv_el_faro": {
+      "version": "sv_el_faro-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/user",
+        "/cdn-cgi",
+        "/es/info"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/es/20[0-9]{4}/(ef_foto|ef_radio|ef_tv)/"
+      ],
+      "allow_path_patterns": [
+        "^/es/20[0-9]{4}/[a-z_]+/[0-9]+/[^/]+\\.htm$"
+      ]
+    },
+    "sv_revista_factum": {
+      "version": "sv_revista_factum-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/tag",
+        "/feed"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){1,}/?$"
+      ]
+    },
+    "sv_tcs_ahora": {
+      "version": "sv_tcs_ahora-candidate-rules/v1",
+      "reject_path_prefixes": [
+        "/category",
+        "/author",
+        "/wp-content",
+        "/tag"
+      ],
+      "reject_path_patterns": [
+        "(^|/|-)horoscopos?(-|/|\\.html$|$)",
+        "^/(quienes-somos|sobre-nosotros|nosotros|contacto|contactanos|publicidad|anunciate|trabaja-con-nosotros|nuestra-historia|nuestro-equipo|equipo-editorial|preguntas-frecuentes|mapa-del-sitio|politica-editorial|en-vivo|tv-en-vivo|radio-en-vivo|senal-en-vivo|(aviso-legal|aviso-de-privacidad|politicas?-de-privacidad|politicas?-de-cookies|politica-de-correcciones|terminos-y-condiciones|terminos-de-uso|condiciones-de-uso|codigo-de-etica)[a-z0-9-]*)/?$",
+        "^/(programacion-tv-tcs|el-salvador-quiero-verte|talentos-tcs|lmf-elsalvador|premier-league|radios|copa-del-rey-espana|copa-mundial-fifa-20[0-9]{2})/?$"
+      ],
+      "allow_path_patterns": [
+        "^/(?:[a-z0-9]|%[0-9A-F]{2})+(-(?:[a-z0-9]|%[0-9A-F]{2})+){3,}/?$"
       ]
     }
   }
