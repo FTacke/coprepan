@@ -1,0 +1,116 @@
+{
+  "fetch_records": 147,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 22,
+  "pending_pack_and_index_bytes": 5030803,
+  "received_body_bytes": 4591028,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 20.000376,
+    "median": 9.861367,
+    "n": 147,
+    "p90": 10.320393
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_erbol": {
+        "item": 4,
+        "other": 2
+      },
+      "bo_unitel": {
+        "item": 4,
+        "other": 2
+      },
+      "cl_adn_radio": {
+        "item": 4,
+        "other": 4
+      },
+      "cl_ciper": {
+        "item": 4,
+        "other": 4
+      },
+      "cl_diario_chanarcillo": {
+        "item": 4,
+        "other": 2
+      },
+      "cl_diario_concepcion": {
+        "item": 4,
+        "other": 2
+      },
+      "cl_el_desconcierto": {
+        "item": 4,
+        "other": 4
+      },
+      "cl_el_mostrador": {
+        "item": 4,
+        "other": 5
+      },
+      "cl_el_pinguino": {
+        "item": 4,
+        "other": 2
+      },
+      "cl_el_rancaguino": {
+        "item": 4,
+        "other": 2
+      },
+      "cr_ameliarueda_com": {
+        "item": 4,
+        "other": 2
+      },
+      "cr_guana_noticias": {
+        "item": 4,
+        "other": 4
+      },
+      "cr_pz_actual": {
+        "item": 4,
+        "other": 2
+      },
+      "cr_san_carlos_digital": {
+        "item": 4,
+        "other": 2
+      },
+      "mx_el_financiero": {
+        "item": 4,
+        "other": 2
+      },
+      "mx_excelsior": {
+        "item": 4,
+        "other": 2
+      },
+      "mx_perimetral": {
+        "item": 4,
+        "other": 4
+      },
+      "mx_por_esto": {
+        "item": 4,
+        "other": 4
+      },
+      "mx_zonadocs": {
+        "item": 4,
+        "other": 3
+      },
+      "sv_el_faro": {
+        "item": 1,
+        "other": 3
+      },
+      "sv_revista_factum": {
+        "item": 4,
+        "other": 3
+      },
+      "sv_tcs_ahora": {
+        "item": 4,
+        "other": 2
+      }
+    },
+    "item": 85,
+    "other": 62,
+    "total": 147
+  },
+  "response_classes": {
+    "200": 146,
+    "403": 1
+  },
+  "run_id": "acq1-20261231T122129926722Z-4be5ac2f3526",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
