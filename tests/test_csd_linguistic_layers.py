@@ -133,7 +133,7 @@ def _document(spec, i: int, words=WORDS):
     dvid = f"ar_x:doc:{i:04d}:v:aaa"
     stated = {"fetch_id": f"f{i}", "nlp_fingerprint": f"fp{i}", "extraction_payload_sha256": f"{i:064d}", "extractor": "article_html/0.4.4",
               "scope_version": "scope/1", "metadata_fingerprint": f"m{i}"}
-    meta = {"document": {"country_id": "ar", "outlet_id": "ar_x"}, "provenance": stated, "core": {"core_ruleset": "content-quality/8"},
+    meta = {"document": {"country_id": "ar", "outlet_id": "ar_x", "date": "2026-12-01"}, "provenance": stated, "core": {"core_ruleset": "content-quality/8"},
             "publication_date": {"pd_rule": "publication-date/1", "publication_month": "2026-12"},
             "metadata": {"m_version": "editorial-metadata/3"}, "extraction": {},
             "nlp": {"nlp_version": "nlp/1", "nlp_instrument": nlp_annotation.instrument_identity()}}

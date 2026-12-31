@@ -411,10 +411,10 @@ def main(argv=None) -> int:
         with store.writer("csd_press freeze"):
             out = R.freeze_release(store, linguistic.spec_for_state(store, a.from_state), from_state=a.from_state,
                                    release_id=a.release_id, decision=decision, members=members, without_layers=a.without_layers)
-        layered = out["readings"].get("linguistic_layers")
-        print(json.dumps({**{k: out[k] for k in ("release_id", "contract_revision", "manifest_sha256", "membership_sha256",
-                                                 "types_sha256", "registry_head", "statistics", "seconds")},
-                          **({"linguistic_layers": layered} if layered else {})}, indent=1))
+        said = {k: out["readings"][k] for k in ("linguistic_layers", "quarter_selection") if out["readings"].get(k)}
+        print(json.dumps({**{k: out[k] for k in ("release_id", "previous_release", "documents", "contract_revision", "manifest_sha256",
+                                                 "membership_sha256", "types_sha256", "registry_head", "statistics", "seconds")},
+                          **said}, indent=1))
         return 0
     if a.command == "restate-status":
         from coprepan.csd import linguistic, restate

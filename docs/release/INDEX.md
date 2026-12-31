@@ -103,6 +103,8 @@ Document record: `document_version_id`, `document_id`, `outlet_id`, `extracted_t
 | package | `build_package` | a frozen release that verifies; never a fetched page or source media (the contract's suffix list, plus `.warc`, `.warc.gz`, `.arc`, `.arc.gz`, `.cdx`, `.cdxj`; *since revision 2, 2026-11-14, those six are on the contract's own list and the package check refuses them too*) |
 | study population | `build_study_population` | every id resolves against the pinned releases; an anchor kind the release declares |
 
+**Ceiling of a quarter** ([CPD-0095](../decisions/CPD-0095_the-quarter-ceiling-in-the-release-path.md)): a v1 export carries no word count, so `build_release` and `freeze_release` refuse a release of kind `release` with a document of a quarter that has a ceiling, or without a date.
+
 Mapping of fields: CPD-0011 §8. A date is never guessed; a retrieval date is never a date.
 
 ## 5. Rules

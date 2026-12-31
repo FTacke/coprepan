@@ -38,6 +38,9 @@
 - **Production:** nothing runs in production. No release exists on real data: every real state is a `working_state`.
   `release.freeze_release` freezes a release from a working state under a recorded decision. It is exercised only on
   synthetic test data.
+- **Ceiling of a quarter** ([CPD-0095](../decisions/CPD-0095_the-quarter-ceiling-in-the-release-path.md)): a release is cut to at
+  most 3,000,000 qualified BODY words per country and quarter from 2027-Q1 (`quarter_ceiling`); a release may then be frozen
+  from a `<state>.cut-…` working state.
 
 ## 1. What it is
 

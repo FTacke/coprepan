@@ -14,6 +14,9 @@ Five results, kept apart; none stands in for another:
                      its anchor (section 3). Keyed on the content digest, so the evidence carries over to a re-binding of the same
                      rows. Reported as coverage; never inferred from fixity.
 
+A CO.PRE.PAN release is in addition checked against the ceiling of words per country and quarter (``quarter_ceiling``,
+CPD-0095): above it, the outcome is ``FAIL`` and no seal is written.
+
 Equivalence with a source (e.g. the analysis export) is a sixth kind of evidence, recorded by :func:`record_equivalence` from a
 qualification and reported as coverage of the bound content digests.
 
@@ -392,8 +395,21 @@ def verify_state(store: Store, state_id: str, *, content: bool = True, full: boo
         out["relations"] = {"ok": rel["ok"], "findings": len(rel["findings"]), "rows_read": rel["rows_read"],
                             "examples": rel["findings"][:5]}
         relations_ok = rel["ok"]
+    # CPD-0095: a press release that holds a country above a quarter's ceiling is a release failure, however it was made
+    ceiling_ok = True
+    man = _manifest(store, state_id)
+    if man.get("freeze_kind") == "release" and man.get("corpus") == R.OWN_CORPUS and out["referential"]["ok"]:
+        from . import quarter_ceiling
+        from .spec import load
+
+        spec = load(json.loads((d / "CORPUS_SPEC.json").read_text(encoding="utf-8")))
+        present = [r["document_id"] for r in pq.read_table(d / "DOCUMENTS.parquet", columns=["document_id"]).to_pylist()
+                   if r["document_id"] not in withdrawn_docs]
+        found_over = quarter_ceiling.release_problems(store, spec, bound_keys, present)
+        out["quarter_ceiling"] = {"ok": not found_over, "problems": found_over[:20]}
+        ceiling_ok = not found_over
     failed = (any(not out[k]["ok"] for k in ("registry", "referential", "fixity")) or (content and not out["content"]["ok"])
-              or not relations_ok)
+              or not relations_ok or not ceiling_ok)
     refs_ok = True
     declared = list(references) if references else facts["references"]
     if declared:

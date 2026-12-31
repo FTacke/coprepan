@@ -39,11 +39,11 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import __version__, admission, extraction, identity, layer_store, naming, pack, publication_date
+from . import __version__, admission, extraction, identity, layer_store, naming, pack, publication_date, quarter, quota
 from . import release_contract as R
 from .canonical import is_sha256, record_json, sha256_bytes, staging_path, write_bytes_exclusive
 
@@ -374,6 +374,28 @@ def document_records(directory: Path, *, typed: bool = False) -> list[dict[str, 
 
 # --- release ----------------------------------------------------------------------------------------
 
+
+def _ceiling_objections(documents: Sequence[Mapping[str, Any]]) -> list[str]:
+    """CPD-0095: a ``v1`` export carries no BODY word count, so no release built from one can be checked against the ceiling of
+    words per country and quarter (CPD-0092). A release of kind ``release`` therefore holds no document of a quarter that has a
+    ceiling, and none whose quarter is unknown. A fixture is no release of the corpus and is not judged."""
+    ceiling_quarters, undated = set(), 0
+    for document in documents:
+        if document.get("date") is None:
+            undated += 1
+            continue
+        label = quarter.quarter_of(date.fromisoformat(document["date"])).label
+        if quota.ceiling_for(label) is not None:
+            ceiling_quarters.add(label)
+    out = []
+    if ceiling_quarters:
+        out.append(f"QUARTER_CEILING_UNCHECKABLE: documents of {', '.join(sorted(ceiling_quarters))}, which have a ceiling of "
+                   "BODY words per country, and this export carries no word count")
+    if undated:
+        out.append(f"QUARTER_CEILING_UNCHECKABLE: {undated} document(s) without a publication date, so no quarter")
+    return out
+
+
 NOT_PINNED = {"state": R.NOT_AVAILABLE, "id": None, "sha256": None}
 NO_ANALYSIS_LAYER = {"state": R.NOT_AVAILABLE, "contract": None, "manifest_sha256": None}
 
@@ -442,6 +464,8 @@ def build_release(
         raise ExportRefused("a document version is delivered by exactly one member export of a release")
     if release_kind == "release" and (selection_policy or NOT_PINNED)["state"] != R.KNOWN:
         raise ExportRefused("a release pins its selection policy")
+    if release_kind == "release" and (over := _ceiling_objections(documents)):
+        raise ExportRefused("; ".join(over))
 
     previous = {"state": R.NOT_APPLICABLE, "release_id": None, "release_manifest_sha256": None}
     before: set[str] = set()
@@ -537,6 +561,8 @@ def freeze_release(release_directory: Path, *, exports_root: Path, frozen_by: st
     pending = _unfrozen_objections(directory, exports_root, None, contract)
     if pending:
         raise FreezeRefused(f"the release does not pass the check with every export present: {pending}")
+    if manifest["release_kind"] == "release" and (over := _ceiling_objections(R.parse_records((directory / R.DOCUMENTS).read_bytes()))):
+        raise FreezeRefused("; ".join(over))
     record = {"schema": R.FREEZE_SCHEMA, "contract": R.CONTRACT, "corpus_id": manifest["corpus_id"], "release_id": manifest["release_id"],
               "release_manifest_sha256": digest, "state": "FROZEN", "frozen_at": _instant(frozen_at), "frozen_by": frozen_by}
     if contract.problems(R.FREEZE_SCHEMA, record):

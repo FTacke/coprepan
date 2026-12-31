@@ -24,6 +24,7 @@ backup root: nine verified copies, the rule would remove none today. The copies 
   is admitted to an intake**; that is the operator's judgement (CPD-0019).
 - **2027-Q1 is not released.** Target 2.5 M and ceiling 3.0 M BODY words per country and quarter (operator order of 30.12.).
 - **Prepared for Q1, offline tested, never run productively:** quarter release check (CPD-0090), quota steering (CPD-0092),
+  the quarter ceiling in the release path (CPD-0095, branch `sci/quarter-cut-release`),
   unattended windows (CPD-0093; no scheduled task is registered), qualification waves `q1-p1` and 2 (nothing registered, armed or
   requested).
 - **Candidate, not adopted:** `article_html/0.4.5` (CPD-0091); an independent AI review found article content removed by its first
@@ -290,7 +291,9 @@ operationally stable. **No request was made to any publisher on 2026-10-09.**
 
 **Outlet feature table v2, 2026-12-30 (branch `sci/yearend-outlet-table-2026-12-30`, not on `main`).** `IMPLEMENTED` offline, not consumed: `coprepan-outlet-profile/v2` states value, status, evidence and validity per outlet and feature for one registry state ([interface §7](corpus_supply/OUTLET_PROFILE_INTERFACE.md)). No registry, plan, contract or collection change.
 
-**Quota steering, 2026-12-30 (branch `sci/q1-steering`, not on `main`; CPD-0092).** `IMPLEMENTED` offline and tested on loopback fixtures, `NOT_VALIDATED` live, `INACTIVE`: it acts only for a plan with a `quota` block, and no plan has one. `coprepan.quota` (sampling before fetching at a recorded rate per outlet and day, ceiling brake), the gate in `intake-controller/5` and `/6`, the stock's target by quarter (2.0 M to 2026-Q4, 2.5 M from 2027-Q1 with a 3.0 M ceiling) and `exact_copy_words`. `coprepan.quarter_selection` (the exact cut) is not wired into a release. The plan derivation does not write the block yet. No request, plan, authorisation or switch changed.
+**Quota steering, 2026-12-30 (branch `sci/q1-steering`, not on `main`; CPD-0092).** `IMPLEMENTED` offline and tested on loopback fixtures, `NOT_VALIDATED` live, `INACTIVE`: it acts only for a plan with a `quota` block, and no plan has one. `coprepan.quota` (sampling before fetching at a recorded rate per outlet and day, ceiling brake), the gate in `intake-controller/5` and `/6`, the stock's target by quarter (2.0 M to 2026-Q4, 2.5 M from 2027-Q1 with a 3.0 M ceiling) and `exact_copy_words`. `coprepan.quarter_selection` (the exact cut) is not wired into a release. *(Superseded 2026-12-31 by the next paragraph.)* The plan derivation does not write the block yet. No request, plan, authorisation or switch changed.
+
+**The quarter ceiling in the release path, 2026-12-31 (branch `sci/quarter-cut-release`, not on `main`; CPD-0095).** `IMPLEMENTED` offline and tested on synthetic stores, `NOT_VALIDATED` on real data, `INACTIVE`: it acts when a CO.PRE.PAN release is frozen, and none exists. `csd.release.freeze_release` cuts the named members with `quarter-selection/1` per quarter and country and records it in the release; `freeze` refuses and `verify` reports a release above the ceiling; a native export release refuses quarters with a ceiling. Open: whether a later release of a quarter keeps the members of an earlier one (today it may not). Collection, processing and every working state are unchanged.
 
 **Source discovery portfolio, 2026-12-17 (merged into `main` the same day from branch `discovery/2026-12-17-source-portfolio`).**
 - **Status:** `IMPLEMENTED` offline (diagnosis and preparation), `NOT_VALIDATED` live, `INACTIVE`. **No request was made to any publisher; no registry, hold, policy or plan was changed.**
