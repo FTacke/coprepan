@@ -1,0 +1,125 @@
+{
+  "fetch_records": 64,
+  "label": "MEASURED",
+  "note": "nothing here is a projection; the preservation target was not contacted",
+  "packs_pending_in_the_workspace": 24,
+  "pending_pack_and_index_bytes": 1490970,
+  "received_body_bytes": 1312432,
+  "request_seconds": {
+    "basis": "fetch_started_at to fetch_finished_at of each fetch record; a redirect chain is one record",
+    "max": 19.969419,
+    "median": 8.870503,
+    "n": 64,
+    "p90": 10.57396
+  },
+  "requests": {
+    "by_outlet": {
+      "bo_erbol": {
+        "item": 0,
+        "other": 2
+      },
+      "bo_unitel": {
+        "item": 0,
+        "other": 2
+      },
+      "cl_adn_radio": {
+        "item": 0,
+        "other": 4
+      },
+      "cl_ciper": {
+        "item": 0,
+        "other": 4
+      },
+      "cl_diario_chanarcillo": {
+        "item": 0,
+        "other": 2
+      },
+      "cl_diario_concepcion": {
+        "item": 0,
+        "other": 2
+      },
+      "cl_el_desconcierto": {
+        "item": 0,
+        "other": 4
+      },
+      "cl_el_mostrador": {
+        "item": 0,
+        "other": 5
+      },
+      "cl_el_pinguino": {
+        "item": 0,
+        "other": 2
+      },
+      "cl_el_rancaguino": {
+        "item": 0,
+        "other": 2
+      },
+      "cl_la_prensa_austral": {
+        "item": 0,
+        "other": 1
+      },
+      "cr_ameliarueda_com": {
+        "item": 0,
+        "other": 2
+      },
+      "cr_guana_noticias": {
+        "item": 0,
+        "other": 4
+      },
+      "cr_pz_actual": {
+        "item": 0,
+        "other": 2
+      },
+      "cr_san_carlos_digital": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_el_financiero": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_excelsior": {
+        "item": 0,
+        "other": 2
+      },
+      "mx_perimetral": {
+        "item": 0,
+        "other": 4
+      },
+      "mx_por_esto": {
+        "item": 0,
+        "other": 4
+      },
+      "mx_riodoce": {
+        "item": 0,
+        "other": 1
+      },
+      "mx_zonadocs": {
+        "item": 0,
+        "other": 3
+      },
+      "sv_el_faro": {
+        "item": 0,
+        "other": 3
+      },
+      "sv_revista_factum": {
+        "item": 0,
+        "other": 3
+      },
+      "sv_tcs_ahora": {
+        "item": 0,
+        "other": 2
+      }
+    },
+    "item": 0,
+    "other": 64,
+    "total": 64
+  },
+  "response_classes": {
+    "200": 62,
+    "403": 1,
+    "failed:connection_error": 1
+  },
+  "run_id": "acq1-20261231T101814891531Z-3c0880cf54af",
+  "schema": "coprepan-canary-measurement-deferred/v1"
+}
