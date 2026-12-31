@@ -63,7 +63,8 @@ listed during an intake is classed `UNKNOWN` by a later intake (`quarter-scope/1
 
 - Where a country is sampled, raw frequencies per outlet and publication volumes are not comparable without weights (1 / rate).
 - The ceiling on collection rests on an estimate; only the selection guarantees a number. The selection is not yet part of a
-  release.
+  release. *(Superseded 2026-12-31: it is —
+  [CPD-0095](CPD-0095_the-quarter-ceiling-in-the-release-path.md).)*
 - Priors of outlets without measurement are a flat guess and are replaced by measurement within days.
 - Articles no poll saw, failed requests and the candidates named above are outside the sample frame.
 
@@ -71,3 +72,5 @@ listed during an intake is classed `UNKNOWN` by a later intake (`quarter-scope/1
 
 The content of any plan, release or authorisation; raising rates afterwards; allocation by publisher or owner; a limit for
 outlets with almost no yield; how `quarter-selection/1` enters a release.
+
+*(2026-12-31: the last point is settled by [CPD-0095](CPD-0095_the-quarter-ceiling-in-the-release-path.md).)*

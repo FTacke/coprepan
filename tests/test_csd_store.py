@@ -67,11 +67,14 @@ def test_holding_is_stated_for_a_press_release_only(tmp_path, kind):
     raw = json.loads(json.dumps(SPEC))
     raw["corpus"] = R.OWN_CORPUS
     raw["layers"]["meta"]["status"] = "ACCEPTED_WITH_LIMITATION"
+    raw["tables"][0]["layers"]["doc"].append("date")     # a press release states each member's publication date (CPD-0095)
     spec = S.load(raw)
     store = Store(tmp_path / "s", create=True)
-    store.register_types(TYPES, source="test")
+    store.register_types({**TYPES, "documents": {**TYPES["documents"], "date": "str"}}, source="test")
     intake = Intake(store, spec, intake_id="in-h")
-    intake.add_document(*doc(1))
+    dvid, tables = doc(1)
+    tables["documents"]["doc"][0]["date"] = "2026-12-01"
+    intake.add_document(dvid, tables)
     intake.close()
     R.freeze(store, spec, state_id="h1", kind=kind, documents=intake.order, cluster_of=intake.cluster_of, binding=intake.binding,
              readings={"release_decision": {"id": "TEST", "by": "test", "at": "2026-12-26"}} if kind == "release" else None)

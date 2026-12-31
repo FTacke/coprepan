@@ -8,6 +8,9 @@ qualification states). **CO.PRE.PAN has no frozen scientific release and no deci
 ``working_state`` only in this run.** A ``release`` freeze additionally needs a decision reference, so that it cannot be made by
 accident.
 
+A CO.PRE.PAN ``release`` holds no country above the ceiling of a quarter (CPD-0092, CPD-0095): ``freeze_release`` cuts the
+members named to it and ``freeze`` refuses a release that exceeds it (``quarter_ceiling``). Working states are not judged.
+
 ``binding_of`` reads a frozen state's binding back (for a delta: every document not changed keeps exactly its parts).
 """
 
@@ -148,6 +151,14 @@ def _packaged_manifest(own: Mapping[str, Any], release: Mapping[str, Any]) -> di
             **{k: own[k] for k in PACKAGE_OWN_FIELDS if k in own}}
 
 
+def _release_decision(readings: Mapping[str, Any] | None) -> Mapping[str, Any]:
+    """Section 6.5 (text revision 3.3): the decision is ``readings.release_decision = {id, by, at}``."""
+    rd = (readings or {}).get("release_decision") or {}
+    if not isinstance(rd, Mapping) or not all(str(rd.get(k) or "").strip() for k in ("id", "by", "at")):
+        raise FreezeRefused("a release is frozen only under a recorded release decision (readings.release_decision: id, by, at)")
+    return rd
+
+
 def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, documents: Sequence[str], cluster_of: Mapping[str, str],
            binding: Mapping[tuple[str, str, str], str], groups: Mapping[str, Sequence[str]] | None = None,
            previous: str | None = None, provenance: Mapping[str, Any] | None = None, readings: Mapping[str, Any] | None = None,
@@ -155,8 +166,10 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
            spec_change: Mapping[str, Any] | None = None, catalogue=None, locate=None,
            carried: Mapping[tuple[str, str, str], tuple[str, str, str, str, int]] | None = None,
            carried_pins: Mapping[str, str] | None = None, catalogue_entries=None, parts_count=None,
-           release_manifest: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """``release_manifest``: the source release's manifest, passed by the packager for a PACKAGED or MINIMISED package; the
+           release_manifest: Mapping[str, Any] | None = None, ceiling_words: int | None = None) -> dict[str, Any]:
+    """``ceiling_words``: only tightens the binding ceiling of a press release (``quarter_ceiling``).
+
+    ``release_manifest``: the source release's manifest, passed by the packager for a PACKAGED or MINIMISED package; the
     manifest written is then the release's with this store's binding, registry head and ``package_derivation``.
 
     ``catalogue`` (segment -> its parts, binds restored) and ``locate`` (part id -> (segment, row_start, rows) of the newest
@@ -189,10 +202,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     if kind not in KINDS:
         raise FreezeRefused(f"kind {kind!r}")
     if kind == "release":
-        # section 6.5 (text revision 3.3): the decision is readings.release_decision = {id, by, at}
-        rd = (readings or {}).get("release_decision") or {}
-        if not isinstance(rd, Mapping) or not all(str(rd.get(k) or "").strip() for k in ("id", "by", "at")):
-            raise FreezeRefused("a release is frozen only under a recorded release decision (readings.release_decision: id, by, at)")
+        rd = _release_decision(readings)
         if decision is not None and decision != rd["id"]:
             raise FreezeRefused("decision and readings.release_decision.id differ")
         decision = rd["id"]
@@ -336,6 +346,10 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     for (key, pin), values in pins_seen.items():
         if len(values) > 1:
             problems.append(f"{key}: pin {pin} has {len(values)} values across its parts")
+    if kind == "release" and spec.corpus == OWN_CORPUS and not problems:          # CPD-0095: whoever calls, packages included
+        from . import quarter_ceiling
+
+        problems += quarter_ceiling.release_problems(store, spec, binding, documents, ceiling_words=ceiling_words)
     # rule 1 (a (table, layer, document) bound twice) and rule 5 (two versions of a layer for one document) cannot occur in a
     # mapping keyed by (table, layer, document); a binding assembled from lists is checked by ``assemble``.
     if kind == "release" and package_derivation is None and spec.corpus == OWN_CORPUS and not problems:
@@ -456,7 +470,8 @@ def manifest(store: Store, state_id: str) -> dict[str, Any]:
 
 def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_id: str, decision: Mapping[str, Any],
                    members: Sequence[str] | None = None, readings: Mapping[str, Any] | None = None,
-                   without_layers: Sequence[str] = (), linguistic_switches=None) -> dict[str, Any]:
+                   without_layers: Sequence[str] = (), linguistic_switches=None,
+                   ceiling_words: int | None = None) -> dict[str, Any]:
     """Section 6.5 (text revision 3.3): a release frozen FROM a working state. It binds only parts the working state binds,
     for the members the decision names (default: all of them, in the state's order); it reads no source and adds no part --
     the store's catalogue is the same before and after, or the freeze fails. ``previous_release`` and
@@ -465,12 +480,19 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
     part depends on); the release's specification then differs from the state's, a declared ``spec_change``.
     A linguistic layer the state carries (``linguistic_layers``) is left out -- its stand-off layers as above, its own tables whole --
     unless its ``release`` switch is on (``linguistic_switches``, default: the tracked configuration) and it is complete for the members
-    (``csd.linguistic.release_selection``); ``readings.linguistic_layers`` says which."""
+    (``csd.linguistic.release_selection``); ``readings.linguistic_layers`` says which.
+
+    CO.PRE.PAN, CPD-0095: of the members named, those of a quarter with a ceiling are cut per country, and undated ones whose fetch
+    does not prove a quarter without one are left out (``quarter_ceiling.select``);
+    ``readings.quarter_selection`` says what was kept and left out. Where a kept document's reuse row names one left out, the release
+    is frozen from a working state of the kept members that states those rows again (``previous_release`` names it; the reading
+    names the state asked for). ``ceiling_words`` only tightens the ceiling."""
     source = manifest(store, from_state)
     if source.get("freeze_kind") != "working_state":
         raise FreezeRefused(f"{from_state}: a release is frozen from a working state, not from a {source.get('freeze_kind')}")
     if spec.sha256() != source["corpus_spec"]["sha256"]:
         raise FreezeRefused(f"{from_state}: pass the specification the working state was frozen under")
+    state_spec, asked_state = spec, from_state
     spec_change = None
     drop: set[str] = set()
     if without_layers:
@@ -491,6 +513,30 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
         raise FreezeRefused(f"{len(unknown)} member(s) the working state does not bind, e.g. {unknown[0]}")
     chosen = set(members)
     order = [d for d in documents if d in chosen]                       # the working state's reading order
+    cut: dict[str, Any] | None = None
+    if spec.corpus == OWN_CORPUS:
+        from . import quarter_ceiling
+
+        # what would refuse the freeze anyway is refused before the cut can write a state
+        _release_decision({"release_decision": dict(decision)})
+        gone_members = sorted(chosen & set(store.withdrawn()))
+        if gone_members:
+            raise FreezeRefused(f"{len(gone_members)} withdrawn document(s) cannot be bound, e.g. {gone_members[0]}")
+        if release_id in recorded_manifests(store):
+            raise FreezeRefused(f"{release_id} is registered in this store: an id is never frozen twice (section 7)")
+        try:
+            order, cut = quarter_ceiling.select(store, state_spec, binding, order, ceiling_words=ceiling_words)
+            if cut and cut["excluded"]["documents"]:
+                chosen = set(order)
+                cut = {**cut, "from_state": asked_state,
+                       "from_state_manifest_sha256": sha256_file(store.release_dir(asked_state) / "CSD_RELEASE.json")}
+                from_state, restated = quarter_ceiling.restate_relations(
+                    store, state_spec, from_state=asked_state, members=order, cluster_of=cluster_of, binding=binding,
+                    groups=groups, record=cut)
+                if from_state != asked_state:
+                    binding = {k: pid for k, pid in restated.items() if k[1] not in drop}
+        except quarter_ceiling.CeilingRefused as error:
+            raise FreezeRefused(f"{release_id}: {error}") from None
     layered: dict[str, Any] = {}
     if spec.corpus == OWN_CORPUS:
         from .. import linguistic_layers as LL
@@ -519,13 +565,15 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
             if k[1] not in drop and (kinds.get(k[0]) == "corpus_scoped" or k[2] in chosen)}
     store.refresh()
     before = (frozenset(store.segments()), store.sizes().get("segment_files"))
+    carried = {k: v for k, v in (source.get("readings") or {}).items() if k != "quarter_selection"}
     frozen = freeze(store, spec, state_id=release_id, kind="release", documents=order,
                     cluster_of={d: cluster_of[d] for d in order}, binding=keep, groups=groups, previous=from_state,
                     provenance={"kind": "csd-continuous-freeze/v1", "from_state": from_state,
                                 "from_state_manifest_sha256": sha256_file(store.release_dir(from_state) / "CSD_RELEASE.json")},
-                    readings={**(source.get("readings") or {}), **dict(readings or {}), "release_decision": dict(decision),
-                              **({"linguistic_layers": layered} if layered else {})},
-                    spec_change=spec_change)
+                    readings={**carried, **{k: v for k, v in dict(readings or {}).items() if k != "quarter_selection"},
+                              "release_decision": dict(decision), **({"linguistic_layers": layered} if layered else {}),
+                              **({"quarter_selection": cut} if cut else {})},
+                    spec_change=spec_change, ceiling_words=ceiling_words)
     store.refresh()
     if (frozenset(store.segments()), store.sizes().get("segment_files")) != before:
         raise FreezeRefused(f"{release_id}: the freeze changed the store's segments (section 6.5 forbids it)")
