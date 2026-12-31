@@ -3,13 +3,14 @@
   "note": "Which cross-corpus contract bundles this repository works against. A bundle is a verbatim copy of its canonical home; bundle_sha256 is the tree digest of the copy (contract section 14). For crosscorpus-storage/v1 it equals the digest the other repository pins. For crosscorpus-release/v1 it did not from 2026-10-08 (the canonical home pinned draft revision 2, this pin revision 1; found 2026-10-22) until 2026-11-14, when this repository took revision 2 over (CPD-0034; docs/crosscorpus/INDEX.md section 1a): both then named draft revision 2, which stays DRAFT and is not jointly adopted. On 2026-11-28 this repository took draft revision 3 over (typed written text; CPD-0047) from the CO.RA.PAN integration branch, before CO.RA.PAN's main and before its adoption record: revision 3 is taken locally, DRAFT, not jointly adopted, and no release may be built under it before the joint adoption (contract section 14.3). The copy is never edited here. Checked by tests/test_release_contract.py; read by coprepan.release_contract.load_contract, which refuses a copy that is not the pinned one.",
   "contracts": {
     "crosscorpus-linguistic-annotation/v1": {
-      "status": "PREPARED",
+      "status": "CANDIDATE",
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-linguistic-annotation-v1",
-      "bundle_sha256": "d01cad9881b3276856d51fc3e324c8d82a239ee2975efaf731e63398dcff9dac",
-      "instrument": "crosscorpus-linguistic-annotation/1.0.0",
-      "instrument_sha256": "167f7d0ce541de09733da9c5e276857c35ea694dd3e5b7e9ca570cd78b897584",
-      "taken_from_commit": "7de49a5e48873065a6b7df10626274728359149c",
+      "bundle_sha256": "77531a9e1f076540169622e7823b985fc2701ba2d45bbd5cc1808cf82c26f4cf",
+      "instrument": "crosscorpus-linguistic-annotation/1.1.0",
+      "instrument_sha256": "f297ba91c460b23a9b76b31ad1e811c12a19bb51f153ff5088b61fc18828d311",
+      "taken_from_commit": "fdadf52705d79b6a1843e0ce6cd467698af6cf1f",
+      "note": "A 1.1.0 CANDIDATE, not qualified (review LA-1 of the verbal complexes pending). Only on the local branch feat/morph-post-complexes; it is not merged before the canonical home says it is final. If the review fails, 1.0.0 (d01cad98..., commit 7de49a5e48) stays.",
       "local_implementation": "src/coprepan/shared_annotation.py",
       "local_decision": "CPD-0094"
     },

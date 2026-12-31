@@ -64,13 +64,14 @@
   "verbal_complexes": {
    "files": {
     "linguistic_annotation/tokens.py": "95153a0b36bf1b79d06118a073d343bd792ac201dc0c1cd8902e3657895912f8",
-    "linguistic_annotation/verbal_complex.py": "cc5bbfc7e777b612330e0d4e4dc4bf003bff07ac1cf0c2bb9e273d63541d52a7"
+    "linguistic_annotation/verbal_complex.py": "cc5bbfc7e777b612330e0d4e4dc4bf003bff07ac1cf0c2bb9e273d63541d52a7",
+    "linguistic_annotation/verbal_complex_v3.py": "75653f4c1be1f0023514212eb9cb932cc28af853dbc1e02944a780ee7d195359"
    },
-   "gives": "verbal complexes and their members",
-   "id": "corapan3-verbal-complex/v2",
-   "reads": "parser",
+   "gives": "layer verbal_complexes: complexes and their members",
+   "id": "corapan3-verbal-complex/v3",
+   "reads": "morph_post",
    "same_answers_as": [],
-   "sha256": "2d71f4daa473493fa7268fb014804ae8d902ce3307200f1c2857c90608a1693b"
+   "sha256": "f0849247ad00bc002df8a6448fcc03c1cd9df9d3ce372e38cc3ab7000e119e37"
   },
   "word_count": {
    "files": {
@@ -83,7 +84,7 @@
    "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
   }
  },
- "id": "crosscorpus-linguistic-annotation/1.0.0",
+ "id": "crosscorpus-linguistic-annotation/1.1.0",
  "libraries": {
   "curated-tokenizers": [
    "0.0.9"
@@ -124,8 +125,15 @@
    "why": "The text is recognised speech: filled pauses and non-speech events are hidden from the parser, split numbers and word continuations are joined, and the recogniser's final marks are forced as sentence starts, because free segmentation missed 16 % of them (D33, D35)."
   }
  },
+ "qualification": {
+  "ambiguity": "TECHNICAL: follows from the forms of the lexicon",
+  "morphology": "QUALIFIED: BAEA_EXPERT 40 of 40 (morph_es_3)",
+  "parser": "IN USE: model of the maker, no reference of our own for lemma and dependencies",
+  "verbal_complexes": "PENDING: LA-1",
+  "word_count": "PROPOSED: OD-26 in Studies"
+ },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "167f7d0ce541de09733da9c5e276857c35ea694dd3e5b7e9ca570cd78b897584",
+ "sha256": "f297ba91c460b23a9b76b31ad1e811c12a19bb51f153ff5088b61fc18828d311",
  "uses": {
   "ambiguity": [
    "parser",
@@ -169,6 +177,7 @@
    "libraries",
    "text_preparation",
    "sentence_policy",
+   "morphology",
    "verbal_complexes"
   ],
   "words_by_form": [

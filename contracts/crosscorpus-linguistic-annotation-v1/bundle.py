@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True                                  # a cache file i
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from linguistic_annotation import identity, layers, morphology, parsing, verbal_complex, word_count  # noqa: E402
+from linguistic_annotation import identity, layers, morphology, parsing, verbal_complex, verbal_complex_v3, word_count  # noqa: E402
 from linguistic_annotation.tokens import AnnotatedToken, AnnotatedView  # noqa: E402
 
 RULES = "rules/morph-post-v1"
@@ -30,7 +30,7 @@ RULES = "rules/morph-post-v1"
 FILES = {"parser": ["linguistic_annotation/parsing.py", "linguistic_annotation/tokens.py"], "entities": ["linguistic_annotation/parsing.py"],
          "morphology": ["linguistic_annotation/morphology.py", *(f"{RULES}/{name}" for name in ("lemma_rules.csv", "lexicon.csv.xz", "rules.json", "transitions.csv"))],
          "ambiguity": ["linguistic_annotation/morphology.py", f"{RULES}/lexicon.csv.xz", f"{RULES}/rules.json"],
-         "verbal_complexes": ["linguistic_annotation/verbal_complex.py", "linguistic_annotation/tokens.py"], "word_count": ["linguistic_annotation/word_count.py"]}
+         "verbal_complexes": ["linguistic_annotation/verbal_complex_v3.py", "linguistic_annotation/verbal_complex.py", "linguistic_annotation/tokens.py"], "word_count": ["linguistic_annotation/word_count.py"]}
 
 
 def listing(root: Path) -> list[dict[str, object]]:
@@ -66,6 +66,13 @@ def view_of(case: dict) -> AnnotatedView:
     return AnnotatedView(case["name"], tuple(AnnotatedToken(**token) for token in case["tokens"]), case["text"])
 
 
+def complexes_of(case: dict, rules: morphology.Rules) -> tuple[list[dict], list[dict]]:
+    """Both layers of a reference text, the way a corpus makes them."""
+    judged = {token["index"]: morphology.judge(rules, token["text"], token["pos"], token["lemma"], *morphology.features("|".join(f"{key}={value}" for key, value in sorted(token["morph"].items()))))
+              for token in case["tokens"]}
+    return layers.verbal_complexes(case["name"], view_of(case).tokens, {index: row._asdict() for index, row in judged.items() if row.stated})
+
+
 def conformance(root: Path = HERE) -> list[str]:
     """What the bundle answers differently from its reference answers. No model needed."""
     instrument, wrong = read_instrument(root), []
@@ -79,6 +86,8 @@ def conformance(root: Path = HERE) -> list[str]:
         wrong += [f"word count {row['form']!r}" for row in csv.DictReader(handle) if word_count.counts_as_word(row["form"]) != (row["counts"] == "yes")]
     for case in json.loads((root / "conformance/texts.json").read_text(encoding="utf-8"))["texts"]:
         if [cx.to_dict() for cx in verbal_complex.derive(view_of(case))] != case["verbal_complexes"]:
+            wrong.append(f"verbal complexes v2 of {case['name']}")
+        if list(complexes_of(case, rules)) != case["layer"]:
             wrong.append(f"verbal complexes of {case['name']}")
     cases = json.loads((root / "conformance/identity.json").read_text(encoding="utf-8"))
     for case in cases["recorded"]:
@@ -94,7 +103,7 @@ def conformance(root: Path = HERE) -> list[str]:
         wrong.append("INSTRUMENT.json does not state the digests of the files beside it: seal the bundle in its canonical home")
     if rules.correction_sha256 not in instrument["components"]["morphology"]["same_answers_as"] or rules.version != instrument["components"]["morphology"]["version"]:
         wrong.append("INSTRUMENT.json names another correction than the rules")
-    if verbal_complex.RULES_VERSION != instrument["components"]["verbal_complexes"]["id"] or word_count.WORD_COUNT != instrument["components"]["word_count"]["id"]:
+    if verbal_complex_v3.RULES_VERSION != instrument["components"]["verbal_complexes"]["id"] or word_count.WORD_COUNT != instrument["components"]["word_count"]["id"]:
         wrong.append("INSTRUMENT.json names another rule version than the modules")
     return wrong
 

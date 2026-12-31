@@ -191,8 +191,8 @@ A compute failure of one document never stops the intake: the document is taken 
 - `csd_press build` (the full builder from the ledger) carries no layer and does not continue a chain that does. A work index built
   anew by `increment` begins with the layers whose `new_documents` switch is on.
 - A new rule version (another component digest) makes the stored rows stale: decide the switch again, then backfill.
-- A further layer is one more entry in `linguistic_layers.LAYERS`. A layer that reads more than the tokens needs its inputs read in
-  `csd/linguistic._computed`, which refuses one until then.
+- A further layer is one more entry in `linguistic_layers.LAYERS`. A layer that reads other stored tables than the tokens needs them
+  read in `csd/linguistic._computed`, which refuses one until then. The verbal complexes are such an entry (section 9).
 
 ## 8. Size and cost (31.12.2026)
 
@@ -213,3 +213,23 @@ extrapolation or an estimate; everything else is measured or counted.
 | per later intake | two more segments; **E** about 0.6 MB per 1,000 new documents |
 | backup copies of the store | copy the new files once; the verification register (`EVIDENCE.jsonl`) grows with the new parts, not measured |
 | Observatory export | reads `documents` and `relations` only; a backfill state is a new state for its composition cache, figures unchanged (read in the code, not run) |
+
+## 9. The verbal complexes (`corapan3-verbal-complex/v3`): built on a candidate, not qualified, OFF
+
+**Only on the branch `feat/morph-post-complexes`**, against the bundle **1.1.0 candidate** (`77531a9e…`, CO.RA.PAN commit
+`fdadf52705`). It is not merged before the canonical home says the bundle is final. If the review LA-1 of the rules fails, 1.0.0
+stays and this section and its code go.
+
+- **Tables:** `verbal_complexes` (anchor `complex_id`), `verbal_complex_members` (`complex_id`, `member_position` from 0),
+  `verbal_complex_documents`. Columns as in CO.RA.PAN's extension (`release_analysis/verbal_complexes.py`), with `unit_id` for the
+  turn, `*_token_id` for every index, and without the radio's turn, contribution-unit, core and CD columns. A text of the rules is
+  one unit; `complex_id` is `<unit_id>:VC<index of the predicate in the unit>`.
+- **Reads:** the stored tokens and the `morph_post` rows of the same tokens. The stored tokens carry no `is_punct`; the press states
+  it as "every character is Unicode punctuation" (held against all tokens of the bundle's reference parses, where it agrees).
+- **Switch:** three of its own, `components` with `morphology`, `ambiguity` and `verbal_complexes`. It counts for a use only
+  where `morph_post` is on for that use. A chain takes it only beside `morph_post`, and `morph_post` cannot be removed under it.
+- **Release:** its admission status is `PROVISIONAL`, so **no release takes it**, whatever the switch says. A qualified rule set
+  means: change the status in `linguistic_layers`, restate the parts' status (`csd_press restate-status`), then the `release`
+  switch. All or nothing per release, and only with `morph_post`.
+- **A failure** in the complexes of a document leaves the document and its `morph_post` in place and is named.
+- **Not measured** on the real stock: rows, size and time of this layer (section 8 is `morph_post` alone).

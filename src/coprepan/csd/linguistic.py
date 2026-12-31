@@ -104,20 +104,36 @@ def document_input(document_id: str, tables: Mapping[str, Mapping[str, Sequence[
     return LL.DocumentInput(document_id, nlp, rows, digests, columns)
 
 
-def add_to_document(document_id: str, tables: dict[str, dict[str, list]], names: Sequence[str], spec) -> None:
-    """The named layers of one document added to its tables, all or none. A document without rows of a layer's first input (no
-    tokens) has no rows of that layer."""
+def add_to_document(document_id: str, tables: dict[str, dict[str, list]], names: Sequence[str], spec) -> dict[str, str]:
+    """The named layers of one document added to its tables, each layer whole or not at all; the answer is why a layer is not there
+    (and with it those that read it). A document without rows of a layer's first input (no tokens) has no rows of that layer."""
     wanted = LL.ordered(names)
     inputs = sorted({key for layer in wanted for key in layer.inputs})
     doc = document_input(document_id, tables, inputs, spec)
     present = [layer.name for layer in wanted if doc.rows[layer.inputs[0]]]
-    added: dict[str, dict[str, list]] = {}
-    for name, computed in LL.compute(present, doc).items():
-        for (table, layer), rows in computed.rows.items():
-            added[table] = {layer: rows}
+    computed, failed = _compute_each(doc, present)
+    for name, result in computed.items():
+        for (table, layer), rows in result.rows.items():
+            tables[table] = {layer: rows}
         table, layer = LL.LAYERS[name].document_table
-        added[table] = {layer: [computed.document_row]}
-    tables.update(added)
+        tables[table] = {layer: [result.document_row]}
+    return failed
+
+
+def _compute_each(doc: LL.DocumentInput, names: Sequence[str]) -> tuple[dict[str, LL.Computed], dict[str, str]]:
+    """The layers one by one, so that one that cannot be computed does not take the others with it."""
+    done: dict[str, LL.Computed] = {}
+    failed: dict[str, str] = {}
+    for name in names:
+        lacking = [a for a in LL.LAYERS[name].after if a in failed]
+        if lacking:
+            failed[name] = f"{lacking[0]} failed for this document"
+            continue
+        try:
+            done.update(LL.compute([name], doc))
+        except Exception as error:
+            failed[name] = f"{type(error).__name__}: {error}"[:300]
+    return done, failed
 
 
 # --- reading stored parts ----------------------------------------------------------------------------------------------------------
@@ -178,6 +194,7 @@ def layer_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], st
     """Why a release binding these parts may not carry the layer (empty: complete, current, computed on the bound tokens)."""
     layer = LL.LAYERS[name]
     members = set(documents)
+    bound = {t for t, _l, _k in binding}
     inputs = {d: pid for d, pid in _bound(binding, layer.inputs[0]).items() if d in members}
     located = _locate(store, inputs)
     wanted = [d for d in inputs if located[d][2] > 0]
@@ -188,6 +205,7 @@ def layer_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], st
     stale = sum(1 for d, entry in entries.items() if rows[d]["input_sha256"] != entry["content_digest"])
     if stale:
         problems.append(f"{stale} document(s) computed on other rows than the bound ones")
+    problems += [f"it reads {a}, which these parts do not hold" for a in layer.after if not bound & set(LL.LAYERS[a].tables)]
     return problems
 
 
@@ -207,7 +225,9 @@ def release_selection(store: Store, spec, binding: Mapping[tuple[str, str, str],
     for layer in LL.ordered(names):
         why = switches.refusal(layer.name, "release")
         problems = [why] if why else layer_problems(store, spec, binding, members, layer.name)
-        problems += [f"it is computed after {a}, which the release leaves out" for a in layer.after if not report.get(a, {}).get("included", True)]
+        if layer.status == "PROVISIONAL":
+            problems.append("its admission status is PROVISIONAL (the rules are not qualified): no release takes it")
+        problems += [f"it is computed after {a}, which the release leaves out" for a in layer.after if not report.get(a, {}).get("included")]
         report[layer.name] = {"included": not problems, **({"why": problems[:10]} if problems else
                                                            {"decision": switches.on[(layer.name, "release")]})}
         if problems:
@@ -246,8 +266,7 @@ class _Survey:
             for document in self.with_tokens:
                 digest = self.entries[document]["content_digest"]
                 row = stored.get(document)
-                if row is not None and layer.is_current(row, digest) and \
-                        sum(c.get(document, 0) for c in counts.values()) == row["n_rows"]:
+                if row is not None and layer.is_current(row, digest) and _whole(layer, row, counts, document):
                     self.done[(name, document)] = {t: (l, self.binding[(t, l, document)])
                                                    for t, l in (*layer.row_tables, layer.document_table)
                                                    if (t, l, document) in self.binding}
@@ -266,27 +285,28 @@ class _Survey:
                                "documents_to_do": sum(1 for d in self.with_tokens if (n, d) not in self.done)} for n in self.names}}
 
 
+def _whole(layer: LL.Layer, row: Mapping[str, Any], counts: Mapping[str, Mapping[str, int]], document: str) -> bool:
+    """Are the stored rows the ones the document row states?"""
+    stated = counts[layer.row_tables[0][0]].get(document, 0)
+    return stated == row[layer.count] and all((counts[t].get(document, 0) > 0) == (stated > 0) for t, _l in layer.row_tables)
+
+
 def _computed(store: Store, survey: _Survey, documents: Sequence[str]):
-    """``(document, {layer: Computed}, None)`` for the layers each document lacks, from the stored parts, or ``(document, {},
-    why)`` for one that could not be computed."""
+    """``(document, {layer: Computed}, {layer: why})`` for the layers each document lacks, from the stored parts: those computed,
+    and why the others could not be."""
     nlp = _locate(store, {d: survey.binding[(*NLP_ROWS, d)] for d in documents})
     instruments = {d: rows[0]["nlp_instrument"] for d, rows in _read(store, nlp, ["nlp_instrument"])}
-    wanted = LL.ordered(survey.names)
-    needed = [layer for layer in LL.LAYERS.values()
-              if layer.name in survey.names or any(layer.name in w.after for w in wanted)]
+    needed = LL.ordered(LL.with_after(survey.names))
     if {key for layer in needed for key in layer.inputs} != {BINDING_TOKENS}:
         raise LinguisticRefused("a layer reads more than the tokens: the backfill does not read that yet")
     declared = survey.spec.table(BINDING_TOKENS[0]).layer_columns(BINDING_TOKENS[1])
-    columns = [c for c in ("token_id", "form", "upos", "lemma", "morph") if c in declared]     # what the rules read
+    reads = {c for layer in needed for c in layer.reads}
+    columns = [c for c in declared if c in reads]
     for document, tokens in _read(store, {d: survey.located[d] for d in documents}, columns):
         doc = LL.DocumentInput(document, instruments[document], {BINDING_TOKENS: tokens},
                                {BINDING_TOKENS: survey.entries[document]["content_digest"]}, {BINDING_TOKENS: tuple(declared)})
-        try:
-            result = LL.compute([n for n in survey.names if (n, document) not in survey.done], doc)
-        except Exception as error:          # one document that cannot be computed stays without the layer and is named
-            yield document, {}, f"{type(error).__name__}: {error}"[:300]
-        else:
-            yield document, result, None
+        # one document that cannot be computed stays without the layer and is named
+        yield (document, *_compute_each(doc, [n for n in survey.names if (n, document) not in survey.done]))
 
 
 def plan(*, store_root: Path | str, state_id: str, layers: Sequence[str], compute: int = 0) -> dict[str, Any]:
@@ -305,7 +325,7 @@ def plan(*, store_root: Path | str, state_id: str, layers: Sequence[str], comput
         failed: dict[str, str] = {}
         for document, computed, why in _computed(store, survey, sample):
             if why:
-                failed[document] = why
+                failed[document] = "; ".join(f"{n}: {w}" for n, w in why.items())
             for name, result in computed.items():
                 rows[name] += sum(len(v) for v in result.rows.values())
         out["sample"] = {"documents": len(sample), "tokens": sum(survey.located[d][2] for d in sample), "rows": rows,
@@ -405,6 +425,13 @@ def _allowed(switches: LL.Switches, names: Sequence[str], uses: Sequence[str]) -
     return ", ".join(sorted({switches.on[(n, u)] for n in names for u in uses}))
 
 
+def _with_what_it_reads(names: Sequence[str], carried: Sequence[str]) -> None:
+    """A chain takes a layer only beside the layers it reads: carried already, or named in the same step."""
+    lacking = [f"{n} reads {a}" for n in names for a in LL.LAYERS[n].after if a not in names and a not in carried]
+    if lacking:
+        raise LinguisticRefused(f"{'; '.join(lacking)}, which the head does not carry: take them together or that one first")
+
+
 def introduce(*, store_root: Path | str, index_path: Path | str, state_id: str, layers: Sequence[str],
               switches: LL.Switches | None = None) -> dict[str, Any]:
     """The chain takes the layer's tables, empty: from the next intake on, new documents have their rows (switch ``new_documents``).
@@ -413,6 +440,7 @@ def introduce(*, store_root: Path | str, index_path: Path | str, state_id: str, 
     names = [layer.name for layer in LL.ordered(layers)]
     decision = _allowed(switches, names, ("new_documents",))
     with _head(store_root, index_path, state_id, "layers introduce") as head:
+        _with_what_it_reads(names, head.carried)
         if set(names) <= set(head.carried) and not head.adopt:
             return {"state": head.previous, "written": False, "why": "the head carries the layer(s) already"}
         wanted = tuple(n for n in LL.LAYERS if n in head.carried or n in names)
@@ -431,6 +459,9 @@ def remove(*, store_root: Path | str, index_path: Path | str, state_id: str, lay
         if not set(names) & set(head.carried) and not head.adopt:
             return {"state": head.previous, "written": False, "why": "the head does not carry the layer(s)"}
         wanted = tuple(n for n in head.carried if n not in names)
+        orphaned = [f"{n} reads {a}" for n in wanted for a in LL.LAYERS[n].after if a not in wanted]
+        if orphaned:
+            raise LinguisticRefused(f"{'; '.join(orphaned)}: remove it together with what it reads")
         gone = set(layer_tables(names))
         binding = {k: v[0] for k, v in head.prev.items() if k[0] not in gone}
         return {"written": True, **head.move(press_spec(wanted), binding, decision=decision, provenance={
@@ -477,6 +508,7 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
     workdir = Path(workdir)
     journal_path = workdir / JOURNAL_FILE
     with _head(store_root, index_path, state_id, "layers backfill") as head:
+        _with_what_it_reads(names, head.carried)
         store = head.store
         journal = _journal(journal_path)
         binding = {k: v[0] for k, v in head.prev.items()}
@@ -502,8 +534,7 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
             entries: list[dict[str, Any]] = []
             for document, computed, why in _computed(store, survey, batch):
                 if why:
-                    failed[document] = why
-                    continue
+                    failed[document] = "; ".join(f"{n}: {w}" for n, w in why.items())
                 pins, cluster = survey.entries[document]["binds"], survey.cluster_of[document]
                 for name, result in computed.items():
                     layer = LL.LAYERS[name]

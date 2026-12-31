@@ -2,9 +2,10 @@
 (docs/nlp/MORPH_POST_LAYER.md; CPD-0094). **PREPARED, INACTIVE**: ``config/scientific/linguistic_layers.json`` switches nothing on.
 
 No linguistic rule is here. The rules and the checks of a layer come from the pinned bundle through :mod:`.shared_annotation`; what is here is
-the press side: which CSD tables a layer has, which stored rows of a document it reads, and who may switch it on. A further layer (verbal
-complexes, bundle 1.1.0) is one more :class:`Layer` in :data:`LAYERS`: its tables, its inputs, ``compute`` (which may read what an earlier layer
-computed, ``DocumentInput.computed``), ``is_current`` and ``release_problems``. Writer, backfill, release gate and switch are generic.
+the press side: which CSD tables a layer has, which stored rows of a document it reads, and who may switch it on. A layer is one
+:class:`Layer` in :data:`LAYERS`: its tables, its inputs, ``compute`` (which may read what an earlier layer computed,
+``DocumentInput.computed``), ``is_current`` and ``release_problems``. Writer, backfill, release gate and switch are generic. The verbal
+complexes (bundle 1.1.0) come after ``morph_post`` and are switched on their own.
 
 A switch is off unless the tracked configuration names, for this very use (``new_documents``, ``backfill``, ``release``: the three operator
 releases LA-P3 to LA-P5), a recorded decision **and** the digests of the instrument components the layer rests on. There is no environment
@@ -63,7 +64,10 @@ class Layer:
     compute: Callable[[DocumentInput], Computed]
     is_current: Callable[[Mapping[str, Any], str], bool]                              # (stored document row, input digest)
     release_problems: Callable[..., list[str]]                                        # (document_rows, row_counts, documents)
-    after: tuple[str, ...] = ()                  # layers that are computed before it (not necessarily stored)
+    after: tuple[str, ...] = ()                  # layers it reads: computed before it; switched, stored and released only beside them
+    count: str = "n_rows"                        # the document row's column that states the rows of the first row table
+    reads: tuple[str, ...] = ("token_id", "form", "upos", "lemma", "morph")     # the token columns compute() reads
+    status: str = STATUS                         # the CSD admission status of its parts
 
     @property
     def tables(self) -> tuple[str, ...]:
@@ -86,7 +90,8 @@ def _morph_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
                "layers": {_MORPH_ROWS[1]: rows}},
               {"name": _MORPH_DOCUMENT[0], "kind": "release_wide", "base": _MORPH_DOCUMENT[1], "doc_column": "document_id",
                "layers": {_MORPH_DOCUMENT[1]: document}}]
-    one = {"version": {"constant": f"{bundle.morphology.LAYER.replace('_', '-')}/v1"}, "status": STATUS, "pins": list(_PINS)}
+    one = {"version": {"constant": f"{bundle.morphology.LAYER.replace('_', '-')}/v1"}, "status": LAYERS["morph_post"].status,
+           "pins": list(_PINS)}
     return tables, {_MORPH_ROWS[1]: dict(one), _MORPH_DOCUMENT[1]: dict(one)}
 
 
@@ -133,8 +138,87 @@ def _morph_release_problems(document_rows: Iterable[Mapping[str, Any]], row_coun
 MORPH_POST = Layer("morph_post", ("morphology", "ambiguity"), (_MORPH_ROWS,), _MORPH_DOCUMENT, (_TOKENS,), _morph_spec, _morph_types,
                    _morph_compute, _morph_current, _morph_release_problems)
 
+# --- verbal_complexes ----------------------------------------------------------------------------------------------------------------
+
+_CX_ROWS, _CX_MEMBERS = ("verbal_complexes", "verbal_complex"), ("verbal_complex_members", "verbal_complex_member")
+_CX_DOCUMENT = ("verbal_complex_documents", "verbal_complex_document")
+#: CO.RA.PAN's columns (release_analysis/verbal_complexes.py derive_rows) with the press's ids; every column with its type
+_CX_TYPES = {
+    **{c: "str" for c in ("complex_id", "unit_id", "rules_version", "predicate_token_id", "predicate_lemma", "finiteness", "tense", "mood",
+                         "voice", "modal", "aspectual", "nonverbal_predicate_token_id", "paradigm", "perfect_scope", "auxiliado_paradigm",
+                         "default_reference", "finite_carrier_token_id")},
+    **{c: "bool" for c in ("perfect", "progressive", "resultative", "future_periphrasis", "copular", "existential")},
+    **{c: "list_str" for c in ("patterns", "notes", "member_token_ids", "member_roles", "shared_member_token_ids")},
+    "member_count": "int"}
+_CX_MEMBER_TYPES = {
+    **{c: "str" for c in ("complex_id", "token_id", "text", "lemma", "role", "evidence", "verb_form", "tense", "mood")},
+    **{c: "bool" for c in ("is_predicate", "shared_member")},
+    "member_position": "int", "member_of_complexes": "int"}
+
+
+def _complex_part() -> Mapping[str, Any]:
+    return shared_annotation.load().read_instrument()["components"]["verbal_complexes"]
+
+
+def _complex_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    bundle = shared_annotation.load()
+    tables = [{"name": _CX_ROWS[0], "kind": "per_document", "base": _CX_ROWS[1], "doc_column": "document_id", "anchor": ["complex_id"],
+               "layers": {_CX_ROWS[1]: list(_CX_TYPES)}},
+              {"name": _CX_MEMBERS[0], "kind": "per_document", "base": _CX_MEMBERS[1], "doc_column": "document_id",
+               "anchor": ["complex_id", "member_position"], "layers": {_CX_MEMBERS[1]: list(_CX_MEMBER_TYPES)}},
+              {"name": _CX_DOCUMENT[0], "kind": "release_wide", "base": _CX_DOCUMENT[1], "doc_column": "document_id",
+               "layers": {_CX_DOCUMENT[1]: list(bundle.layers.COMPLEX_DOCUMENT_COLUMNS)}}]
+    one = {"version": {"constant": _complex_part()["id"]}, "status": LAYERS["verbal_complexes"].status, "pins": list(_PINS)}
+    return tables, {layer: dict(one) for _table, layer in (_CX_ROWS, _CX_MEMBERS, _CX_DOCUMENT)}
+
+
+def _complex_types() -> dict[str, dict[str, str]]:
+    bundle = shared_annotation.load()
+    document = {column: ("int" if column == "n_complexes" else "str") for column in bundle.layers.COMPLEX_DOCUMENT_COLUMNS}
+    return {_CX_ROWS[0]: dict(_CX_TYPES), _CX_MEMBERS[0]: dict(_CX_MEMBER_TYPES), _CX_DOCUMENT[0]: document}
+
+
+def _complex_compute(doc: DocumentInput) -> Computed:
+    morph = doc.computed["morph_post"]
+    complexes, members = shared_annotation.verbal_complexes(doc.rows[_TOKENS], morph.rows.get(_MORPH_ROWS, []))
+    document = shared_annotation.verbal_complex_document(morph.document_row, input_sha256=doc.digests[_TOKENS], n_complexes=len(complexes))
+    return Computed({key: rows for key, rows in ((_CX_ROWS, complexes), (_CX_MEMBERS, members)) if rows}, document)
+
+
+def _complex_current(row: Mapping[str, Any], input_sha256: str) -> bool:
+    bundle = shared_annotation.load()
+    part = _complex_part()
+    return (bundle.layers.is_current(row, input_sha256=input_sha256, instrument=bundle.read_instrument(), layers=bundle.layers.COMPLEXES)
+            and (row["rules_version"], row["rules_sha256"], row["correction_sha256"])
+            == (part["id"], part["sha256"], shared_annotation.rules().correction_sha256))
+
+
+def _complex_release_problems(document_rows: Iterable[Mapping[str, Any]], row_counts: Mapping[tuple[str, str], Mapping[str, int]],
+                              documents: Iterable[str]) -> list[str]:
+    bundle = shared_annotation.load()
+    rows, part = list(document_rows), _complex_part()
+    problems = bundle.layers.complex_release_problems(rows, row_counts.get(_CX_ROWS, {}), documents, key="document_id",
+                                                      instrument=bundle.read_instrument(), rules=shared_annotation.rules())
+    members, stated = row_counts.get(_CX_MEMBERS, {}), {row["document_id"]: row["n_complexes"] for row in rows}
+    for what, n in (("documents whose members do not go with their complexes",
+                     sum((count > 0) != (members.get(d, 0) > 0) for d, count in stated.items())),
+                    ("member rows of documents that are not stated", len(set(members) - set(stated))),
+                    ("documents made by other complex rules", sum(row["rules_sha256"] != part["sha256"] for row in rows))):
+        if n:
+            problems.append(f"{what}: {n}")
+    return problems
+
+
+#: PROVISIONAL until the review LA-1 of the rules has passed (INSTRUMENT.json qualification): no release takes a PROVISIONAL layer
+VERBAL_COMPLEXES = Layer("verbal_complexes", ("morphology", "ambiguity", "verbal_complexes"), (_CX_ROWS, _CX_MEMBERS), _CX_DOCUMENT, (_TOKENS,),
+                         _complex_spec, _complex_types, _complex_compute, _complex_current, _complex_release_problems, after=("morph_post",),
+                         count="n_complexes", status="PROVISIONAL",
+                         reads=("token_id", "form", "upos", "xpos", "lemma", "morph", "deprel", "head_token_id", "sentence_id", "unit_id",
+                                "char_start", "char_end"))
+
+
 #: in the order they are computed
-LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST,)}
+LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST, VERBAL_COMPLEXES)}
 
 
 def ordered(names: Iterable[str]) -> list[Layer]:
@@ -145,12 +229,18 @@ def ordered(names: Iterable[str]) -> list[Layer]:
     return [layer for name, layer in LAYERS.items() if name in wanted]
 
 
+def with_after(names: Iterable[str]) -> list[str]:
+    """The named layers and those they read."""
+    wanted = set(names)
+    return [layer.name for layer in ordered(wanted | {a for name in wanted for a in LAYERS[name].after})]
+
+
 def compute(names: Iterable[str], doc: DocumentInput) -> dict[str, Computed]:
     """The named layers of one document, earlier ones first; a layer a named one comes after is computed too, and not returned."""
     wanted = ordered(names)
-    needed = {layer.name for layer in wanted} | {name for layer in wanted for name in layer.after}
-    for layer in ordered(needed):
-        doc.computed[layer.name] = layer.compute(doc)
+    for layer in ordered(with_after(layer.name for layer in wanted)):
+        if layer.name not in doc.computed:
+            doc.computed[layer.name] = layer.compute(doc)
     return {layer.name: doc.computed[layer.name] for layer in wanted}
 
 
@@ -167,12 +257,16 @@ class Switches:
     def layers(self, use: str) -> tuple[str, ...]:
         if use not in USES:
             raise SwitchRefused(f"unknown use {use!r}")
-        return tuple(name for name in LAYERS if (name, use) in self.on)
+        return tuple(name for name in LAYERS if self.refusal(name, use) is None)
 
     def refusal(self, name: str, use: str) -> str | None:
-        if (name, use) in self.on:
-            return None
-        return self.off.get((name, use), f"{name}: {use} is not switched on ({SWITCHES_PATH})")
+        """Why the layer is off for this use. A layer that reads another one is off where that one is."""
+        if (name, use) not in self.on:
+            return self.off.get((name, use), f"{name}: {use} is not switched on ({SWITCHES_PATH})")
+        for other in LAYERS[name].after:
+            if self.refusal(other, use):
+                return f"{name}: {use} counts only where {other} is switched on for {use}"
+        return None
 
 
 def load_switches(checkout: Path = _CHECKOUT) -> Switches:
@@ -211,4 +305,4 @@ def load_switches(checkout: Path = _CHECKOUT) -> Switches:
 
 
 __all__ = ["SWITCHES_PATH", "SWITCHES_SCHEMA", "USES", "STATUS", "SwitchRefused", "DocumentInput", "Computed", "Layer", "LAYERS",
-           "MORPH_POST", "ordered", "compute", "Switches", "load_switches"]
+           "MORPH_POST", "VERBAL_COMPLEXES", "ordered", "with_after", "compute", "Switches", "load_switches"]
