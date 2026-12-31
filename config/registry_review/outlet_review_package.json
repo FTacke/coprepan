@@ -4381,6 +4381,55 @@
     },
     {
       "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_el_guardian:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_el_guardian:ch:section_page_root",
+          "url": "https://elguardian.cr/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "El Guardián",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_el_guardian",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_el_guardian",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://elguardian.cr"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
       "channel_count": 2,
       "channel_kinds": {
         "section_page": 1,
@@ -4670,6 +4719,206 @@
       },
       "channels": [
         {
+          "channel_id": "cr_la_region:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_la_region:ch:section_page_categorias_noticias_costa_rica",
+          "url": "https://laregion.cr/categorias/noticias-costa-rica/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "La Región",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_la_region",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_la_region",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://laregion.cr"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_la_republica:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_la_republica:ch:section_page_nacionales",
+          "url": "https://www.larepublica.net/nacionales/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "La República",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_la_republica",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_la_republica",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "display_name_shared_across_countries",
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.larepublica.net",
+        "https://larepublica.net"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_monumental:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_monumental:ch:section_page_category_nacionales_politica",
+          "url": "https://www.monumental.co.cr/category/nacionales/politica/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "Monumental",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_monumental",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_monumental",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.monumental.co.cr",
+        "https://monumental.co.cr"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
+          "channel_id": "cr_noticias_repretel:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_noticias_repretel:ch:section_page_noticias_de_costa_rica_repretel_noticias",
+          "url": "https://www.repretel.com/noticias-de-costa-rica-repretel/noticias/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "Noticias Repretel",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_noticias_repretel",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_noticias_repretel",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://www.repretel.com",
+        "https://repretel.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 1,
+      "channel_kinds": {
+        "section_page": 1
+      },
+      "channel_legacy_statuses": {
+        "None": 1
+      },
+      "channels": [
+        {
           "channel_id": "cr_pz_actual:ch:section_page_r001",
           "kind": "section_page",
           "legacy_discovered_by": null,
@@ -4751,6 +5000,91 @@
       ],
       "web_origins": [
         "https://sancarlosdigital.com"
+      ]
+    },
+    {
+      "additional_origin_candidates": [],
+      "channel_count": 4,
+      "channel_kinds": {
+        "section_page": 4
+      },
+      "channel_legacy_statuses": {
+        "None": 4
+      },
+      "channels": [
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r001",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_semanario_universidad:ch:section_page_pais_page_49",
+          "url": "https://semanariouniversidad.com/pais/page/49/"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r002",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_semanario_universidad:ch:section_page_pais_page_19",
+          "url": "https://semanariouniversidad.com/pais/page/19/"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r003",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_semanario_universidad:ch:section_page_ultima_hora",
+          "url": "https://semanariouniversidad.com/ultima-hora/"
+        },
+        {
+          "channel_id": "cr_semanario_universidad:ch:section_page_r004",
+          "kind": "section_page",
+          "legacy_discovered_by": null,
+          "legacy_feed_id": null,
+          "legacy_is_active": null,
+          "legacy_last_fail_reason": null,
+          "legacy_status": null,
+          "notes": [],
+          "recommended_channel_id": "cr_semanario_universidad:ch:section_page_page_202",
+          "url": "https://semanariouniversidad.com/page/202/"
+        }
+      ],
+      "country_id": "cr",
+      "display_name": "Semanario Universidad",
+      "hosts_not_of_the_outlet": [],
+      "legacy": [],
+      "outlet_id": "cr_semanario_universidad",
+      "publisher": "unknown",
+      "publisher_evidence": [],
+      "recommended_action": "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES",
+      "recommended_outlet_id": "cr_semanario_universidad",
+      "unknown_fields": [
+        "outlet_type",
+        "outlet_group",
+        "city",
+        "region",
+        "scope",
+        "access_model",
+        "medium"
+      ],
+      "url_rules_are_placeholder": false,
+      "warnings": [
+        "no_channel_was_active_in_legacy"
+      ],
+      "web_origins": [
+        "https://semanariouniversidad.com"
       ]
     },
     {
@@ -19161,7 +19495,7 @@
       ]
     }
   ],
-  "registry_sha256": "081325dcd426ed187ae6b35cfc50cce72a52e49df0b67235aa925faa20a3abb1",
+  "registry_sha256": "18357a26d8d46a5ea3bd3dc2138c34d8bfed5ee2f4dab20eec93fd0e2fdc54e4",
   "review_cases": [
     {
       "case": "channels_on_the_origin_of_another_outlet",
@@ -19177,23 +19511,23 @@
   "summary": {
     "by_recommended_action": {
       "CHECK_CHANNEL_ATTRIBUTION": 5,
-      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 241,
+      "CONFIRM_ID_AND_COMPLETE_ATTRIBUTES": 247,
       "FIND_CHANNELS_OR_LEAVE_UNREGISTERED": 5
     },
     "by_warning": {
       "channels_of_unknown_type": 5,
       "channels_on_hosts_that_are_not_the_outlet": 4,
       "channels_on_the_origin_of_another_outlet": 1,
-      "display_name_shared_across_countries": 28,
+      "display_name_shared_across_countries": 29,
       "id_spelling_differs_from_the_convention": 39,
       "legacy_code_is_not_ascii": 6,
       "no_channel": 5,
-      "no_channel_was_active_in_legacy": 216,
+      "no_channel_was_active_in_legacy": 222,
       "origin_is_plain_http": 1
     },
-    "channels": 694,
+    "channels": 703,
     "ids_changed_by_the_convention": 39,
-    "outlets": 251,
+    "outlets": 257,
     "review_cases": 1
   }
 }

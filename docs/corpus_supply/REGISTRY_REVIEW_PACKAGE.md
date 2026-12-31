@@ -2,7 +2,7 @@
 
 **Status: GENERATED — a recommendation for human review. It registers nothing.** Produced by
 `python -m coprepan.registry_review` from `config/outlet_registry.json`
-(SHA-256 `081325dcd426ed187ae6b35cfc50cce72a52e49df0b67235aa925faa20a3abb1`); a test fails if this page and the registry drift apart.
+(SHA-256 `18357a26d8d46a5ea3bd3dc2138c34d8bfed5ee2f4dab20eec93fd0e2fdc54e4`); a test fails if this page and the registry drift apart.
 What the reviewer decides: [`INDEX.md`](INDEX.md) §16–§17. Full data per outlet and channel:
 [`config/registry_review/outlet_review_package.json`](../../config/registry_review/outlet_review_package.json).
 
@@ -10,11 +10,11 @@ What the reviewer decides: [`INDEX.md`](INDEX.md) §16–§17. Full data per out
 
 | Quantity | Value |
 |---|---|
-| outlets / channels | 251 / 694 |
+| outlets / channels | 257 / 703 |
 | ids that change under the proposed convention | 39 |
 | cases that need a judgement | 1 |
 | action `CHECK_CHANNEL_ATTRIBUTION` | 5 |
-| action `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | 241 |
+| action `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | 247 |
 | action `FIND_CHANNELS_OR_LEAVE_UNREGISTERED` | 5 |
 
 Id convention proposed: `{country_id}_{ASCII slug of the display name, words separated by '_'}`.
@@ -26,11 +26,11 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `channels_of_unknown_type` | 5 |
 | `channels_on_hosts_that_are_not_the_outlet` | 4 |
 | `channels_on_the_origin_of_another_outlet` | 1 |
-| `display_name_shared_across_countries` | 28 |
+| `display_name_shared_across_countries` | 29 |
 | `id_spelling_differs_from_the_convention` | 39 |
 | `legacy_code_is_not_ascii` | 6 |
 | `no_channel` | 5 |
-| `no_channel_was_active_in_legacy` | 216 |
+| `no_channel_was_active_in_legacy` | 222 |
 | `origin_is_plain_http` | 1 |
 
 ## Cases that need a judgement
@@ -179,12 +179,18 @@ Id convention proposed: `{country_id}_{ASCII slug of the display name, words sep
 | `cr_crhoy` | CRHoy | https://www.crhoy.com<br>https://crhoy.com | 1 rss, 1 sitemap, 2 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_delfino_cr` | Delfino.cr | https://delfino.cr | 3 section_page, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_diario_extra` | Diario Extra | https://www.diarioextra.com | 2 rss, 1 sitemap, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
+| `cr_el_guardian` | El Guardián | https://elguardian.cr | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_el_mundo_cr` | El Mundo CR | https://elmundo.cr | 1 section_page, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `cr_el_observador_cr` | El Observador CR | https://observador.cr | 3 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `id_spelling_differs_from_the_convention`<br>`no_channel_was_active_in_legacy` |
 | `cr_guana_noticias` | Guana Noticias | https://guananoticias.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_la_nacion` | La Nación | https://www.nacion.com | 2 rss, 2 sitemap | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` |  |
+| `cr_la_region` | La Región | https://laregion.cr | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cr_la_republica` | La República | https://www.larepublica.net<br>https://larepublica.net | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cr_monumental` | Monumental | https://www.monumental.co.cr<br>https://monumental.co.cr | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cr_noticias_repretel` | Noticias Repretel | https://www.repretel.com<br>https://repretel.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_pz_actual` | PZ Actual | https://pzactual.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cr_san_carlos_digital` | San Carlos Digital | https://sancarlosdigital.com | 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
+| `cr_semanario_universidad` | Semanario Universidad | https://semanariouniversidad.com | 4 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_14ymedio` | 14ymedio | https://www.14ymedio.com | 1 rss, 1 section_page | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_5_de_septiembre` | 5 de Septiembre | https://www.5septiembre.cu<br>https://5septiembre.cu | 1 rss | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
 | `cu_cibercuba` | CiberCuba | https://www.cibercuba.com | 3 archive, 1 sitemap_index | `CONFIRM_ID_AND_COMPLETE_ATTRIBUTES` | `no_channel_was_active_in_legacy` |
