@@ -1,0 +1,181 @@
+{
+ "components": {
+  "ambiguity": {
+   "files": {
+    "linguistic_annotation/morphology.py": "5f1e0a3e1d7c82fbbcf9596afc7a7190c3cab4875af37a29a31af7b40e64895e",
+    "rules/morph-post-v1/lexicon.csv.xz": "ec20a02256eb636f677b773d29233108d13b37f8e71154e508bf74d61f319b98",
+    "rules/morph-post-v1/rules.json": "b3f1bf2553580ea64a87d33d27b8b3a4fb472aedbad5c6431f30fee349e0ac44"
+   },
+   "gives": "layer morph_post: analysis_state, open_features, ambiguity_types",
+   "id": "phs-morph-ambiguity/v1",
+   "reads": "parser",
+   "same_answers_as": [],
+   "sha256": "086682abb7555c02d5b1f6c912c09cc67db456a1c0e5102bb9f62dad3583a024"
+  },
+  "entities": {
+   "files": {
+    "linguistic_annotation/parsing.py": "e3b2fa571143a1ca2785d1339f7c9c7e1c864ac9376294b52c46468ef2487c3e"
+   },
+   "gives": "ent_type and ent_iob only",
+   "id": "es_core_news_lg@3.8.0",
+   "model": "es_core_news_lg",
+   "model_sha256": "0c33759e159b4882f150bcc868c01b78766211638276af7a65fd025f4174aab7",
+   "model_version": "3.8.0",
+   "same_answers_as": [],
+   "sha256": "45226978cdef0e069e158c48e3b216562bb877e6664c4456d0ccf323ae705d4c"
+  },
+  "morphology": {
+   "files": {
+    "linguistic_annotation/morphology.py": "5f1e0a3e1d7c82fbbcf9596afc7a7190c3cab4875af37a29a31af7b40e64895e",
+    "rules/morph-post-v1/lemma_rules.csv": "127ef593b26008a49f10f1124fe466d15d652fe310f9a3ca79b3ee3474e0e719",
+    "rules/morph-post-v1/lexicon.csv.xz": "ec20a02256eb636f677b773d29233108d13b37f8e71154e508bf74d61f319b98",
+    "rules/morph-post-v1/rules.json": "b3f1bf2553580ea64a87d33d27b8b3a4fb472aedbad5c6431f30fee349e0ac44",
+    "rules/morph-post-v1/transitions.csv": "737c76fe20166d31f4870352d123f579e700c8168c5f1ec57938a6be805e69b6"
+   },
+   "gives": "layer morph_post: post_ values and rule_id",
+   "id": "morph_es_3",
+   "reads": "parser",
+   "same_answers_as": [
+    "1ff52aa38ffb687f89261e7199e23fc298bd1cf0892e83db4bff05677301489d"
+   ],
+   "sha256": "b3434420537ce377248308facb725192b1d584b41c3c2fcf4f6f724bff50344b",
+   "version": 3
+  },
+  "parser": {
+   "files": {
+    "linguistic_annotation/parsing.py": "e3b2fa571143a1ca2785d1339f7c9c7e1c864ac9376294b52c46468ef2487c3e",
+    "linguistic_annotation/tokens.py": "95153a0b36bf1b79d06118a073d343bd792ac201dc0c1cd8902e3657895912f8"
+   },
+   "gives": "tokens, lemma, part of speech, morphology, dependencies, sentences",
+   "id": "es_dep_news_trf@3.8.0",
+   "model": "es_dep_news_trf",
+   "model_sha256": "fab616735d79cc7aa2dbf294177ae3b5f248a2bbf99b927665027b4a383e50c7",
+   "model_version": "3.8.0",
+   "pipeline": [
+    "transformer",
+    "morphologizer",
+    "parser",
+    "attribute_ruler",
+    "lemmatizer"
+   ],
+   "same_answers_as": [],
+   "sha256": "265d97fb5e7f753b1e0e5dd8bdcfd45b73e91729be1d467d36b28d8ea0b03389"
+  },
+  "verbal_complexes": {
+   "files": {
+    "linguistic_annotation/tokens.py": "95153a0b36bf1b79d06118a073d343bd792ac201dc0c1cd8902e3657895912f8",
+    "linguistic_annotation/verbal_complex.py": "cc5bbfc7e777b612330e0d4e4dc4bf003bff07ac1cf0c2bb9e273d63541d52a7"
+   },
+   "gives": "verbal complexes and their members",
+   "id": "corapan3-verbal-complex/v2",
+   "reads": "parser",
+   "same_answers_as": [],
+   "sha256": "2d71f4daa473493fa7268fb014804ae8d902ce3307200f1c2857c90608a1693b"
+  },
+  "word_count": {
+   "files": {
+    "linguistic_annotation/word_count.py": "7346ba4c802b611dd4cf0464c96ea9d71065d73256dc2a545ff45a473d41d130"
+   },
+   "gives": "words_by_form",
+   "id": "phs-word-count/v1",
+   "reads": "parser",
+   "same_answers_as": [],
+   "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
+  }
+ },
+ "id": "crosscorpus-linguistic-annotation/1.0.0",
+ "libraries": {
+  "curated-tokenizers": [
+   "0.0.9"
+  ],
+  "curated-transformers": [
+   "0.1.1"
+  ],
+  "spacy": [
+   "3.8.15"
+  ],
+  "spacy-curated-transformers": [
+   "0.3.1"
+  ],
+  "torch": [
+   "2.13.0",
+   "2.8.0"
+  ]
+ },
+ "profiles": {
+  "press/v1": {
+   "corpus": "coprepan",
+   "sentence_policy": [
+    "press-unit-free-segmentation/v1"
+   ],
+   "text_preparation": [
+    "normalization=text-normalization/1; text_types=text-types/2"
+   ],
+   "why": "The text is edited writing in typed units: residues of the web page are removed, nothing is joined or hidden, and the parser segments each unit freely, so no sentence crosses a unit (CPD-0049)."
+  },
+  "radio/v1": {
+   "corpus": "corapan",
+   "sentence_policy": [
+    "layer2-terminals-forced/v1"
+   ],
+   "text_preparation": [
+    "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=asr_raw"
+   ],
+   "why": "The text is recognised speech: filled pauses and non-speech events are hidden from the parser, split numbers and word continuations are joined, and the recogniser's final marks are forced as sentence starts, because free segmentation missed 16 % of them (D33, D35)."
+  }
+ },
+ "schema": "crosscorpus-linguistic-instrument/v1",
+ "sha256": "167f7d0ce541de09733da9c5e276857c35ea694dd3e5b7e9ca570cd78b897584",
+ "uses": {
+  "ambiguity": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy",
+   "morphology",
+   "ambiguity"
+  ],
+  "dependencies": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy"
+  ],
+  "entities": [
+   "entities",
+   "libraries",
+   "text_preparation"
+  ],
+  "forms": [
+   "parser",
+   "libraries",
+   "text_preparation"
+  ],
+  "lemma_and_morphology": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy",
+   "morphology"
+  ],
+  "sentences": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy"
+  ],
+  "verbal_complexes": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy",
+   "verbal_complexes"
+  ],
+  "words_by_form": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "word_count"
+  ]
+ }
+}

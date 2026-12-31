@@ -158,6 +158,9 @@ fraction; a fraction is not a canonical value of the release contract (§4.1 the
 today — no release document holds a share — but analysis tables could not be pinned as record sets
 of the release contract in that form.
 
+**Shared linguistic annotation** (2026-12-31): one implementation for both corpora, bundle `crosscorpus-linguistic-annotation/v1`, home CO.RA.PAN (D245), here
+[CPD-0094](../decisions/CPD-0094_one-linguistic-instrument-for-both-corpora.md). Prepared, not active.
+
 **NLP layer, verb forms with a wrong lemma** (reported by the Panhispanic Studies session on 30.12.2026, their PHS-D035; not
 reproduced here). `es_dep_news_trf` 3.8.0 has no label for the second person of the imperfect subjunctive, so `-ras`/`-ses`/
 `-rais`/`-seis` forms are read as first or third person and the rule lemmatiser returns the form itself (`hubieras`, `hubieses`,

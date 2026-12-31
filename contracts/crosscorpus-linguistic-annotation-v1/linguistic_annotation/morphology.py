@@ -1,11 +1,9 @@
-"""Deterministic post-correction of Spanish verb lemmas and morphology, the layer ``morph_post``. **PREPARED, NOT ACTIVE.**
+"""Deterministic post-correction of Spanish verb lemmas and morphology, the layer ``morph_post``.
 
-Nothing productive imports this module and no corpus has the layer. The source of the rules is ``panhispanic_studies``
-(correction ``morph_es_3``, PHS-D038/D039; its R function ``morph_layer()`` is the specification of the output). This is the
-second implementation: it reads the rule bundle that repository exports (``contracts/morph-post-v1/``, every file held to the
-``DIGEST.json`` beside it). Plan: ``docs/nlp/MORPH_POST_LAYER.md``.
+The rules are data (``rules/morph-post-v1/``, every file held to the ``DIGEST.json`` beside it); this module applies them. The R function
+``morph_layer()`` of ``panhispanic_studies`` answers the same question for releases without the layer and is held to the same vectors.
 
-Standard library only and nothing from ``coprepan``, so that the radio corpus can use the file unchanged.
+Standard library only.
 
 The form decides, never the context: :func:`judge` is a pure function of one observation (form, part of speech, lemma and the
 parser's mood, tense, person and number). The parser's values are never changed; the result stands beside them.
