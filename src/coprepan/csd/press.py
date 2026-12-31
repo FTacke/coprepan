@@ -187,7 +187,8 @@ def types_json(layers: Iterable[str] = ()) -> dict[str, dict[str, str]]:
         from .. import linguistic_layers as LL
 
         for layer in LL.ordered(layers):
-            registry.update(layer.types())
+            for table, columns in layer.types().items():                      # a stand-off layer adds columns to a press table
+                registry.setdefault(table, {}).update(columns)
     return registry
 
 
@@ -201,7 +202,9 @@ def load_spec(layers: Iterable[str] = ()):
         from .. import linguistic_layers as LL
 
         for layer in LL.ordered(layers):
-            tables, specs = layer.spec()
+            tables, standoff, specs = layer.spec()
+            for table in raw["tables"]:
+                table["layers"].update(standoff.get(table["name"], {}))
             raw["tables"] += tables
             raw["layers"].update(specs)
     return S.load(raw)

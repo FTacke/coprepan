@@ -58,6 +58,7 @@ test_qa_candidate_rules.py  # the allow rules of 2026-12-17 (sv_diario_el_mundo,
 test_qa_candidate_rules_mx_ni.py  # the allow rules of 2026-12-30 for Mexico and Nicaragua qualify the articles the preserved listing pages named and none of their navigation
 test_qa_candidate_rules_p1.py  # the allow rules of 2026-12-31 for Nicaragua, Cuba and Uruguay qualify the articles the listing pages of the priority wave named and none of their navigation
 test_qa_candidate_rules_w2.py  # the allow rules of 2026-12-31 for Uruguay, Bolivia and El Salvador qualify the articles the listing pages named and none of their navigation; two outlets key articles by their query parameter
+test_qa_candidate_rules_w3.py  # the allow rules of 2026-12-31 for Chile, Mexico, Costa Rica, El Salvador and Bolivia (wave q1-w3): articles of the preserved listing pages qualify, their other links do not
 test_qa_candidate_rules_w5.py  # the allow rules of 2026-12-31 for the deficit countries (Peru, Guatemala, Puerto Rico, Honduras, El Salvador) qualify the articles the listing pages named and none of their navigation
 test_qa_repairs.py  # the repairs after the qualification waves of 2026-12-17: dead and duplicate channels disabled, robots-named sitemaps registered, the first read is a sitemap where the feed is dead
 test_derive_intake_plan.py  # the plan of the targeted intake of 2026-12-18 derived from in5 and the qualification evaluations: valid, deterministic, named by its authorization record by digest, special strata and blocked outlets left out

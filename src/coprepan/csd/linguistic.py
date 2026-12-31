@@ -43,10 +43,10 @@ class LinguisticRefused(ValueError):
 
 
 def state_layers(store: Store, state_id: str) -> tuple[str, ...]:
-    """The layers whose tables are in the state's frozen specification."""
+    """The layers the state's frozen specification holds."""
     raw = json.loads((store.release_dir(state_id) / "CORPUS_SPEC.json").read_text(encoding="utf-8"))
-    have = {t["name"] for t in raw["tables"]}
-    return tuple(name for name, layer in LL.LAYERS.items() if set(layer.tables) <= have)
+    have = {(t["name"], layer) for t in raw["tables"] for layer in t["layers"]}
+    return tuple(name for name, layer in LL.LAYERS.items() if set(layer.keys) <= have)
 
 
 def press_spec(layers: Sequence[str] = ()):
@@ -83,8 +83,9 @@ def head_of_index(index_path: Path | str) -> str:
     return json.loads(row[0])["state"]
 
 
-def layer_tables(names: Iterable[str]) -> tuple[str, ...]:
-    return tuple(t for layer in LL.ordered(names) for t in layer.tables)
+def layer_keys(names: Iterable[str]) -> frozenset[tuple[str, str]]:
+    """The (table, layer) pairs of the named layers: a stand-off layer shares its table with the press's own layers."""
+    return frozenset(key for layer in LL.ordered(names) for key in layer.keys)
 
 
 # --- a new document (the incremental intake) -------------------------------------------------------------------------------------
@@ -112,11 +113,12 @@ def add_to_document(document_id: str, tables: dict[str, dict[str, list]], names:
     doc = document_input(document_id, tables, inputs, spec)
     present = [layer.name for layer in wanted if doc.rows[layer.inputs[0]]]
     computed, failed = _compute_each(doc, present)
+    added: dict[tuple[str, str], list] = {}
     for name, result in computed.items():
-        for (table, layer), rows in result.rows.items():
-            tables[table] = {layer: rows}
-        table, layer = LL.LAYERS[name].document_table
-        tables[table] = {layer: [result.document_row]}
+        added.update(result.rows)
+        added[LL.LAYERS[name].document_table] = [result.document_row]
+    for (table, layer), rows in added.items():                  # beside what the table has: a stand-off layer joins the tokens
+        tables[table] = {**tables.get(table, {}), layer: rows}
     return failed
 
 
@@ -194,7 +196,7 @@ def layer_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], st
     """Why a release binding these parts may not carry the layer (empty: complete, current, computed on the bound tokens)."""
     layer = LL.LAYERS[name]
     members = set(documents)
-    bound = {t for t, _l, _k in binding}
+    bound = {(t, l) for t, l, _k in binding}
     inputs = {d: pid for d, pid in _bound(binding, layer.inputs[0]).items() if d in members}
     located = _locate(store, inputs)
     wanted = [d for d in inputs if located[d][2] > 0]
@@ -205,22 +207,22 @@ def layer_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], st
     stale = sum(1 for d, entry in entries.items() if rows[d]["input_sha256"] != entry["content_digest"])
     if stale:
         problems.append(f"{stale} document(s) computed on other rows than the bound ones")
-    problems += [f"it reads {a}, which these parts do not hold" for a in layer.after if not bound & set(LL.LAYERS[a].tables)]
+    problems += [f"it reads {a}, which these parts do not hold" for a in layer.after if not bound & set(LL.LAYERS[a].keys)]
     return problems
 
 
 def bound_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str]) -> list[str]:
     """:func:`layer_problems` of every layer the binding holds a part of (``release.freeze``, kind ``release``)."""
-    bound = {t for t, _l, _k in binding}
-    return [f"{name}: {p}" for name, layer in LL.LAYERS.items() if bound & set(layer.tables)
+    bound = {(t, l) for t, l, _k in binding}
+    return [f"{name}: {p}" for name, layer in LL.LAYERS.items() if bound & set(layer.keys)
             for p in layer_problems(store, spec, binding, documents, name)]
 
 
 def release_selection(store: Store, spec, binding: Mapping[tuple[str, str, str], str], members: Sequence[str], names: Sequence[str],
-                      switches: LL.Switches) -> tuple[list[str], dict[str, dict[str, Any]]]:
-    """``(tables the release leaves out, per layer what was decided)`` for the layers ``names`` of the working state: a layer goes in
-    only when the release switch is on and it is complete for the members."""
-    drop: list[str] = []
+                      switches: LL.Switches) -> tuple[list[tuple[str, str]], dict[str, dict[str, Any]]]:
+    """``((table, layer) pairs the release leaves out, per layer what was decided)`` for the layers ``names`` of the working state: a
+    layer goes in only when the release switch is on and it is complete for the members."""
+    drop: list[tuple[str, str]] = []
     report: dict[str, dict[str, Any]] = {}
     for layer in LL.ordered(names):
         why = switches.refusal(layer.name, "release")
@@ -231,7 +233,7 @@ def release_selection(store: Store, spec, binding: Mapping[tuple[str, str, str],
         report[layer.name] = {"included": not problems, **({"why": problems[:10]} if problems else
                                                            {"decision": switches.on[(layer.name, "release")]})}
         if problems:
-            drop += list(layer.tables)
+            drop += list(layer.keys)
     return drop, report
 
 
@@ -434,7 +436,7 @@ def _with_what_it_reads(names: Sequence[str], carried: Sequence[str]) -> None:
 
 def introduce(*, store_root: Path | str, index_path: Path | str, state_id: str, layers: Sequence[str],
               switches: LL.Switches | None = None) -> dict[str, Any]:
-    """The chain takes the layer's tables, empty: from the next intake on, new documents have their rows (switch ``new_documents``).
+    """The chain takes the layer (its tables and stand-off columns), empty: from the next intake on, new documents have their rows (switch ``new_documents``).
     No part is written or rebound."""
     switches = switches if switches is not None else LL.load_switches()
     names = [layer.name for layer in LL.ordered(layers)]
@@ -451,7 +453,8 @@ def introduce(*, store_root: Path | str, index_path: Path | str, state_id: str, 
 
 
 def remove(*, store_root: Path | str, index_path: Path | str, state_id: str, layers: Sequence[str], decision: str) -> dict[str, Any]:
-    """The way back: the chain drops the layer's tables. Its parts stay stored, unbound; no other part changes."""
+    """The way back: the chain drops the layer (its tables and stand-off columns). Its parts stay stored, unbound; no other part
+    changes."""
     if not str(decision or "").strip():
         raise LinguisticRefused("a layer is removed only under a recorded decision (decision reference missing)")
     names = [layer.name for layer in LL.ordered(layers)]
@@ -462,8 +465,8 @@ def remove(*, store_root: Path | str, index_path: Path | str, state_id: str, lay
         orphaned = [f"{n} reads {a}" for n in wanted for a in LL.LAYERS[n].after if a not in wanted]
         if orphaned:
             raise LinguisticRefused(f"{'; '.join(orphaned)}: remove it together with what it reads")
-        gone = set(layer_tables(names))
-        binding = {k: v[0] for k, v in head.prev.items() if k[0] not in gone}
+        gone = layer_keys(names)
+        binding = {k: v[0] for k, v in head.prev.items() if k[:2] not in gone}
         return {"written": True, **head.move(press_spec(wanted), binding, decision=decision, provenance={
             "step": "remove", "layers": names}, reason=f"the chain drops linguistic layer(s) {', '.join(names)} (decision {decision})")}
 
@@ -538,9 +541,15 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
                 pins, cluster = survey.entries[document]["binds"], survey.cluster_of[document]
                 for name, result in computed.items():
                     layer = LL.LAYERS[name]
-                    table, lname = layer.document_table
-                    items = [(t, l, rows) for (t, l), rows in result.rows.items()] + [(table, lname, [result.document_row])]
-                    parts = {t: (l, intake.add_computed(t, document, rows, pins=pins, cluster=cluster)) for t, l, rows in items}
+                    parts = {}
+                    for (t, l), rows in (*result.rows.items(), (layer.document_table, [result.document_row])):
+                        if (t, l) in layer.standoff:                       # beside the stored base part, which stays as it is
+                            base = survey.binding[(t, survey.spec.table(t).base, document)]
+                            pid = intake.add_layer_part(t, l, document, rows, anchor_part=base, merged=pins, doc_parts={},
+                                                        cluster=cluster)
+                        else:
+                            pid = intake.add_computed(t, document, rows, pins=pins, cluster=cluster)
+                        parts[t] = (l, pid)
                     survey.done[(name, document)] = parts
                     entries.append({"layer": name, "document_id": document, "row": result.document_row, "parts": parts})
             receipt = intake.close(provenance={"kind": PROVENANCE_KIND, "from_state": head.previous, "layers": names,
@@ -559,7 +568,7 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
         # the binding: the head's, and for every document that is done its layer parts in place of the head's
         for (name, document), parts in survey.done.items():
             layer = LL.LAYERS[name]
-            for table, lname in (*layer.row_tables, layer.document_table):
+            for table, lname in layer.keys:
                 binding.pop((table, lname, document), None)
             for table, (lname, pid) in parts.items():
                 binding[(table, lname, document)] = pid
@@ -567,13 +576,14 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
         moved = head.move(survey.spec, binding, decision=decision, fail_at=fail_at, provenance={
             "step": "backfill", "layers": names, "documents": len(todo), "remaining": remaining, "written": written},
             reason=f"the chain takes linguistic layer(s) {', '.join(names)} (decision {decision})")
-        tokens_same = all(binding.get(k) == v[0] for k, v in head.prev.items() if k[0] == BINDING_TOKENS[0]) and \
-            sum(1 for k in binding if k[0] == BINDING_TOKENS[0]) == sum(1 for k in head.prev if k[0] == BINDING_TOKENS[0])
+        linguistic = layer_keys(LL.LAYERS)          # the token table's own parts (tokens, NER): the same before and after
+        tokens_of = lambda bound: {k for k in bound if k[0] == BINDING_TOKENS[0] and k[:2] not in linguistic}  # noqa: E731
+        tokens_same = tokens_of(binding) == tokens_of(head.prev) and all(binding[k] == head.prev[k][0] for k in tokens_of(head.prev))
     return {"written": True, **moved, **before, "documents_processed": len(todo), "remaining": remaining, "failed": failed,
             "batches": batches, **written, "token_parts_unchanged": tokens_same,
             "seconds": round(time.perf_counter() - started, 3), "finished_utc": utc_now()}
 
 
-__all__ = ["LinguisticRefused", "KIND", "press_spec", "press_types", "state_layers", "spec_for_state", "head_spec", "head_of_index", "layer_tables",
+__all__ = ["LinguisticRefused", "KIND", "press_spec", "press_types", "state_layers", "spec_for_state", "head_spec", "head_of_index", "layer_keys",
            "document_input", "add_to_document", "document_rows", "layer_problems", "bound_problems", "release_selection", "plan",
            "introduce", "remove", "backfill"]

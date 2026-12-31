@@ -183,7 +183,7 @@ class CorpusSpec:
         if self.documents_table in drop:
             raise SpecError("the documents table is never left out")
         raw = json.loads(canonical(self.raw))
-        gone = {l for t in self.tables if t.name in drop for l in t.layers}
+        gone = {l for t in self.tables if t.name in drop for l in t.layers} - {l for t in self.tables if t.name not in drop for l in t.layers}
         raw["tables"] = [t for t in raw["tables"] if t["name"] not in drop]
         raw["layers"] = {k: v for k, v in raw["layers"].items() if k not in gone}
         problems = [f"{k} depends on {x}" for k, v in raw["layers"].items()
@@ -242,6 +242,7 @@ def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None 
                                      tuple(spec.get("on_document_layers", ())), tuple(spec.get("inputs", ())), scope, metadata)
         tables = []
         seen_layers: dict[str, str] = {}
+        spread: set[str] = set()          # layers first met as the base layer of a document table: such a one may lie in further ones
         for t in raw["tables"]:
             if t["kind"] not in KINDS:
                 raise SpecError(f"{t['name']}: kind {t['kind']!r}")
@@ -260,9 +261,14 @@ def load(raw: Mapping[str, Any], *, columns: Mapping[str, Sequence[str]] | None 
             for layer in t["layers"]:
                 if layer not in layers:
                     raise SpecError(f"{t['name']}: layer {layer!r} is not declared")
-                if layer in seen_layers:
-                    raise SpecError(f"layer {layer!r} is used by {seen_layers[layer]} and {t['name']}: one layer, one table")
-                seen_layers[layer] = t["name"]
+                # one layer may be the parts of one annotation spread over tables (the radio's ``vc``), only as the base layer of each
+                own_base = layer == t["base"] and t["kind"] != "corpus_scoped" and t["name"] != raw.get("documents_table", "documents")
+                if layer in seen_layers and not (own_base and layer in spread):
+                    raise SpecError(f"layer {layer!r} is used by {seen_layers[layer]} and {t['name']}: one layer, one table "
+                                    "(but for the base layer of several document tables)")
+                if own_base and layer not in seen_layers:
+                    spread.add(layer)
+                seen_layers.setdefault(layer, t["name"])
             anchor = tuple(t["anchor"]) if t.get("anchor") else None
             if anchor and not set(anchor) <= set(t["layers"][t["base"]]):
                 raise SpecError(f"{t['name']}: the anchor {anchor} is not in the base layer")

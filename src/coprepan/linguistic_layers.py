@@ -59,7 +59,8 @@ class Layer:
     row_tables: tuple[tuple[str, str], ...]      # (table, layer name of the CSD specification)
     document_table: tuple[str, str]
     inputs: tuple[tuple[str, str], ...]          # the stored rows compute() reads, the first is the one whose digest it names
-    spec: Callable[[], tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]]       # (CSD tables, CSD layer specifications)
+    #: (new CSD tables, {press table: {stand-off layer: its columns}}, CSD layer specifications)
+    spec: Callable[[], tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]]
     types: Callable[[], dict[str, dict[str, str]]]
     compute: Callable[[DocumentInput], Computed]
     is_current: Callable[[Mapping[str, Any], str], bool]                              # (stored document row, input digest)
@@ -68,36 +69,38 @@ class Layer:
     count: str = "n_rows"                        # the document row's column that states the rows of the first row table
     reads: tuple[str, ...] = ("token_id", "form", "upos", "lemma", "morph")     # the token columns compute() reads
     status: str = STATUS                         # the CSD admission status of its parts
+    standoff: tuple[tuple[str, str], ...] = ()   # those of row_tables that are stand-off layers of a table the press has already
 
     @property
-    def tables(self) -> tuple[str, ...]:
-        return tuple(t for t, _l in (*self.row_tables, self.document_table))
+    def keys(self) -> tuple[tuple[str, str], ...]:
+        """Every (table, layer) the layer has in the dataset."""
+        return (*self.row_tables, self.document_table)
 
 
 # --- morph_post ----------------------------------------------------------------------------------------------------------------------
 
-_MORPH_ROWS, _MORPH_DOCUMENT = ("morph_post", "morph_post"), ("morph_post_documents", "morph_post_document")
+# the names and the form are what the Studies reader looks for (panhispanic_studies R/morph_layer_read.R): a stand-off layer of
+# ``tokens`` on its anchor ``token_id``, and a table of its own with one row per processed document
+_MORPH_ROWS, _MORPH_DOCUMENT = ("tokens", "morph_post"), ("morph_post_documents", "morph_post_documents")
 _TOKENS = ("tokens", "token")
 #: the parser artefact a layer part rests on, pinned like the tokens' own parts: a release freeze refuses a layer part whose pin is not the
 #: tokens' (contract section 8, rule 4)
 _PINS = ["nlp_fingerprint", "extraction_payload_sha256"]
 
 
-def _morph_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+def _morph_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]:
     bundle = shared_annotation.load()
-    rows, document = ["token_id", *bundle.layers.COLUMNS], list(bundle.layers.DOCUMENT_COLUMNS)
-    tables = [{"name": _MORPH_ROWS[0], "kind": "per_document", "base": _MORPH_ROWS[1], "doc_column": "document_id", "anchor": ["token_id"],
-               "layers": {_MORPH_ROWS[1]: rows}},
-              {"name": _MORPH_DOCUMENT[0], "kind": "release_wide", "base": _MORPH_DOCUMENT[1], "doc_column": "document_id",
-               "layers": {_MORPH_DOCUMENT[1]: document}}]
+    tables = [{"name": _MORPH_DOCUMENT[0], "kind": "release_wide", "base": _MORPH_DOCUMENT[1], "doc_column": "document_id",
+               "layers": {_MORPH_DOCUMENT[1]: list(bundle.layers.DOCUMENT_COLUMNS)}}]
+    standoff = {_MORPH_ROWS[0]: {_MORPH_ROWS[1]: list(bundle.layers.COLUMNS)}}          # the anchor column is the table's own
     one = {"version": {"constant": f"{bundle.morphology.LAYER.replace('_', '-')}/v1"}, "status": LAYERS["morph_post"].status,
            "pins": list(_PINS)}
-    return tables, {_MORPH_ROWS[1]: dict(one), _MORPH_DOCUMENT[1]: dict(one)}
+    return tables, standoff, {_MORPH_ROWS[1]: dict(one), _MORPH_DOCUMENT[1]: dict(one)}
 
 
 def _morph_types() -> dict[str, dict[str, str]]:
     bundle = shared_annotation.load()
-    rows = {column: "str" for column in ("token_id", *bundle.layers.COLUMNS)}
+    rows = {column: "str" for column in bundle.layers.COLUMNS}
     document = {column: ("int" if column in ("correction_version", "n_rows") else "str") for column in bundle.layers.DOCUMENT_COLUMNS}
     return {_MORPH_ROWS[0]: rows, _MORPH_DOCUMENT[0]: document}
 
@@ -136,12 +139,14 @@ def _morph_release_problems(document_rows: Iterable[Mapping[str, Any]], row_coun
 
 
 MORPH_POST = Layer("morph_post", ("morphology", "ambiguity"), (_MORPH_ROWS,), _MORPH_DOCUMENT, (_TOKENS,), _morph_spec, _morph_types,
-                   _morph_compute, _morph_current, _morph_release_problems)
+                   _morph_compute, _morph_current, _morph_release_problems, standoff=(_MORPH_ROWS,))
 
 # --- verbal_complexes ----------------------------------------------------------------------------------------------------------------
 
-_CX_ROWS, _CX_MEMBERS = ("verbal_complexes", "verbal_complex"), ("verbal_complex_members", "verbal_complex_member")
-_CX_DOCUMENT = ("verbal_complex_documents", "verbal_complex_document")
+# the names are the radio's and what the Studies reader looks for (PHS-D042): one layer ``vc`` spread over the two tables of rows, and a
+# table of its own with one row per processed document
+_CX_ROWS, _CX_MEMBERS = ("verbal_complexes", "vc"), ("verbal_complex_members", "vc")
+_CX_DOCUMENT = ("verbal_complex_documents", "verbal_complex_documents")
 #: CO.RA.PAN's columns (release_analysis/verbal_complexes.py derive_rows) with the press's ids; every column with its type
 _CX_TYPES = {
     **{c: "str" for c in ("complex_id", "unit_id", "rules_version", "predicate_token_id", "predicate_lemma", "finiteness", "tense", "mood",
@@ -160,7 +165,7 @@ def _complex_part() -> Mapping[str, Any]:
     return shared_annotation.load().read_instrument()["components"]["verbal_complexes"]
 
 
-def _complex_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+def _complex_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]:
     bundle = shared_annotation.load()
     tables = [{"name": _CX_ROWS[0], "kind": "per_document", "base": _CX_ROWS[1], "doc_column": "document_id", "anchor": ["complex_id"],
                "layers": {_CX_ROWS[1]: list(_CX_TYPES)}},
@@ -169,7 +174,7 @@ def _complex_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
               {"name": _CX_DOCUMENT[0], "kind": "release_wide", "base": _CX_DOCUMENT[1], "doc_column": "document_id",
                "layers": {_CX_DOCUMENT[1]: list(bundle.layers.COMPLEX_DOCUMENT_COLUMNS)}}]
     one = {"version": {"constant": _complex_part()["id"]}, "status": LAYERS["verbal_complexes"].status, "pins": list(_PINS)}
-    return tables, {layer: dict(one) for _table, layer in (_CX_ROWS, _CX_MEMBERS, _CX_DOCUMENT)}
+    return tables, {}, {layer: dict(one) for _table, layer in (_CX_ROWS, _CX_MEMBERS, _CX_DOCUMENT)}
 
 
 def _complex_types() -> dict[str, dict[str, str]]:

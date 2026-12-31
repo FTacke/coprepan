@@ -341,7 +341,7 @@ def freeze(store: Store, spec: CorpusSpec, *, state_id: str, kind: str, document
     if kind == "release" and package_derivation is None and spec.corpus == OWN_CORPUS and not problems:
         from .. import linguistic_layers as LL
 
-        if {t for t, _l, _k in binding} & {t for layer in LL.LAYERS.values() for t in layer.tables}:
+        if {(t, l) for t, l, _k in binding} & {key for layer in LL.LAYERS.values() for key in layer.keys}:
             from .linguistic import bound_problems                  # a linguistic layer goes in complete or not at all
 
             problems += bound_problems(store, spec, binding, documents)
@@ -463,8 +463,8 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
     ``provenance.from_state`` name the working state; ``readings.release_decision`` is ``decision`` ({id, by, at}).
     ``without_layers`` (section 3.5): stand-off layers the release leaves out (``CorpusSpec.without_layers`` refuses one a kept
     part depends on); the release's specification then differs from the state's, a declared ``spec_change``.
-    A linguistic layer the state carries (``linguistic_layers``) is left out, both its tables, unless its ``release`` switch is on
-    (``linguistic_switches``, default: the tracked configuration) and it is complete for the members
+    A linguistic layer the state carries (``linguistic_layers``) is left out -- its stand-off layers as above, its own tables whole --
+    unless its ``release`` switch is on (``linguistic_switches``, default: the tracked configuration) and it is complete for the members
     (``csd.linguistic.release_selection``); ``readings.linguistic_layers`` says which."""
     source = manifest(store, from_state)
     if source.get("freeze_kind") != "working_state":
@@ -495,17 +495,23 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
     if spec.corpus == OWN_CORPUS:
         from .. import linguistic_layers as LL
 
-        have = {t.name for t in spec.tables}
-        names = [n for n, layer in LL.LAYERS.items() if set(layer.tables) <= have]
+        have = {(t.name, layer) for t in spec.tables for layer in t.layers}
+        names = [n for n, layer in LL.LAYERS.items() if set(layer.keys) <= have]
         if names:
             from .linguistic import release_selection
 
             switches = linguistic_switches if linguistic_switches is not None else LL.load_switches()
             gone, layered = release_selection(store, spec, binding, order, names, switches)
             if gone:
-                spec = spec.without_tables(gone)
-                binding = {k: pid for k, pid in binding.items() if k[0] not in gone}
-                reason = f"the release leaves out linguistic table(s) {', '.join(sorted(gone))}"
+                standoff = {key for n in names for key in LL.LAYERS[n].standoff}
+                layers = sorted({l for t, l in gone if (t, l) in standoff})
+                tables = sorted({t for t, l in gone if (t, l) not in standoff})
+                if layers:
+                    spec = spec.without_layers(layers)
+                if tables:
+                    spec = spec.without_tables(tables)
+                binding = {k: pid for k, pid in binding.items() if k[:2] not in set(gone)}
+                reason = f"the release leaves out linguistic layer(s) {', '.join(layers)} and table(s) {', '.join(tables)}"
                 spec_change = {"from_spec_sha256": source["corpus_spec"]["sha256"],
                                "reason": f"{spec_change['reason']}; {reason}" if spec_change else reason}
     kinds = {t.name: t.kind for t in spec.tables}

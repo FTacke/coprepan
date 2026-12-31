@@ -1,0 +1,2909 @@
+{
+  "outlets": {
+    "gt_agencia_ocote": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/blog/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$": 228,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 6,
+        "REJECTED:outlet: path_prefix /blog/author": 40,
+        "REJECTED:outlet: path_prefix /blog/category": 32
+      },
+      "channels": {
+        "gt_agencia_ocote:ch:section_page_r001": {
+          "candidates_listed": 115,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.agenciaocote.com/blog/category/factica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/factica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.agenciaocote.com/blog/category/factica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/factica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.agenciaocote.com/blog/category/factica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/factica/page/3/"
+            }
+          ],
+          "entries": 444,
+          "entry_problems": {
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 147,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 148,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 149,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "gt_agencia_ocote:ch:section_page_r002": {
+          "candidates_listed": 239,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.agenciaocote.com/blog/category/ambiente/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/ambiente/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.agenciaocote.com/blog/category/ambiente/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/ambiente/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.agenciaocote.com/blog/category/ambiente/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agenciaocote.com/blog/category/ambiente/page/3/"
+            }
+          ],
+          "entries": 954,
+          "entry_problems": {
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 317,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 318,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 319,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "final_url": "https://www.agenciaocote.com/blog/2019/03/15/que-y-quien-es-factica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agenciaocote.com/blog/2019/03/15/que-y-quien-es-factica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "final_url": "https://www.agenciaocote.com/blog/2019/03/15/metodo-factica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agenciaocote.com/blog/2019/03/15/metodo-factica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "final_url": "https://www.agenciaocote.com/blog/2023/12/02/aqui-paso-algo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agenciaocote.com/blog/2023/12/02/aqui-paso-algo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "final_url": "https://www.agenciaocote.com/blog/2026/09/29/especial-a-la-deriva/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agenciaocote.com/blog/2026/09/29/especial-a-la-deriva/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "gt_concriterio": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 4,
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 20,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 9,
+        "REJECTED:outlet: path_pattern ranking": 1,
+        "REJECTED:outlet: path_prefix /actualidad": 2,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /category": 2,
+        "REJECTED:outlet: path_prefix /ranking-de-colegios": 3
+      },
+      "channels": {
+        "gt_concriterio:ch:section_page_r001": {
+          "candidates_listed": 44,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://concriterio.gt/actualidad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://concriterio.gt/actualidad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://concriterio.gt/actualidad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://concriterio.gt/actualidad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://concriterio.gt/actualidad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://concriterio.gt/actualidad/page/3/"
+            }
+          ],
+          "entries": 369,
+          "entry_problems": {
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 123,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 123,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 123,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "final_url": "https://concriterio.gt/puntos-de-distribucion-revista-con-criterio/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://concriterio.gt/puntos-de-distribucion-revista-con-criterio/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "final_url": "https://concriterio.gt/en-vivo-con-criterio/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://concriterio.gt/en-vivo-con-criterio/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "final_url": "https://concriterio.gt/100profugos-casos-cooptacion-y-cooperacha/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://concriterio.gt/100profugos-casos-cooptacion-y-cooperacha/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "final_url": "https://concriterio.gt/trabajadores-denuncian-a-neto-bran-por-por-impago-de-salarios-y-aguinaldo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://concriterio.gt/trabajadores-denuncian-a-neto-bran-por-por-impago-de-salarios-y-aguinaldo/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "gt_republica": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(actualidad|politica|economia|internacional|columna-de-opinion|usa)/[a-z0-9-]+-[0-9]{9,}$": 38,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 37,
+        "REJECTED:outlet: path_prefix /agenda-empresarial": 5,
+        "REJECTED:outlet: path_prefix /inmobiliaria": 13,
+        "REJECTED:outlet: path_prefix /tag": 23
+      },
+      "channels": {
+        "gt_republica:ch:section_page_r001": {
+          "candidates_listed": 117,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://republica.com/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://republica.com/"
+            }
+          ],
+          "entries": 307,
+          "entry_problems": {
+            "no_link": 1,
+            "off_origin": 42
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 307,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "final_url": "https://republica.com/politica/mario-mendez-deja-a-torres-tras-retiro-de-visa-de-ee-uu-por-senalamientos-de-narcopolitica-20001226115600",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://republica.com/politica/mario-mendez-deja-a-torres-tras-retiro-de-visa-de-ee-uu-por-senalamientos-de-narcopolitica-20001226115600"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "final_url": "https://republica.com/politica/ny-times-y-el-pais-destacan-ofensiva-de-ee-uu-contra-la-narcopolitica-en-guatemala-20261225144500",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://republica.com/politica/ny-times-y-el-pais-destacan-ofensiva-de-ee-uu-contra-la-narcopolitica-en-guatemala-20261225144500"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "final_url": "https://republica.com/politica/ee-uu-advierte-que-lista-de-politicos-sin-visa-podria-ampliarse-20261224130047",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://republica.com/politica/ee-uu-advierte-que-lista-de-politicos-sin-visa-podria-ampliarse-20261224130047"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "final_url": "https://republica.com/politica/ministro-abelardo-pinto-renuncia-con-la-vista-en-las-elecciones-de-2027-2026121813420",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://republica.com/politica/ministro-abelardo-pinto-renuncia-con-la-vista-en-las-elecciones-de-2027-2026121813420"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 10.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "gt_stereo_100": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/(?![0-9]{2}/?$)[^/]+/?$": 29,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 29,
+        "REJECTED:outlet: path_prefix /category": 11
+      },
+      "channels": {
+        "gt_stereo_100:ch:section_page_r001": {
+          "candidates_listed": 63,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://stereo100.com.gt/category/xela/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://stereo100.com.gt/category/xela/"
+            }
+          ],
+          "entries": 176,
+          "entry_problems": {
+            "off_origin": 4
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 176,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "gt_stereo_100:ch:section_page_r002": {
+          "candidates_listed": 63,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://stereo100.com.gt/category/region/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://stereo100.com.gt/category/region/"
+            }
+          ],
+          "entries": 192,
+          "entry_problems": {
+            "off_origin": 4
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 192,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "final_url": "https://stereo100.com.gt/2026/mantienen-operativos-en-quetzaltenango/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://stereo100.com.gt/2026/mantienen-operativos-en-quetzaltenango/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "final_url": "https://stereo100.com.gt/2026/dmp-reporta-28-proyectos-municipales-durante-2026-de-ellos-nueve-estan-liquidados-y-13-continuan-en-ejecucion/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://stereo100.com.gt/2026/dmp-reporta-28-proyectos-municipales-durante-2026-de-ellos-nueve-estan-liquidados-y-13-continuan-en-ejecucion/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "final_url": "https://stereo100.com.gt/2026/vuelca-trailer-cargado-con-cemento-en-salcaja/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://stereo100.com.gt/2026/vuelca-trailer-cargado-con-cemento-en-salcaja/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "final_url": "https://stereo100.com.gt/2026/capturan-a-hombre-con-orden-de-aprehension-por-estafa-propia-en-cantel/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://stereo100.com.gt/2026/capturan-a-hombre-con-orden-de-aprehension-por-estafa-propia-en-cantel/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 2,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 6
+      }
+    },
+    "hn_expediente_publico": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 47,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 26
+      },
+      "channels": {
+        "hn_expediente_publico:ch:rss_r001": {
+          "candidates_listed": 10,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.expedientepublico.org/feed/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.expedientepublico.org/rss"
+            }
+          ],
+          "entries": 10,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 10,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "hn_expediente_publico:ch:section_page_r001": {
+          "candidates_listed": 67,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.expedientepublico.org/pais/honduras/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.expedientepublico.org/pais/honduras/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.expedientepublico.org/pais/honduras/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.expedientepublico.org/pais/honduras/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.expedientepublico.org/pais/honduras/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.expedientepublico.org/pais/honduras/page/3/"
+            }
+          ],
+          "entries": 248,
+          "entry_problems": {
+            "off_origin": 30
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 81,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 83,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 84,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "final_url": "https://www.expedientepublico.org/2026-un-ano-de-autoritarismos-y-crimen-organizado-en-centroamerica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.expedientepublico.org/2026-un-ano-de-autoritarismos-y-crimen-organizado-en-centroamerica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "final_url": "https://www.expedientepublico.org/trump-amenaza-con-escalar-la-ofensiva-contra-cuba/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.expedientepublico.org/trump-amenaza-con-escalar-la-ofensiva-contra-cuba/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "final_url": "https://www.expedientepublico.org/ee-uu-ataca-cuba-y-rusia-china-e-iran-condenan-la-ofensiva/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.expedientepublico.org/ee-uu-ataca-cuba-y-rusia-china-e-iran-condenan-la-ofensiva/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "final_url": "https://www.expedientepublico.org/la-seguridad-es-suficiente-para-reelegir-a-bukele/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.expedientepublico.org/la-seguridad-es-suficiente-para-reelegir-a-bukele/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "hn_hch": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 108,
+        "REJECTED:generic: is_a_registered_channel_document": 3,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 59,
+        "REJECTED:outlet: path_prefix /hch-felicita": 1
+      },
+      "channels": {
+        "hn_hch:ch:section_page_r001": {
+          "candidates_listed": 117,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://hch.tv/nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/nacionales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://hch.tv/nacionales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/nacionales/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://hch.tv/nacionales/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/nacionales/page/3/"
+            }
+          ],
+          "entries": 824,
+          "entry_problems": {
+            "not_http": 6,
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 274,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 275,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 275,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "hn_hch:ch:section_page_r002": {
+          "candidates_listed": 117,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://hch.tv/sucesos/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/sucesos/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://hch.tv/sucesos/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/sucesos/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://hch.tv/sucesos/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hch.tv/sucesos/page/3/"
+            }
+          ],
+          "entries": 794,
+          "entry_problems": {
+            "not_http": 6,
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 264,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 265,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 265,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "final_url": "https://hch.tv/tragico-hallazgo-encuentran-a-hombre-sin-vida-a-orillas-del-rio-ulua-tras-dias-de-busqueda/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hch.tv/tragico-hallazgo-encuentran-a-hombre-sin-vida-a-orillas-del-rio-ulua-tras-dias-de-busqueda/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "final_url": "https://hch.tv/dolorosa-tragedia-joven-de-22-anos-muere-electrocutado-mientras-trabajaba-en-espana/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hch.tv/dolorosa-tragedia-joven-de-22-anos-muere-electrocutado-mientras-trabajaba-en-espana/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "final_url": "https://hch.tv/doble-tragedia-encuentran-muerta-a-mujer-embarazada-en-zona-solitaria-de-chamelecon/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hch.tv/doble-tragedia-encuentran-muerta-a-mujer-embarazada-en-zona-solitaria-de-chamelecon/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "final_url": "https://hch.tv/accidente-trujillo-hombre-muerto-ca13/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hch.tv/accidente-trujillo-hombre-muerto-ca13/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "hn_radio_hrn": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 48,
+        "REJECTED:generic: channel_document_extension .xml": 5,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 7,
+        "REJECTED:outlet: path_prefix /seccion": 4
+      },
+      "channels": {
+        "hn_radio_hrn:ch:rss_r001": {
+          "candidates_listed": 19,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.radiohrn.hn/rss",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.radiohrn.hn/rss"
+            }
+          ],
+          "entries": 55,
+          "entry_problems": {
+            "off_origin": 14
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 55,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "hn_radio_hrn:ch:section_page_r001": {
+          "candidates_listed": 62,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.radiohrn.hn/seccion/nacionales",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.radiohrn.hn/seccion/nacionales"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.radiohrn.hn/seccion/nacionales?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.radiohrn.hn/seccion/nacionales?page=2"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.radiohrn.hn/seccion/nacionales?page=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.radiohrn.hn/seccion/nacionales?page=3"
+            }
+          ],
+          "entries": 210,
+          "entry_problems": {
+            "no_link": 3,
+            "off_origin": 42
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 70,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "final_url": "https://www.radiohrn.hn/imagenes-madre-hija-accidente-colonia-la-cooperativa-puente-alto-puerto-cortes-2026-12-30",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiohrn.hn/imagenes-madre-hija-accidente-colonia-la-cooperativa-puente-alto-puerto-cortes-2026-12-30"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "final_url": "https://www.radiohrn.hn/malecon-rio-choluteca-distrito-central-regidor-propone-asi-se-veria-video-2026-12-30",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiohrn.hn/malecon-rio-choluteca-distrito-central-regidor-propone-asi-se-veria-video-2026-12-30"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "final_url": "https://www.radiohrn.hn/video-asalto-guardia-tienda-de-celulares-gasolinera-san-pedro-sula-2026-12-30",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiohrn.hn/video-asalto-guardia-tienda-de-celulares-gasolinera-san-pedro-sula-2026-12-30"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "final_url": "https://www.radiohrn.hn/periodo-presidencial-de-cuatro-a-seis-anos-proponen-ampliar-honduras-2026-12-30",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiohrn.hn/periodo-presidencial-de-cuatro-a-seis-anos-proponen-ampliar-honduras-2026-12-30"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "hn_reporteros_de_investigacion": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$": 32,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 6,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /category": 37
+      },
+      "channels": {
+        "hn_reporteros_de_investigacion:ch:section_page_r001": {
+          "candidates_listed": 32,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://reporterosdeinvestigacion.com/category/investigaciones/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/investigaciones/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://reporterosdeinvestigacion.com/category/investigaciones/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/investigaciones/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://reporterosdeinvestigacion.com/category/investigaciones/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/investigaciones/page/3/"
+            }
+          ],
+          "entries": 111,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 37,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 37,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 37,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "hn_reporteros_de_investigacion:ch:section_page_r002": {
+          "candidates_listed": 56,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://reporterosdeinvestigacion.com/category/actualidad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/actualidad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://reporterosdeinvestigacion.com/category/actualidad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/actualidad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://reporterosdeinvestigacion.com/category/actualidad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://reporterosdeinvestigacion.com/category/actualidad/page/3/"
+            }
+          ],
+          "entries": 224,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 73,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 75,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 76,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "final_url": "https://reporterosdeinvestigacion.com/2026/12/28/honduras-historico-territorio-para-invadir-cuba-y-para-atacar-a-otros-paises/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://reporterosdeinvestigacion.com/2026/12/28/honduras-historico-territorio-para-invadir-cuba-y-para-atacar-a-otros-paises/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "final_url": "https://reporterosdeinvestigacion.com/2026/11/25/honduras-y-cuba-cooperacion-solidaridad-y-derechos-humanos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://reporterosdeinvestigacion.com/2026/11/25/honduras-y-cuba-cooperacion-solidaridad-y-derechos-humanos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "final_url": "https://reporterosdeinvestigacion.com/2026/11/19/kevin-mercado-siete-dias-desaparecido/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://reporterosdeinvestigacion.com/2026/11/19/kevin-mercado-siete-dias-desaparecido/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "final_url": "https://reporterosdeinvestigacion.com/2026/11/17/la-teologia-de-la-liberacion-2/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://reporterosdeinvestigacion.com/2026/11/17/la-teologia-de-la-liberacion-2/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "pe_diario_sin_fronteras": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?$": 53,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: path_prefix /author": 4,
+        "REJECTED:outlet: path_prefix /category": 12
+      },
+      "channels": {
+        "pe_diario_sin_fronteras:ch:section_page_r001": {
+          "candidates_listed": 70,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariosinfronteras.com.pe/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariosinfronteras.com.pe/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diariosinfronteras.com.pe/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariosinfronteras.com.pe/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diariosinfronteras.com.pe/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariosinfronteras.com.pe/page/3/"
+            }
+          ],
+          "entries": 768,
+          "entry_problems": {
+            "off_origin": 63
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 256,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 256,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 256,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "final_url": "https://diariosinfronteras.com.pe/2026/12/30/murio-actor-de-la-casa-de-papel-tras-caer-desde-un-tejado-a-10-metros-de-altura/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariosinfronteras.com.pe/2026/12/30/murio-actor-de-la-casa-de-papel-tras-caer-desde-un-tejado-a-10-metros-de-altura/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "final_url": "https://diariosinfronteras.com.pe/2026/12/30/paolo-guerrero-y-ana-paula-consorte-esperan-una-nina-sonamos-tanto-contigo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariosinfronteras.com.pe/2026/12/30/paolo-guerrero-y-ana-paula-consorte-esperan-una-nina-sonamos-tanto-contigo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "final_url": "https://diariosinfronteras.com.pe/2026/12/30/samahara-lobaton-confirma-su-separacion-de-renato-rossini-jr/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariosinfronteras.com.pe/2026/12/30/samahara-lobaton-confirma-su-separacion-de-renato-rossini-jr/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "final_url": "https://diariosinfronteras.com.pe/2026/12/30/condenan-a-mas-de-tres-anos-de-prision-a-hombre-por-causar-la-muerte-del-perro-vaguito/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariosinfronteras.com.pe/2026/12/30/condenan-a-mas-de-tres-anos-de-prision-a-hombre-por-causar-la-muerte-del-perro-vaguito/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "pe_el_tiempo_piura": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/local/[^/]+/?$": 10
+      },
+      "channels": {
+        "pe_el_tiempo_piura:ch:rss_r001": {
+          "candidates_listed": 10,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://eltiempo.pe/feed/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://eltiempo.pe/feed/"
+            }
+          ],
+          "entries": 10,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 10,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "final_url": "https://eltiempo.pe/local/enfen-advierte-que-el-nino-costero-podria-superar-eventos-extraordinarios-y-prolongarse-hasta-agosto-de-2027/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://eltiempo.pe/local/enfen-advierte-que-el-nino-costero-podria-superar-eventos-extraordinarios-y-prolongarse-hasta-agosto-de-2027/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "final_url": "https://eltiempo.pe/local/senamhi-advierte-que-el-caudal-del-rio-piura-podria-superar-el-umbral-rojo-de-peligro-los-ultimos-dias-del-ano/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://eltiempo.pe/local/senamhi-advierte-que-el-caudal-del-rio-piura-podria-superar-el-umbral-rojo-de-peligro-los-ultimos-dias-del-ano/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "final_url": "https://eltiempo.pe/local/belaunde-descarta-por-ahora-declarar-emergencia-de-nivel-5-en-piura-pese-a-pedido-de-la-camco-hoy-no-hemos-llegado-a-ese-punto/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://eltiempo.pe/local/belaunde-descarta-por-ahora-declarar-emergencia-de-nivel-5-en-piura-pese-a-pedido-de-la-camco-hoy-no-hemos-llegado-a-ese-punto/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "final_url": "https://eltiempo.pe/local/rio-piura-baja-lentamente-a-1851-m%c2%b3-s-pero-autoridades-piden-no-bajar-la-guardia/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://eltiempo.pe/local/rio-piura-baja-lentamente-a-1851-m%c2%b3-s-pero-autoridades-piden-no-bajar-la-guardia/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "pe_huanca_york_times": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 88,
+        "REJECTED:generic: asset_extension .jpg": 3,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 4,
+        "REJECTED:outlet: path_prefix /author": 5,
+        "REJECTED:outlet: path_prefix /category": 39,
+        "REJECTED:outlet: path_prefix /page": 5
+      },
+      "channels": {
+        "pe_huanca_york_times:ch:section_page_r001": {
+          "candidates_listed": 80,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://hytimes.pe/category/sociedad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/category/sociedad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://hytimes.pe/category/sociedad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/category/sociedad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://hytimes.pe/category/sociedad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/category/sociedad/page/3/"
+            }
+          ],
+          "entries": 488,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 66
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 171,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 162,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 155,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "pe_huanca_york_times:ch:section_page_r002": {
+          "candidates_listed": 116,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://hytimes.pe/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://hytimes.pe/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://hytimes.pe/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://hytimes.pe/page/3/"
+            }
+          ],
+          "entries": 723,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 70
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 301,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 207,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 215,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "final_url": "https://hytimes.pe/acto-criminal-contra-cuba/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hytimes.pe/acto-criminal-contra-cuba/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "final_url": "https://hytimes.pe/declaran-en-emergencia-sanitaria-a-junin-por-incremento-del-dengue-reportan-al-menos-cinco-muertes/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hytimes.pe/declaran-en-emergencia-sanitaria-a-junin-por-incremento-del-dengue-reportan-al-menos-cinco-muertes/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "final_url": "https://hytimes.pe/dennys-cuba-admite-que-no-entregara-el-puente-arequipa-antes-de-dejar-la-alcaldia-el-31-de-diciembre/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hytimes.pe/dennys-cuba-admite-que-no-entregara-el-puente-arequipa-antes-de-dejar-la-alcaldia-el-31-de-diciembre/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "final_url": "https://hytimes.pe/puente-arequipa-sospechan-que-alguien-manipulo-equipo-de-seguridad-antes-de-la-inclinacion-de-vigas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://hytimes.pe/puente-arequipa-sospechan-que-alguien-manipulo-equipo-de-seguridad-antes-de-la-inclinacion-de-vigas/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "pe_pro_y_contra": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/noticias/[a-z0-9]+(-[a-z0-9]+){3,}$": 35,
+        "REJECTED:generic: asset_extension .jpg": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 8,
+        "REJECTED:outlet: path_prefix /categoria": 8,
+        "REJECTED:outlet: path_prefix /columnistas": 5
+      },
+      "channels": {
+        "pe_pro_y_contra:ch:section_page_r001": {
+          "candidates_listed": 58,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://proycontra.com.pe/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://proycontra.com.pe/"
+            }
+          ],
+          "entries": 143,
+          "entry_problems": {
+            "off_origin": 19
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "final_url": "https://proycontra.com.pe/noticias/jose-pardo-recuperara-local-y-explosion-tiene-que-irse",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://proycontra.com.pe/noticias/jose-pardo-recuperara-local-y-explosion-tiene-que-irse"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "final_url": "https://proycontra.com.pe/noticias/festin-de-ordenes-fantasmas-en-agricultura",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://proycontra.com.pe/noticias/festin-de-ordenes-fantasmas-en-agricultura"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "final_url": "https://proycontra.com.pe/noticias/vamos-a-anular-todos-los-contratos-de-rene-chavez-manchados-por-la-corrupcion",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://proycontra.com.pe/noticias/vamos-a-anular-todos-los-contratos-de-rene-chavez-manchados-por-la-corrupcion"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "final_url": "https://proycontra.com.pe/noticias/rechazamos-la-invasion-gringa-a-cuba",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://proycontra.com.pe/noticias/rechazamos-la-invasion-gringa-a-cuba"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "pr_radio_isla": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 8,
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 77,
+        "REJECTED:generic: asset_extension .jpg": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 7,
+        "REJECTED:outlet: path_pattern ^/podcast": 6,
+        "REJECTED:outlet: path_prefix /category": 7
+      },
+      "channels": {
+        "pr_radio_isla:ch:section_page_r001": {
+          "candidates_listed": 108,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://radioisla.tv/category/noticias/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://radioisla.tv/category/noticias/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://radioisla.tv/category/noticias/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://radioisla.tv/category/noticias/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://radioisla.tv/category/noticias/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://radioisla.tv/category/noticias/page/3/"
+            }
+          ],
+          "entries": 440,
+          "entry_problems": {
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 146,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 147,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 147,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "final_url": "https://radioisla.tv/radio-isla-en-vivo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://radioisla.tv/radio-isla-en-vivo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "final_url": "https://radioisla.tv/claro-y-de-frente-podcast/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://radioisla.tv/claro-y-de-frente-podcast/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "final_url": "https://radioisla.tv/lo-que-cuenta-con-damaris-suarez/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://radioisla.tv/lo-que-cuenta-con-damaris-suarez/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "final_url": "https://radioisla.tv/conmocion-en-la-policia-de-puerto-rico-por-posible-feminicidio-suicidio-entre-dos-de-sus-miembros-en-aguada/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://radioisla.tv/conmocion-en-la-policia-de-puerto-rico-por-posible-feminicidio-suicidio-entre-dos-de-sus-miembros-en-aguada/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "pr_semanario_vision": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 51,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 1,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /categoria": 19
+      },
+      "channels": {
+        "pr_semanario_vision:ch:section_page_r001": {
+          "candidates_listed": 47,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://periodicovision.com/categoria/regionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://periodicovision.com/categoria/regionales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://periodicovision.com/categoria/regionales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://periodicovision.com/categoria/regionales/page/2/"
+            }
+          ],
+          "entries": 229,
+          "entry_problems": {
+            "no_link": 2,
+            "not_http": 2,
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 155,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 74,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "pr_semanario_vision:ch:section_page_r002": {
+          "candidates_listed": 60,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://periodicovision.com/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://periodicovision.com/"
+            }
+          ],
+          "entries": 229,
+          "entry_problems": {
+            "no_link": 3,
+            "not_http": 1,
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 229,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "final_url": "https://periodicovision.com/cumple-100-anos-promesa-de-reyes-en-guanica/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://periodicovision.com/cumple-100-anos-promesa-de-reyes-en-guanica/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "final_url": "https://periodicovision.com/isabela-celebra-el-2026-sin-asesinatos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://periodicovision.com/isabela-celebra-el-2026-sin-asesinatos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "final_url": "https://periodicovision.com/reportan-varios-incidentes-ocurridos-en-festival-de-las-mascaras/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://periodicovision.com/reportan-varios-incidentes-ocurridos-en-festival-de-las-mascaras/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "final_url": "https://periodicovision.com/realiza-inspeccion-de-instalaciones-deportivas-y-entrega-donativo-a-la-lai/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://periodicovision.com/realiza-inspeccion-de-instalaciones-deportivas-y-entrega-donativo-a-la-lai/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "pr_sin_comillas": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 43,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: path_prefix /categoria": 34,
+        "REJECTED:outlet: path_prefix /noticias": 4
+      },
+      "channels": {
+        "pr_sin_comillas:ch:section_page_r001": {
+          "candidates_listed": 73,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://sincomillas.com/noticias/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/noticias/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://sincomillas.com/noticias/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/noticias/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://sincomillas.com/noticias/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/noticias/page/3/"
+            }
+          ],
+          "entries": 266,
+          "entry_problems": {
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 87,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 89,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "pr_sin_comillas:ch:section_page_r002": {
+          "candidates_listed": 73,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://sincomillas.com/categoria/economia/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/categoria/economia/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://sincomillas.com/categoria/economia/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/categoria/economia/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://sincomillas.com/categoria/economia/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://sincomillas.com/categoria/economia/page/3/"
+            }
+          ],
+          "entries": 266,
+          "entry_problems": {
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 87,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 89,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "final_url": "https://sincomillas.com/la-inflacion-se-modera-hasta-4-2-en-noviembre/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://sincomillas.com/la-inflacion-se-modera-hasta-4-2-en-noviembre/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "final_url": "https://sincomillas.com/elevado-el-nivel-de-fragilidad-financiera-del-consumidor/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://sincomillas.com/elevado-el-nivel-de-fragilidad-financiera-del-consumidor/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "final_url": "https://sincomillas.com/record-de-pasajeros-de-cruceros-2/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://sincomillas.com/record-de-pasajeros-de-cruceros-2/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "final_url": "https://sincomillas.com/wendys-abre-el-restaurante-numero-86/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://sincomillas.com/wendys-abre-el-restaurante-numero-86/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 3.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "pr_todas": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 49,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 7,
+        "REJECTED:outlet: path_prefix /category": 21,
+        "REJECTED:outlet: path_prefix /tag": 4
+      },
+      "channels": {
+        "pr_todas:ch:section_page_r001": {
+          "candidates_listed": 83,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://todaspr.com/category/actualidad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://todaspr.com/category/actualidad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://todaspr.com/category/actualidad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://todaspr.com/category/actualidad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://todaspr.com/category/actualidad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://todaspr.com/category/actualidad/page/3/"
+            }
+          ],
+          "entries": 382,
+          "entry_problems": {
+            "off_origin": 39
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 127,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 128,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 127,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "final_url": "https://todaspr.com/la-campana-cambia-ya/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://todaspr.com/la-campana-cambia-ya/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "final_url": "https://todaspr.com/cronica-un-hilo-invisible-une-a-las-mujeres-de-america-latina/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://todaspr.com/cronica-un-hilo-invisible-une-a-las-mujeres-de-america-latina/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "final_url": "https://todaspr.com/funcion-traslado-casa-ruth-rio-piedras/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://todaspr.com/funcion-traslado-casa-ruth-rio-piedras/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "final_url": "https://todaspr.com/hacia-escenarios-mas-equitativos-para-las-mujeres-artistas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://todaspr.com/hacia-escenarios-mas-equitativos-para-las-mujeres-artistas/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "pr_wapa": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(noticias|wapadeportes)/.+/article_[0-9a-f-]+\\.html$": 27,
+        "REJECTED:generic: binary_document_out_of_scope .pdf": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 49,
+        "REJECTED:outlet: path_prefix /galerias": 11,
+        "REJECTED:outlet: path_prefix /programas": 21,
+        "REJECTED:outlet: path_prefix /site": 7
+      },
+      "channels": {
+        "pr_wapa:ch:section_page_r001": {
+          "candidates_listed": 118,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://wapa.tv/noticias/locales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://wapa.tv/noticias/locales/"
+            }
+          ],
+          "entries": 328,
+          "entry_problems": {
+            "off_origin": 31
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 328,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "final_url": "https://wapa.tv/noticias/locales/amiga-de-agente-fallecida-en-aguada-asegura-que-quer-a-alejarse-del-sargento/article_bb2d71be-dedd-4df9-aadb-d060fa048a26.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://wapa.tv/noticias/locales/amiga-de-agente-fallecida-en-aguada-asegura-que-quer-a-alejarse-del-sargento/article_bb2d71be-dedd-4df9-aadb-d060fa048a26.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "final_url": "https://wapa.tv/noticias/locales/lo-que-se-propon-a-lo-lograba-amiga-describe-a-mujer-polic-a-hallada-muerta/article_f5590fa6-06df-48e5-b070-2fa50a1803e0.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://wapa.tv/noticias/locales/lo-que-se-propon-a-lo-lograba-amiga-describe-a-mujer-polic-a-hallada-muerta/article_f5590fa6-06df-48e5-b070-2fa50a1803e0.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "final_url": "https://wapa.tv/noticias/locales/v-ctima-de-feminicidio-en-aguada-no-se-hab-a-reportado-a-trabajar-por-dos/article_ed10a0e6-1262-4458-9888-51e8eb65fe73.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://wapa.tv/noticias/locales/v-ctima-de-feminicidio-en-aguada-no-se-hab-a-reportado-a-trabajar-por-dos/article_ed10a0e6-1262-4458-9888-51e8eb65fe73.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "final_url": "https://wapa.tv/noticias/locales/madre-de-adolescente-hospitalizado-tras-accidente-en-vega-alta-exige-que-pasen-la-llave/article_08f6fe8e-4a89-441a-9da8-6078000da88c.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://wapa.tv/noticias/locales/madre-de-adolescente-hospitalizado-tras-accidente-en-vega-alta-exige-que-pasen-la-llave/article_08f6fe8e-4a89-441a-9da8-6078000da88c.html"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "sv_alharaca": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z-]+/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 24,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 22,
+        "REJECTED:outlet: path_prefix /author": 2,
+        "REJECTED:outlet: path_prefix /category": 4
+      },
+      "channels": {
+        "sv_alharaca:ch:section_page_r001": {
+          "candidates_listed": 39,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.alharaca.sv/democracia/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.alharaca.sv/democracia/"
+            }
+          ],
+          "entries": 245,
+          "entry_problems": {
+            "invalid_url": 12,
+            "no_link": 7,
+            "off_origin": 106
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 245,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "sv_alharaca:ch:section_page_r002": {
+          "candidates_listed": 41,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.alharaca.sv/medio-ambiente/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.alharaca.sv/medio-ambiente/"
+            }
+          ],
+          "entries": 247,
+          "entry_problems": {
+            "invalid_url": 12,
+            "no_link": 10,
+            "off_origin": 106
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 247,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "final_url": "https://www.alharaca.sv/democracia/en-espera-de-un-milagro-alharaca/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.alharaca.sv/democracia/en-espera-de-un-milagro-alharaca/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "final_url": "https://www.alharaca.sv/democracia/ruth-cartas-del-exilio/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.alharaca.sv/democracia/ruth-cartas-del-exilio/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "final_url": "https://www.alharaca.sv/democracia/el-retorno-de-los-funes-de-la-red-de-lavado-de-dinero-de-saca-a-publicistas-de-bukele/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.alharaca.sv/democracia/el-retorno-de-los-funes-de-la-red-de-lavado-de-dinero-de-saca-a-publicistas-de-bukele/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "final_url": "https://www.alharaca.sv/democracia/epicentro-el-terremoto-social-que-sacudio-a-los-pobres-fuera-del-corazon-de-san-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.alharaca.sv/democracia/epicentro-el-terremoto-social-que-sacudio-a-los-pobres-fuera-del-corazon-de-san-salvador/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 2,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 6
+      }
+    },
+    "sv_univo_news": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 30,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 6,
+        "REJECTED:outlet: path_prefix /author": 2,
+        "REJECTED:outlet: path_prefix /category": 13,
+        "REJECTED:outlet: path_prefix /tag": 18
+      },
+      "channels": {
+        "sv_univo_news:ch:section_page_r001": {
+          "candidates_listed": 71,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://univonews.com/category/noticias/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://univonews.com/category/noticias/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://univonews.com/category/noticias/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://univonews.com/category/noticias/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://univonews.com/category/noticias/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://univonews.com/category/noticias/page/3/"
+            }
+          ],
+          "entries": 326,
+          "entry_problems": {
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 108,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 109,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 109,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "final_url": "https://univonews.com/san-miguel-alcanzara-los-38-c-este-miercoles/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://univonews.com/san-miguel-alcanzara-los-38-c-este-miercoles/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "final_url": "https://univonews.com/piscinas-de-quelepa-y-moncagua-reciben-a-cientos-de-turistas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://univonews.com/piscinas-de-quelepa-y-moncagua-reciben-a-cientos-de-turistas/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "final_url": "https://univonews.com/estudiante-de-medicina-de-la-univo-auxilia-a-lesionado-en-accidente-de-transito/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://univonews.com/estudiante-de-medicina-de-la-univo-auxilia-a-lesionado-en-accidente-de-transito/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "final_url": "https://univonews.com/san-miguel-oeste-prepara-nuevas-rutas-turisticas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://univonews.com/san-miguel-oeste-prepara-nuevas-rutas-turisticas/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "sv_ysuca": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[^/]+/?$": 38,
+        "REJECTED:generic: is_a_registered_channel_document": 3,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 16
+      },
+      "channels": {
+        "sv_ysuca:ch:rss_r001": {
+          "candidates_listed": 15,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://ysuca.org.sv/feed/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://ysuca.org.sv/feed"
+            }
+          ],
+          "entries": 15,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 15,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "sv_ysuca:ch:section_page_r001": {
+          "candidates_listed": 54,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://ysuca.org.sv/noticias-nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://ysuca.org.sv/noticias-nacionales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://ysuca.org.sv/noticias-nacionales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://ysuca.org.sv/noticias-nacionales/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://ysuca.org.sv/noticias-nacionales/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://ysuca.org.sv/noticias-nacionales/page/3/"
+            }
+          ],
+          "entries": 335,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 30
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 110,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 112,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 113,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "final_url": "https://ysuca.org.sv/2026/12/ola-de-calor-en-el-norte-de-argentina-se-cobra-al-menos-37-muertos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://ysuca.org.sv/2026/12/ola-de-calor-en-el-norte-de-argentina-se-cobra-al-menos-37-muertos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "final_url": "https://ysuca.org.sv/2026/12/denuncian-nuevo-ingreso-de-maquinaria-para-construir-megabasurero-en-san-francisco-angulo/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://ysuca.org.sv/2026/12/denuncian-nuevo-ingreso-de-maquinaria-para-construir-megabasurero-en-san-francisco-angulo/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "final_url": "https://ysuca.org.sv/2026/12/costo-de-la-vida-como-termino-2026-en-el-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://ysuca.org.sv/2026/12/costo-de-la-vida-como-termino-2026-en-el-salvador/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "final_url": "https://ysuca.org.sv/2026/12/consejo-noruego-para-refugiados-cierra-operaciones-en-el-salvador-por-diminucion-de-financiamiento/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://ysuca.org.sv/2026/12/consejo-noruego-para-refugiados-cierra-operaciones-en-el-salvador-por-diminucion-de-financiamiento/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 8,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_DISALLOW_OBSERVED": 8
+      }
+    }
+  },
+  "run_id": "acq1-20261231T074906643841Z-e9f48eaf4c01",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 80,
+    "items_requested": 80,
+    "outlets": 20,
+    "outlets_with_2xx_items": 20
+  }
+}
