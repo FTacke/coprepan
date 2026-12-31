@@ -31,7 +31,9 @@ parser follows from it.
 
 ## 3. The layer
 
-One row only where there is something to say.
+A **stand-off layer of the table `tokens`** on its anchor `token_id`: a reader of `tokens` finds its columns beside the parser's,
+empty where the layer says nothing. One row only where there is something to say. (Until 31.12.2026 it was built as a table of its
+own; Studies' reader, `R/morph_layer_read.R`, refused such a release. Nothing had been written with that form.)
 
 | Column | Meaning |
 |---|---|
@@ -46,8 +48,9 @@ A second table, `morph_post_documents`, has one row per processed document: `doc
 `correction_sha256`, `bundle_sha256`, `input_sha256`, `n_rows` (0 is valid), `annotation_identity` (which instrument, canonical
 JSON; since CPD-0094). So "no row" means
 "nothing to say" and never "not processed". **A release carries the layer only when every document with tokens is processed;
-otherwise it leaves both tables out.** Both have the layer version `morph-post/v1` and the admission status
-`ACCEPTED_WITH_LIMITATION` (section 2). A document without tokens has no row in either table; a document with `n_rows` 0 has its
+otherwise it leaves both out** (the stand-off layer of `tokens` and this table). In the manifest the two layers are named
+`morph_post` and `morph_post_documents`; both have the version `morph-post/v1` and the admission status
+`ACCEPTED_WITH_LIMITATION` (section 2). A document without tokens has no row in either; a document with `n_rows` 0 has its
 document row and no empty part.
 
 `input_sha256` is the content digest of the document's stored token part (`tokens`, layer `token`), the rows the correction read.
@@ -69,7 +72,7 @@ Since 2026-12-31 everything here comes from the implementation shared by both co
 | Rules, Python code, reference cases | [`contracts/crosscorpus-linguistic-annotation-v1/`](../../contracts/crosscorpus-linguistic-annotation-v1/CONTRACT.md); the rule files in it are `morph-post/v1`, `ed8da1f8…e955` | byte copy from CO.RA.PAN, pinned; never edited here |
 | The way in | [`src/coprepan/shared_annotation.py`](../../src/coprepan/shared_annotation.py) | compares the copy with the pin before it imports it; `morph_post()` gives rows and document row of one document from `tokens` |
 | Layer registry and switch | [`src/coprepan/linguistic_layers.py`](../../src/coprepan/linguistic_layers.py), [`config/scientific/linguistic_layers.json`](../../config/scientific/linguistic_layers.json) | per layer its tables, inputs, computation and release check; three switches per layer, all off |
-| Corpus Supply Database | [`src/coprepan/csd/linguistic.py`](../../src/coprepan/csd/linguistic.py), `press.load_spec(layers)`, `press_incremental`, `release` | rows for new documents, backfill, adding and removing the tables, release selection and freeze gate |
+| Corpus Supply Database | [`src/coprepan/csd/linguistic.py`](../../src/coprepan/csd/linguistic.py), `press.load_spec(layers)`, `press_incremental`, `release` | rows for new documents, backfill, adding and removing the layer, release selection and freeze gate |
 | Operator tool | [`scripts/linguistic_backfill.py`](../../scripts/linguistic_backfill.py) | `plan` (dry run), `introduce`, `backfill`, `remove` |
 | Tests | [`tests/test_shared_annotation.py`](../../tests/test_shared_annotation.py), [`tests/test_csd_linguistic_layers.py`](../../tests/test_csd_linguistic_layers.py) | the copy and the refusal of other bytes; 100 documents, resumption, idempotence, unchanged tokens, release, way back, switch off, both paths giving the same parts |
 
@@ -78,8 +81,9 @@ row (99,077 radio, 67,188 press). This second implementation found one fault of 
 repaired at the source before anything was active.
 
 **No second correction.** `refuse_double` stops when the data already carry the layer. Studies refuses its own correction on a
-release that states `morph_post`. It reads both tables since its commit `f385f05` (LA-S1, reported by Studies on 31.12.2026; its
-reader checks: `docs/decisions/PHS-D040_reading_morph_post.md` there).
+release that states `morph_post`. It reads the layer since its commit `f385f05` (LA-S1, reported by Studies on 31.12.2026; its
+reader checks: `docs/decisions/PHS-D040_reading_morph_post.md` there). Tried on 31.12.2026: its `main` (`62c0751`) reads a synthetic
+release built by this writer, all 14 layer checks PASS.
 
 ## 5. Order
 
@@ -87,7 +91,7 @@ reader checks: `docs/decisions/PHS-D040_reading_morph_post.md` there).
 nlp_annotation (unchanged)
   -> morph_post            one pass per document over stored tokens
   -> verbal complexes      shared rules (task LA-3): under rules v2 they read the parser's values, as the radio does
-  -> release               own tables beside tokens
+  -> release               morph_post as columns of tokens (stand-off), the other tables beside it
 ```
 
 One code path for new documents and for the stock. A new rule version recomputes this layer only. A new parser artefact makes the
@@ -125,8 +129,12 @@ wait for the radio, except for LA-2.
 - **One computation.** `linguistic_layers` computes a layer from stored rows of a document. The incremental intake calls it for a new
   document **where the document enters the Corpus Supply Database** (`csd/press_incremental`), not in `nlp_annotation`: `token_id`
   exists only there. The backfill calls it over the stored token parts. Both give the same parts (tested).
-- **What a chain carries** is said by its own `CORPUS_SPEC.json`. Adding or removing a layer's tables is a declared specification
-  change in its own step, never a side effect of an intake.
+- **What a chain carries** is said by its own `CORPUS_SPEC.json`. Adding or removing a layer (its stand-off columns and tables) is a
+  declared specification change in its own step, never a side effect of an intake.
+- **Join cost.** A reader of the consumer table `tokens` joins the layer's parts also when it reads none of its columns (DuckDB does
+  not drop the join). The layer is sparse (about 0.86 million rows on 30.4 million tokens, section 8) beside the NER layer that is
+  joined already, one row per token; not measured. Studies narrows the table where it does not need the columns
+  (`morph_set_aside`).
 - **The switch** has three entries per layer: `new_documents`, `backfill`, `release`. An entry is `null` or
 
   ```json
@@ -152,8 +160,9 @@ The interpreter is the one of the gates (it has `pyarrow` and `duckdb`).
 
 4. Record the decision, set `morph_post.new_documents`, run the gates, merge. Until step 5 the cycle reports
    `pending_introduction` and writes no layer rows.
-5. `python scripts/linguistic_backfill.py introduce --store <...> --index <...> --state w-<time>-layers` adds the two empty tables to
-   the chain. From the next intake on, new documents have their rows. Check the cycle's report: `linguistic.failed` is empty.
+5. `python scripts/linguistic_backfill.py introduce --store <...> --index <...> --state w-<time>-layers` adds the empty layer and its
+   document table to the chain. From the next intake on, new documents have their rows. Check the cycle's report:
+   `linguistic.failed` is empty.
 
 ### Backfill (LA-P4)
 
@@ -165,12 +174,12 @@ The interpreter is the one of the gates (it has `pyarrow` and `duckdb`).
 8. Check: the report has `failed` empty, `remaining` 0 and `token_parts_unchanged` true; `csd_press verify --store <...> --state
    <new state> --full`; the rows of §3 on the same stock.
 
-`introduce` may be skipped when the backfill comes at once: the backfill adds the tables itself.
+`introduce` may be skipped when the backfill comes at once: the backfill adds the layer itself.
 
 ### Release (LA-P5)
 
 9. Set `morph_post.release` (decision). `csd_press freeze` takes the layer only if the switch is on **and** every member with tokens
-   has a current document row computed on the bound tokens; otherwise both tables are left out and
+   has a current document row computed on the bound tokens; otherwise the layer and its document table are left out and
    `readings.linguistic_layers` of the release says why. `freeze` also refuses a release that binds an incomplete layer.
 10. Before the first such release: the release's data dictionary (supplements) needs the new columns.
 
@@ -178,10 +187,10 @@ The interpreter is the one of the gates (it has `pyarrow` and `duckdb`).
 
 | To undo | Do | Effect |
 |---|---|---|
-| the layer in releases | `release` to `null` | the next release leaves both tables out |
-| rows for new documents | `new_documents` to `null` | the chain keeps the tables; new documents get none; releases leave the incomplete layer out |
-| the tables in the chain | `linguistic_backfill.py remove --state <new> --decision CPD-nnnn` | a new state without them; the parts stay stored, unbound; no other part changes |
-| the code | **first** `remove`, then revert | code without LA-P2 refuses a head that carries the tables (specification mismatch) |
+| the layer in releases | `release` to `null` | the next release leaves the layer and its document table out |
+| rows for new documents | `new_documents` to `null` | the chain keeps the layer; new documents get none; releases leave the incomplete layer out |
+| the layer in the chain | `linguistic_backfill.py remove --state <new> --decision CPD-nnnn` | a new state without it; the parts stay stored, unbound; no other part changes |
+| the code | **first** `remove`, then revert | code without LA-P2 refuses a head that carries the layer (specification mismatch) |
 
 A compute failure of one document never stops the intake: the document is taken in without the layer and named in
 `linguistic.failed`; the layer is then incomplete until a backfill completes it.
@@ -211,5 +220,6 @@ extrapolation or an estimate; everything else is measured or counted.
 | new data objects / segment catalogues | **E** 12 MB / 16 MB (2,000 documents written to a scratch store: 0.49 / 0.64 MB); today bound segments 822 MB, catalogues 1,314 MB |
 | bound parts | **E** 633,095 -> about 730,000 (+15 %): every later freeze carries and records that many more; the work index gets as many rows |
 | per later intake | two more segments; **E** about 0.6 MB per 1,000 new documents |
+| form of the measured figures | measured with the layer as a table of its own; as a stand-off layer of `tokens` the rows, values and content digests are the same, each part also binds its token part id; not measured again |
 | backup copies of the store | copy the new files once; the verification register (`EVIDENCE.jsonl`) grows with the new parts, not measured |
 | Observatory export | reads `documents` and `relations` only; a backfill state is a new state for its composition cache, figures unchanged (read in the code, not run) |

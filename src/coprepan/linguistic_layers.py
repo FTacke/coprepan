@@ -58,41 +58,44 @@ class Layer:
     row_tables: tuple[tuple[str, str], ...]      # (table, layer name of the CSD specification)
     document_table: tuple[str, str]
     inputs: tuple[tuple[str, str], ...]          # the stored rows compute() reads, the first is the one whose digest it names
-    spec: Callable[[], tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]]       # (CSD tables, CSD layer specifications)
+    #: (new CSD tables, {press table: {stand-off layer: its columns}}, CSD layer specifications)
+    spec: Callable[[], tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]]
     types: Callable[[], dict[str, dict[str, str]]]
     compute: Callable[[DocumentInput], Computed]
     is_current: Callable[[Mapping[str, Any], str], bool]                              # (stored document row, input digest)
     release_problems: Callable[..., list[str]]                                        # (document_rows, row_counts, documents)
     after: tuple[str, ...] = ()                  # layers that are computed before it (not necessarily stored)
+    standoff: tuple[tuple[str, str], ...] = ()   # those of row_tables that are stand-off layers of a table the press has already
 
     @property
-    def tables(self) -> tuple[str, ...]:
-        return tuple(t for t, _l in (*self.row_tables, self.document_table))
+    def keys(self) -> tuple[tuple[str, str], ...]:
+        """Every (table, layer) the layer has in the dataset."""
+        return (*self.row_tables, self.document_table)
 
 
 # --- morph_post ----------------------------------------------------------------------------------------------------------------------
 
-_MORPH_ROWS, _MORPH_DOCUMENT = ("morph_post", "morph_post"), ("morph_post_documents", "morph_post_document")
+# the names and the form are what the Studies reader looks for (panhispanic_studies R/morph_layer_read.R): a stand-off layer of
+# ``tokens`` on its anchor ``token_id``, and a table of its own with one row per processed document
+_MORPH_ROWS, _MORPH_DOCUMENT = ("tokens", "morph_post"), ("morph_post_documents", "morph_post_documents")
 _TOKENS = ("tokens", "token")
 #: the parser artefact a layer part rests on, pinned like the tokens' own parts: a release freeze refuses a layer part whose pin is not the
 #: tokens' (contract section 8, rule 4)
 _PINS = ["nlp_fingerprint", "extraction_payload_sha256"]
 
 
-def _morph_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+def _morph_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]:
     bundle = shared_annotation.load()
-    rows, document = ["token_id", *bundle.layers.COLUMNS], list(bundle.layers.DOCUMENT_COLUMNS)
-    tables = [{"name": _MORPH_ROWS[0], "kind": "per_document", "base": _MORPH_ROWS[1], "doc_column": "document_id", "anchor": ["token_id"],
-               "layers": {_MORPH_ROWS[1]: rows}},
-              {"name": _MORPH_DOCUMENT[0], "kind": "release_wide", "base": _MORPH_DOCUMENT[1], "doc_column": "document_id",
-               "layers": {_MORPH_DOCUMENT[1]: document}}]
+    tables = [{"name": _MORPH_DOCUMENT[0], "kind": "release_wide", "base": _MORPH_DOCUMENT[1], "doc_column": "document_id",
+               "layers": {_MORPH_DOCUMENT[1]: list(bundle.layers.DOCUMENT_COLUMNS)}}]
+    standoff = {_MORPH_ROWS[0]: {_MORPH_ROWS[1]: list(bundle.layers.COLUMNS)}}          # the anchor column is the table's own
     one = {"version": {"constant": f"{bundle.morphology.LAYER.replace('_', '-')}/v1"}, "status": STATUS, "pins": list(_PINS)}
-    return tables, {_MORPH_ROWS[1]: dict(one), _MORPH_DOCUMENT[1]: dict(one)}
+    return tables, standoff, {_MORPH_ROWS[1]: dict(one), _MORPH_DOCUMENT[1]: dict(one)}
 
 
 def _morph_types() -> dict[str, dict[str, str]]:
     bundle = shared_annotation.load()
-    rows = {column: "str" for column in ("token_id", *bundle.layers.COLUMNS)}
+    rows = {column: "str" for column in bundle.layers.COLUMNS}
     document = {column: ("int" if column in ("correction_version", "n_rows") else "str") for column in bundle.layers.DOCUMENT_COLUMNS}
     return {_MORPH_ROWS[0]: rows, _MORPH_DOCUMENT[0]: document}
 
@@ -131,7 +134,7 @@ def _morph_release_problems(document_rows: Iterable[Mapping[str, Any]], row_coun
 
 
 MORPH_POST = Layer("morph_post", ("morphology", "ambiguity"), (_MORPH_ROWS,), _MORPH_DOCUMENT, (_TOKENS,), _morph_spec, _morph_types,
-                   _morph_compute, _morph_current, _morph_release_problems)
+                   _morph_compute, _morph_current, _morph_release_problems, standoff=(_MORPH_ROWS,))
 
 #: in the order they are computed
 LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST,)}
