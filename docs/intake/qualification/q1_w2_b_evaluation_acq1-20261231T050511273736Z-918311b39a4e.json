@@ -1,0 +1,2709 @@
+{
+  "outlets": {
+    "bo_el_alteno": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(seguridad|sociedad|ciudad|accion|bolivia|farandula|mundo)/[0-9]{8}/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 41,
+        "REJECTED:generic: asset_extension .jpg": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 26
+      },
+      "channels": {
+        "bo_el_alteno:ch:section_page_r001": {
+          "candidates_listed": 69,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.elalteno.com.bo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.elalteno.com.bo/"
+            }
+          ],
+          "entries": 240,
+          "entry_problems": {
+            "off_origin": 19
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 240,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "final_url": "https://www.elalteno.com.bo/bolivia/20261230/bolivia-respalda-declaracion-de-trump-sobre-las-supuestas-actividades-militares-de",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.elalteno.com.bo/bolivia/20261230/bolivia-respalda-declaracion-de-trump-sobre-las-supuestas-actividades-militares-de"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "final_url": "https://www.elalteno.com.bo/seguridad/20261230/cuatro-personas-reciben-dos-anos-de-carcel-por-encubrir-doble-crimen-en-santa",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.elalteno.com.bo/seguridad/20261230/cuatro-personas-reciben-dos-anos-de-carcel-por-encubrir-doble-crimen-en-santa"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "final_url": "https://www.elalteno.com.bo/sociedad/20261230/bcb-suspende-servicios-de-bonos-por-cierre-de-gestion",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.elalteno.com.bo/sociedad/20261230/bcb-suspende-servicios-de-bonos-por-cierre-de-gestion"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_el_alteno:ch:section_page_r001",
+          "final_url": "https://www.elalteno.com.bo/ciudad/20261230/policia-despliega-2000-efectivos-en-la-paz-y-el-alto-por-las-fiestas-de-ano-nuevo",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.elalteno.com.bo/ciudad/20261230/policia-despliega-2000-efectivos-en-la-paz-y-el-alto-por-las-fiestas-de-ano-nuevo"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "bo_la_patria": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(enfoque-nacional|deportes|estilo-de-vida|global|dinero-negocios|tecnologia|cultura-viva|actualidad|economia|opinion)(/[a-z0-9-]+)?/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 64,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 1,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /categoria": 43,
+        "REJECTED:outlet: path_prefix /seccion": 1
+      },
+      "channels": {
+        "bo_la_patria:ch:section_page_r001": {
+          "candidates_listed": 79,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://lapatria.bo/enfoque-nacional/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/enfoque-nacional/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://lapatria.bo/categoria/enfoque-nacional/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://lapatria.bo/categoria/enfoque-nacional/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/3/"
+            }
+          ],
+          "entries": 347,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 115,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "bo_la_patria:ch:section_page_r002": {
+          "candidates_listed": 80,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://lapatria.bo/categoria/enfoque-nacional/page/55/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/55/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://lapatria.bo/categoria/enfoque-nacional/page/56/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/56/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://lapatria.bo/categoria/enfoque-nacional/page/57/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapatria.bo/categoria/enfoque-nacional/page/57/"
+            }
+          ],
+          "entries": 348,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "final_url": "https://lapatria.bo/enfoque-nacional/gestion/gobernacion-oruro-convoca-concurso-villancicos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapatria.bo/enfoque-nacional/gestion/gobernacion-oruro-convoca-concurso-villancicos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "final_url": "https://lapatria.bo/enfoque-nacional/gestion/gobernacion-entrega-equipos-medicos-bs-millon/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapatria.bo/enfoque-nacional/gestion/gobernacion-entrega-equipos-medicos-bs-millon/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "final_url": "https://lapatria.bo/enfoque-nacional/denuncia/no-haya-solucion-com/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapatria.bo/enfoque-nacional/denuncia/no-haya-solucion-com/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_la_patria:ch:section_page_r001",
+          "final_url": "https://lapatria.bo/enfoque-nacional/gestion/abc-confirma-reinicio-obras-ruta-oruro-challapata/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapatria.bo/enfoque-nacional/gestion/abc-confirma-reinicio-obras-ruta-oruro-challapata/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "bo_urgente_bo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/noticia/[^/]+-[^/]+$": 82,
+        "REJECTED:generic: channel_document_extension .xml": 1,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 24
+      },
+      "channels": {
+        "bo_urgente_bo:ch:section_page_r001": {
+          "candidates_listed": 54,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.urgente.bo/tendencias",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.urgente.bo/tendencias"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.urgente.bo/tendencias?page=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.urgente.bo/tendencias?page=2"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.urgente.bo/tendencias?page=3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.urgente.bo/tendencias?page=3"
+            }
+          ],
+          "entries": 339,
+          "entry_problems": {
+            "no_link": 3,
+            "off_origin": 27
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 111,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 114,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 114,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "bo_urgente_bo:ch:section_page_r002": {
+          "candidates_listed": 77,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.urgente.bo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.urgente.bo/"
+            }
+          ],
+          "entries": 354,
+          "entry_problems": {
+            "no_link": 30,
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 354,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "final_url": "https://www.urgente.bo/noticia/pil-bolivia-gana-tres-effie-bolivia-2026-por-campanas-que-conectan-con-los-consumidores",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.urgente.bo/noticia/pil-bolivia-gana-tres-effie-bolivia-2026-por-campanas-que-conectan-con-los-consumidores"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "final_url": "https://www.urgente.bo/noticia/diez-policias-integran-el-primer-grupo-de-cooperacion-tecnica-oearedppol-en-bolivia",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.urgente.bo/noticia/diez-policias-integran-el-primer-grupo-de-cooperacion-tecnica-oearedppol-en-bolivia"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "final_url": "https://www.urgente.bo/noticia/la-pelicula-mar-oscuro-se-proyectara-por-primera-vez-en-el-cine-teatro-6-de-agosto",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.urgente.bo/noticia/la-pelicula-mar-oscuro-se-proyectara-por-primera-vez-en-el-cine-teatro-6-de-agosto"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_urgente_bo:ch:section_page_r001",
+          "final_url": "https://www.urgente.bo/noticia/que-fue-de-los-actores-de-karate-kid-40-anos-del-estreno-de-la-pelicula",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.urgente.bo/noticia/que-fue-de-los-actores-de-karate-kid-40-anos-del-estreno-de-la-pelicula"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 10.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "bo_vision_360": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/noticias/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[0-9]+-[^/]+$": 54,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 40,
+        "REJECTED:outlet: path_prefix /autor": 7,
+        "REJECTED:outlet: path_prefix /paginas": 4,
+        "REJECTED:outlet: path_prefix /tag": 1
+      },
+      "channels": {
+        "bo_vision_360:ch:section_page_r001": {
+          "candidates_listed": 100,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.vision360.bo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.vision360.bo/"
+            }
+          ],
+          "entries": 209,
+          "entry_problems": {
+            "off_origin": 8
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 209,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "final_url": "https://www.vision360.bo/noticias/2026/12/31/83940-el-diesel-baja-a-bs-16_89-por-litro-desde-este-31-de-diciembre",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.vision360.bo/noticias/2026/12/31/83940-el-diesel-baja-a-bs-16_89-por-litro-desde-este-31-de-diciembre"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "final_url": "https://www.vision360.bo/noticias/2026/12/30/83898-caso-maderas-exportadores-contrataron-bufete-de-eeuu-para-demandar-a-chile-por-danos-y-perjuicios",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.vision360.bo/noticias/2026/12/30/83898-caso-maderas-exportadores-contrataron-bufete-de-eeuu-para-demandar-a-chile-por-danos-y-perjuicios"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "final_url": "https://www.vision360.bo/noticias/2026/12/30/83901-bolivia-esta-entre-los-14-paises-que-respaldan-la-declaracion-del-escudo-de-las-americas-sobre-cuba",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.vision360.bo/noticias/2026/12/30/83901-bolivia-esta-entre-los-14-paises-que-respaldan-la-declaracion-del-escudo-de-las-americas-sobre-cuba"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "bo_vision_360:ch:section_page_r001",
+          "final_url": "https://www.vision360.bo/noticias/2026/12/30/83874-fiscalia-asfi-y-asoban-acuerdan-medidas-contra-las-estafas-digitales-tras-reportar-7319-causas-en-2026",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.vision360.bo/noticias/2026/12/30/83874-fiscalia-asfi-y-asoban-acuerdan-medidas-contra-las-estafas-digitales-tras-reportar-7319-causas-en-2026"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "sv_contrapunto": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 70,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 20,
+        "REJECTED:outlet: path_prefix /author": 32,
+        "REJECTED:outlet: path_prefix /contrapuntotv": 14,
+        "REJECTED:outlet: path_prefix /cultura": 8,
+        "REJECTED:outlet: path_prefix /estado": 4,
+        "REJECTED:outlet: path_prefix /internacionales": 6,
+        "REJECTED:outlet: path_prefix /opinion": 2
+      },
+      "channels": {
+        "sv_contrapunto:ch:section_page_r001": {
+          "candidates_listed": 154,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.contrapunto.com.sv/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.contrapunto.com.sv/"
+            }
+          ],
+          "entries": 426,
+          "entry_problems": {
+            "invalid_url": 1,
+            "off_origin": 47
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 426,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "final_url": "https://www.contrapunto.com.sv/cuba-quien-paga-el-precio-de-la-guerra/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.contrapunto.com.sv/cuba-quien-paga-el-precio-de-la-guerra/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "final_url": "https://www.contrapunto.com.sv/el-mundo-en-2026-entre-conflictos-poder-y-nuevos-escenarios-historicos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.contrapunto.com.sv/el-mundo-en-2026-entre-conflictos-poder-y-nuevos-escenarios-historicos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "final_url": "https://www.contrapunto.com.sv/cuba-posee-reservas-de-niquel-y-cobalto-con-inversiones-mineras-de-capital-canadiense-y-cubano/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.contrapunto.com.sv/cuba-posee-reservas-de-niquel-y-cobalto-con-inversiones-mineras-de-capital-canadiense-y-cubano/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_contrapunto:ch:section_page_r001",
+          "final_url": "https://www.contrapunto.com.sv/rubio-busca-un-delfin-la-estrategia-de-trump-para-provocar-un-cambio-politico-en-cuba/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.contrapunto.com.sv/rubio-busca-un-delfin-la-estrategia-de-trump-para-provocar-un-cambio-politico-en-cuba/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 25.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "sv_diario_el_salvador": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(depais|deplaneta|dedinero|dediversion|devida|decultura|dedeportes|deinnovacion)/[^/]+/[0-9]+$": 226,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 9,
+        "REJECTED:outlet: path_prefix /seccion": 9,
+        "REJECTED:outlet: path_prefix /tema": 6
+      },
+      "channels": {
+        "sv_diario_el_salvador:ch:section_page_r001": {
+          "candidates_listed": 205,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDc5NQ%3D%3D"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDAxMg%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDAxMg%3D%3D"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg2OTA5NA%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg2OTA5NA%3D%3D"
+            }
+          ],
+          "entries": 429,
+          "entry_problems": {
+            "off_origin": 63
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "sv_diario_el_salvador:ch:section_page_r002": {
+          "candidates_listed": 205,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MTg3NA%3D%3D"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDUyNw%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg3MDUyNw%3D%3D"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg2OTkyMQ%3D%3D",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarioelsalvador.com/seccion/depais?after=YXJyYXljb25uZWN0aW9uOjg2OTkyMQ%3D%3D"
+            }
+          ],
+          "entries": 429,
+          "entry_problems": {
+            "off_origin": 63
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 143,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "final_url": "https://diarioelsalvador.com/depais/presidenta-de-peru-conoce-la-transformacion-educativa-de-el-salvador/870793",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarioelsalvador.com/depais/presidenta-de-peru-conoce-la-transformacion-educativa-de-el-salvador/870793"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "final_url": "https://diarioelsalvador.com/depais/capturan-a-pandillero-en-san-luis-talpa-con-antecedentes-desde-2014/870785",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarioelsalvador.com/depais/capturan-a-pandillero-en-san-luis-talpa-con-antecedentes-desde-2014/870785"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "final_url": "https://diarioelsalvador.com/depais/traficante-de-drogas-pasara-seis-anos-en-prision-2/870782",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarioelsalvador.com/depais/traficante-de-drogas-pasara-seis-anos-en-prision-2/870782"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_el_salvador:ch:section_page_r001",
+          "final_url": "https://diarioelsalvador.com/depais/gestion-de-presidente-bukele-acumula-1360-dias-sin-asesinatos/870778",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarioelsalvador.com/depais/gestion-de-presidente-bukele-acumula-1360-dias-sin-asesinatos/870778"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.5,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 10
+      }
+    },
+    "sv_diario_la_huella": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 41,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 10
+      },
+      "channels": {
+        "sv_diario_la_huella:ch:rss_r001": {
+          "candidates_listed": 10,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariolahuella.com/feed/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariolahuella.com/feed"
+            }
+          ],
+          "entries": 10,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 10,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "sv_diario_la_huella:ch:section_page_r001": {
+          "candidates_listed": 44,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariolahuella.com/nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariolahuella.com/nacionales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diariolahuella.com/nacionales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariolahuella.com/nacionales/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diariolahuella.com/nacionales/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariolahuella.com/nacionales/page/3/"
+            }
+          ],
+          "entries": 276,
+          "entry_problems": {
+            "off_origin": 42
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 96,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 90,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "final_url": "https://diariolahuella.com/bomberos-atendieron-incendios-en-distintos-puntos-del-pais-durante-nochebuena-y-navidad/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolahuella.com/bomberos-atendieron-incendios-en-distintos-puntos-del-pais-durante-nochebuena-y-navidad/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "final_url": "https://diariolahuella.com/ano-escolar-2027-iniciara-el-lunes-25-de-enero/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolahuella.com/ano-escolar-2027-iniciara-el-lunes-25-de-enero/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "final_url": "https://diariolahuella.com/detienen-a-hombre-que-golpeo-y-amenazo-de-muerte-a-su-vecino/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolahuella.com/detienen-a-hombre-que-golpeo-y-amenazo-de-muerte-a-su-vecino/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_huella:ch:rss_r001",
+          "final_url": "https://diariolahuella.com/mas-de-100-familias-recibieron-apoyo-navideno-en-santiago-nonualco-la-paz/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolahuella.com/mas-de-100-familias-recibieron-apoyo-navideno-en-santiago-nonualco-la-paz/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "sv_diario_la_pagina": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(nacionales|general|deportes|jet-set|politica|internacionales|economia)/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 73,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 117,
+        "REJECTED:outlet: path_prefix /author": 5,
+        "REJECTED:outlet: path_prefix /curiosidades": 1,
+        "REJECTED:outlet: path_prefix /empresarial": 3,
+        "REJECTED:outlet: path_prefix /seccion": 19
+      },
+      "channels": {
+        "sv_diario_la_pagina:ch:archive_r001": {
+          "candidates_listed": 171,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://lapagina.com.sv/2026/12/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapagina.com.sv/2026/12/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://lapagina.com.sv/2026/12/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapagina.com.sv/2026/12/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://lapagina.com.sv/2026/12/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapagina.com.sv/2026/12/page/3/"
+            }
+          ],
+          "entries": 752,
+          "entry_problems": {
+            "off_origin": 48
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 249,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 251,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 252,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "sv_diario_la_pagina:ch:section_page_r001": {
+          "candidates_listed": 65,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://lapagina.com.sv/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://lapagina.com.sv/"
+            }
+          ],
+          "entries": 331,
+          "entry_problems": {
+            "off_origin": 40
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 331,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "final_url": "https://lapagina.com.sv/nacionales/ministerio-de-vivienda-cierra-2026-con-mas-de-50000-familias-beneficiadas-con-creditos-habitacionales/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapagina.com.sv/nacionales/ministerio-de-vivienda-cierra-2026-con-mas-de-50000-familias-beneficiadas-con-creditos-habitacionales/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "final_url": "https://lapagina.com.sv/nacionales/capturan-a-hombre-de-67-anos-con-orden-judicial-por-intento-de-homicidio-en-usulutan/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapagina.com.sv/nacionales/capturan-a-hombre-de-67-anos-con-orden-judicial-por-intento-de-homicidio-en-usulutan/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "final_url": "https://lapagina.com.sv/nacionales/capturan-a-homeboy-de-la-ms-que-intentaba-ocultar-sus-tatuajes-en-morazan/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapagina.com.sv/nacionales/capturan-a-homeboy-de-la-ms-que-intentaba-ocultar-sus-tatuajes-en-morazan/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_diario_la_pagina:ch:archive_r001",
+          "final_url": "https://lapagina.com.sv/politica/el-99-de-la-gente-quiere-vivir-en-libertad-y-seguridad-presidente-nayib-bukele/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://lapagina.com.sv/politica/el-99-de-la-gente-quiere-vivir-en-libertad-y-seguridad-presidente-nayib-bukele/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "sv_focos": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 30,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 2,
+        "REJECTED:outlet: path_prefix /actualidad": 5,
+        "REJECTED:outlet: path_prefix /category": 2,
+        "REJECTED:outlet: path_prefix /investigacion": 1,
+        "REJECTED:outlet: path_prefix /multimedia": 1,
+        "REJECTED:outlet: path_prefix /noiz": 1,
+        "REJECTED:outlet: path_prefix /opinion": 1,
+        "REJECTED:outlet: path_prefix /tag": 10
+      },
+      "channels": {
+        "sv_focos:ch:section_page_r001": {
+          "candidates_listed": 55,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://focostv.com/actualidad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://focostv.com/actualidad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://focostv.com/actualidad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://focostv.com/actualidad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://focostv.com/actualidad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://focostv.com/actualidad/page/3/"
+            }
+          ],
+          "entries": 242,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 79,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 81,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 82,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "final_url": "https://focostv.com/propuestas-para-un-desarrollo-territorial-con-participacion-ciudadana-y-transparencia/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://focostv.com/propuestas-para-un-desarrollo-territorial-con-participacion-ciudadana-y-transparencia/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "final_url": "https://focostv.com/feminicidio-fernanda-najera-juicio-enero-2027/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://focostv.com/feminicidio-fernanda-najera-juicio-enero-2027/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "final_url": "https://focostv.com/hablar-de-ruth-lopez-es-un-problema-para-el-estado-claudia-lopez/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://focostv.com/hablar-de-ruth-lopez-es-un-problema-para-el-estado-claudia-lopez/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_focos:ch:section_page_r001",
+          "final_url": "https://focostv.com/bukele-inscripcion-tercer-periodo-2027/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://focostv.com/bukele-inscripcion-tercer-periodo-2027/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_UNAVAILABLE": 7
+      }
+    },
+    "sv_gatoencerrado": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 36,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 34,
+        "REJECTED:outlet: path_prefix /category": 32
+      },
+      "channels": {
+        "sv_gatoencerrado:ch:section_page_r001": {
+          "candidates_listed": 103,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://gatoencerrado.news/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://gatoencerrado.news/"
+            }
+          ],
+          "entries": 229,
+          "entry_problems": {
+            "not_http": 2,
+            "off_origin": 14
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 229,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "final_url": "https://gatoencerrado.news/2026/12/28/2026-ano-de-la-guerra-ajena-el-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://gatoencerrado.news/2026/12/28/2026-ano-de-la-guerra-ajena-el-salvador/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "final_url": "https://gatoencerrado.news/2026/11/04/operacion-militar-el-salvador-haiti-bukele/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://gatoencerrado.news/2026/11/04/operacion-militar-el-salvador-haiti-bukele/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "final_url": "https://gatoencerrado.news/2026/12/30/calor-resta-capacidad-para-trabajar-el-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://gatoencerrado.news/2026/12/30/calor-resta-capacidad-para-trabajar-el-salvador/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_gatoencerrado:ch:section_page_r001",
+          "final_url": "https://gatoencerrado.news/2026/12/26/crece-la-economia-se-seca-la-milpacrece-la-economia-se-seca-la-milpa-el-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://gatoencerrado.news/2026/12/26/crece-la-economia-se-seca-la-milpacrece-la-economia-se-seca-la-milpa-el-salvador/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "sv_periodico_el_pais_santa_ana": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 83,
+        "REJECTED:generic: is_a_registered_channel_document": 2,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 7,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /category": 17
+      },
+      "channels": {
+        "sv_periodico_el_pais_santa_ana:ch:rss_r001": {
+          "candidates_listed": 20,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elpais.com.sv/feed/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elpais.com.sv/feed"
+            }
+          ],
+          "entries": 20,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 20,
+              "format": "rss",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 3,
+          "items_requested": 4
+        },
+        "sv_periodico_el_pais_santa_ana:ch:section_page_r001": {
+          "candidates_listed": 96,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elpais.com.sv/page/2/?Itemid=39&id=402&option=com_content&task=view"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elpais.com.sv/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elpais.com.sv/page/3/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://elpais.com.sv/page/4/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elpais.com.sv/page/4/"
+            }
+          ],
+          "entries": 745,
+          "entry_problems": {
+            "off_origin": 21
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 246,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 244,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 255,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 3,
+        "500": 1
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "final_url": "https://elpais.com.sv/trump-ordena-acelerar-la-revision-de-cuatro-pesticidas-e-impulsar-la-agricultura-regenerativa-en-estados-unidos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elpais.com.sv/trump-ordena-acelerar-la-revision-de-cuatro-pesticidas-e-impulsar-la-agricultura-regenerativa-en-estados-unidos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "final_url": "https://elpais.com.sv/mark-abreu-del-servicio-secreto-de-la-cia-a-la-embajada-de-estados-unidos-en-el-salvador/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elpais.com.sv/mark-abreu-del-servicio-secreto-de-la-cia-a-la-embajada-de-estados-unidos-en-el-salvador/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "final_url": "https://elpais.com.sv/inter-santa-tecla-da-la-sorpresa-derrota-al-fas-en-penales-y-se-corona-campeon-del-apertura-2026/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elpais.com.sv/inter-santa-tecla-da-la-sorpresa-derrota-al-fas-en-penales-y-se-corona-campeon-del-apertura-2026/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "sv_periodico_el_pais_santa_ana:ch:rss_r001",
+          "final_url": "https://elpais.com.sv/twas-anuncia-que-en-2027-se-celebraran-las-primeras-elecciones-de-miembros-exclusivamente-femeninas/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 500,
+          "url": "https://elpais.com.sv/twas-anuncia-que-en-2027-se-celebraran-las-primeras-elecciones-de-miembros-exclusivamente-femeninas/"
+        }
+      ],
+      "items_2xx": 3,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 3,
+        "item:500": 1
+      },
+      "requests_per_2xx_item": 2.67,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "uy_caras_y_caretas": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z-]+/[a-z0-9-]+-n[0-9]+/?$": 193,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 25,
+        "REJECTED:outlet: path_prefix /contenidos": 4,
+        "REJECTED:outlet: path_prefix /empresariales": 1
+      },
+      "channels": {
+        "uy_caras_y_caretas:ch:section_page_r001": {
+          "candidates_listed": 183,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.carasycaretas.com.uy/politica",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.carasycaretas.com.uy/politica"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.carasycaretas.com.uy/politica/1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.carasycaretas.com.uy/politica/1"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.carasycaretas.com.uy/politica/2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.carasycaretas.com.uy/politica/2"
+            }
+          ],
+          "entries": 871,
+          "entry_problems": {
+            "not_http": 9,
+            "off_origin": 36
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 287,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 298,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 286,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "uy_caras_y_caretas:ch:section_page_r002": {
+          "candidates_listed": 78,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.carasycaretas.com.uy/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.carasycaretas.com.uy/interior/"
+            }
+          ],
+          "entries": 289,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 12
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 289,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "final_url": "https://www.carasycaretas.com.uy/politica/cosse-y-sanchez-recorrieron-salto-y-escucharon-los-afectados-las-inundaciones-n102337",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.carasycaretas.com.uy/politica/cosse-y-sanchez-recorrieron-salto-y-escucharon-los-afectados-las-inundaciones-n102337"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "final_url": "https://www.carasycaretas.com.uy/politica/dos-fallecidos-2548-desplazados-y-4-rutas-cortadas-segun-reporta-el-sistema-emergencia-n102328",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.carasycaretas.com.uy/politica/dos-fallecidos-2548-desplazados-y-4-rutas-cortadas-segun-reporta-el-sistema-emergencia-n102328"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "final_url": "https://www.carasycaretas.com.uy/politica/dos-fallecidos-salto-la-policia-investiga-vinculacion-fuertes-lluvias-n102327",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.carasycaretas.com.uy/politica/dos-fallecidos-salto-la-policia-investiga-vinculacion-fuertes-lluvias-n102327"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_caras_y_caretas:ch:section_page_r001",
+          "final_url": "https://www.carasycaretas.com.uy/politica/pit-cnt-expreso-apoyo-policias-heridos-la-vida-y-la-seguridad-el-trabajo-son-una-causa-irrenunciable-n102324",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.carasycaretas.com.uy/politica/pit-cnt-expreso-apoyo-policias-heridos-la-vida-y-la-seguridad-el-trabajo-son-una-causa-irrenunciable-n102324"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 2.0,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 8
+      }
+    },
+    "uy_correo_de_punta_del_este": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 39,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 1,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /category": 11
+      },
+      "channels": {
+        "uy_correo_de_punta_del_este:ch:section_page_r001": {
+          "candidates_listed": 54,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://correopuntadeleste.com/category/culturales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://correopuntadeleste.com/category/culturales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://correopuntadeleste.com/category/culturales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://correopuntadeleste.com/category/culturales/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://correopuntadeleste.com/category/culturales/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://correopuntadeleste.com/category/culturales/page/3/"
+            }
+          ],
+          "entries": 353,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 15
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 116,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 118,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 119,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "final_url": "https://correopuntadeleste.com/punta-colorada-inaugura-una-muestra-de-pinturas-y-dibujos-de-jose-gurvich/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://correopuntadeleste.com/punta-colorada-inaugura-una-muestra-de-pinturas-y-dibujos-de-jose-gurvich/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "final_url": "https://correopuntadeleste.com/la-tarasca-presenta-pedido-de-mano-este-sabado-26-de-diciembre-en-mercado-chihuahua/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://correopuntadeleste.com/la-tarasca-presenta-pedido-de-mano-este-sabado-26-de-diciembre-en-mercado-chihuahua/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "final_url": "https://correopuntadeleste.com/el-artista-aleman-gerold-miller-desembarca-por-primera-vez-en-uruguay-con-una-muestra-en-jose-ignacio/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://correopuntadeleste.com/el-artista-aleman-gerold-miller-desembarca-por-primera-vez-en-uruguay-con-una-muestra-en-jose-ignacio/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_correo_de_punta_del_este:ch:section_page_r001",
+          "final_url": "https://correopuntadeleste.com/pablo-siquier-inaugura-nocturno-en-la-galeria-xippas-de-manantiales/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://correopuntadeleste.com/pablo-siquier-inaugura-nocturno-en-la-galeria-xippas-de-manantiales/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "uy_diario_atlas": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 65,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: path_prefix /author": 1,
+        "REJECTED:outlet: path_prefix /category": 8
+      },
+      "channels": {
+        "uy_diario_atlas:ch:section_page_r001": {
+          "candidates_listed": 76,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://atlasdiario.com.uy/category/melo/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://atlasdiario.com.uy/category/melo/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://atlasdiario.com.uy/category/melo/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://atlasdiario.com.uy/category/melo/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://atlasdiario.com.uy/category/melo/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://atlasdiario.com.uy/category/melo/page/3/"
+            }
+          ],
+          "entries": 288,
+          "entry_problems": {
+            "off_origin": 30
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 96,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 96,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 96,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "final_url": "https://atlasdiario.com.uy/el-auto-0-km-del-hogar-juan-jose-burgos-salio-sorteado-al-cuarto-intento/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://atlasdiario.com.uy/el-auto-0-km-del-hogar-juan-jose-burgos-salio-sorteado-al-cuarto-intento/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "final_url": "https://atlasdiario.com.uy/melo-norte-fue-seleccionado-para-desarrollar-el-verano-educativo-en-educacion-media/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://atlasdiario.com.uy/melo-norte-fue-seleccionado-para-desarrollar-el-verano-educativo-en-educacion-media/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "final_url": "https://atlasdiario.com.uy/dos-jovenes-vinculados-al-inau-tendran-su-primera-experiencia-laboral-en-la-junta-departamental/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://atlasdiario.com.uy/dos-jovenes-vinculados-al-inau-tendran-su-primera-experiencia-laboral-en-la-junta-departamental/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_atlas:ch:section_page_r001",
+          "final_url": "https://atlasdiario.com.uy/barreto-reconoce-que-queda-trabajo-pendiente-en-seguridad-vial/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://atlasdiario.com.uy/barreto-reconoce-que-queda-trabajo-pendiente-en-seguridad-vial/"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "uy_diario_cronicas_mercedes": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 1,
+        "QUALIFIED:outlet: allow_pattern ^/$": 25
+      },
+      "channels": {
+        "uy_diario_cronicas_mercedes:ch:section_page_r001": {
+          "candidates_listed": 26,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.diariocronicas.com.uy/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.diariocronicas.com.uy/"
+            }
+          ],
+          "entries": 175,
+          "entry_problems": {
+            "invalid_url": 81,
+            "no_link": 1,
+            "off_origin": 9
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 175,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "final_url": "https://www.diariocronicas.com.uy/?id_prod=393",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.diariocronicas.com.uy/?id_prod=393"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "final_url": "https://www.diariocronicas.com.uy/?id_prod=80&pag=contacto",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.diariocronicas.com.uy/?id_prod=80&pag=contacto"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "final_url": "https://www.diariocronicas.com.uy/?id_prod=116",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.diariocronicas.com.uy/?id_prod=116"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_cronicas_mercedes:ch:section_page_r001",
+          "final_url": "https://www.diariocronicas.com.uy/?id_prod=68560&id_cat=9&prod=Soriano%20con%20los%20Mayores%20Niveles%20de%20Empleo%20en%20Todo%20el%20Pa%C3%ADs",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.diariocronicas.com.uy/?id_prod=68560&id_cat=9&prod=Soriano%20con%20los%20Mayores%20Niveles%20de%20Empleo%20en%20Todo%20el%20Pa%C3%ADs"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_UNAVAILABLE": 5
+      }
+    },
+    "uy_diario_la_noticia": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "DEFERRED:conflicting_rules": 4,
+        "QUALIFIED:outlet: allow_pattern ^/contenido/[0-9]+/[^/]+$": 41,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 6,
+        "REJECTED:outlet: path_prefix /categoria": 21,
+        "REJECTED:outlet: path_prefix /usuario": 5
+      },
+      "channels": {
+        "uy_diario_la_noticia:ch:section_page_r001": {
+          "candidates_listed": 78,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diariolanoticia.com.uy/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diariolanoticia.com.uy/"
+            }
+          ],
+          "entries": 253,
+          "entry_problems": {
+            "not_http": 2,
+            "off_origin": 8
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 253,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "final_url": "https://diariolanoticia.com.uy/contenido/10119/la-emergencia-por-la-crecida-del-cuareim-ya-afecta-a-2046-personas-en-artigas",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolanoticia.com.uy/contenido/10119/la-emergencia-por-la-crecida-del-cuareim-ya-afecta-a-2046-personas-en-artigas"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "final_url": "https://diariolanoticia.com.uy/contenido/10118/el-rio-cuareim-vuelve-a-crecer-y-estiman-que-podria-alcanzar-los-11-metros",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolanoticia.com.uy/contenido/10118/el-rio-cuareim-vuelve-a-crecer-y-estiman-que-podria-alcanzar-los-11-metros"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "final_url": "https://diariolanoticia.com.uy/contenido/10117/ricardo-xavier-represento-a-uruguay-en-un-encuentro-internacional-sobre-actualiz",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolanoticia.com.uy/contenido/10117/ricardo-xavier-represento-a-uruguay-en-un-encuentro-internacional-sobre-actualiz"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_la_noticia:ch:section_page_r001",
+          "final_url": "https://diariolanoticia.com.uy/contenido/10116/cuatro-maquinas-y-cinco-camiones-trabajan-en-la-limpieza-de-las-zonas-afectadas-",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diariolanoticia.com.uy/contenido/10116/cuatro-maquinas-y-cinco-camiones-trabajan-en-la-limpieza-de-las-zonas-afectadas-"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": 3.0,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 5
+      }
+    },
+    "uy_diario_norte": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/(sociedad|cultura|ensenanza|politica|deportes|policiales|salud|rurales)/[^/]+\\.html$": 73,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 13,
+        "REJECTED:outlet: path_prefix /destacados": 6,
+        "REJECTED:outlet: path_prefix /tema": 1
+      },
+      "channels": {
+        "uy_diario_norte:ch:section_page_r001": {
+          "candidates_listed": 95,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://diarionorte.com.uy/destacados",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarionorte.com.uy/destacados"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://diarionorte.com.uy/destacados/pagina/2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarionorte.com.uy/destacados/pagina/2"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://diarionorte.com.uy/destacados/pagina/3",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://diarionorte.com.uy/destacados/pagina/3"
+            }
+          ],
+          "entries": 545,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 192
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 180,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 182,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 183,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "final_url": "https://diarionorte.com.uy/sociedad/instituto-nacional-de-estadistica-desempleo-en-rivera-bajo-del-83-al-42-en-un-ano-79671.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarionorte.com.uy/sociedad/instituto-nacional-de-estadistica-desempleo-en-rivera-bajo-del-83-al-42-en-un-ano-79671.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "final_url": "https://diarionorte.com.uy/sociedad/horario-especial-de-atencion-en-las-intendencias-de-rivera-y-tacuarembo-para-el-31-de-diciembre-79659.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarionorte.com.uy/sociedad/horario-especial-de-atencion-en-las-intendencias-de-rivera-y-tacuarembo-para-el-31-de-diciembre-79659.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "final_url": "https://diarionorte.com.uy/sociedad/abren-convocatoria-para-financiar-proyectos-ambientales-en-rivera-y-otros-nueve-departamentos-79643.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarionorte.com.uy/sociedad/abren-convocatoria-para-financiar-proyectos-ambientales-en-rivera-y-otros-nueve-departamentos-79643.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_diario_norte:ch:section_page_r001",
+          "final_url": "https://diarionorte.com.uy/ensenanza/utu-e-ifsul-fortalecen-la-cooperacion-educativa-a-20-anos-del-inicio-de-los-cursos-binacionales-79639.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://diarionorte.com.uy/ensenanza/utu-e-ifsul-fortalecen-la-cooperacion-educativa-a-20-anos-del-inicio-de-los-cursos-binacionales-79639.html"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 7,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_DISALLOW_OBSERVED": 7
+      }
+    },
+    "uy_la_prensa": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/informaci%C3%B3n/(locales|deportes|rurales|mundo|policiales|nacionales|politica|editorial)/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 44,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 33,
+        "REJECTED:outlet: path_prefix /component": 20,
+        "REJECTED:outlet: path_prefix /informaci%C3%B3n/contenido-gratuito": 3,
+        "REJECTED:outlet: path_prefix /suplementos": 22
+      },
+      "channels": {
+        "uy_la_prensa:ch:section_page_r001": {
+          "candidates_listed": 122,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://laprensa.com.uy/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://laprensa.com.uy/"
+            }
+          ],
+          "entries": 153,
+          "entry_problems": {
+            "not_http": 1,
+            "off_origin": 15
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 153,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "final_url": "https://laprensa.com.uy/información/locales/la-central-horticola-del-norte-ocupo-55-de-sus-75-puestos-y-proyecta-ampliar-su-alcance-comercial-hacia-otros-departamentos",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laprensa.com.uy/información/locales/la-central-horticola-del-norte-ocupo-55-de-sus-75-puestos-y-proyecta-ampliar-su-alcance-comercial-hacia-otros-departamentos"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "final_url": "https://laprensa.com.uy/información/locales/segun-informe-del-ine-en-salto-tasa-de-actividad-es-del-62-8-empleo-57-7-y-el-desempleo-8-1",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laprensa.com.uy/información/locales/segun-informe-del-ine-en-salto-tasa-de-actividad-es-del-62-8-empleo-57-7-y-el-desempleo-8-1"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "final_url": "https://laprensa.com.uy/información/locales/salto-grande-conmemora-80-anos-de-la-firma-del-convenio-binacional",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laprensa.com.uy/información/locales/salto-grande-conmemora-80-anos-de-la-firma-del-convenio-binacional"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_la_prensa:ch:section_page_r001",
+          "final_url": "https://laprensa.com.uy/información/editorial/un-mundo-en-guerra-por-julio-maria-sanguinetti",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://laprensa.com.uy/información/editorial/un-mundo-en-guerra-por-julio-maria-sanguinetti"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.25,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_UNAVAILABLE": 5
+      }
+    },
+    "uy_subrayado": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9-]+-n[0-9]+/?$": 45,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 22,
+        "REJECTED:outlet: path_prefix /contenidos": 1,
+        "REJECTED:outlet: path_prefix /empresariales": 1
+      },
+      "channels": {
+        "uy_subrayado:ch:section_page_r001": {
+          "candidates_listed": 70,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.subrayado.com.uy/subrayado-a6228",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.subrayado.com.uy/subrayado-a6228"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.subrayado.com.uy/subrayado-a6228/1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.subrayado.com.uy/subrayado-a6228/1"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.subrayado.com.uy/subrayado-a6228/2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.subrayado.com.uy/subrayado-a6228/2"
+            }
+          ],
+          "entries": 180,
+          "entry_problems": {
+            "off_origin": 27
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 60,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 60,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 60,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "final_url": "https://www.subrayado.com.uy/subrayado-celebro-los-70-anos-canal-10-un-viaje-la-historia-la-television-uruguaya-revivi-el-programa-completo-n1026617",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.subrayado.com.uy/subrayado-celebro-los-70-anos-canal-10-un-viaje-la-historia-la-television-uruguaya-revivi-el-programa-completo-n1026617"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "final_url": "https://www.subrayado.com.uy/subrayado-destaco-la-programacion-ninos-los-70-anos-n1026587",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.subrayado.com.uy/subrayado-destaco-la-programacion-ninos-los-70-anos-n1026587"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "final_url": "https://www.subrayado.com.uy/subrayado-los-70-anos-la-primera-transmision-vivo-goles-inolvidables-y-el-color-n1026586",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.subrayado.com.uy/subrayado-los-70-anos-la-primera-transmision-vivo-goles-inolvidables-y-el-color-n1026586"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_subrayado:ch:section_page_r001",
+          "final_url": "https://www.subrayado.com.uy/subrayado-repaso-momentos-historicos-la-politica-70-anos-n1026585",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.subrayado.com.uy/subrayado-repaso-momentos-historicos-la-politica-70-anos-n1026585"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    },
+    "uy_telenoche": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z-]+/[a-z0-9-]+-n[0-9]+/?$": 25,
+        "REJECTED:generic: is_a_registered_channel_document": 1,
+        "REJECTED:generic: site_root_is_not_an_item": 1,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 12,
+        "REJECTED:outlet: path_prefix /empresariales": 1
+      },
+      "channels": {
+        "uy_telenoche:ch:section_page_r001": {
+          "candidates_listed": 39,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.telenoche.com.uy/gobierno-a136",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.telenoche.com.uy/gobierno-a136"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.telenoche.com.uy/gobierno-a136/1",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.telenoche.com.uy/gobierno-a136/1"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.telenoche.com.uy/gobierno-a136/2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.telenoche.com.uy/gobierno-a136/2"
+            }
+          ],
+          "entries": 185,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 33
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 61,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 62,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 62,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 4
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "final_url": "https://www.telenoche.com.uy/nacionales/el-gobierno-esta-acuerdo-aeropuerto-rocha-pero-pretende-un-analisis-del-mejor-lugar-instalarlo-n5409241",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.telenoche.com.uy/nacionales/el-gobierno-esta-acuerdo-aeropuerto-rocha-pero-pretende-un-analisis-del-mejor-lugar-instalarlo-n5409241"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "final_url": "https://www.telenoche.com.uy/nacionales/el-gobierno-autorizo-la-venta-la-residencia-oficial-uruguay-washington-n5409081",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.telenoche.com.uy/nacionales/el-gobierno-autorizo-la-venta-la-residencia-oficial-uruguay-washington-n5409081"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "final_url": "https://www.telenoche.com.uy/nacionales/gobierno-reglamento-sistema-oficial-alertas-sequias-e-inundaciones-niveles-amarillo-naranja-y-rojo-n5409057",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.telenoche.com.uy/nacionales/gobierno-reglamento-sistema-oficial-alertas-sequias-e-inundaciones-niveles-amarillo-naranja-y-rojo-n5409057"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_telenoche:ch:section_page_r001",
+          "final_url": "https://www.telenoche.com.uy/nacionales/el-gobierno-extendio-todo-2027-el-descuento-del-50-la-garrafa-13-kilos-n5409054",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.telenoche.com.uy/nacionales/el-gobierno-extendio-todo-2027-el-descuento-del-50-la-garrafa-13-kilos-n5409054"
+        }
+      ],
+      "items_2xx": 4,
+      "items_requested": 4,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 3,
+        "item:200": 4
+      },
+      "requests_per_2xx_item": 1.75,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 7
+      }
+    }
+  },
+  "run_id": "acq1-20261231T050511273736Z-918311b39a4e",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 79,
+    "items_requested": 80,
+    "outlets": 20,
+    "outlets_with_2xx_items": 20
+  }
+}

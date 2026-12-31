@@ -1,0 +1,2180 @@
+{
+  "candidate_rules": {},
+  "candidate_rules_basis": {
+    "all": "none: no article address pattern is evidenced for any listing of this set"
+  },
+  "gate": "O-11",
+  "inputs": {
+    "candidates": [
+      {
+        "file": "config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json",
+        "sha256": "8a3afd97cc1a5afcfc27d2dbe500a351166241eebb3c89c99ad0b1eb1dcdb2ec"
+      },
+      {
+        "file": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json",
+        "sha256": "8af6be425da36fe21b8880be48543e469e9532020b4abe6b13e4d572052555a3"
+      }
+    ],
+    "registry_sha256_before": "9c6078a5aa0f9249ccc9201b806cc8b831a31b03d69a518eb00479fe5ff0915d"
+  },
+  "left_out": [],
+  "new_outlets": [
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Piura",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Lima"
+      },
+      "channel_order": [
+        "pe_el_tiempo_piura:ch:rss_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pe",
+      "display_name": "El Tiempo (Piura)",
+      "evidence": [
+        {
+          "claim": "the outlet El Tiempo (Piura) (https://eltiempo.pe/), country pe: Daily of Piura, self-described as the newspaper of the region, address Calle Ayacucho 751.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://eltiempo.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, access signals (front page)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://eltiempo.pe/"
+        },
+        {
+          "claim": "channel pe_el_tiempo_piura:ch:rss_r001 (rss) at https://eltiempo.pe/feed/: publisher_page_observed; advertised on front page as 'Suscribete a nuestro RSS'; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://eltiempo.pe/"
+        },
+        {
+          "claim": "time zone America/Lima",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Piura",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json, PE-N01"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: Publisher company not named on the front page.",
+        "access note of the delivery: No wall seen on the front page; article pages not checked.",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): regional reporting; agency share not visible",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pe_el_tiempo_piura:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://eltiempo.pe/feed/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pe_el_tiempo_piura",
+      "portfolio_ref": {
+        "order": 1,
+        "research_id": "PE-N01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pe_el_tiempo_piura-url-rules/v1"
+      },
+      "web_origins": [
+        "https://eltiempo.pe"
+      ],
+      "why_in_the_set": "Established regional daily with advertised feed and no visible wall. | North coast (Piura): no registered Peruvian outlet is based there."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Sur (Puno, Tacna, Arequipa, Moquegua)",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Lima"
+      },
+      "channel_order": [
+        "pe_diario_sin_fronteras:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pe",
+      "display_name": "Diario Sin Fronteras",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Sin Fronteras (https://diariosinfronteras.com.pe/), country pe: Regional newspaper of southern Peru (Arequipa, Moquegua, Puno, Tacna).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariosinfronteras.com.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, access signals (front page)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariosinfronteras.com.pe/"
+        },
+        {
+          "claim": "channel pe_diario_sin_fronteras:ch:section_page_r001 (homepage_listing) at https://diariosinfronteras.com.pe/: publisher_page_observed; front page read on 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://diariosinfronteras.com.pe/"
+        },
+        {
+          "claim": "time zone America/Lima",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Sur (Puno, Tacna, Arequipa, Moquegua)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json, PE-N02"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Comunicaciones MPJ S.A.C. (site footer)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: National and world sections may carry agency text.",
+        "access note of the delivery: No wall seen on the front page; article pages not checked. A separate e-paper site exists (digital.diariosinfronteras.com.pe).",
+        "publisher (claim of the candidate file): Comunicaciones MPJ S.A.C.",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): mostly 'Redaccion Diario Sin Fronteras'; no agency credit seen",
+        "syndication risk (claim of the candidate file): low-unknown",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pe_diario_sin_fronteras:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://diariosinfronteras.com.pe/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pe_diario_sin_fronteras",
+      "portfolio_ref": {
+        "order": 2,
+        "research_id": "PE-N02",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pe_diario_sin_fronteras-url-rules/v1"
+      },
+      "web_origins": [
+        "https://diariosinfronteras.com.pe"
+      ],
+      "why_in_the_set": "Regional bylines per desk, current, publisher named. | Independent publisher for four southern regions."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Loreto",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Lima"
+      },
+      "channel_order": [
+        "pe_pro_y_contra:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pe",
+      "display_name": "Diario Pro & Contra",
+      "evidence": [
+        {
+          "claim": "the outlet Diario Pro & Contra (https://proycontra.com.pe/), country pe: Daily of Iquitos (Jr. Trujillo 1565, Punchana).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://proycontra.com.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: address, current activity, byline 'Redaccion Pro&Contra'",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://proycontra.com.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2012 IFEX note naming director and editor (search result)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ifex.org/?p=239760"
+        },
+        {
+          "claim": "channel pe_pro_y_contra:ch:section_page_r001 (homepage_listing) at https://proycontra.com.pe/: publisher_page_observed; front page read on 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://proycontra.com.pe/"
+        },
+        {
+          "claim": "time zone America/Lima",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Loreto",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json, PE-N03"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Agency share unknown.",
+        "access note of the delivery: No wall seen on the front page; article pages not checked.",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): articles credited to own newsroom",
+        "syndication risk (claim of the candidate file): Red de Medios Regionales member (third-party, older listing)",
+        "latest publication seen (claim of the candidate file): 2026-12-29"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pe_pro_y_contra:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://proycontra.com.pe/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pe_pro_y_contra",
+      "portfolio_ref": {
+        "order": 3,
+        "research_id": "PE-N03",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pe_pro_y_contra-url-rules/v1"
+      },
+      "web_origins": [
+        "https://proycontra.com.pe"
+      ],
+      "why_in_the_set": "Current Amazon daily, own newsroom byline, no visible wall. | Loreto / Amazon: no registered outlet there."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Lima"
+      },
+      "channel_order": [
+        "pe_rpp:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pe",
+      "display_name": "RPP Noticias",
+      "evidence": [
+        {
+          "claim": "the outlet RPP Noticias (https://rpp.pe/), country pe: National radio and TV broadcaster with a large text site (Lima).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://rpp.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: route recorded in Deep Discovery 2026-12-27 / programme PE-R03; not fetched in this run",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://rpp.pe/ultimas-noticias"
+        },
+        {
+          "claim": "channel pe_rpp:ch:section_page_r001 (section_listing) at https://rpp.pe/ultimas-noticias: publisher_indexed; route from the Deep Discovery of 2026-12-27; NOT fetched in this run; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://rpp.pe/ultimas-noticias"
+        },
+        {
+          "claim": "time zone America/Lima",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Broadcast-origin profile; adds nothing against capital bias.",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): broadcast origin; web text share to be checked",
+        "syndication risk (claim of the candidate file): agency material likely (unverified)"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pe_rpp:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://rpp.pe/ultimas-noticias",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pe_rpp",
+      "portfolio_ref": {
+        "order": 4,
+        "research_id": "PE-K01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pe_rpp-url-rules/v1"
+      },
+      "web_origins": [
+        "https://rpp.pe"
+      ],
+      "why_in_the_set": "Already PE-R03 in the qualification programme (register, then qualify) but in none of waves 2-4. | A further large national publisher: lowers Diario Correo's share (62 % in the Q1 estimate)."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Quetzaltenango",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Guatemala"
+      },
+      "channel_order": [
+        "gt_la_voz_de_xela:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "gt",
+      "display_name": "La Voz de Xela",
+      "evidence": [
+        {
+          "claim": "the outlet La Voz de Xela (https://www.lavozdexela.com/), country gt: Quetzaltenango news outlet with portal and daily PDF edition.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lavozdexela.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lavozdexela.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: dated listing",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lavozdexela.com/publicaciones/"
+        },
+        {
+          "claim": "named as a source for this outlet: ~600 words, editorial byline, cites La Hora, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lavozdexela.com/noticias/la-bala-que-cambio-de-rumbo-y-deja-una-condena-expres"
+        },
+        {
+          "claim": "channel gt_la_voz_de_xela:ch:section_page_r001 (paginated_listing) at https://www.lavozdexela.com/publicaciones/: publisher_page_observed; dated news list with pagination; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lavozdexela.com/publicaciones/"
+        },
+        {
+          "claim": "time zone America/Guatemala",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Quetzaltenango",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json, GT-N01"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Lower volume than expected (~1 news item/day); 'Suscríbete' link, no gate seen.",
+        "publisher (claim of the candidate file): La Voz de Xela",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): local coverage; sample rewrites a La Hora story",
+        "syndication risk (claim of the candidate file): reuse of national outlets (La Hora) in places",
+        "latest publication seen (claim of the candidate file): 2026-12-29"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "gt_la_voz_de_xela:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.lavozdexela.com/publicaciones/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "gt_la_voz_de_xela",
+      "portfolio_ref": {
+        "order": 5,
+        "research_id": "GT-N01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "gt_la_voz_de_xela-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.lavozdexela.com"
+      ],
+      "why_in_the_set": "Best regional GT candidate found: dated, long bodies, open. | Western highlands, outside the capital."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Guatemala"
+      },
+      "channel_order": [
+        "gt_agencia_ocote:ch:section_page_r001",
+        "gt_agencia_ocote:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "gt",
+      "display_name": "Agencia Ocote",
+      "evidence": [
+        {
+          "claim": "the outlet Agencia Ocote (https://www.agenciaocote.com/), country gt: Independent digital outlet with long-form reporting and departmental correspondents.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agenciaocote.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agenciaocote.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, ~2500-3000 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agenciaocote.com/blog/2026/12/23/mujeres-kaqchikeles-siembran-pinabete-para-proteger-los-bosques-y-generar-ingresos-durante-la-navidad/"
+        },
+        {
+          "claim": "named as a source for this outlet: correspondents in departments (search summary, third party)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://gijn.org/es/tag/guatemala-es/"
+        },
+        {
+          "claim": "channel gt_agencia_ocote:ch:section_page_r001 (section_listing) at https://www.agenciaocote.com/blog/category/factica/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agenciaocote.com/"
+        },
+        {
+          "claim": "channel gt_agencia_ocote:ch:section_page_r002 (section_listing) at https://www.agenciaocote.com/blog/category/ambiente/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.agenciaocote.com/"
+        },
+        {
+          "claim": "time zone America/Guatemala",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Exclude podcast, agenda, talleres. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): Agencia Ocote",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): bylined original reporting",
+        "syndication risk (claim of the candidate file): low",
+        "latest publication seen (claim of the candidate file): 2026-12-23"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "gt_agencia_ocote:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.agenciaocote.com/blog/category/factica/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "gt_agencia_ocote:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.agenciaocote.com/blog/category/ambiente/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "gt_agencia_ocote",
+      "portfolio_ref": {
+        "order": 6,
+        "research_id": "GT-N03",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "gt_agencia_ocote-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.agenciaocote.com"
+      ],
+      "why_in_the_set": "Long original reportage; large words per article. | Rural and indigenous-territory reporting; independent publisher."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Guatemala"
+      },
+      "channel_order": [
+        "gt_concriterio:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "gt",
+      "display_name": "ConCriterio",
+      "evidence": [
+        {
+          "claim": "the outlet ConCriterio (https://concriterio.gt/), country gt: National news and opinion outlet.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://concriterio.gt/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://concriterio.gt/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-23, byline, ~575 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://concriterio.gt/trabajadores-denuncian-a-neto-bran-por-por-impago-de-salarios-y-aguinaldo/"
+        },
+        {
+          "claim": "channel gt_concriterio:ch:section_page_r001 (section_listing) at https://concriterio.gt/actualidad/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://concriterio.gt/"
+        },
+        {
+          "claim": "time zone America/Guatemala",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Separate opinion; volume unmeasured. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): ConCriterio",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): bylined reporting",
+        "syndication risk (claim of the candidate file): low on sample",
+        "latest publication seen (claim of the candidate file): 2026-12-23"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "gt_concriterio:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://concriterio.gt/actualidad/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "gt_concriterio",
+      "portfolio_ref": {
+        "order": 7,
+        "research_id": "GT-N04",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "gt_concriterio-url-rules/v1"
+      },
+      "web_origins": [
+        "https://concriterio.gt"
+      ],
+      "why_in_the_set": "Own bylined reporting, open, new publisher for a country at 69 % concentration. | National independent publisher."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Guatemala"
+      },
+      "channel_order": [
+        "gt_republica:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "gt",
+      "display_name": "República",
+      "evidence": [
+        {
+          "claim": "the outlet República (https://republica.com/), country gt: National digital outlet with US, El Salvador and Honduras sections.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://republica.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: sections, activity",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://republica.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, ~480 words, readable",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://republica.com/actualidad/tse-definira-por-sorteo-las-posiciones-en-papeletas-electorales-20261230104600"
+        },
+        {
+          "claim": "channel gt_republica:ch:section_page_r001 (homepage_listing) at https://republica.com/: publisher_page_observed; URLs end in YYYYMMDDHHMMSS; newest 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://republica.com/"
+        },
+        {
+          "claim": "time zone America/Guatemala",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Country assignment: exclude /usa and foreign tags.",
+        "access note of the delivery: Subscribe/login buttons; audio needs registration; sampled text fully readable.",
+        "publisher (claim of the candidate file): República",
+        "own production (claim of the candidate file): bylined",
+        "syndication risk (claim of the candidate file): agency photos (Infobae); multi-country sections",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "gt_republica:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://republica.com/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "gt_republica",
+      "portfolio_ref": {
+        "order": 8,
+        "research_id": "GT-N05",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "gt_republica-url-rules/v1"
+      },
+      "web_origins": [
+        "https://republica.com"
+      ],
+      "why_in_the_set": "National volume with long bylined bodies; republica.gt redirects to republica.com. | National publisher besides Prensa Libre group."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "West",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_semanario_vision:ch:section_page_r001",
+        "pr_semanario_vision:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "Semanario Visión",
+      "evidence": [
+        {
+          "claim": "the outlet Semanario Visión (https://periodicovision.com/), country pr: Weekly covering west and north since 1985.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://periodicovision.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, address, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://periodicovision.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-30, house byline, ~200 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://periodicovision.com/cumple-100-anos-promesa-de-reyes-en-guanica/"
+        },
+        {
+          "claim": "channel pr_semanario_vision:ch:section_page_r001 (section_listing) at https://periodicovision.com/categoria/regionales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://periodicovision.com/"
+        },
+        {
+          "claim": "channel pr_semanario_vision:ch:section_page_r002 (homepage_listing) at https://periodicovision.com/: publisher_page_observed; items 2026-12-27 to 12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://periodicovision.com/"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: West",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json, PR-N01"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: PR share. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): Semanario Visión",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): town coverage, house byline",
+        "syndication risk (claim of the candidate file): municipal and agency releases",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_semanario_vision:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://periodicovision.com/categoria/regionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "pr_semanario_vision:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://periodicovision.com/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_semanario_vision",
+      "portfolio_ref": {
+        "order": 9,
+        "research_id": "PR-N01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_semanario_vision-url-rules/v1"
+      },
+      "web_origins": [
+        "https://periodicovision.com"
+      ],
+      "why_in_the_set": "Regional publisher outside San Juan, open. | Western Puerto Rico."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "East-central",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_la_semana:ch:section_page_r001",
+        "pr_la_semana:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "La Semana",
+      "evidence": [
+        {
+          "claim": "the outlet La Semana (https://lasemanapr.com/), country pr: Regional newspaper of Editorial Semana (Caguas, Humacao, Cayey).",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://lasemanapr.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher, address, sections, bylines",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://lasemanapr.com/"
+        },
+        {
+          "claim": "channel pr_la_semana:ch:section_page_r001 (paginated_listing) at https://lasemanapr.com/noticias/categories/regionales: publisher_page_observed; category with /page/N in search index; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://lasemanapr.com/"
+        },
+        {
+          "claim": "channel pr_la_semana:ch:section_page_r002 (paginated_listing) at https://www.lasemanapr.com/noticias: publisher_indexed; news index with /page/N in search index; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.lasemanapr.com/noticias"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: East-central",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json, PR-N02"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Editorial Semana, Inc. (publisher site)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Wix-style site: check server-rendered bodies. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "access note of the delivery: Newest date derived from 'hace 7 días'.",
+        "publisher (claim of the candidate file): Editorial Semana, Inc.",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): 'Redacción Editorial Semana' and named bylines",
+        "syndication risk (claim of the candidate file): municipal material",
+        "latest publication seen (claim of the candidate file): 2026-12-23"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_la_semana:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://lasemanapr.com/noticias/categories/regionales",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "pr_la_semana:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.lasemanapr.com/noticias",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_la_semana",
+      "portfolio_ref": {
+        "order": 10,
+        "research_id": "PR-N02",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_la_semana-url-rules/v1"
+      },
+      "web_origins": [
+        "https://lasemanapr.com",
+        "https://www.lasemanapr.com"
+      ],
+      "why_in_the_set": "Own regional newsroom, open. | East-central towns."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_wapa:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "WAPA (Noticentro)",
+      "evidence": [
+        {
+          "claim": "the outlet WAPA (Noticentro) (https://wapa.tv/noticias), country pr: News site of Televicentro's WAPA TV.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://wapa.tv/noticias"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://wapa.tv/noticias"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-30, 'Wapa Digital', ~330 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://wapa.tv/noticias/locales/en-v-deo-buscan-capturar-a-hombre-que-asalt-dos-negocios-en-bayam-n/article_4edf21ae-b141-4360-8782-d02929be3c5a.html"
+        },
+        {
+          "claim": "channel pr_wapa:ch:section_page_r001 (section_listing) at https://wapa.tv/noticias/locales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://wapa.tv/noticias"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Video teasers; use locales/politica only; volume unmeasured.",
+        "shared platform: the outlet is the path /noticias of its origin; the allow rule has to be bound to that path, and no other title of the platform is registered on this origin",
+        "publisher (claim of the candidate file): Televicentro de PR, LLC",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): 'Wapa Digital' reports",
+        "syndication risk (claim of the candidate file): international section likely agency",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_wapa:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://wapa.tv/noticias/locales/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_wapa",
+      "portfolio_ref": {
+        "order": 11,
+        "research_id": "PR-N03",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_wapa-url-rules/v1"
+      },
+      "web_origins": [
+        "https://wapa.tv"
+      ],
+      "why_in_the_set": "Large island-wide volume from a publisher outside GFR Media and Vision News Media; written bodies. | Third large national publisher."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Tegucigalpa"
+      },
+      "channel_order": [
+        "hn_hch:ch:section_page_r001",
+        "hn_hch:ch:section_page_r002",
+        "hn_hch:ch:section_page_r003"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "hn",
+      "display_name": "HCH Televisión Digital",
+      "evidence": [
+        {
+          "claim": "the outlet HCH Televisión Digital (https://hch.tv/), country hn: TV broadcaster with a high-volume written news site.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-30, byline, ~205 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/violento-asalto-criminales-tirotean-a-guardia-de-gasolinera-en-san-pedro-sula/"
+        },
+        {
+          "claim": "channel hn_hch:ch:section_page_r001 (section_listing) at https://hch.tv/nacionales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/"
+        },
+        {
+          "claim": "channel hn_hch:ch:section_page_r002 (section_listing) at https://hch.tv/sucesos/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/"
+        },
+        {
+          "claim": "channel hn_hch:ch:section_page_r003 (section_listing) at https://hch.tv/ultimo-momento/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hch.tv/"
+        },
+        {
+          "claim": "time zone America/Tegucigalpa",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Crime-heavy; short bodies; volume unmeasured.",
+        "publisher (claim of the candidate file): HCH Televisión Digital",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): bylined short reports",
+        "syndication risk (claim of the candidate file): international items",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "hn_hch:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://hch.tv/nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "hn_hch:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://hch.tv/sucesos/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "hn_hch:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://hch.tv/ultimo-momento/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "hn_hch",
+      "portfolio_ref": {
+        "order": 12,
+        "research_id": "HN-N01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "hn_hch-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hch.tv"
+      ],
+      "why_in_the_set": "Independent publisher group from the registered print outlets; written bodies, open. | New publisher with San Pedro Sula events."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Tegucigalpa"
+      },
+      "channel_order": [
+        "hn_radio_hrn:ch:rss_r001",
+        "hn_radio_hrn:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "hn",
+      "display_name": "Radio HRN",
+      "evidence": [
+        {
+          "claim": "the outlet Radio HRN (https://www.radiohrn.hn/), country hn: National radio news site of the Televicentro (TVC) group.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiohrn.hn/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, /rss, TVC brand links",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiohrn.hn/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, ~375 words, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiohrn.hn/roberto-flores-bermudez-se-pronuncia-tras-reunion-del-escudo-de-las-americas-2026-12-30"
+        },
+        {
+          "claim": "channel hn_radio_hrn:ch:rss_r001 (rss) at https://www.radiohrn.hn/rss: publisher_documented; footer links /rss; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiohrn.hn/"
+        },
+        {
+          "claim": "channel hn_radio_hrn:ch:section_page_r001 (section_listing) at https://www.radiohrn.hn/seccion/nacionales: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.radiohrn.hn/"
+        },
+        {
+          "claim": "time zone America/Tegucigalpa",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: same brand family as Tu Nota and Televicentro (page links)",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: Count HRN and Tu Nota as one publisher group.",
+        "publisher (claim of the candidate file): Radio HRN (TVC/Televicentro group)",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): bylined",
+        "syndication risk (claim of the candidate file): within TVC group (HRN, Tu Nota)",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "hn_radio_hrn:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://www.radiohrn.hn/rss",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "hn_radio_hrn:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.radiohrn.hn/seccion/nacionales",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "hn_radio_hrn",
+      "portfolio_ref": {
+        "order": 13,
+        "research_id": "HN-N02",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "hn_radio_hrn-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.radiohrn.hn"
+      ],
+      "why_in_the_set": "Advertised feed, bylines, open. | Broadcast register, new group."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_ysuca:ch:rss_r001",
+        "sv_ysuca:ch:section_page_r001",
+        "sv_ysuca:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Radio YSUCA",
+      "evidence": [
+        {
+          "claim": "the outlet Radio YSUCA (https://ysuca.org.sv/), country sv: Radio of the Universidad Centroamericana (UCA) with written news.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections, feed",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/"
+        },
+        {
+          "claim": "named as a source for this outlet: byline, ~675 words, UCA link, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/2026/12/sobreviviente-de-covid-19-pide-mayor-regulacion-de-la-polvora-por-afectaciones-respiratorias/"
+        },
+        {
+          "claim": "channel sv_ysuca:ch:rss_r001 (rss) at https://ysuca.org.sv/feed: publisher_documented; linked from the social icons; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/"
+        },
+        {
+          "claim": "channel sv_ysuca:ch:section_page_r001 (section_listing) at https://ysuca.org.sv/noticias-nacionales/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/"
+        },
+        {
+          "claim": "channel sv_ysuca:ch:section_page_r002 (section_listing) at https://ysuca.org.sv/regional/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ysuca.org.sv/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: university station (article page)",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: Exclude editorial, opinion, pronunciamientos.",
+        "publisher (claim of the candidate file): Radio YSUCA (UCA)",
+        "access model (claim of the candidate file): open",
+        "institutional control (claim of the candidate file): university (UCA)",
+        "own production (claim of the candidate file): bylined reporting",
+        "syndication risk (claim of the candidate file): international section",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_ysuca:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://ysuca.org.sv/feed",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_ysuca:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://ysuca.org.sv/noticias-nacionales/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_ysuca:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://ysuca.org.sv/regional/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_ysuca",
+      "portfolio_ref": {
+        "order": 14,
+        "research_id": "SV-N01",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_ysuca-url-rules/v1"
+      },
+      "web_origins": [
+        "https://ysuca.org.sv"
+      ],
+      "why_in_the_set": "Advertised feed, bylined long bodies, open. | University publisher, independent of the big dailies."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "San Miguel",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_univo_news:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "UNIVO News",
+      "evidence": [
+        {
+          "claim": "the outlet UNIVO News (https://univonews.com/), country sv: News outlet of the Universidad de Oriente.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://univonews.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, activity, San Miguel focus",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://univonews.com/category/noticias/"
+        },
+        {
+          "claim": "channel sv_univo_news:ch:section_page_r001 (section_listing) at https://univonews.com/category/noticias/: publisher_page_observed; news list, items within one week; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://univonews.com/category/noticias/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: San Miguel",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json, SV-N02"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Relative dates on listing; article not sampled; possible student/institutional content.",
+        "publisher (claim of the candidate file): UNIVO News (Universidad de Oriente)",
+        "access model (claim of the candidate file): open",
+        "institutional control (claim of the candidate file): university (UNIVO)",
+        "own production (claim of the candidate file): 'Redacción UNIVONews'",
+        "syndication risk (claim of the candidate file): university PR possible",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_univo_news:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://univonews.com/category/noticias/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_univo_news",
+      "portfolio_ref": {
+        "order": 15,
+        "research_id": "SV-N02",
+        "tier": 1,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_univo_news-url-rules/v1"
+      },
+      "web_origins": [
+        "https://univonews.com"
+      ],
+      "why_in_the_set": "Only eastern-region source found. | Eastern El Salvador (San Miguel)."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Junin",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Lima"
+      },
+      "channel_order": [
+        "pe_huanca_york_times:ch:section_page_r001",
+        "pe_huanca_york_times:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pe",
+      "display_name": "Huanca York Times",
+      "evidence": [
+        {
+          "claim": "the outlet Huanca York Times (https://hytimes.pe/), country pe: Huancayo news site of HYT Editores SAC with data and election desks.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hytimes.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: publisher, address, staff",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hytimes.pe/"
+        },
+        {
+          "claim": "named as a source for this outlet: IPCD lists it and runs a 'Huanca York Times LAB'",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://ipcd.pe/"
+        },
+        {
+          "claim": "channel pe_huanca_york_times:ch:section_page_r001 (section_listing) at https://hytimes.pe/category/sociedad/: publisher_page_observed; dated listing read on 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hytimes.pe/category/sociedad/"
+        },
+        {
+          "claim": "channel pe_huanca_york_times:ch:section_page_r002 (homepage_listing) at https://hytimes.pe/: publisher_page_observed; front page read on 2026-12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://hytimes.pe/"
+        },
+        {
+          "claim": "time zone America/Lima",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Junin",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_sa_es.json, PE-N04"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: HYT Editores SAC (site footer)",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Tie to IPCD (institute): record as dependency.",
+        "access note of the delivery: No wall seen on the front page; article pages not checked.",
+        "publisher (claim of the candidate file): HYT Editores SAC (RUC 20612145220)",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): local own reporting; 'Regiones' items come from the network",
+        "syndication risk (claim of the candidate file): Member of the Red de Medios Regionales: items credited to the network appear on several members (seen on El Buho, Jornada, HYTimes, El Objetivo, Cusco Post). Exclude or attribute network items; deduplicate against pe_el_buho (registered).",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pe_huanca_york_times:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://hytimes.pe/category/sociedad/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "pe_huanca_york_times:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://hytimes.pe/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pe_huanca_york_times",
+      "portfolio_ref": {
+        "order": 16,
+        "research_id": "PE-N04",
+        "tier": 2,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pe_huanca_york_times-url-rules/v1"
+      },
+      "web_origins": [
+        "https://hytimes.pe"
+      ],
+      "why_in_the_set": "Identified publisher, own local reporting; low volume (11 items in one section 31.10.-28.12.). | Junin / central highlands."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type"
+      ],
+      "attributes_set": {
+        "region": "Quetzaltenango",
+        "same_outlet_basis": "not_applicable",
+        "scope": "regional",
+        "timezone": "America/Guatemala"
+      },
+      "channel_order": [
+        "gt_stereo_100:ch:section_page_r001",
+        "gt_stereo_100:ch:section_page_r002",
+        "gt_stereo_100:ch:section_page_r003"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "gt",
+      "display_name": "Stereo 100",
+      "evidence": [
+        {
+          "claim": "the outlet Stereo 100 (https://stereo100.com.gt/), country gt: Xela radio station with written news.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, address, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/"
+        },
+        {
+          "claim": "named as a source for this outlet: ~170 words, source EMAX, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/2026/emax-se-mantendra-en-alerta-durante-las-fiestas-de-fin-de-ano/"
+        },
+        {
+          "claim": "channel gt_stereo_100:ch:section_page_r001 (section_listing) at https://stereo100.com.gt/category/xela/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/"
+        },
+        {
+          "claim": "channel gt_stereo_100:ch:section_page_r002 (section_listing) at https://stereo100.com.gt/category/region/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/"
+        },
+        {
+          "claim": "channel gt_stereo_100:ch:section_page_r003 (homepage_listing) at https://stereo100.com.gt/: publisher_page_observed; items 2026-12-29 and 12-30; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://stereo100.com.gt/"
+        },
+        {
+          "claim": "time zone America/Guatemala",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        },
+        {
+          "claim": "regional outlet: Quetzaltenango",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json, GT-N02"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: PR share needs the content gate. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): Stereo 100",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): local; no bylines",
+        "syndication risk (claim of the candidate file): municipal releases",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://stereo100.com.gt/category/xela/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://stereo100.com.gt/category/region/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "gt_stereo_100:ch:section_page_r003",
+          "kind": "section_page",
+          "url": "https://stereo100.com.gt/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "gt_stereo_100",
+      "portfolio_ref": {
+        "order": 17,
+        "research_id": "GT-N02",
+        "tier": 2,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "gt_stereo_100-url-rules/v1"
+      },
+      "web_origins": [
+        "https://stereo100.com.gt"
+      ],
+      "why_in_the_set": "Current and open; sampled text is close to a municipal-utility announcement. | Second Xela publisher."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_radio_isla:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "Radio Isla",
+      "evidence": [
+        {
+          "claim": "the outlet Radio Isla (https://radioisla.tv/), country pr: Radio Isla 1320 AM news site.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radioisla.tv/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, sections",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radioisla.tv/"
+        },
+        {
+          "claim": "named as a source for this outlet: 2026-12-29, ~675 words, outlet byline, no wall",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radioisla.tv/anticipa-oportunidades-de-comercio-inversion-y-creacion-de-empleos-ante-posibles-apertura-de-cuba/"
+        },
+        {
+          "claim": "channel pr_radio_isla:ch:section_page_r001 (section_listing) at https://radioisla.tv/category/noticias/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://radioisla.tv/"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Volume unknown.",
+        "publisher (claim of the candidate file): Radio Isla 1320 AM",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): outlet byline",
+        "syndication risk (claim of the candidate file): government-announcement based; world section",
+        "latest publication seen (claim of the candidate file): 2026-12-29"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_radio_isla:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://radioisla.tv/category/noticias/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_radio_isla",
+      "portfolio_ref": {
+        "order": 18,
+        "research_id": "PR-N04",
+        "tier": 2,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_radio_isla-url-rules/v1"
+      },
+      "web_origins": [
+        "https://radioisla.tv"
+      ],
+      "why_in_the_set": "Open written bodies; cadence unclear. | Additional national publisher."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_sin_comillas:ch:section_page_r001",
+        "pr_sin_comillas:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "Sin Comillas",
+      "evidence": [
+        {
+          "claim": "the outlet Sin Comillas (https://sincomillas.com/), country pr: Economy and business news site in Spanish.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://sincomillas.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, sections, access (home page, 2026-12-30)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://sincomillas.com/"
+        },
+        {
+          "claim": "channel pr_sin_comillas:ch:section_page_r001 (section_listing) at https://sincomillas.com/noticias/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://sincomillas.com/"
+        },
+        {
+          "claim": "channel pr_sin_comillas:ch:section_page_r002 (section_listing) at https://sincomillas.com/categoria/economia/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://sincomillas.com/"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Article body not sampled. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+        "publisher (claim of the candidate file): Sin Comillas",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): not checked at article level",
+        "syndication risk (claim of the candidate file): possible releases",
+        "latest publication seen (claim of the candidate file): 2026-12-29"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_sin_comillas:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://sincomillas.com/noticias/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "pr_sin_comillas:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://sincomillas.com/categoria/economia/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_sin_comillas",
+      "portfolio_ref": {
+        "order": 19,
+        "research_id": "PR-N05",
+        "tier": 2,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_sin_comillas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://sincomillas.com"
+      ],
+      "why_in_the_set": "Thematic (economy) publisher; small volume. | Economic register."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Tegucigalpa"
+      },
+      "channel_order": [
+        "hn_expediente_publico:ch:rss_r001",
+        "hn_expediente_publico:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "hn",
+      "display_name": "Expediente Público",
+      "evidence": [
+        {
+          "claim": "the outlet Expediente Público (https://www.expedientepublico.org/), country hn: Central American investigative outlet with a Honduras section.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.expedientepublico.org/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, countries, activity, feed",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.expedientepublico.org/"
+        },
+        {
+          "claim": "named as a source for this outlet: Honduras list with reading times",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.expedientepublico.org/pais/honduras/"
+        },
+        {
+          "claim": "channel hn_expediente_publico:ch:rss_r001 (rss) at https://www.expedientepublico.org/rss: publisher_documented; footer link; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.expedientepublico.org/"
+        },
+        {
+          "claim": "channel hn_expediente_publico:ch:section_page_r001 (tag_listing) at https://www.expedientepublico.org/pais/honduras/: publisher_page_observed; Honduras country list, 6 pages; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.expedientepublico.org/pais/honduras/"
+        },
+        {
+          "claim": "time zone America/Tegucigalpa",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: Publisher seat and country unknown; exclude AI-assisted summaries.",
+        "publisher (claim of the candidate file): Expediente Público",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): investigations; some AI-assisted summaries and videos",
+        "syndication risk (claim of the candidate file): multi-country outlet",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "hn_expediente_publico:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://www.expedientepublico.org/rss",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "hn_expediente_publico:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.expedientepublico.org/pais/honduras/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "hn_expediente_publico",
+      "portfolio_ref": {
+        "order": 20,
+        "research_id": "HN-N04",
+        "tier": 2,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "hn_expediente_publico-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.expedientepublico.org"
+      ],
+      "why_in_the_set": "Long original investigations (about 1200-2400 words by reading time); country assignment of the outlet must be decided first. | Investigative long-form."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Puerto_Rico"
+      },
+      "channel_order": [
+        "pr_todas:ch:section_page_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "pr",
+      "display_name": "Todas",
+      "evidence": [
+        {
+          "claim": "the outlet Todas (https://todaspr.com/), country pr: Feminist journalism outlet.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://todaspr.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, sections, access (home page, 2026-12-30)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://todaspr.com/"
+        },
+        {
+          "claim": "channel pr_todas:ch:section_page_r001 (section_listing) at https://todaspr.com/category/actualidad/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.todaspr.com/"
+        },
+        {
+          "claim": "time zone America/Puerto_Rico",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Columns and book lists to separate; article body not sampled.",
+        "publisher (claim of the candidate file): Todas",
+        "access model (claim of the candidate file): open",
+        "exile (claim of the candidate file): no",
+        "own production (claim of the candidate file): original pieces",
+        "syndication risk (claim of the candidate file): low",
+        "latest publication seen (claim of the candidate file): 2026-12-20"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "pr_todas:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://todaspr.com/category/actualidad/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "pr_todas",
+      "portfolio_ref": {
+        "order": 21,
+        "research_id": "PR-N06",
+        "tier": 3,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "pr_todas-url-rules/v1"
+      },
+      "web_origins": [
+        "https://todaspr.com"
+      ],
+      "why_in_the_set": "Low volume, strong independent contribution. | Independent thematic voice."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Tegucigalpa"
+      },
+      "channel_order": [
+        "hn_tunota:ch:rss_r001"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "hn",
+      "display_name": "Tu Nota",
+      "evidence": [
+        {
+          "claim": "the outlet Tu Nota (https://tunota.com/), country hn: Digital outlet of Digital Media TVC.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://tunota.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, sections, access (home page, 2026-12-30)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://tunota.com/"
+        },
+        {
+          "claim": "channel hn_tunota:ch:rss_r001 (rss) at https://www.tunota.com/rss: publisher_documented; footer links /rss; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://tunota.com/"
+        },
+        {
+          "claim": "time zone America/Tegucigalpa",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: Digital Media TVC (footer)",
+        "the first step reads and preserves the channel documents and requests no article (its item budget is zero); an allow rule is written afterwards from the preserved documents",
+        "risk recorded in the programme: Service content (weather, bank hours).",
+        "publisher (claim of the candidate file): Digital Media TVC",
+        "access model (claim of the candidate file): open",
+        "syndication risk (claim of the candidate file): TVC group",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "hn_tunota:ch:rss_r001",
+          "kind": "rss",
+          "url": "https://www.tunota.com/rss",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "hn_tunota",
+      "portfolio_ref": {
+        "order": 22,
+        "research_id": "HN-N03",
+        "tier": 3,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "hn_tunota-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.tunota.com",
+        "https://tunota.com"
+      ],
+      "why_in_the_set": "Same group as Radio HRN; take only if group volume is wanted. | Little: same group as HN-N02."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/Tegucigalpa"
+      },
+      "channel_order": [
+        "hn_reporteros_de_investigacion:ch:section_page_r001",
+        "hn_reporteros_de_investigacion:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "hn",
+      "display_name": "Reporteros de Investigación",
+      "evidence": [
+        {
+          "claim": "the outlet Reporteros de Investigación (https://reporterosdeinvestigacion.com/), country hn: Small independent investigative site.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://reporterosdeinvestigacion.com/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, sections, access (home page, 2026-12-30)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://reporterosdeinvestigacion.com/"
+        },
+        {
+          "claim": "channel hn_reporteros_de_investigacion:ch:section_page_r001 (section_listing) at https://reporterosdeinvestigacion.com/category/investigaciones/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://reporterosdeinvestigacion.com/"
+        },
+        {
+          "claim": "channel hn_reporteros_de_investigacion:ch:section_page_r002 (section_listing) at https://reporterosdeinvestigacion.com/category/actualidad/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://reporterosdeinvestigacion.com/"
+        },
+        {
+          "claim": "time zone America/Tegucigalpa",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Negligible volume; much opinion.",
+        "publisher (claim of the candidate file): Reporteros de Investigación",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): original",
+        "syndication risk (claim of the candidate file): low",
+        "latest publication seen (claim of the candidate file): 2026-12-17"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://reporterosdeinvestigacion.com/category/investigaciones/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "hn_reporteros_de_investigacion:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://reporterosdeinvestigacion.com/category/actualidad/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "hn_reporteros_de_investigacion",
+      "portfolio_ref": {
+        "order": 23,
+        "research_id": "HN-N05",
+        "tier": 3,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "hn_reporteros_de_investigacion-url-rules/v1"
+      },
+      "web_origins": [
+        "https://reporterosdeinvestigacion.com"
+      ],
+      "why_in_the_set": "About one item per week. | Independent voice."
+    },
+    {
+      "attributes_left_unknown": [
+        "access_model",
+        "city",
+        "medium",
+        "outlet_group",
+        "outlet_type",
+        "region",
+        "scope"
+      ],
+      "attributes_set": {
+        "same_outlet_basis": "not_applicable",
+        "timezone": "America/El_Salvador"
+      },
+      "channel_order": [
+        "sv_alharaca:ch:section_page_r001",
+        "sv_alharaca:ch:section_page_r002"
+      ],
+      "channels_disabled_for_the_canary": [],
+      "country_id": "sv",
+      "display_name": "Alharaca",
+      "evidence": [
+        {
+          "claim": "the outlet Alharaca (https://www.alharaca.sv/), country sv: Feminist journalism outlet.",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.alharaca.sv/"
+        },
+        {
+          "claim": "named as a source for this outlet: identity, current activity, sections, access (home page, 2026-12-30)",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.alharaca.sv/"
+        },
+        {
+          "claim": "channel sv_alharaca:ch:section_page_r001 (section_listing) at https://www.alharaca.sv/democracia/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.alharaca.sv/"
+        },
+        {
+          "claim": "channel sv_alharaca:ch:section_page_r002 (section_listing) at https://www.alharaca.sv/medio-ambiente/: publisher_page_observed; section linked on the home page; a hypothesis until a canary has read it",
+          "how": "agent research of 2026-12-30 (candidate file config/source_discovery/research/night_2026-12-30_w5/candidates_uy_ca.json; a few public pages per candidate read by a research agent, nothing requested by this project's crawler)",
+          "source": "https://www.alharaca.sv/"
+        },
+        {
+          "claim": "time zone America/El_Salvador",
+          "how": "the one zone of the country in the IANA zone1970.tab",
+          "source": "IANA Time Zone Database, zone1970.tab"
+        }
+      ],
+      "judgements_for_the_reviewer": [
+        "identity, imprint and publisher group are not documented against the publisher's own pages by this project (gate G_IDENT is not shown); claims of the delivery: unknown",
+        "every channel is an HTML listing: the first step reads and preserves it and requests nothing it lists (no allow rule exists); a rule is written afterwards from the preserved pages",
+        "risk recorded in the programme: Much opinion; article body not sampled.",
+        "publisher (claim of the candidate file): Alharaca",
+        "access model (claim of the candidate file): open",
+        "own production (claim of the candidate file): original",
+        "syndication risk (claim of the candidate file): low",
+        "latest publication seen (claim of the candidate file): 2026-12-30"
+      ],
+      "new_channels": [
+        {
+          "channel_id": "sv_alharaca:ch:section_page_r001",
+          "kind": "section_page",
+          "url": "https://www.alharaca.sv/democracia/",
+          "valid_from": "unknown"
+        },
+        {
+          "channel_id": "sv_alharaca:ch:section_page_r002",
+          "kind": "section_page",
+          "url": "https://www.alharaca.sv/medio-ambiente/",
+          "valid_from": "unknown"
+        }
+      ],
+      "outlet_id": "sv_alharaca",
+      "portfolio_ref": {
+        "order": 24,
+        "research_id": "SV-N03",
+        "tier": 3,
+        "wave": 5
+      },
+      "url_rules": {
+        "basis": "the generic rules; not derived from this outlet's URLs",
+        "version": "sv_alharaca-url-rules/v1"
+      },
+      "web_origins": [
+        "https://www.alharaca.sv"
+      ],
+      "why_in_the_set": "Low volume, independent. | Independent thematic voice."
+    }
+  ],
+  "not_a_claim": "a technical qualification set; not a sample of the press of any country; no address in it has been requested by this project's crawler; every address, property and owner statement is a claim of third-party or agent research; registration is no statement that an outlet is eligible, independent or productive; language of the articles is not verified",
+  "open_for_the_operator": [
+    "whether registration may precede the identity check against the publishers' own pages",
+    "exile status, institutional control and the other CPD-0080 properties are not assigned by this proposal"
+  ],
+  "policy_version_after": "canary/2026-10-10.1",
+  "prepared_on": "2026-12-31",
+  "proposed": [],
+  "purpose": "outlets of source qualification wave 5 (gt, hn, pe, pr, sv); the registration enables a capped, separately authorised qualification and nothing else",
+  "record_stem": "q1_w5",
+  "schema": "coprepan-registry-registration-proposal/v1",
+  "selection_rule": "candidate files of agent research: objects with recommendation 'qualify' and status 'new' or 'known_candidate', or named; channels only from evidenced routes on the outlet's own host that list articles",
+  "status": "PROPOSAL - nothing in it is registered; it becomes a registration only when it is approved and scripts/apply_registration_proposal.py is run with --write",
+  "timezone_basis": "per outlet, in its evidence: the country's one IANA zone, else the zone of the stated region or of the capital"
+}

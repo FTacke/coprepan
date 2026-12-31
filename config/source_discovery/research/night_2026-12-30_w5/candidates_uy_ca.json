@@ -1,0 +1,1047 @@
+{
+ "prepared_on": "2026-12-30",
+ "region": "uy_ca",
+ "note": "Research screening only. Article samples are evidence of identity and access, not a qualification. ended_hosts answered 403/451 to the research fetch tool and were not retried.",
+ "ended_hosts": [
+  {
+   "url": "https://diariolaunion.com/",
+   "status": 403
+  },
+  {
+   "url": "https://diariotiempo.com.uy/",
+   "status": 403
+  },
+  {
+   "url": "https://tiempodenoticias.uy/",
+   "status": 403
+  },
+  {
+   "url": "https://w3newspapers.com/uruguay",
+   "status": 403
+  },
+  {
+   "url": "https://www.soy502.com/",
+   "status": 403
+  },
+  {
+   "url": "https://periodismoinvestigativo.com/",
+   "status": 403
+  },
+  {
+   "url": "https://www.periodicolaperla.com/",
+   "status": 403
+  },
+  {
+   "url": "https://www.notiuno.com/",
+   "status": 451
+  },
+  {
+   "url": "https://www.telemundopr.com/noticias/puerto-rico/",
+   "status": 403
+  },
+  {
+   "url": "http://www.radioamerica.hn/",
+   "status": 403
+  },
+  {
+   "url": "https://www.oncenoticias.hn/",
+   "status": 403
+  },
+  {
+   "url": "https://elpais.hn/",
+   "status": 403
+  }
+ ],
+ "candidates": [
+  {
+   "research_id": "GT-N01",
+   "country_id": "gt",
+   "name": "La Voz de Xela",
+   "outlet_id": "gt_la_voz_de_xela",
+   "status": "new",
+   "origin": "https://www.lavozdexela.com/",
+   "routes": [
+    {
+     "url": "https://www.lavozdexela.com/publicaciones/",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.lavozdexela.com/publicaciones/",
+     "evidence_note": "dated news list with pagination"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Quetzaltenango",
+   "city": "Quetzaltenango",
+   "timezone": "America/Guatemala",
+   "profile": "Quetzaltenango news outlet with portal and daily PDF edition.",
+   "sources": [
+    {
+     "url": "https://www.lavozdexela.com/",
+     "what_it_supports": "identity, sections"
+    },
+    {
+     "url": "https://www.lavozdexela.com/publicaciones/",
+     "what_it_supports": "dated listing"
+    },
+    {
+     "url": "https://www.lavozdexela.com/noticias/la-bala-que-cambio-de-rumbo-y-deja-una-condena-expres",
+     "what_it_supports": "~600 words, editorial byline, cites La Hora, no wall"
+    }
+   ],
+   "publisher": "La Voz de Xela",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-29",
+   "own_production": "local coverage; sample rewrites a La Hora story",
+   "syndication_risk": "reuse of national outlets (La Hora) in places",
+   "expected_articles_per_week": 8,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Western highlands, outside the capital.",
+   "risks": "Lower volume than expected (~1 news item/day); 'Suscríbete' link, no gate seen.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Best regional GT candidate found: dated, long bodies, open."
+  },
+  {
+   "research_id": "GT-N02",
+   "country_id": "gt",
+   "name": "Stereo 100",
+   "outlet_id": "gt_stereo_100",
+   "status": "new",
+   "origin": "https://stereo100.com.gt/",
+   "routes": [
+    {
+     "url": "https://stereo100.com.gt/category/xela/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://stereo100.com.gt/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://stereo100.com.gt/category/region/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://stereo100.com.gt/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://stereo100.com.gt/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://stereo100.com.gt/",
+     "evidence_note": "items 2026-12-29 and 12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Quetzaltenango",
+   "city": "Quetzaltenango",
+   "timezone": "America/Guatemala",
+   "profile": "Xela radio station with written news.",
+   "sources": [
+    {
+     "url": "https://stereo100.com.gt/",
+     "what_it_supports": "identity, address, sections"
+    },
+    {
+     "url": "https://stereo100.com.gt/2026/emax-se-mantendra-en-alerta-durante-las-fiestas-de-fin-de-ano/",
+     "what_it_supports": "~170 words, source EMAX, no wall"
+    }
+   ],
+   "publisher": "Stereo 100",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "local; no bylines",
+   "syndication_risk": "municipal releases",
+   "expected_articles_per_week": 28,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Second Xela publisher.",
+   "risks": "PR share needs the content gate. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "Current and open; sampled text is close to a municipal-utility announcement."
+  },
+  {
+   "research_id": "GT-N03",
+   "country_id": "gt",
+   "name": "Agencia Ocote",
+   "outlet_id": "gt_agencia_ocote",
+   "status": "new",
+   "origin": "https://www.agenciaocote.com/",
+   "routes": [
+    {
+     "url": "https://www.agenciaocote.com/blog/category/factica/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.agenciaocote.com/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://www.agenciaocote.com/blog/category/ambiente/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.agenciaocote.com/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Guatemala City",
+   "timezone": "America/Guatemala",
+   "profile": "Independent digital outlet with long-form reporting and departmental correspondents.",
+   "sources": [
+    {
+     "url": "https://www.agenciaocote.com/",
+     "what_it_supports": "identity, sections, activity"
+    },
+    {
+     "url": "https://www.agenciaocote.com/blog/2026/12/23/mujeres-kaqchikeles-siembran-pinabete-para-proteger-los-bosques-y-generar-ingresos-durante-la-navidad/",
+     "what_it_supports": "byline, ~2500-3000 words, no wall"
+    },
+    {
+     "url": "https://gijn.org/es/tag/guatemala-es/",
+     "what_it_supports": "correspondents in departments (search summary, third party)"
+    }
+   ],
+   "publisher": "Agencia Ocote",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-23",
+   "own_production": "bylined original reporting",
+   "syndication_risk": "low",
+   "expected_articles_per_week": 5,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Rural and indigenous-territory reporting; independent publisher.",
+   "risks": "Exclude podcast, agenda, talleres. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Long original reportage; large words per article."
+  },
+  {
+   "research_id": "GT-N04",
+   "country_id": "gt",
+   "name": "ConCriterio",
+   "outlet_id": "gt_concriterio",
+   "status": "new",
+   "origin": "https://concriterio.gt/",
+   "routes": [
+    {
+     "url": "https://concriterio.gt/actualidad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://concriterio.gt/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Guatemala City",
+   "timezone": "America/Guatemala",
+   "profile": "National news and opinion outlet.",
+   "sources": [
+    {
+     "url": "https://concriterio.gt/",
+     "what_it_supports": "identity, sections"
+    },
+    {
+     "url": "https://concriterio.gt/trabajadores-denuncian-a-neto-bran-por-por-impago-de-salarios-y-aguinaldo/",
+     "what_it_supports": "2026-12-23, byline, ~575 words, no wall"
+    }
+   ],
+   "publisher": "ConCriterio",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-23",
+   "own_production": "bylined reporting",
+   "syndication_risk": "low on sample",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "National independent publisher.",
+   "risks": "Separate opinion; volume unmeasured. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Own bylined reporting, open, new publisher for a country at 69 % concentration."
+  },
+  {
+   "research_id": "GT-N05",
+   "country_id": "gt",
+   "name": "República",
+   "outlet_id": "gt_republica",
+   "status": "new",
+   "origin": "https://republica.com/",
+   "routes": [
+    {
+     "url": "https://republica.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://republica.com/",
+     "evidence_note": "URLs end in YYYYMMDDHHMMSS; newest 2026-12-30"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Guatemala City",
+   "timezone": "America/Guatemala",
+   "profile": "National digital outlet with US, El Salvador and Honduras sections.",
+   "sources": [
+    {
+     "url": "https://republica.com/",
+     "what_it_supports": "sections, activity"
+    },
+    {
+     "url": "https://republica.com/actualidad/tse-definira-por-sorteo-las-posiciones-en-papeletas-electorales-20261230104600",
+     "what_it_supports": "byline, ~480 words, readable"
+    }
+   ],
+   "publisher": "República",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "unknown",
+   "access_note": "Subscribe/login buttons; audio needs registration; sampled text fully readable.",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined",
+   "syndication_risk": "agency photos (Infobae); multi-country sections",
+   "expected_articles_per_week": 28,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "National publisher besides Prensa Libre group.",
+   "risks": "Country assignment: exclude /usa and foreign tags.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "National volume with long bylined bodies; republica.gt redirects to republica.com."
+  },
+  {
+   "research_id": "PR-N01",
+   "country_id": "pr",
+   "name": "Semanario Visión",
+   "outlet_id": "pr_semanario_vision",
+   "status": "new",
+   "origin": "https://periodicovision.com/",
+   "routes": [
+    {
+     "url": "https://periodicovision.com/categoria/regionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://periodicovision.com/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://periodicovision.com/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://periodicovision.com/",
+     "evidence_note": "items 2026-12-27 to 12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "West",
+   "city": "Mayagüez",
+   "timezone": "America/Puerto_Rico",
+   "profile": "Weekly covering west and north since 1985.",
+   "sources": [
+    {
+     "url": "https://periodicovision.com/",
+     "what_it_supports": "identity, address, sections"
+    },
+    {
+     "url": "https://periodicovision.com/cumple-100-anos-promesa-de-reyes-en-guanica/",
+     "what_it_supports": "2026-12-30, house byline, ~200 words, no wall"
+    }
+   ],
+   "publisher": "Semanario Visión",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "town coverage, house byline",
+   "syndication_risk": "municipal and agency releases",
+   "expected_articles_per_week": 17,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Western Puerto Rico.",
+   "risks": "PR share. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Regional publisher outside San Juan, open."
+  },
+  {
+   "research_id": "PR-N02",
+   "country_id": "pr",
+   "name": "La Semana",
+   "outlet_id": "pr_la_semana",
+   "status": "new",
+   "origin": "https://lasemanapr.com/",
+   "routes": [
+    {
+     "url": "https://lasemanapr.com/noticias/categories/regionales",
+     "kind": "paginated_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://lasemanapr.com/",
+     "evidence_note": "category with /page/N in search index"
+    },
+    {
+     "url": "https://www.lasemanapr.com/noticias",
+     "kind": "paginated_listing",
+     "confidence": "publisher_indexed",
+     "evidence_url": "https://www.lasemanapr.com/noticias",
+     "evidence_note": "news index with /page/N in search index"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "East-central",
+   "city": "Caguas",
+   "timezone": "America/Puerto_Rico",
+   "profile": "Regional newspaper of Editorial Semana (Caguas, Humacao, Cayey).",
+   "sources": [
+    {
+     "url": "https://lasemanapr.com/",
+     "what_it_supports": "publisher, address, sections, bylines"
+    }
+   ],
+   "publisher": "Editorial Semana, Inc.",
+   "ownership_note": "Editorial Semana, Inc. (publisher site)",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "Newest date derived from 'hace 7 días'.",
+   "latest_seen_publication": "2026-12-23",
+   "own_production": "'Redacción Editorial Semana' and named bylines",
+   "syndication_risk": "municipal material",
+   "expected_articles_per_week": 10,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "East-central towns.",
+   "risks": "Wix-style site: check server-rendered bodies. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Own regional newsroom, open."
+  },
+  {
+   "research_id": "PR-N03",
+   "country_id": "pr",
+   "name": "WAPA (Noticentro)",
+   "outlet_id": "pr_wapa",
+   "status": "new",
+   "origin": "https://wapa.tv/noticias",
+   "routes": [
+    {
+     "url": "https://wapa.tv/noticias/locales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://wapa.tv/noticias",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Guaynabo",
+   "timezone": "America/Puerto_Rico",
+   "profile": "News site of Televicentro's WAPA TV.",
+   "sources": [
+    {
+     "url": "https://wapa.tv/noticias",
+     "what_it_supports": "publisher, sections"
+    },
+    {
+     "url": "https://wapa.tv/noticias/locales/en-v-deo-buscan-capturar-a-hombre-que-asalt-dos-negocios-en-bayam-n/article_4edf21ae-b141-4360-8782-d02929be3c5a.html",
+     "what_it_supports": "2026-12-30, 'Wapa Digital', ~330 words, no wall"
+    }
+   ],
+   "publisher": "Televicentro de PR, LLC",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "'Wapa Digital' reports",
+   "syndication_risk": "international section likely agency",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Third large national publisher.",
+   "risks": "Video teasers; use locales/politica only; volume unmeasured.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Large island-wide volume from a publisher outside GFR Media and Vision News Media; written bodies."
+  },
+  {
+   "research_id": "PR-N04",
+   "country_id": "pr",
+   "name": "Radio Isla",
+   "outlet_id": "pr_radio_isla",
+   "status": "new",
+   "origin": "https://radioisla.tv/",
+   "routes": [
+    {
+     "url": "https://radioisla.tv/category/noticias/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://radioisla.tv/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Puerto_Rico",
+   "profile": "Radio Isla 1320 AM news site.",
+   "sources": [
+    {
+     "url": "https://radioisla.tv/",
+     "what_it_supports": "identity, sections"
+    },
+    {
+     "url": "https://radioisla.tv/anticipa-oportunidades-de-comercio-inversion-y-creacion-de-empleos-ante-posibles-apertura-de-cuba/",
+     "what_it_supports": "2026-12-29, ~675 words, outlet byline, no wall"
+    }
+   ],
+   "publisher": "Radio Isla 1320 AM",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-29",
+   "own_production": "outlet byline",
+   "syndication_risk": "government-announcement based; world section",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Additional national publisher.",
+   "risks": "Volume unknown.",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "Open written bodies; cadence unclear."
+  },
+  {
+   "research_id": "PR-N05",
+   "country_id": "pr",
+   "name": "Sin Comillas",
+   "outlet_id": "pr_sin_comillas",
+   "status": "new",
+   "origin": "https://sincomillas.com/",
+   "routes": [
+    {
+     "url": "https://sincomillas.com/noticias/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://sincomillas.com/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://sincomillas.com/categoria/economia/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://sincomillas.com/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Puerto_Rico",
+   "profile": "Economy and business news site in Spanish.",
+   "sources": [
+    {
+     "url": "https://sincomillas.com/",
+     "what_it_supports": "identity, current activity, sections, access (home page, 2026-12-30)"
+    }
+   ],
+   "publisher": "Sin Comillas",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-29",
+   "own_production": "not checked at article level",
+   "syndication_risk": "possible releases",
+   "expected_articles_per_week": 10,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Economic register.",
+   "risks": "Article body not sampled. No feed seen; the research tool does not show <head> feed links, so the canary should check for an advertised feed.",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "Thematic (economy) publisher; small volume."
+  },
+  {
+   "research_id": "PR-N06",
+   "country_id": "pr",
+   "name": "Todas",
+   "outlet_id": "pr_todas",
+   "status": "new",
+   "origin": "https://todaspr.com/",
+   "routes": [
+    {
+     "url": "https://todaspr.com/category/actualidad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.todaspr.com/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Puerto_Rico",
+   "profile": "Feminist journalism outlet.",
+   "sources": [
+    {
+     "url": "https://todaspr.com/",
+     "what_it_supports": "identity, current activity, sections, access (home page, 2026-12-30)"
+    }
+   ],
+   "publisher": "Todas",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-20",
+   "own_production": "original pieces",
+   "syndication_risk": "low",
+   "expected_articles_per_week": 3,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Independent thematic voice.",
+   "risks": "Columns and book lists to separate; article body not sampled.",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "Low volume, strong independent contribution."
+  },
+  {
+   "research_id": "HN-N01",
+   "country_id": "hn",
+   "name": "HCH Televisión Digital",
+   "outlet_id": "hn_hch",
+   "status": "new",
+   "origin": "https://hch.tv/",
+   "routes": [
+    {
+     "url": "https://hch.tv/nacionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://hch.tv/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://hch.tv/sucesos/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://hch.tv/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://hch.tv/ultimo-momento/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://hch.tv/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Tegucigalpa",
+   "timezone": "America/Tegucigalpa",
+   "profile": "TV broadcaster with a high-volume written news site.",
+   "sources": [
+    {
+     "url": "https://hch.tv/",
+     "what_it_supports": "identity, sections"
+    },
+    {
+     "url": "https://hch.tv/violento-asalto-criminales-tirotean-a-guardia-de-gasolinera-en-san-pedro-sula/",
+     "what_it_supports": "2026-12-30, byline, ~205 words, no wall"
+    }
+   ],
+   "publisher": "HCH Televisión Digital",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined short reports",
+   "syndication_risk": "international items",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "New publisher with San Pedro Sula events.",
+   "risks": "Crime-heavy; short bodies; volume unmeasured.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Independent publisher group from the registered print outlets; written bodies, open."
+  },
+  {
+   "research_id": "HN-N02",
+   "country_id": "hn",
+   "name": "Radio HRN",
+   "outlet_id": "hn_radio_hrn",
+   "status": "new",
+   "origin": "https://www.radiohrn.hn/",
+   "routes": [
+    {
+     "url": "https://www.radiohrn.hn/rss",
+     "kind": "rss",
+     "confidence": "publisher_documented",
+     "evidence_url": "https://www.radiohrn.hn/",
+     "evidence_note": "footer links /rss"
+    },
+    {
+     "url": "https://www.radiohrn.hn/seccion/nacionales",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.radiohrn.hn/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Tegucigalpa",
+   "timezone": "America/Tegucigalpa",
+   "profile": "National radio news site of the Televicentro (TVC) group.",
+   "sources": [
+    {
+     "url": "https://www.radiohrn.hn/",
+     "what_it_supports": "identity, sections, /rss, TVC brand links"
+    },
+    {
+     "url": "https://www.radiohrn.hn/roberto-flores-bermudez-se-pronuncia-tras-reunion-del-escudo-de-las-americas-2026-12-30",
+     "what_it_supports": "byline, ~375 words, no wall"
+    }
+   ],
+   "publisher": "Radio HRN (TVC/Televicentro group)",
+   "ownership_note": "same brand family as Tu Nota and Televicentro (page links)",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined",
+   "syndication_risk": "within TVC group (HRN, Tu Nota)",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Broadcast register, new group.",
+   "risks": "Count HRN and Tu Nota as one publisher group.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Advertised feed, bylines, open."
+  },
+  {
+   "research_id": "HN-N03",
+   "country_id": "hn",
+   "name": "Tu Nota",
+   "outlet_id": "hn_tunota",
+   "status": "new",
+   "origin": "https://tunota.com/",
+   "routes": [
+    {
+     "url": "https://www.tunota.com/rss",
+     "kind": "rss",
+     "confidence": "publisher_documented",
+     "evidence_url": "https://tunota.com/",
+     "evidence_note": "footer links /rss"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Tegucigalpa",
+   "timezone": "America/Tegucigalpa",
+   "profile": "Digital outlet of Digital Media TVC.",
+   "sources": [
+    {
+     "url": "https://tunota.com/",
+     "what_it_supports": "identity, current activity, sections, access (home page, 2026-12-30)"
+    }
+   ],
+   "publisher": "Digital Media TVC",
+   "ownership_note": "Digital Media TVC (footer)",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "unknown",
+   "syndication_risk": "TVC group",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Little: same group as HN-N02.",
+   "risks": "Service content (weather, bank hours).",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "Same group as Radio HRN; take only if group volume is wanted."
+  },
+  {
+   "research_id": "HN-N04",
+   "country_id": "hn",
+   "name": "Expediente Público",
+   "outlet_id": "hn_expediente_publico",
+   "status": "new",
+   "origin": "https://www.expedientepublico.org/",
+   "routes": [
+    {
+     "url": "https://www.expedientepublico.org/rss",
+     "kind": "rss",
+     "confidence": "publisher_documented",
+     "evidence_url": "https://www.expedientepublico.org/",
+     "evidence_note": "footer link"
+    },
+    {
+     "url": "https://www.expedientepublico.org/pais/honduras/",
+     "kind": "tag_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.expedientepublico.org/pais/honduras/",
+     "evidence_note": "Honduras country list, 6 pages"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Tegucigalpa",
+   "profile": "Central American investigative outlet with a Honduras section.",
+   "sources": [
+    {
+     "url": "https://www.expedientepublico.org/",
+     "what_it_supports": "identity, countries, activity, feed"
+    },
+    {
+     "url": "https://www.expedientepublico.org/pais/honduras/",
+     "what_it_supports": "Honduras list with reading times"
+    }
+   ],
+   "publisher": "Expediente Público",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "investigations; some AI-assisted summaries and videos",
+   "syndication_risk": "multi-country outlet",
+   "expected_articles_per_week": 3,
+   "volume_basis": "estimated: about 6/week across all countries; Honduras share unknown",
+   "diversity_contribution": "Investigative long-form.",
+   "risks": "Publisher seat and country unknown; exclude AI-assisted summaries.",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "Long original investigations (about 1200-2400 words by reading time); country assignment of the outlet must be decided first."
+  },
+  {
+   "research_id": "HN-N05",
+   "country_id": "hn",
+   "name": "Reporteros de Investigación",
+   "outlet_id": "hn_reporteros_de_investigacion",
+   "status": "new",
+   "origin": "https://reporterosdeinvestigacion.com/",
+   "routes": [
+    {
+     "url": "https://reporterosdeinvestigacion.com/category/investigaciones/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://reporterosdeinvestigacion.com/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://reporterosdeinvestigacion.com/category/actualidad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://reporterosdeinvestigacion.com/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/Tegucigalpa",
+   "profile": "Small independent investigative site.",
+   "sources": [
+    {
+     "url": "https://reporterosdeinvestigacion.com/",
+     "what_it_supports": "identity, current activity, sections, access (home page, 2026-12-30)"
+    }
+   ],
+   "publisher": "Reporteros de Investigación",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-17",
+   "own_production": "original",
+   "syndication_risk": "low",
+   "expected_articles_per_week": 1,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Independent voice.",
+   "risks": "Negligible volume; much opinion.",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "About one item per week."
+  },
+  {
+   "research_id": "SV-N01",
+   "country_id": "sv",
+   "name": "Radio YSUCA",
+   "outlet_id": "sv_ysuca",
+   "status": "new",
+   "origin": "https://ysuca.org.sv/",
+   "routes": [
+    {
+     "url": "https://ysuca.org.sv/feed",
+     "kind": "rss",
+     "confidence": "publisher_documented",
+     "evidence_url": "https://ysuca.org.sv/",
+     "evidence_note": "linked from the social icons"
+    },
+    {
+     "url": "https://ysuca.org.sv/noticias-nacionales/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://ysuca.org.sv/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://ysuca.org.sv/regional/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://ysuca.org.sv/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Antiguo Cuscatlán",
+   "timezone": "America/El_Salvador",
+   "profile": "Radio of the Universidad Centroamericana (UCA) with written news.",
+   "sources": [
+    {
+     "url": "https://ysuca.org.sv/",
+     "what_it_supports": "identity, sections, feed"
+    },
+    {
+     "url": "https://ysuca.org.sv/2026/12/sobreviviente-de-covid-19-pide-mayor-regulacion-de-la-polvora-por-afectaciones-respiratorias/",
+     "what_it_supports": "byline, ~675 words, UCA link, no wall"
+    }
+   ],
+   "publisher": "Radio YSUCA (UCA)",
+   "ownership_note": "university station (article page)",
+   "institutional_control": "university (UCA)",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "bylined reporting",
+   "syndication_risk": "international section",
+   "expected_articles_per_week": 30,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "University publisher, independent of the big dailies.",
+   "risks": "Exclude editorial, opinion, pronunciamientos.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Advertised feed, bylined long bodies, open."
+  },
+  {
+   "research_id": "SV-N02",
+   "country_id": "sv",
+   "name": "UNIVO News",
+   "outlet_id": "sv_univo_news",
+   "status": "new",
+   "origin": "https://univonews.com/",
+   "routes": [
+    {
+     "url": "https://univonews.com/category/noticias/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://univonews.com/category/noticias/",
+     "evidence_note": "news list, items within one week"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "San Miguel",
+   "city": "San Miguel",
+   "timezone": "America/El_Salvador",
+   "profile": "News outlet of the Universidad de Oriente.",
+   "sources": [
+    {
+     "url": "https://univonews.com/category/noticias/",
+     "what_it_supports": "identity, activity, San Miguel focus"
+    }
+   ],
+   "publisher": "UNIVO News (Universidad de Oriente)",
+   "ownership_note": "unknown",
+   "institutional_control": "university (UNIVO)",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "'Redacción UNIVONews'",
+   "syndication_risk": "university PR possible",
+   "expected_articles_per_week": 10,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Eastern El Salvador (San Miguel).",
+   "risks": "Relative dates on listing; article not sampled; possible student/institutional content.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Only eastern-region source found."
+  },
+  {
+   "research_id": "SV-N03",
+   "country_id": "sv",
+   "name": "Alharaca",
+   "outlet_id": "sv_alharaca",
+   "status": "new",
+   "origin": "https://www.alharaca.sv/",
+   "routes": [
+    {
+     "url": "https://www.alharaca.sv/democracia/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.alharaca.sv/",
+     "evidence_note": "section linked on the home page"
+    },
+    {
+     "url": "https://www.alharaca.sv/medio-ambiente/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://www.alharaca.sv/",
+     "evidence_note": "section linked on the home page"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": null,
+   "timezone": "America/El_Salvador",
+   "profile": "Feminist journalism outlet.",
+   "sources": [
+    {
+     "url": "https://www.alharaca.sv/",
+     "what_it_supports": "identity, current activity, sections, access (home page, 2026-12-30)"
+    }
+   ],
+   "publisher": "Alharaca",
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "unknown",
+   "access_model": "open",
+   "access_note": "",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "original",
+   "syndication_risk": "low",
+   "expected_articles_per_week": 3,
+   "volume_basis": "estimated (one listing snapshot, 2026-12-30; not a measured rate)",
+   "diversity_contribution": "Independent thematic voice.",
+   "risks": "Much opinion; article body not sampled.",
+   "recommendation": "qualify",
+   "tier": 3,
+   "reason": "Low volume, independent."
+  }
+ ]
+}

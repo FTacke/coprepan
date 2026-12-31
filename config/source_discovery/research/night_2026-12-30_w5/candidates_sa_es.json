@@ -1,0 +1,241 @@
+{
+ "prepared_on": "2026-12-30",
+ "region": "PE, PY, ES, BO, CL, AR, CO, VE, DO, EC",
+ "candidates": [
+  {
+   "research_id": "PE-N01",
+   "country_id": "pe",
+   "name": "El Tiempo (Piura)",
+   "outlet_id": "pe_el_tiempo_piura",
+   "status": "new",
+   "origin": "https://eltiempo.pe/",
+   "routes": [
+    {
+     "url": "https://eltiempo.pe/feed/",
+     "kind": "rss",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://eltiempo.pe/",
+     "evidence_note": "advertised on front page as 'Suscribete a nuestro RSS'"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Piura",
+   "city": "Piura",
+   "timezone": "America/Lima",
+   "profile": "Daily of Piura, self-described as the newspaper of the region, address Calle Ayacucho 751.",
+   "sources": [
+    {
+     "url": "https://eltiempo.pe/",
+     "what_it_supports": "identity, current activity, access signals (front page)"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "No wall seen on the front page; article pages not checked.",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "regional reporting; agency share not visible",
+   "syndication_risk": "unknown",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "North coast (Piura): no registered Peruvian outlet is based there.",
+   "risks": "Publisher company not named on the front page.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Established regional daily with advertised feed and no visible wall."
+  },
+  {
+   "research_id": "PE-N02",
+   "country_id": "pe",
+   "name": "Diario Sin Fronteras",
+   "outlet_id": "pe_diario_sin_fronteras",
+   "status": "new",
+   "origin": "https://diariosinfronteras.com.pe/",
+   "routes": [
+    {
+     "url": "https://diariosinfronteras.com.pe/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://diariosinfronteras.com.pe/",
+     "evidence_note": "front page read on 2026-12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Sur (Puno, Tacna, Arequipa, Moquegua)",
+   "city": null,
+   "timezone": "America/Lima",
+   "profile": "Regional newspaper of southern Peru (Arequipa, Moquegua, Puno, Tacna).",
+   "sources": [
+    {
+     "url": "https://diariosinfronteras.com.pe/",
+     "what_it_supports": "identity, current activity, access signals (front page)"
+    }
+   ],
+   "publisher": "Comunicaciones MPJ S.A.C.",
+   "ownership_note": "Comunicaciones MPJ S.A.C. (site footer)",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "No wall seen on the front page; article pages not checked. A separate e-paper site exists (digital.diariosinfronteras.com.pe).",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "mostly 'Redaccion Diario Sin Fronteras'; no agency credit seen",
+   "syndication_risk": "low-unknown",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Independent publisher for four southern regions.",
+   "risks": "National and world sections may carry agency text.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Regional bylines per desk, current, publisher named."
+  },
+  {
+   "research_id": "PE-N03",
+   "country_id": "pe",
+   "name": "Diario Pro & Contra",
+   "outlet_id": "pe_pro_y_contra",
+   "status": "new",
+   "origin": "https://proycontra.com.pe/",
+   "routes": [
+    {
+     "url": "https://proycontra.com.pe/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://proycontra.com.pe/",
+     "evidence_note": "front page read on 2026-12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Loreto",
+   "city": "Iquitos",
+   "timezone": "America/Lima",
+   "profile": "Daily of Iquitos (Jr. Trujillo 1565, Punchana).",
+   "sources": [
+    {
+     "url": "https://proycontra.com.pe/",
+     "what_it_supports": "address, current activity, byline 'Redaccion Pro&Contra'"
+    },
+    {
+     "url": "https://ifex.org/?p=239760",
+     "what_it_supports": "2012 IFEX note naming director and editor (search result)"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "No wall seen on the front page; article pages not checked.",
+   "latest_seen_publication": "2026-12-29",
+   "own_production": "articles credited to own newsroom",
+   "syndication_risk": "Red de Medios Regionales member (third-party, older listing)",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Loreto / Amazon: no registered outlet there.",
+   "risks": "Agency share unknown.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Current Amazon daily, own newsroom byline, no visible wall."
+  },
+  {
+   "research_id": "PE-K01",
+   "country_id": "pe",
+   "name": "RPP Noticias",
+   "outlet_id": "pe_rpp",
+   "status": "known_candidate",
+   "origin": "https://rpp.pe/",
+   "routes": [
+    {
+     "url": "https://rpp.pe/ultimas-noticias",
+     "kind": "section_listing",
+     "confidence": "publisher_indexed",
+     "evidence_url": "https://rpp.pe/ultimas-noticias",
+     "evidence_note": "route from the Deep Discovery of 2026-12-27; NOT fetched in this run"
+    }
+   ],
+   "geographic_scope": "national",
+   "region": null,
+   "city": "Lima",
+   "timezone": "America/Lima",
+   "profile": "National radio and TV broadcaster with a large text site (Lima).",
+   "sources": [
+    {
+     "url": "https://rpp.pe/ultimas-noticias",
+     "what_it_supports": "route recorded in Deep Discovery 2026-12-27 / programme PE-R03; not fetched in this run"
+    }
+   ],
+   "publisher": null,
+   "ownership_note": "unknown",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "unknown",
+   "access_note": "",
+   "latest_seen_publication": "unknown",
+   "own_production": "broadcast origin; web text share to be checked",
+   "syndication_risk": "agency material likely (unverified)",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "A further large national publisher: lowers Diario Correo's share (62 % in the Q1 estimate).",
+   "risks": "Broadcast-origin profile; adds nothing against capital bias.",
+   "recommendation": "qualify",
+   "tier": 1,
+   "reason": "Already PE-R03 in the qualification programme (register, then qualify) but in none of waves 2-4."
+  },
+  {
+   "research_id": "PE-N04",
+   "country_id": "pe",
+   "name": "Huanca York Times",
+   "outlet_id": "pe_huanca_york_times",
+   "status": "new",
+   "origin": "https://hytimes.pe/",
+   "routes": [
+    {
+     "url": "https://hytimes.pe/category/sociedad/",
+     "kind": "section_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://hytimes.pe/category/sociedad/",
+     "evidence_note": "dated listing read on 2026-12-30"
+    },
+    {
+     "url": "https://hytimes.pe/",
+     "kind": "homepage_listing",
+     "confidence": "publisher_page_observed",
+     "evidence_url": "https://hytimes.pe/",
+     "evidence_note": "front page read on 2026-12-30"
+    }
+   ],
+   "geographic_scope": "regional",
+   "region": "Junin",
+   "city": "Huancayo",
+   "timezone": "America/Lima",
+   "profile": "Huancayo news site of HYT Editores SAC with data and election desks.",
+   "sources": [
+    {
+     "url": "https://hytimes.pe/",
+     "what_it_supports": "publisher, address, staff"
+    },
+    {
+     "url": "https://ipcd.pe/",
+     "what_it_supports": "IPCD lists it and runs a 'Huanca York Times LAB'"
+    }
+   ],
+   "publisher": "HYT Editores SAC (RUC 20612145220)",
+   "ownership_note": "HYT Editores SAC (site footer)",
+   "institutional_control": "unknown",
+   "exile": "no",
+   "access_model": "open",
+   "access_note": "No wall seen on the front page; article pages not checked.",
+   "latest_seen_publication": "2026-12-30",
+   "own_production": "local own reporting; 'Regiones' items come from the network",
+   "syndication_risk": "Member of the Red de Medios Regionales: items credited to the network appear on several members (seen on El Buho, Jornada, HYTimes, El Objetivo, Cusco Post). Exclude or attribute network items; deduplicate against pe_el_buho (registered).",
+   "expected_articles_per_week": null,
+   "volume_basis": "unknown",
+   "diversity_contribution": "Junin / central highlands.",
+   "risks": "Tie to IPCD (institute): record as dependency.",
+   "recommendation": "qualify",
+   "tier": 2,
+   "reason": "Identified publisher, own local reporting; low volume (11 items in one section 31.10.-28.12.)."
+  }
+ ]
+}
