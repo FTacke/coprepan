@@ -1,0 +1,228 @@
+{
+ "measured_on": "2026-12-31",
+ "candidate": "article_html/0.4.6 (body-select/3, body-templates/3)",
+ "against": "article_html/0.4.5, and the adopted extractor of each outlet (article_html/0.4.2; co_el_espectador 0.4.4)",
+ "populations": {
+  "ledger": "the processed documents of CPD-0091's ledger snapshot, newest fetch per address",
+  "other": "item pages fetched on 30./31.12. that are not in that snapshot (first pages of new outlets)",
+  "left_out": "listed holdout runs and open reservations"
+ },
+ "core_rule": "content-quality/12, page level (corpus rules and admission gates not re-run)",
+ "word_count": "letter words of the extracted BODY (content_quality)",
+ "method": "one pass over all stored pages; after rules 1 and 2 were narrowed, the 93 pages on which that pass differed from 0.4.5 were read again with the final code (the narrowing cannot change a page that did not differ)",
+ "not_measured": [
+  "extraction time per page",
+  "review of the changes by a person",
+  "the adopted extractor's totals on the 'other' population"
+ ],
+ "page_errors": 0,
+ "unreadable_packs": 0,
+ "ledger": {
+  "documents": 66113,
+  "outlets": 86,
+  "population_of_the_totals": "accepted (DONE_ANNOTATED)",
+  "documents_in_totals": 48490,
+  "against_0_4_5": {
+   "documents_changed": 24,
+   "changed_in_totals": 0,
+   "outlets_changed": 6,
+   "words_added": 0,
+   "words_removed": 0,
+   "title_surface_changed": 0,
+   "core_decisions_all": [],
+   "core_decisions_in_totals": []
+  },
+  "by_rule": {
+   "declared_body": {
+    "documents": 2,
+    "words_added": 0,
+    "words_removed": 152,
+    "outlets": {
+     "uy_montevideo_portal": 2
+    }
+   },
+   "footer": {
+    "documents": 22,
+    "words_added": 152,
+    "words_removed": 434,
+    "outlets": {
+     "sv_el_diario_de_hoy": 11,
+     "ar_rio_negro": 5,
+     "do_hoy": 4,
+     "ar_perfil": 1,
+     "es_la_vanguardia": 1
+    }
+   }
+  },
+  "outlets_changed_rows": {
+   "ar_perfil": {
+    "changed": 1,
+    "words_added": 3,
+    "words_removed": 0,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "ar_rio_negro": {
+    "changed": 5,
+    "words_added": 149,
+    "words_removed": 2,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "do_hoy": {
+    "changed": 4,
+    "words_added": 0,
+    "words_removed": 124,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "es_la_vanguardia": {
+    "changed": 1,
+    "words_added": 0,
+    "words_removed": 26,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "sv_el_diario_de_hoy": {
+    "changed": 11,
+    "words_added": 0,
+    "words_removed": 282,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "uy_montevideo_portal": {
+    "changed": 2,
+    "words_added": 0,
+    "words_removed": 152,
+    "lose_accept": 0,
+    "newly_accept": 0
+   }
+  },
+  "against_adopted": {
+   "documents_changed": 5937,
+   "changed_in_totals": 4506,
+   "words_in_totals": 24365250,
+   "words_removed": 55391,
+   "words_added": 0,
+   "lose_accept": 42,
+   "newly_accept": 0,
+   "core_decisions_all": {
+    "ACCEPT->REJECT": 45,
+    "UNSURE->REJECT": 5
+   },
+   "unchanged_pages_without_a_cpd0091_row": 0
+  }
+ },
+ "other": {
+  "documents": 211,
+  "outlets": 46,
+  "population_of_the_totals": "all",
+  "documents_in_totals": 211,
+  "against_0_4_5": {
+   "documents_changed": 15,
+   "changed_in_totals": 15,
+   "outlets_changed": 5,
+   "words_added": 4622,
+   "words_removed": 1457,
+   "title_surface_changed": 6,
+   "core_decisions_all": [
+    {
+     "from": "ACCEPT",
+     "to": "REJECT",
+     "reasons": "too_short",
+     "documents": 3
+    }
+   ],
+   "core_decisions_in_totals": [
+    {
+     "from": "ACCEPT",
+     "to": "REJECT",
+     "reasons": "too_short",
+     "documents": 3
+    }
+   ]
+  },
+  "by_rule": {
+   "builder_parts": {
+    "documents": 2,
+    "words_added": 4418,
+    "words_removed": 0,
+    "outlets": {
+     "sv_gatoencerrado": 2
+    }
+   },
+   "declared_body": {
+    "documents": 4,
+    "words_added": 0,
+    "words_removed": 645,
+    "outlets": {
+     "bo_el_alteno": 4
+    }
+   },
+   "footer": {
+    "documents": 1,
+    "words_added": 0,
+    "words_removed": 46,
+    "outlets": {
+     "sv_periodico_el_pais_santa_ana": 1
+    }
+   },
+   "heading_lead": {
+    "documents": 4,
+    "words_added": 204,
+    "words_removed": 0,
+    "outlets": {
+     "cu_giron": 4
+    }
+   },
+   "quiz": {
+    "documents": 4,
+    "words_added": 0,
+    "words_removed": 766,
+    "outlets": {
+     "bo_la_patria": 4
+    }
+   }
+  },
+  "outlets_changed_rows": {
+   "bo_el_alteno": {
+    "changed": 4,
+    "words_added": 0,
+    "words_removed": 645,
+    "lose_accept": 3,
+    "newly_accept": 0
+   },
+   "bo_la_patria": {
+    "changed": 4,
+    "words_added": 0,
+    "words_removed": 766,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "cu_giron": {
+    "changed": 4,
+    "words_added": 204,
+    "words_removed": 0,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "sv_gatoencerrado": {
+    "changed": 2,
+    "words_added": 4418,
+    "words_removed": 0,
+    "lose_accept": 0,
+    "newly_accept": 0
+   },
+   "sv_periodico_el_pais_santa_ana": {
+    "changed": 1,
+    "words_added": 0,
+    "words_removed": 46,
+    "lose_accept": 0,
+    "newly_accept": 0
+   }
+  },
+  "against_adopted": {
+   "note": "only the pages on which 0.4.6 differs from 0.4.5 were read by the adopted extractor here"
+  }
+ }
+}

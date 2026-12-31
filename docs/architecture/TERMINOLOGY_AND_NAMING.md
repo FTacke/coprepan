@@ -882,3 +882,12 @@ Candidate versions beside the adopted `article_html/0.4.2` and `content-quality/
 | **outlet template**, under `body-templates/3` | at least 5 unrelated articles of one outlet **and** at least 1 % of its articles; a text under 4 words that another outlet prints without being its template is left out; `body-templates/2` kept complete; a **bare figure** (digits and no word but a unit, month, weekday or connective) is never a template | CPD-0091 |
 | guard names of `body-select/2` | where a digest beyond `body-templates/1` does not take a block: `bare_figure`, `table_cell`, `label_over_value` (at most 3 unlinked words over a kept BODY block of at most 4); not written to the record — such a block is as the adopted extractor left it | `extraction_widgets.template_guard` |
 | evidence | **channel reach**: newest minus oldest entry date of one channel read (`docs/intake/quality/channel_reach_2026-12-30.json`) | the file |
+
+## 41. Additions of 2026-12-31 (candidate `article_html/0.4.6`; nothing adopted)
+
+| Kind | Form or values | Defined in |
+|---|---|---|
+| extractor version | `article_html/0.4.6` (`extraction/3`, `CANDIDATE`): `0.4.5` with `body-select/3` | `extraction_parts.py` |
+| rule version | `body-select/3`: a `<footer>` is not the article; the declared article body; the text widgets of a page builder; reader exercises; a lead set as a heading | same |
+| selection reason (excluded), new | `module_quiz`: a block of a reader exercise, known by an element that declares the correct answer of a question | `extraction.py`, `extraction_parts.py` |
+| **declared article body** (term) | the one element a page marks as the article's text (RDFa `schema:text` / `schema:articleBody`, or `itemprop="articleBody"`); the markup statement, apart from the JSON-LD `articleBody` text (`stated_article_body`) | `extraction_parts.py` |
