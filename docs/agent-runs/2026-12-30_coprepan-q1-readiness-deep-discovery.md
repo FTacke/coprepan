@@ -188,9 +188,19 @@ channels for 08.01.
   not measured on the real stock**. Sizes are estimates from an earlier candidate: about 12 MB objects and 16 MB catalogues for
   `morph_post`, about 100 and 23 MB for complexes; incremental backup copies new objects once; the Observatory is unaffected
   (code read). No renewed fetch, extraction or parser run is needed.
-- **Not proven:** a write-mode backfill and freeze on a copy of the real store (rehearsal pending), the release data
-  dictionary's new columns, the extra join cost. Activation, backfill and release (LA-P3 to P5) are the operator's; if new Q1
-  documents shall carry the layers from the first intake on, LA-P3 and `introduce` have to precede 04.01.
+- **Backfill rehearsed on a copy of the real store** (31.12. about 20:15–20:58, switches set only in a throwaway checkout,
+  real store and index read only): both layers, write mode, verify, freeze and release verify passed with no failure. 48,471
+  documents: 858,418 `morph_post` rows, 2,927,723 verbal complexes (`v3.2`, first measurement on real stock). Backfill 22.5
+  minutes, all steps about 35 minutes, peak 5.9 GB private memory; 396 new files (208 MB) for the backup, work index +246 MB.
+  The backfill holds the writer lock longer than one cycle interval, so publisher and cycle tasks have to be stopped for it.
+  Details and runbook corrections: `docs/nlp/MORPH_POST_LAYER.md` sections 7 and 8.
+- **Not proven:** new documents through an intake with the switch on (LA-P3 end to end), interruption and resumption on the real
+  volume, the way back, the Studies reader on the rehearsal release, the data dictionary's new columns, the extra join cost.
+- **Timing, relayed by the Studies session (31.12. about 20:20, not said to this session by the operator):** the project lead
+  decided that final NLP activation and the joint backfill wait until the radio punctuation work is finished, with no single
+  components early and no interim backfill. Activation, backfill and release (LA-P3 to P5) are the operator's in any case. Under
+  that decision Q1 documents from 04.01. would be taken in without the layers and get them by a later backfill from their stored
+  tokens (no new fetch or parser run).
 - Test release on invented text for Studies: CSD root
   `D:\ClaudeTmp\claude\s\263906026761\scratchpad\la-p2\fixture_release_1.3.0\ws\csd\store`, `coprepan-csd-2099-01-01.001`,
   manifest `35e6167e…`; Studies reads it with 14/14 (`morph_post`) and 19/19 (complexes).
