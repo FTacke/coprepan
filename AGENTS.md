@@ -278,6 +278,8 @@ introduces it.
 - **One NLP instrument contract with CO.RA.PAN 3.0** ([`docs/nlp/INDEX.md`](docs/nlp/INDEX.md)).
   Do not change a pin unilaterally; do not write a project feature into `morph`; declare modality
   differences instead of standardising them away.
+- **Shared linguistic rules have one place** (operator rule, CPD-0094): `contracts/crosscorpus-linguistic-annotation-v1/` in CO.RA.PAN. The copy here is pinned and never
+  edited; use it only through `coprepan.shared_annotation`. No second implementation of a shared rule. What only written text needs stays here, with its reason.
 - **Classical first.** No LLM stage is part of the foundation path. An LLM layer is activated only
   on a clear, reproducible net benefit against a realistic baseline on human gold; the baseline
   wins ties. No external model API in a production path. Linguistic variety is never
