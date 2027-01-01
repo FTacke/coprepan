@@ -56,6 +56,19 @@ STUDIES_DOCUMENT_COLUMNS = ["document_id", "correction_id", "correction_version"
 STUDIES_ADMITTED = ["PRODUCTION", "ACCEPTED", "ACCEPTED_WITH_LIMITATION"]
 
 
+@pytest.fixture
+def final(monkeypatch):
+    """The pinned instrument as it will be sealed: a candidate refuses the complexes and the lemmas. With the operator's approval of the groups
+    of the lemma layer no review covered -- in memory only."""
+    bundle = shared_annotation.load()
+    instrument = bundle.read_instrument()
+    instrument["id"] = instrument["id"].split("-candidate")[0]
+    for group in instrument["approval"]["lemmas"]["groups"].values():
+        if group["qualification"] != "MET":
+            group["operator_approval"] = {"decision": "test", "date": "2027-01-01", "scope": "test"}
+    monkeypatch.setattr(bundle, "read_instrument", lambda *_: json.loads(json.dumps(instrument)))
+
+
 def _layer_part(binding) -> dict:
     return {k: pid for k, pid in binding.items() if k[:2] in LAYER_KEYS}
 
@@ -181,13 +194,13 @@ def _seed_index(store: Store, state: str, path: Path) -> None:
 
 
 class Stock:
-    def __init__(self, tmp_path: Path, documents: int = 100, case=None) -> None:
+    def __init__(self, tmp_path: Path, documents: int = 100, case=None, words=WORDS) -> None:
         self.root, self.index, self.workdir = tmp_path / "store", tmp_path / "index.sqlite", tmp_path / "work"
         store = Store(self.root, create=True)
         spec = P.load_spec()
         store.register_types(P.types_json(), source=P.SPEC_NAME)
         intake = Intake(store, spec, intake_id="in-s0", staging=True)
-        made = [_document(spec, i, case=case) for i in range(documents)] + [_document(spec, 9000, words=[])]       # one without tokens
+        made = [_document(spec, i, words=words, case=case) for i in range(documents)] + [_document(spec, 9000, words=[])]  # one without tokens
         for dvid, tables in made:
             intake.add_document(dvid, tables)
         # the tables the specification declares references for
@@ -514,7 +527,7 @@ def test_the_press_translation_gives_the_reference_answers_of_the_bundle():
     assert checked > 50
 
 
-def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph_post(tmp_path, stock):
+def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph_post(tmp_path, stock, final):
     assert LL.load_switches(REPO).layers("backfill") == ()
     only = LL.Switches(on={("verbal_complexes", use): "CPD-0094" for use in LL.USES})
     assert only.layers("new_documents") == () and "morph_post" in only.refusal("verbal_complexes", "backfill")
@@ -536,7 +549,7 @@ def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph
     assert stock.data_files() == before
 
 
-def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_post_unchanged(tmp_path):
+def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_post_unchanged(tmp_path, final):
     case = _case()
     stock = Stock(tmp_path, case=case)
     tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
@@ -578,7 +591,7 @@ def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_
     assert _layer_part(R.binding_of(stock.store(), "s3")[2]) == morph
 
 
-def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path):
+def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path, final):
     assert LL.VERBAL_COMPLEXES.refused() is None and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
@@ -629,7 +642,7 @@ def _left_out(store, spec, release) -> str:
     return " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
 
 
-def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch):
+def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch, final):
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
     store = stock.store()
@@ -701,3 +714,60 @@ def test_complexes_that_fail_take_neither_the_document_nor_morph_post_with_them(
     _documents, _c, binding, _g = R.binding_of(Store(delivered.store), "s1")
     assert len({k for t, _l, k in binding if t == "morph_post_documents"}) == 2
     assert not {t for t, _l, _k in binding} & set(COMPLEX_TABLES)
+
+
+# --- the lemma layer L1 ----------------------------------------------------------------------------------------------------------
+
+#: beside WORDS: a noun the table knows and a verb whose pronouns the parser wrote into the lemma
+LEMMA_WORDS = [*WORDS, ("abarrotes", "NOUN", "abarrot", {"Number": "Plur"}),
+               ("cuéntenos", "VERB", "cuentar nosotros", {"Mood": "Imp", "Number": "Sing", "Person": "3"})]
+WITH_LEMMAS = ["morph_post", "lemma_l1"]
+ON_LEMMAS = LL.Switches(on={(layer, use): "CPD-0094" for layer in WITH_LEMMAS for use in LL.USES})
+
+
+def test_the_lemmas_need_an_approval_and_their_own_switch_beside_morph_post(tmp_path):
+    assert LL.LEMMA_L1.refused()                                            # the candidate, as pinned
+    only = LL.Switches(on={("lemma_l1", use): "CPD-0094" for use in LL.USES})
+    assert only.layers("backfill") == () and "morph_post" in only.refusal("lemma_l1", "backfill")
+    entry = {"decision": "CPD-9999", "components": {c: shared_annotation.load().read_instrument()["components"][c]["sha256"]
+                                                    for c in LL.LEMMA_L1.components}}
+    checkout = _checkout(tmp_path / "c", None)
+    (checkout / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {
+        "morph_post": {"new_documents": {"decision": "CPD-9999", "components": _components()}},
+        "lemma_l1": {"new_documents": entry}}}), encoding="utf-8")
+    assert LL.load_switches(checkout).layers("new_documents") == ("morph_post",)
+
+
+def test_the_lemmas_go_in_beside_the_parser_lemma_and_into_a_release(tmp_path, final):
+    assert LL.LEMMA_L1.refused() is None
+    stock = Stock(tmp_path, documents=5, words=LEMMA_WORDS)
+    tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
+    done = stock.backfill("s1", layers=WITH_LEMMAS, switches=ON_LEMMAS)
+    assert done["failed"] == {} and done["token_parts_unchanged"]
+    assert restate.rows_identical(tokens_before, restate.layer_rows_digest(stock.root, "s1", TOKEN_LAYERS))
+    store = stock.store()
+    spec = LI.spec_for_state(store, "s1")
+    documents, _clusters, binding, _groups = R.binding_of(store, "s1")
+    assert LI.layer_problems(store, spec, binding, documents, "lemma_l1") == []
+    assert verify.verify_state(store, "s1", full=True)["ok"]
+    from coprepan.csd import views
+
+    bound = duckdb.connect()
+    for statement in views.view_sql(store, "s1", allow_working_state=True):
+        bound.execute(statement)
+    said = bound.execute("select lemma, l1_lemma, l1_rule, count(*) from tokens where l1_state = 'CHANGED' group by all order by 1").fetchall()
+    assert said == [("abarrot", "abarrotes", "TABLE", 5), ("cuentar nosotros", "contar", "CLITIC_HOST", 5)]
+    assert bound.execute("select count(*), sum(n_rows) from lemma_l1_documents").fetchone() == (5, 10)
+    assert stock.backfill("s2", layers=WITH_LEMMAS, switches=ON_LEMMAS)["written"] is False
+    with store.writer("test"):
+        release = R.freeze_release(store, spec, from_state="s1", release_id="r1", linguistic_switches=ON_LEMMAS,
+                                   decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+    assert "lemma_l1" in release["tables"]["tokens"]["layers"] and "lemma_l1_documents" in release["tables"]
+    assert release["layers"]["lemma_l1"]["versions"] == ["lemma-l1/v1"]
+    # the release switch off: the release takes morph_post and nothing of the lemmas
+    without = LL.Switches(on={k: v for k, v in ON_LEMMAS.on.items() if k != ("lemma_l1", "release")})
+    with store.writer("test"):
+        other = R.freeze_release(store, spec, from_state="s1", release_id="r2", linguistic_switches=without,
+                                 decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
+    assert _carries(other) and "lemma_l1_documents" not in other["tables"] and "lemma_l1" not in other["tables"]["tokens"]["layers"]
+

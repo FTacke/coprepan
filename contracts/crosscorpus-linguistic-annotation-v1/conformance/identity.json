@@ -35,6 +35,12 @@
     "id": "wc/v1",
     "sha256": "w1",
     "same_answers_as": []
+   },
+   "lemmas": {
+    "id": "lem/v1",
+    "sha256": "l1",
+    "same_answers_as": [],
+    "reads": "morph_post"
    }
   },
   "libraries": {
@@ -114,6 +120,14 @@
     "libraries",
     "text_preparation",
     "word_count"
+   ],
+   "lemma_l1": [
+    "parser",
+    "libraries",
+    "text_preparation",
+    "sentence_policy",
+    "morphology",
+    "lemmas"
    ]
   }
  },
@@ -1313,6 +1327,429 @@
     "text_preparation": "BY_DESIGN",
     "word_count": "NOT_RECORDED"
    }
+  },
+  {
+   "name": "lemma layer on one side only",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_l1"
+   ],
+   "verdicts": {
+    "lemmas": "ONE_SIDED",
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "SAME"
+   }
+  },
+  {
+   "name": "lemma layer on one side only, but not asked",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_and_morphology"
+   ],
+   "verdicts": {
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "SAME"
+   }
+  },
+  {
+   "name": "another lemma switch",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1-without-a-rule"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_l1"
+   ],
+   "verdicts": {
+    "lemmas": "DIFFERENT",
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "SAME"
+   }
+  },
+  {
+   "name": "lemma layer on both sides",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_l1"
+   ],
+   "verdicts": {
+    "lemmas": "SAME",
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "SAME"
+   }
   }
  ],
  "updates": [
@@ -2091,6 +2528,345 @@
     "ambiguity",
     "verbal_complexes",
     "word_count"
+   ],
+   "steps": []
+  },
+  {
+   "name": "lemma layer missing",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "lemmas"
+   ],
+   "steps": [
+    "lemmas"
+   ]
+  },
+  {
+   "name": "lemma layer current",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "lemmas"
+   ],
+   "steps": []
+  },
+  {
+   "name": "lemma rules or switch changed",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "old"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "lemmas"
+   ],
+   "steps": [
+    "lemmas"
+   ]
+  },
+  {
+   "name": "correction changed below the lemmas",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "old"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "lemmas"
+   ],
+   "steps": [
+    "morph_post",
+    "lemmas"
+   ]
+  },
+  {
+   "name": "parser changed below the lemmas",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@2",
+      "sha256": "p2"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     },
+     "lemmas": {
+      "id": "lem/v1",
+      "sha256": "l1"
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "lemmas"
+   ],
+   "steps": [
+    "parse",
+    "entities",
+    "morph_post",
+    "lemmas"
+   ]
+  },
+  {
+   "name": "lemmas not carried are not missing",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity"
    ],
    "steps": []
   }

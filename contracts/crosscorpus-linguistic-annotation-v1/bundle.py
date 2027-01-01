@@ -3,6 +3,7 @@
   python bundle.py check [--sha256 <pin>]     the files are the sealed ones and give the sealed answers (no model needed)
   python bundle.py parser                     this environment is the pinned instrument and parses the reference texts as recorded
   python bundle.py copy <bundle directory>    byte-identical copy into another repository; prints the digest to pin there
+                  [--candidate]               a candidate (id ``...-candidate``) only with this, and only onto a working branch
   python bundle.py seal                       after a change in the canonical home: digests into INSTRUMENT.json
 
 The process ends with 0 only when everything asked for holds.
@@ -22,7 +23,7 @@ sys.dont_write_bytecode = True                                  # a cache file i
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from linguistic_annotation import approval, identity, layers, morphology, parsing, verbal_complex, verbal_complex_v3, word_count  # noqa: E402
+from linguistic_annotation import approval, identity, layers, lemmas, morphology, parsing, verbal_complex, verbal_complex_v3, word_count  # noqa: E402
 from linguistic_annotation.tokens import AnnotatedToken, AnnotatedView  # noqa: E402
 
 RULES = "rules/morph-post-v1"
@@ -30,7 +31,8 @@ RULES = "rules/morph-post-v1"
 FILES = {"parser": ["linguistic_annotation/parsing.py", "linguistic_annotation/tokens.py"], "entities": ["linguistic_annotation/parsing.py"],
          "morphology": ["linguistic_annotation/morphology.py", *(f"{RULES}/{name}" for name in ("lemma_rules.csv", "lexicon.csv.xz", "rules.json", "transitions.csv"))],
          "ambiguity": ["linguistic_annotation/morphology.py", f"{RULES}/lexicon.csv.xz", f"{RULES}/rules.json"],
-         "verbal_complexes": ["linguistic_annotation/verbal_complex_v3.py", "linguistic_annotation/verbal_complex.py", "linguistic_annotation/tokens.py"], "word_count": ["linguistic_annotation/word_count.py"]}
+         "verbal_complexes": ["linguistic_annotation/verbal_complex_v3.py", "linguistic_annotation/verbal_complex.py", "linguistic_annotation/tokens.py"], "word_count": ["linguistic_annotation/word_count.py"],
+         "lemmas": ["linguistic_annotation/lemmas.py", *lemmas.TABLES, lemmas.NOMINAL, lemmas.LEXICON]}
 
 
 def listing(root: Path) -> list[dict[str, object]]:
@@ -89,6 +91,7 @@ def conformance(root: Path = HERE) -> list[str]:
             wrong.append(f"verbal complexes v2 of {case['name']}")
         if list(complexes_of(case, rules)) != case["layer"]:
             wrong.append(f"verbal complexes of {case['name']}")
+    wrong += lemma_conformance(instrument, root)
     cases = json.loads((root / "conformance/identity.json").read_text(encoding="utf-8"))
     for case in cases["recorded"]:
         if (identity.from_radio if case["corpus"] == "corapan" else identity.from_press)(case["stored"]) != case["identity"]:
@@ -116,6 +119,28 @@ def conformance(root: Path = HERE) -> list[str]:
     return wrong
 
 
+def lemma_conformance(instrument: dict, root: Path = HERE) -> list[str]:
+    """The reference cases of the lemma layer, with its rules on and with one switched off, and the words of its approval."""
+    wrong, cases = [], json.loads((root / "conformance/lemmas.json").read_text(encoding="utf-8"))
+    try:
+        on = lemmas.load_rules(root, instrument)
+    except lemmas.Refused as error:
+        return [f"lemma tables: {error}"]
+    off = on._replace(off=frozenset({"CLITIC_HOST"}), cache={})                  # the other state of the switch, for the same files
+    for case in cases["cases"]:
+        given = (case["form"], case["upos"], case["lemma"], case.get("start", False))
+        if list(lemmas.judge(on._replace(off=frozenset(), cache={}), *given)) != case["on"]:
+            wrong.append(f"lemma of {case['form']!r}")
+        if list(lemmas.judge(off, *given)) != case.get("clitic_host_off", case["on"]):
+            wrong.append(f"lemma of {case['form']!r} with CLITIC_HOST switched off")
+    groups = instrument["approval"]["lemmas"]["groups"]
+    if sorted(rule for group in groups.values() for rule in group["rules"]) != sorted(lemmas.RULES):
+        wrong.append("the approval of the lemmas does not name every rule once")
+    if instrument["components"]["lemmas"]["id"] != lemmas.VERSION_ID:
+        wrong.append("INSTRUMENT.json names another lemma version than the module")
+    return wrong
+
+
 def parser_conformance(root: Path = HERE, *, threads: int | None = None) -> list[str]:
     """Problems of this environment, then every reference text whose parse is not the recorded one."""
     instrument = read_instrument(root)
@@ -135,7 +160,9 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check").add_argument("--sha256")
     commands.add_parser("parser").add_argument("--threads", type=int)
-    commands.add_parser("copy").add_argument("target", type=Path)
+    copying = commands.add_parser("copy")
+    copying.add_argument("target", type=Path)
+    copying.add_argument("--candidate", action="store_true", help="hand a candidate to a working branch of another repository; never to a main branch")
     commands.add_parser("seal")
     args = parser.parse_args(argv)
     if args.command == "seal":
@@ -143,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     wrong = parser_conformance(threads=args.threads) if args.command == "parser" else conformance()
     if args.command == "check" and args.sha256 and args.sha256 != tree_sha256():
         wrong.append(f"the bundle is {tree_sha256()}, pinned is {args.sha256}")
-    if args.command == "copy" and "-candidate" in read_instrument()["id"]:
+    if args.command == "copy" and not args.candidate and "-candidate" in read_instrument()["id"]:
         wrong.append("a candidate is not handed to another repository")
     if args.command == "copy" and not wrong:
         if args.target.name != HERE.name or args.target.parent.name != "contracts":

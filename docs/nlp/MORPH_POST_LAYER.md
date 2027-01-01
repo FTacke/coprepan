@@ -297,3 +297,19 @@ Studies reader, which names the version it reads, has to follow.
   below normal priority. Size and write time were measured with `v3` and not again: 2,000 documents written to a scratch store,
   4.1 MB objects and 1.0 MB catalogues, 4.7 s; **E** about 100 MB and 23 MB for the head, about 145,000 further bound parts (with
   `morph_post` about +38 % over today), a backfill of both layers 15 to 20 minutes.
+
+## 10. The lemma layer L1 (`phs-lemma-l1/v1`): built on a working branch, OFF
+
+Candidate `crosscorpus-linguistic-annotation/1.4.0-candidate` (CONTRACT.md section 10). Rules, tables, states and the release check
+are the bundle's; `coprepan.shared_annotation.lemma_l1()` only translates the names of the columns.
+
+- **Layer:** a sparse stand-off layer `lemma_l1` of `tokens` (`l1_lemma`, `l1_rule`, `l1_state`) and the table `lemma_l1_documents`.
+  The parser's `lemma` and `post_lemma` are never written; the effective lemma is `l1_lemma`, else `post_lemma`, else `lemma`.
+- **Reads:** the stored tokens and `morph_post` of the same tokens. A release or a state takes it only beside `morph_post`.
+- **Switch:** three of its own, `components` with `morphology`, `ambiguity` and `lemmas`. No switch counts while the bundle refuses
+  the rules: as a candidate it does, and after sealing until the project lead has approved the groups no expert's review covered
+  (`CLITIC_HOST`; `ACCENT`, `MARKER`, `NO_INFINITIVE`). A rule switched off is part of the sealed instrument, not a setting here.
+- **Not measured** on the press stock in this build: size, parts and time of a backfill. Rule applications in the release
+  `coprepan-csd-2026-12-26.001` (computed from grouped counts): about 196,000 tokens (`CLITIC_OFF` 101,871, `TABLE` 75,847,
+  `APOCOPE` 15,222, `CLITIC_HOST` 2,632, `NO_INFINITIVE` 231, `MARKER` 135, `ACCENT` 4); 1,176 ambiguous, 15 open.
+

@@ -1,5 +1,46 @@
 {
  "approval": {
+  "lemmas": {
+   "component": "phs-lemma-l1/v1",
+   "component_sha256": "9a5f221ce4f925b6f6dec96a34721c7d5ab196a8fe70d3301970e24db9c59b53",
+   "groups": {
+    "clitic_host": {
+     "ai_evaluation": {
+      "date": "2027-01-01",
+      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_4.md)",
+      "result": "independent sample 305: 304 repaired, 0 introduced, 1 wrong before and after; known cases 47 of 47 repaired; no right verb replaced; about 28500 of 29941 tokens in the strata read, expected repaired 28508, expected introduced 0 (95 % up to 561); 1433 tokens of 20 frequent word forms not read; radio evidence small"
+     },
+     "basis": "3 of the 200 cases, all accepted: too few for a statement about the rule",
+     "qualification": "NOT_REVIEWED",
+     "rules": [
+      "CLITIC_HOST"
+     ]
+    },
+    "rare": {
+     "ai_evaluation": {
+      "date": "2027-01-01",
+      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_4.md)",
+      "result": "MARKER 37 of 37 repaired; ACCENT 3 of 3 repaired (11 tokens in the stock); NO_INFINITIVE 50: 44 repaired, 3 introduced, 3 wrong before and after; its errors give a real Spanish verb to a word that is none (English use, are, data; a noun tagged as verb): arar gets 69 of its 88 occurrences from English are"
+     },
+     "basis": "no case in the L1 check of 2026-12-31",
+     "qualification": "NOT_REVIEWED",
+     "rules": [
+      "ACCENT",
+      "MARKER",
+      "NO_INFINITIVE"
+     ]
+    },
+    "reviewed": {
+     "basis": "BAEA_EXPERT L1 check 2026-12-31: TABLE 131, CLITIC_OFF 57, APOCOPE 9 of 200 cases, all accepted (panhispanic_studies docs/nlp_dev/VALIDATION_3.md)",
+     "qualification": "MET",
+     "rules": [
+      "APOCOPE",
+      "CLITIC_OFF",
+      "TABLE"
+     ]
+    }
+   }
+  },
   "verbal_complexes": {
    "component": "corapan3-verbal-complex/v3.2",
    "component_sha256": "c85ebde1882f569a18f6c0101c2caa1918227baa232606149c381b72dab5ddbf",
@@ -114,6 +155,21 @@
    "same_answers_as": [],
    "sha256": "45226978cdef0e069e158c48e3b216562bb877e6664c4456d0ccf323ae705d4c"
   },
+  "lemmas": {
+   "files": {
+    "linguistic_annotation/lemmas.py": "8bfe25174ed934e6ab3f4d1031e8cc65efc6350215380dcdef1290cfff07a254",
+    "rules/lemma-l1/adjective_lemmas.csv": "cdc2c3da5b0e125ea5c1c4ec05e95f451944e71b8f1afff9aee798b21e824cd3",
+    "rules/lemma-l1/nominal_homographs.csv": "0550523a404ff3ac99a0ed63d78aced192968c2b6b8ac8fa232a88d1fdc674c2",
+    "rules/lemma-l1/plural_lemmas.csv": "e97d8c492769dd2de602a983eed80ad0130aa467e38445133388ee6f1df6f810",
+    "rules/morph-post-v1/lexicon.csv.xz": "ec20a02256eb636f677b773d29233108d13b37f8e71154e508bf74d61f319b98"
+   },
+   "gives": "layer lemma_l1: l1_lemma, l1_rule, l1_state",
+   "id": "phs-lemma-l1/v1",
+   "reads": "morph_post",
+   "rules_off": [],
+   "same_answers_as": [],
+   "sha256": "9a5f221ce4f925b6f6dec96a34721c7d5ab196a8fe70d3301970e24db9c59b53"
+  },
   "morphology": {
    "files": {
     "linguistic_annotation/morphology.py": "5f1e0a3e1d7c82fbbcf9596afc7a7190c3cab4875af37a29a31af7b40e64895e",
@@ -174,7 +230,7 @@
    "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
   }
  },
- "id": "crosscorpus-linguistic-annotation/1.3.0",
+ "id": "crosscorpus-linguistic-annotation/1.4.0-candidate",
  "libraries": {
   "curated-tokenizers": [
    "0.0.9"
@@ -206,6 +262,12 @@
   },
   "radio/v1": {
    "corpus": "corapan",
+   "prepared": {
+    "state": "PREPARED, NOT EFFECTIVE: waits for the project lead's decision (PHS-D044). On approval it REPLACES text_preparation (never beside it), then seal.",
+    "text_preparation": [
+     "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=punct_2:<identity fixed with the final punct_2 commit>"
+    ]
+   },
    "sentence_policy": [
     "layer2-terminals-forced/v1"
    ],
@@ -217,13 +279,14 @@
  },
  "qualification": {
   "ambiguity": "TECHNICAL: follows from the forms of the lexicon",
+  "lemmas": "QUALIFIED FOR THE LAYER, LIMITS: BAEA_EXPERT L1 2026-12-31, 200 of 200 changed lemmas accepted; CLITIC_HOST only 3 cases, MARKER, NO_INFINITIVE, ACCENT none, no case from LOW; see approval",
   "morphology": "QUALIFIED: BAEA_EXPERT 40 of 40 (morph_es_3)",
   "parser": "IN USE: model of the maker, no reference of our own for lemma and dependencies",
   "verbal_complexes": "PARTLY QUALIFIED, see `approval`: BAEA_EXPERT LA-1 met for perfect, passive, ir a, estar + gerund (32 of 32) and tener que, haber que, volver a, acabar de, empezar a, dejar de (25 of 27); missed for seguir, llevar, venir + gerund (10 of 12), which are applied by the operator's approval LA-11 with stated limits",
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "89096932cd797cff5053fb5b95a43d48bb7511056cc0a41404ae70efd569ae9a",
+ "sha256": "da0ed3b13ad46295569fcb16bf1e0df0b50495fee5ad9d304d59768640f3fc1a",
  "uses": {
   "ambiguity": [
    "parser",
@@ -255,6 +318,14 @@
    "text_preparation",
    "sentence_policy",
    "morphology"
+  ],
+  "lemma_l1": [
+   "parser",
+   "libraries",
+   "text_preparation",
+   "sentence_policy",
+   "morphology",
+   "lemmas"
   ],
   "sentences": [
    "parser",

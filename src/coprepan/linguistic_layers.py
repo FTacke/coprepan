@@ -143,6 +143,62 @@ def _morph_release_problems(document_rows: Iterable[Mapping[str, Any]], row_coun
 MORPH_POST = Layer("morph_post", ("morphology", "ambiguity"), (_MORPH_ROWS,), _MORPH_DOCUMENT, (_TOKENS,), _morph_spec, _morph_types,
                    _morph_compute, _morph_current, _morph_release_problems, standoff=(_MORPH_ROWS,))
 
+# --- lemma_l1 ------------------------------------------------------------------------------------------------------------------------
+
+# a sparse stand-off layer of ``tokens`` and one row per processed document, like morph_post: the parser's lemma and ``post_lemma`` stay
+_LEMMA_ROWS, _LEMMA_DOCUMENT = ("tokens", "lemma_l1"), ("lemma_l1_documents", "lemma_l1_documents")
+
+
+def _lemma_part() -> Mapping[str, Any]:
+    return shared_annotation.load().read_instrument()["components"]["lemmas"]
+
+
+def _lemma_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]:
+    bundle = shared_annotation.load()
+    tables = [{"name": _LEMMA_DOCUMENT[0], "kind": "release_wide", "base": _LEMMA_DOCUMENT[1], "doc_column": "document_id",
+               "layers": {_LEMMA_DOCUMENT[1]: list(bundle.layers.LEMMA_DOCUMENT_COLUMNS)}}]
+    standoff = {_LEMMA_ROWS[0]: {_LEMMA_ROWS[1]: list(bundle.lemmas.COLUMNS)}}
+    one = {"version": {"constant": bundle.lemmas.CONTRACT}, "status": LAYERS["lemma_l1"].status, "pins": list(_PINS)}
+    return tables, standoff, {_LEMMA_ROWS[1]: dict(one), _LEMMA_DOCUMENT[1]: dict(one)}
+
+
+def _lemma_types() -> dict[str, dict[str, str]]:
+    bundle = shared_annotation.load()
+    document = {column: ("int" if column == "n_rows" else "str") for column in bundle.layers.LEMMA_DOCUMENT_COLUMNS}
+    return {_LEMMA_ROWS[0]: {column: "str" for column in bundle.lemmas.COLUMNS}, _LEMMA_DOCUMENT[0]: document}
+
+
+def _lemma_compute(doc: DocumentInput) -> Computed:
+    morph = doc.computed["morph_post"]
+    carried = ["lemma_l1"] if any(name.startswith("l1_") for name in doc.columns[_TOKENS]) else []
+    rows, document = shared_annotation.lemma_l1(doc.rows[_TOKENS], morph.rows.get(_MORPH_ROWS, []), morph.document_row,
+                                                input_sha256=doc.digests[_TOKENS], existing_layers=carried)
+    return Computed({_LEMMA_ROWS: rows} if rows else {}, document)
+
+
+def _lemma_current(row: Mapping[str, Any], input_sha256: str) -> bool:
+    bundle = shared_annotation.load()
+    return (bundle.layers.is_current(row, input_sha256=input_sha256, instrument=bundle.read_instrument(), layers=bundle.layers.LEMMAS)
+            and (row["lemma_sha256"], row["correction_sha256"]) == (_lemma_part()["sha256"], shared_annotation.rules().correction_sha256))
+
+
+def _lemma_refused() -> str | None:
+    bundle = shared_annotation.load()
+    return bundle.approval.refusal(bundle.read_instrument(), "lemmas")
+
+
+def _lemma_release_problems(document_rows: Iterable[Mapping[str, Any]], row_counts: Mapping[tuple[str, str], Mapping[str, int]],
+                            documents: Iterable[str]) -> list[str]:
+    bundle = shared_annotation.load()
+    return bundle.layers.lemma_release_problems(document_rows, row_counts.get(_LEMMA_ROWS, {}), documents, key="document_id",
+                                                instrument=bundle.read_instrument(), rules=shared_annotation.rules())
+
+
+#: whether the rules may be used is the bundle's ``approval.refusal``, as for the complexes
+LEMMA_L1 = Layer("lemma_l1", ("morphology", "ambiguity", "lemmas"), (_LEMMA_ROWS,), _LEMMA_DOCUMENT, (_TOKENS,), _lemma_spec, _lemma_types,
+                 _lemma_compute, _lemma_current, _lemma_release_problems, after=("morph_post",), refused=_lemma_refused,
+                 reads=("token_id", "form", "upos", "lemma", "morph", "sentence_id"), standoff=(_LEMMA_ROWS,))
+
 # --- verbal_complexes ----------------------------------------------------------------------------------------------------------------
 
 # the names are the radio's and what the Studies reader looks for (PHS-D042): one layer ``vc`` spread over the two tables of rows, and a
@@ -232,7 +288,7 @@ VERBAL_COMPLEXES = Layer("verbal_complexes", ("morphology", "ambiguity", "verbal
 
 
 #: in the order they are computed
-LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST, VERBAL_COMPLEXES)}
+LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST, LEMMA_L1, VERBAL_COMPLEXES)}
 
 
 def ordered(names: Iterable[str]) -> list[Layer]:
@@ -323,4 +379,4 @@ def load_switches(checkout: Path = _CHECKOUT) -> Switches:
 
 
 __all__ = ["SWITCHES_PATH", "SWITCHES_SCHEMA", "USES", "STATUS", "SwitchRefused", "DocumentInput", "Computed", "Layer", "LAYERS",
-           "MORPH_POST", "VERBAL_COMPLEXES", "ordered", "with_after", "compute", "Switches", "load_switches"]
+           "MORPH_POST", "LEMMA_L1", "VERBAL_COMPLEXES", "ordered", "with_after", "compute", "Switches", "load_switches"]

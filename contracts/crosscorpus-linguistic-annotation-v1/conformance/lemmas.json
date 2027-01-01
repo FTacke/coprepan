@@ -1,0 +1,736 @@
+{
+ "note": "Made-up single tokens. Expected answers: tools/nlp_dev/lemmas.py (sha256 2ce91ad2...) of panhispanic_studies, the qualified implementation.",
+ "cases": [
+  {
+   "form": "dígaselo",
+   "upos": "VERB",
+   "lemma": "decir él él",
+   "on": [
+    "decir",
+    "CLITIC_OFF",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "vámonos",
+   "upos": "VERB",
+   "lemma": "vámonos",
+   "on": [
+    "ir",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "quejarse",
+   "upos": "VERB",
+   "lemma": "quejar él",
+   "on": [
+    "quejar",
+    "CLITIC_OFF",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "haciéndolo",
+   "upos": "VERB",
+   "lemma": "hacer él",
+   "on": [
+    "hacer",
+    "CLITIC_OFF",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "hablo",
+   "upos": "VERB",
+   "lemma": "hablar",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "vaya",
+   "upos": "VERB",
+   "lemma": "ir",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "vete",
+   "upos": "VERB",
+   "lemma": "ir tú",
+   "on": [
+    "ir",
+    "CLITIC_OFF",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "vete",
+   "upos": "VERB",
+   "lemma": "vetar",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "vete",
+   "upos": "VERB",
+   "lemma": "vete",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "vete",
+   "upos": "VERB",
+   "lemma": "vetir",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "véngate",
+   "upos": "VERB",
+   "lemma": "venir tú",
+   "on": [
+    "vengar",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "párate",
+   "upos": "VERB",
+   "lemma": "parir tú",
+   "on": [
+    "parar",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "siéntate",
+   "upos": "VERB",
+   "lemma": "sentir tú",
+   "on": [
+    "sentar",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "créate",
+   "upos": "VERB",
+   "lemma": "creer tú",
+   "on": [
+    "crear",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "créete",
+   "upos": "VERB",
+   "lemma": "crear tú",
+   "on": [
+    "creer",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "créase",
+   "upos": "VERB",
+   "lemma": "crear él",
+   "on": [
+    "creer",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "créame",
+   "upos": "VERB",
+   "lemma": "crea yo",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "súmele",
+   "upos": "VERB",
+   "lemma": "su yo él",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "oye",
+   "upos": "VERB",
+   "lemma": "oir",
+   "on": [
+    "oír",
+    "ACCENT",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "mire",
+   "upos": "VERB",
+   "lemma": "mire",
+   "on": [
+    "mirar",
+    "MARKER",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "venga",
+   "upos": "VERB",
+   "lemma": "venga",
+   "on": [
+    "venir",
+    "MARKER",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "venga",
+   "upos": "VERB",
+   "lemma": "vengar",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "ándale",
+   "upos": "VERB",
+   "lemma": "ándale",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "sujeto",
+   "upos": "VERB",
+   "lemma": "sujeto",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "hablábamos",
+   "upos": "VERB",
+   "lemma": "hablár",
+   "on": [
+    "hablar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "buen",
+   "upos": "ADJ",
+   "lemma": "buen",
+   "on": [
+    "bueno",
+    "APOCOPE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "gran",
+   "upos": "ADJ",
+   "lemma": "gran",
+   "on": [
+    "grande",
+    "APOCOPE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "tercer",
+   "upos": "ADJ",
+   "lemma": "tercer",
+   "on": [
+    "tercero",
+    "APOCOPE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "primer",
+   "upos": "ADJ",
+   "lemma": "primer",
+   "on": [
+    "primero",
+    "APOCOPE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "casitas",
+   "upos": "NOUN",
+   "lemma": "casita",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "abarrotes",
+   "upos": "NOUN",
+   "lemma": "abarrot",
+   "on": [
+    "abarrotes",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "asteroides",
+   "upos": "NOUN",
+   "lemma": "asteroid",
+   "on": [
+    "asteroide",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "celulares",
+   "upos": "NOUN",
+   "lemma": "celulares",
+   "on": [
+    "celular",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "conservantes",
+   "upos": "NOUN",
+   "lemma": "conservant",
+   "on": [
+    "conservante",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "desajustes",
+   "upos": "NOUN",
+   "lemma": "desajust",
+   "on": [
+    "desajuste",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "excedentes",
+   "upos": "NOUN",
+   "lemma": "excedent",
+   "on": [
+    "excedente",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "hubs",
+   "upos": "NOUN",
+   "lemma": "hubs",
+   "on": [
+    "hub",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "manos",
+   "upos": "NOUN",
+   "lemma": "manos",
+   "on": [
+    "mano",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "noticias",
+   "upos": "NOUN",
+   "lemma": "noticias",
+   "on": [
+    "noticia",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "pibes",
+   "upos": "NOUN",
+   "lemma": "pibes",
+   "on": [
+    "pibe",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "rayos",
+   "upos": "NOUN",
+   "lemma": "rayos",
+   "on": [
+    "rayo",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "streamings",
+   "upos": "NOUN",
+   "lemma": "streamings",
+   "on": [
+    "streaming",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "abastecidas",
+   "upos": "ADJ",
+   "lemma": "abastecida",
+   "on": [
+    "abastecido",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "agridulces",
+   "upos": "ADJ",
+   "lemma": "agridulz",
+   "on": [
+    "agridulce",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "antiinflamatorias",
+   "upos": "ADJ",
+   "lemma": "antiinflamatoria",
+   "on": [
+    "antiinflamatorio",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "asintomáticas",
+   "upos": "ADJ",
+   "lemma": "asintomática",
+   "on": [
+    "asintomático",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "brasileras",
+   "upos": "ADJ",
+   "lemma": "brasilera",
+   "on": [
+    "brasilero",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "chulas",
+   "upos": "ADJ",
+   "lemma": "chula",
+   "on": [
+    "chulo",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "confinadas",
+   "upos": "ADJ",
+   "lemma": "confinada",
+   "on": [
+    "confinado",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "crocantes",
+   "upos": "ADJ",
+   "lemma": "crocant",
+   "on": [
+    "crocante",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "deplorables",
+   "upos": "ADJ",
+   "lemma": "deplorabl",
+   "on": [
+    "deplorable",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "didácticas",
+   "upos": "ADJ",
+   "lemma": "didáctica",
+   "on": [
+    "didáctico",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "electromagnéticas",
+   "upos": "ADJ",
+   "lemma": "electromagnética",
+   "on": [
+    "electromagnético",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "espaciadas",
+   "upos": "ADJ",
+   "lemma": "espaciada",
+   "on": [
+    "espaciado",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "oye",
+   "upos": "VERB",
+   "lemma": "oyir",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "mira",
+   "upos": "VERB",
+   "lemma": "mira",
+   "on": [
+    "mirar",
+    "MARKER",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "vamos",
+   "upos": "VERB",
+   "lemma": "vamos",
+   "on": [
+    "ir",
+    "MARKER",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "oir",
+   "upos": "VERB",
+   "lemma": "oir",
+   "on": [
+    "oír",
+    "ACCENT",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "Abarrotes",
+   "upos": "NOUN",
+   "lemma": "abarrot",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "Abarrotes",
+   "upos": "NOUN",
+   "lemma": "abarrot",
+   "on": [
+    "abarrotes",
+    "TABLE",
+    "CHANGED"
+   ],
+   "start": true
+  },
+  {
+   "form": "aberrantes",
+   "upos": "ADJ",
+   "lemma": "aberrant",
+   "on": [
+    "aberrante",
+    "TABLE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "platícame",
+   "upos": "VERB",
+   "lemma": "platicir yo",
+   "on": [
+    "platicar",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "dígame",
+   "upos": "VERB",
+   "lemma": "diga yo",
+   "on": [
+    "decir",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "cuéntenos",
+   "upos": "VERB",
+   "lemma": "cuentar nosotros",
+   "on": [
+    "contar",
+    "CLITIC_HOST",
+    "CHANGED"
+   ],
+   "clitic_host_off": [
+    null,
+    "CLITIC_HOST",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "acarreo",
+   "upos": "VERB",
+   "lemma": "acarreo",
+   "on": [
+    null,
+    "AMBIGUOUS",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "llegamos",
+   "upos": "VERB",
+   "lemma": "llegamo",
+   "on": [
+    "llegar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ]
+  },
+  {
+   "form": "la",
+   "upos": "DET",
+   "lemma": "el",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "form": "comiendo",
+   "upos": "VERB",
+   "lemma": "comer",
+   "on": [
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}

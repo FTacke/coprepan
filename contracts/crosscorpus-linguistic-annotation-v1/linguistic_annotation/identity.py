@@ -14,11 +14,11 @@ SCHEMA = "crosscorpus-annotation-identity/v1"
 #: components a corpus prepares in its own way; a registered difference is by design
 MEDIUM_PARTS = ("text_preparation", "sentence_policy")
 #: components a document has or has not: present on one side only, two corpora do not measure the same
-LAYERS = ("morphology", "ambiguity", "verbal_complexes", "word_count")
+LAYERS = ("morphology", "ambiguity", "verbal_complexes", "word_count", "lemmas")
 SAME, NAME_ONLY, BY_DESIGN, NOT_RECORDED, ONE_SIDED, DIFFERENT = "SAME", "NAME_ONLY", "BY_DESIGN", "NOT_RECORDED", "ONE_SIDED", "DIFFERENT"
 #: verdicts under which nothing may be compared
 BLOCKING = (ONE_SIDED, DIFFERENT)
-STEPS = ("parse", "entities", "morph_post", "verbal_complexes", "word_count")
+STEPS = ("parse", "entities", "morph_post", "lemmas", "verbal_complexes", "word_count")
 
 
 class Incomparable(RuntimeError):
@@ -130,6 +130,8 @@ def updates(recorded: Mapping[str, Any], instrument: Mapping[str, Any], layers: 
         steps.add("entities")
     if wanted & {"morphology", "ambiguity"} and (parse or any(other(name) for name in ("morphology", "ambiguity") if name in wanted)):
         steps.add("morph_post")
+    if "lemmas" in wanted and (parse or other("lemmas") or "morph_post" in steps):
+        steps.add("lemmas")
     if "verbal_complexes" in wanted and (parse or other("verbal_complexes") or (parts["verbal_complexes"]["reads"] == "morph_post" and "morph_post" in steps)):
         steps.add("verbal_complexes")
     if "word_count" in wanted and (parse or other("word_count")):

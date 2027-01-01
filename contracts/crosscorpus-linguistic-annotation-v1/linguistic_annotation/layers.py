@@ -10,7 +10,7 @@ import json
 from collections import Counter
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import approval, identity, morphology, verbal_complex_v3
+from . import approval, identity, lemmas, morphology, verbal_complex_v3
 from .tokens import AnnotatedToken
 
 COLUMNS = morphology.Judgement._fields[:-1]
@@ -22,6 +22,9 @@ CORRECTION = ("morphology", "ambiguity")
 COMPLEXES = (*CORRECTION, "verbal_complexes")
 #: row of ``verbal_complex_documents`` without the corpus' own document key
 COMPLEX_DOCUMENT_COLUMNS = ("rules_version", "rules_sha256", "correction_sha256", "input_sha256", "n_complexes", "annotation_identity")
+LEMMAS = (*CORRECTION, "lemmas")
+#: row of ``lemma_l1_documents`` without the corpus' own document key
+LEMMA_DOCUMENT_COLUMNS = ("lemma_id", "lemma_sha256", "correction_sha256", "input_sha256", "n_rows", "annotation_identity")
 
 
 def morph_post(rules: morphology.Rules, tokens: Iterable[tuple[Any, str, str, str, str]], *, input_sha256: str, recorded: Mapping[str, Any],
@@ -78,6 +81,44 @@ def verbal_complex_document(morph_document: Mapping[str, Any], instrument: Mappi
             "n_complexes": n_complexes, "annotation_identity": identity.canonical(stated).decode("utf-8")}
 
 
+def lemma_l1(rules: lemmas.Rules, tokens: Iterable[tuple[Any, str, str, str, Any]], post_rows: Mapping[Any, Mapping[str, Any]], *, input_sha256: str,
+             morph_document: Mapping[str, Any], instrument: Mapping[str, Any], existing_layers: Sequence[str] = ()) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Rows of the layer ``lemma_l1`` of one document and its row of ``lemma_l1_documents``. ``tokens``: ALL tokens of the document in stored order, as anchor,
+    form, part of speech, the PARSER's lemma and a key of the sentence (the same for the tokens of one sentence); ``post_rows``: anchor -> row of ``morph_post``;
+    ``morph_document``: the document's row of ``morph_post_documents``. The lemma read is ``post_lemma`` where a rule set one. Nothing is written over: the
+    answer stands in columns of its own, and the effective lemma is ``l1_lemma``, else ``post_lemma``, else the parser's."""
+    if lemmas.LAYER in ([existing_layers] if isinstance(existing_layers, str) else existing_layers):
+        raise morphology.DoubleCorrection(f"the layer {lemmas.LAYER} is already there: it is not applied on top of itself")
+    if not is_current(morph_document, input_sha256=input_sha256, instrument=instrument):
+        raise ValueError("the lemmas need the layer morph_post of this instrument for the same parser output")
+    recorded = json.loads(morph_document["annotation_identity"])
+    if (recorded["components"].get("lemmas") or {}).get("id"):
+        raise morphology.DoubleCorrection("the recorded identity already names a lemma layer")
+    part = instrument["components"]["lemmas"]
+    if (part["id"], part["sha256"]) != (rules.id, rules.sha256):
+        raise ValueError(f"the rules loaded are not the instrument's {part['id']} {part['sha256'][:16]}")
+    rows, seen, sentences = [], set(), set()
+    for anchor, form, upos, lemma, sentence in tokens:
+        if anchor in seen:
+            raise ValueError(f"two tokens with the anchor {anchor!r}")
+        seen.add(anchor)
+        start = False                                   # the first word of its sentence: a capital there says nothing about a name
+        if sentence not in sentences and any(c.isalnum() for c in form or ""):
+            sentences.add(sentence)
+            start = True
+        before = post_rows.get(anchor)
+        if before and before.get("rule_id"):
+            lemma = before.get("post_lemma") or lemma
+        found = lemmas.judge(rules, form, upos, lemma, start)
+        if found is not lemmas.NOTHING:
+            rows.append({"anchor": anchor, **found._asdict()})
+    if unread := set(post_rows) - seen:
+        raise ValueError(f"{len(unread)} rows of morph_post without a token")
+    stated = identity.with_layers(recorded, instrument, ("lemmas",))
+    return rows, {"lemma_id": part["id"], "lemma_sha256": part["sha256"], "correction_sha256": morph_document["correction_sha256"], "input_sha256": input_sha256,
+                  "n_rows": len(rows), "annotation_identity": identity.canonical(stated).decode("utf-8")}
+
+
 def is_current(document_row: Mapping[str, Any] | None, *, input_sha256: str, instrument: Mapping[str, Any], layers: Sequence[str] = CORRECTION) -> bool:
     """Is the stored layer of this document the answer of this instrument to this parser output? For the complexes ``layers=COMPLEXES``."""
     if not document_row or document_row["input_sha256"] != input_sha256:
@@ -115,3 +156,12 @@ def complex_release_problems(document_rows: Iterable[Mapping[str, Any]], layer_r
     other = sum(row["correction_sha256"] != rules.correction_sha256 for row in rows)
     refused = approval.refusal(instrument, "verbal_complexes")
     return [refused] * bool(refused) + _release_problems(rows, layer_rows, documents, key=key, count="n_complexes", other=other, instrument=instrument, layers=COMPLEXES)
+
+
+def lemma_release_problems(document_rows: Iterable[Mapping[str, Any]], layer_rows: Mapping[Any, int], documents: Iterable[Any], *, key: str,
+                           instrument: Mapping[str, Any], rules: morphology.Rules) -> list[str]:
+    """The same for the lemma layer. The release has to pass :func:`release_problems` as well. Rules without an approval go into no release."""
+    rows, part = list(document_rows), instrument["components"]["lemmas"]
+    other = sum(row["correction_sha256"] != rules.correction_sha256 or row["lemma_sha256"] != part["sha256"] for row in rows)
+    refused = approval.refusal(instrument, "lemmas")
+    return [refused] * bool(refused) + _release_problems(rows, layer_rows, documents, key=key, count="n_rows", other=other, instrument=instrument, layers=LEMMAS)

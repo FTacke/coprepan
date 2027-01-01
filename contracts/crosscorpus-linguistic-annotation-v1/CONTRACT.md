@@ -14,6 +14,7 @@ future, with the same linguistic instrument.
 | `linguistic_annotation/morphology.py`, `rules/morph-post-v1/` | morphological correction `morph_es_3` and the marks of ambiguity |
 | `linguistic_annotation/verbal_complex_v3.py` | verbal complexes `corapan3-verbal-complex/v3.2`: *tener que, haber que, volver a, acabar de, empezar a, dejar de* + infinitive and *seguir, llevar, venir* + gerund, put before the rules of v2; auxiliaries the parser left apart (*ha · tenido*) given back to their verb |
 | `linguistic_annotation/verbal_complex.py` | the rules of `corapan3-verbal-complex/v2`: v3 calls them; the radio's present production has the same file |
+| `linguistic_annotation/lemmas.py`, `rules/lemma-l1/` | the lemma layer `phs-lemma-l1/v1` (section 10): the qualified rules of Studies (`tools/nlp_dev/lemmas.py`), their tables |
 | `linguistic_annotation/word_count.py` | word count by form `phs-word-count/v1` (proposed, OD-26 in Studies) |
 | `linguistic_annotation/layers.py` | the layers `morph_post` and `verbal_complexes`; the checks before a release carries them |
 | `linguistic_annotation/identity.py` | which instrument annotated a document, comparison, what a change makes stale |
@@ -30,6 +31,7 @@ Python standard library only; spaCy is needed for `parsing.py` alone. No network
    (crosscorpus-release/v1 section 4) in `config/crosscorpus/contract_pins.json`.
 3. A corpus uses the instrument only through an adapter that compares the tree digest with its pin **before** it imports anything. Other bytes: refused.
    The adapter sets `sys.dont_write_bytecode` before it loads `bundle.py` and takes the modules from it: a cache folder inside the directory changes the digest.
+   A candidate (id `…-candidate`) is handed only to a **working branch**, and only with `--candidate`; it refuses everything that needs an approval (section 9).
 4. A change: edit in the home, raise the ids concerned, `bundle.py seal`, `bundle.py check`, `bundle.py parser`, merge, copy, pin. A corpus takes a new version when it is
    ready; until then its old copy goes on working. Neither waits for the other.
    The home is merged first, then the copies: its tests refuse a copy with a digest it does not know.
@@ -62,7 +64,8 @@ Only the components a use rests on (`uses`) are compared. Two releases with diff
 |---|---|
 | parser, its files, a library that is not admitted, text preparation, sentence policy | `parse` and everything after it |
 | entity model | `entities` |
-| correction or marks | `morph_post`; also `verbal_complexes`: v3 reads the corrected values (`reads` in `INSTRUMENT.json`; v2 read the parser's) |
+| correction or marks | `morph_post`; also `verbal_complexes`: v3 reads the corrected values (`reads` in `INSTRUMENT.json`; v2 read the parser's); also `lemmas` |
+| lemma rules, their tables, a rule switched off | `lemmas` |
 | complex rules | `verbal_complexes` |
 | word count | `word_count` |
 
@@ -134,3 +137,28 @@ punctuation itself and leads heads on through it. The corpus writes its own toke
 **One question, one function.** `approval.refusal(instrument, "verbal_complexes")` answers whether the rules may be used, and why not. The writers of both corpora and the reader in Studies ask it (Studies in R; the cases in
 `conformance/approval.json` bind both). It refuses a candidate, another rule version, the same version with another digest, a group without an approval, an unknown word. An approval names the digest of the component;
 `bundle.py seal` never writes it, so a changed rule is not approved until somebody approves it. `layers.complex_release_problems()` asks it as well.
+
+## 10. The lemma layer `lemma_l1`
+
+`phs-lemma-l1/v1` is part of the Core Corpus Annotation. It corrects lemmas by seven named rules (`ACCENT`, `APOCOPE`, `CLITIC_HOST`, `CLITIC_OFF`, `MARKER`,
+`NO_INFINITIVE`, `TABLE`) from closed tables and the lexicon of `morph_es_3`. It decides forms, never meanings or functions.
+
+| Table | Rows |
+|---|---|
+| `tokens`, stand-off layer `lemma_l1` | only where a rule says something: `l1_lemma`, `l1_rule`, `l1_state` |
+| `lemma_l1_documents` | one per document, also with no row: `lemma_id`, `lemma_sha256`, `correction_sha256`, `input_sha256`, `n_rows`, `annotation_identity` |
+
+- **Nothing is written over.** The effective lemma of a token is `l1_lemma`, else `post_lemma`, else the parser's `lemma`. A reader says which it took.
+- **States.** `CHANGED`; `AMBIGUOUS` (the form allows several lemmas: the rule names itself and gives none); `OPEN` (a case the tables do not decide);
+  `WITHHELD` (the rule is switched off: what it would have touched stays visible).
+- **Input.** `layers.lemma_l1()` reads every token of a document in stored order, the parser's lemma and `post_lemma`, and the document row of `morph_post`. It needs
+  `morph_post` of this instrument for the same parser output and refuses its own layer as input. The first word of a sentence matters for nouns and adjectives only:
+  a capital inside a sentence may be part of a name and stays.
+- **Verbal complexes** keep reading the parser's lemma and `post_lemma`, not this layer.
+- **A rule switched off** is `components.lemmas.rules_off` in `INSTRUMENT.json`, never a setting of a corpus. It changes the component's digest and with it the
+  instrument: both corpora get it from the same sealed version, stored layers become stale, and an approval given for the other set no longer counts.
+- **Release check:** `layers.lemma_release_problems()` beside `layers.release_problems()`: every document of the release, one rule set, current identities, an approval.
+- **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST` and the rare rules only a
+  blind check by language models, which qualifies nothing (Studies `docs/nlp_dev/VALIDATION_4.md`). Known fault of `NO_INFINITIVE`: a foreign word or a noun the parser
+  tagged as a verb gets a Spanish verb as lemma (English *are* gives *arar*).
+

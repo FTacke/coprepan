@@ -29,7 +29,10 @@ def refusal(instrument: Mapping[str, Any], name: str) -> str | None:
     groups = given.get("groups") or {}
     if not groups:
         return f"{name}: the approval names no group of rules"
+    off = set(part.get("rules_off") or ())
     for group, stated in sorted(groups.items()):
+        if stated.get("rules") and set(stated["rules"]) <= off:                  # a group whose rules are all switched off needs nothing
+            continue
         if stated.get("qualification") == MET:
             continue
         if stated.get("qualification") not in NOT_MET:

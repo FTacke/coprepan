@@ -30,7 +30,7 @@ class SharedAnnotationRefused(RuntimeError):
 
 @functools.lru_cache(maxsize=1)
 def load(checkout: Path = _CHECKOUT) -> ModuleType:
-    """The bundle's module (``approval, identity, layers, morphology, parsing, verbal_complex, word_count``), or a refusal."""
+    """The bundle's module (``approval, identity, layers, lemmas, morphology, parsing, verbal_complex, word_count``), or a refusal."""
     pin = json.loads((checkout / release_contract.PINS_PATH).read_text(encoding="utf-8"))["contracts"][CONTRACT]
     directory = checkout / pin["path"]
     found = release_contract.tree_digest(directory)
@@ -105,6 +105,25 @@ def verbal_complex_document(morph_document: Mapping[str, Any], *, input_sha256: 
     return bundle.layers.verbal_complex_document(morph_document, bundle.read_instrument(), input_sha256=input_sha256, n_complexes=n_complexes)
 
 
+def lemma_l1(tokens: Sequence[Mapping[str, Any]], post_rows: Sequence[Mapping[str, Any]], morph_document: Mapping[str, Any], *, input_sha256: str,
+             existing_layers: Sequence[str] = ()) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The layer ``lemma_l1`` of one document from its rows of ``tokens`` (in stored order), of ``morph_post`` and its row of
+    ``morph_post_documents`` for the same tokens. The parser's lemma and ``post_lemma`` are read, never written."""
+    bundle = load()
+    rows, document = bundle.layers.lemma_l1(
+        lemma_rules(), ((t["token_id"], t["form"], t["upos"], t["lemma"], t["sentence_id"]) for t in tokens),
+        {row["token_id"]: row for row in post_rows}, input_sha256=input_sha256, morph_document=morph_document,
+        instrument=bundle.read_instrument(), existing_layers=existing_layers)
+    return [{"token_id": row.pop("anchor"), **row} for row in rows], document
+
+
+@functools.lru_cache(maxsize=1)
+def lemma_rules() -> Any:
+    """The tables and switches of the bundle's lemma layer, loaded once."""
+    bundle = load()
+    return bundle.lemmas.load_rules(bundle.HERE, bundle.read_instrument())
+
+
 @functools.lru_cache(maxsize=1)
 def rules() -> Any:
     """The correction rules of the bundle, loaded once."""
@@ -112,4 +131,5 @@ def rules() -> Any:
     return bundle.morphology.load_rules(bundle.HERE / bundle.RULES)
 
 
-__all__ = ["CONTRACT", "PROFILE", "SharedAnnotationRefused", "load", "rules", "morph_post", "verbal_complexes", "verbal_complex_document"]
+__all__ = ["CONTRACT", "PROFILE", "SharedAnnotationRefused", "load", "rules", "lemma_rules", "morph_post", "lemma_l1", "verbal_complexes",
+           "verbal_complex_document"]
