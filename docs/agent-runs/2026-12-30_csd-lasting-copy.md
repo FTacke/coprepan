@@ -9,7 +9,7 @@ timezone:            Europe/Berlin
 Status: PARTIAL
 EXTERNAL_API_USAGE = NONE
 
-Kind of run: implementation, technical qualification and production switch. PARTIAL: the three tasks are switched; the first transfer to the share and its restore proof are open.
+Kind of run: implementation, technical qualification and production switch. PARTIAL: the three tasks are switched and the share is restore-proven; the first incremental transfer to the share and the release of the older dated copies are open.
 Order: project lead, 30.12.2026 (`corapan_workspace/work/operator_orders/2026-12-30_H_daily-state-and-incremental-backup.md`). Session "Cross-Corpus Audit" (CO.RA.PAN), agreed with
 Coprepan_Session D. Decision: [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md).
 
@@ -71,22 +71,38 @@ Passed: task result 0, `SUPPLEMENTED`, 16 new files (43.6 MB), 13,962 files / 3.
 22:27. Exactly one working state was made after 21:00 (21:12, `w-20261231T201201`). The Observatory export of 22:47 shows that backup. One cycle tick at
 22:27 found the store locked by the backup; the next tick at 22:42 passed.
 
+## Restore proof from the share (01.01., 01:02 to 04:14)
+
+**Passed.** `copy-store` restored the share's lasting copy into an empty scratch directory and verified it there: 13,948 files, 3,903,907,368
+bytes copied (2 h 25 min), then **all 567 states verified, none failed, none left out**: the 6 releases, the base, the head and the 559
+historical working states that the share run itself does not verify (47 min; 1,648 objects hashed). So every state worth keeping can be restored
+from the share. The restored scratch copy was removed afterwards; the result file is kept as
+`coprepan_workspace/work/storage_consolidation_2027-01-01/restore_proof_share_result.json`.
+
+## Full-copy code retired (order of the project lead, 01.01.)
+
+Commit 18cc6c7: the dated `backup` and `preserve`, their thinning and retention options, `backup-retention` and `backup-coverage` are removed.
+`copy-store` stays as the restore and relocation tool; old dated directories stay readable; the raw-data primary backup is untouched. A test
+(`tests/test_csd_no_full_copies.py`) and a rule in `AGENTS.md` keep it so. Branch gate GREEN: 943 passed, 0 failed, 1 skipped.
+
 ## Older dated copies
 
-Nothing is removed. On each medium the newest verified dated copy stays as the fallback; the others can be removed only after a separate release.
+Nothing is removed. Removal needs a release by the project lead.
 
-| Medium | Stays | Candidates for a separate release |
+| Medium | Dated copies | Proof that the lasting copy holds their content |
 |---|---|---|
-| D: (`csd_backup`) | 30.12. (3.9 GB) | 17.12. and 22. to 29.12., nine copies, about 24 GB |
-| share (`csd`) | 27.12. (3.0 GB, verified 29.12.) | 17.12. and 23.12., about 3.2 GB; the unfinished `.staging-2026-12-29-6f0759fd` |
+| D: (`csd_backup`) | 17.12. and 22. to 30.12., ten copies, 31.55 GB | every payload file of each copy is in the D: lasting copy (13,945 digests of the fixity ledger); only per-copy evidence, seals and markers would be lost |
+| share (`csd`) | 17.12., 23.12., 27.12. and the unfinished `.staging-2026-12-29-6f0759fd`, 10.54 GB | listed on 01.01.: every payload file of the four directories is held by the share's lasting copy (content-addressed objects by name, other files by size, registers not longer than the lasting ones); only per-copy evidence, seals and markers would be lost |
+
+Together 42.09 GB. Evidence: `coprepan_workspace/work/storage_consolidation_2027-01-01/` (`containment_proof.py`, `containment_D.json`,
+`containment_share.json`, deletion lists).
 
 ## Open
 
-1. Complete and verified lasting copy on the share; restore proof from the share (`copy-store`: restore and full verification).
-2. First incremental run to D: (31.12. 22:20), first incremental transfer to the share, first state of the evening, Observatory in operation.
-3. Older dated copies: listed for a separate release, nothing removed.
+1. First incremental transfer to the share (the 12:00 run of 01.01.).
+2. Older dated copies: listed for a separate release, nothing removed.
 
-Recommended next run: finish the transfer, then the restore proof.
+Recommended next run: after the release, remove the dated copies.
 
 ## Worktree
 

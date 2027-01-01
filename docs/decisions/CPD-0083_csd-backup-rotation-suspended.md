@@ -6,7 +6,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-28 |
-| Status | `ACTIVE` |
+| Status | `SUPERSEDED` |
 | Decided by | the operator, 28.12.2026: suspend the automatic deletion of older CSD backups for now without affecting the backups themselves, and prepare a graduated retention strategy for decision |
 | Kind | change of two scheduled tasks; provisional until a retention rule is adopted |
 | Scope | `COPREPAN_CSDBackup` (copies on the second volume) and `COPREPAN_CSDPreserve` (copies on the share) |

@@ -6,7 +6,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Status | `PARTIALLY_SUPERSEDED` |
+| Status | `SUPERSEDED` |
 | In force | **the retention (14 daily, 8 weekly) is suspended since 30.12.2026 and was never activated**; [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) stands and nothing is removed. In force are only the checks: expected against present, a copy altered since, removal as one rename |
 | Decided by | the operator (30.12.2026), quoted below. How a dependency is read, and the protections beyond those of the order, are this record's choices and are not confirmed |
 | Kind | retention rule · change of the backup record's readers · new refusals |
