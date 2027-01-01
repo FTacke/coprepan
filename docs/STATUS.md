@@ -5,9 +5,9 @@ a rule or a plan. If a document sounds as if something were built, and this file
 this file is right and the other document has a defect.
 
 **CSD copies and working states, 2026-12-30 ([CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md);
-[run report](agent-runs/2026-12-30_csd-lasting-copy.md)): one lasting copy per medium and one working state a day are IMPLEMENTED, NOT YET SWITCHED ON.**
-The registered tasks still make a dated full copy a day and a state per batch. The switch follows after the backup of 30.12. is confirmed, without
-parallel operation. No dated copy is removed.
+[run report](agent-runs/2026-12-30_csd-lasting-copy.md)): one lasting copy per medium and one working state a day are SWITCHED ON.**
+Cycle and backup since 30.12., 23:56; the share task since 31.12., 17:55, without parallel operation. The lasting copy on D: is verified. The first transfer to
+the share is running over several 90-minute runs and is not yet complete or restore-proven. No dated copy is removed.
 
 **CSD backup retention, 2026-12-30: 14 daily and 8 weekly copies SUSPENDED the same day, never active; nothing is removed.** The
 backup is to become incremental ([CPD-0087](decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md), section "Suspended"). Before the suspension: The operator
