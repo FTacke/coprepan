@@ -1,7 +1,7 @@
 # 2027-01-01 — CO.PRE.PAN: closing the preparation of the Q1 intake (Session D)
 
 ```text
-Status:              IN_PROGRESS
+Status:              COMPLETE
 run_started_at:      2027-01-01T19:27:00+01:00 (order received, about)
 timezone:            Europe/Berlin
 Kind:                defect repair, verification, qualification from preserved pages, coordination
@@ -15,8 +15,8 @@ the incremental backups without new full copies; coordinate the later activation
 
 ## 1. Result
 
-`IN_PROGRESS` because: the CSD backup of 01.01. 22:20 and the first working state with the repair are not yet read; window 1 and
-the registration of the scheduled task are still to come.
+`COMPLETE`: the five points of the order are done, and the two checks left for the night passed (sections 2 and 5). Window 1
+(04.01.) and the registration of the scheduled task (after it) are follow-ups, not part of this run's result.
 
 ## 2. Empty lemmata
 
@@ -29,6 +29,8 @@ the registration of the scheduled task are still to come.
 - **Continuation:** a refusal is per document; the cycle goes on with the others (it did, with the two refused, since December).
   No refusal of another kind exists in the work index.
 - The Morphology session advised against using the form; recorded in CPD-0096.
+- **Read on 01.01. 23:41:** working state `w-20270101T201201` built at 21:12 (outcome `OK`), no refused document left, both
+  documents in the work index.
 
 ## 3. Readiness for 04.01. 08:00
 
@@ -60,6 +62,8 @@ for 2027-Q1.
 ## 5. Backups
 
 - CSD backup of 31.12. 22:20: incremental, supplemented (43.6 MB), verification complete.
+- CSD backup of 01.01. 22:20 (task result 0): incremental, supplemented by 51 files (23.8 MB), one new state; verification
+  complete (incremental, 490 results carried), nothing failed or damaged; no new copy beside `lasting` and the fallback.
 - CSD preservation of 01.01. 12:00: `PRESERVED`; the lasting copy on the share holds all 13,962 files (3.94 GB), file fixity
   `PASS`. 560 older states are not yet verified on the share (bounded rotation).
 - Primary preservation backup 01.01. 08:00, state backup 13:30, workspace integrity 10:00: result 0.
@@ -85,5 +89,4 @@ Asked Studies_NLP_Dev and Studies_NLP-Morphology on 01.01.:
 
 ## 8. Open
 
-- Tonight: CSD backup 22:20 and the working state with the two documents.
 - 04.01. window 1; 07.01. accounting, own-material verdicts, closing stock, registration of the task; 08.01. first unattended start.
