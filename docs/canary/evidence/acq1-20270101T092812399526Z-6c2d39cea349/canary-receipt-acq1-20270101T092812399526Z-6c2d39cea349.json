@@ -1,0 +1,370 @@
+{
+  "baseline_id": "e43f487114fe0f569f065cd0ef18dd52df8c8913e37bd317b659a4c8f7631aa5",
+  "bytes": {
+    "preserved_objects": 0,
+    "received_bodies": 1488495
+  },
+  "channels": {
+    "uy_agesor": [
+      "uy_agesor:ch:section_page_r002",
+      "uy_agesor:ch:section_page_r003",
+      "uy_agesor:ch:section_page_r001"
+    ],
+    "uy_el_acontecer": [
+      "uy_el_acontecer:ch:section_page_r001",
+      "uy_el_acontecer:ch:section_page_r002",
+      "uy_el_acontecer:ch:section_page_r003",
+      "uy_el_acontecer:ch:section_page_r004"
+    ],
+    "uy_florida_noticias": [
+      "uy_florida_noticias:ch:archive_r001",
+      "uy_florida_noticias:ch:section_page_r001",
+      "uy_florida_noticias:ch:section_page_r002"
+    ],
+    "uy_fm_gente": [
+      "uy_fm_gente:ch:section_page_r002",
+      "uy_fm_gente:ch:section_page_r001"
+    ],
+    "uy_inforocha": [
+      "uy_inforocha:ch:section_page_r001",
+      "uy_inforocha:ch:section_page_r002",
+      "uy_inforocha:ch:section_page_r003"
+    ],
+    "uy_radio_montecarlo": [
+      "uy_radio_montecarlo:ch:section_page_r001"
+    ]
+  },
+  "checkpoints": [
+    {
+      "after": "A_probe",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 28.3
+    },
+    {
+      "after": "B_discovery",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 9.09
+    },
+    {
+      "after": "C_item_fetch:uy_agesor",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.59
+    },
+    {
+      "after": "E_derive:uy_agesor",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.89
+    },
+    {
+      "after": "C_item_fetch:uy_el_acontecer",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.5
+    },
+    {
+      "after": "E_derive:uy_el_acontecer",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.42
+    },
+    {
+      "after": "C_item_fetch:uy_florida_noticias",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.31
+    },
+    {
+      "after": "E_derive:uy_florida_noticias",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 6.52
+    },
+    {
+      "after": "C_item_fetch:uy_fm_gente",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.27
+    },
+    {
+      "after": "E_derive:uy_fm_gente",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.41
+    },
+    {
+      "after": "C_item_fetch:uy_inforocha",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.55
+    },
+    {
+      "after": "E_derive:uy_inforocha",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.61
+    },
+    {
+      "after": "C_item_fetch:uy_radio_montecarlo",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 5.38
+    },
+    {
+      "after": "E_derive:uy_radio_montecarlo",
+      "check": "incremental",
+      "classification": "INCOMPLETE_RESUMABLE",
+      "seconds": 4.94
+    }
+  ],
+  "commit": "da06e5304dd895d3b1265dcc2f75045b0b12c790",
+  "counts": {
+    "candidates": 347,
+    "discovery_documents_fetched": 29,
+    "failed": 0,
+    "fetch_records": 65,
+    "items_fetched": 30,
+    "pending": 65,
+    "preserved": 0,
+    "refused": 5,
+    "spooled_objects_pending": 0
+  },
+  "crawler_identity_sha256": "aa719a1e27f0fa3e3b04ed5826598a9b1b931a91391c77a98998a3651953bc4b",
+  "driver": "canary-driver/8",
+  "expansion_requests": {
+    "by_outlet": {
+      "uy_agesor": 4,
+      "uy_el_acontecer": 4,
+      "uy_florida_noticias": 4,
+      "uy_fm_gente": 2,
+      "uy_inforocha": 4,
+      "uy_radio_montecarlo": 0
+    },
+    "total": 18
+  },
+  "fetcher_transport_calls": 65,
+  "finished_at": "2027-01-01T09:52:58.432106Z",
+  "operator_authorization": {
+    "authorization_id": "DOA-2027-01-01-1",
+    "authorization_sha256": "0dc2ff723423b610fe76df53b0944b36fe526088b1974ffefd3673db40800925",
+    "issued_by": "Felix Tacke (operator of CO.PRE.PAN)",
+    "issued_to": "Claude Code agent commissioned with the operator's order of 2027-01-01, in this repository",
+    "mode": "DELEGATED_OPERATOR_AUTHORIZATION",
+    "preservation": "deferred_local",
+    "record": "config/operator_authorizations/2027-01-01_source-qualification-p1c-items.json",
+    "wave": "q1-p1-c"
+  },
+  "outlets": [
+    "uy_agesor",
+    "uy_el_acontecer",
+    "uy_florida_noticias",
+    "uy_fm_gente",
+    "uy_inforocha",
+    "uy_radio_montecarlo"
+  ],
+  "packs": [
+    "pk1-uy_agesor-20270101-000",
+    "pk1-uy_el_acontecer-20270101-000",
+    "pk1-uy_florida_noticias-20270101-000",
+    "pk1-uy_fm_gente-20270101-000",
+    "pk1-uy_inforocha-20270101-000",
+    "pk1-uy_radio_montecarlo-20270101-000"
+  ],
+  "policy_layers": {
+    "acquisition_decisions": {
+      "ALLOW": 59,
+      "None": 5
+    },
+    "answered_2xx_under_research_override": 0,
+    "by_outlet": {
+      "uy_agesor": {
+        "access_classes_observed": {
+          "none_observed": 12
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 11,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 11
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "71d7dda77bc15f25a51a98d38ccfa9ea2a7aeb2675e9433ce428ffb965950df6",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "uy_el_acontecer": {
+        "access_classes_observed": {
+          "none_observed": 12
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 11,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 2,
+          "ROBOTS_ALLOW": 11
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "5a87e79bf85b2f33b2e695ce438c2450d4586f40572cb6182fa2822147190abf",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "uy_florida_noticias": {
+        "access_classes_observed": {
+          "none_observed": 12
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 11,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 11
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "5017c17428ebfeaff46ea38318ed2e17323e01f98379f7a7ad18dbbb203d4c63",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "uy_fm_gente": {
+        "access_classes_observed": {
+          "none_observed": 10
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 9,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 9
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "6e0f40a9dd2165c8ed6799c2b1237412969fbca41faf92e74759b2defef024f4",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "uy_inforocha": {
+        "access_classes_observed": {
+          "none_observed": 12
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 11,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "None": 1,
+          "ROBOTS_ALLOW": 11
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "0aeff24b5bf59f3e9d407924a9bf244e2390387f159e10fe0d3334c1d5516084",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      },
+      "uy_radio_montecarlo": {
+        "access_classes_observed": {
+          "none_observed": 7
+        },
+        "answered_2xx_under_research_override": 0,
+        "general_tdm_reservation_observed": 0,
+        "requests_allowed_by_robots": 6,
+        "requests_under_research_override": 0,
+        "robots_evidence": {
+          "ROBOTS_ALLOW": 6
+        },
+        "robots_files": [
+          {
+            "access_class_observed": "none_observed",
+            "body_sha256": "24d2cf63d4e681181996309369b9c6da6c42df1aca26c73ab70fd1691737a822",
+            "outcome": "FETCHED",
+            "status": 200
+          }
+        ]
+      }
+    },
+    "direct_opt_outs": 0,
+    "holds": {},
+    "legal_review_holds": 0,
+    "outlets_with_access_control": [],
+    "outlets_with_applicable_disallow": [],
+    "requests_stopped_by_access_control": 0,
+    "requests_under_research_override": 0,
+    "semantics": "robots-decision/3"
+  },
+  "policy_version": "canary/2026-10-10.1",
+  "preservation": "deferred_local",
+  "refused": {
+    "DENIED:canary_budget_exhausted": 5
+  },
+  "requests": {
+    "by_outlet": {
+      "uy_agesor": {
+        "item": 5,
+        "other": 7
+      },
+      "uy_el_acontecer": {
+        "item": 5,
+        "other": 7
+      },
+      "uy_florida_noticias": {
+        "item": 5,
+        "other": 7
+      },
+      "uy_fm_gente": {
+        "item": 5,
+        "other": 5
+      },
+      "uy_inforocha": {
+        "item": 5,
+        "other": 7
+      },
+      "uy_radio_montecarlo": {
+        "item": 5,
+        "other": 2
+      }
+    },
+    "item": 30,
+    "other": 35,
+    "total": 65
+  },
+  "research_tdm": {
+    "decided_in": "CPD-0017",
+    "research_tdm_policy_sha256": "df3d48c3a1587c4909835c818733275396389fe7fbc97c36d4775e6ecc7c63ae",
+    "research_tdm_policy_version": "SCIENTIFIC_TDM_POLICY_V1",
+    "robots_decision_semantics": "robots-decision/3",
+    "robots_mode": "research_tdm_override"
+  },
+  "response_classes": {
+    "200": 65
+  },
+  "run_id": "acq1-20270101T092812399526Z-6c2d39cea349",
+  "schedule_policy_version": "canary/2026-10-08.1",
+  "schema": "coprepan-canary-receipt/v1",
+  "started_at": "2027-01-01T09:28:12.399526Z",
+  "status": "COMPLETE_PRESERVATION_DEFERRED",
+  "storage_contract_sha256": "49a3ca88c084eee26e40caa1dd987155bf8062c99c81d8cb734a7990a8afb036",
+  "user_agent": "PanhispanicMediaResearchBot/0.3.0 (+https://coprepan.hispanistica.com/crawler/; felix.tacke@uni-marburg.de)"
+}
