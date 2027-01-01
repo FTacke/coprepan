@@ -1,4 +1,17 @@
 {
  "schema": "coprepan-reviewers/v1",
- "reviewers": []
+ "reviewers": [
+  {
+   "reviewer_id": "agent-own-material-a",
+   "kind": "agent",
+   "registered_by": "commissioned agent under the operator's order of 2027-01-01",
+   "registered_at": "2027-01-01T09:58:19+01:00"
+  },
+  {
+   "reviewer_id": "agent-own-material-b",
+   "kind": "agent",
+   "registered_by": "commissioned agent under the operator's order of 2027-01-01",
+   "registered_at": "2027-01-01T09:58:19+01:00"
+  }
+ ]
 }

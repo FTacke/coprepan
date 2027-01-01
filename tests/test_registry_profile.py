@@ -16,6 +16,8 @@ RECORD_0080 = REPO / "config" / "registry_review" / "cpd0080_profile_assignment_
 RECORD_FIRST_PARTY = REPO / "config" / "registry_review" / "cpd0080_first_party_profile_assignment_2026-12-27.json"
 RECORD_TRADE_UNION = REPO / "config" / "registry_review" / "cpd0080_trade_union_profile_assignment_2026-12-27.json"
 RECORDS = (RECORD, RECORD_0080, RECORD_FIRST_PARTY, RECORD_TRADE_UNION)           # in the order they were applied
+#: Applied after the Q1 registrations, to an outlet they added: not part of the rebuild of the earlier registry below.
+LATER_RECORDS = (REPO / "config" / "registry_review" / "cpd0081_amapola_profile_assignment_2027-01-01.json",)
 
 
 def _tool():
@@ -100,7 +102,7 @@ def test_the_pinned_export_row_does_not_change_with_a_profile():
 def test_the_assignment_records_agree_with_the_tracked_registry():
     registry = R.load_registry(REPO / "config" / "outlet_registry.json")
     recorded: dict[str, dict] = {}
-    for path in RECORDS:
+    for path in (*RECORDS, *LATER_RECORDS):
         record = json.loads(path.read_text(encoding="utf-8"))
         assert record["schema"] == "coprepan-registry-profile-assignment/v1" and record["gate"] == "O-11" and record["authority"]
         seen = set()
@@ -124,10 +126,11 @@ def test_the_tracked_profiles_state_what_the_qualification_records_decide():
         assert registry.is_regional_general_daily(undecided) is None              # frequency / generality not evidenced
     assert registry.outlet_profile("pr_claridad")["weekly_press"] == "yes"
     assert registry.is_regional_general_daily("pr_claridad") is False
-    assert registry.outlet_profile("mx_chiapas_paralelo")["admission_condition"] == "own_editorial_material_only"
+    conditioned = ("mx_amapola", "mx_chiapas_paralelo")
+    assert all(registry.outlet_profile(i)["admission_condition"] == "own_editorial_material_only" for i in conditioned)
     for exile in ("cu_cibercuba", "cu_diario_de_cuba", "cu_cubanet"):
         assert registry.outlet_profile(exile)["exile_press"] == "yes"
-    others = [i for i, o in registry.outlets.items() if i != "mx_chiapas_paralelo" and o["registration_status"] == "registered"]
+    others = [i for i, o in registry.outlets.items() if i not in conditioned and o["registration_status"] == "registered"]
     assert all(registry.outlet_profile(i)["admission_condition"] == "none_recorded" for i in others)
 
 

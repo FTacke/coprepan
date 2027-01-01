@@ -1,0 +1,28 @@
+{
+  "assignments": [
+    {
+      "evidence": [
+        {
+          "claim": "four of five preserved article pages are declared reprints of other media, one carries no such statement; the operator's order of 2027-01-01 names the own-material review for mx_chiapas_paralelo and mx_amapola",
+          "how": "read offline from the tracked suitability note; no request",
+          "source": "docs/intake/wave/q1_2027/suitability_mx_ni.md"
+        }
+      ],
+      "outlet_id": "mx_amapola",
+      "profile": {
+        "admission_condition": "own_editorial_material_only"
+      }
+    }
+  ],
+  "authority": "approved by Felix Tacke (order of 2027-01-01), applied by the commissioned agent; assignment 2027-01-01 prepared by an agent run (CPD-0081)",
+  "decision": "CPD-0081",
+  "gate": "O-11",
+  "not_a_claim": "the condition admits nothing and states no share of reprints beyond the five pages read",
+  "prepared_on": "2027-01-01",
+  "purpose": "mx_amapola is admitted for its own editorial material only, as mx_chiapas_paralelo is",
+  "record_stem": "cpd0081_amapola",
+  "registry_sha256_after": "277799ac31d08bde3ba6968e3e95056d002648747b18e6edb4da4fb39db941c8",
+  "registry_sha256_before": "18357a26d8d46a5ea3bd3dc2138c34d8bfed5ee2f4dab20eec93fd0e2fdc54e4",
+  "reviewed_on": "2027-01-01",
+  "schema": "coprepan-registry-profile-assignment/v1"
+}
