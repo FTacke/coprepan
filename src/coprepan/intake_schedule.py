@@ -26,6 +26,8 @@ TASK_NAME = "coprepan-intake-scheduler"
 TRAILER = f"Scheduler: {TASK_NAME}"
 #: The sentence a quarter release has to carry, word for word, among its conditions before any window is written unattended.
 SCHEDULER_CONDITION = f"window records may be written and their windows started unattended by the scheduled task {TASK_NAME} (CPD-0093)"
+#: The sentence that permits one repetition of a failed start, word for word among the same conditions; without it none.
+REPEAT_CONDITION = "a start of the scheduled task that stopped before any publisher request may be repeated once for the same slot"
 #: A tick older than this means the scheduler is not running. The consumer of the status file has to show that itself.
 STALE_AFTER_MINUTES = 45
 FAILED_STARTS_FOR_A_PERSON = 2
@@ -33,7 +35,8 @@ FAILED_STARTS_FOR_A_PERSON = 2
 UPCOMING, OPEN, WAITING, WRITTEN, STARTING = "UPCOMING", "OPEN", "WAITING", "WRITTEN", "STARTING"
 RUNNING, CLOSING, DONE = "RUNNING", "CLOSING", "DONE"
 FAILED_START, ENDED_EARLY, MISSED, UNREADABLE = "FAILED_START", "ENDED_EARLY", "MISSED", "UNREADABLE"
-STARTABLE = (OPEN, WRITTEN)
+REPEATABLE = "REPEATABLE"                            # the first start failed, and its one repetition is due
+STARTABLE = (OPEN, WRITTEN, REPEATABLE)
 RAN = (RUNNING, CLOSING, DONE, ENDED_EARLY)          # a window that was handed to its controller
 
 _WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -162,9 +165,13 @@ def whole_hours(slot: Slot, now: datetime) -> int:
 
 
 def slot_state(slot: Slot, now: datetime, *, minimum_hours: int, maximum_overrun_hours: int, intake_state: Mapping[str, Any] | None = None,
-               unreadable: bool = False, armed: bool = False, starting: bool = False, written_seconds: int | None = None) -> tuple[str, str | None]:
+               unreadable: bool = False, armed: bool = False, starting: bool = False, written_seconds: int | None = None,
+               repeatable: bool = False) -> tuple[str, str | None]:
     """``(state, reason)`` from facts. ``armed``: an arming for this slot happened (the switch was turned on for it);
-    ``starting``: the process of its start is alive; ``written_seconds``: the duration of the scheduler's committed plan."""
+    ``starting``: the process of its start is alive; ``written_seconds``: the duration of the scheduler's committed plan;
+    ``repeatable``: it is proven that the failed start made no publisher request and the release permits one repetition.
+    A repetition keeps to the slot like a first start; without the time for it the slot stays ``FAILED_START``, never
+    ``MISSED``: it failed."""
     if unreadable:
         return UNREADABLE, "the state file of the window cannot be read"
     if intake_state is not None:
@@ -176,28 +183,42 @@ def slot_state(slot: Slot, now: datetime, *, minimum_hours: int, maximum_overrun
         if status in (intake.STOPPED, intake.FAILED, intake.BLOCKED):
             return ENDED_EARLY, intake_state.get("stopped_because") or status
         return (CLOSING, None) if finalized is None else (DONE, None)
+    too_short = (slot.end - now).total_seconds() < minimum_hours * 3600
+    too_late = written_seconds is not None and now + timedelta(seconds=written_seconds) > slot.end + timedelta(hours=maximum_overrun_hours)
     if armed:
-        return (STARTING, None) if starting else (FAILED_START, "armed, and no intake came of it: the slot is closed, there is no second attempt")
+        if starting:
+            return STARTING, None
+        if not repeatable or written_seconds is None:
+            return FAILED_START, "armed, and no intake came of it: the slot is closed, there is no second attempt"
+        if too_short or too_late:
+            return FAILED_START, "armed, and no intake came of it: the slot is closed, there is no time left in it for the repetition"
+        return REPEATABLE, "armed, and stopped before any publisher request: the release permits one repetition"
     if now < slot.start:
         return UPCOMING, None
-    if (slot.end - now).total_seconds() < minimum_hours * 3600:
+    if too_short:
         return MISSED, f"fewer than {minimum_hours} hours of the slot are left and nothing was armed"
     if written_seconds is None:
         return OPEN, None
-    if now + timedelta(seconds=written_seconds) > slot.end + timedelta(hours=maximum_overrun_hours):
+    if too_late:
         return MISSED, f"the written window would now end more than {maximum_overrun_hours} hours after its slot"
     return WRITTEN, None
 
 
 def failed_starts_in_a_row(rows: Sequence[Mapping[str, Any]], acknowledged: Sequence[str]) -> list[str]:
-    """The slot ids of the unbroken run of failed starts that ends the history. A window that ran ends a run, and so does
-    a person's ``resume``; a missed or a future slot is not a start and changes nothing."""
+    """The failed slots of the unbroken run of failed starts that ends the history. A window that ran ends a run, and so
+    does a person's ``resume``; a missed or a future slot is not a start and changes nothing.
+
+    A slot counts once, whether it was armed once or twice, and it counts from its first failure on: also while its
+    repetition is due or waiting. A slot that failed twice is named ``<intake_id>#2``, so that an answer given after its
+    first failure does not also answer the second."""
     streak: list[str] = []
     for row in rows:
-        if row["state"] == FAILED_START:
-            streak = [] if row["intake_id"] in acknowledged else streak + [row["intake_id"]]
-        elif row["state"] in RAN:
+        attempts = row.get("attempts", 0)
+        if row["state"] in RAN:
             streak = []
+        elif row["state"] == FAILED_START or attempts and row["state"] in (REPEATABLE, WAITING):
+            key = row["intake_id"] + ("#2" if attempts > 1 else "")
+            streak = [] if key in acknowledged else streak + [key]
     return streak
 
 
@@ -232,7 +253,9 @@ def window_record(release: Mapping[str, Any], reference: Mapping[str, str], plan
         "valid_until": min(latest_start.isoformat(), release["valid_until"]), "policy_versions": [plan["policy_version"]],
         "source": {"commission": release["source"]["commission"], "quarter_release": dict(reference),
                    "what_this_record_is": f"one window of the schedule, written by the scheduled task {TASK_NAME} under the release it names"},
-        "conditions": ["exactly one window: one start under this record, and no second attempt after an arming", *release["conditions"]],
+        "conditions": ["exactly one window: one start under this record, and no second attempt after an arming"
+                       + (", except the one repetition of a start that stopped before any publisher request" if REPEAT_CONDITION in release["conditions"] else ""),
+                       *release["conditions"]],
         "intake": {"intake_id": slot.intake_id, "plan": slot.plan_path, "plan_sha256": sha256_bytes(record_json(dict(plan))),
                    "ceilings": {name: plan["budget"][name] for name in sorted(names)}, "excluded_outlets": sorted(set(excluded))},
     }

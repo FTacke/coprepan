@@ -2,7 +2,7 @@
  "schema": "coprepan-intake-schedule/v1",
  "quarter": "2027-Q1",
  "timezone": "Europe/Berlin",
- "release": null,
+ "release": {"record": "config/intake/releases/2027-Q1.json", "sha256": "15174bfa8bcbeb19355398d508584ad53efb05be6623a18f0288fe648e8aa345"},
  "collection_set": "config/intake/collection/2027-Q1.json",
  "pattern": [
   {"weekday": "mon", "time": "08:00", "hours": 72},

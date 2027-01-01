@@ -4,6 +4,13 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**2027-Q1 is released, 2027-01-01 (QR-2027-Q1-1, [record](../config/intake/releases/2027-Q1.json); this block overrides older
+statements that nothing is released).** Collection 04.01.–31.03.2027, target 2.5 M and ceiling 3 M qualified BODY words per country
+and quarter. Nothing is collected yet: window 1 is written and started by a session on 04.01.
+([runbook](intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md)). The scheduled task is **not** registered; it is to be registered only
+after window 1 has ended successfully. The shared linguistic layers stay off
+([start report](agent-runs/2027-01-01_coprepan-q1-release-and-start-readiness.md)).
+
 **CSD full copies retired in the code, 2027-01-01 (branch `ops/csd-lasting-copy-2026-12-30`; in force with its merge).** No command
 makes or thins a dated full copy any more; `backup` and `preserve` are the lasting ones and the registered tasks need no change. The
 first transfer to the share ended `PRESERVED` (31.12. 21:31 to about 00:36); the restore from the share passed on 01.01. (13,948 files,
@@ -28,7 +35,7 @@ backup root: nine verified copies, the rule would remove none today. The copies 
 - **Merged in the day** (`14966a2`): the audit repairs, CPD-0084 to 0086 and 0088, content-quality/12; El Observador reprocessed.
 - **Qualification wave 1** (Mexico, Nicaragua): 22 outlets registered, steps a and b done, 14 technically qualified. **No outlet
   is admitted to an intake**; that is the operator's judgement (CPD-0019).
-- **2027-Q1 is not released.** Target 2.5 M and ceiling 3.0 M BODY words per country and quarter (operator order of 30.12.).
+- **2027-Q1 was not released** (released on 01.01., block at the top). Target 2.5 M and ceiling 3.0 M BODY words per country and quarter (operator order of 30.12.).
 - **Prepared for Q1, offline tested, never run productively:** quarter release check (CPD-0090), quota steering (CPD-0092),
   the quarter ceiling in the release path (CPD-0095, branch `sci/quarter-cut-release`),
   unattended windows (CPD-0093; no scheduled task is registered), qualification waves `q1-p1` and 2 (nothing registered, armed or
@@ -986,6 +993,9 @@ Report: [`2026-10-10`](agent-runs/2026-10-10_governance-closure-and-autonomous-2
   (`tests/test_intake_scheduler.py`).
 - **Not activated:** no task is registered, no quarter release exists (the schedule names none, so nothing would be written), no
   window was started by it. A start from a scheduled task is unproven.
+- **2027-01-01, CPD-0093 amendment (built, validated offline only):** one repetition of a failed start that is proven to have
+  made no publisher request, where the quarter release carries the sentence (`QR-2027-Q1-1` does). No real repetition has run.
+  The line above on the release describes 2026-12-30.
 
 ## 6. Validation debt
 
