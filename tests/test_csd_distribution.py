@@ -12,7 +12,7 @@ pytest.importorskip("duckdb")
 
 from test_csd_store import build, doc  # noqa: E402
 
-from coprepan.csd import archive, backup, distribution, release as R  # noqa: E402
+from coprepan.csd import archive, distribution, lasting, release as R  # noqa: E402
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -22,7 +22,7 @@ def _backed_up_release(tmp_path: Path):
     R.freeze_release(store, spec, from_state="s1", release_id="t-2026.001", without_layers=["meta"], decision={"id": "D-1", "by": "x", "at": "2026-12-24"})
     broot = tmp_path / "d_backup" / "csd"
     broot.parent.mkdir()
-    assert backup.run_backup(store.root, broot, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+    assert lasting.run_backup(store.root, broot)["outcome"] == "SUPPLEMENTED"
     return store, broot
 
 
@@ -37,7 +37,7 @@ def test_the_releases_of_the_backup_and_a_verified_package_of_one_without_writin
     assert [r["release_id"] for r in listed] == ["t-2026.001"]
     one = listed[0]
     assert one["documents"] == 3 and one["manifest_as_recorded"] is True and one["frozen_utc"]
-    assert one["backup"]["date"] == "2026-12-17" and one["backup"]["release_state_verified"] is True and one["backup"]["copy_id"]
+    assert one["backup"]["date"] == "lasting" and one["backup"]["release_state_verified"] is True and one["backup"]["copy_id"]
     out = tmp_path / "work" / "t-2026.001"
     result = distribution.package_release(broot, "t-2026.001", out, repository=REPOSITORY)
     assert result == {"ok": True, "release_id": "t-2026.001", "package": str(out), "problems": [],

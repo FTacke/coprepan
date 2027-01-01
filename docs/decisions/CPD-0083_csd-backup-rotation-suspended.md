@@ -1,5 +1,8 @@
 # CPD-0083 — The automatic removal of older CSD backup copies is suspended
 
+> **2027-01-01:** superseded in its code by [CPD-0089](CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addendum: no code makes or
+> removes a dated copy any more. The record stays as written; the dated directories that exist await a separate release.
+
 | Field | Value |
 |---|---|
 | Date | 2026-12-28 |

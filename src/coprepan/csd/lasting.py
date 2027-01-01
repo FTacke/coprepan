@@ -41,7 +41,6 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from . import backup as B
-from .backup_retention import ADDRESSED_DIRS, _begins_with, _goes_in_normal_operation, _types_contained, accepted_losses, payload
 from .identity import sha256_file
 from .store import Store, StoreError, utc_now
 
@@ -56,6 +55,74 @@ LEDGER_AGE_DAYS = 36500                         # the ledger's rows do not expir
 LOCK_WAIT_SECONDS_DEFAULT = 3600.0              # a day's state (one a day, frozen in the evening) may still be written when the backup starts
 BLOCK = 1 << 20
 HELD_WAITS = (0.2, 0.5, 1.0, 2.0, 5.0, 10.0)   # seconds: somebody else holds a file for a moment
+
+
+# --- what a store copy holds -----------------------------------------------------------------------------------------------------
+
+ACCEPTED_LOSSES = "accepted_file_losses.json"         # in the backup root, written by a person: {path: reason}
+TEMPORARY_DIR = ".tmp"                                   # the store's scratch directory (Store.tmp_dir)
+ADDRESSED_DIRS = ("objects", "retired", "quarantine")    # files named by the SHA-256 of their bytes; a recorded decision moves them
+Listing = dict[str, tuple[int, Path]]
+
+
+def payload(store_dir: Path) -> Listing:
+    """``relative path -> (size, path)`` of what a store copy holds, per-copy artifacts and temporary files left out. A link is
+    listed with size -1, which no copy "holds"."""
+    from . import copying
+
+    out: Listing = {}
+    pending = [Path(store_dir)]
+    while pending:
+        here = pending.pop()
+        with os.scandir(here) as entries:
+            for entry in entries:
+                path = Path(entry.path)
+                rel = path.relative_to(store_dir)
+                if rel.parts[0] == TEMPORARY_DIR:
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(path)
+                elif not copying._is_copy_state(rel):
+                    out[rel.as_posix()] = (-1 if entry.is_symlink() else entry.stat(follow_symlinks=False).st_size, path)
+    return out
+
+
+def _begins_with(longer: Path, shorter: Path) -> bool:
+    with open(longer, "rb") as theirs, open(shorter, "rb") as mine:
+        while chunk := mine.read(1 << 20):
+            if theirs.read(len(chunk)) != chunk:
+                return False
+    return True
+
+
+def _types_contained(older: Path, newer: Path) -> bool:
+    """Every registration of the older type register is in the newer one (a column registered all-null may have got its type)."""
+    try:
+        a, b = json.loads(older.read_text(encoding="utf-8")), json.loads(newer.read_text(encoding="utf-8"))
+        return all(column in b[table] and (tag is None or b[table][column] == tag)
+                   for table, columns in a.items() for column, tag in columns.items())
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def _goes_in_normal_operation(rel: str, listing: Listing, retired: set[str]) -> bool:
+    parts = rel.split("/")
+    if parts[0] != "releases" or len(parts) < 2:
+        return False
+    if parts[1].startswith("."):                                 # the directory of an interrupted freeze, set aside
+        return True
+    # a retired state (journalled), or a directory that was no state yet: an unfinished freeze, later set aside
+    return len(parts) > 2 and (parts[1] in retired or f"releases/{parts[1]}/CSD_RELEASE.json" not in listing)
+
+
+def accepted_losses(root: Path) -> set[str]:
+    """Store paths a person accepted as changed or gone (a documented repair, say): each with a written reason, so that the check
+    cannot stay red for good. The lasting copy keeps the file. Unreadable: nothing accepted."""
+    try:
+        doc = json.loads((Path(root) / ACCEPTED_LOSSES).read_text(encoding="utf-8"))
+        return {path for path, reason in doc.items() if isinstance(reason, str) and reason.strip()}
+    except (OSError, ValueError, AttributeError):
+        return set()
 
 
 def _move(source: Path, target: Path) -> None:
@@ -399,7 +466,7 @@ def run_backup(store: Path | str, root: Path | str, *, verify_budget_seconds: fl
     try:
         checked = backup_verify.verify_copy(root, place, budget_seconds=verify_budget_seconds, reverify_days=reverify_days, now=now,
                                             publish=lambda fields: _write_json(place / B.RECORD, {**head, **fields}), retract=retract,
-                                            previous=previous, lasting=True)
+                                            previous=previous)
     except (StoreError, OSError) as error:                          # what was published claims only what was verified
         return finish("COPY_FAILED", blocker=f"the verification was cut off: {type(error).__name__}: {str(error)[:300]}")
     result["verification"] = {k: checked.get(k) for k in ("ok", "failed", "carried", "complete", "verification_seconds", "verification")}
@@ -450,8 +517,11 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, hold: Callable
                  reread_seconds: float | None = REREAD_SECONDS_DEFAULT, fixity_budget_seconds: float | None = None,
                  sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     """The verified local lasting copy supplements the one on PRESERVATION. The rules of the share are those of ``preserve``: the hold is
-    asked before the share is touched and between files, the transfer is paced and bounded, one run at a time. Outcomes and exit
-    codes are the ones of ``preserve.run_preserve``; what was transferred before a stop stays and is not sent again."""
+    asked before the share is touched and between files, the transfer is paced and bounded, one run at a time; what was transferred
+    before a stop stays and is not sent again. ``outcome`` (exit codes: ``preserve.EXIT_CODES``): ``PRESERVED``, ``ALREADY_PRESERVED``,
+    ``NO_VERIFIED_BACKUP``, ``SOURCE_NOT_INTACT``, ``SCHEDULED_PAUSE`` / ``DEFERRED_*`` (the hold), ``STOPPED_HELD`` /
+    ``STOPPED_TIME_BUDGET`` (resumable), ``SHARE_UNAVAILABLE``, ``BLOCKED_ACTIVE``, ``BLOCKED_LOCK``, ``REFUSED``, ``VERIFY_FAILED``,
+    ``COPY_FAILED``."""
     from . import preserve as P
 
     backup_root, to_root = Path(backup_root), Path(to_root)
@@ -515,7 +585,7 @@ def run_preserve(backup_root: Path | str, to_root: Path | str, *, hold: Callable
             return finish("COPY_FAILED", blocker=f"{len(found)} finding(s) on the lasting copies, e.g. {found[0]}")
         ledger = P._FileLedger(place / "FILE_FIXITY.jsonl", LEDGER_AGE_DAYS)
         halt = P._VerifyStop(hold, None)
-        checked = P._verify_copy(source, place / STORE_DIR, stop=halt, compare=False, seal_max_age_days=P.SOURCE_SEAL_MAX_AGE_DAYS,
+        checked = P._verify_copy(source, place / STORE_DIR, stop=halt, seal_max_age_days=P.SOURCE_SEAL_MAX_AGE_DAYS,
                                  ledger=ledger, other_budget=(lambda: P._VerifyStop(hold, verify_max_minutes)) if verify_max_minutes else None)
         result["verification"] = {k: checked.get(k) for k in ("outcome", "ok", "stopped", "problems", "objects", "seconds")}
         if checked["outcome"] == "INCOMPLETE":

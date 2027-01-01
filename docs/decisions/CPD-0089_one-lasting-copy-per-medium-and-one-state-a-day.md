@@ -90,3 +90,19 @@ file at either side, interruption at any point, withdrawal, restore of an old an
 
 The release of the older dated copies; short lists for parts a state leaves out (next revision of the joint contract); any release
 package.
+
+## Addendum 2027-01-01: the full-copy code is removed
+
+Order of the project lead of 31.12./01.01.: *"Alte Vollkopiermechanismen endgültig außer Betrieb nehmen"*, *"Kein produktiver
+Parallelbetrieb alter und neuer Sicherungsverfahren"*. Replaces point 6 and the section "Switching over" as far as they describe a
+way back.
+
+- **Removed:** the dated copy and its retention (`backup.run_backup`, `prune`, the removal of interrupted copies,
+  `backup_retention.py`, `backup_coverage.py`), the dated transfer and its thinning (`preserve.run_preserve`, `prune`, staging), the
+  commands `backup-retention` and `backup-coverage`, the options `--keep`, `--keep-daily`, `--keep-weekly` and `--date`.
+- `backup` and `preserve` are the lasting ones; `--lasting` is accepted without effect, so the registered tasks need no change.
+- **Kept:** every reader of a dated directory that still exists (status, distribution, Observatory, retention proof), and
+  `copy-store` as the restore and relocation tool. `tests/test_csd_no_full_copies.py` enforces that nothing else copies a store.
+- **No way back** to a dated copy by re-registering an old task: its options are refused. Going back would mean restoring the code.
+- CPD-0083 (rotation suspended) and CPD-0087 (daily and weekly retention, never active) have no code left to act on. The dated
+  directories that exist are removed only under a separate release of the project lead.

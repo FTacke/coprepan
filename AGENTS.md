@@ -154,6 +154,10 @@ here-strings mangle line breaks, backslashes, quotes and line endings here.
   serves that purpose? (2) Is the data primary, a human decision, costly, or can it be made again? (3) Does new data or the calendar
   write it? (4) Is anything unchanged written again, and why? (5) On which medium does it lie, and does that fail independently?
   (6) How is it verified and restored? (7) What ends it, and what does it cost by the end of 2029?
+- **CSD protection copies: one lasting copy per medium, no full copies** ([CPD-0089](docs/decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md)).
+  New code supplements `csd/lasting.py`; it does not copy the store again, thin copies or keep an old and a new procedure side by
+  side. `copy_store` is the restore and relocation tool only (`csd_press.py copy-store`). `tests/test_csd_no_full_copies.py`
+  enforces this; changing that test needs a decision.
 - Primary data that cannot be obtained again and human decisions are never put at risk to save space. Removal, migration and the end
   of a backup path need the operator's release.
 

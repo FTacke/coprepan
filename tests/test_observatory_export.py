@@ -285,6 +285,30 @@ def test_csd_backups_and_release_protection(world):
     assert csd["releases"][0]["preservation"]["state"] == "UNKNOWN" and csd["fixity"]["copies"] == {"BACKUP": {"result": "PASS"}}
 
 
+def test_csd_backups_with_the_lasting_copy_alone_and_beside_a_dated_one(world):
+    """CPD-0089: the lasting copy is what is shown; a dated directory that still exists changes nothing; a run cut off is named."""
+    copies = world.csd_backup
+    put(copies / "lasting" / "BACKUP_VERIFIED.json", {"created_by": "csd_press backup", "ok": True, "date": "lasting", "at": "2026-12-22T09:00:00Z",
+                                                      "copy_id": "copy-2", "content_key": "k", "verified": {RELEASE: {"ok": True}}})
+    (copies / "lasting" / "store").mkdir()
+    put(copies / "preserve_state.json", {"last_preserved": {"date": "lasting", "at": "2026-12-22T12:00:00Z", "releases": [RELEASE], "file_fixity": "PASS"}})
+    for _with_dated in (True, False):
+        csd = E.export(world, now=NOW)["csd"]
+        assert csd["backup"]["last_verified_at"] == "2026-12-22T09:00:00Z"
+        release = csd["releases"][0]
+        assert release["backup"] == {"state": "VERIFIED", "verified_at": "2026-12-22T09:00:00Z", "copy": "lasting"}
+        assert release["preservation"]["state"] == "VERIFIED" and release["preservation"]["copy"] == "lasting"
+        if _with_dated:
+            shutil.rmtree(copies / "2026-12-17")
+            shutil.rmtree(copies / "2026-12-21")
+    assert csd["backup"]["unfinished_copies"] == []
+    (copies / "backup_log.jsonl").write_text('{"event": "backup_started", "kind": "lasting", "at": "2026-12-22T11:00:00Z"}\n', encoding="utf-8")
+    assert E.export(world, now=NOW)["csd"]["backup"]["last_attempt_outcome"] == "UNFINISHED"
+    with open(copies / "backup_log.jsonl", "a", encoding="utf-8") as handle:
+        handle.write('{"event": "backup", "kind": "lasting", "at": "2026-12-22T11:00:00Z", "outcome": "UNCHANGED"}\n')
+    assert E.export(world, now=NOW)["csd"]["backup"]["last_attempt_outcome"] == "UNCHANGED"
+
+
 def test_a_waiting_cycle_names_the_last_state_of_the_log(world):
     status = world.runtime / "csd" / "status"
     put(status / "csd_cycle_status.json", {"at": "2026-12-22T14:57:00Z", "outcome": "BACKOFF", "attention": ["waits"], "refused": {"count": 2, "by_reason": {"x": 2},

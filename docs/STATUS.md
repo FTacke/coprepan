@@ -4,6 +4,12 @@
 a rule or a plan. If a document sounds as if something were built, and this file says it is not,
 this file is right and the other document has a defect.
 
+**CSD full copies retired in the code, 2027-01-01 (branch `ops/csd-lasting-copy-2026-12-30`; in force with its merge).** No command
+makes or thins a dated full copy any more; `backup` and `preserve` are the lasting ones and the registered tasks need no change. The
+first transfer to the share ended `PRESERVED` (31.12. 21:31 to about 00:36); a restore from the share was started 01.01. 01:02. The dated
+directories on D: and on the share still exist and await the project lead's release
+([CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addendum).
+
 **CSD copies and working states, 2026-12-30 ([CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md);
 [run report](agent-runs/2026-12-30_csd-lasting-copy.md)): one lasting copy per medium and one working state a day are SWITCHED ON.**
 Cycle and backup since 30.12., 23:56; the share task since 31.12., 17:55, without parallel operation. The lasting copy on D: is verified. The first transfer to

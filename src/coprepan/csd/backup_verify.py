@@ -1,7 +1,6 @@
-"""Incremental, resumable verification of a dated BACKUP copy (decision CPD-0079).
+"""Incremental, resumable verification of the BACKUP copy (decision CPD-0079, applied to the lasting copy of CPD-0089).
 
-Every dated copy is a new physical copy, so its own evidence and seals start empty. Re-running every frozen state on every copy
-costs states x parts and outgrew the time budget. What a copy gets now:
+Re-running every frozen state on every run costs states x parts and outgrew the time budget. What the copy gets:
 
 * **always, on this copy:** the release, base and head states (``copying.verification_order``), and every byte of every object any
   claimed state reads, hashed against its name on this copy;
@@ -182,13 +181,11 @@ def plan(order: list[tuple[str, str]], inputs: Mapping[str, Any], known: Mapping
 
 def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reverify_days: float = REVERIFY_DAYS_DEFAULT,
                 publish: Callable[[dict[str, Any]], None], retract: Callable[[], None], previous: Mapping[str, Any] | None = None,
-                now: _dt.datetime | None = None, lasting: bool = False) -> dict[str, Any]:
-    """``lasting``: the copy is supplemented, not new (CPD-0089): what ``previous`` verified on it stands while its inputs are the same
-    and it is younger than ``reverify_days``; the oldest are verified again in the daily slice.
-
-    Verify the copy ``dated/store`` as the module says. ``publish(fields)`` writes the verification fields of the record (called
+                now: _dt.datetime | None = None) -> dict[str, Any]:
+    """Verify the copy ``dated/store`` as the module says. ``publish(fields)`` writes the verification fields of the record (called
     once the required states pass, then as the run goes on); ``retract()`` withdraws a published record after a failure.
-    ``previous``: the record of THIS copy when an earlier run left it incomplete (resume). Returns the run's report; ``ok`` only
+    ``previous``: the record of THIS copy's last run: what it verified stands while its inputs are the same and it is younger than
+    ``reverify_days``; the oldest are verified again in the daily slice. Returns the run's report; ``ok`` only
     if every required state passed and nothing failed."""
     from . import backup as B
     from . import copying
@@ -219,7 +216,7 @@ def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reveri
         sealed_objects.update(seal.get("objects") or {})
 
     for state, entry in ((previous or {}).get("verified") or {}).items():          # resume: what this copy already holds
-        if lasting and entry.get("ok") and state in tiers:
+        if entry.get("ok") and state in tiers:
             at, mine = _instant(entry.get("verified_utc")), inputs.get(state)
             if state in todo["slice"] or mine is None or mine["fingerprint"] != entry.get("fingerprint") or at is None \
                     or (now - at).total_seconds() > reverify_days * 86400:
@@ -283,7 +280,7 @@ def verify_copy(root: Path, dated: Path, *, budget_seconds: float | None, reveri
     stopped: str | None = None
     first = [s for s in todo["required"] if s not in here]
     if first:
-        run = V.verify_states(copy, first, resume=lasting or previous is not None, on_result=took)
+        run = V.verify_states(copy, first, resume=True, on_result=took)
         stopped = run["stopped"]
     if not failed and all(s in here for s in todo["required"]):
         bad = V.check_objects(copy, sorted(objects_of_carried()))

@@ -21,13 +21,11 @@ The rule, one for both corpora in meaning:
 4. **Restartable, bounded, never a hold**: every move is atomic and journalled (``STATE_RETIREMENTS.jsonl``); a run stops at its time
    budget and the next one continues; a held writer lock gives ``BLOCKED_LOCK`` and nothing is done; nothing here creates a status
    that only a person can lift. Nothing is deleted: a state moves to an archive directory on the same volume (outside the store, so
-   that the daily copy no longer carries it) and :func:`restore_state` brings it back; a segment moves to ``retired/`` through the
+   that the working store no longer carries it) and :func:`restore_state` brings it back; a segment moves to ``retired/`` through the
    contract's own ``Store.retire`` (a ``RETIRE`` event), which refuses a part without another available location.
 
-What this does to the protection copies: they are never touched. The copies made before a retirement still hold the retired
-states and objects (none is removed today, CPD-0083); a dated copy made after it no longer carries the retired states and carries the
-retired segments in ``retired/`` as before. The lasting copy (CPD-0089) keeps the retired states and moves the segments likewise.
-Once the earlier dated copies are released, the archive on the workspace volume and the lasting copies are what holds them.
+What this does to the protection copies: nothing is removed from them. The lasting copy (CPD-0089) keeps the retired states and
+moves the retired segments to ``retired/``; the archive on the workspace volume and the lasting copies are what holds them.
 """
 
 from __future__ import annotations

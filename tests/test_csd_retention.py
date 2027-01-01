@@ -1,5 +1,4 @@
-"""Retention of the press CSD (audit closure 2026-12-22, order section 8): the planner, the guarded execution, the restore, and the
-read-only check of unfinished backup directories. Everything on synthetic stores below ``tmp_path``; the live store, the share and
+"""Retention of the press CSD (audit closure 2026-12-22, order section 8): the planner, the guarded execution and the restore. Everything on synthetic stores below ``tmp_path``; the live store, the share and
 the real backup root are never touched.
 
 The rule these tests pin (the same in meaning as CO.RA.PAN's): compaction merges and proves equality; a segment bound by a release,
@@ -15,7 +14,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-import shutil
 from pathlib import Path
 
 import pytest
@@ -25,7 +23,7 @@ pytest.importorskip("duckdb")
 
 from test_csd_store import SPEC, TYPES, doc, read_tokens  # noqa: E402
 
-from coprepan.csd import backup, backup_coverage, compaction, copying, lifecycle, preserve, release as R, retention, spec as S, verify  # noqa: E402
+from coprepan.csd import backup, compaction, copying, lasting, lifecycle, release as R, retention, spec as S, verify  # noqa: E402
 from coprepan.csd.intake import Intake  # noqa: E402
 from coprepan.csd.store import Store, StoreError  # noqa: E402
 
@@ -46,7 +44,7 @@ def _bound(store: Store, state: str) -> set[str]:
 
 class World:
     """s1 (docs 0-5), s2 (+3 docs), s3 (+3 docs), r1 = a release frozen from s1, the daily compaction, s4 = the head (binds the compacted
-    locations). BACKUP copy of 2026-12-17, preserved on the (local stand-in) PRESERVATION root."""
+    locations). The lasting BACKUP copy, preserved on the (local stand-in) PRESERVATION root."""
 
     def __init__(self, tmp_path: Path, *, compact_first: bool = True, backup_it: bool = True, preserve_it: bool = True):
         raw = json.loads(json.dumps(SPEC))
@@ -102,9 +100,9 @@ class World:
 
     def _backup_and_preserve(self, backup_it: bool, preserve_it: bool) -> None:
         if backup_it:
-            assert backup.run_backup(self.root, self.broot, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+            assert lasting.run_backup(self.root, self.broot)["outcome"] == "SUPPLEMENTED"
             if preserve_it:
-                assert preserve.run_preserve(self.broot, self.share, require_other_volume=False)["outcome"] == "PRESERVED"
+                assert lasting.run_preserve(self.broot, self.share, require_other_volume=False)["outcome"] == "PRESERVED"
 
     def decision(self, *, retain_days=7, keep_last=1, scope=("states", "segments"), name="decision.json", **over) -> Path:
         path = self.tmp / name
@@ -139,7 +137,7 @@ def test_the_planner_is_read_only_lists_exactly_and_names_every_reason(world):
     assert (_snap(world.root), _snap(world.broot)) == before                                 # nothing written, no lock taken, no record
     assert not (world.root / ".writer.lock").exists() and not (world.root / retention.JOURNAL).exists()
     assert plan["read_only"] is True and plan["share_checked"] is False and "no default period" in plan["rule_status"]
-    assert plan["reference_copy"]["date"] == "2026-12-17" and plan["reference_copy"]["preserved"] is True
+    assert plan["reference_copy"]["date"] == "lasting" and plan["reference_copy"]["preserved"] is True
     assert [r["state"] for r in plan["states"]["retire"]] == ["s2", "s3"]
     reasons = plan["states"]["retained"]
     assert any(w == "release" for w in reasons["r1"]) and any("frozen from it" in w or "continued by release" in w for w in reasons["s1"])
@@ -217,7 +215,7 @@ def test_without_a_verified_and_preserved_copy_nothing_is_provable(tmp_path):
 
 
 def test_a_copy_that_did_not_verify_every_state_is_no_proof(world):
-    rec_path = world.broot / "2026-12-17" / backup.RECORD
+    rec_path = world.broot / "lasting" / backup.RECORD
     rec = json.loads(rec_path.read_text(encoding="utf-8"))
     rec["verification_complete"] = False
     rec["not_verified"] = [{"state": "s2", "tier": "other"}]
@@ -227,7 +225,7 @@ def test_a_copy_that_did_not_verify_every_state_is_no_proof(world):
 
 
 def test_a_state_the_copy_does_not_hold_byte_for_byte_stays_and_keeps_its_segments(world):
-    copy = world.broot / "2026-12-17" / "store"
+    copy = world.broot / "lasting" / "store"
     victim = copy / "releases" / "s2" / "DOCUMENTS.parquet"
     os.chmod(victim, 0o644)
     victim.write_bytes(victim.read_bytes()[:-1] + b"\x00")                                    # same size, other bytes
@@ -239,7 +237,7 @@ def test_a_state_the_copy_does_not_hold_byte_for_byte_stays_and_keeps_its_segmen
     assert kept["BOUND_BY_STATE_NOT_YET_RETIRABLE"]["segments"] > 0                           # s2's segments wait for s2
     bound_s2 = _bound(world.store(), "s2")
     assert not {c["segment"] for c in deep["segments"]["retire"]} & bound_s2
-    rec_path = world.broot / "2026-12-17" / backup.RECORD
+    rec_path = world.broot / "lasting" / backup.RECORD
     rec = json.loads(rec_path.read_text(encoding="utf-8"))
     del rec["verified"]["s3"]                                                                 # a state the copy never verified
     rec_path.write_text(json.dumps(rec), encoding="utf-8")
@@ -303,16 +301,13 @@ def test_execution_retires_states_and_segments_and_everything_still_reads_and_ve
         R.freeze(store, world.spec, state_id="s2", kind="working_state", documents=[], cluster_of={}, binding={})
 
 
-def test_the_next_backup_no_longer_carries_the_retired_states_and_still_verifies(world):
-    first = backup.read_record(world.broot / "2026-12-17")
+def test_the_lasting_copy_keeps_the_retired_states_and_still_verifies(world):
     world.execute()
-    out = backup.run_backup(world.root, world.broot, keep=7, today="2026-12-18")
-    assert out["outcome"] == "COPIED" and out["record"]["verification_complete"] is True
-    assert set(out["record"]["verified"]) == {"s1", "s4", "r1"} and set(first["verified"]) == {"s1", "s2", "s3", "s4", "r1"}
-    newer = world.broot / "2026-12-18" / "store"
-    assert not (newer / "releases" / "s2").exists() and (world.broot / "2026-12-17" / "store" / "releases" / "s2").is_dir()
-    assert out["record"]["bytes_copied"] > 0 and (newer / retention.JOURNAL).is_file()            # the journal travels with the copy
-    assert all(verify.verify_state(Store(newer), s)["ok"] for s in ("s1", "s4", "r1"))
+    out = lasting.run_backup(world.root, world.broot)
+    assert out["outcome"] == "SUPPLEMENTED" and out["record"]["verification_complete"] is True
+    copy = world.broot / "lasting" / "store"
+    assert (copy / "releases" / "s2").is_dir() and (copy / retention.JOURNAL).is_file()
+    assert all(verify.verify_state(Store(copy), s)["ok"] for s in ("s1", "s2", "s4", "r1"))
 
 
 def test_a_retired_state_comes_back_from_the_archive_and_verifies_though_its_segments_are_retired(world):
@@ -400,82 +395,3 @@ def test_the_contracts_own_guard_still_refuses_a_part_without_another_location(w
         store.retire(inputs, decision="TEST", actor="t")              # the staging inputs may go: the output holds their parts
         with pytest.raises(StoreError, match="no other available location"):
             store.retire([out], decision="TEST", actor="t")           # the only location of a part never does
-
-
-# --- unfinished backup directories ----------------------------------------------------------------------------------------------------------
-
-
-def _unfinished(world: World, date: str = "2026-12-16") -> Path:
-    out = copying.copy_store(world.root, world.broot / date / "store", verify_copy=False)         # no record is written: an interrupted copy
-    assert out["ok"] is False
-    return world.broot / date
-
-
-def test_an_unfinished_directory_is_inventoried_and_a_later_complete_copy_covers_it(world):
-    mine = _unfinished(world)
-    before = _snap(world.broot)
-    inv = backup_coverage.unfinished(world.broot)
-    assert [i["directory"] for i in inv] == ["2026-12-16"] and inv[0]["has_verification_record"] is False
-    assert inv[0]["states"] == 5 and inv[0]["classes"]["objects"]["files"] > 0 and inv[0]["bytes"] > 0 and inv[0]["entries"] == ["store"]
-    out = backup_coverage.coverage(world.broot, "2026-12-16")
-    assert out["verdict"] == "COVERED" and out["covered"] is True and out["covering_copy"]["date"] == "2026-12-17"
-    assert out["counts"]["IDENTICAL"]["files"] > 0 and "MISSING" not in out["counts"] and out["read_only"] is True
-    assert _snap(world.broot) == before and mine.is_dir()                                      # read-only: nothing written, nothing removed
-    deep = backup_coverage.coverage(world.broot, "2026-12-16", deep=True)
-    assert deep["verdict"] == "COVERED"
-
-
-def test_an_unfinished_copy_is_not_covered_without_a_later_complete_verified_copy(world):
-    _unfinished(world, "2026-12-18")                                                           # later than the only verified copy
-    out = backup_coverage.coverage(world.broot, "2026-12-18")
-    assert out["verdict"] == "NO_LATER_COMPLETE_VERIFIED_COPY" and out["covered"] is False
-    _unfinished(world, "2026-12-15")
-    rec_path = world.broot / "2026-12-17" / backup.RECORD
-    rec = json.loads(rec_path.read_text(encoding="utf-8"))
-    rec["verification_complete"] = False
-    rec_path.write_text(json.dumps(rec), encoding="utf-8")                                     # later, but states were not verified
-    assert backup_coverage.coverage(world.broot, "2026-12-15")["verdict"] == "NO_LATER_COMPLETE_VERIFIED_COPY"
-    rec["verification_complete"] = True
-    rec_path.write_text(json.dumps(rec), encoding="utf-8")
-    informative = backup_coverage.coverage(world.broot, "2026-12-18", against="2026-12-17")    # an EARLIER copy named by hand is no cover
-    assert informative["verdict"] == "INFORMATIVE_ONLY_NOT_A_COVER" and informative["covered"] is False
-
-
-def test_what_the_later_copy_lacks_or_holds_differently_is_named(world):
-    mine = _unfinished(world)
-    later = world.broot / "2026-12-17" / "store"
-    obj = sorted((later / "objects").rglob("*.parquet"))[0]
-    rel = obj.relative_to(later)
-    os.chmod(obj, 0o644)
-    obj.unlink()                                                                               # the later copy lost an object
-    out = backup_coverage.coverage(world.broot, "2026-12-16")
-    assert out["verdict"] == "NOT_COVERED" and out["counts"]["MISSING"]["files"] == 1 and out["samples"]["MISSING"] == [rel.as_posix()]
-    shutil.copyfile(mine / "store" / rel, obj)
-    assert backup_coverage.coverage(world.broot, "2026-12-16")["verdict"] == "COVERED"
-    broken = mine / "store" / rel                                                                  # the unfinished copy's object: other bytes
-    os.chmod(broken, 0o644)
-    data = bytearray(broken.read_bytes())
-    data[len(data) // 2] ^= 0xFF
-    broken.write_bytes(bytes(data))
-    assert backup_coverage.coverage(world.broot, "2026-12-16")["verdict"] == "COVERED"           # by name and size only ...
-    assert backup_coverage.coverage(world.broot, "2026-12-16", deep=True)["counts"]["CONFLICT"]["files"] == 1       # ... the deep proof sees it
-    whole = obj.read_bytes()
-    broken.write_bytes(whole[: len(whole) // 2])                                               # a truncated object: a fragment of the complete one
-    fragment = backup_coverage.coverage(world.broot, "2026-12-16", deep=True)
-    assert fragment["verdict"] == "COVERED" and fragment["counts"]["PREFIX"]["files"] == 1
-    broken.write_bytes(whole)
-    truncated = mine / "store" / "REGISTRY.jsonl"
-    os.chmod(truncated, 0o644)
-    truncated.write_bytes(truncated.read_bytes()[:-10])                                        # an append-only register cut short: a prefix
-    assert backup_coverage.coverage(world.broot, "2026-12-16")["counts"]["PREFIX"]["files"] == 1
-
-
-def test_a_state_retired_after_an_unfinished_copy_was_made_is_not_claimed_as_covered(world):
-    _unfinished(world)                                                                         # holds s2 and s3
-    world.execute()
-    backup.run_backup(world.root, world.broot, keep=7, today="2026-12-18")                      # a later complete copy WITHOUT them
-    retired = [e["state"] for e in retention.journal(world.store()) if e["event"] == "STATE_RETIRED"]
-    out = backup_coverage.coverage(world.broot, "2026-12-16", retired_states=retired)
-    assert out["covering_copy"]["date"] == "2026-12-18" and out["verdict"] == "COVERED_EXCEPT_RETIRED_STATES" and out["covered"] is False
-    assert out["counts"]["RETIRED_STATE"]["files"] > 0
-    assert backup_coverage.coverage(world.broot, "2026-12-16")["verdict"] == "NOT_COVERED"      # without the journal they are simply missing
