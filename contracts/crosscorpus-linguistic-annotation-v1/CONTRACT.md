@@ -157,8 +157,9 @@ punctuation itself and leads heads on through it. The corpus writes its own toke
 - **Verbal complexes** keep reading the parser's lemma and `post_lemma`, not this layer.
 - **A rule switched off** is `components.lemmas.rules_off` in `INSTRUMENT.json`, never a setting of a corpus. It changes the component's digest and with it the
   instrument: both corpora get it from the same sealed version, stored layers become stale, and an approval given for the other set no longer counts.
-- **Release check:** `layers.lemma_release_problems()` beside `layers.release_problems()`: every document of the release, one rule set, current identities, an approval.
+- **Release check:** `layers.lemma_release_problems()` beside `layers.release_problems()`: every document of the release, one rule set, current identities, an approval. A reader admits the layer only with the approval of the
+  instrument it pins and with that instrument's digest of the component; it computes no lemma itself.
 - **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST` and the rare rules only a
-  blind check by language models, which qualifies nothing (Studies `docs/nlp_dev/VALIDATION_4.md`). Known fault of `NO_INFINITIVE`: a foreign word or a noun the parser
+  blind check by language models, which qualifies nothing (Studies `docs/nlp_dev/VALIDATION_L1_AI.md`). Known fault of `NO_INFINITIVE`: a foreign word or a noun the parser
   tagged as a verb gets a Spanish verb as lemma (English *are* gives *arar*).
 

@@ -7,7 +7,7 @@
     "clitic_host": {
      "ai_evaluation": {
       "date": "2027-01-01",
-      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_4.md)",
+      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_L1_AI.md)",
       "result": "independent sample 305: 304 repaired, 0 introduced, 1 wrong before and after; known cases 47 of 47 repaired; no right verb replaced; about 28500 of 29941 tokens in the strata read, expected repaired 28508, expected introduced 0 (95 % up to 561); 1433 tokens of 20 frequent word forms not read; radio evidence small"
      },
      "basis": "3 of the 200 cases, all accepted: too few for a statement about the rule",
@@ -19,7 +19,7 @@
     "rare": {
      "ai_evaluation": {
       "date": "2027-01-01",
-      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_4.md)",
+      "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_L1_AI.md)",
       "result": "MARKER 37 of 37 repaired; ACCENT 3 of 3 repaired (11 tokens in the stock); NO_INFINITIVE 50: 44 repaired, 3 introduced, 3 wrong before and after; its errors give a real Spanish verb to a word that is none (English use, are, data; a noun tagged as verb): arar gets 69 of its 88 occurrences from English are"
      },
      "basis": "no case in the L1 check of 2026-12-31",
@@ -286,7 +286,7 @@
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "da0ed3b13ad46295569fcb16bf1e0df0b50495fee5ad9d304d59768640f3fc1a",
+ "sha256": "c8b544710614eac454a3d7d527fad108a1081dc1ec4b258bdedd35b250730b96",
  "uses": {
   "ambiguity": [
    "parser",
