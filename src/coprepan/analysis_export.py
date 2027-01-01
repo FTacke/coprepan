@@ -44,6 +44,11 @@ TYPED_TEXT_TYPES = list(R.TEXT_TYPES)
 # own rule for captions is the same: an optional caption whose attachment is unclear is left out rather than rescued. Every other
 # mismatch of kind and type (a BODY block of kind ``caption``) is still refused.
 TYPED_PROJECTION = "typed-projection/2"
+# CPD-0096. The instrument's rule lemmatiser (spaCy 3.8.15, Spanish) counts the empty string as a candidate where a suffix rule
+# deletes the whole word (a lone ``s`` read as a plural ending, ``é`` as a verb ending). For a word no rule reduces, the same
+# lemmatiser returns the word itself, lower-cased (``lemmatize_noun``: ``return [word]``); that is what is exported for such a
+# token. Nothing else is changed, and the stored annotation keeps the instrument's output.
+EMPTY_LEMMA_RULE = "lemma-of-unreduced-form/1"
 SCOPE_REASON_NON_BODY = "non_body_block"
 VOCABULARIES = {
     "outlet_kind": [value for value in registry.OUTLET_TYPES if value != registry.UNKNOWN],
@@ -65,6 +70,11 @@ def _stateful(name: str, value: Any, state: str | None = None) -> dict[str, Any]
     if state is None:
         state = A.UNKNOWN if value in (None, "", extraction.UNKNOWN) else A.KNOWN
     return {name: value if state == A.KNOWN else None, f"{name}_state": state}
+
+
+def lemma_of(token: Mapping[str, Any]) -> str:
+    """The instrument's lemma; where it is the empty string, the lower-cased form (:data:`EMPTY_LEMMA_RULE`)."""
+    return token["lemma"] or token["form"].lower()
 
 
 def outlet_row(outlet: Mapping[str, Any]) -> dict[str, Any]:
@@ -160,7 +170,7 @@ def export_bundle(
                     kind = "punctuation" if token["upos"] == "PUNCT" else "word"
                     words += kind == "word"   # A1: parser word tokens, the denominator's word rule
                     row = {"token_id": ids[position], "sentence_id": sentence_id, "unit_id": unit_id, "document_id": version,
-                           "order_index": position, "form": token["form"], "lemma": token["lemma"], "upos": token["upos"],
+                           "order_index": position, "form": token["form"], "lemma": lemma_of(token), "upos": token["upos"],
                            "morph": dict(sorted(token["morph"].items())), "deprel": token["deprel"], "token_kind": kind,
                            "production_event_types": [], "counted": kind == "word" and surface == "primary",
                            **_stateful("xpos", token.get("xpos")),

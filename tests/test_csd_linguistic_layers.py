@@ -22,7 +22,7 @@ import pytest
 pa = pytest.importorskip("pyarrow")
 duckdb = pytest.importorskip("duckdb")
 
-from coprepan import linguistic_layers as LL, nlp_annotation, shared_annotation  # noqa: E402
+from coprepan import analysis_export, linguistic_layers as LL, nlp_annotation, shared_annotation  # noqa: E402
 from coprepan.csd import idle, linguistic as LI, press as P, press_incremental, release as R, restate, verify  # noqa: E402
 from coprepan.csd.identity import sha256_file  # noqa: E402
 from coprepan.csd.intake import Intake  # noqa: E402
@@ -402,6 +402,53 @@ def test_with_the_switch_off_the_intake_is_the_intake_of_today(delivered):
     assert json.loads((store.release_dir("s1") / "CORPUS_SPEC.json").read_text(encoding="utf-8")) == json.loads(
         json.dumps(P.load_spec().to_json()))
     assert not _layer_part(R.binding_of(store, "s1")[2])
+
+
+class Lemmaless(Verbs):
+    """The stand-in with one word the instrument's lemmatiser reduces to nothing (as it does a lone ``s``)."""
+
+    def annotate(self, texts):
+        out = super().annotate(texts)
+        for token in (t for text in out for sentence in text for t in sentence if t["form"].lower() == "de"):
+            token.update(lemma="")
+        return out
+
+
+def test_a_document_refused_for_an_empty_lemma_is_read_again_and_carries_the_form(delivered, monkeypatch):
+    """CPD-0096: the incremental intake re-reads what it had refused for ``lemma=''``; any other refusal stays."""
+    _increment(delivered, "s1", OFF)
+    delivered.deliver(["brand"], minute=20)
+    delivered.process(Lemmaless())
+    rule, lemma_of = analysis_export.EMPTY_LEMMA_RULE, analysis_export.lemma_of
+    monkeypatch.setattr(analysis_export, "EMPTY_LEMMA_RULE", None)              # the intake as it was before the rule
+    monkeypatch.setattr(analysis_export, "lemma_of", lambda token: token["lemma"])
+    before = _increment(delivered, "s2", OFF)
+    index = WorkIndex(delivered.index)
+    refused = index.db.execute("SELECT reason, detail FROM refused").fetchall()
+    assert [reason for reason, _ in refused] == [press_incremental.VIOLATION] and "lemma=''" in refused[0][1]
+    index.db.execute("INSERT INTO refused VALUES ('ft1:other', ?, 'tokens[0]: form='''' is not a valid value')",
+                     (press_incremental.VIOLATION,))
+    index.db.commit()
+    index.close()
+
+    monkeypatch.setattr(analysis_export, "EMPTY_LEMMA_RULE", rule)
+    monkeypatch.setattr(analysis_export, "lemma_of", lemma_of)
+    probe = idle.probe(runtime=delivered.workspace.root, ledger=delivered.ledger, store_root=delivered.store, index_path=delivered.index)
+    assert not probe["idle"] and "empty lemma" in probe["why"], probe
+    after = _increment(delivered, "s3", OFF)
+    assert after["documents"] == before["documents"] + 1
+    index = WorkIndex(delivered.index)
+    assert index.db.execute("SELECT fetch_id FROM refused").fetchall() == [("ft1:other",)] and index.get("lemma_rule") == rule
+    index.close()
+    store = Store(delivered.store)
+    assert verify.verify_state(store, "s3", full=True)["ok"]
+    from coprepan.csd import views
+
+    bound = duckdb.connect()
+    for statement in views.view_sql(store, "s3", allow_working_state=True):
+        bound.execute(statement)
+    assert bound.execute("select count(*) from tokens where lemma = ''").fetchone() == (0,)
+    assert bound.execute("select distinct lemma from tokens where lower(form) = 'de'").fetchall() == [("de",)]
 
 
 def test_a_switch_that_is_on_changes_a_running_chain_only_by_the_declared_step(delivered):

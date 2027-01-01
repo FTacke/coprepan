@@ -161,7 +161,8 @@ run reports [of 22 to 24 December](agent-runs/2026-12-22_coprepan-consolidation-
 - **Scientific processing:** the one escalated document (`pe_elperuano`, placeholder publication date of year 1) was
   acknowledged by the operator as excluded for good (`scientific/escalation_decisions.jsonl`, 2026-12-23 07:02 Berlin); it stays
   `ESCALATED`, `needs_a_person` is `false` since 07:49. Result 3 of `CoPrepan-ScientificProcessing` ("a person is needed") is
-  therefore out of date. Two documents stay refused by the CSD for an empty lemma (`analysis_contract_violation`).
+  therefore out of date. The two documents the CSD refused for an empty lemma are taken in from the next working state
+  (CPD-0096, 2027-01-01).
   `publication-date/1` is in force since CPD-0057.
 - **Observatory:** the task `coprepan-observatory-export` writes the read-only export every 15 minutes
   ([contract](architecture/OBSERVATORY_EXPORT_CONTRACT.md)); CO.RA.PAN's Observatory shows the current generation from it.

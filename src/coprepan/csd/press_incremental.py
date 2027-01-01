@@ -44,6 +44,8 @@ from .work_index import WorkIndex, WorkIndexError
 PER_DOCUMENT_TABLES = ("documents", "units", "sentences", "tokens")
 CORPUS_TABLES = ("decisions", "exclusions", "outlets")
 VIOLATION = "analysis_contract_violation"
+#: The refusals :data:`analysis_export.EMPTY_LEMMA_RULE` answers (CPD-0096); any other finding stays refused.
+EMPTY_LEMMA_REFUSALS = "SELECT fetch_id FROM refused WHERE reason=? AND detail LIKE '%lemma='''' is not a valid value%'"
 UNIT_KIND = "not_in_bundle_unit_kind"
 WITHDRAWN = "withdrawn"                     # contract 6.3: a recorded legal withdrawal (never an exclusion by choice)
 DONE = "DONE_ANNOTATED"
@@ -365,6 +367,10 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         old_runs: dict[str, str] = {}
         runs_new_rows: set[str] = set()
         done_new: set[str] = set()
+        if idx.get("lemma_rule") != analysis_export.EMPTY_LEMMA_RULE:    # CPD-0096: refusals the rule answers are read again
+            again = [f for (f,) in idx.db.execute(EMPTY_LEMMA_REFUSALS, (VIOLATION,))]
+            idx.db.executemany("DELETE FROM refused WHERE fetch_id=?", [(f,) for f in again])
+            touched.update(again)
         idx.db.executemany("INSERT INTO lrows(line, offset, length, run_id, fetch_id) VALUES (?,?,?,?,?)",
                            [(ln, off, n, r.get("run_id") or "unknown", r.get("fetch_id")) for ln, off, n, r in rows])
         rows_read = rows
@@ -745,6 +751,7 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         idx.put("holds_sha256", ctx.holds_sha)
         idx.put("registry_sha256", ctx.registry_sha)
         idx.put("scope_versions", ctx.versions)
+        idx.put("lemma_rule", analysis_export.EMPTY_LEMMA_RULE)
         idx.put("deferred_local", pending_local)
         idx.put("withdrawn_seen", sorted(withdrawn))
         result = {"state": state_id, "previous": previous, "documents": len(order), "new_rows": len(rows_read), "new_documents_read": n,
