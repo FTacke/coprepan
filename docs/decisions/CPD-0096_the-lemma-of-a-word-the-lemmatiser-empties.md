@@ -31,13 +31,17 @@ This is what the same lemmatiser returns for a noun no rule reduces (`lemmatize_
 - The incremental intake reads again what it had refused for this finding; any other refusal stays. Release 2, 3 and sealed states
   keep their content.
 
-## Alternatives
+## Alternatives considered
 
 - **Keep the exclusion.** Honest, but loses whole documents for one token and repeats with every such token.
 - **A declared "no lemma" state.** Would need a change of the joint contract (`lemma` is a plain field there); not this decision. The
   Morphology session of Studies, asked on 01.01., found no rule for the case in the shared contract and advised against using the
   word form. That advice is recorded; the rule above is kept because it repeats the instrument's own behaviour and invents no analysis.
 - **Change the annotation.** Would change every fingerprint and require re-annotating the stock.
+
+## Not decided here
+
+Whether the contract should be able to state that a token has no lemma; lemma conventions and their validation on press text.
 
 ## Validation debt
 
