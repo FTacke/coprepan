@@ -23,7 +23,7 @@ the shared NLP work, no further large discovery.
   window 1, which is written by hand.
 - The scheduled task is **not** registered (condition of the order: after a successful first window).
 
-`IN_PROGRESS` because: the preservation of the canary packs, window 1 and the activation of the scheduled task are still to come.
+`IN_PROGRESS` because: window 1 and the activation of the scheduled task are still to come.
 
 ## 2. The release
 
@@ -98,7 +98,12 @@ they were restored and written again from a script file. No publisher request wa
 
 ## 9. Open
 
-- Preservation of the packs of the canaries of 30.12.–01.01. (after the audit session's signal).
+- Done on 01.01. (14:07–about 15:52, after the audit session freed the share): the packs of the canaries of 30.12.–01.01. with a
+  receipt are on the share, 165 of 165 pending ones (159 of `acq1-2026123*`, 6 of the Uruguayan canary). One transfer broke off
+  on the first pass (`io_error`), the share gate backed off, the repetition completed. The packs of the crashed canary q1-p1-b
+  have no receipt and stay pending.
+- Seen by the audit session and read in `csd/status/csd_cycle_status.json` (01.01. 15:42, state `w-20261231T201201`): CSD refuses
+  two documents with `analysis_contract_violation` (an empty lemma). It does not touch collection; not investigated.
 - 04.01.: window 1. After it: accounting, own-material verdicts, closing stock of 2026-Q4, then register the scheduled task.
 - Operator: keep the computer running and logged on; extend the Windows update pause, which ends 10.01.
 - Held back: the three Uruguayan outlets above; la diaria; El Telégrafo and Diario Cambio (date rules, after window 1).

@@ -7,7 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
-| [2027-01-01_coprepan-q1-release-and-start-readiness.md](2027-01-01_coprepan-q1-release-and-start-readiness.md) | 2027-01-01 — CO.PRE.PAN: Q1 release, requalification and start readiness (Session D) | IN_PROGRESS | `sci/q1-intake-preparation` @ `4c88bcab3` | 2027-01-01 10:24 |
+| [2027-01-01_coprepan-q1-release-and-start-readiness.md](2027-01-01_coprepan-q1-release-and-start-readiness.md) | 2027-01-01 — CO.PRE.PAN: Q1 release, requalification and start readiness (Session D) | IN_PROGRESS | `sci/q1-intake-preparation` @ `b7c4ec561` | 2027-01-01 14:57 |
 | [2026-12-30_coprepan-q1-readiness-deep-discovery.md](2026-12-30_coprepan-q1-readiness-deep-discovery.md) | 2026-12-30/31 — CO.PRE.PAN: Q1 readiness, coverage and diversity, qualification and integration (Session D, night run) | PARTIAL | `sci/q1-intake-preparation` @ `b7c4ec561` | 2027-01-01 14:57 |
 | [2026-12-30_coprepan-q1-intake-preparation.md](2026-12-30_coprepan-q1-intake-preparation.md) | 2026-12-30 — CO.PRE.PAN: preparation of the productive 2027-Q1 intake (Session D) | PARTIAL | `sci/q1-intake-preparation` @ `c6df7c274` | 2026-12-30 22:27 |
 | [2026-12-28_coprepan-year-end-integration.md](2026-12-28_coprepan-year-end-integration.md) | 2026-12-28 — CO.PRE.PAN: year-end integration, audit findings, backup integrity, preparation of 2027-Q1 (Session D) | PASS | `sci/q1-intake-preparation` @ `c6df7c274` | 2026-12-30 22:27 |
