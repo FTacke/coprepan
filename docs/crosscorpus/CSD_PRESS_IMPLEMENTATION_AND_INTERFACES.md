@@ -178,51 +178,27 @@ Command line: `scripts/csd_press.py` (`build`, `verify`, `equivalence`, `refreez
 
 The protection copy of the store is built once, locally, and moved on; it is never built a second time from the working store.
 
-**Since [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md) there is one lasting copy per medium** (`backup --lasting`, `preserve --lasting`, `csd/lasting.py`): each run
-adds what is new to `<root>/lasting/store`, and the share is supplemented from the copy on D:. Items 1, 2 and 5 below describe the dated
-copies made before the switch. Items 3, 4 and 6 hold for both; a pending job is then counted by content, not by date.
+**There is one lasting copy per medium** ([CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md),
+`csd/lasting.py`): each run adds what is new to `<root>/lasting/store`, and the share is supplemented from the copy on D:. No command
+makes or thins a dated full copy.
 
-1. **BACKUP (D:, local).** `csd_press.py backup` makes the day's copy with `copy_store`, verifies it in full and writes
-   `BACKUP_VERIFIED.json` (22:20). This is the only packaging step. Which dated copies stay: 14 daily and 8 weekly, with the
-   protections of [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md) (never active; replaced by CPD-0089).
-2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` takes the newest dated BACKUP copy that has that record,
-   checks cheaply and locally that it still matches the record (copy id and binding, seals against object sizes and mtimes,
-   file and byte counts; no re-hash, no read of the working store), and runs `copy_store` on it into
-   `<to-root>/.staging-<date>-<token>/store` (copy only). Then the new copy is verified **on the share** (`_verify_copy`,
-   policy `coprepan-csd-preservation/2`, [CPD-0070](../decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md), since 2026-12-23), in three levels that
-   are reported separately: **file fixity** — its payload is the BACKUP copy's (same files and sizes, SHA-256 of every file that is
-   not content-addressed), and every content-addressed object is hashed against its name, by a state's verification or directly;
-   **required states** — release-pinned, base and head states are verified on this copy (`verify_states`, each distinct object read
-   once) and sealed; **historical working states** — listed as verified or not verified, verified only on an explicit budget
-   (`--verify-max-minutes`, default none). The new copy gets **its own** `COPY_ID`, evidence and seals; after that the staging
-   directory is renamed once to `<to-root>/<date>/` and carries `PRESERVE_VERIFIED.json` (`file_fixity`, `required_states`,
-   `other_states`, `verification_complete`, the two copy ids, `protection_key`) and `FILE_FIXITY.jsonl` (the files already read).
-   **No new copy** is made while the newest preserved copy holds the same releases and the same membership and layer versions of
-   the newest state and is younger than 30 days: the newer BACKUP date is then `ALREADY_PRESERVED` with `covered`, and its
-   additional history is stated as not on PRESERVATION.
-3. **Pending protection job.** Until step 2 has succeeded the verified BACKUP copy is documented as `PENDING_PRESERVATION`
-   ("D: only") in `<backup root>/preserve_state.json` and in `csd_press.py preserve-status`: attempts, last outcome and reason.
-   **Full protection of a date exists only when both copies are verified.** A bounded, monitored backlog of D:-only state is
-   accepted; `preserve-status` warns when the oldest unpreserved verified copy is older than `pending.max_age_hours` of
-   `config/resource_policy.json` (72 h; `--backlog-hours` overrides) and exits 1.
+1. **BACKUP (D:, local).** `csd_press.py backup` supplements `<root>/lasting/store` and verifies it (`BACKUP_VERIFIED.json`, 22:20).
+2. **PRESERVATION (share, asynchronous).** `csd_press.py preserve` supplements the share's lasting copy from the verified one on D:
+   and verifies it there (`coprepan-csd-preservation/3`, [CPD-0070](../decisions/CPD-0070_csd-preservation-what-a-preserved-copy-is.md)
+   for the levels): **file fixity**, **required states** (release-pinned, base, head) and **historical working states**, listed as
+   verified or not; those only on an explicit budget (`--verify-max-minutes`).
+3. **Pending protection job.** Until the share holds the same content the local copy is `PENDING_PRESERVATION` ("D: only") in
+   `<backup root>/preserve_state.json` and `csd_press.py preserve-status`, counted by content. A backlog older than
+   `pending.max_age_hours` of `config/resource_policy.json` (72 h; `--backlog-hours`) is a warning and exit 1.
 4. **Reuse of the existing mechanisms.** The transfer starts only outside the share-protection window (default Monday to Friday
    08:00-11:30, Europe/Berlin; `--protection-window`), the policy's calendar and quiet windows (`--ignore-windows` is the
    operator's explicit order), the pause file, CO.RA.PAN's observation of the share (`COPREPAN_SIBLING_PRESERVATION_STATE`:
    degraded, slow, recovering) and the share gate's persisted back-off; the same checks run between files while it copies. It is
    paced to the policy's `backup.max_bytes_per_second` and stops at its `max_minutes`; a stop **keeps** the partial staging, and the
    next run carries the transfer on (exit 3). One run at a time (`.preserve.lock`).
-5. **Restart and integrity.** An own staging leftover (owner marker) is promoted by the rename when it already holds a verified
-   record; when it is a transfer, complete or not, of a BACKUP copy that still exists, it is carried on — **also when a newer BACKUP
-   date exists**: missing files are copied, files already read on this copy are not read again, states with a passing seal of this
-   copy are not verified again and the evidence appended so far counts (an unterminated last line of a register is dropped).
-   Otherwise it is removed. The required levels have **no time budget** and the task no execution time limit; the protection window,
-   the calendar and quiet windows, the pause file, CO.RA.PAN's observation and the share gate stop between files or objects. A kill
-   leaves the lock of a dead process, which the next run takes over (host, pid, process start time), and the staging, which it
-   resumes. A foreign staging directory is never touched; a dated
-   directory without a record is reported and never overwritten (`BLOCKED_UNRECORDED_PRESENT`); a copy that failed its
-   verification is kept as `.failed-<date>-<token>` for a person and blocks that date. A date with `PRESERVE_VERIFIED.json`
-   is `ALREADY_PRESERVED`: nothing is copied. Retention keeps the newest `--keep` (default 7; the task runs `--keep 100000`, so nothing is thinned, CPD-0087) verified preserved copies, never the
-   newest, an unrecorded directory or one that holds more than the copy, its record and the owner marker.
+5. **Restart and integrity.** A stopped run keeps what arrived and the next one carries on; files already read are not read again and
+   sealed states are not verified again. A kill leaves the lock of a dead process, which the next run takes over (host, pid, process
+   start time). Damage is repaired only from bytes proven right, otherwise it is a named conflict.
 
 6. **`csd/` is no preserved object (operator addendum 2, 2026-12-17).** The CSD copies live in `<COPREPAN_PRESERVATION_ROOT>/csd`,
    inside the PRESERVATION root, but they are not preserved production objects: they have their own retention, their own

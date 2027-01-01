@@ -29,7 +29,7 @@ import pyarrow.parquet as pq  # noqa: E402
 from test_csd_store import SPEC, TYPES, build, doc  # noqa: E402
 
 from coprepan import publication_date as PD, quarter as QS  # noqa: E402
-from coprepan.csd import backup, copying, cycle, release as R, spec as S, verify, views  # noqa: E402
+from coprepan.csd import backup, lasting, copying, cycle, release as R, spec as S, verify, views  # noqa: E402
 from coprepan.csd.intake import Intake  # noqa: E402
 from coprepan.csd.store import Store, StoreError  # noqa: E402
 
@@ -213,106 +213,15 @@ def test_the_compact_register_keeps_the_object_keys_not_the_rows(tmp_path):
     assert compact.content_rows == full.content_rows > 0 and compact.fixity == full.fixity
 
 
-def test_the_backup_record_names_what_was_verified_and_marks_its_start(tmp_path):
-    store = _chain(tmp_path)
-    root = tmp_path / "csd"
-    root.mkdir()
-    out = backup.run_backup(store.root, root, keep=3, today="2026-12-20", verify_budget_seconds=0)
-    assert out["outcome"] == "COPIED"
-    rec = backup.read_record(root / "2026-12-20")
-    assert rec["verification_complete"] is False and sorted(rec["verified"]) == ["r1", "s1", "s4"]
-    assert sorted(x["state"] for x in rec["not_verified"]) == ["s2", "s3"] and "NOT verified" in rec["verification_scope"]
-    marker = backup.read_started(root / "2026-12-20")
-    assert marker["pid"] == os.getpid() and marker["ended"]["outcome"] == "COPIED"
-    log = [json.loads(x) for x in (root / backup.LOG).read_text(encoding="utf-8").splitlines()]
-    assert [e["event"] for e in log] == ["backup_started", "backup"] and log[0]["pid"] == os.getpid()
-    full = backup.run_backup(store.root, root, keep=3, today="2026-12-21")
-    assert backup.read_record(root / "2026-12-21")["verification_complete"] is True and full["retention"]["removed"] == []
-
-
-def _dead_marker(dated: Path, *, host: str | None = None, pid: int = 2 ** 22 + 12345, **extra) -> None:
-    from coprepan.csd.lock_recovery import this_host
-
-    dated.mkdir(parents=True)
-    (dated / "store").mkdir()
-    (dated / "store" / "partial.bin").write_bytes(b"x")
-    marker = {"created_by": backup.CREATED_BY, "date": dated.name, "at": "2026-12-18T22:20:00Z", "pid": pid,
-              "host": host or this_host(), "process_started": 1, **extra}
-    (dated / backup.STARTED).write_text(json.dumps(marker), encoding="utf-8")
-
-
-def test_an_interrupted_copy_is_cleared_only_on_its_own_markers_proof(tmp_path):
-    store = _chain(tmp_path)
-    root = tmp_path / "csd"
-    root.mkdir()
-    # the present state of the real backup root: unverified directories without a marker are never touched
-    (root / "2026-12-18" / "store").mkdir(parents=True)
-    (root / "2026-12-18" / "store" / "EVIDENCE.jsonl").write_text("x", encoding="utf-8")
-    assert backup.clear_interrupted(root)["removed"] == []                  # no verified copy at all: nothing is removed
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
-    out = backup.clear_interrupted(root)
-    assert out["removed"] == [] and "no STARTED marker" in out["kept"][0]["why"] and (root / "2026-12-18").is_dir()
-    # a marker of this module whose process is dead, with a verified copy present: removed, receipted like a retention removal
-    _dead_marker(root / "2026-12-19")
-    # the same, but the owner is alive (this very process, its real start time): kept
-    from coprepan.csd.lock_recovery import own_lock_fields
-
-    _dead_marker(root / "2026-12-20", **{k: v for k, v in own_lock_fields().items() if k != "host"})
-    # a run that ended on its own terms (a failed verification) is for a person even when its process is gone
-    _dead_marker(root / "2026-12-21", ended={"at": "x", "outcome": "VERIFY_FAILED"})
-    # more than the copy and the marker: kept
-    _dead_marker(root / "2026-12-22")
-    (root / "2026-12-22" / "operator-note.txt").write_text("hands off", encoding="utf-8")
-    # a marker that names another host: cannot be judged here
-    _dead_marker(root / "2026-12-23", host="another-host")
-    out = backup.clear_interrupted(root)
-    assert [r["dir"] for r in out["removed"]] == ["2026-12-19"] and out["removed"][0]["outcome"] == "REMOVED"
-    kept = {k["dir"]: k["why"] for k in out["kept"]}
-    assert set(kept) == {"2026-12-18", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"}
-    assert "VERIFY_FAILED" in kept["2026-12-21"] and "holds more than" in kept["2026-12-22"] and "another host" in kept["2026-12-23"]
-    assert not (root / "2026-12-19").exists() and all((root / d).is_dir() for d in kept)
-    receipts = [json.loads(x) for x in (root / backup.LOG).read_text(encoding="utf-8").splitlines()]
-    removal = [e for e in receipts if e["event"] == "remove" and e["dir"] == "2026-12-19"]
-    assert len(removal) == 1 and removal[0]["bytes"] > 0 and "interrupted copy of this module" in removal[0]["why"]
-    assert removal[0]["started"]["pid"] == 2 ** 22 + 12345
-
-
-def test_a_backup_run_clears_its_own_dead_leftover_and_makes_the_days_copy(tmp_path):
-    store = _chain(tmp_path)
-    root = tmp_path / "csd"
-    root.mkdir()
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
-    _dead_marker(root / "2026-12-18")
-    out = backup.run_backup(store.root, root, keep=7, today="2026-12-18")
-    assert out["outcome"] == "COPIED" and [r["dir"] for r in out["interrupted_copies"]["removed"]] == ["2026-12-18"]
-    # a leftover without the marker still blocks the day, as before
-    (root / "2026-12-19" / "store").mkdir(parents=True)
-    (root / "2026-12-19" / "store" / "x").write_bytes(b"x")
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-19")["outcome"] == "BLOCKED_UNVERIFIED_PRESENT"
-
-
-def test_a_failed_run_leaves_its_directory_for_a_person_even_with_the_marker(tmp_path, monkeypatch):
-    store = _chain(tmp_path)
-    root = tmp_path / "csd"
-    root.mkdir()
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
-    monkeypatch.setattr(verify, "verify_state", lambda *a, **k: {"ok": False, "outcome": "INJECTED_FAILURE"})
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-18")["outcome"] == "VERIFY_FAILED"
-    monkeypatch.undo()
-    assert backup.read_started(root / "2026-12-18")["ended"]["outcome"] == "VERIFY_FAILED"
-    again = backup.run_backup(store.root, root, keep=7, today="2026-12-19")
-    assert again["outcome"] == "COPIED" and (root / "2026-12-18" / "store").is_dir()      # not removed: its run ended, it failed
-
-
 def test_the_backup_status_states_the_age_of_the_newest_verified_copy(tmp_path):
     store = _chain(tmp_path)
     root = tmp_path / "csd"
     root.mkdir()
     assert backup.status(root)["stale"] is True and "NO_VERIFIED_COPY" in backup.status(root)["attention"][0]
-    assert backup.run_backup(store.root, root, keep=7, today="2026-12-17")["outcome"] == "COPIED"
-    at = datetime.fromisoformat(backup.read_record(root / "2026-12-17")["at"].replace("Z", "+00:00"))
+    assert lasting.run_backup(store.root, root)["outcome"] == "SUPPLEMENTED"
+    at = datetime.fromisoformat(backup.read_record(root / "lasting")["at"].replace("Z", "+00:00"))
     fresh = backup.status(root, now=at + timedelta(hours=3))
-    assert fresh["newest_verified"] == "2026-12-17" and fresh["age_hours"] == 3.0 and fresh["stale"] is False and fresh["attention"] == []
+    assert fresh["newest_verified"] == "lasting" and fresh["age_hours"] == 3.0 and fresh["stale"] is False and fresh["attention"] == []
     old = backup.status(root, now=at + timedelta(hours=37))
     assert old["stale"] is True and old["age_hours"] == 37.0 and old["attention"][0].startswith("STALE_BACKUP")
 
@@ -323,17 +232,17 @@ def test_already_preserved_is_an_attention_item_when_the_newest_backup_is_old(tm
     store = _chain(tmp_path)
     broot = tmp_path / "d_backup" / "csd"
     broot.parent.mkdir()
-    assert backup.run_backup(store.root, broot, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+    assert lasting.run_backup(store.root, broot)["outcome"] == "SUPPLEMENTED"
     share = tmp_path / "share"
     share.mkdir()
     to = share / "csd"
-    assert preserve.run_preserve(broot, to, require_other_volume=False)["outcome"] == "PRESERVED"
-    again = preserve.run_preserve(broot, to, require_other_volume=False)                 # a fresh copy: nothing to say
+    assert lasting.run_preserve(broot, to, require_other_volume=False)["outcome"] == "PRESERVED"
+    again = lasting.run_preserve(broot, to, require_other_volume=False)                 # a fresh copy: nothing to say
     assert again["outcome"] == "ALREADY_PRESERVED" and again["newest_verified_backup"]["stale"] is False
     assert "attention" not in again and preserve.exit_code(again) == 0
     later = datetime.now(timezone.utc) + timedelta(hours=37)                              # the same state, judged 37 h later
     monkeypatch.setattr(preserve, "_now", lambda: later)
-    stale = preserve.run_preserve(broot, to, require_other_volume=False)
+    stale = lasting.run_preserve(broot, to, require_other_volume=False)
     assert stale["outcome"] == "ALREADY_PRESERVED" and 36 < stale["newest_verified_backup"]["age_hours"] < 38
     assert stale["newest_verified_backup"]["stale"] is True and stale["attention"][0].startswith("STALE_BACKUP")
     assert preserve.exit_code(stale) == 3 and preserve.EXIT_CODES["ALREADY_PRESERVED"] == 0
@@ -516,7 +425,7 @@ def _backed_up(tmp_path: Path):
     store = _chain(tmp_path)
     broot = tmp_path / "d_backup" / "csd"
     broot.parent.mkdir()
-    assert backup.run_backup(store.root, broot, keep=7, today="2026-12-17")["outcome"] == "COPIED"
+    assert lasting.run_backup(store.root, broot)["outcome"] == "SUPPLEMENTED"
     return store, broot
 
 
@@ -524,7 +433,7 @@ def test_a_rotation_rereads_a_bucket_of_the_release_objects_through_the_copys_ow
     from coprepan.csd import protection
 
     _store, broot = _backed_up(tmp_path)
-    copy = broot / "2026-12-17" / "store"
+    copy = broot / "lasting" / "store"
     runs_before = sum(1 for line in (copy / "EVIDENCE.jsonl").read_text(encoding="utf-8").splitlines() if '"statement":"run"' in line)
     out = protection.run(broot)
     assert out["BACKUP"]["result"] == "PASS" and out["failed"] is False and "PRESERVATION" not in out
@@ -532,8 +441,8 @@ def test_a_rotation_rereads_a_bucket_of_the_release_objects_through_the_copys_ow
     assert runs_after == runs_before + 1                                                   # verify's own mechanism: one more run on the copy
     status = json.loads((broot / protection.STATUS).read_text(encoding="utf-8"))
     entry = status["copies"]["BACKUP"]
-    assert status["schema"] == protection.SCHEMA and entry["result"] == "PASS" and entry["copy_id"] == backup.read_record(broot / "2026-12-17")["copy_id"]
-    assert entry["last_full_verification_utc"] == backup.read_record(broot / "2026-12-17")["at"]
+    assert status["schema"] == protection.SCHEMA and entry["result"] == "PASS" and entry["copy_id"] == backup.read_record(broot / "lasting")["copy_id"]
+    assert entry["last_full_verification_utc"] == backup.read_record(broot / "lasting")["at"]
     assert entry["last_rotation_utc"] and entry["oldest_object_evidence_utc"] and entry["state"] in ("s1", "r1")
     assert entry["oldest_object_evidence_utc"] <= entry["last_rotation_utc"]
     # the gated reader still accepts the state the rotation renewed
@@ -544,7 +453,7 @@ def test_a_damaged_object_of_a_protection_copy_is_found_within_a_cycle_of_rotati
     from coprepan.csd import preserve, protection
 
     store, broot = _backed_up(tmp_path)
-    copy = broot / "2026-12-17" / "store"
+    copy = broot / "lasting" / "store"
     victim = sorted(_segments_of(Store(copy), "r1"))[0]
     path = Store(copy).object_path(victim)
     before = path.stat()
@@ -570,10 +479,10 @@ def test_a_share_that_does_not_answer_is_a_recorded_skip_never_a_failure(tmp_pat
     _store, broot = _backed_up(tmp_path)
     to = tmp_path / "share" / "csd"
     (tmp_path / "share").mkdir()
-    assert preserve.run_preserve(broot, to, require_other_volume=False)["outcome"] == "PRESERVED"
+    assert lasting.run_preserve(broot, to, require_other_volume=False)["outcome"] == "PRESERVED"
     first = json.loads((broot / protection.STATUS).read_text(encoding="utf-8"))["copies"]
     assert first["PRESERVATION"]["result"] == "PASS" and first["PRESERVATION"]["copy_id"] != first["BACKUP"]["copy_id"]
-    held = preserve.run_preserve(broot, to, require_other_volume=False, hold=lambda: ("DEFERRED_SHARE_UNAVAILABLE", "share down"))
+    held = lasting.run_preserve(broot, to, require_other_volume=False, hold=lambda: ("DEFERRED_SHARE_UNAVAILABLE", "share down"))
     assert held["outcome"] == "ALREADY_PRESERVED" and held["protection_rotation"]["PRESERVATION"]["result"] == "SKIPPED"
     assert held["protection_rotation"]["BACKUP"]["result"] == "PASS" and preserve.exit_code(held) == 0
     entry = json.loads((broot / protection.STATUS).read_text(encoding="utf-8"))["copies"]["PRESERVATION"]
@@ -587,7 +496,7 @@ def test_a_copy_that_cannot_be_read_or_has_no_identity_is_skipped_with_its_reaso
     from coprepan.csd import protection
 
     _store, broot = _backed_up(tmp_path)
-    copy = broot / "2026-12-17" / "store"
+    copy = broot / "lasting" / "store"
     gone = protection.rotate_copy(tmp_path / "nowhere" / "store")
     assert gone["result"] in ("SKIPPED", "ERROR") and gone["reason"]
     (copy / "COPY_ID.binding.json").write_text(json.dumps({"copy_id": "copy-other", "dev": 1, "ino": 2, "path": "x"}), encoding="utf-8")
@@ -599,7 +508,7 @@ def test_the_rotation_is_bounded_and_resumes(tmp_path):
     from coprepan.csd import protection
 
     _store, broot = _backed_up(tmp_path)
-    copy = broot / "2026-12-17" / "store"
+    copy = broot / "lasting" / "store"
     out = protection.rotate_copy(copy, stop=lambda: "test budget spent")
     assert out["result"] == "INCOMPLETE" and out["stopped"] == "test budget spent"
     assert protection.rotate_copy(copy)["result"] == "PASS"
@@ -642,22 +551,3 @@ def test_a_release_frozen_from_the_head_does_not_put_the_whole_history_beyond_th
     tiers = dict(copying.verification_order(Chain()))
     assert {s for s, t in tiers.items() if t != "other"} == {"rel", "w059", "w000", "w058"}
     assert [tiers[s] for s in ("rel", "w059", "w000", "w058")] == ["release", "release", "base", "head"]
-
-
-def test_retention_keeps_the_newest_copy_in_which_every_state_was_verified(tmp_path):
-    import json
-
-    def dated(day, complete):
-        d = tmp_path / day
-        (d / backup.COPY_DIR).mkdir(parents=True)
-        rec = {"created_by": backup.CREATED_BY, "date": day, "ok": True, "at": f"{day}T00:00:00Z"}
-        (d / backup.RECORD).write_text(json.dumps(rec if complete is None else {**rec, "verification_complete": complete}), encoding="utf-8")
-
-    dated("2026-12-01", None)                                    # an old record without the field: complete
-    for day in ("2026-12-02", "2026-12-03", "2026-12-04"):
-        dated(day, False)
-    out = backup.prune(tmp_path, keep=2, today="2026-12-04")
-    assert [r["dir"] for r in out["removed"]] == ["2026-12-02"] and (tmp_path / "2026-12-01").is_dir()
-    dated("2026-12-05", True)                                    # a newer complete one: the old one may go
-    out = backup.prune(tmp_path, keep=2, today="2026-12-05")
-    assert "2026-12-01" in [r["dir"] for r in out["removed"]]

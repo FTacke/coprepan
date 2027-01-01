@@ -22,13 +22,14 @@ import pytest
 pytest.importorskip("pyarrow")
 pytest.importorskip("duckdb")
 
+from csd_dated_copy import make_dated_copy  # noqa: E402
 from test_csd_ops_repairs import _chain, _flip_a_byte, _segments_of  # noqa: E402
 from test_csd_store import SPEC, _csd_press_cli  # noqa: E402
 from test_targeted_reprocessing import _deliver_late, _members, bench  # noqa: E402, F401
 
 from coprepan.csd import backup as B, copying, distribution, idle, lasting as L, preserve as P, protection, release as R, retention, spec as S, verify as V  # noqa: E402
-from coprepan.csd.backup_retention import payload  # noqa: E402
-from coprepan.csd.store import Store, StoreError  # noqa: E402
+from coprepan.csd.lasting import payload  # noqa: E402
+from coprepan.csd.store import Store  # noqa: E402
 
 STATES = ["r1", "s1", "s2", "s3", "s4"]
 
@@ -343,20 +344,20 @@ def test_only_a_lasting_copy_of_the_same_medium_is_supplemented(world, tmp_path)
         L.supplement(store, store / "inside", medium="BACKUP")
 
 
-def test_dated_copies_stay_until_the_lasting_copy_is_verified_and_then_no_further_one_is_made(tmp_path):
+def test_a_dated_copy_that_still_exists_stays_untouched_and_stays_readable(tmp_path):
     store = _chain(tmp_path)
     root = tmp_path / "csd_backup"
-    assert B.run_backup(store.root, root, today="2026-12-29")["outcome"] == "COPIED"
-    dated = files(root / "2026-12-29" / "store")
+    make_dated_copy(store.root, root, "2026-12-29")
+    assert B.verified_names(root) == ["2026-12-29"] and B.status(root)["newest_verified"] == "2026-12-29"
+    assert [r["release_id"] for r in distribution.releases(root)] == ["r1"]
+    dated = {p.relative_to(root): p.stat().st_mtime_ns for p in (root / "2026-12-29").rglob("*")}
     assert L.run_backup(store.root, root)["outcome"] == "SUPPLEMENTED"
-    assert files(root / "2026-12-29" / "store") == dated and B.verified_names(root) == ["lasting", "2026-12-29"]
-    with pytest.raises(StoreError, match="no further full copy"):
-        B.run_backup(store.root, root, today="2026-12-30")
-    with pytest.raises(StoreError, match="no further full copy"):
-        P.run_preserve(root, tmp_path / "share", require_other_volume=False)
-    assert not (root / "2026-12-30").exists()
-    held = distribution.releases(root)
-    assert [r["release_id"] for r in held] == ["r1"] and "lasting" in json.dumps(held)
+    assert B.verified_names(root) == ["lasting", "2026-12-29"] and B.status(root)["attention"] == []
+    assert "lasting" in json.dumps(distribution.releases(root)) and retention.reference_copy(root, require_preservation=False)["copy"]["date"] == "lasting"
+    (tmp_path / "share").mkdir()
+    assert L.run_preserve(root, tmp_path / "share" / "csd", require_other_volume=False)["outcome"] == "PRESERVED"
+    assert P.status(root, tmp_path / "share" / "csd", check_share=True)["fully_protected_date"] == "lasting"
+    assert {p.relative_to(root): p.stat().st_mtime_ns for p in (root / "2026-12-29").rglob("*")} == dated
 
 
 # --- PRESERVATION ---------------------------------------------------------------------------------------------------------------
@@ -460,9 +461,9 @@ def test_the_command_line_runs_both_steps(world, capsys):
     cli = _csd_press_cli()
     base = ["backup", "--store", str(world["store"].root), "--to-root", str(world["root"])]
     assert cli.main([*base, "--lasting"]) == 0 and json.loads(capsys.readouterr().out)["outcome"] == "UNCHANGED"
-    assert cli.main(base) == 3 and "no further full copy" in json.loads(capsys.readouterr().out)["blocker"]
+    assert cli.main(base) == 0 and json.loads(capsys.readouterr().out)["kind"] == "lasting"     # without the option: the same
     with pytest.raises(SystemExit):
-        cli.main([*base, "--lasting", "--keep", "7"])
+        cli.main([*base, "--keep", "7"])
     capsys.readouterr()
     checkout = world["tmp"] / "workstation"
     checkout.mkdir()

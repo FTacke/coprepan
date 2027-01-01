@@ -721,7 +721,12 @@ def _csd_backups(roots: Roots, now: datetime) -> dict[str, Any]:
     verified_at = newest[1].get("at") if newest else None
     log = roots.csd_backup / backup.LOG
     attempts = [(r.get("at") or "", r.get("outcome"), "the backup log") for r in (_tail_rows(log) if log.is_file() else []) if r.get("event") == "backup"]
-    for name in seen["unverified"]:                         # a run that was cut off wrote no log line
+    cut = None                                              # a run of the lasting copy that was cut off: started, no result
+    for row in (_tail_rows(log) if log.is_file() else []):
+        cut = row if row.get("event") == "backup_started" and row.get("kind") == "lasting" else None if row.get("event") == "backup" else cut
+    if cut:
+        attempts.append((cut.get("at") or "", "UNFINISHED", "the backup log: the run started and wrote no result"))
+    for name in seen["unverified"]:                         # a dated copy that was cut off wrote no log line
         marker = backup.read_started(roots.csd_backup / name) or {}
         ended = (marker.get("ended") or {}).get("outcome")
         attempts.append((marker.get("at") or _written_at(roots.csd_backup / name), ended or "UNFINISHED",

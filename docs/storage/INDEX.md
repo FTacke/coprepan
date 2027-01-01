@@ -881,7 +881,7 @@ The preservation roots hold sealed packs, manifests and releases; the CSD store 
 | `BACKUP_VERIFIED.json` / `PRESERVE_VERIFIED.json` | the verification record of that medium |
 | `set_aside/` | damaged files a repair replaced; for a person |
 
-`csd_press.py backup --lasting` and `preserve --lasting` add what is not held. Good outcomes: `SUPPLEMENTED`, `UNCHANGED`; on the share `PRESERVED`, `ALREADY_PRESERVED`. An unchanged
+`csd_press.py backup` and `preserve` add what is not held (`--lasting` is accepted without effect). Good outcomes: `SUPPLEMENTED`, `UNCHANGED`; on the share `PRESERVED`, `ALREADY_PRESERVED`. An unchanged
 run writes no payload. Exit 1: damage, a loss at the source or a refused object, always with the paths; exit 3: held or out of time, the next
 run carries on.
 
@@ -891,19 +891,16 @@ run carries on.
 
 **One working state a day.** `cycle --state-after 21:00`; the status file says what waits (`waiting`). Before a release run the cycle without it.
 
-## 25a. The dated copies until the switch, and the working states (CPD-0079, 2026-12-27; retention CPD-0087, 2026-12-30)
+## 25a. Dated copies that still exist, and the verification record (CPD-0079, CPD-0089)
 
-**Status:** no further dated copy is made once the lasting copy is verified (CPD-0089); no dated copy is removed (CPD-0083). The incremental
-verification runs in production since 2026-12-27 and works on the lasting copy too. The retention
-below is implemented and tested on synthetic stores, **suspended on 2026-12-30 and never active** (the backup is to become
-incremental). Records:
+No code makes, transfers or thins a dated full copy (CPD-0089, addendum of 2027-01-01). Dated directories on D: and on the share are
+only read; they are removed under a release of the project lead, never by a tool of this repository. Records:
 [CPD-0079](../decisions/CPD-0079_csd-backup-incremental-verification-and-state-plan-dependencies.md),
+[CPD-0083](../decisions/CPD-0083_csd-backup-rotation-suspended.md),
 [CPD-0087](../decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md).
 
-Without `--lasting`, `csd_press.py backup` makes a full copy of the CSD store into `csd_backup/<date>/store` (`csd/backup.py`). Retention
-(`csd/backup_retention.py`, never active): 14 daily and 8 weekly verified copies, plus every copy that still holds or supports something the
-others do not; dry run `csd_press.py backup-retention`. A run that finds a state or a file of an earlier copy missing
-(`STATES_MISSING`, `FILES_MISSING`) removes nothing. Its `BACKUP_VERIFIED.json` says, per copy:
+A run that finds a file the lasting copy holds gone at the source ends `FILES_MISSING`. `BACKUP_VERIFIED.json` of the lasting copy
+says:
 
 | Key | Meaning |
 |---|---|

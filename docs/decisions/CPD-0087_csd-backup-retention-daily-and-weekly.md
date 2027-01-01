@@ -1,9 +1,12 @@
 # CPD-0087 — The daily CSD backup keeps 14 daily and 8 weekly copies, never the last copy of anything
 
+> **2027-01-01:** superseded in its code by [CPD-0089](CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addendum: no code makes or
+> removes a dated copy any more. The record stays as written; the dated directories that exist await a separate release.
+
 | Field | Value |
 |---|---|
 | Date | 2026-12-30 |
-| Status | `PARTIALLY_SUPERSEDED` |
+| Status | `SUPERSEDED` |
 | In force | **the retention (14 daily, 8 weekly) is suspended since 30.12.2026 and was never activated**; [CPD-0083](CPD-0083_csd-backup-rotation-suspended.md) stands and nothing is removed. In force are only the checks: expected against present, a copy altered since, removal as one rename |
 | Decided by | the operator (30.12.2026), quoted below. How a dependency is read, and the protections beyond those of the order, are this record's choices and are not confirmed |
 | Kind | retention rule · change of the backup record's readers · new refusals |
