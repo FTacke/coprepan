@@ -87,6 +87,13 @@ def state(status, finalized=None, **more):
     ({}, at("2027-01-10", "08:30"), S.MISSED),                                              # under 12 h left
     ({"armed": True}, at("2027-01-08"), S.FAILED_START),
     ({"armed": True, "starting": True}, at("2027-01-08"), S.STARTING),
+    ({"armed": True, "repeatable": True, "written_seconds": 215000}, at("2027-01-08", "08:20"), S.REPEATABLE),
+    ({"armed": True, "repeatable": True, "written_seconds": 215000, "starting": True}, at("2027-01-08", "08:20"), S.STARTING),
+    ({"armed": True, "repeatable": True}, at("2027-01-08", "08:20"), S.FAILED_START),      # no written window of the scheduler to repeat
+    # without the time for a repetition the slot is a failed one, never a missed one
+    ({"armed": True, "repeatable": True, "written_seconds": 215000}, at("2027-01-08", "14:00"), S.FAILED_START),
+    ({"armed": True, "repeatable": True, "written_seconds": 3600}, at("2027-01-10", "08:30"), S.FAILED_START),
+    ({"intake_state": state(I.BLOCKED, {"at": None}), "armed": True, "repeatable": True, "written_seconds": 215000}, at("2027-01-08"), S.FAILED_START),
     ({"intake_state": state(I.RUNNING), "armed": True}, at("2027-01-08"), S.RUNNING),
     ({"intake_state": state(I.COMPLETED)}, at("2027-01-11"), S.CLOSING),
     ({"intake_state": state(I.COMPLETED, {"at": "x"})}, at("2027-01-11"), S.DONE),
@@ -104,6 +111,21 @@ def test_two_failed_starts_in_a_row_are_counted_until_a_window_runs_or_a_person_
     assert S.failed_starts_in_a_row(rows(S.FAILED_START, S.MISSED, S.FAILED_START, S.UPCOMING), []) == ["s0", "s2"]
     assert S.failed_starts_in_a_row(rows(S.FAILED_START, S.DONE, S.FAILED_START), []) == ["s2"]
     assert S.failed_starts_in_a_row(rows(S.FAILED_START, S.FAILED_START), ["s0", "s1"]) == []
+
+
+def test_a_slot_counts_once_as_a_failed_start_from_its_first_failure_on():
+    row = lambda n, state, attempts=1: {"intake_id": f"s{n}", "state": state, "attempts": attempts}  # noqa: E731
+    assert S.failed_starts_in_a_row([row(0, S.FAILED_START, 2)], []) == ["s0#2"]
+    for pending in (S.REPEATABLE, S.WAITING):                                                   # its repetition is due or waits
+        assert S.failed_starts_in_a_row([row(0, S.FAILED_START, 2), row(1, pending)], []) == ["s0#2", "s1"]
+    assert S.failed_starts_in_a_row([row(0, S.FAILED_START), row(1, S.WAITING, 0)], []) == ["s0"]      # waits and was never armed
+    assert S.failed_starts_in_a_row([row(0, S.FAILED_START), row(1, S.RUNNING, 2)], []) == []          # the repetition ran
+    assert S.failed_starts_in_a_row([row(0, S.FAILED_START, 2)], ["s0"]) == ["s0#2"]                   # answered after the first failure only
+
+
+def test_the_permissions_are_the_sentences_of_the_committed_release():
+    released = json.loads((REPO / "config" / "intake" / "releases" / "2027-Q1.json").read_text(encoding="utf-8"))["conditions"]
+    assert S.SCHEDULER_CONDITION in released and S.REPEAT_CONDITION in released
 
 
 # --- the world of a tick -------------------------------------------------------------------------------------------
@@ -226,7 +248,8 @@ def world(tmp_path, monkeypatch):
 
     world.loader, world.start = loader, Start(world)
     world.machine = sched.Machine(run=world.run, loader=loader, clock=lambda: world.clock[0], launch=world.start, born=lambda pid: world.alive.get(pid),
-                                  holds=lambda environment: world.holds, task_exists=lambda intake_id: world.tasks)
+                                  holds=lambda environment: world.holds,           # the task of an intake: registered with its state
+                                  task_exists=lambda intake_id: world.tasks and (runtime / "intake" / intake_id).exists())
     monkeypatch.setattr(tool, "require_fresh_stock", lambda plan, runtime, now: None)
     monkeypatch.setattr(tool, "stay_awake", lambda: None)
     return world
@@ -426,6 +449,176 @@ def test_a_failure_after_arming_closes_the_slot_and_two_in_a_row_wait_for_a_pers
     assert sched.resume(ctx, "the suite is repaired") == [FIRST, SECOND]
     world.machine.launch = world.start
     assert row(tick(world, at("2027-01-15", "08:20")), THIRD)["state"] == S.RUNNING
+
+
+# --- the one repetition of a start that stopped before any publisher request ---------------------------------------
+
+
+def permitting(world) -> None:
+    release_as(release_record(conditions=[S.SCHEDULER_CONDITION, S.REPEAT_CONDITION]))(world)
+
+
+def armings(world, intake_id: str = FIRST) -> int:
+    return sum(line.startswith(f"Arm the intake {intake_id}:") for line in git(world.work, "log", "--format=%s").splitlines())
+
+
+def marker_of(world, intake_id: str = FIRST) -> Path:
+    return world.runtime / "scheduler" / f"start_{intake_id}.json"
+
+
+def test_a_failed_start_is_repeated_once_with_the_same_record_and_the_real_start_takes_it(world, monkeypatch):
+    monkeypatch.setattr(storage_roots, "workstation_environment", lambda *a, **k: {})
+    permitting(world)
+    world.machine.launch = the_real_start_with_a_failing_suite(world)
+    first = tick(world)
+    assert (row(first)["state"], row(first)["attempts"]) == (S.REPEATABLE, 1) and "the test suite did not pass" in row(first)["repetition"]
+    assert first["scheduler"]["needs_a_person"] is False and switch(world) == "disabled"
+    record = world.work / "config" / "intake" / "authorizations" / f"2027-01-08_{FIRST}.json"
+    bytes_before = record.read_bytes()
+    assert "except the one repetition" in json.loads(bytes_before)["conditions"][0]
+
+    second = tick(world, at("2027-01-08", "08:20"))
+    log = (world.runtime / "scheduler" / f"start_{FIRST}.log").read_text(encoding="utf-8")
+    assert log.count("Running the full test suite on the arming commit") == 2, log          # no gate of the start refuses the same record
+    assert (row(second)["state"], row(second)["attempts"]) == (S.FAILED_START, 2) and row(second)["repetition"].startswith("used:")
+    assert armings(world) == 2 and record.read_bytes() == bytes_before and plans(world) == [f"{FIRST}.json"]
+    assert switch(world) == "disabled" and git(world.work, "rev-parse", "HEAD") == git(world.work, "rev-parse", "origin/main")
+    assert second["scheduler"]["needs_a_person"] is False                                   # one slot failed, not two
+    head = git(world.work, "rev-parse", "HEAD")
+    assert row(tick(world, at("2027-01-08", "08:35")))["state"] == S.FAILED_START and git(world.work, "rev-parse", "HEAD") == head   # no third
+
+    # the next slot fails once: two slots in a row, and its repetition waits for a person
+    stopped = tick(world, at("2027-01-11"))
+    assert (row(stopped, SECOND)["state"], row(stopped, SECOND)["attempts"]) == (S.REPEATABLE, 1) and stopped["scheduler"]["needs_a_person"]
+    held = tick(world, at("2027-01-11", "08:20"))
+    assert row(held, SECOND)["state"] == S.WAITING and "2 starts in a row failed" in row(held, SECOND)["reason"] and armings(world, SECOND) == 1
+    ctx = sched.context(world.work, world.machine, SCHEDULE)
+    assert sched.resume(ctx, "the suite is repaired") == [f"{FIRST}#2", SECOND]
+    world.machine.launch = world.start
+    ran = tick(world, at("2027-01-11", "08:35"))
+    assert (row(ran, SECOND)["state"], row(ran, SECOND)["attempts"]) == (S.RUNNING, 2) and row(ran, SECOND)["repetition"].startswith("used:")
+
+
+def test_a_repetition_refused_before_arming_is_still_due(world):
+    permitting(world)
+    world.start.how = "fail"
+    tick(world)
+    world.start.how = "refuse"
+    refused = tick(world, at("2027-01-08", "08:20"))
+    assert (row(refused)["state"], row(refused)["attempts"]) == (S.WAITING, 1) and "refused before arming" in row(refused)["reason"]
+    assert "the test suite did not pass" in row(refused)["repetition"]                    # why the first start stopped, not the refusal
+    world.start.how = "run"
+    ran = tick(world, at("2027-01-08", "08:35"))
+    assert (row(ran)["state"], row(ran)["attempts"]) == (S.RUNNING, 2) and len(world.start.commands) == 3 and len(set(map(tuple, world.start.commands))) == 1
+
+
+def an_intake_state_directory(world):
+    tool.state_directory(world.runtime, FIRST).mkdir(parents=True)
+
+
+def a_task_of_the_intake(world):
+    world.machine.task_exists = lambda intake_id: True
+
+
+def a_baseline_once_frozen(world):
+    baseline = f"docs/intake/BASELINE_FROZEN_2027-01-08_{FIRST}.json"
+    write(world.work, baseline, b"{}\n")
+    commit(world, "a baseline")
+    (world.work / baseline).unlink()                                      # gone from the tree, still in the history
+    commit(world, "removed")
+
+
+def armed_again_by_a_session(world):
+    tool.O.set_switch("enabled", world.work / tool.POLICY_RELATIVE)
+    git(world.work, "commit", "-q", "-m", f"Arm the intake {FIRST}: external_acquisition enabled (CPD-0029)", "--", tool.POLICY_RELATIVE)
+    tool.disarm(world.run, world.work, FIRST)
+
+
+def no_record_of_the_launch(world):
+    marker_of(world).unlink()
+
+
+def marker_with(**changes):
+    def change(world):
+        marker = json.loads(marker_of(world).read_text(encoding="utf-8"))
+        marker_of(world).write_bytes(record_json({**marker, **changes}))
+    return change
+
+
+@pytest.mark.parametrize("change, said", [
+    (an_intake_state_directory, "an intake state exists"),
+    (a_task_of_the_intake, "a scheduled task of this intake exists"),
+    (a_baseline_once_frozen, "a baseline was frozen"),
+    (armed_again_by_a_session, "(recorded: 1, in git: 2)"),
+    (no_record_of_the_launch, "no record of its own launch"),
+    (marker_with(armed_commit="0" * 40), "not the one of the scheduler's own start"),
+    (marker_with(returncode=2), "did not disarm cleanly"),
+    (marker_with(returncode=None), "not proven that the start process ended"),
+])
+def test_without_the_proof_there_is_no_repetition(world, change, said):
+    permitting(world)
+    world.start.how = "fail"
+    assert row(tick(world))["state"] == S.REPEATABLE
+    change(world)
+    world.start.how = "run"
+    status = tick(world, at("2027-01-08", "08:20"))
+    assert row(status)["state"] == S.FAILED_START and said in row(status)["repetition"], row(status)
+    assert len(world.start.commands) == 1 and switch(world) == "disabled"
+
+
+def test_a_permission_that_came_after_the_window_was_written_repeats_nothing(world):
+    world.start.how = "fail"
+    assert row(tick(world))["repetition"] == "none: the release does not permit a repetition"
+    permitting(world)
+    status = tick(world, at("2027-01-08", "08:20"))
+    assert row(status)["state"] == S.FAILED_START and "does not carry" in row(status)["repetition"] and len(world.start.commands) == 1
+
+
+def test_a_due_repetition_waits_for_a_clean_published_disarmed_checkout(world):
+    permitting(world)
+    world.start.how = "fail"
+    tick(world)
+    world.start.how = "run"
+    ctx = sched.context(world.work, world.machine, SCHEDULE)
+    assert sched.not_disarmed_now(ctx) is None
+    dirty(world)
+    assert "not clean" in sched.not_disarmed_now(ctx)
+    waiting = tick(world, at("2027-01-08", "08:20"))
+    assert (row(waiting)["state"], row(waiting)["attempts"]) == (S.WAITING, 1) and "not clean" in row(waiting)["reason"] and len(world.start.commands) == 1
+    commit(world, "not pushed", push=False)
+    assert "HEAD is not origin/main" in sched.not_disarmed_now(ctx)
+    git(world.work, "push", "-q", "origin", "main")
+    tool.O.set_switch("enabled", world.work / tool.POLICY_RELATIVE)
+    git(world.work, "commit", "-q", "-m", "Arm the canary of another session", "--", tool.POLICY_RELATIVE)
+    git(world.work, "push", "-q", "origin", "main")
+    assert "in the file" in sched.not_disarmed_now(ctx)
+    tool.disarm(world.run, world.work, "canary")
+    assert row(tick(world, at("2027-01-08", "08:35")))["state"] == S.RUNNING and len(world.start.commands) == 2
+
+
+def test_a_repetition_keeps_to_the_slot_and_a_slot_without_the_time_stays_failed(world):
+    permitting(world)
+    world.start.how = "fail"
+    tick(world)
+    world.start.how = "run"
+    status = tick(world, at("2027-01-08", "14:00"))                      # the written window would end more than 4 h after the slot
+    assert row(status)["state"] == S.FAILED_START and row(status)["repetition"] == "none: no time is left in the slot" and len(world.start.commands) == 1
+    ctx = sched.context(world.work, world.machine, SCHEDULE)
+    assert S.failed_starts_in_a_row(sched.rows_at(ctx, at("2027-01-12")), []) == [FIRST]          # after its slot it is still a failed start
+
+
+def test_a_start_ended_by_a_power_cut_is_disarmed_and_repeated_once_its_process_is_gone(world):
+    permitting(world)
+    world.start.how = "die"
+    world.alive[4711] = 1000
+    with pytest.raises(PowerCut):
+        sched.run_tick(world.work, world.machine, SCHEDULE)
+    assert row(tick(world, at("2027-01-08", "08:20")))["state"] == S.STARTING and len(world.start.commands) == 1
+    world.alive.clear()
+    world.start.how = "run"
+    status = tick(world, at("2027-01-08", "09:00"))                      # disarmed and, proven not to have asked anything, repeated
+    assert (row(status)["state"], row(status)["attempts"]) == (S.RUNNING, 2) and len(world.start.commands) == 2
+    assert "ended without disarming" in row(status)["repetition"]
 
 
 def test_a_start_ended_by_a_power_cut_is_disarmed_and_its_slot_closed(world):

@@ -986,6 +986,9 @@ Report: [`2026-10-10`](agent-runs/2026-10-10_governance-closure-and-autonomous-2
   (`tests/test_intake_scheduler.py`).
 - **Not activated:** no task is registered, no quarter release exists (the schedule names none, so nothing would be written), no
   window was started by it. A start from a scheduled task is unproven.
+- **2027-01-01, CPD-0093 amendment (built, validated offline only):** one repetition of a failed start that is proven to have
+  made no publisher request, where the quarter release carries the sentence (`QR-2027-Q1-1` does). No real repetition has run.
+  The line above on the release describes 2026-12-30.
 
 ## 6. Validation debt
 

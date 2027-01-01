@@ -12,7 +12,8 @@ start stays the start's own.
 ``register-task``, ``remove-task``   the scheduled task, from the primary checkout.
 
 What it never does: disarm or touch a switch or a file it did not arm or write; start a slot a second time after an
-arming; write a window without a committed, valid quarter release that lets it; push another session's commits; pull,
+arming -- except once, where the release permits it and it is proven that the first start made no publisher request;
+write a window without a committed, valid quarter release that lets it; push another session's commits; pull,
 merge, reset or stash. Its runtime directory ``<RUNTIME>/scheduler`` is a view and a memory of its own attempts; files
 there are overwritten or appended to, never removed.
 """
@@ -163,14 +164,14 @@ def lines(text: str) -> list[str]:
     return [line for line in text.splitlines() if line.strip()]
 
 
-def armed_commits(run) -> dict[str, str]:
-    """intake id -> the newest commit that armed it, from the subjects in HEAD."""
-    found: dict[str, str] = {}
+def armed_commits(run) -> dict[str, list[str]]:
+    """intake id -> the commits that armed it, newest first, from the subjects in HEAD."""
+    found: dict[str, list[str]] = {}
     for line in lines(run("git", "log", "--format=%H%x09%s", "--grep=^Arm the intake ", "HEAD", capture=True)):
         commit, _, subject = line.partition("\t")
         match = ARM.match(subject)
         if match:
-            found.setdefault(match.group(1), commit)
+            found.setdefault(match.group(1), []).append(commit)
     return found
 
 
@@ -194,9 +195,69 @@ def alive(ctx: Context, marker: dict | None) -> bool:
     return born is not None and born == marker.get("born")
 
 
+def repeat_refusal(ctx: Context, slot, marker: dict | None, armings: list[str], release: dict | None) -> str | None:
+    """Why the failed start of this slot is **not** repeated, or ``None``. Each line proves one thing from the release, git
+    or the runtime workspace; what cannot be read proves nothing.
+
+    The proof that no publisher was asked anything: only the controller of an intake asks, its tick reads the intake's state,
+    and ``intake_operator.command_start`` writes that state after the baseline and the preflight. So: no state directory, no
+    scheduled task of the intake, and (stricter than needed) no baseline. Whether the switch is off and the checkout is
+    clean and published is asked when the repetition is launched (:func:`not_disarmed_now`)."""
+    try:
+        if release is None or S.REPEAT_CONDITION not in release["conditions"]:
+            return "the release does not permit a repetition"
+        if tool.state_directory(ctx.runtime, slot.intake_id).exists():
+            return "an intake state exists: publisher requests cannot be ruled out"
+        record = json.loads(ctx.run("git", "show", f"HEAD:{slot.record_path}", capture=True))
+        if S.REPEAT_CONDITION not in record["conditions"]:
+            return "the window record does not carry the release's permission"
+        if not marker:
+            return "the scheduler has no record of its own launch of this slot"
+        if marker.get("armings") != 1 or len(armings) != 1:
+            return f"one arming by a start of this scheduler is not proven (recorded: {marker.get('armings')}, in git: {len(armings)})"
+        if armings[0] != (marker.get("first_armed_commit") or marker.get("armed_commit")):
+            return "the arming commit is not the one of the scheduler's own start"
+        if marker.get("returncode") is None:
+            # ended without returning: only the first start, disarmed by this scheduler, and its process provably gone
+            if marker.get("repetition") or not marker.get("recovered_at") or not marker.get("pid") or marker.get("born") is None or alive(ctx, marker):
+                return "it is not proven that the start process ended"
+        elif marker["returncode"] == 0:
+            return "the start reported success and left no intake: a person has to look"
+        elif marker["returncode"] == 2:
+            return "the start did not disarm cleanly: a person has to look"
+        baselines = f"docs/intake/BASELINE_FROZEN_*_{slot.intake_id}.json"
+        if any(ctx.repository.glob(baselines)) or ctx.run("git", "log", "--format=%H", "HEAD", "--", baselines, capture=True).strip():
+            return "a baseline was frozen for this intake"
+        if ctx.machine.task_exists(slot.intake_id):
+            return "a scheduled task of this intake exists"
+    except (tool.Stop, OSError, ValueError, KeyError, TypeError) as failure:
+        return f"it cannot be proven: {failure}"[:300]
+    return None
+
+
+def not_disarmed_now(ctx: Context) -> str | None:
+    """Right before a repetition: the checkout clean, ``HEAD`` = ``origin/main`` and the switch ``disabled`` in the file, in
+    ``HEAD`` and on ``origin/main``. ``None``, or what is not so."""
+    run = ctx.run
+    if lines(run("git", "status", "--porcelain", "--untracked-files=all", capture=True)):
+        return "no repetition yet: the working tree is not clean"
+    if run("git", "rev-parse", "HEAD", capture=True).strip() != run("git", "rev-parse", "origin/main", capture=True).strip():
+        return "no repetition yet: HEAD is not origin/main"
+    if tool.O.switch_state(policy=ctx.repository / tool.POLICY_RELATIVE) != "disabled":
+        return "no repetition yet: the switch is not `disabled` in the file"
+    for reference in ("HEAD", "origin/main"):
+        if tool.O.switch_state(run("git", "show", f"{reference}:{tool.POLICY_RELATIVE}", capture=True)) != "disabled":
+            return f"no repetition yet: the switch is not `disabled` in {reference}"
+    return None
+
+
 def rows_at(ctx: Context, now: datetime) -> list[dict]:
     """Every slot of the schedule with its state at ``now``."""
     armed, rows = armed_commits(ctx.run), []
+    try:
+        release = load_release(ctx)[0]
+    except (intake.IntakeStopped, tool.Stop, OSError, ValueError):
+        release = None
     plans = set(lines(ctx.run("git", "ls-tree", "--name-only", "HEAD", "--", S.PLAN_RECORDS + "/", capture=True)))
     for slot in ctx.slots:
         state_file = tool.state_directory(ctx.runtime, slot.intake_id) / intake.STATE_FILE
@@ -208,15 +269,27 @@ def rows_at(ctx: Context, now: datetime) -> list[dict]:
                 written = json.loads(ctx.run("git", "show", f"HEAD:{slot.plan_path}", capture=True))["budget"]["duration_seconds"]
             else:
                 foreign = True
+        armings = armed.get(slot.intake_id, [])
+        was_armed = bool(armings or (marker and marker.get("armed")))
+        refused = repeat_refusal(ctx, slot, marker, armings, release) if was_armed else None
         state_name, reason = S.slot_state(
             slot, now, minimum_hours=ctx.schedule["minimum_hours"], maximum_overrun_hours=ctx.schedule["maximum_overrun_hours"],
-            intake_state=state, unreadable=state is None and state_file.exists(), armed=slot.intake_id in armed or bool(marker and marker.get("armed")),
-            starting=alive(ctx, marker), written_seconds=written)
-        if state_name == S.FAILED_START and marker and marker.get("stopped"):
+            intake_state=state, unreadable=state is None and state_file.exists(), armed=was_armed,
+            starting=alive(ctx, marker), written_seconds=written, repeatable=was_armed and refused is None)
+        attempts = max(len(armings), (marker or {}).get("armings", 0), int(was_armed))
+        first = (marker or {}).get("first_stopped") or (marker or {}).get("stopped") or "see the start log"
+        repetition = None
+        if state_name == S.REPEATABLE:
+            repetition = f"due: the first start stopped before any publisher request — {first}"
+        elif attempts >= 2 and (marker or {}).get("repetition"):
+            repetition = f"used: the first start stopped before any publisher request — {marker.get('first_stopped') or 'see the start log'}"
+        elif state_name == S.FAILED_START and was_armed:
+            repetition = f"none: {refused or 'no time is left in the slot'}"
+        if state_name in (S.FAILED_START, S.REPEATABLE) and marker and marker.get("stopped"):
             reason = f"{reason or 'the start failed'} — {marker['stopped']}"
         if foreign and state_name in S.STARTABLE:
             state_name, reason = S.WAITING, "files of this slot are committed that the scheduler did not write: it does not start them"
-        rows.append({**slot.as_record(), "state": state_name, "reason": reason})
+        rows.append({**slot.as_record(), "state": state_name, "reason": reason, "attempts": attempts, "repetition": repetition})
     return rows
 
 
@@ -411,11 +484,19 @@ def start_window(ctx: Context, slot, announce: Callable[[], None]) -> str | None
     quarter_release.check_record_in_checkout(ctx.run, ctx.repository, record, slot.record_path, plan, today)   # a revoked release launches nothing
     name, log = marker_name(slot.intake_id), ctx.directory / f"start_{slot.intake_id}.log"
     offset = log.stat().st_size if log.exists() else 0
+    before = armed_commits(ctx.run).get(slot.intake_id, [])
+    earlier = read_json(ctx.directory / name) or {}
+    armings = earlier.get("armings", 0)
+    repetition = bool(before or armings)
+    # of a repetition, what the first start left: its arming commit and why it stopped
+    first_commit = (earlier.get("first_armed_commit") or earlier.get("armed_commit")) if repetition else None
+    first_stopped = (earlier.get("first_stopped") if earlier.get("repetition") else earlier.get("stopped")) if repetition else None
     marker = {"intake_id": slot.intake_id, "at": stamp(ctx.machine.clock()), "head": ctx.run("git", "rev-parse", "HEAD", capture=True).strip(),
-              "pid": None, "born": None, "returncode": None, "armed": False, "armed_commit": None, "stopped": None,
-              "refusals": (read_json(ctx.directory / name) or {}).get("refusals", 0), "recovered_at": None}
+              "pid": None, "born": None, "returncode": None, "armed": repetition, "armed_commit": None, "stopped": None,
+              "refusals": earlier.get("refusals", 0), "recovered_at": None,
+              "armings": armings, "repetition": repetition, "first_armed_commit": first_commit, "first_stopped": first_stopped}
     keep(ctx, name, marker)
-    journal(ctx, "start launched", intake_id=slot.intake_id, release=release["release_id"])
+    journal(ctx, "start launched", intake_id=slot.intake_id, release=release["release_id"], repetition=repetition)
     announce()
     tool.stay_awake()
     process = ctx.machine.launch(start_command(ctx.repository, slot.record_path), log, ctx.repository)
@@ -423,17 +504,18 @@ def start_window(ctx: Context, slot, announce: Callable[[], None]) -> str | None
     keep(ctx, name, marker)
     code = process.wait()
     said = log.read_bytes()[offset:].decode("utf-8", errors="replace") if log.exists() else ""
-    arming = armed_commits(ctx.run).get(slot.intake_id)
-    if arming and ctx.run("git", "rev-parse", f"{arming}^", capture=True).strip() == marker["head"]:
-        marker["armed_commit"] = arming
+    new = [commit for commit in armed_commits(ctx.run).get(slot.intake_id, []) if commit not in before]     # of this launch only
+    if new and ctx.run("git", "rev-parse", f"{new[0]}^", capture=True).strip() == marker["head"]:
+        marker["armed_commit"] = new[0]
+    armed_now = bool(new) or bool(re.search(r"(?m)^Arming ", said))
     reasons = [line.strip() for line in said.splitlines() if line.startswith(("STOPPED", "FAILED", "INTERRUPTED", "!!!"))]
-    marker.update({"returncode": code, "armed": bool(arming) or bool(re.search(r"(?m)^Arming ", said)), "stopped": " ".join(reasons)[:400] or None})
-    marker["refusals"] += int(code != 0 and not marker["armed"])
+    marker.update({"returncode": code, "armed": repetition or armed_now, "armings": armings + int(armed_now), "stopped": " ".join(reasons)[:400] or None})
+    marker["refusals"] += int(code != 0 and not armed_now)
     keep(ctx, name, marker)
-    journal(ctx, "start returned", intake_id=slot.intake_id, exit=code, armed=marker["armed"], said=marker["stopped"])
+    journal(ctx, "start returned", intake_id=slot.intake_id, exit=code, armed=armed_now, said=marker["stopped"])
     if code == 0:
         return None
-    if marker["armed"]:
+    if armed_now:
         return f"the start failed after arming (exit {code}): {marker['stopped'] or 'see the start log'}"
     return f"the start refused before arming (exit {code}); the same record is used again: {marker['stopped'] or 'see the start log'}"
 
@@ -479,6 +561,8 @@ def recover_start(ctx: Context) -> None:
     if (tool.state_directory(ctx.runtime, intake_id) / intake.STATE_FILE).exists() or tool.another_intake_running(ctx.runtime, intake_id):
         return                                                     # an intake owns the switch: its own tick disarms
     problems = tool.disarm(push_only_of(ctx.run, intake_id), ctx.repository, intake_id)
+    if marker.get("returncode") is None:                           # this arming is proven to be of that launch, and was not yet counted
+        marker.update({"armed_commit": commit, "armings": marker.get("armings", 0) + 1})
     marker.update({"armed": True, "recovered_at": stamp(ctx.machine.clock()), "stopped": "the start process ended without disarming; disarmed by the scheduler"})
     keep(ctx, marker_name(intake_id), marker)
     journal(ctx, "disarmed after a start that did not finish", intake_id=intake_id, problems=problems)
@@ -516,6 +600,10 @@ def attempt(ctx: Context, slot, row: dict, now: datetime, announce: Callable[[],
                 return f"the window cannot be written: {failure}"[:600], True
             if why:
                 return why, False
+        if row["state"] == S.REPEATABLE:
+            why = not_disarmed_now(ctx)
+            if why:
+                return why, False
         return start_window(ctx, slot, announce), False
     except (intake.IntakeStopped, tool.Stop, LookupError, ValueError, OSError) as failure:
         return f"the window is not started: {failure}"[:600], True
@@ -536,6 +624,7 @@ def tick(ctx: Context) -> dict:
     slot = S.current_slot(ctx.slots, now)
     row = next((r for r in rows if slot and r["intake_id"] == slot.intake_id), None)
     why = None
+    found = row["state"] if row else None                                                # as this tick found it
     if row and row["state"] in S.STARTABLE:
         why, needed = precheck(ctx, rows, now.astimezone().date(), may_push=True)
         if why is None:
@@ -545,7 +634,8 @@ def tick(ctx: Context) -> dict:
             rows = rows_at(ctx, now)
             row = next(r for r in rows if r["intake_id"] == slot.intake_id)
         if why:
-            if row["state"] in S.STARTABLE:
+            failed_in_this_tick = row["state"] == S.REPEATABLE and found != S.REPEATABLE      # it stays so: not waiting for anything
+            if row["state"] in S.STARTABLE and not failed_in_this_tick:
                 row.update({"state": S.WAITING, "reason": why})
             if needed:
                 person.append(why)
