@@ -18,6 +18,9 @@ the shared NLP work, no further large discovery.
   quarter, budgets of the plan of 31.12.
 - **Nothing is collected yet.** Window 1 is written and started by a session on 04.01.
 - **141 outlets, 203 channels** in the dry derivation for window 1, no outlet left out.
+- `intake_scheduler.py check` from the primary checkout after the merge (read-only): `ready: true`, no reasons, for the slot
+  `q1-20270108T0800` (08.01. 08:00 to 10.01. 20:00, 141 outlets, 203 channels, quota block present). It says nothing about
+  window 1, which is written by hand.
 - The scheduled task is **not** registered (condition of the order: after a successful first window).
 
 `IN_PROGRESS` because: the preservation of the canary packs, window 1 and the activation of the scheduled task are still to come.
