@@ -150,8 +150,10 @@ wait for the radio, except for LA-2.
 
 1. `python scripts/linguistic_backfill.py plan --store <workspace>/csd/store --index <workspace>/csd/index.sqlite --compute 2000`
    (dry run, writes nothing). Expect `documents_to_do` = documents with tokens and `failed` empty.
-2. Rehearse on a **copy** of the store and its work index (`csd_press copy-store`, a copy of `index.sqlite`): steps 4 to 6 there.
-   Not done in LA-P2; it measures the freeze and shows any surprise where it costs nothing.
+2. Rehearse on a **copy** of the store and its work index: steps 4 to 9 there. Done once on 31.12.2026 (below); repeat it if
+   code, rules or stock have changed materially. `csd_press copy-store` is **not read-only on its source**: it takes the store's
+   writer lock and so blocks the intake while it copies. Without `--state` it verifies every frozen state, which is far slower than
+   the copy (8 of 568 states took 14 minutes; copying 3.9 GB took 66 s).
 3. A verified backup copy of the store is newer than the last state (`csd_press preserve-status`).
 
 The interpreter is the one of the gates (it has `pyarrow` and `duckdb`).
@@ -166,19 +168,22 @@ The interpreter is the one of the gates (it has `pyarrow` and `duckdb`).
 
 ### Backfill (LA-P4)
 
-6. Set `morph_post.backfill` (decision), merge. Stop the publisher task for the run, or choose a time between two cycles: the
-   backfill holds the store's writer lock while it runs.
+6. Set `morph_post.backfill` (decision), merge. The backfill holds the store's writer lock for its whole run (measured: 22.5
+   minutes for `morph_post` and the verbal complexes), longer than the 15 minutes between two cycles: stop the publisher and cycle
+   tasks for it, and keep clear of the compaction and backup windows of the CSD tasks.
 7. `python scripts/linguistic_backfill.py backfill --store <...> --index <...> --state w-<time>-backfill --workdir <workspace>/csd/backfill`
    (`--max-documents N` for slices). An interrupted run is repeated with the same `--state` and `--workdir`; written parts are not
    computed again. A second run after completion writes nothing.
-8. Check: the report has `failed` empty, `remaining` 0 and `token_parts_unchanged` true; `csd_press verify --store <...> --state
-   <new state> --full`; the rows of §3 on the same stock.
+8. Check: the report has `failed` empty, `remaining` 0 and `token_parts_unchanged` true (`documents_done` and `documents_to_do`
+   in it are the values from **before** the run: read `remaining`); `csd_press verify --store <...> --state <new state> --full`;
+   the rows of §3 on the same stock.
 
 `introduce` may be skipped when the backfill comes at once: the backfill adds the layer itself.
 
 ### Release (LA-P5)
 
-9. Set `morph_post.release` (decision). `csd_press freeze` takes the layer only if the switch is on **and** every member with tokens
+9. Set `morph_post.release` (decision). `csd_press freeze --store <...> --from-state <state> --release-id <id> --decision-id
+   CPD-nnnn --by <name>` takes the layer only if the switch is on **and** every member with tokens
    has a current document row computed on the bound tokens; otherwise the layer and its document table are left out and
    `readings.linguistic_layers` of the release says why. `freeze` also refuses a release that binds an incomplete layer.
 10. Before the first such release: the release's data dictionary (supplements) needs the new columns.
@@ -223,6 +228,26 @@ extrapolation or an estimate; everything else is measured or counted.
 | form of the measured figures | measured with the layer as a table of its own; as a stand-off layer of `tokens` the rows, values and content digests are the same, each part also binds its token part id; not measured again |
 | backup copies of the store | copy the new files once; the verification register (`EVIDENCE.jsonl`) grows with the new parts, not measured |
 | Observatory export | reads `documents` and `relations` only; a backfill state is a new state for its composition cache, figures unchanged (read in the code, not run) |
+
+### Rehearsal on a copy (31.12.2026): measured
+
+Both layers on a copy of the head `w-20261230T231201` (48,471 documents, 30,388,764 tokens), switches set only in a throwaway
+checkout; `introduce`, backfill, second run, `verify --full`, freeze of a release of the copy and its verification all passed,
+`failed` empty, `remaining` 0, `token_parts_unchanged` true, the second run wrote nothing. These figures replace the estimates above
+and in section 9. Not covered: new documents through an intake (LA-P3), interruption and resumption, `remove`, the Studies reader on
+this release, the data dictionary.
+
+| | Measured |
+|---|---|
+| `morph_post` rows | head 858,418; documents of release `coprepan-csd-2026-12-26.001` 852,627, all counts of §3 reproduced |
+| verbal complexes `v3.2` / members | head 2,927,723 / 3,358,476; release 26.12. documents 2,906,887 / 3,334,574 |
+| time | introduce 23 s; **backfill 1,349 s**; `verify --full` 636 s; freeze 66 s; verify of the release (evidence reused) 31 s; together about 35 minutes |
+| peak memory | up to 4.3 GB working set, 5.9 GB private (`verify --full`); backfill 3.5 / 5.4 GB |
+| bound parts | 633,095 -> 875,298 (+38 %) |
+| new in the store | 125 segments (108 MB), 250 catalogue files (40 MB); **each new state about 20 MB** |
+| a supplementing backup | 396 new files, 208 MB, plus the grown registry files (from a file comparison; no backup run) |
+| work index | 1,538 -> 1,784 MB |
+| verification register of the copy | `EVIDENCE.jsonl` 269 -> 633 MB across `verify --full` and freeze (probably the former) |
 
 ## 9. The verbal complexes (`corapan3-verbal-complex/v3.2`): built, partly qualified, partly approved, OFF
 

@@ -2,7 +2,8 @@
 
 Collection holds the ceiling on an estimate (:func:`coprepan.quota.braked`), so only this cut guarantees a number. A country
 above the ceiling keeps its documents in the order of a fixed hash of their ids until the next would pass it: every outlet and
-day is thinned evenly. What is left out is labelled, never deleted. Not yet wired into a release.
+day is thinned evenly. What is left out is labelled, never deleted. A CO.PRE.PAN release calls it through
+:mod:`coprepan.csd.quarter_ceiling` (CPD-0095).
 """
 
 from __future__ import annotations

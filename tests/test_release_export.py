@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from coprepan import admission, analysis_contract, core_pipeline, extraction, identity
+from coprepan import admission, analysis_contract, core_pipeline, extraction, identity, quota
 from coprepan import release_contract as R
 from coprepan import release_export as X
 from support_crosscorpus import press_bundle
@@ -205,6 +205,41 @@ def test_corpus_text_is_not_exported_from_an_extractor_that_is_not_adopted(pipel
     with pytest.raises(extraction.ExtractorNotActive):
         pipeline.export(export_kind=X.KIND_CORPUS)
     assert not pipeline.exports.exists()
+
+
+def test_no_release_of_exports_holds_a_quarter_that_has_a_ceiling(pipeline, monkeypatch):
+    """CPD-0095: a v1 export carries no BODY word count, so the ceiling of CPD-0092 cannot be checked on it. The extractor gate is
+    lifted here, for this test only, to reach the release of kind ``release``."""
+    monkeypatch.setattr(type(extraction.BASELINE), "require_active", lambda self: None)
+    policy = {"state": R.KNOWN, "id": "fixture-selection/1", "sha256": "0" * 64}
+
+    def attempt(day: str | None, name: str):
+        versions = [entry["document_version_id"] for entry in pipeline.inputs()]
+        dates = {v: {"date": day, "basis": "json_ld"} for v in versions} if day else None
+        identifier, _ = pipeline.export(documents=pipeline.inputs(dates=dates), export_kind=X.KIND_CORPUS,
+                                        date_parser=PARSER if day else None)
+        directory = pipeline.exports.parent / "releases" / name
+        digest = X.build_release(directory, release_id=name, release_kind="release", exports_root=pipeline.exports,
+                                 export_ids=[identifier], created_at=CREATED, code_commit=COMMIT, selection_policy=policy)
+        return directory, digest
+
+    with pytest.raises(X.ExportRefused, match="QUARTER_CEILING_UNCHECKABLE.*2027-Q1"):
+        attempt("2027-01-15", "coprepan-2027.1")
+    with monkeypatch.context() as patched:                  # undated, fetched in a quarter that has a ceiling: no provable quarter
+        patched.setattr(quota, "FIRST_QUOTA_QUARTER", "2026-Q3")
+        with pytest.raises(X.ExportRefused, match="without a publication date"):
+            attempt(None, "coprepan-2026.2")
+    assert not (pipeline.exports.parent / "releases").exists()
+    undated, undated_digest = attempt(None, "coprepan-2026.2")                  # fetched before the first ceiling: as before
+    assert X.freeze_release(undated, exports_root=pipeline.exports, frozen_by="fixture", frozen_at=CREATED,
+                            confirmation=undated_digest)["state"] == "FROZEN"
+    directory, digest = attempt("2026-09-04", "coprepan-2026.1")                # before the first ceiling: as before
+    arguments = dict(exports_root=pipeline.exports, frozen_by="fixture", frozen_at=CREATED, confirmation=digest)
+    with monkeypatch.context() as patched:                                      # the freeze checks for itself
+        patched.setattr(quota, "FIRST_QUOTA_QUARTER", "2026-Q3")
+        with pytest.raises(X.FreezeRefused, match="QUARTER_CEILING_UNCHECKABLE"):
+            X.freeze_release(directory, **arguments)
+    assert X.freeze_release(directory, **arguments)["state"] == "FROZEN"
 
 
 def test_a_technically_unusable_fetch_is_labelled_and_not_exported(tmp_path):
