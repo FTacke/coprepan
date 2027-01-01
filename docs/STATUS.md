@@ -11,16 +11,16 @@ and quarter. Nothing is collected yet: window 1 is written and started by a sess
 after window 1 has ended successfully. The shared linguistic layers stay off
 ([start report](agent-runs/2027-01-01_coprepan-q1-release-and-start-readiness.md)).
 
-**CSD full copies retired in the code, 2027-01-01 (branch `ops/csd-lasting-copy-2026-12-30`; in force with its merge).** No command
-makes or thins a dated full copy any more; `backup` and `preserve` are the lasting ones and the registered tasks need no change. The
-first transfer to the share ended `PRESERVED` (31.12. 21:31 to about 00:36); the restore from the share passed on 01.01. (13,948 files,
-3.90 GB; all 567 states verified). The dated directories on D: and on the share still exist and await the project lead's release
-([CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addendum).
+**CSD full copies retired, 2027-01-01 (in `main`).** No command makes or thins a dated full copy any more; `backup` and `preserve` are the
+lasting ones. The share is restore-proven (all 567 states of 01.01.) and its first incremental run passed. The redundant dated copies are removed
+(D: nine, share three; 33.26 GB net by file size); one fallback per medium stays (D: 30.12., share 27.12.), and the records of each removed copy
+are in `lasting/retired_copies/` ([run report](agent-runs/2026-12-30_csd-lasting-copy.md),
+[CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addenda).
 
 **CSD copies and working states, 2026-12-30 ([CPD-0089](decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md);
 [run report](agent-runs/2026-12-30_csd-lasting-copy.md)): one lasting copy per medium and one working state a day are SWITCHED ON.**
 Cycle and backup since 30.12., 23:56; the share task since 31.12., 17:55, without parallel operation. The lasting copy on D: is verified. The first transfer to
-the share is complete and restore-proven (01.01.). No dated copy is removed.
+the share is complete and restore-proven (01.01.). The redundant dated copies were removed on 01.01. (block above).
 
 **CSD backup retention, 2026-12-30: 14 daily and 8 weekly copies SUSPENDED the same day, never active; nothing is removed.** The
 backup is to become incremental ([CPD-0087](decisions/CPD-0087_csd-backup-retention-daily-and-weekly.md), section "Suspended"). Before the suspension: The operator
