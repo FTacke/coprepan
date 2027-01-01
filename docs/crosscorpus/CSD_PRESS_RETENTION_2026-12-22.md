@@ -1,5 +1,9 @@
 # CSD press: retention of working states and compacted-away segments (audit closure 2026-12-22)
 
+> **2027-01-01 ([CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md), addendum):** dated backup copies,
+> `--keep` and `backup-coverage` described below no longer exist. The retention of working states is unchanged; its proof is the
+> lasting copy. Historical text.
+
 Status: implemented and qualified on synthetic stores; **no retention task is scheduled and no default period exists**. Nothing is
 deleted by it: a state directory is moved into an archive root, a segment is retired by the contract's own `Store.retire`.
 

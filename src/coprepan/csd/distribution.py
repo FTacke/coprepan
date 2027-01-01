@@ -22,7 +22,7 @@ CONTRACT_DIR = "contracts/crosscorpus-scientific-dataset-v1"
 
 
 def _copies(backup_root: Path) -> list[tuple[str, dict[str, Any], Path]]:
-    """``(date, record, store directory)`` of every verified dated copy, newest first."""
+    """``(name, record, store directory)`` of every verified BACKUP copy: the lasting one first, then dated ones that still exist."""
     if not backup_root.is_dir():
         raise StoreError(f"{backup_root} is no directory: no backup root")
     out = []
