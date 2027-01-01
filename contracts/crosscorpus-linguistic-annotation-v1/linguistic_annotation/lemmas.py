@@ -2,7 +2,8 @@
 
 It reads the lemma the chain has so far (``post_lemma`` of ``morph_post`` where a rule set it, else the parser's) and never writes over it: its answer stands in columns
 of its own, with the rule that made it. The decision functions are those of ``tools/nlp_dev/lemmas.py`` of panhispanic_studies as the expert check of 2026-12-31 saw them
-(sha256 2ce91ad2b5a69dec85990dcd90106f309e0d9d98a5d7545110dcb801ffecfe63); only the loading of the files differs. Rules can be switched off in ``INSTRUMENT.json``
+(sha256 2ce91ad2b5a69dec85990dcd90106f309e0d9d98a5d7545110dcb801ffecfe63); the loading of the files differs, and NO_INFINITIVE has been narrowed since: it no longer
+gives its verb where the neighbouring words show a noun or a foreign passage (:func:`verb_place`, not part of that check). Rules can be switched off in ``INSTRUMENT.json``
 (``components.lemmas.rules_off``) for both corpora at once; there is no other switch. What is changed here is changed in the component's digest.
 """
 
@@ -45,6 +46,17 @@ MARKERS = {"anda": "andar", "andá": "andar", "vamos": "ir", "venga": "venir", "
 #: shortened adjectives and the adjective they belong to
 APOCOPE = {"buen": "bueno", "gran": "grande", "primer": "primero", "tercer": "tercero", "postrer": "postrero"}
 PRONOUN = {"yo", "tú", "él", "se", "vos", "usted"}
+# What stands beside a verb form, for NO_INFINITIVE (:func:`verb_place`). All are words of Spanish grammar, none a list of forms to correct or to spare.
+#: a finite verb follows: "que", "no", a pronoun before the verb, a subject pronoun
+BEFORE_VERB = frozenset("que no se me te nos os le les lo ojalá usted ustedes yo tú él ella ellos ellas nosotros nosotras vos quien quién quienes".split())
+#: also a pronoun before the verb, where the parser says it is one and no article
+BEFORE_VERB_IF_PRONOUN = frozenset("la los las".split())
+#: an object or a person addressed follows the verb
+AFTER_VERB = frozenset("lo la los las el un una uno unos unas su sus mi mis tu tus este esta estos estas ese esa esos esas eso esto usted ustedes vos".split())
+#: after one of these the word is the head of a noun phrase, whatever follows it
+NOMINAL_BEFORE = frozenset("el un una del al de en con por sin para sobre entre su sus mi mis tu tus este ese esta esa otro otra".split())
+#: parts of speech of the word before that leave room for a finite verb; None: the form opens its sentence
+OPEN_BEFORE = frozenset({None, "PUNCT", "CCONJ", "SCONJ", "ADV", "INTJ", "VERB"})
 
 
 def plain(x): return x.translate(PLAIN)
@@ -78,8 +90,9 @@ def narrow(verbs, host, clitics):
 class Lexicon:
     def __init__(self, data: bytes, nominal: set):
         self.nominal = nominal; rows = csv.DictReader(io.TextIOWrapper(lzma.open(io.BytesIO(data)), encoding="utf-8")); self.forms, self.hosts, self.infinitives = {}, {}, {}
+        self.guard = {}
         for r in rows:
-            L = r["lemmas"].split(); self.forms.setdefault(r["form"], (L, r["readings"].split()))
+            L = r["lemmas"].split(); self.forms.setdefault(r["form"], (L, r["readings"].split())); self.guard.setdefault(r["form"], r["guard"] or "")
             codes = {x[0] for x in r["readings"].split()}
             if codes & {"M", "S"}: self.hosts.setdefault(plain(r["form"]), set()).update(L)          # only imperative and subjunctive carry a clitic behind them
             for x in L: self.infinitives.setdefault(plain(x), x)
@@ -142,6 +155,22 @@ def verb(lx, form, lemma):
     if attached and sound and head in L: return head, "CLITIC_OFF"
     if len(L) == 1: return (None, "KEEP") if lemma in L else (next(iter(L)), "CLITIC_HOST")
     return None, "KEEP" if sound and not attached and head in L else "AMBIGUOUS"
+
+
+def verb_place(lx, form, before=None, before_upos=None, after=None):
+    """May NO_INFINITIVE give ``form`` its verb where it stands? ``before`` / ``after``: the neighbouring words of the same sentence, None where there is none.
+    The guard of the lexicon names the forms that are also another word: "N" the parser reads them as another part of speech (pase, saque, sujeta), "F" they are
+    a word of another language too (are, use). Such a form keeps its lemma unless the neighbours speak for a verb; one with "F" needs a Spanish neighbour that
+    says so. Forms without either, and infinitives, are not looked at here."""
+    f, b, a = form.lower(), (before or "").lower() or None, (after or "").lower()
+    guard = lx.guard.get(f, "")
+    if ("N" not in guard and "F" not in guard) or INFINITIVE.search(plain(f)):
+        return True
+    if b in (BEFORE_VERB - {"no"} if "F" in guard else BEFORE_VERB) or (b in BEFORE_VERB_IF_PRONOUN and before_upos == "PRON"):
+        return True
+    if a in AFTER_VERB and b not in NOMINAL_BEFORE:
+        return True
+    return "F" not in guard and (before_upos if b else None) in OPEN_BEFORE
 
 
 def noun(table, form, upos, lemma, start=False):
@@ -211,8 +240,10 @@ def load_rules(bundle_dir: str | Path, instrument: Mapping[str, Any]) -> Rules:
     return Rules(Lexicon(held[LEXICON], {r["form"] for r in rows(NOMINAL)}), table, off, part["id"], part["sha256"], {})
 
 
-def judge(rules: Rules, form: str | None, upos: str | None, lemma: str | None, start: bool = False) -> Judgement:
-    """The row of the layer for one token, or :data:`NOTHING`. ``lemma``: the one the chain has so far. ``start``: first word of its sentence."""
+def judge(rules: Rules, form: str | None, upos: str | None, lemma: str | None, start: bool = False, around: tuple = (None, None, None)) -> Judgement:
+    """The row of the layer for one token, or :data:`NOTHING`. ``lemma``: the one the chain has so far. ``start``: first word of its sentence. ``around``: the word
+    before in the same sentence, its part of speech and the word after (read for NO_INFINITIVE only). A verb that NO_INFINITIVE would give where the neighbours
+    speak against it is not given: the row says AMBIGUOUS and names the rule, also while the rule is switched off."""
     if not form or not lemma or upos not in ("VERB", "AUX", "NOUN", "ADJ"):
         return NOTHING
     key = (form, upos, lemma, bool(start))
@@ -224,4 +255,6 @@ def judge(rules: Rules, form: str | None, upos: str | None, lemma: str | None, s
         else:
             found = Judgement(None, rule, rule) if rule in ("AMBIGUOUS", "OPEN") else NOTHING
         rules.cache[key] = found
+    if found.l1_rule == "NO_INFINITIVE" and found.l1_state in ("CHANGED", "WITHHELD") and not verb_place(rules.lexicon, form, *around):
+        return Judgement(None, "NO_INFINITIVE", "AMBIGUOUS")
     return found

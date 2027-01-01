@@ -98,7 +98,11 @@ def lemma_l1(rules: lemmas.Rules, tokens: Iterable[tuple[Any, str, str, str, Any
     if (part["id"], part["sha256"]) != (rules.id, rules.sha256):
         raise ValueError(f"the rules loaded are not the instrument's {part['id']} {part['sha256'][:16]}")
     rows, seen, sentences = [], set(), set()
-    for anchor, form, upos, lemma, sentence in tokens:
+    tokens = list(tokens)
+    for i, (anchor, form, upos, lemma, sentence) in enumerate(tokens):
+        before = tokens[i - 1] if i and tokens[i - 1][4] == sentence else None
+        after = tokens[i + 1] if i + 1 < len(tokens) and tokens[i + 1][4] == sentence else None
+        around = (before and before[1], before and before[2], after and after[1])
         if anchor in seen:
             raise ValueError(f"two tokens with the anchor {anchor!r}")
         seen.add(anchor)
@@ -106,10 +110,10 @@ def lemma_l1(rules: lemmas.Rules, tokens: Iterable[tuple[Any, str, str, str, Any
         if sentence not in sentences and any(c.isalnum() for c in form or ""):
             sentences.add(sentence)
             start = True
-        before = post_rows.get(anchor)
-        if before and before.get("rule_id"):
-            lemma = before.get("post_lemma") or lemma
-        found = lemmas.judge(rules, form, upos, lemma, start)
+        corrected = post_rows.get(anchor)
+        if corrected and corrected.get("rule_id"):
+            lemma = corrected.get("post_lemma") or lemma
+        found = lemmas.judge(rules, form, upos, lemma, start, around)
         if found is not lemmas.NOTHING:
             rows.append({"anchor": anchor, **found._asdict()})
     if unread := set(post_rows) - seen:

@@ -1,5 +1,5 @@
 {
- "note": "Made-up single tokens. Expected answers: tools/nlp_dev/lemmas.py (sha256 2ce91ad2...) of panhispanic_studies, the qualified implementation.",
+ "note": "Made-up single tokens. Expected answers: tools/nlp_dev/lemmas.py (sha256 2ce91ad2...) of panhispanic_studies, the qualified implementation. Cases with 'around' (word before, its part of speech, word after in the sentence): NO_INFINITIVE beside its neighbours, added 2027-01-01.",
  "cases": [
   {
    "form": "dígaselo",
@@ -284,6 +284,11 @@
     "hablar",
     "NO_INFINITIVE",
     "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
    ]
   },
   {
@@ -710,6 +715,11 @@
     "llegar",
     "NO_INFINITIVE",
     "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
    ]
   },
   {
@@ -730,6 +740,256 @@
     null,
     null,
     null
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "que",
+    "SCONJ",
+    null
+   ],
+   "on": [
+    "pasar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    null,
+    null,
+    "lo"
+   ],
+   "on": [
+    "pasar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "y",
+    "CCONJ",
+    "una"
+   ],
+   "on": [
+    "pasar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "la",
+    "PRON",
+    null
+   ],
+   "on": [
+    "pasar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "la",
+    "DET",
+    null
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "triángulo",
+    "NOUN",
+    "filtrado"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "de",
+    "ADP",
+    "con"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "pase",
+   "upos": "VERB",
+   "lemma": "pase",
+   "around": [
+    "el",
+    "DET",
+    "la"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "sujeta",
+   "upos": "VERB",
+   "lemma": "sujeta",
+   "around": [
+    "ha",
+    "AUX",
+    "a"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "are",
+   "upos": "VERB",
+   "lemma": "are",
+   "around": [
+    "we",
+    "PROPN",
+    "solving"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "use",
+   "upos": "VERB",
+   "lemma": "use",
+   "around": [
+    "no",
+    "ADV",
+    "in"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "use",
+   "upos": "VERB",
+   "lemma": "use",
+   "around": [
+    "o",
+    "CCONJ",
+    "una"
+   ],
+   "on": [
+    "usar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "compare",
+   "upos": "VERB",
+   "lemma": "compare",
+   "around": [
+    ",",
+    "PUNCT",
+    "el"
+   ],
+   "on": [
+    "comparar",
+    "NO_INFINITIVE",
+    "CHANGED"
+   ],
+   "no_infinitive_off": [
+    null,
+    "NO_INFINITIVE",
+    "WITHHELD"
+   ]
+  },
+  {
+   "form": "compare",
+   "upos": "VERB",
+   "lemma": "compare",
+   "around": [
+    "pero",
+    "CCONJ",
+    "otras"
+   ],
+   "on": [
+    null,
+    "NO_INFINITIVE",
+    "AMBIGUOUS"
+   ]
+  },
+  {
+   "form": "xyzlo",
+   "upos": "VERB",
+   "lemma": "xyz él",
+   "on": [
+    null,
+    "OPEN",
+    "OPEN"
    ]
   }
  ]

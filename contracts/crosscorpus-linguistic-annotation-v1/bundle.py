@@ -120,19 +120,19 @@ def conformance(root: Path = HERE) -> list[str]:
 
 
 def lemma_conformance(instrument: dict, root: Path = HERE) -> list[str]:
-    """The reference cases of the lemma layer, with its rules on and with one switched off, and the words of its approval."""
+    """The reference cases of the lemma layer, with its rules on and with each of two switched off, and the words of its approval."""
     wrong, cases = [], json.loads((root / "conformance/lemmas.json").read_text(encoding="utf-8"))
     try:
         on = lemmas.load_rules(root, instrument)
     except lemmas.Refused as error:
         return [f"lemma tables: {error}"]
-    off = on._replace(off=frozenset({"CLITIC_HOST"}), cache={})                  # the other state of the switch, for the same files
     for case in cases["cases"]:
-        given = (case["form"], case["upos"], case["lemma"], case.get("start", False))
+        given = (case["form"], case["upos"], case["lemma"], case.get("start", False), tuple(case.get("around") or (None, None, None)))
         if list(lemmas.judge(on._replace(off=frozenset(), cache={}), *given)) != case["on"]:
             wrong.append(f"lemma of {case['form']!r}")
-        if list(lemmas.judge(off, *given)) != case.get("clitic_host_off", case["on"]):
-            wrong.append(f"lemma of {case['form']!r} with CLITIC_HOST switched off")
+        for rule in ("CLITIC_HOST", "NO_INFINITIVE"):                           # the other state of each switch, for the same files
+            if list(lemmas.judge(on._replace(off=frozenset({rule}), cache={}), *given)) != case.get(f"{rule.lower()}_off", case["on"]):
+                wrong.append(f"lemma of {case['form']!r} with {rule} switched off")
     groups = instrument["approval"]["lemmas"]["groups"]
     if sorted(rule for group in groups.values() for rule in group["rules"]) != sorted(lemmas.RULES):
         wrong.append("the approval of the lemmas does not name every rule once")

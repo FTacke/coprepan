@@ -149,17 +149,23 @@ punctuation itself and leads heads on through it. The corpus writes its own toke
 | `lemma_l1_documents` | one per document, also with no row: `lemma_id`, `lemma_sha256`, `correction_sha256`, `input_sha256`, `n_rows`, `annotation_identity` |
 
 - **Nothing is written over.** The effective lemma of a token is `l1_lemma`, else `post_lemma`, else the parser's `lemma`. A reader says which it took.
-- **States.** `CHANGED`; `AMBIGUOUS` (the form allows several lemmas: the rule names itself and gives none); `OPEN` (a case the tables do not decide);
-  `WITHHELD` (the rule is switched off: what it would have touched stays visible).
+- **States.** `CHANGED`; `AMBIGUOUS` (no lemma is given: `l1_rule` is `AMBIGUOUS` where the form allows several, and `NO_INFINITIVE` where the neighbouring words
+  speak against the verb that rule would give); `OPEN` (a case the tables do not decide, `l1_rule` `OPEN`); `WITHHELD` (the rule is switched off: what it would
+  have changed stays visible).
+- **`NO_INFINITIVE` beside its neighbours.** Most forms it meets are also a noun (*pase*, *saque*) or a word of another language (*are*, *use*): the guard of the
+  lexicon says which. Such a form gets its verb only where the word before or after in the same sentence allows a finite verb (`lemmas.verb_place()`: "que", "no",
+  a pronoun before; an object after; no noun, determiner or preposition before). A foreign word needs Spanish grammar beside it. Elsewhere the lemma stays as it
+  was, which is visibly no infinitive.
 - **Input.** `layers.lemma_l1()` reads every token of a document in stored order, the parser's lemma and `post_lemma`, and the document row of `morph_post`. It needs
   `morph_post` of this instrument for the same parser output and refuses its own layer as input. The first word of a sentence matters for nouns and adjectives only:
-  a capital inside a sentence may be part of a name and stays.
+  a capital inside a sentence may be part of a name and stays. `NO_INFINITIVE` also reads the neighbouring token of the same sentence and its part of speech.
 - **Verbal complexes** keep reading the parser's lemma and `post_lemma`, not this layer.
 - **A rule switched off** is `components.lemmas.rules_off` in `INSTRUMENT.json`, never a setting of a corpus. It changes the component's digest and with it the
   instrument: both corpora get it from the same sealed version, stored layers become stale, and an approval given for the other set no longer counts.
 - **Release check:** `layers.lemma_release_problems()` beside `layers.release_problems()`: every document of the release, one rule set, current identities, an approval. A reader admits the layer only with the approval of the
   instrument it pins and with that instrument's digest of the component; it computes no lemma itself.
-- **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST` and the rare rules only a
-  blind check by language models, which qualifies nothing (Studies `docs/nlp_dev/VALIDATION_L1_AI.md`). Known fault of `NO_INFINITIVE`: a foreign word or a noun the parser
-  tagged as a verb gets a Spanish verb as lemma (English *are* gives *arar*).
+- **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST`, `ACCENT` and
+  `MARKER` a blind check by language models, which qualifies nothing, and the project lead's decision to take them (Studies `docs/nlp_dev/VALIDATION_L1_AI.md`).
+  `NO_INFINITIVE` is switched off until the project lead decides. Known faults of it: a mis-transcribed word can still get a verb, and *véngase* gets *vengar*
+  for *venir*.
 
