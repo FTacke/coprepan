@@ -1,7 +1,7 @@
 # 2027-01-01 — CO.PRE.PAN: closing the preparation of the Q1 intake (Session D)
 
 ```text
-Status:              COMPLETE
+Status:              PASS
 run_started_at:      2027-01-01T19:27:00+01:00 (order received, about)
 timezone:            Europe/Berlin
 Kind:                defect repair, verification, qualification from preserved pages, coordination
@@ -15,7 +15,7 @@ the incremental backups without new full copies; coordinate the later activation
 
 ## 1. Result
 
-`COMPLETE`: the five points of the order are done, and the two checks left for the night passed (sections 2 and 5). Window 1
+`PASS`: the five points of the order are done, and the two checks left for the night passed (sections 2 and 5). Window 1
 (04.01.) and the registration of the scheduled task (after it) are follow-ups, not part of this run's result.
 
 ## 2. Empty lemmata
