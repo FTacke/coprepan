@@ -20,7 +20,7 @@
      "ai_evaluation": {
       "date": "2027-01-01",
       "method": "blind AI check 2027-01-01, development evidence and no qualification: 442 cases, two blind readings each, adjudication where they differed in effect; projected to the stock of the releases 2026-12-26.001 (panhispanic_studies docs/nlp_dev/VALIDATION_L1_AI.md)",
-      "result": "MARKER 37 of 37 repaired; ACCENT 3 of 3 repaired (11 tokens in the stock); NO_INFINITIVE 50: 44 repaired, 3 introduced, 3 wrong before and after; its errors give a real Spanish verb to a word that is none (English use, are, data; a noun tagged as verb): arar gets 69 of its 88 occurrences from English are"
+      "result": "MARKER 37 of 37 repaired; ACCENT 3 of 3 repaired (11 tokens in the stock); NO_INFINITIVE 50: 44 repaired, 3 introduced, 3 wrong before and after; its errors give a real Spanish verb to a word that is none (English use, are, data; a noun tagged as verb): arar gets 69 of its 88 occurrences from English are (57 of the 834 radio tokens); every independent case of these three rules came from the press, no radio case was read, so nothing is projected to the radio from evidence of its own"
      },
      "basis": "no case in the L1 check of 2026-12-31",
      "qualification": "NOT_REVIEWED",
@@ -286,7 +286,7 @@
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "c8b544710614eac454a3d7d527fad108a1081dc1ec4b258bdedd35b250730b96",
+ "sha256": "ac3b53c5b074a17505d46546fefb9b10cf9acc3054366441486f6720e51cf5b4",
  "uses": {
   "ambiguity": [
    "parser",
