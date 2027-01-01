@@ -1,0 +1,1188 @@
+{
+  "outlets": {
+    "uy_agesor": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/noticia\\.php$": 300
+      },
+      "channels": {
+        "uy_agesor:ch:section_page_r001": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://agesor.com.uy/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_agesor:ch:section_page_r002": {
+          "candidates_listed": 158,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.agesor.com.uy/noticias.php?cat=7",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?cat=7"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.agesor.com.uy/noticias.php?pagina=2&cat=7",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?pagina=2&cat=7"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.agesor.com.uy/noticias.php?pagina=3&cat=7",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?pagina=3&cat=7"
+            }
+          ],
+          "entries": 2062,
+          "entry_problems": {
+            "no_link": 9,
+            "off_origin": 156
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 684,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 691,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 687,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        },
+        "uy_agesor:ch:section_page_r003": {
+          "candidates_listed": 158,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.agesor.com.uy/noticias.php?cat=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?cat=2"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.agesor.com.uy/noticias.php?pagina=2&cat=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?pagina=2&cat=2"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.agesor.com.uy/noticias.php?pagina=3&cat=2",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.agesor.com.uy/noticias.php?pagina=3&cat=2"
+            }
+          ],
+          "entries": 1390,
+          "entry_problems": {
+            "no_link": 9,
+            "off_origin": 156
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 462,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 465,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 463,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "final_url": "https://www.agesor.com.uy/noticia.php?id=89038",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agesor.com.uy/noticia.php?id=89038"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "final_url": "https://www.agesor.com.uy/noticia.php?id=89056",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agesor.com.uy/noticia.php?id=89056"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "final_url": "https://www.agesor.com.uy/noticia.php?id=89054",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agesor.com.uy/noticia.php?id=89054"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "final_url": "https://www.agesor.com.uy/noticia.php?id=89052",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agesor.com.uy/noticia.php?id=89052"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_agesor:ch:section_page_r002",
+          "final_url": "https://www.agesor.com.uy/noticia.php?id=89050",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.agesor.com.uy/noticia.php?id=89050"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 2.2,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11
+      }
+    },
+    "uy_el_acontecer": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z-]+/[a-z0-9]+(-[a-z0-9]+){2,}/?$": 7
+      },
+      "channels": {
+        "uy_el_acontecer:ch:section_page_r001": {
+          "candidates_listed": 125,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elacontecer.com.uy/sociedad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/sociedad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elacontecer.com.uy/sociedad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/sociedad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://elacontecer.com.uy/sociedad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/sociedad/page/3/"
+            }
+          ],
+          "entries": 479,
+          "entry_problems": {
+            "not_http": 9,
+            "off_origin": 54
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 158,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 160,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 161,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        },
+        "uy_el_acontecer:ch:section_page_r002": {
+          "candidates_listed": 124,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://elacontecer.com.uy/politica/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/politica/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://elacontecer.com.uy/politica/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/politica/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://elacontecer.com.uy/politica/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://elacontecer.com.uy/politica/page/3/"
+            }
+          ],
+          "entries": 479,
+          "entry_problems": {
+            "not_http": 9,
+            "off_origin": 54
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 158,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 160,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 161,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 1,
+          "items_requested": 1
+        },
+        "uy_el_acontecer:ch:section_page_r003": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://elacontecer.com.uy/policial/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_el_acontecer:ch:section_page_r004": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://elacontecer.com.uy/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "final_url": "https://elacontecer.com.uy/sociedad/anuario-2026-empleo-durazno/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elacontecer.com.uy/sociedad/anuario-2026-empleo-durazno/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "final_url": "https://elacontecer.com.uy/sociedad/anuario-2026-educacion-durazno/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elacontecer.com.uy/sociedad/anuario-2026-educacion-durazno/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "final_url": "https://elacontecer.com.uy/sociedad/anuario-2026-durazno-mes-a-mes/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elacontecer.com.uy/sociedad/anuario-2026-durazno-mes-a-mes/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_acontecer:ch:section_page_r002",
+          "final_url": "https://elacontecer.com.uy/politica/anuario-2026-politica-durazno/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elacontecer.com.uy/politica/anuario-2026-politica-durazno/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_el_acontecer:ch:section_page_r001",
+          "final_url": "https://elacontecer.com.uy/sociedad/inundaciones-uruguay-desplazados-fin-de-ano-2026/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://elacontecer.com.uy/sociedad/inundaciones-uruguay-desplazados-fin-de-ano-2026/"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 2
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 2.2,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11
+      }
+    },
+    "uy_florida_noticias": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/[a-z0-9]+(-[a-z0-9]+){3,}/?$": 4
+      },
+      "channels": {
+        "uy_florida_noticias:ch:archive_r001": {
+          "candidates_listed": 49,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://floridanoticias.com.uy/blog/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/blog/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://floridanoticias.com.uy/blog/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/blog/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://floridanoticias.com.uy/blog/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/blog/page/3/"
+            }
+          ],
+          "entries": 218,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 51
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 73,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 74,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        },
+        "uy_florida_noticias:ch:section_page_r001": {
+          "candidates_listed": 46,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://floridanoticias.com.uy/category/sociedad/florida/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/category/sociedad/florida/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://floridanoticias.com.uy/category/sociedad/florida/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/category/sociedad/florida/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://floridanoticias.com.uy/category/sociedad/florida/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://floridanoticias.com.uy/category/sociedad/florida/page/3/"
+            }
+          ],
+          "entries": 218,
+          "entry_problems": {
+            "not_http": 3,
+            "off_origin": 51
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 71,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 73,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 74,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_florida_noticias:ch:section_page_r002": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://floridanoticias.com.uy/category/politica/departamental/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "final_url": "https://floridanoticias.com.uy/hablemos-del-futbol-de-florida-despidiendo-el-ano-2026/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://floridanoticias.com.uy/hablemos-del-futbol-de-florida-despidiendo-el-ano-2026/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "final_url": "https://floridanoticias.com.uy/terminamos-el-ano-de-forma-positiva/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://floridanoticias.com.uy/terminamos-el-ano-de-forma-positiva/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "final_url": "https://floridanoticias.com.uy/condenaron-a-un-hombre-que-agredio-a-otro-en-un-bar/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://floridanoticias.com.uy/condenaron-a-un-hombre-que-agredio-a-otro-en-un-bar/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "final_url": "https://floridanoticias.com.uy/prorrogan-el-plazo-para-presentar-documentacion-al-llamado-de-choferes-de-camion/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://floridanoticias.com.uy/prorrogan-el-plazo-para-presentar-documentacion-al-llamado-de-choferes-de-camion/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_florida_noticias:ch:archive_r001",
+          "final_url": "https://floridanoticias.com.uy/este-jueves-31-no-se-cobrara-estacionamiento-tarifado/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://floridanoticias.com.uy/este-jueves-31-no-se-cobrara-estacionamiento-tarifado/"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 2.2,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11
+      }
+    },
+    "uy_fm_gente": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/noticias/[a-z0-9-]+-[0-9]{4,}\\.html$": 30,
+        "REJECTED:outlet: not_matched_by_any_allow_pattern": 1,
+        "REJECTED:outlet: path_prefix /banner": 1
+      },
+      "channels": {
+        "uy_fm_gente:ch:section_page_r001": {
+          "candidates_listed": 85,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.fmgente.com.uy/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.fmgente.com.uy/"
+            }
+          ],
+          "entries": 190,
+          "entry_problems": {
+            "not_http": 4,
+            "off_origin": 7
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 190,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 1,
+          "items_requested": 1
+        },
+        "uy_fm_gente:ch:section_page_r002": {
+          "candidates_listed": 86,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.fmgente.com.uy/noticias/interes-general/18",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.fmgente.com.uy/noticias/interes-general/18"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://www.fmgente.com.uy/noticias/interes-general/19",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.fmgente.com.uy/noticias/interes-general/19"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://www.fmgente.com.uy/noticias/interes-general/20",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.fmgente.com.uy/noticias/interes-general/20"
+            }
+          ],
+          "entries": 309,
+          "entry_problems": {
+            "not_http": 12,
+            "off_origin": 18
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 103,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 103,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 103,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 4,
+          "items_requested": 4
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "final_url": "https://www.fmgente.com.uy/noticias/multitud-recibio-2027-musica-baile-85525.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.fmgente.com.uy/noticias/multitud-recibio-2027-musica-baile-85525.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "final_url": "https://www.fmgente.com.uy/noticias/video-insolito-tiro-fuegos-artificiales-85524.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.fmgente.com.uy/noticias/video-insolito-tiro-fuegos-artificiales-85524.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "final_url": "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_fm_gente:ch:section_page_r001",
+          "final_url": "https://www.fmgente.com.uy/noticias/corrida-fernando-agoto-inscripciones-tendra-85522.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.fmgente.com.uy/noticias/corrida-fernando-agoto-inscripciones-tendra-85522.html"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_fm_gente:ch:section_page_r002",
+          "final_url": "https://www.fmgente.com.uy/noticias/pampita-soltera-punta-este-brasileno-85520.html",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.fmgente.com.uy/noticias/pampita-soltera-punta-este-brasileno-85520.html"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 4,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 1.8,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 9
+      }
+    },
+    "uy_inforocha": {
+      "access_classes_observed": {},
+      "candidate_decisions": {},
+      "channels": {
+        "uy_inforocha:ch:section_page_r001": {
+          "candidates_listed": 71,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://inforocha.uy/category/actualidad/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/actualidad/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://inforocha.uy/category/actualidad/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/actualidad/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://inforocha.uy/category/actualidad/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/actualidad/page/3/"
+            }
+          ],
+          "entries": 380,
+          "entry_problems": {
+            "no_link": 3,
+            "not_http": 3,
+            "off_origin": 30
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 125,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 127,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 128,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        },
+        "uy_inforocha:ch:section_page_r002": {
+          "candidates_listed": 71,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://inforocha.uy/category/policiales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/policiales/"
+            },
+            {
+              "expansion_depth": 1,
+              "final_url": "https://inforocha.uy/category/policiales/page/2/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/policiales/page/2/"
+            },
+            {
+              "expansion_depth": 2,
+              "final_url": "https://inforocha.uy/category/policiales/page/3/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://inforocha.uy/category/policiales/page/3/"
+            }
+          ],
+          "entries": 380,
+          "entry_problems": {
+            "no_link": 3,
+            "not_http": 3,
+            "off_origin": 30
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 125,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 1,
+              "entries": 127,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            },
+            {
+              "depth": 2,
+              "entries": 128,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        },
+        "uy_inforocha:ch:section_page_r003": {
+          "candidates_listed": 0,
+          "documents": [
+            {
+              "outcome": "canary_budget_exhausted",
+              "url": "https://inforocha.uy/"
+            }
+          ],
+          "entries": 0,
+          "entry_problems": {},
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 0,
+              "format": null,
+              "outcome": "UNAVAILABLE",
+              "problems": [
+                "DENIED: canary_budget_exhausted"
+              ]
+            }
+          ],
+          "items_2xx": 0,
+          "items_requested": 0
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "final_url": "https://inforocha.uy/2026/12/30/rocha-y-el-mgap-sellan-acuerdo-de-cooperacion-para-fortalecer-las-comunidades-pesqueras-del-departamento/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://inforocha.uy/2026/12/30/rocha-y-el-mgap-sellan-acuerdo-de-cooperacion-para-fortalecer-las-comunidades-pesqueras-del-departamento/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "final_url": "https://inforocha.uy/2026/12/28/salio-la-ultima-del-ano-y-se-va-como-pan-caliente/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://inforocha.uy/2026/12/28/salio-la-ultima-del-ano-y-se-va-como-pan-caliente/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "final_url": "https://inforocha.uy/2026/12/28/el-gobierno-de-rocha-inaugura-casa-joven-en-la-paloma/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://inforocha.uy/2026/12/28/el-gobierno-de-rocha-inaugura-casa-joven-en-la-paloma/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "final_url": "https://inforocha.uy/2026/12/28/gobierno-de-rocha-inauguro-la-planta-de-transferencia-de-lascano-con-una-inversion-de-us-650-000-y-avanza-hacia-la-erradicacion-total-de-los-vertederos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://inforocha.uy/2026/12/28/gobierno-de-rocha-inauguro-la-planta-de-transferencia-de-lascano-con-una-inversion-de-us-650-000-y-avanza-hacia-la-erradicacion-total-de-los-vertederos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_inforocha:ch:section_page_r001",
+          "final_url": "https://inforocha.uy/2026/12/28/matias-carambula-visita-rocha-este-martes-con-foco-en-la-pesca-el-desarrollo-rural-y-el-dialogo-con-vecinos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://inforocha.uy/2026/12/28/matias-carambula-visita-rocha-este-martes-con-foco-en-la-pesca-el-desarrollo-rural-y-el-dialogo-con-vecinos/"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {
+        "channel_document:canary_budget_exhausted": 1
+      },
+      "requests_answered": {
+        "channel_document:200": 6,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 2.2,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 11
+      }
+    },
+    "uy_radio_montecarlo": {
+      "access_classes_observed": {},
+      "candidate_decisions": {
+        "QUALIFIED:outlet: allow_pattern ^/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[a-z-]+/[a-z0-9]+(-[a-z0-9]+){2,}/?$": 4
+      },
+      "channels": {
+        "uy_radio_montecarlo:ch:section_page_r001": {
+          "candidates_listed": 36,
+          "documents": [
+            {
+              "expansion_depth": 0,
+              "final_url": "https://www.radiomontecarlo.com.uy/nacionales/",
+              "redirect_hops": 0,
+              "status": 200,
+              "url": "https://www.radiomontecarlo.com.uy/nacionales/"
+            }
+          ],
+          "entries": 136,
+          "entry_problems": {
+            "not_http": 36,
+            "off_origin": 6
+          },
+          "inputs": [
+            {
+              "depth": 0,
+              "entries": 136,
+              "format": "html_listing",
+              "outcome": "PARSED",
+              "problems": []
+            }
+          ],
+          "items_2xx": 5,
+          "items_requested": 5
+        }
+      },
+      "extraction": {
+        "below_the_article_text_floor": 0,
+        "body_characters_max": null,
+        "body_characters_median": null,
+        "body_characters_min": null,
+        "floor": 500,
+        "labelled": 0,
+        "note": "the experimental baseline extractor; a short text flags the extraction, not the page"
+      },
+      "item_statuses": {
+        "200": 5
+      },
+      "items": [
+        {
+          "body_characters": null,
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "final_url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/las-jubilaciones-y-pensiones-tendra-un-aumento-provisorio-del-551-desde-enero/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/las-jubilaciones-y-pensiones-tendra-un-aumento-provisorio-del-551-desde-enero/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "final_url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/garcia-apunto-contra-carlos-negro-sobre-la-inseguridad-y-senalo-el-ministro-esta-escondido-la-responsabilidad-es-del-presidente/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/garcia-apunto-contra-carlos-negro-sobre-la-inseguridad-y-senalo-el-ministro-esta-escondido-la-responsabilidad-es-del-presidente/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "final_url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/la-intendencia-de-montevideo-dispuso-una-suba-de-48-en-el-boleto-urbano-de-una-hora-que-aumentara-de-52-a-5450-pesos/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/la-intendencia-de-montevideo-dispuso-una-suba-de-48-en-el-boleto-urbano-de-una-hora-que-aumentara-de-52-a-5450-pesos/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "final_url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/cosse-visito-salto-ante-la-situacion-de-los-desplazados-tras-las-inundaciones-y-destaco-la-solidaridad-de-la-poblacion/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiomontecarlo.com.uy/2026/12/31/nacionales/cosse-visito-salto-ante-la-situacion-de-los-desplazados-tras-las-inundaciones-y-destaco-la-solidaridad-de-la-poblacion/"
+        },
+        {
+          "body_characters": null,
+          "channel_id": "uy_radio_montecarlo:ch:section_page_r001",
+          "final_url": "https://www.radiomontecarlo.com.uy/2026/12/30/nacionales/cuatro-personas-fueron-rescatadas-por-bomberos-tras-quedar-atrapadas-por-la-crecida-de-un-curso-de-agua-de-canada-laureles/",
+          "redirect_hops": 0,
+          "redirect_not_followed": null,
+          "status": 200,
+          "url": "https://www.radiomontecarlo.com.uy/2026/12/30/nacionales/cuatro-personas-fueron-rescatadas-por-bomberos-tras-quedar-atrapadas-por-la-crecida-de-un-curso-de-agua-de-canada-laureles/"
+        }
+      ],
+      "items_2xx": 5,
+      "items_requested": 5,
+      "redirect_hops": 0,
+      "refused": {},
+      "requests_answered": {
+        "channel_document:200": 1,
+        "item:200": 5
+      },
+      "requests_per_2xx_item": 1.2,
+      "requests_under_research_override": 0,
+      "robots_crawl_delay_seconds": null,
+      "robots_evidence": {
+        "ROBOTS_ALLOW": 6
+      }
+    }
+  },
+  "run_id": "acq1-20270101T092812399526Z-6c2d39cea349",
+  "schema": "coprepan-canary-run-evaluation/v1",
+  "totals": {
+    "items_2xx": 30,
+    "items_requested": 30,
+    "outlets": 6,
+    "outlets_with_2xx_items": 6
+  }
+}
