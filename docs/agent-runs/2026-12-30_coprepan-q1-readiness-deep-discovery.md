@@ -28,8 +28,8 @@ morning): prepare the CO.PRE.PAN side of the shared NLP version change of both c
 - **The ceiling of 3 M is enforced exactly in the release path** (CPD-0095, merged and pushed on 31.12. about 20:00; tested
   on invented data only, section 6).
 
-`PARTIAL` because: the canary packs of the night are not yet copied to the share (section 8), and the outlets rest on an AI
-screening only.
+`PARTIAL` because: the outlets rest on an AI screening only. (The canary packs of the night were copied to the share on 01.01.,
+section 8.)
 
 ## 2. Discovery and qualification
 
@@ -217,10 +217,11 @@ channels for 08.01.
 
 ## 8. Preservation and backup
 
-- The packs of the night's canaries are preserved locally; their copies to the share are **deferred** (11 receipts of this and
-  the previous wave, 1,056 records), to be run in one background job after the audit session's preservation run of 01.01. 12:00
-  (agreed: that session is still copying on the evening of 31.12.):
-  `python scripts/preserve_qualification_backlog.py --receipt-glob "docs/canary/evidence/acq1-2026123*/canary-receipt-*.json"`.
+- **The packs of the night's canaries are on the share** (01.01., after the audit session freed it;
+  `preserve_qualification_backlog.py` over the 11 receipts of `acq1-2026123*`): 159 pending packs, all preserved, none still
+  pending. The first pass stopped short by three after one transfer broke off (`io_error: OSError`, promotion of
+  `pk1-cr_la_republica-20261231-001`) and the share gate backed off; the repetition after the back-off preserved them. The cause
+  is not established; the audit session was removing old folders on the share during the first pass.
   The packs of the crashed canary q1-p1-b have no receipt and stay pending.
 - CSD: the backup of 30.12. 22:20 reported `COPIED` with nothing removed. The preservation task of 31.12. 12:00 had refused
   (CPD-0089: task without `--lasting`); the audit session switched it in the late afternoon. As that session reported at
@@ -285,5 +286,5 @@ tree `15d958ee481a1538`, commit 03d6bbe.
 - No corpus release, no activation of a linguistic layer, no backfill, no scheduled task registered, nothing deleted that
   existed before this run.
 - Worktrees of this session (`integration`, `q1-qualification`, `q1-steering`, `q1-scheduler`, `q1-adapters`, `la-p2`,
-  `quarter-cut`): **still present**; they are closed after the open work above.
-- This report: published on `main` as an interim state; it is updated when the open points are done.
+  `quarter-cut`): closed with `worktree_closure.py` except `integration`, which the follow-up run of 01.01. still uses.
+- This report: published on `main`; updated on 01.01. with the preservation of section 8.
