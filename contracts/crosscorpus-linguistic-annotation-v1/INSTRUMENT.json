@@ -2,7 +2,7 @@
  "approval": {
   "lemmas": {
    "component": "phs-lemma-l1/v1",
-   "component_sha256": "8e976499a660270803f84e1ef1fb7b9c3d26cd7b0f82a1a26f9fbab99f80ada8",
+   "component_sha256": "a2509b9420d65cf2aa362175a87e4a3051e0b5ed41776b7b4219e0296be5f242",
    "groups": {
     "clitic_host": {
      "ai_evaluation": {
@@ -75,11 +75,27 @@
      },
      "basis": "no case in the L1 check of 2026-12-31",
      "limits": [
-      "switched off until the project lead decides",
-      "'vengase' is still given 'vengar' for 'venir'",
-      "mis-transcribed words can still get a verb",
-      "567 of 834 radio tokens of the former rule lie in recordings that were not read"
+      "véngase is given vengar, is venir",
+      "a mis-transcribed word can still get a verb",
+      "a noun that closes a sentence after 'y' or opens one before 'de' can still be taken for a verb",
+      "real repairs are held back where the neighbours do not speak for a verb, most for pasar, usar and comparar; such rows are AMBIGUOUS",
+      "evidence by language models of one family, no expert; press cases are the admitted ones not used to shape the rule, radio cases come from the development pool of recordings",
+      "567 of the 834 radio tokens of the former rule lie in recordings that were not read; no case from an unused recording"
      ],
+     "operator_approval": {
+      "by": "project lead",
+      "date": "2027-01-01",
+      "decision": "PHS-D046 (second decision)",
+      "not_in_scope": [
+       "sealing",
+       "merge into a main branch",
+       "activation",
+       "backfill",
+       "release",
+       "qualification for a study of these lemmas"
+      ],
+      "scope": "general corpus annotation of both corpora: taken into the candidate 1.4.0"
+     },
      "qualification": "NOT_REVIEWED",
      "rules": [
       "NO_INFINITIVE"
@@ -221,11 +237,9 @@
    "gives": "layer lemma_l1: l1_lemma, l1_rule, l1_state",
    "id": "phs-lemma-l1/v1",
    "reads": "morph_post",
-   "rules_off": [
-    "NO_INFINITIVE"
-   ],
+   "rules_off": [],
    "same_answers_as": [],
-   "sha256": "8e976499a660270803f84e1ef1fb7b9c3d26cd7b0f82a1a26f9fbab99f80ada8"
+   "sha256": "a2509b9420d65cf2aa362175a87e4a3051e0b5ed41776b7b4219e0296be5f242"
   },
   "morphology": {
    "files": {
@@ -343,7 +357,7 @@
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "17cbb2fab2460a265f040d75ced92cd6cb2b9787c029e8d664bd8c69e1eabb90",
+ "sha256": "cf91ee4f8690b166a44ad418e76a2ebc2d17f2f94474cbcb442bfb8f16cf53a5",
  "uses": {
   "ambiguity": [
    "parser",

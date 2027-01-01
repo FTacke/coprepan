@@ -6,10 +6,10 @@
       "status": "PREPARED",
       "canonical_home": "corapan",
       "path": "contracts/crosscorpus-linguistic-annotation-v1",
-      "bundle_sha256": "c2dfa013926138ab6ea4479ab8e6bd0a8ae76dddc54de0805430d7d777135d78",
+      "bundle_sha256": "c31c0eb9bb78d9541caf27f0977aed5cc97f3ec453dd1ec90d7f85aedbb80bba",
       "instrument": "crosscorpus-linguistic-annotation/1.4.0-candidate",
-      "instrument_sha256": "17cbb2fab2460a265f040d75ced92cd6cb2b9787c029e8d664bd8c69e1eabb90",
-      "taken_from_commit": "996843ab7733d65a67088b269abe02274da7b114",
+      "instrument_sha256": "cf91ee4f8690b166a44ad418e76a2ebc2d17f2f94474cbcb442bfb8f16cf53a5",
+      "taken_from_commit": "86f4593a165a217cf3de080df1bceaadbef7f79a",
       "note": "1.4.0-candidate, on a working branch only: the lemma layer L1. A candidate refuses verbal complexes and lemmas until CO.RA.PAN seals 1.4.0. Last sealed version here: 1.3.0 (bundle fc81fdbbf0f5, instrument 89096932cd79). 1.3.0 adds seguir, llevar, venir + gerund (corapan3-verbal-complex/v3.2) by the operator's approval LA-11, which is no qualification (INSTRUMENT.json approval, CONTRACT.md section 9). Taken from the canonical home's branch feat/verbal-complex-gerund; its main did not hold the commit yet. 1.1.0 (candidate) and 1.2.0 were pinned only on the local branch and never merged here.",
       "local_implementation": "src/coprepan/shared_annotation.py",
       "local_decision": "CPD-0094"

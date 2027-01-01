@@ -164,8 +164,8 @@ punctuation itself and leads heads on through it. The corpus writes its own toke
   instrument: both corpora get it from the same sealed version, stored layers become stale, and an approval given for the other set no longer counts.
 - **Release check:** `layers.lemma_release_problems()` beside `layers.release_problems()`: every document of the release, one rule set, current identities, an approval. A reader admits the layer only with the approval of the
   instrument it pins and with that instrument's digest of the component; it computes no lemma itself.
-- **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST`, `ACCENT` and
-  `MARKER` a blind check by language models, which qualifies nothing, and the project lead's decision to take them (Studies `docs/nlp_dev/VALIDATION_L1_AI.md`).
-  `NO_INFINITIVE` is switched off until the project lead decides. Known faults of it: a mis-transcribed word can still get a verb, and *véngase* gets *vengar*
-  for *venir*.
+- **What the rules rest on** is stated per group in `approval.lemmas`: an expert's review for `TABLE`, `CLITIC_OFF`, `APOCOPE`; for `CLITIC_HOST`, `ACCENT`,
+  `MARKER` and `NO_INFINITIVE` a check by language models, which qualifies nothing, and the project lead's decision to take them (Studies
+  `docs/nlp_dev/VALIDATION_L1_AI.md`). Known faults of `NO_INFINITIVE`: a mis-transcribed word can still get a verb, and *véngase* gets *vengar* for *venir*;
+  where its neighbours do not speak for a verb, a real repair is held back and the row says `AMBIGUOUS`.
 
