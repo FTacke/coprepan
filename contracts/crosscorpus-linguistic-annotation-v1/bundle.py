@@ -103,7 +103,7 @@ def conformance(root: Path = HERE) -> list[str]:
         if identity.updates(case["recorded"], cases["instrument"], case["layers"]) != case["steps"]:
             wrong.append(f"updates {case['name']}")
     for case in json.loads((root / "conformance/approval.json").read_text(encoding="utf-8"))["cases"]:
-        if (approval.refusal(case["instrument"], "verbal_complexes") is None) != case["usable"]:
+        if (approval.refusal(case["instrument"], case.get("component", "verbal_complexes")) is None) != case["usable"]:
             wrong.append(f"approval {case['name']}")
     groups = instrument["approval"]["verbal_complexes"]["groups"]
     if set(verbal_complex_v3.CONSTRUCTIONS) != {verb for group in groups.values() for verb in group.get("verbs", [])}:
