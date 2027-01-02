@@ -21,14 +21,13 @@
       "date": "2027-01-01",
       "decision": "PHS-D046",
       "not_in_scope": [
-       "sealing",
-       "merge into a main branch",
        "activation",
        "backfill",
        "release",
        "qualification for a study of these lemmas"
       ],
-      "scope": "general corpus annotation of both corpora: taken into the candidate 1.4.0"
+      "scope": "general corpus annotation of both corpora: sealed into 1.4.0",
+      "sealed_by": "PHS-D048"
      },
      "qualification": "NOT_REVIEWED",
      "rules": [
@@ -52,14 +51,13 @@
       "date": "2027-01-01",
       "decision": "PHS-D046",
       "not_in_scope": [
-       "sealing",
-       "merge into a main branch",
        "activation",
        "backfill",
        "release",
        "qualification for a study of these lemmas"
       ],
-      "scope": "general corpus annotation of both corpora: taken into the candidate 1.4.0"
+      "scope": "general corpus annotation of both corpora: sealed into 1.4.0",
+      "sealed_by": "PHS-D048"
      },
      "qualification": "NOT_REVIEWED",
      "rules": [
@@ -87,14 +85,13 @@
       "date": "2027-01-01",
       "decision": "PHS-D046 (second decision)",
       "not_in_scope": [
-       "sealing",
-       "merge into a main branch",
        "activation",
        "backfill",
        "release",
        "qualification for a study of these lemmas"
       ],
-      "scope": "general corpus annotation of both corpora: taken into the candidate 1.4.0"
+      "scope": "general corpus annotation of both corpora: sealed into 1.4.0",
+      "sealed_by": "PHS-D048"
      },
      "qualification": "NOT_REVIEWED",
      "rules": [
@@ -199,6 +196,34 @@
      ]
     }
    }
+  },
+  "word_count": {
+   "component": "phs-word-count/v1",
+   "component_sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a",
+   "groups": {
+    "by_form": {
+     "basis": "definition by the written form; 51 vectors equal in R, DuckDB and Python; on the releases of 2026-12-26: radio 20,360,203 words by both counts, press 24,539,136 by the count of today and 24,234,860 by form",
+     "limits": [
+      "an ASR word is not a written token: the radio counts repetitions, restarts and self-repairs",
+      "a radio word the parser never saw (filled pause, non-speech event) is not counted",
+      "speech and print write numbers and signs differently: a sign alone counts as nothing, its spoken form as a word"
+     ],
+     "operator_approval": {
+      "by": "project lead",
+      "date": "2027-01-02",
+      "decision": "PHS-D048",
+      "not_in_scope": [
+       "replacing a denominator or a collection target",
+       "a column in a corpus release",
+       "the base of rates of a study or exploration that does not say so",
+       "activation",
+       "release"
+      ],
+      "scope": "sealed into 1.4.0 as the second, named count words_by_form"
+     },
+     "qualification": "NOT_REVIEWED"
+    }
+   }
   }
  },
  "components": {
@@ -301,7 +326,7 @@
    "sha256": "cea9011e5f5eb926553be9e94b1aa34c051844875f3567fe21a006fe6910019a"
   }
  },
- "id": "crosscorpus-linguistic-annotation/1.4.0-candidate",
+ "id": "crosscorpus-linguistic-annotation/1.4.0",
  "libraries": {
   "curated-tokenizers": [
    "0.0.9"
@@ -339,7 +364,7 @@
     ]
    },
    "punct_2": {
-    "decision": "CO.RA.PAN D248 and D249; approved by the project lead on 2027-01-02 for the radio profile of 1.4.0, without the GPU text repair. This is no sealing, activation, backfill or release.",
+    "decision": "CO.RA.PAN D248 and D249; approved by the project lead on 2027-01-02 for the radio profile of 1.4.0, without the GPU text repair. Sealed with 1.4.0 on 2027-01-02. This is no activation, backfill or release.",
     "identity_sha256": "404beb866450bf24a5226d09a61e86f4ec5aec7906d619fc982e5a8030c41227",
     "model_sha256": "30c8d75c990d0a382136851237ca29d50e59cbe70ac4f2ec75b32ee830bcb017",
     "port": "The texts the reviews judged are the research output; the production port adds guards (D248 section 2).",
@@ -363,10 +388,10 @@
   "morphology": "QUALIFIED: BAEA_EXPERT 40 of 40 (morph_es_3)",
   "parser": "IN USE: model of the maker, no reference of our own for lemma and dependencies",
   "verbal_complexes": "PARTLY QUALIFIED, see `approval`: BAEA_EXPERT LA-1 met for perfect, passive, ir a, estar + gerund (32 of 32) and tener que, haber que, volver a, acabar de, empezar a, dejar de (25 of 27); missed for seguir, llevar, venir + gerund (10 of 12), which are applied by the operator's approval LA-11 with stated limits",
-  "word_count": "PROPOSED: OD-26 in Studies"
+  "word_count": "A DEFINITION, no measurement: a token is a word when its written form holds a letter or a digit; technically verified, no expert qualification. A second, named count (words_by_form), taken into 1.4.0 by the project lead on 2027-01-02 (OD-26); see `approval`"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "32b08da0977ac719db8725b696a9ea725711179cab8fe09bc6760bb9f25f91c4",
+ "sha256": "1fdbaf90b9a73899c27233cad5478700794ecb9de846cdfc79de474152c256b1",
  "uses": {
   "ambiguity": [
    "parser",

@@ -15,7 +15,7 @@ future, with the same linguistic instrument.
 | `linguistic_annotation/verbal_complex_v3.py` | verbal complexes `corapan3-verbal-complex/v3.2`: *tener que, haber que, volver a, acabar de, empezar a, dejar de* + infinitive and *seguir, llevar, venir* + gerund, put before the rules of v2; auxiliaries the parser left apart (*ha · tenido*) given back to their verb |
 | `linguistic_annotation/verbal_complex.py` | the rules of `corapan3-verbal-complex/v2`: v3 calls them; the radio's present production has the same file |
 | `linguistic_annotation/lemmas.py`, `rules/lemma-l1/` | the lemma layer `phs-lemma-l1/v1` (section 10): the qualified rules of Studies (`tools/nlp_dev/lemmas.py`), their tables |
-| `linguistic_annotation/word_count.py` | word count by form `phs-word-count/v1` (proposed, OD-26 in Studies) |
+| `linguistic_annotation/word_count.py` | word count by form `phs-word-count/v1`, a second, named count (section 11) |
 | `linguistic_annotation/layers.py` | the layers `morph_post` and `verbal_complexes`; the checks before a release carries them |
 | `linguistic_annotation/identity.py` | which instrument annotated a document, comparison, what a change makes stale |
 | `linguistic_annotation/approval.py` | may a component be used: qualification, AI evaluation and operator's approval kept apart (section 9) |
@@ -182,3 +182,23 @@ punctuation itself and leads heads on through it. The corpus writes its own toke
   `docs/nlp_dev/VALIDATION_L1_AI.md`). Known faults of `NO_INFINITIVE`: a mis-transcribed word can still get a verb, and *véngase* gets *vengar* for *venir*;
   where its neighbours do not speak for a verb, a real repair is held back and the row says `AMBIGUOUS`.
 
+## 11. The word count by form
+
+`phs-word-count/v1` is a **second, named count**. It replaces no denominator, no collection target and no count of a sealed release.
+
+> A **word** is a unit whose written form holds at least one letter or one digit (Unicode general categories `L*` and `N*`): `word_count.counts_as_word()`.
+
+| | Unit | Population |
+|---|---|---|
+| radio | the ASR word (`word_id`) with a parser token; it counts when one of its tokens does | CORE v3 |
+| press | the parser token, whatever its part of speech | BODY units of every document; acceptance stays a filter |
+
+- **Names of the counts, never one column:** `words_by_form` (this one); `counted` / `tokens_counted` (the count of each corpus until now); `core_v3_words` (size of the radio
+  corpus, including words the parser never saw).
+- **Not counted:** quotation marks, dashes, ellipsis, `%`, `$`, `€` standing alone, emoji, invisible signs. **One word:** abbreviations, numbers in digits, `5%` in one token,
+  hyphenated forms, addresses. The rule never splits or joins: what a token is, the tokeniser decides; what a spoken word is, the recogniser.
+- **Limits of comparison.** An ASR word is not a written token: the radio counts repetitions, restarts and self-repairs, and not the filled pauses hidden from the parser.
+  Speech says *por ciento* or *dólares* where print writes a sign.
+- **Recommended use.** For rates that compare radio and press, take `words_by_form` of the population the hits come from, and say so; keep the count a study began with, and
+  report both when it changes. Releases, collection targets and published results keep their counts.
+- **Reference answers:** `conformance/word_count.csv`. Column in a release, base of rates and display are decisions of their own (OD-26 in Studies).
