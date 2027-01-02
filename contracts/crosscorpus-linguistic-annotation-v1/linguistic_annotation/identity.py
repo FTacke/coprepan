@@ -74,6 +74,13 @@ def from_press(instrument: Mapping[str, Any] | str) -> dict[str, Any]:
             "libraries": {name: version for name, version in sorted(pins.items()) if name not in (parser["model"], ner["model"])}}
 
 
+def _registered(instrument: Mapping[str, Any], profile: str, name: str) -> list[str]:
+    """What a comparison knows of a medium: what it produces now, and under ``earlier`` what its releases made before were prepared with. :func:`updates` reads the
+    first alone, so nothing earlier counts as current and no layer is derived on it."""
+    medium = instrument["profiles"].get(profile) or {}
+    return [*medium.get(name, ()), *(medium.get("earlier") or {}).get(name, ())]
+
+
 def _component(name: str, a: Mapping[str, Any], b: Mapping[str, Any], instrument: Mapping[str, Any]) -> str:
     one, two = a["components"].get(name) or _named(None), b["components"].get(name) or _named(None)
     if not one["id"] or not two["id"]:
@@ -81,7 +88,7 @@ def _component(name: str, a: Mapping[str, Any], b: Mapping[str, Any], instrument
     if name in MEDIUM_PARTS:
         if one["id"] == two["id"]:
             return SAME
-        known = all(side["profile"] in instrument["profiles"] and part["id"] in instrument["profiles"][side["profile"]][name] for side, part in ((a, one), (b, two)))
+        known = all(part["id"] in _registered(instrument, side["profile"], name) for side, part in ((a, one), (b, two)))
         return BY_DESIGN if known and a["profile"] != b["profile"] else DIFFERENT
     if one["sha256"] and two["sha256"]:
         alike = {instrument["components"][name]["sha256"], *instrument["components"][name]["same_answers_as"]}

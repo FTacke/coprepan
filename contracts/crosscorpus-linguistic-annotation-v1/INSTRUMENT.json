@@ -333,19 +333,28 @@
   },
   "radio/v1": {
    "corpus": "corapan",
-   "prepared": {
-    "state": "PREPARED, NOT EFFECTIVE: waits for the project lead's decision (PHS-D044). On approval it REPLACES text_preparation (never beside it), then seal.",
+   "earlier": {
     "text_preparation": [
-     "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=punct_2:<identity fixed with the final punct_2 commit>"
+     "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=asr_raw"
     ]
+   },
+   "punct_2": {
+    "decision": "CO.RA.PAN D248 and D249; approved by the project lead on 2027-01-02 for the radio profile of 1.4.0, without the GPU text repair. This is no sealing, activation, backfill or release.",
+    "identity_sha256": "404beb866450bf24a5226d09a61e86f4ec5aec7906d619fc982e5a8030c41227",
+    "model_sha256": "30c8d75c990d0a382136851237ca29d50e59cbe70ac4f2ec75b32ee830bcb017",
+    "port": "The texts the reviews judged are the research output; the production port adds guards (D248 section 2).",
+    "port_version": "punct_2-torch-port/v1",
+    "preparation": "punct_2",
+    "rules_version": "punct_2-guards/v1",
+    "settings_sha256": "b66cad2d941dbb05c4a71bc77ffcd1d0dbfd6815108fa25b350f91ef5d30212c"
    },
    "sentence_policy": [
     "layer2-terminals-forced/v1"
    ],
    "text_preparation": [
-    "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=asr_raw"
+    "canonical_word_text=corapan-canonical-word-text/v2:strip-surrounding-whitespace; lexical_numeric_join=corapan-numeric-join/v1:enabled; lexical_continuation_join=corapan-continuation-join/v1:enabled; orality_projection=mask:FILLED_PAUSE,NON_SPEECH_EVENT/v1+mask-production-events/v1; punctuation_policy=punct_2:404beb866450bf24"
    ],
-   "why": "The text is recognised speech: filled pauses and non-speech events are hidden from the parser, split numbers and word continuations are joined, and the recogniser's final marks are forced as sentence starts, because free segmentation missed 16 % of them (D33, D35)."
+   "why": "The text is recognised speech: filled pauses and non-speech events are hidden from the parser, split numbers and word continuations are joined, and marks and capitals are set on the recogniser's words by punct_2. The final marks are forced as sentence starts, because free segmentation missed 16 % of the recogniser's own (D33, D35; not measured again on punct_2 marks). `earlier` names the text of the releases made before: they stay comparable with the press as they were, are never comparable with punct_2 radio text, and no layer of this instrument is derived on them."
   }
  },
  "qualification": {
@@ -357,7 +366,7 @@
   "word_count": "PROPOSED: OD-26 in Studies"
  },
  "schema": "crosscorpus-linguistic-instrument/v1",
- "sha256": "cf91ee4f8690b166a44ad418e76a2ebc2d17f2f94474cbcb442bfb8f16cf53a5",
+ "sha256": "32b08da0977ac719db8725b696a9ea725711179cab8fe09bc6760bb9f25f91c4",
  "uses": {
   "ambiguity": [
    "parser",

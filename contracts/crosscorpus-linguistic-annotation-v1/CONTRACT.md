@@ -56,6 +56,19 @@ A document's record (`crosscorpus-annotation-identity/v1`) names profile, compon
 
 Only the components a use rests on (`uses`) are compared. Two releases with different complexes may still be compared for lemmas.
 
+**The radio's text preparation.** From 1.4.0 the radio produces with `punct_2` alone (marks and capitals on the recogniser's words, without the GPU text repair; CO.RA.PAN D248). The profile states its identity (model
+files, settings, guards, port) and the bundle checks that the digest is that of these parts. Under `earlier` it names the text the releases before were prepared with:
+
+| Pair | `text_preparation` |
+|---|---|
+| a release made before against the press | `BY_DESIGN`, as it was |
+| two releases made before | `SAME` |
+| a release made before against a `punct_2` text | `DIFFERENT`, refused |
+| a parse of an earlier text asked for a layer of this instrument | `parse` is due; no layer is derived or released on it |
+
+A release that holds both texts is therefore not comparable with anything, and no layer of this instrument can go into it. Sentence ids of a `punct_2` parse are positions in another segmentation: they are never carried
+over from a release made before. Press text is never prepared with `punct_2`: the bundle holds no punctuation model, and the press profile does not name it.
+
 ## 4. What a change makes stale
 
 `identity.updates()` answers per document, in this order:

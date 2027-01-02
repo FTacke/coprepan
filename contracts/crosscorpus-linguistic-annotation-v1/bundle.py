@@ -92,6 +92,7 @@ def conformance(root: Path = HERE) -> list[str]:
         if list(complexes_of(case, rules)) != case["layer"]:
             wrong.append(f"verbal complexes of {case['name']}")
     wrong += lemma_conformance(instrument, root)
+    wrong += preparation_problems(instrument)
     cases = json.loads((root / "conformance/identity.json").read_text(encoding="utf-8"))
     for case in cases["recorded"]:
         if (identity.from_radio if case["corpus"] == "corapan" else identity.from_press)(case["stored"]) != case["identity"]:
@@ -116,6 +117,22 @@ def conformance(root: Path = HERE) -> list[str]:
         wrong.append("INSTRUMENT.json names another correction than the rules")
     if verbal_complex_v3.RULES_VERSION != instrument["components"]["verbal_complexes"]["id"] or word_count.WORD_COUNT != instrument["components"]["word_count"]["id"]:
         wrong.append("INSTRUMENT.json names another rule version than the modules")
+    return wrong
+
+
+def preparation_problems(instrument: dict) -> list[str]:
+    """A profile that states the identity of a prepared text states it once: the digest is that of its parts, and every text it produces names it."""
+    wrong = []
+    for profile, medium in instrument["profiles"].items():
+        stated = medium.get("punct_2")
+        if not stated:
+            continue
+        parts = {key: stated[key] for key in ("preparation", "model_sha256", "settings_sha256", "rules_version", "port_version")}
+        if identity.digest(parts) != stated["identity_sha256"]:
+            wrong.append(f"{profile}: the punct_2 identity is not the digest of its parts")
+        mark = f"punctuation_policy=punct_2:{stated['identity_sha256'][:16]}"
+        if any(mark not in text for text in medium["text_preparation"]) or any(mark in text for text in (medium.get("earlier") or {}).get("text_preparation", ())):
+            wrong.append(f"{profile}: the produced and the earlier text do not agree with the stated punct_2 identity")
     return wrong
 
 

@@ -61,6 +61,17 @@ def test_the_active_annotator_is_the_instrument_of_the_bundle():
     assert instrument["profiles"][shared_annotation.PROFILE]["text_preparation"][0] == f"normalization={text_normalization.VERSION}; text_types={text_types.VERSION}"
 
 
+def test_the_radio_s_prepared_text_is_never_the_press_s():
+    """punct_2 is the radio's text preparation (CO.RA.PAN D248). The press keeps its own text: its profile names that alone, and a press record claiming punct_2 is not current."""
+    bundle = shared_annotation.load()
+    instrument = bundle.read_instrument()
+    press, radio = instrument["profiles"][shared_annotation.PROFILE], instrument["profiles"]["radio/v1"]
+    assert not any("punct_2" in text for text in press["text_preparation"]) and "earlier" not in press and "punct_2" not in press
+    claimed = bundle.identity.from_press(nlp_annotation.instrument_identity())
+    claimed["components"]["text_preparation"]["id"] = radio["text_preparation"][0]
+    assert "parse" in bundle.identity.updates(claimed, instrument, ())
+
+
 def test_one_document_of_the_press():
     tokens = [{"token_id": f"d:{n}", "form": form, "upos": upos, "lemma": lemma, "morph": json.dumps(morph)} for n, (form, upos, lemma, morph) in enumerate([
         ("casa", "NOUN", "casa", {"Gender": "Fem"}), ("hablamos", "VERB", "hablar", {"Mood": "Ind", "Number": "Plur", "Person": "1", "Tense": "Pres"}),

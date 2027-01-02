@@ -59,7 +59,12 @@
     ],
     "sentence_policy": [
      "forced"
-    ]
+    ],
+    "earlier": {
+     "text_preparation": [
+      "before"
+     ]
+    }
    },
    "press/v1": {
     "text_preparation": [
@@ -1750,6 +1755,309 @@
     "sentence_policy": "SAME",
     "text_preparation": "SAME"
    }
+  },
+  {
+   "name": "the radio's earlier text against the press",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "before",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "press/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "norm",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "free",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_and_morphology",
+    "verbal_complexes"
+   ],
+   "verdicts": {
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "BY_DESIGN",
+    "text_preparation": "BY_DESIGN",
+    "verbal_complexes": "SAME"
+   }
+  },
+  {
+   "name": "the radio's earlier text against its present one",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "before",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "mask",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_and_morphology",
+    "verbal_complexes"
+   ],
+   "verdicts": {
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "DIFFERENT",
+    "verbal_complexes": "SAME"
+   }
+  },
+  {
+   "name": "the radio's earlier text against itself",
+   "a": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "before",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "b": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "before",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "uses": [
+    "lemma_and_morphology",
+    "verbal_complexes"
+   ],
+   "verdicts": {
+    "libraries": "SAME",
+    "morphology": "SAME",
+    "parser": "SAME",
+    "sentence_policy": "SAME",
+    "text_preparation": "SAME",
+    "verbal_complexes": "SAME"
+   }
   }
  ],
  "updates": [
@@ -2869,6 +3177,65 @@
     "ambiguity"
    ],
    "steps": []
+  },
+  {
+   "name": "an earlier preparation needs the parse again",
+   "recorded": {
+    "schema": "crosscorpus-annotation-identity/v1",
+    "instrument": "test/2",
+    "profile": "radio/v1",
+    "components": {
+     "parser": {
+      "id": "m@1",
+      "sha256": "p1"
+     },
+     "entities": {
+      "id": "n@1",
+      "sha256": "e1"
+     },
+     "morphology": {
+      "id": "morph@3",
+      "sha256": "c3"
+     },
+     "ambiguity": {
+      "id": "amb/v1",
+      "sha256": "a1"
+     },
+     "verbal_complexes": {
+      "id": "vc/v2",
+      "sha256": "v2"
+     },
+     "word_count": {
+      "id": "wc/v1",
+      "sha256": "w1"
+     },
+     "text_preparation": {
+      "id": "before",
+      "sha256": null
+     },
+     "sentence_policy": {
+      "id": "forced",
+      "sha256": null
+     }
+    },
+    "libraries": {
+     "spacy": "3.8.15",
+     "torch": "2.13.0"
+    }
+   },
+   "layers": [
+    "morphology",
+    "ambiguity",
+    "verbal_complexes",
+    "word_count"
+   ],
+   "steps": [
+    "parse",
+    "entities",
+    "morph_post",
+    "verbal_complexes",
+    "word_count"
+   ]
   }
  ]
 }
