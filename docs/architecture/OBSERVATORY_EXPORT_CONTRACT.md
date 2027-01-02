@@ -126,6 +126,12 @@ reuse             {available, instrument, admission_status, limitation,
                   duplicate; those are only in the stock's `beside_the_stock.technical_duplicates`. A document can stand in
                   several classes: `by_class` is never summed. `totals` counts each document once per field, and once in
                   `any_reuse_*` when it has both kinds
+words_by_form     {rule: "phs-word-count/v1", words, available, cols: ["country_id","outlet_id","quarter","month","words"],
+                   rows, reason?}                    since composer 3; the second, named word count (docs/nlp/MORPH_POST_LAYER.md section 11),
+                  over the same accepted documents as body_words. `rows` has one entry per entry of `rows` above, in the same order.
+                  A state without the column, or with an accepted document without a value, gives `available: false`, `words` and
+                  `rows` null and a `reason`: never 0, never body_words, never a partial sum. The two counts are never added, never
+                  drawn as one line, and `attainment` and targets stay on body_words
 unknown           {publication_month, outlet, body_words}          documents without a value, by field
 checks            [{name, ok, detail}]                             sums equal, documents equal the manifest
 seconds

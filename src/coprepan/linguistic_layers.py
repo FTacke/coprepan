@@ -8,6 +8,9 @@ the press side: which CSD tables a layer has, which stored rows of a document it
 complexes come after ``morph_post`` and are switched on their own. Which version of the rules that is, and their digests, is read
 from the pinned INSTRUMENT.json: no code here names one.
 
+``words_by_form`` (the second, named word count ``phs-word-count/v1``) is the one layer that is a column of ``documents``, states a value
+for EVERY document (0 where it has no word) and has no document table of its own (:attr:`Layer.every_document`).
+
 A switch is off unless the tracked configuration names, for this very use (``new_documents``, ``backfill``, ``release``: the three operator
 releases LA-P3 to LA-P5), a recorded decision **and** the digests of the instrument components the layer rests on. There is no environment
 variable, no command-line flag and no default that turns one on. A switch decided for other rule bytes than the pinned ones is off.
@@ -72,6 +75,11 @@ class Layer:
     status: str = STATUS                         # the CSD admission status of its parts
     standoff: tuple[tuple[str, str], ...] = ()   # those of row_tables that are stand-off layers of a table the press has already
     refused: Callable[[], str | None] = lambda: None   # why the pinned rules may not be used at all, as the bundle says
+    unit_reads: tuple[str, ...] = ()              # the unit columns compute() reads (a layer whose inputs name the units)
+    #: a value for EVERY document, also one without tokens, as a column of ``documents`` (``document_table`` is then a stand-off layer of
+    #: it, without row tables). Its part states no input digest: it is current by construction (the intake drops it when a part it read,
+    #: or the documents base part it anchors on, changes), and the release check computes it again from the bound parts
+    every_document: bool = False
 
     @property
     def keys(self) -> tuple[tuple[str, str], ...]:
@@ -287,8 +295,56 @@ VERBAL_COMPLEXES = Layer("verbal_complexes", ("morphology", "ambiguity", "verbal
                                 "char_start", "char_end"))
 
 
+# --- words_by_form -------------------------------------------------------------------------------------------------------------------
+
+# a column of ``documents`` (what the Studies reader compares with its own count, panhispanic_studies R/word_count.R): the second, named
+# word count ``phs-word-count/v1``. ``counted``, ``tokens_counted``, the collection targets and quarters stay on the count they have
+_WORDS = ("documents", "words_by_form")
+_UNITS = ("units", "unit")
+_WORDS_COLUMN = "words_by_form"
+
+
+def _words_spec() -> tuple[list[dict[str, Any]], dict[str, dict[str, list[str]]], dict[str, dict[str, Any]]]:
+    rule, vectors = shared_annotation.word_count_definition()
+    one = {"version": {"constant": rule}, "status": LAYERS["words_by_form"].status, "pins": list(_PINS),
+           "inputs": [_TOKENS[1], _UNITS[1]], "scientific_id": rule, "instrument": {"id": rule},
+           "validation": {"status": "TECHNICAL_CHECK",
+                          "basis": f"a definition by the written form, no expert qualification (PHS-D048); vectors "
+                                   f"conformance/word_count.csv sha256:{vectors}"}}
+    return [], {_WORDS[0]: {_WORDS[1]: [_WORDS_COLUMN]}}, {_WORDS[1]: one}
+
+
+def _words_types() -> dict[str, dict[str, str]]:
+    return {_WORDS[0]: {_WORDS_COLUMN: "int"}}
+
+
+def _words_compute(doc: DocumentInput) -> Computed:
+    return Computed({}, {_WORDS_COLUMN: shared_annotation.words_by_form(doc.rows[_TOKENS], doc.rows[_UNITS])})
+
+
+def _words_current(row: Mapping[str, Any], input_sha256: str) -> bool:
+    return True                                   # see Layer.every_document: nothing in the row says what it was computed on
+
+
+def _words_refused() -> str | None:
+    bundle = shared_annotation.load()
+    return bundle.approval.refusal(bundle.read_instrument(), "word_count")
+
+
+def _words_release_problems(document_rows: Iterable[Mapping[str, Any]], row_counts: Mapping[tuple[str, str], Mapping[str, int]],
+                            documents: Iterable[str]) -> list[str]:
+    stated = {row["document_id"]: row[_WORDS_COLUMN] for row in document_rows}
+    lacking = sum(1 for d in documents if stated.get(d) is None)
+    return [f"{lacking} document(s) have no {_WORDS_COLUMN}"] if lacking else []
+
+
+WORDS_BY_FORM = Layer("words_by_form", ("word_count",), (), _WORDS, (_TOKENS, _UNITS), _words_spec, _words_types, _words_compute,
+                      _words_current, _words_release_problems, reads=("token_id", "form", "unit_id"), standoff=(_WORDS,),
+                      refused=_words_refused, unit_reads=("unit_id", "text_type"), every_document=True)
+
+
 #: in the order they are computed
-LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST, LEMMA_L1, VERBAL_COMPLEXES)}
+LAYERS: dict[str, Layer] = {layer.name: layer for layer in (MORPH_POST, LEMMA_L1, VERBAL_COMPLEXES, WORDS_BY_FORM)}
 
 
 def ordered(names: Iterable[str]) -> list[Layer]:
@@ -379,4 +435,4 @@ def load_switches(checkout: Path = _CHECKOUT) -> Switches:
 
 
 __all__ = ["SWITCHES_PATH", "SWITCHES_SCHEMA", "USES", "STATUS", "SwitchRefused", "DocumentInput", "Computed", "Layer", "LAYERS",
-           "MORPH_POST", "LEMMA_L1", "VERBAL_COMPLEXES", "ordered", "with_after", "compute", "Switches", "load_switches"]
+           "MORPH_POST", "LEMMA_L1", "VERBAL_COMPLEXES", "WORDS_BY_FORM", "ordered", "with_after", "compute", "Switches", "load_switches"]

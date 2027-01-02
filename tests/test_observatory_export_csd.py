@@ -161,3 +161,41 @@ def test_an_unverified_state_gives_no_figures(world, tmp_path):
     assert state["composition_file"] is None and "not verified" in state["composition_reason"] and state["documents"] == 6
     assert block["releases"][0]["composition_file"] == "composition/rel-1.json"                  # the other perspective stands
     assert tmp_path.name not in json.dumps(block)
+
+
+#: SPEC with the column of the second, named count: a stand-off layer of documents
+BY_FORM = {**SPEC, "tables": [{**SPEC["tables"][0], "layers": {**SPEC["tables"][0]["layers"], "words_by_form": ["words_by_form"]}}, SPEC["tables"][1]],
+           "layers": {**SPEC["layers"], "words_by_form": {"version": {"constant": "phs-word-count/v1"}, "status": "ACCEPTED_WITH_LIMITATION"}}}
+
+
+def test_words_by_form_stands_beside_body_words_or_is_not_available(world, tmp_path):
+    roots, _ = world
+    block, read = compositions(roots, tmp_path / "out", "w-20261222T100000")
+    got = read(block["working_state"])["words_by_form"]
+    assert (got["rule"], got["available"], got["words"], got["rows"]) == ("phs-word-count/v1", False, None, None)
+    assert got["reason"] == "this state carries no column words_by_form"
+
+    def state(name, values):
+        store, spec = Store(roots.runtime / "csd" / "store"), S.load(BY_FORM)
+        store.register_types({"documents": {"words_by_form": "int"}}, source="test")
+        intake = Intake(store, spec, intake_id=f"in-{name}")
+        for (dvid, tables), n in zip(DOCS, values):
+            extra = {} if n is None else {"words_by_form": [{"words_by_form": n}]}
+            intake.add_document(dvid, {**tables, "documents": {**tables["documents"], **extra}})
+        intake.close()
+        R.freeze(store, spec, state_id=name, kind="working_state", documents=intake.order, cluster_of=intake.cluster_of,
+                 binding=intake.binding, groups=intake.groups)
+        assert verify.verify_state(store, name)["ok"]
+        block, read = compositions(roots, tmp_path / name, name)        # a directory of its own: the same segments keep a file
+        return read(block["working_state"])
+
+    got = state("w-20261223T100000", (90, 45, 30, 19, 0, 900))                        # the last one is not accepted
+    by_form = got["words_by_form"]
+    assert (got["body_words"], by_form["available"], by_form["words"]) == (200, True, 184) and "reason" not in by_form
+    assert by_form["cols"] == ["country_id", "outlet_id", "quarter", "month", "words"]
+    assert by_form["rows"] == [["ar", "ar_a", "2026-Q4", "2026-11", 165], ["bo", "bo_a", "2027-Q1", "2027-01", 0], ["bo", "bo_a", None, None, 19]]
+    assert [r[:4] for r in by_form["rows"]] == [r[:4] for r in got["rows"]]
+
+    lacking = state("w-20261224T100000", (90, None, 30, 19, 0, 900))["words_by_form"]
+    assert (lacking["available"], lacking["words"], lacking["rows"]) == (False, None, None)
+    assert lacking["reason"] == "1 accepted document(s) have no value"

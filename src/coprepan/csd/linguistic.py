@@ -32,6 +32,7 @@ KIND = "layers"                                  # the work index's journal kind
 PROVENANCE_KIND = "csd-linguistic-layers/v1"
 JOURNAL_FILE = "backfill.jsonl"
 BINDING_TOKENS = ("tokens", "token")
+BINDING_UNITS = ("units", "unit")
 NLP_ROWS = ("documents", "nlp")
 
 
@@ -107,11 +108,12 @@ def document_input(document_id: str, tables: Mapping[str, Mapping[str, Sequence[
 
 def add_to_document(document_id: str, tables: dict[str, dict[str, list]], names: Sequence[str], spec) -> dict[str, str]:
     """The named layers of one document added to its tables, each layer whole or not at all; the answer is why a layer is not there
-    (and with it those that read it). A document without rows of a layer's first input (no tokens) has no rows of that layer."""
+    (and with it those that read it). A document without rows of a layer's first input (no tokens) has no rows of that layer, unless
+    the layer states a value for every document."""
     wanted = LL.ordered(names)
     inputs = sorted({key for layer in wanted for key in layer.inputs})
     doc = document_input(document_id, tables, inputs, spec)
-    present = [layer.name for layer in wanted if doc.rows[layer.inputs[0]]]
+    present = [layer.name for layer in wanted if layer.every_document or doc.rows[layer.inputs[0]]]
     computed, failed = _compute_each(doc, present)
     added: dict[tuple[str, str], list] = {}
     for name, result in computed.items():
@@ -189,6 +191,29 @@ def document_rows(store: Store, spec, binding: Mapping[tuple[str, str, str], str
     return {document: {**rows[0], "document_id": document} for document, rows in _read(store, _locate(store, parts), columns) if rows}
 
 
+def _unit_rows(store: Store, spec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str],
+               layers: Sequence[LL.Layer]) -> dict[str, list[dict[str, Any]]]:
+    """document -> its bound unit rows, with the columns the layers read (empty when none reads the units)."""
+    reads = {c for layer in layers for c in layer.unit_reads}
+    if not reads:
+        return {}
+    parts = _bound(binding, BINDING_UNITS)
+    columns = [c for c in spec.table(BINDING_UNITS[0]).layer_columns(BINDING_UNITS[1]) if c in reads]
+    return dict(_read(store, _locate(store, {d: parts[d] for d in documents if d in parts}), columns))
+
+
+def _computed_again(store: Store, spec, binding: Mapping[tuple[str, str, str], str], documents: Sequence[str], layer: LL.Layer):
+    """``(document, its document row or None)``: a layer of every document computed anew from the bound tokens and units."""
+    tokens = _bound(binding, BINDING_TOKENS)
+    located = _locate(store, {d: tokens[d] for d in documents if d in tokens})
+    units = _unit_rows(store, spec, binding, list(located), [layer])
+    declared = spec.table(BINDING_TOKENS[0]).layer_columns(BINDING_TOKENS[1])
+    for document, rows in _read(store, located, [c for c in declared if c in layer.reads]):
+        doc = LL.DocumentInput(document, {}, {BINDING_TOKENS: rows, BINDING_UNITS: units.get(document, [])}, {}, {})
+        done, _failed = _compute_each(doc, [layer.name])
+        yield document, done[layer.name].document_row if layer.name in done else None
+
+
 # --- completeness ----------------------------------------------------------------------------------------------------------------
 
 
@@ -199,12 +224,17 @@ def layer_problems(store: Store, spec, binding: Mapping[tuple[str, str, str], st
     bound = {(t, l) for t, l, _k in binding}
     inputs = {d: pid for d, pid in _bound(binding, layer.inputs[0]).items() if d in members}
     located = _locate(store, inputs)
-    wanted = [d for d in inputs if located[d][2] > 0]
+    wanted = list(documents) if layer.every_document else [d for d in inputs if located[d][2] > 0]
     rows = document_rows(store, spec, binding, name)
     counts = {key: {d: n for d, (_s, _a, n) in _locate(store, _bound(binding, key)).items()} for key in layer.row_tables}
     problems = layer.release_problems(rows.values(), counts, wanted)
-    entries = _entries(store, {d: located[d] for d in wanted if d in rows}, inputs)
-    stale = sum(1 for d, entry in entries.items() if rows[d]["input_sha256"] != entry["content_digest"])
+    if layer.every_document:                                    # no input digest is stored: the values are computed again
+        stated = {d: {k: v for k, v in row.items() if k != "document_id"} for d, row in rows.items() if d in members}
+        stale = sum(1 for d, again in _computed_again(store, spec, binding, list(stated), layer) if again != stated[d])
+        stale += sum(1 for d in stated if d not in inputs)
+    else:
+        entries = _entries(store, {d: located[d] for d in wanted if d in rows}, inputs)
+        stale = sum(1 for d, entry in entries.items() if rows[d]["input_sha256"] != entry["content_digest"])
     if stale:
         problems.append(f"{stale} document(s) computed on other rows than the bound ones")
     problems += [f"it reads {a}, which these parts do not hold" for a in layer.after if not bound & set(LL.LAYERS[a].keys)]
@@ -255,7 +285,9 @@ class _Survey:
         self.tokens = _bound(self.binding, BINDING_TOKENS)
         self.located = _locate(store, self.tokens)
         self.with_tokens = [d for d in documents if d in self.tokens and self.located[d][2] > 0]
-        self.entries = _entries(store, {d: self.located[d] for d in self.with_tokens}, self.tokens)
+        #: every document with a token part, also an empty one: the population of a layer of every document
+        self.with_part = [d for d in documents if d in self.tokens]
+        self.entries = _entries(store, {d: self.located[d] for d in self.with_part}, self.tokens)
         #: (layer, document) -> {table: (layer name, part id)} already there for the current tokens and rules
         self.done: dict[tuple[str, str], dict[str, tuple[str, str]]] = {}
         journalled = {(e["layer"], e["document_id"]): e for e in journal}
@@ -265,26 +297,42 @@ class _Survey:
             stored = document_rows(store, self.spec, self.binding, name) if name in self.carried else {}
             counts = {t: {d: n for d, (_s, _a, n) in _locate(store, _bound(self.binding, (t, l))).items()}
                       for t, l in layer.row_tables} if stored else {}
-            for document in self.with_tokens:
+            for document in self.population(name):
                 digest = self.entries[document]["content_digest"]
                 row = stored.get(document)
-                if row is not None and layer.is_current(row, digest) and _whole(layer, row, counts, document):
+                if row is not None and layer.is_current(row, digest) and (layer.every_document or _whole(layer, row, counts, document)):
                     self.done[(name, document)] = {t: (l, self.binding[(t, l, document)])
                                                    for t, l in (*layer.row_tables, layer.document_table)
                                                    if (t, l, document) in self.binding}
                     continue
                 entry = journalled.get((name, document))
-                if entry is not None and layer.is_current(entry["row"], digest) and \
+                if entry is not None and layer.is_current(entry["row"], digest) and entry.get("basis") == self.basis(layer, document) and \
                         all(pid in index for _l, pid in entry["parts"].values()):
                     self.done[(name, document)] = {t: tuple(v) for t, v in entry["parts"].items()}
-        self.todo = [d for d in self.with_tokens if any((n, d) not in self.done for n in self.names)]
+        todo = {d for n in self.names for d in self.population(n) if (n, d) not in self.done}
+        self.todo = [d for d in self.with_part if d in todo]
+
+    def population(self, name: str) -> list[str]:
+        """The documents the layer is to state something about."""
+        return self.with_part if LL.LAYERS[name].every_document else self.with_tokens
+
+    def applies(self, name: str, document: str) -> bool:
+        return LL.LAYERS[name].every_document or self.located[document][2] > 0
+
+    def basis(self, layer: LL.Layer, document: str) -> list[str] | None:
+        """The bound parts a part of a layer of every document rests on -- what it read and what it anchors on -- since its row says
+        none; ``None`` for the other layers, whose row states the digest of what it read."""
+        if not layer.every_document:
+            return None
+        keys = (*layer.inputs, *((t, self.spec.table(t).base) for t, _l in layer.standoff))
+        return [self.binding.get((t, l, document), "") for t, l in keys]
 
     def counts(self, store: Store) -> dict[str, Any]:
         return {"documents": len(self.documents), "documents_with_tokens": len(self.with_tokens),
                 "tokens": sum(self.located[d][2] for d in self.with_tokens),
                 "layers": {n: {"carried_by_the_state": n in self.carried,
-                               "documents_done": sum(1 for d in self.with_tokens if (n, d) in self.done),
-                               "documents_to_do": sum(1 for d in self.with_tokens if (n, d) not in self.done)} for n in self.names}}
+                               "documents_done": sum(1 for d in self.population(n) if (n, d) in self.done),
+                               "documents_to_do": sum(1 for d in self.population(n) if (n, d) not in self.done)} for n in self.names}}
 
 
 def _whole(layer: LL.Layer, row: Mapping[str, Any], counts: Mapping[str, Mapping[str, int]], document: str) -> bool:
@@ -299,16 +347,18 @@ def _computed(store: Store, survey: _Survey, documents: Sequence[str]):
     nlp = _locate(store, {d: survey.binding[(*NLP_ROWS, d)] for d in documents})
     instruments = {d: rows[0]["nlp_instrument"] for d, rows in _read(store, nlp, ["nlp_instrument"])}
     needed = LL.ordered(LL.with_after(survey.names))
-    if {key for layer in needed for key in layer.inputs} != {BINDING_TOKENS}:
-        raise LinguisticRefused("a layer reads more than the tokens: the backfill does not read that yet")
+    if {key for layer in needed for key in layer.inputs} - {BINDING_TOKENS, BINDING_UNITS}:
+        raise LinguisticRefused("a layer reads more than the tokens and units: the backfill does not read that yet")
+    units = _unit_rows(store, survey.spec, survey.binding, documents, needed)
     declared = survey.spec.table(BINDING_TOKENS[0]).layer_columns(BINDING_TOKENS[1])
     reads = {c for layer in needed for c in layer.reads}
     columns = [c for c in declared if c in reads]
     for document, tokens in _read(store, {d: survey.located[d] for d in documents}, columns):
-        doc = LL.DocumentInput(document, instruments[document], {BINDING_TOKENS: tokens},
+        doc = LL.DocumentInput(document, instruments[document], {BINDING_TOKENS: tokens, BINDING_UNITS: units.get(document, [])},
                                {BINDING_TOKENS: survey.entries[document]["content_digest"]}, {BINDING_TOKENS: tuple(declared)})
         # one document that cannot be computed stays without the layer and is named
-        yield (document, *_compute_each(doc, [n for n in survey.names if (n, document) not in survey.done]))
+        yield (document, *_compute_each(doc, [n for n in survey.names
+                                               if (n, document) not in survey.done and survey.applies(n, document)]))
 
 
 def plan(*, store_root: Path | str, state_id: str, layers: Sequence[str], compute: int = 0) -> dict[str, Any]:
@@ -551,7 +601,8 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
                             pid = intake.add_computed(t, document, rows, pins=pins, cluster=cluster)
                         parts[t] = (l, pid)
                     survey.done[(name, document)] = parts
-                    entries.append({"layer": name, "document_id": document, "row": result.document_row, "parts": parts})
+                    entries.append({"layer": name, "document_id": document, "row": result.document_row, "parts": parts,
+                                    **({"basis": survey.basis(layer, document)} if layer.every_document else {})})
             receipt = intake.close(provenance={"kind": PROVENANCE_KIND, "from_state": head.previous, "layers": names,
                                                "decision": decision})
             head.idx.sync_catalogue(store)
@@ -572,7 +623,7 @@ def backfill(*, store_root: Path | str, index_path: Path | str, state_id: str, l
                 binding.pop((table, lname, document), None)
             for table, (lname, pid) in parts.items():
                 binding[(table, lname, document)] = pid
-        remaining = {n: sum(1 for d in survey.with_tokens if (n, d) not in survey.done) for n in names}
+        remaining = {n: sum(1 for d in survey.population(n) if (n, d) not in survey.done) for n in names}
         moved = head.move(survey.spec, binding, decision=decision, fail_at=fail_at, provenance={
             "step": "backfill", "layers": names, "documents": len(todo), "remaining": remaining, "written": written},
             reason=f"the chain takes linguistic layer(s) {', '.join(names)} (decision {decision})")

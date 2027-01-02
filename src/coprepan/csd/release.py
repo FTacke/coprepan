@@ -557,7 +557,8 @@ def freeze_release(store: Store, spec: CorpusSpec, *, from_state: str, release_i
                 if tables:
                     spec = spec.without_tables(tables)
                 binding = {k: pid for k, pid in binding.items() if k[:2] not in set(gone)}
-                reason = f"the release leaves out linguistic layer(s) {', '.join(layers)} and table(s) {', '.join(tables)}"
+                reason = (f"the release leaves out linguistic layer(s) {', '.join(layers)}"
+                          + (f" and table(s) {', '.join(tables)}" if tables or not layers else ""))
                 spec_change = {"from_spec_sha256": source["corpus_spec"]["sha256"],
                                "reason": f"{spec_change['reason']}; {reason}" if spec_change else reason}
     kinds = {t.name: t.kind for t in spec.tables}

@@ -9,6 +9,7 @@ the names of its columns and where a document states its parser.
 from __future__ import annotations
 
 import functools
+import hashlib
 import importlib.util
 import json
 import sys
@@ -117,6 +118,28 @@ def lemma_l1(tokens: Sequence[Mapping[str, Any]], post_rows: Sequence[Mapping[st
     return [{"token_id": row.pop("anchor"), **row} for row in rows], document
 
 
+def words_by_form(tokens: Iterable[Mapping[str, Any]], units: Iterable[Mapping[str, Any]]) -> int:
+    """``phs-word-count/v1`` of one press document: the tokens of its BODY units whose written form the bundle's rule counts, whatever the
+    parser calls them. The rule is the bundle's; here is only which tokens are the press's population."""
+    counts = load().word_count.counts_as_word
+    body = {}
+    for unit in units:
+        body[unit["unit_id"]] = unit["text_type"] == "body"
+    words = 0
+    for token in tokens:
+        if token["unit_id"] not in body:
+            raise ValueError(f"{token['unit_id']}: a token of a unit the document does not list; its words cannot be counted")
+        words += body[token["unit_id"]] and counts(token["form"])
+    return int(words)
+
+
+def word_count_definition() -> tuple[str, str]:
+    """``(rule, SHA-256 of its vector file)`` of the pinned bundle, as a layer's metadata states them."""
+    bundle = load()
+    return (bundle.read_instrument()["components"]["word_count"]["id"],
+            hashlib.sha256((bundle.HERE / "conformance" / "word_count.csv").read_bytes()).hexdigest())
+
+
 @functools.lru_cache(maxsize=1)
 def lemma_rules() -> Any:
     """The tables and switches of the bundle's lemma layer, loaded once."""
@@ -132,4 +155,4 @@ def rules() -> Any:
 
 
 __all__ = ["CONTRACT", "PROFILE", "SharedAnnotationRefused", "load", "rules", "lemma_rules", "morph_post", "lemma_l1", "verbal_complexes",
-           "verbal_complex_document"]
+           "verbal_complex_document", "words_by_form", "word_count_definition"]

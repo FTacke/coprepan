@@ -42,7 +42,8 @@ SERIES_FILE = "stock_series.json"
 COMPOSITION_DIRECTORY = "composition"
 QUALIFICATION_PATH = "config/observatory/qualification.json"
 EVIDENCE_KINDS = ("HUMAN_VALIDATION", "AGENT_REFERENCE", "TECHNICAL_CHECK", "OPERATOR_DECISION")
-COMPOSER = "observatory-composer/2"                # how a composition is counted; a file of another composer is computed again
+COMPOSER = "observatory-composer/3"                # how a composition is counted; a file of another composer is computed again
+WORDS_BY_FORM_RULE = "phs-word-count/v1"           # the second, named count (docs/nlp/MORPH_POST_LAYER.md section 11): shown beside body_words, never as it
 CSD_BACKUP_DIRECTORY = "csd_backup"                # beside the BACKUP root, never inside it (scripts/install_csd_tasks.ps1, D7)
 RELEASE_SEAL_MAX_AGE_DAYS = 3650                   # a release is frozen: its seal still proves size and mtime of every object; its age is shown
 WORKING_STATE = re.compile(r"^w-\d{8}T\d{6}$")
@@ -586,6 +587,29 @@ def _reuse(con, manifest: Mapping[str, Any]) -> dict[str, Any]:
             "totals": dict(zip((*_REUSE_FIELDS, "any_reuse_documents", "any_reuse_body_words"), totals))}
 
 
+_WORDS_COLS = ("country_id", "outlet_id", "quarter", "month", "words")
+
+
+def _words_by_form(con, manifest: Mapping[str, Any], accepted: list[tuple]) -> dict[str, Any]:
+    """The column ``words_by_form`` of the state over the accepted documents, per row of ``rows``. Without the column, or with a document
+    that has no value, there is no figure: ``null`` with its reason, never 0, never another count and never a part of the sum."""
+    out = {"rule": WORDS_BY_FORM_RULE, "words": None, "available": False, "cols": list(_WORDS_COLS), "rows": None}
+    if not con.execute("SELECT count(*) FROM information_schema.columns WHERE table_name = 'documents' AND column_name = 'words_by_form'").fetchone()[0]:
+        return {**out, "reason": "this state carries no column words_by_form"}
+    versions = ((manifest.get("layers") or {}).get("words_by_form") or {}).get("versions")
+    if versions != [WORDS_BY_FORM_RULE]:
+        return {**out, "reason": f"the column is of another rule: {versions}"}
+    found = con.execute("""SELECT o.country_id, o.outlet_id, o.month, coalesce(sum(d.words_by_form), 0)::BIGINT,
+        count(*) FILTER (d.words_by_form IS NULL) FROM obs o JOIN documents d USING (document_id) WHERE o.decision = 'ACCEPT'
+        GROUP BY ALL ORDER BY ALL""").fetchall()
+    lacking = sum(r[4] for r in found)
+    if lacking:
+        return {**out, "reason": f"{lacking} accepted document(s) have no value"}
+    words = {(c, o, m): n for c, o, m, n, _lacking in found}
+    rows = [[c, o, _quarter(m), m, words[(c, o, m)]] for c, o, m in accepted]
+    return {**out, "available": True, "words": sum(words.values()), "rows": rows}
+
+
 def compose(store: Path, perspective: Mapping[str, Any], manifest: Mapping[str, Any]) -> dict[str, Any]:
     """The aggregate of one state, read through the dataset's own reader: it refuses a state whose manifest, binding files or seal do not
     hold. In memory; nothing is spilled to disk."""
@@ -610,6 +634,7 @@ def compose(store: Path, perspective: Mapping[str, Any], manifest: Mapping[str, 
         acquired = con.execute(f"SELECT month, fetched, count(*), coalesce(sum(body), 0)::BIGINT FROM {_ACCEPTED} GROUP BY ALL ORDER BY ALL").fetchall()
         core = con.execute("SELECT decision, ruleset, count(*) FROM obs GROUP BY ALL ORDER BY ALL").fetchall()
         reuse = _reuse(con, manifest)
+        by_form = _words_by_form(con, manifest, [tuple(r[:3]) for r in rows])
     finally:
         con.close()
     sums = sum(r[3] for r in rows), sum(r[4] for r in rows)
@@ -623,7 +648,7 @@ def compose(store: Path, perspective: Mapping[str, Any], manifest: Mapping[str, 
             "documents": documents, "body_words": words, "cols": list(_COLS),
             "rows": [[c, o, _quarter(m), m, *numbers] for c, o, m, *numbers in rows],
             "acquired": [dict(zip(("month_published", "month_fetched", "documents", "body_words"), r)) for r in acquired],
-            "core": [dict(zip(("decision", "ruleset", "documents"), r)) for r in core], "reuse": reuse,
+            "core": [dict(zip(("decision", "ruleset", "documents"), r)) for r in core], "reuse": reuse, "words_by_form": by_form,
             "unknown": {"publication_month": no_month, "outlet": no_outlet, "body_words": no_body},
             "checks": [{"name": n, "ok": bool(ok), "detail": d} for n, ok, d in checks], "seconds": round(time.perf_counter() - started, 3)}
 

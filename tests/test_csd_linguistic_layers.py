@@ -11,6 +11,7 @@ written below ``tmp_path``.
 
 from __future__ import annotations
 
+import csv
 import dataclasses
 import hashlib
 import importlib.util
@@ -22,7 +23,7 @@ import pytest
 pa = pytest.importorskip("pyarrow")
 duckdb = pytest.importorskip("duckdb")
 
-from coprepan import analysis_export, linguistic_layers as LL, nlp_annotation, shared_annotation  # noqa: E402
+from coprepan import analysis_export, linguistic_layers as LL, nlp_annotation, observatory_export, shared_annotation  # noqa: E402
 from coprepan.csd import idle, linguistic as LI, press as P, press_incremental, release as R, restate, verify  # noqa: E402
 from coprepan.csd.identity import sha256_file  # noqa: E402
 from coprepan.csd.intake import Intake  # noqa: E402
@@ -140,7 +141,7 @@ def _row(spec, table: str, layer: str, **values) -> dict:
     return {c: values.get(c) for c in spec.table(table).layer_columns(layer)}
 
 
-def _document(spec, i: int, words=WORDS, case=None):
+def _document(spec, i: int, words=WORDS, case=None, title=None):
     dvid = f"ar_x:doc:{i:04d}:v:aaa"
     stated = {"fetch_id": f"f{i}", "nlp_fingerprint": f"fp{i}", "extraction_payload_sha256": f"{i:064d}", "extractor": "article_html/0.4.4",
               "scope_version": "scope/1", "metadata_fingerprint": f"m{i}"}
@@ -152,8 +153,15 @@ def _document(spec, i: int, words=WORDS, case=None):
     tokens = [_row(spec, "tokens", "token", token_id=f"{dvid}:TOKEN:{n}", form=form, upos=upos, lemma=lemma, morph=morph, counted=True)
               for n, (form, upos, lemma, morph) in enumerate(words)] if case is None else \
         [_row(spec, "tokens", "token", **t, counted=True) for t in _stored_tokens(case, dvid)]
+    tables = {"documents": documents}
+    if title is not None:                        # with units: the words above are the BODY unit, the title's are another one
+        for t in tokens:
+            t["unit_id"] = f"{dvid}:UNIT:body"
+        tokens += [_row(spec, "tokens", "token", token_id=f"{dvid}:TOKEN:title{n}", unit_id=f"{dvid}:UNIT:title", form=form, upos=upos,
+                        lemma=lemma, morph=morph, counted=True) for n, (form, upos, lemma, morph) in enumerate(title)]
+        tables["units"] = {"unit": [_row(spec, "units", "unit", unit_id=f"{dvid}:UNIT:{kind}", text_type=kind) for kind in ("body", "title")]}
     ner = [_row(spec, "tokens", "ner", token_id=t["token_id"], ent_iob="O") for t in tokens]
-    return dvid, {"documents": documents, "tokens": {"token": tokens, "ner": ner}}
+    return dvid, {**tables, "tokens": {"token": tokens, "ner": ner}}
 
 
 def _seed_index(store: Store, state: str, path: Path) -> None:
@@ -181,13 +189,14 @@ def _seed_index(store: Store, state: str, path: Path) -> None:
 
 
 class Stock:
-    def __init__(self, tmp_path: Path, documents: int = 100, case=None, words=WORDS) -> None:
+    def __init__(self, tmp_path: Path, documents: int = 100, case=None, words=WORDS, title=None) -> None:
         self.root, self.index, self.workdir = tmp_path / "store", tmp_path / "index.sqlite", tmp_path / "work"
         store = Store(self.root, create=True)
         spec = P.load_spec()
         store.register_types(P.types_json(), source=P.SPEC_NAME)
         intake = Intake(store, spec, intake_id="in-s0", staging=True)
-        made = [_document(spec, i, words=words, case=case) for i in range(documents)] + [_document(spec, 9000, words=[])]  # one without tokens
+        made = [_document(spec, i, words=words, case=case, title=title) for i in range(documents)] \
+            + [_document(spec, 9000, words=[])]                                          # one without tokens
         for dvid, tables in made:
             intake.add_document(dvid, tables)
         # the tables the specification declares references for
@@ -811,3 +820,160 @@ def test_the_lemmas_go_in_beside_the_parser_lemma_and_into_a_release(tmp_path):
                                  decision={"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"})
     assert _carries(other) and "lemma_l1_documents" not in other["tables"] and "lemma_l1" not in other["tables"]["tokens"]["layers"]
 
+
+# --- words_by_form: the second, named word count, a column of documents -------------------------------------------------------------
+
+ON_WORDS = LL.Switches(on={("words_by_form", use): "CPD-0094" for use in LL.USES})
+WORDS_KEY = ("documents", "words_by_form")
+#: beside WORDS (six words and a point): a curly quotation mark the parser calls a symbol, a sign in one token with its digit, a sign alone
+FORM_WORDS = [*WORDS, ("“", "SYM", "“", {}), ("5%", "NUM", "5%", {}), ("%", "SYM", "%", {})]
+TITLE_WORDS = [("Obras", "NOUN", "obra", {}), ("nuevas", "ADJ", "nuevo", {})]
+DECIDED = {"id": "test", "by": "test", "at": "2026-12-31T00:00:00Z"}
+
+
+def _words_column(store: Store, state: str, *, working: bool = True) -> dict:
+    from coprepan.csd import views
+
+    bound = duckdb.connect()
+    for statement in views.view_sql(store, state, allow_working_state=working):
+        bound.execute(statement)
+    return dict(bound.execute("select document_id, words_by_form from documents").fetchall())
+
+
+def _freeze_words(store_root: Path, state: str, name: str, switches):
+    store = Store(store_root)
+    with store.writer("test"):
+        return R.freeze_release(store, LI.spec_for_state(store, state), from_state=state, release_id=name, decision=DECIDED,
+                                linguistic_switches=switches)
+
+
+def test_the_count_by_form_is_the_rule_of_the_bundle_over_the_body_tokens():
+    bundle = shared_annotation.load()
+    vectors = REPO / "contracts" / "crosscorpus-linguistic-annotation-v1" / "conformance" / "word_count.csv"
+    with vectors.open(encoding="utf-8", newline="") as handle:
+        cases = list(csv.DictReader(handle))
+    units = [{"unit_id": "b", "text_type": "body"}, {"unit_id": "t", "text_type": "title"}]
+    for case in cases:                                              # every reference answer, through the press's own function
+        token = {"unit_id": "b", "form": case["form"], "upos": "PUNCT"}              # whatever the parser calls it
+        assert shared_annotation.words_by_form([token], units) == (case["counts"] == "yes"), case
+        assert shared_annotation.words_by_form([{**token, "unit_id": "t"}], units) == 0
+    assert len(cases) > 40 and shared_annotation.words_by_form([], []) == 0
+    with pytest.raises(ValueError, match="unit the document does not list"):
+        shared_annotation.words_by_form([{"unit_id": "x", "form": "casa"}], units)
+    rule, sha = shared_annotation.word_count_definition()
+    assert rule == bundle.word_count.WORD_COUNT == observatory_export.WORDS_BY_FORM_RULE and sha == sha256_file(vectors)
+    assert LL.WORDS_BY_FORM.refused() is None
+
+
+def test_the_words_column_says_in_its_metadata_what_it_is():
+    spec = P.load_spec(("words_by_form",))
+    assert spec.table("documents").layer_columns("words_by_form") == ["words_by_form"]
+    assert P.types_json(("words_by_form",))["documents"]["words_by_form"] == "int"
+    layer = spec.layers["words_by_form"]
+    assert layer.version == {"constant": "phs-word-count/v1"} and layer.pins == ("nlp_fingerprint", "extraction_payload_sha256")
+    assert layer.inputs == ("token", "unit") and shared_annotation.word_count_definition()[1] in layer.metadata["validation"]["basis"]
+    plain = P.load_spec()
+    assert spec.without_layers(["words_by_form"]).raw["tables"] == plain.raw["tables"] and "words_by_form" not in P.types_json()["documents"]
+
+
+def test_words_for_every_document_in_the_backfill_and_in_a_release_or_not_at_all(tmp_path, monkeypatch):
+    stock = Stock(tmp_path, documents=5, words=FORM_WORDS, title=TITLE_WORDS)
+    tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
+    with pytest.raises(LI.LinguisticRefused):                              # the committed configuration switches nothing on
+        stock.backfill("s1", layers=["words_by_form"], switches=None)
+    stock.backfill("s1", layers=["words_by_form"], switches=ON_WORDS, max_documents=3)          # a slice: incomplete
+    partial = _freeze_words(stock.root, "s1", "r-partial", ON_WORDS)
+    assert "words_by_form" not in partial["tables"]["documents"]["columns"]
+    assert "3 document(s) have no words_by_form" in partial["readings"]["linguistic_layers"]["words_by_form"]["why"]
+    store = stock.store()
+    documents, clusters, binding, groups = R.binding_of(store, "s1")
+    with pytest.raises(R.FreezeRefused, match="words_by_form"), store.writer("test"):      # nobody binds it incomplete
+        R.freeze(store, LI.spec_for_state(store, "s1"), state_id="r-forced", kind="release", documents=documents, cluster_of=clusters,
+                 binding=binding, groups=groups, previous="s1", readings={"release_decision": DECIDED})
+
+    done = stock.backfill("s2", layers=["words_by_form"], switches=ON_WORDS, batch_documents=2)
+    assert (done["documents_processed"], done["remaining"]["words_by_form"], done["failed"]) == (3, 0, {})
+    assert done["token_parts_unchanged"] and restate.rows_identical(tokens_before, restate.layer_rows_digest(stock.root, "s2", TOKEN_LAYERS))
+    assert stock.backfill("s3", layers=["words_by_form"], switches=ON_WORDS)["written"] is False
+    expected = {**{d: 7 for d in stock.documents}, stock.empty: 0}          # six words and 5%; the title's words are not BODY
+    assert _words_column(stock.store(), "s2") == expected
+    assert verify.verify_state(stock.store(), "s2", full=True)["ok"]
+
+    release = _freeze_words(stock.root, "s2", "r-on", ON_WORDS)
+    assert _words_column(Store(stock.root), "r-on", working=False) == expected
+    assert release["layers"]["words_by_form"]["versions"] == ["phs-word-count/v1"]
+    assert "word_count.csv sha256:" in release["layers"]["words_by_form"]["validation"]["basis"]
+    assert verify.verify_state(Store(stock.root), "r-on", full=True)["ok"]
+    off = _freeze_words(stock.root, "s2", "r-off", None)
+    assert "words_by_form" not in off["tables"]["documents"]["columns"] and "words_by_form" not in off["layers"]
+    assert off["readings"]["linguistic_layers"]["words_by_form"]["included"] is False
+
+    # a stored value the bound tokens do not give is found: no release takes it
+    store = stock.store()
+    documents, _clusters, binding, _groups = R.binding_of(store, "s2")
+    monkeypatch.setattr(shared_annotation.load().word_count, "counts_as_word", lambda form: True)
+    assert LI.layer_problems(store, LI.spec_for_state(store, "s2"), binding, documents, "words_by_form") \
+        == ["5 document(s) computed on other rows than the bound ones"]
+
+
+def test_with_the_words_switch_off_the_intake_is_byte_identical_and_on_it_agrees_with_the_backfill(delivered, tmp_path, monkeypatch):
+    def state(store_root: Path, index: Path, switches):
+        press_incremental.build_increment(runtime=delivered.workspace.root, ledger=delivered.ledger, store_root=store_root,
+                                          index_path=index, state_id="s1", linguistic_switches=switches)
+        store = Store(store_root)
+        folder = store.release_dir("s1")
+        return R.binding_of(store, "s1")[2], (folder / "CORPUS_SPEC.json").read_bytes(), (folder / "TYPES.json").read_bytes(), store.types()
+
+    today = state(delivered.store, delivered.index, None)                           # the committed configuration
+    with monkeypatch.context() as without:                                           # the code as it was: no such layer at all
+        without.delitem(LL.LAYERS, "words_by_form")
+        assert state(tmp_path / "other", tmp_path / "other.sqlite", LL.Switches()) == today
+
+    binding = state(tmp_path / "on", tmp_path / "on.sqlite", ON_WORDS)[0]
+    store = Store(tmp_path / "on")
+    by_intake = {k: pid for k, pid in binding.items() if k[:2] == WORDS_KEY}
+    documents = R.binding_of(store, "s1")[0]
+    assert {k for _t, _l, k in by_intake} == set(documents) and verify.verify_state(store, "s1", full=True)["ok"]
+    from coprepan.csd import views
+
+    bound = duckdb.connect()
+    for statement in views.view_sql(store, "s1", allow_working_state=True):
+        bound.execute(statement)
+    got = bound.execute(r"""select d.words_by_form, count(*) filter (u.text_type = 'body' and regexp_matches(t.form, '[\p{L}\p{N}]'))
+        from documents d join tokens t using (document_id) join units u on u.document_id = t.document_id and u.unit_id = t.unit_id
+        group by d.document_id, d.words_by_form""").fetchall()
+    assert got and all(stated == counted > 0 for stated, counted in got)
+    LI.remove(store_root=tmp_path / "on", index_path=tmp_path / "on.sqlite", state_id="s2", layers=["words_by_form"], decision="CPD-0094")
+    done = LI.backfill(store_root=tmp_path / "on", index_path=tmp_path / "on.sqlite", state_id="s3", layers=["words_by_form"],
+                       workdir=tmp_path / "work", switches=ON_WORDS)
+    assert (done["documents_processed"], done["parts_new"], done["failed"]) == (len(documents), 0, {})
+    assert {k: pid for k, pid in R.binding_of(Store(tmp_path / "on"), "s3")[2].items() if k[:2] == WORDS_KEY} == by_intake
+
+
+def test_a_document_taken_in_again_never_keeps_a_words_part_on_its_old_documents_row(delivered):
+    """The column anchors on the documents base part and states no input: a new documents row with the same tokens drops it, and a
+    reused document without it leaves a release without the column."""
+    _increment(delivered, "s1", ON_WORDS)
+    before = {k: pid for k, pid in R.binding_of(Store(delivered.store), "s1")[2].items() if k[:2] == WORDS_KEY}
+    fetch = delivered.ids["plain_e"]
+    row = [line for line in delivered.ledger.read_text(encoding="utf-8").splitlines() if fetch in line and "DONE_ANNOTATED" in line][-1]
+    with open(delivered.ledger, "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(row + "\n")
+    original = P.document_input
+
+    def restated(found, outlet):
+        doc = original(found, outlet)
+        doc.tables["documents"]["document"][0]["language"] = "es-CO"                  # the documents row changes, no token does
+        return doc
+
+    delivered.monkeypatch.setattr(P, "document_input", restated)
+    _increment(delivered, "s2", OFF)
+    store = Store(delivered.store)
+    binding, old = R.binding_of(store, "s2")[2], R.binding_of(store, "s1")[2]
+    retaken = {k for t, l, k in binding if (t, l) == ("documents", "document") and old[(t, l, k)] != binding[(t, l, k)]}
+    assert len(retaken) == 1 and all(binding[key] == old[key] for key in old if key[0] == "tokens")
+    assert {k: pid for k, pid in binding.items() if k[:2] == WORDS_KEY} == {k: pid for k, pid in before.items() if k[2] not in retaken}
+    assert verify.verify_state(store, "s2", full=True)["ok"]
+    release = _freeze_words(delivered.store, "s2", "r1", ON_WORDS)
+    assert "words_by_form" not in release["layers"]
+    assert "1 document(s) have no words_by_form" in release["readings"]["linguistic_layers"]["words_by_form"]["why"]

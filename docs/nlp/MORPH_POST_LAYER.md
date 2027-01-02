@@ -114,7 +114,7 @@ Ids are shared with Studies (`docs/architecture/NLP_ROADMAP.md`) and CO.RA.PAN (
 | **LA-1** | reference sample for verbal complexes, press part: perfect, preterite, passive, *ir a*, *estar* + gerund, and the periphrases the rules miss. It records what the text has, not what a rule found | Studies prepares, project lead reviews; CO.PRE.PAN admits the documents | an addendum to the common review rules, size and criteria fixed before the draw | criteria met. **31.12.2026** (instrument 1.2.0): met for perfect, passive, *ir a*, *estar* + gerund (32 of 32) and for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (25 of 27); *seguir, llevar, venir* + gerund **missed** it (10 of 12). Since 1.3.0 they are applied by the operator's approval LA-11, which is no qualification |
 | **LA-3** | first verbal-complex layer of the press with the unchanged rules of CO.RA.PAN (`corapan3-verbal-complex`, already in the shared bundle), **reading the parser's values under v2 as the radio does**, so that one name means one thing in both corpora; corrected values are read from v3 on, in both. Prototype: 30.1 million tokens, about 4 minutes, no error; press-specific is only the conversion of the JSON morphology. No press number on compound tenses is a result before LA-1 | CO.PRE.PAN | LA-P2; may start with rules v2, moves to v3 with LA-2 | same rule digest as the radio; LA-1 met. **Built** with v3.1, all switches off (section 9) |
 | LA-2 | rules for *tener que, haber que, volver a, acabar de, empezar a, dejar de* (0 % formed today) and *seguir / llevar / venir* + gerund (1–3 %) | CO.RA.PAN | end of HISTORIC | rules v3. **31.12.2026:** v3.2 (bundle 1.3.0) holds all of them: the first six qualified, *seguir / llevar / venir* + gerund by the operator's approval LA-11 |
-| LA-4 | word count by form as a **second** named count: curly quotation marks, dashes, `%` and `$` are tagged as symbols and count as words today, 1.24 % of the press words, 0.7 to 2.0 % by country. Existing columns and collection targets stay on their present count | project lead decides, then CO.PRE.PAN | OD-26 in Studies | the vectors of the proposal pass; both counts in the release |
+| LA-4 | word count by form as a **second** named count: curly quotation marks, dashes, `%` and `$` are tagged as symbols and count as words today, 1.24 % of the press words, 0.7 to 2.0 % by country. Existing columns and collection targets stay on their present count | project lead decides, then CO.PRE.PAN | OD-26 in Studies | the vectors of the proposal pass; both counts in the release. **Built** 02.01.2027, every switch off (section 11) |
 | LA-5 to LA-8 | *o sea* as a fixed expression (about 490 in the press); lemma of verbs with pronouns; list of markers; pronouns that are not reflexive | Studies | – | arrive as a new version of the shared bundle; here only the copy and its pin change |
 
 Recommended order: LA-P1, LA-P2, then the operator releases; LA-1 is prepared beside them; LA-3 after LA-P2. The press does not
@@ -313,3 +313,27 @@ are the bundle's; `coprepan.shared_annotation.lemma_l1()` only translates the na
   `coprepan-csd-2026-12-26.001` (computed from grouped counts): about 196,000 tokens (`CLITIC_OFF` 101,871, `TABLE` 75,847,
   `APOCOPE` 15,222, `CLITIC_HOST` 2,632, `NO_INFINITIVE` 231, `MARKER` 135, `ACCENT` 4); 1,176 ambiguous, 15 open.
 
+## 11. The word count by form (`words_by_form`, `phs-word-count/v1`): built, OFF
+
+A **second, named count**, not a linguistic correction. It replaces no denominator: `counted`, `tokens_counted`, collection targets,
+attainment, quota and quarters stay on the count they have. The contract is `contracts/WORD_COUNT.md` in `panhispanic_studies`; the
+rule is the bundle's `linguistic_annotation/word_count.py` (CONTRACT.md section 11), used only through
+`coprepan.shared_annotation.words_by_form()`.
+
+- **Column:** `documents.words_by_form` (integer): the parser tokens of the BODY units whose written form holds a letter or a digit,
+  whatever their part of speech. A value for **every** document, 0 where there is none; acceptance stays a filter of the reader.
+- **Layer:** a stand-off layer of `documents`, with no table of its own. Its metadata name the rule, the SHA-256 of the vector file
+  `conformance/word_count.csv` and, as pins, the parser artefact. It states no input digest: the intake drops a document's part when
+  its tokens, units or documents row change, and the release check computes every value again from the bound parts.
+- **Switch:** `words_by_form` in `linguistic_layers.json`, `components` with `word_count`; all three uses `null`. With it off, states,
+  specification and types are those without the layer (tested).
+- **A release carries the column for every document or not at all** (`readings.linguistic_layers.words_by_form` says why not). A
+  reused document without a value (introduced but not backfilled, or taken in while the switch was off) leaves the column out. The
+  full rebuild (`press_build`) knows no layers and writes no column.
+- **Steps** (`scripts/linguistic_backfill.py --layer words_by_form`): `introduce`, `backfill`, `remove` as for the other layers, each
+  with its own release of the project lead. None has been run.
+- **Measured** (2027-01-02, read only, computed in memory over `coprepan-csd-2026-12-26.001`): 48,064 documents, **24,234,860** words by
+  form beside 24,539,136 `tokens_counted`; 41 s for one pass. A release computes it twice (selection and freeze).
+- **Observatory:** the composition states it as `words_by_form`, beside `body_words`, or not available
+  ([export contract](../architecture/OBSERVATORY_EXPORT_CONTRACT.md) section 4).
+- **Not decided here:** the column in a release, and a study's use of it as a base of rates (OD-26 in Studies).

@@ -587,13 +587,16 @@ def build_increment(*, runtime: Path, ledger: Path, store_root: Path, index_path
         # --- 5. binding: carried, new documents, relations --------------------------------------------------------------------
         prev = idx.head_binding()
         document_tables = (*PER_DOCUMENT_TABLES, *sorted({table for table, _l in layer_keys} - set(PER_DOCUMENT_TABLES)))
-        # a document taken in again keeps the head's layer parts only if its token part is the same one
-        tokens_base = spec.table("tokens").base
-        retaken = {d for d in intake.cluster_of
-                   if (p := prev.get(("tokens", tokens_base, d))) is None or p[0] != intake.binding[("tokens", tokens_base, d)]}
+        # a document taken in again keeps a head's layer part only if the parts it read (the tokens; for a column of documents also the
+        # units) and, for a stand-off layer, the base part it anchors on are the same ones
+        watched = {key: {*layer.inputs, *([(key[0], spec.table(key[0]).base)] if key in layer.standoff else [])}
+                   for layer in LL.ordered(carried_layers) for key in layer.keys}
+        retaken = {key: {d for d in intake.cluster_of
+                         if any((prev.get((*read, d)) or (None,))[0] != intake.binding.get((*read, d)) for read in reads)}
+                   for key, reads in watched.items()}
         binding: dict[tuple[str, str, str], tuple[str, str] | str] = {
             k: v for k, v in prev.items()
-            if k[0] in document_tables and k[2] in dvids and not (k[:2] in layer_keys and k[2] in retaken)}
+            if k[0] in document_tables and k[2] in dvids and not (k[:2] in layer_keys and k[2] in retaken.get(k[:2], ()))}
         binding.update({k: v for k, v in intake.binding.items() if k[2] in dvids and k[0] in document_tables})
         lacking = [d for d in dvids if ("documents", spec.table("documents").base, d) not in binding]
         if lacking:

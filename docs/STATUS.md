@@ -9,7 +9,8 @@ statements that nothing is released).** Collection 04.01.–31.03.2027, target 2
 and quarter. Nothing is collected yet: window 1 is written and started by a session on 04.01.
 ([runbook](intake/wave/Q1_2027_WINDOW1_RUNBOOK_2027-01-04.md)). The scheduled task is **not** registered; it is to be registered only
 after window 1 has ended successfully. The shared linguistic layers stay off
-([start report](agent-runs/2027-01-01_coprepan-q1-release-and-start-readiness.md)).
+([start report](agent-runs/2027-01-01_coprepan-q1-release-and-start-readiness.md)), and so does `words_by_form`, the second, named
+word count, built 02.01.2027 ([section 11](nlp/MORPH_POST_LAYER.md)).
 
 **CSD full copies retired, 2027-01-01 (in `main`).** No command makes or thins a dated full copy any more; `backup` and `preserve` are the
 lasting ones. The share is restore-proven (all 567 states of 01.01.) and its first incremental run passed. The redundant dated copies are removed
