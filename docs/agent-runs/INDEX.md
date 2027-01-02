@@ -7,6 +7,7 @@ nothing about whether the run's code is merged (see the report itself).
 | Report | Title | Status | Source (branch @ commit) | Published (UTC) |
 |---|---|---|---|---|
 <!-- runs:begin -->
+| [2027-01-02_coprepan-words-by-form.md](2027-01-02_coprepan-words-by-form.md) | 2027-01-02 — CO.PRE.PAN: the second word count `words_by_form`, built and switched off | PASS | `feat/words-by-form` @ `8eb377be0` | 2027-01-02 11:08 |
 | [2027-01-01_coprepan-q1-release-and-start-readiness.md](2027-01-01_coprepan-q1-release-and-start-readiness.md) | 2027-01-01 — CO.PRE.PAN: Q1 release, requalification and start readiness (Session D) | IN_PROGRESS | `sci/q1-intake-preparation` @ `b7c4ec561` | 2027-01-01 14:57 |
 | [2027-01-01_coprepan-q1-intake-preparation-closure.md](2027-01-01_coprepan-q1-intake-preparation-closure.md) | 2027-01-01 — CO.PRE.PAN: closing the preparation of the Q1 intake (Session D) | PASS | `sci/q1-intake-preparation` @ `a737331bf` | 2027-01-01 22:41 |
 | [2026-12-30_coprepan-q1-readiness-deep-discovery.md](2026-12-30_coprepan-q1-readiness-deep-discovery.md) | 2026-12-30/31 — CO.PRE.PAN: Q1 readiness, coverage and diversity, qualification and integration (Session D, night run) | PARTIAL | `sci/q1-intake-preparation` @ `b7c4ec561` | 2027-01-01 14:57 |
