@@ -106,3 +106,10 @@ way back.
 - **No way back** to a dated copy by re-registering an old task: its options are refused. Going back would mean restoring the code.
 - CPD-0083 (rotation suspended) and CPD-0087 (daily and weekly retention, never active) have no code left to act on. The dated
   directories that exist are removed only under a separate release of the project lead.
+
+## Addendum 2027-01-01: the redundant dated copies are removed
+
+Release of the project lead (01.01.), after the first incremental run to the share and a content check: D: nine dated copies (17.12., 22. to 29.12.)
+and the share's 17.12., 23.12. and unfinished staging directory of 29.12. are removed; **kept as fallback: D: 30.12., share 27.12.** The records,
+seals, markers, manifest and file list of each removed copy are kept under `lasting/retired_copies/` on the same medium. Figures and checks:
+[run report](../agent-runs/2026-12-30_csd-lasting-copy.md).

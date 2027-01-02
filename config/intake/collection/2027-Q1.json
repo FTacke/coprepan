@@ -552,6 +552,24 @@
    "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
   },
   {
+   "outlet_id": "uy_el_acontecer",
+   "evaluations": [
+    "docs/intake/qualification/q1_p1_a_evaluation_acq1-20261230T234906344389Z-61f2e6a2b67d.json",
+    "docs/intake/qualification/q1_p1_c_evaluation_acq1-20270101T092812399526Z-6c2d39cea349.json"
+   ],
+   "admitted_on": "2027-01-01",
+   "basis": "requalification of 2027-01-01 (order of 2027-01-01): article pages received, dated, AI text review of five pages (not a human review); admitted only because the quarter release names the outlet"
+  },
+  {
+   "outlet_id": "uy_fm_gente",
+   "evaluations": [
+    "docs/intake/qualification/q1_p1_a_evaluation_acq1-20261230T234906344389Z-61f2e6a2b67d.json",
+    "docs/intake/qualification/q1_p1_c_evaluation_acq1-20270101T092812399526Z-6c2d39cea349.json"
+   ],
+   "admitted_on": "2027-01-01",
+   "basis": "requalification of 2027-01-01 (order of 2027-01-01): article pages received, dated, AI text review of five pages (not a human review); admitted only because the quarter release names the outlet"
+  },
+  {
    "outlet_id": "uy_la_prensa",
    "evaluations": [
     "docs/intake/qualification/q1_w2_a_evaluation_acq1-20261231T034525359062Z-42b62da943a3.json",
@@ -559,6 +577,15 @@
    ],
    "admitted_on": "2026-12-31",
    "basis": "night qualification of 2026-12-31 (order of 2026-12-30): article pages received, dated, AI text review of at most five pages (not a human review); no admission before the quarter release names the outlet"
+  },
+  {
+   "outlet_id": "uy_radio_montecarlo",
+   "evaluations": [
+    "docs/intake/qualification/q1_p1_a_evaluation_acq1-20261230T234906344389Z-61f2e6a2b67d.json",
+    "docs/intake/qualification/q1_p1_c_evaluation_acq1-20270101T092812399526Z-6c2d39cea349.json"
+   ],
+   "admitted_on": "2027-01-01",
+   "basis": "requalification of 2027-01-01 (order of 2027-01-01): article pages received, dated, AI text review of five pages (not a human review); admitted only because the quarter release names the outlet"
   },
   {
    "outlet_id": "uy_subrayado",

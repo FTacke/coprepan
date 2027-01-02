@@ -2,14 +2,14 @@
 
 ```text
 run_started_at:      2026-12-30T16:26:00+01:00   (order received; first clock reading of the work: 16:38)
-run_ended_at:        open
+run_ended_at:        2027-01-01T16:00:00+01:00
 timezone:            Europe/Berlin
 ```
 
-Status: PARTIAL
+Status: COMPLETE
 EXTERNAL_API_USAGE = NONE
 
-Kind of run: implementation, technical qualification and production switch. PARTIAL: the three tasks are switched and the share is restore-proven; the first incremental transfer to the share and the release of the older dated copies are open.
+Kind of run: implementation, technical qualification and production switch. The three tasks are switched, the share is restore-proven, the first incremental transfer to it passed and the redundant dated copies are removed.
 Order: project lead, 30.12.2026 (`corapan_workspace/work/operator_orders/2026-12-30_H_daily-state-and-incremental-backup.md`). Session "Cross-Corpus Audit" (CO.RA.PAN), agreed with
 Coprepan_Session D. Decision: [CPD-0089](../decisions/CPD-0089_one-lasting-copy-per-medium-and-one-state-a-day.md).
 
@@ -85,25 +85,41 @@ Commit 18cc6c7: the dated `backup` and `preserve`, their thinning and retention 
 `copy-store` stays as the restore and relocation tool; old dated directories stay readable; the raw-data primary backup is untouched. A test
 (`tests/test_csd_no_full_copies.py`) and a rule in `AGENTS.md` keep it so. Branch gate GREEN: 943 passed, 0 failed, 1 skipped.
 
-## Older dated copies
+## First incremental run to the share (01.01., 11:33 to 12:48)
 
-Nothing is removed. Removal needs a release by the project lead.
+Passed: `PRESERVED`, task result 0. 16 new files (43,630,140 bytes), 2 new working states; the share's lasting copy holds 13,962 files /
+3,944,052,958 bytes; 816 files reread, no conflict, no damaged, missing or repaired file; file fixity PASS. This run verified the 8 required
+states; 560 other states were not re-verified in it (`verification_complete: false`, as above; all states restored from the share were verified
+in the restore proof of the same night).
 
-| Medium | Dated copies | Proof that the lasting copy holds their content |
-|---|---|---|
-| D: (`csd_backup`) | 17.12. and 22. to 30.12., ten copies, 31.55 GB | every payload file of each copy is in the D: lasting copy (13,945 digests of the fixity ledger); only per-copy evidence, seals and markers would be lost |
-| share (`csd`) | 17.12., 23.12., 27.12. and the unfinished `.staging-2026-12-29-6f0759fd`, 10.54 GB | listed on 01.01.: every payload file of the four directories is held by the share's lasting copy (content-addressed objects by name, other files by size, registers not longer than the lasting ones); only per-copy evidence, seals and markers would be lost |
+## Older dated copies removed (release of the project lead, 01.01.)
 
-Together 42.09 GB. Evidence: `coprepan_workspace/work/storage_consolidation_2027-01-01/` (`containment_proof.py`, `containment_D.json`,
-`containment_share.json`, deletion lists).
+The project lead authorised the removal after the first incremental run and a content check, keeping the newest verified dated copy of each medium.
+
+| Medium | Removed | Payload proof before removal | Net freed | Kept as fallback |
+|---|---|---|---|---|
+| D: (`csd_backup`) | nine copies (17.12., 22. to 29.12.), 88,688 files, 27,365,977,944 bytes | every payload file in the D: lasting copy (digests of the fixity ledger) | **26,080,086,447 bytes** | 30.12. |
+| share (`csd`) | 17.12., 23.12. and the unfinished `.staging-2026-12-29-6f0759fd`, 21,915 files, 7,263,383,172 bytes | content-addressed objects by name; 16,523 other files (3.32 GB) by SHA-256 against the share's lasting copy, none missing | **7,175,407,432 bytes** | 27.12. |
+
+Together **33,255,493,879 bytes** net. "Net" is the removed size minus the evidence kept: each removed copy's records, seals, markers, manifest and
+file list are in `<root>/lasting/retired_copies/<name>/` on the same medium. The free space of D: rose by 26.32 GB. The share reports the same
+free space to the byte before and after (1,645,601,619,968 bytes), so the gain there is not visible from the drive figure (delayed accounting or
+server snapshots; not verifiable from this machine).
+
+Checked afterwards, read-only: D: lists the verified copies `lasting` and `2026-12-30`; the retention proof takes the lasting copy as its reference
+(preserved); the Observatory protection logic rates all three releases `VERIFIED` on BACKUP and PRESERVATION; the cycle ticks after the removal on
+D: report no attention.
+
+Evidence: `coprepan_workspace/work/storage_consolidation_2027-01-01/` (`containment_proof.py`, `containment_D.json`, `containment_share.json`,
+`content_check_share.json`, `remove_dated.py`, `removed_d.json`, `removed_share.json`, deletion lists).
 
 ## Open
 
-1. First incremental transfer to the share (the 12:00 run of 01.01.).
-2. Older dated copies: listed for a separate release, nothing removed.
+1. The two fallback copies (D: 30.12., share 27.12.) stay, by the project lead's decision.
+2. The gain on the share is not confirmed by the drive's free-space figure.
 
-Recommended next run: after the release, remove the dated copies.
+Recommended next run: none for this task.
 
 ## Worktree
 
-`csd-lasting-copy`, open until the switch is proven.
+`csd-lasting-copy`, closed after the merge of this record.

@@ -40,9 +40,10 @@ def probe(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, st
           now: _dt.datetime | None = None) -> dict[str, Any]:
     """``{"idle": bool, "why": str, "cursor": {...}, "head": {"state", "manifest_sha256"} | None}``. Takes the store's writer lock
     for the reading (``StoreError`` when another writer holds it: the cycle's lock step has already dealt with that)."""
+    from .. import analysis_export
     from . import linguistic as LI
     from . import release as R
-    from .press_incremental import _Context, _sha_file
+    from .press_incremental import EMPTY_LEMMA_REFUSALS, VIOLATION, _Context, _sha_file
 
     out: dict[str, Any] = {"idle": False, "why": "", "cursor": None, "head": None}
     if not Path(index_path).exists():
@@ -88,6 +89,9 @@ def probe(*, runtime: Path, ledger: Path, store_root: Path, index_path: Path, st
                     return news(f"{key} differs from the last intake's (or none was recorded)", ledger_lines=len(rows))
             if rows or new_cursor["offset"] != cursor["offset"]:
                 return news(f"{len(rows)} new complete ledger line(s) after the cursor", ledger_lines=len(rows))
+            if (idx.get("lemma_rule") != analysis_export.EMPTY_LEMMA_RULE           # CPD-0096
+                    and idx.db.execute(EMPTY_LEMMA_REFUSALS, (VIOLATION,)).fetchone()):
+                return news("a document refused for an empty lemma is to be read again", ledger_lines=0)
             if idx.db.execute("SELECT 1 FROM fstate WHERE state='DONE' AND held=0 AND fetch_id NOT IN (SELECT fetch_id FROM fetch) "
                               "AND fetch_id NOT IN (SELECT fetch_id FROM refused) LIMIT 1").fetchone():
                 return news("an annotated fetch is waiting to be read", ledger_lines=0)

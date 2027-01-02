@@ -4,10 +4,11 @@ from __future__ import annotations
 import copy
 import json
 from datetime import date
+from pathlib import Path
 
 import pytest
 
-from coprepan import intake, quarter_release
+from coprepan import intake, intake_schedule, quarter_release
 from coprepan.canonical import sha256_bytes
 
 PER_WINDOW = {"duration_seconds": 259200, "item_requests_per_outlet": 720, "item_requests_per_outlet_hour": 360,
@@ -146,3 +147,14 @@ def test_a_plan_of_a_quarter_with_a_ceiling_cannot_run_unthrottled():
                  {**PLAN, "budget": {}},
                  {**PLAN, "quota": {"quarter": "2027-Q2"}}):
         refused("carries its quota block", plan=plan)
+
+
+def test_the_release_of_2027_q1_is_the_one_the_schedule_names_and_covers_the_collection_set():
+    repository = Path(__file__).resolve().parents[1]
+    schedule = json.loads((repository / "config" / "intake" / "schedules" / "2027-Q1.json").read_text(encoding="utf-8"))
+    release_bytes = (repository / schedule["release"]["record"]).read_bytes()
+    assert sha256_bytes(release_bytes) == schedule["release"]["sha256"]
+    tracked = json.loads(release_bytes)
+    assert intake_schedule.release_refusal(tracked, quarter="2027-Q1", day=date(2027, 1, 8)) is None
+    chosen = json.loads((repository / schedule["collection_set"]).read_text(encoding="utf-8"))
+    assert {entry["outlet_id"] for entry in chosen["add"]} <= set(tracked["outlets"])
