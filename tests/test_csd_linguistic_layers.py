@@ -56,19 +56,6 @@ STUDIES_DOCUMENT_COLUMNS = ["document_id", "correction_id", "correction_version"
 STUDIES_ADMITTED = ["PRODUCTION", "ACCEPTED", "ACCEPTED_WITH_LIMITATION"]
 
 
-@pytest.fixture
-def final(monkeypatch):
-    """The pinned instrument as it will be sealed: a candidate refuses the complexes and the lemmas. With the operator's approval of the groups
-    of the lemma layer no review covered -- in memory only."""
-    bundle = shared_annotation.load()
-    instrument = bundle.read_instrument()
-    instrument["id"] = instrument["id"].split("-candidate")[0]
-    for group in instrument["approval"]["lemmas"]["groups"].values():
-        if group["qualification"] != "MET":
-            group["operator_approval"] = {"decision": "test", "date": "2027-01-01", "scope": "test"}
-    monkeypatch.setattr(bundle, "read_instrument", lambda *_: json.loads(json.dumps(instrument)))
-
-
 def _layer_part(binding) -> dict:
     return {k: pid for k, pid in binding.items() if k[:2] in LAYER_KEYS}
 
@@ -574,7 +561,7 @@ def test_the_press_translation_gives_the_reference_answers_of_the_bundle():
     assert checked > 50
 
 
-def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph_post(tmp_path, stock, final):
+def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph_post(tmp_path, stock):
     assert LL.load_switches(REPO).layers("backfill") == ()
     only = LL.Switches(on={("verbal_complexes", use): "CPD-0094" for use in LL.USES})
     assert only.layers("new_documents") == () and "morph_post" in only.refusal("verbal_complexes", "backfill")
@@ -596,7 +583,7 @@ def test_each_layer_has_its_own_switch_and_the_complexes_count_only_beside_morph
     assert stock.data_files() == before
 
 
-def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_post_unchanged(tmp_path, final):
+def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_post_unchanged(tmp_path):
     case = _case()
     stock = Stock(tmp_path, case=case)
     tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
@@ -638,7 +625,7 @@ def test_complexes_on_a_hundred_documents_resumable_idempotent_tokens_and_morph_
     assert _layer_part(R.binding_of(stock.store(), "s3")[2]) == morph
 
 
-def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path, final):
+def test_approved_complexes_go_into_a_release_with_their_provenance(tmp_path):
     assert LL.VERBAL_COMPLEXES.refused() is None and LL.VERBAL_COMPLEXES.status == "ACCEPTED_WITH_LIMITATION"
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
@@ -689,7 +676,7 @@ def _left_out(store, spec, release) -> str:
     return " ".join(release["readings"]["linguistic_layers"]["verbal_complexes"]["why"])
 
 
-def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch, final):
+def test_complexes_without_an_approval_go_into_no_release_and_no_switch_counts(tmp_path, monkeypatch):
     stock = Stock(tmp_path, documents=5, case=_case())
     stock.backfill("s1", layers=BOTH, switches=ON_BOTH)
     store = stock.store()
@@ -772,8 +759,8 @@ WITH_LEMMAS = ["morph_post", "lemma_l1"]
 ON_LEMMAS = LL.Switches(on={(layer, use): "CPD-0094" for layer in WITH_LEMMAS for use in LL.USES})
 
 
-def test_the_lemmas_need_an_approval_and_their_own_switch_beside_morph_post(tmp_path):
-    assert LL.LEMMA_L1.refused()                                            # the candidate, as pinned
+def test_the_lemmas_need_an_approval_and_their_own_switch_beside_morph_post(tmp_path, monkeypatch):
+    assert LL.LEMMA_L1.refused() is None                                    # the sealed instrument, as pinned
     only = LL.Switches(on={("lemma_l1", use): "CPD-0094" for use in LL.USES})
     assert only.layers("backfill") == () and "morph_post" in only.refusal("lemma_l1", "backfill")
     entry = {"decision": "CPD-9999", "components": {c: shared_annotation.load().read_instrument()["components"][c]["sha256"]
@@ -782,10 +769,16 @@ def test_the_lemmas_need_an_approval_and_their_own_switch_beside_morph_post(tmp_
     (checkout / LL.SWITCHES_PATH).write_text(json.dumps({"schema": LL.SWITCHES_SCHEMA, "layers": {
         "morph_post": {"new_documents": {"decision": "CPD-9999", "components": _components()}},
         "lemma_l1": {"new_documents": entry}}}), encoding="utf-8")
+    assert LL.load_switches(checkout).layers("new_documents") == ("morph_post", "lemma_l1")
+    bundle = shared_annotation.load()                                       # a group no review covered, without the operator's approval
+    unapproved = bundle.read_instrument()
+    del unapproved["approval"]["lemmas"]["groups"]["clitic_host"]["operator_approval"]
+    monkeypatch.setattr(bundle, "read_instrument", lambda *_: json.loads(json.dumps(unapproved)))
+    assert "clitic_host" in LL.LEMMA_L1.refused()
     assert LL.load_switches(checkout).layers("new_documents") == ("morph_post",)
 
 
-def test_the_lemmas_go_in_beside_the_parser_lemma_and_into_a_release(tmp_path, final):
+def test_the_lemmas_go_in_beside_the_parser_lemma_and_into_a_release(tmp_path):
     assert LL.LEMMA_L1.refused() is None
     stock = Stock(tmp_path, documents=5, words=LEMMA_WORDS)
     tokens_before = restate.layer_rows_digest(stock.root, "s0", TOKEN_LAYERS)
