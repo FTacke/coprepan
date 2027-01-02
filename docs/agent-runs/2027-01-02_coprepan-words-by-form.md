@@ -79,15 +79,15 @@ Read only, computed in memory from the bound parts of `coprepan-csd-2026-12-26.0
 
 ## 7. Delivery
 
-- Published on `main`: **no** — the brief excludes writing to the main checkout; `publish_run_report.py` was not run.
-- Committed: branch `feat/words-by-form` (this report is part of the commit).
+- Published on `main`: yes — by the calling session, as a documentation-only commit agreed with the session that holds `main`.
+- Committed: branch `feat/words-by-form`.
 - Merged into `main`: no.
-- Pushed: branch `feat/words-by-form`, after the commit; `main` not pushed.
+- Pushed: branch `feat/words-by-form`; `main` with this publication.
 - Worktree: kept (the branch is not merged).
 
 ## 8. Recommended next run
 
-Publish this report on `main` and integrate `feat/words-by-form` together with its base `feat/lemma-l1-1.4.0`, every switch still
+Integrate `feat/words-by-form` together with its base `feat/lemma-l1-1.4.0`, every switch still
 off. Switching the layer on is a later, separate decision of the project lead.
 
 ## 9. Operator report
